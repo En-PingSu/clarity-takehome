@@ -349,6 +349,17 @@ Safety rules:
 
 The monitor shows the two safety gates, the audit chain, runs and failures today, deals or messages not reviewed in 24 hours, spend against the caps, p50 and p95 latency, pending approvals and the oldest one's age, verifier rejections, aborted runs, and the last eval scores with their change. It raises alerts for gate violations, spend over 80% of the cap, run failures over 5%, coverage gaps, recall drops of more than 3 points, and a system whose p95 latency per entity passes the 60-second budget (with a per-system latency table).
 
+## Security note: sandboxed builder sessions
+
+Claude Code sessions in this repo run under `.claude/settings.json`. Permission deny rules and the macOS Bash sandbox keep the holdout folder (`firstmate/data/clarity-verify/`) unreadable by the Read tool, shell commands, `node` and `python`, including in bypass-permissions mode. They also stop commands from being retried outside the sandbox. Bash writes are limited to the project copy, the temp folder, firstmate's task records and the npm and wrangler caches. Network goes through the sandbox proxy, with Anthropic, npm, SEC EDGAR, Zenodo (CUAD) and CMU (Enron) pre-allowed.
+
+Known limits:
+- Wrangler's local D1 and `wrangler dev` do not run inside the sandbox.
+- Holdout runs have to happen outside a Claude session.
+- In bypass mode, a repository can't make the network allowlist strict.
+
+What is enforced, how it was tested and what it does not cover: [`docs/evaluation/sandbox.md`](docs/evaluation/sandbox.md).
+
 ## Assumptions
 
 - **As-of date and calendar.** The frozen as-of is Monday 2026-11-30 09:00 America/Vancouver. The current tz database has British Columbia on UTC-7 all through 2026, so this is 16:00 UTC. Business days follow US federal holidays (observed). Clarity's actual calendar is unconfirmed.
