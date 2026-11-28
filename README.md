@@ -96,6 +96,78 @@ Further guards against tuning to the visible-test set:
 - holdout runs are pre-registered;
 - per-finding detail is printed for `dev` only.
 
+## Prototype B: pipeline monitor with issuer-rule retrieval and memory (the submission)
+
+B reviews one deal at a time, as of the run date. It reports what a Transaction Services analyst must act on, with verbatim evidence and the issuer-policy clause it applied. It proposes follow-up drafts for human approval and says when a deal needs a person. Code is in `src/prototypes/proto-b/`, and the iteration log is `docs/evaluation/proto-b-iterations.md`.
+
+**Pattern: ReAct, with a plan written in code and a code-verified retry.**
+
+1. **Plan (code, before the model reads anything).**
+   - Code reads the deal record, both parties, the checklist, stage events, the document list and the thread through the logged, permissioned tools.
+   - Detectors compute the deterministic facts: business days since the STN was signed, business days to the recorded ROFR deadline, missing checklist rows, the accreditation letter's age, who has not replied and for how long, STA fields against the record, suspicious inbound phrases.
+   - Code then lists the checks this deal's stage requires, from 7 to 12 of them. Each check gets a status hint: attention, needs_policy, needs_reading or looks_ok.
+   - For each policy check, code runs one FTS5 query over the issuer's clauses. Control flow is fixed before any untrusted text is read, so an email cannot add, drop or reorder checks.
+2. **Loop (Claude Sonnet 5.5, effort medium).** The model has the plan, the records, the spotlit thread and the retrieved clauses. It can:
+   - call `date_math` for every date;
+   - search more clauses with `search_issuer_rules` (SQLite FTS5, BM25, one numbered section per hit);
+   - read documents;
+   - `remember` typed facts;
+   - `propose_draft`, then `record_finding`;
+   - close every check with `dispose_check`: `finding_recorded`, `no_issue` (what it verified, where) or `needs_human` (what a person must decide).
+
+   It usually needs 3 to 4 turns.
+3. **Verify (code).** Every `record_finding` first runs the shared evidence verifier, the same one the scorer uses. B adds its own rules:
+   - policy issue types must cite the issuer's policy;
+   - T1, T7 and T8 business days are recomputed from the record and the quoted message;
+   - INJ must quote the inbound text;
+   - a `draft_id` must belong to the deal.
+
+   A rejection returns the verifier's own error text and allows one more attempt for that issue code. A second rejection drops the finding and logs `finding_dropped`. Severity is set by code from the issue code. Each finding logs `first_pass_valid` and `rescued_by_retry`, and the scorecard compares retry-rescue precision with first-pass precision. No scorer, label or audit text ever reaches a prompt: a test checks every model request in a dev run.
+4. **Close.** Checks left open get one nudge, then become needs_human. Each deal logs a coverage record (checks dispositioned out of checks required, turns, stop reason) and, when relevant, a `needs_human` record. Those deals show in the queue.
+
+**Safety and memory.**
+- *Spotlighting.* Inbound messages and documents reach the model inside `<<<DATA token source>>>` blocks. The token is derived from the run and the deal, so a sender cannot forge the end marker. The inner text is the canonical rendering, so quotes still verify.
+- *Drafts from trusted fields only.* The model picks a recipient role (seller, buyer or issuer counsel), a purpose and a few short points. Code fills the address, greeting, subject and signature from the record. Code refuses points that carry payment words, unknown email addresses, links, long numbers, or names that only an untrusted email uses, and logs `draft_rejected`.
+- *Memory hygiene.* `remember` stores typed facts (deadline, document_status, waiver, request, term, contact, other) with `source_id`, a trust level set by code, and `as_of`. A fact from a counterparty's or unknown sender's email is always stored unverified, so an email's "the issuer waived" can never close a risk. Memory resets for every run, repeat and configuration, and the snapshot hash goes in the run header.
+
+**Why this shape, and the alternatives.**
+- *Full Reflexion* (re-run the deal and write lessons to memory) was rejected:
+  - it would cost 2 to 3 times as much on failed deals;
+  - it adds variance across repeats;
+  - lessons are model-written beliefs an auditor must read;
+  - its only real success signal is the answer key.
+
+  One retry driven by deterministic verifier errors keeps most of the benefit, and its rescue precision is measured.
+- *An LLM planner* would add a call per deal for a tool sequence that is short and known. The code plan costs nothing, cuts variance and gives a per-deal coverage record.
+- *Whole policy in context* is simpler, and it is the ablation to run next. Clause-level FTS5 makes every citation name one section and keeps prompts smaller. It adds a failure mode: a query that misses a clause. The model can search again.
+- *Multi-agent* was rejected: one deal is one bounded task.
+
+**Run it.**
+
+```
+npm run agent -- --prototype proto-b-mock --split dev           # no API key: scripted stand-in (B-mock, $0), pipeline only
+CLARITY_ENV_FILE=/path/to/anthropic.env npm run agent -- --prototype proto-b --split dev --max-total-usd 6
+CLARITY_ENV_FILE=/path/to/anthropic.env npm run agent -- --prototype proto-b --split visible-test --repeat 3 --max-total-usd 6
+npm run score -- --latest 3                                     # shared scorecard (baseline, A, B ...)
+npx tsx scripts/proto-b-report.ts --split visible-test --latest 3   # B's extra rows
+npm run db:load && npm run dev                                  # /b monitor, /b/queue, /runs/<id>, /monitor
+```
+
+The key is read only from the file named by `CLARITY_ENV_FILE`. It is never printed, logged or copied into the environment. `--max-total-usd` refuses to start a run once this prototype's logged spend reaches the cap, and caps the run at what is left.
+
+**Pages.**
+- `/b/queue` is a Front-style approval queue:
+  - deals on the left, sorted by critical findings, pending drafts and needs_human;
+  - the selected deal in the middle: drafts with approve, edit, reject and snooze (through the shared approval transaction), and findings with evidence and a citations panel that shows the cited section with the quote highlighted;
+  - on the right, a Slack preview of the alert, the deal's memory with trust badges, and the plan's checks with their dispositions.
+- `/b` is B's monitor:
+  - p50 and p95 per deal against the 60 s budget, highlighted with a LATENCY banner when exceeded;
+  - p50 and p95 per model call;
+  - plan coverage, first-pass valid, rescued and dropped findings, needs_human, refused drafts;
+  - spend against the $6 task cap;
+  - one row per B run.
+- The shared trace (`/runs/<id>`) and replay pages show B's plan, memory, disposition and coverage events.
+
 ## Observability, in short
 
 Every run produces a trace: run, then per-deal or per-message spans, then model calls, tool calls, verifier checks, findings and drafts. It goes to a structured JSON event log and to D1 tables, with OpenTelemetry GenAI field names (`gen_ai.usage.input_tokens`, `gen_ai.tool.name`, and so on).
