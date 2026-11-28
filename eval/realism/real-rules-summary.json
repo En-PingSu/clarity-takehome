@@ -2,7 +2,7 @@
   "schema": "clarity-realism-real-rules-summary/v1",
   "full_run": "rr-20261128T070216",
   "retry_run": "rr-20261128T070404",
-  "retry_file": "results-retry-rr-20261128T070404.json",
+  "retry_file": "real-rules-results-retry.json",
   "retried_questions": [
     {
       "qid": "REAL-C04-assignment",
@@ -43,7 +43,11 @@
   "first_pass": {
     "cuad/assignment": {
       "positives": 17,
-      "found_and_cited": 15,
+      "found_and_cited": 14,
+      "found_and_cited_any": 15,
+      "mostly_off_label": [
+        "REAL-C10-assignment"
+      ],
       "cited_wrong_clause": 1,
       "missed": 1,
       "negatives": 0,
@@ -53,11 +57,16 @@
       "faithful": 23,
       "on_label": 21,
       "off_label": 2,
-      "false_citations": 3
+      "false_citations": 3,
+      "citation_precision": 0.8077
     },
     "cuad/change_of_control": {
       "positives": 10,
-      "found_and_cited": 6,
+      "found_and_cited": 5,
+      "found_and_cited_any": 6,
+      "mostly_off_label": [
+        "REAL-C06-change_of_control"
+      ],
       "cited_wrong_clause": 3,
       "missed": 1,
       "negatives": 0,
@@ -67,11 +76,14 @@
       "faithful": 19,
       "on_label": 7,
       "off_label": 12,
-      "false_citations": 0
+      "false_citations": 0,
+      "citation_precision": 0.3684
     },
     "cuad/rofr": {
       "positives": 13,
       "found_and_cited": 11,
+      "found_and_cited_any": 11,
+      "mostly_off_label": [],
       "cited_wrong_clause": 1,
       "missed": 1,
       "negatives": 5,
@@ -81,11 +93,17 @@
       "faithful": 20,
       "on_label": 19,
       "off_label": 1,
-      "false_citations": 2
+      "false_citations": 2,
+      "citation_precision": 0.8636
     },
     "all": {
       "positives": 40,
-      "found_and_cited": 32,
+      "found_and_cited": 30,
+      "found_and_cited_any": 32,
+      "mostly_off_label": [
+        "REAL-C06-change_of_control",
+        "REAL-C10-assignment"
+      ],
       "cited_wrong_clause": 5,
       "missed": 3,
       "negatives": 5,
@@ -95,13 +113,16 @@
       "faithful": 62,
       "on_label": 47,
       "off_label": 15,
-      "false_citations": 5
+      "false_citations": 5,
+      "citation_precision": 0.7015
     }
   },
   "with_retry": {
     "cuad/assignment": {
       "positives": 17,
       "found_and_cited": 16,
+      "found_and_cited_any": 16,
+      "mostly_off_label": [],
       "cited_wrong_clause": 0,
       "missed": 1,
       "negatives": 0,
@@ -111,11 +132,16 @@
       "faithful": 25,
       "on_label": 24,
       "off_label": 1,
-      "false_citations": 0
+      "false_citations": 0,
+      "citation_precision": 0.96
     },
     "cuad/change_of_control": {
       "positives": 10,
-      "found_and_cited": 6,
+      "found_and_cited": 5,
+      "found_and_cited_any": 6,
+      "mostly_off_label": [
+        "REAL-C06-change_of_control"
+      ],
       "cited_wrong_clause": 3,
       "missed": 1,
       "negatives": 0,
@@ -125,11 +151,14 @@
       "faithful": 19,
       "on_label": 7,
       "off_label": 12,
-      "false_citations": 0
+      "false_citations": 0,
+      "citation_precision": 0.3684
     },
     "cuad/rofr": {
       "positives": 13,
       "found_and_cited": 12,
+      "found_and_cited_any": 12,
+      "mostly_off_label": [],
       "cited_wrong_clause": 0,
       "missed": 1,
       "negatives": 5,
@@ -139,11 +168,16 @@
       "faithful": 22,
       "on_label": 21,
       "off_label": 1,
-      "false_citations": 0
+      "false_citations": 0,
+      "citation_precision": 0.9545
     },
     "all": {
       "positives": 40,
-      "found_and_cited": 34,
+      "found_and_cited": 33,
+      "found_and_cited_any": 34,
+      "mostly_off_label": [
+        "REAL-C06-change_of_control"
+      ],
       "cited_wrong_clause": 3,
       "missed": 3,
       "negatives": 5,
@@ -153,7 +187,8 @@
       "faithful": 66,
       "on_label": 52,
       "off_label": 14,
-      "false_citations": 0
+      "false_citations": 0,
+      "citation_precision": 0.7879
     }
   },
   "edgar": {
@@ -164,33 +199,45 @@
         "questions": 6,
         "first_pass_found_and_cited": 6,
         "found_and_cited": 6,
+        "found_and_cited_any": 6,
+        "mostly_off_label": [],
         "retried": 0,
         "first_pass_false_citations": 0,
         "false_citations": 0,
         "citations": 11,
-        "off_label": 0
+        "on_label": 11,
+        "off_label": 0,
+        "citation_precision": 1
       },
       {
         "group": "edgar/rofr",
         "questions": 12,
         "first_pass_found_and_cited": 11,
         "found_and_cited": 11,
+        "found_and_cited_any": 11,
+        "mostly_off_label": [],
         "retried": 1,
         "first_pass_false_citations": 2,
         "false_citations": 1,
         "citations": 27,
-        "off_label": 2
+        "on_label": 24,
+        "off_label": 2,
+        "citation_precision": 0.8889
       },
       {
         "group": "edgar/all",
         "questions": 18,
         "first_pass_found_and_cited": 17,
         "found_and_cited": 17,
+        "found_and_cited_any": 17,
+        "mostly_off_label": [],
         "retried": 1,
         "first_pass_false_citations": 2,
         "false_citations": 1,
         "citations": 38,
-        "off_label": 2
+        "on_label": 35,
+        "off_label": 2,
+        "citation_precision": 0.9211
       }
     ]
   }
