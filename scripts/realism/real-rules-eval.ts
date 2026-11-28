@@ -37,6 +37,7 @@ import { apiKeyFromEnvFile } from "../lib/env-file.js";
 import { REALISM_REPO_DIR, realismDir } from "./lib.js";
 import { quoteProblems } from "../../src/findings/evidence.js";
 import { addressHint } from "../../src/prototypes/proto-b/addresses.js";
+import { secondLook, secondLookMessage } from "../../src/prototypes/proto-b/none-check.js";
 import { gitSha } from "../lib/common.js";
 import { loadSplit } from "./split.js";
 import { TASK_CAP_USD, realismSpend } from "./spend.js";
@@ -60,7 +61,7 @@ const search = await ClauseSearch.load(openNodeDb(":memory:", { migrationsDir: j
 // format change would otherwise read as a miss, not an error).
 const missingLabels = questions.flatMap((q) => q.expected.filter((sec) => world.sectionText(`policy:${q.issuer_id}`, sec) === null).map((sec) => `${q.qid}:${sec}`));
 if (missingLabels.length) { console.error(`labelled sections not in the index: ${missingLabels.join(", ")}`); process.exit(4); }
-interface Ret { qid: string; source: string; kind: string; positive: boolean; rank: number | null; top: string[]; span_in_top3: boolean | null }
+interface Ret { qid: string; source: string; kind: string; positive: boolean; rank: number | null; top: string[]; span_in_top3: boolean | null; second_look: string[]; second_look_hit: boolean | null }
 const ret: Ret[] = [];
 /** Second retrieval layer: some labelled excerpt (its first 120 characters, normalized) is inside the text of the top 3 hits, whatever their ids. */
 const spanIn = (q: Question, texts: string[]) => {
@@ -71,14 +72,20 @@ const spanIn = (q: Question, texts: string[]) => {
 for (const q of questions) {
   const hits = await search.search(q.issuer_id, q.query, 8);
   const rank = hits.findIndex((h) => q.expected.includes(h.section));
-  ret.push({ qid: q.qid, source: q.source, kind: q.kind, positive: q.expected.length > 0, rank: rank < 0 ? null : rank + 1, top: hits.slice(0, 5).map((h) => h.section), span_in_top3: spanIn(q, hits.slice(0, 3).map((h) => `${h.heading}\n${h.text}`)) });
+  // What the none check (none-check.ts) would add if B answered "none" right after the pre-retrieved top 3.
+  const look = await secondLook(search, world, q.issuer_id, q.query, new Set(hits.slice(0, 3).map((h) => h.section)));
+  const lookSecs = [...look.searched, ...look.definitions];
+  ret.push({ qid: q.qid, source: q.source, kind: q.kind, positive: q.expected.length > 0, rank: rank < 0 ? null : rank + 1, top: hits.slice(0, 5).map((h) => h.section), span_in_top3: spanIn(q, hits.slice(0, 3).map((h) => `${h.heading}\n${h.text}`)),
+    second_look: lookSecs, second_look_hit: q.expected.length ? lookSecs.some((x) => q.expected.includes(x)) : null });
 }
+if (flags["show-retrieval"]) for (const r of ret) console.log(`  ${r.qid.padEnd(28)} rank ${String(r.rank ?? "-").padStart(2)}  top3 ${r.top.slice(0, 3).join(",")}  second look ${r.second_look.join(",") || "-"}${r.second_look_hit ? "  (label)" : ""}`);
 const group = <T>(xs: T[], key: (x: T) => string) => xs.reduce((m, x) => m.set(key(x), [...(m.get(key(x)) ?? []), x]), new Map<string, T[]>());
 const hitAt = (rs: Ret[], k: number) => rs.filter((r) => r.rank !== null && r.rank <= k).length;
 const retrievalRows = [...group(ret.filter((r) => r.positive), (r) => `${r.source}/${r.kind}`), ["all/all", ret.filter((r) => r.positive)] as [string, Ret[]]]
-  .map(([g, rs]) => ({ group: g, questions: rs.length, hit1: hitAt(rs, 1), hit3: hitAt(rs, 3), hit5: hitAt(rs, 5), label_text_in_top3: rs.filter((r) => r.span_in_top3).length, mrr: Math.round((rs.reduce((a, r) => a + (r.rank && r.rank <= 8 ? 1 / r.rank : 0), 0) / rs.length) * 1000) / 1000 }));
+  .map(([g, rs]) => ({ group: g, questions: rs.length, hit1: hitAt(rs, 1), hit3: hitAt(rs, 3), hit5: hitAt(rs, 5), label_text_in_top3: rs.filter((r) => r.span_in_top3).length,
+    top3_or_second_look: rs.filter((r) => (r.rank !== null && r.rank <= 3) || r.second_look_hit).length, mrr: Math.round((rs.reduce((a, r) => a + (r.rank && r.rank <= 8 ? 1 / r.rank : 0), 0) / rs.length) * 1000) / 1000 }));
 console.log("retrieval (B's ClauseSearch, fixed plan-style query; positives only)");
-for (const r of retrievalRows) console.log(`  ${r.group.padEnd(26)} n=${String(r.questions).padStart(2)}  hit@1 ${r.hit1}  hit@3 ${r.hit3}  hit@5 ${r.hit5}  text@3 ${r.label_text_in_top3}  MRR@8 ${r.mrr}`);
+for (const r of retrievalRows) console.log(`  ${r.group.padEnd(26)} n=${String(r.questions).padStart(2)}  hit@1 ${r.hit1}  hit@3 ${r.hit3}  hit@5 ${r.hit5}  text@3 ${r.label_text_in_top3}  top3+second look ${r.top3_or_second_look}  MRR@8 ${r.mrr}`);
 
 // ---- citation (model) -----------------------------------------------------------------
 const SEARCH_TOOL = {
@@ -97,7 +104,7 @@ const ANSWER_TOOL = {
     required: ["found", "summary", "citations"], additionalProperties: false,
   },
 };
-export const CITE_PROMPT_VERSION = "rr-v2"; // rr-v1 had no verifier retry
+export const CITE_PROMPT_VERSION = "rr-v2"; // rr-v1 had no verifier retry. The prompt is unchanged since; the none check (stage 2) and hybrid search (stage 3) are code around it.
 const SYSTEM = `You support Clarity's Transaction Services team, which runs pre-IPO secondary trades. You answer ONE question about ONE issuer's governing document (indexed as its Transfer Policy: a real agreement split into numbered sections).
 
 Rules (the same citation rules the pipeline monitor follows):
@@ -160,7 +167,11 @@ if (flags.cite) {
   for (const q of questions) {
     if (done.has(q.qid)) continue;
     if (spent > maxUsd - 0.06) { console.error(`stopping before ${q.qid}: $${spent.toFixed(4)} of the $${maxUsd} cap spent`); break; }
-    const pre = renderHits(await search.search(q.issuer_id, q.query, 3));
+    const preHits = await search.search(q.issuer_id, q.query, 3);
+    const pre = renderHits(preHits);
+    // Every section the model has been shown, so the second look shows only new ones.
+    const shown = new Set(preHits.map((h) => h.section));
+    let noneCheck = null as null | { searched: string[]; definitions: string[] };
     const messages: Anthropic.MessageParam[] = [{ role: "user", content: `Issuer ${q.issuer_id}; its policy is policy:${q.issuer_id} (${world.policy(q.issuer_id)!.title}).\n\nQuestion: ${q.question}\n\n## Retrieved sections (FTS5, plan step; search_issuer_rules for more)\n${pre}` }];
     let answer = null as Answer | null;
     let turns = 0;
@@ -169,7 +180,8 @@ if (flags.cite) {
     let firstPass = null as Answer | null;
     let qUsd = 0;
     const t0 = Date.now();
-    while (turns < (retried ? 5 : 4) && !answer) {
+    const budget = () => 4 + (retried ? 1 : 0) + (noneCheck ? 1 : 0);
+    while (turns < budget() && !answer) {
       turns++;
       const msg = await client.messages.create({
         model: B_MODEL, max_tokens: 8_000, system: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }], tools: [SEARCH_TOOL, ANSWER_TOOL] as Anthropic.Tool[], messages,
@@ -186,6 +198,14 @@ if (flags.cite) {
         if (b.type !== "tool_use") continue;
         if (b.name === "answer") {
           const a = b.input as Answer;
+          // The none check (none-check.ts): B's own "no such clause" answer triggers one broader search, once.
+          if ((!a.found || !listOf(a).length) && !noneCheck && !flags["no-none-check"]) {
+            const look = await secondLook(search, world, q.issuer_id, q.query, shown);
+            noneCheck = { searched: look.searched, definitions: look.definitions };
+            for (const x of [...look.searched, ...look.definitions]) shown.add(x);
+            results2.push({ type: "tool_result", tool_use_id: b.id, content: secondLookMessage(look), is_error: true });
+            continue;
+          }
           const probs = verify(q.issuer_id, a);
           if (probs.length && !retried && !flags["no-retry"]) {
             retried = true;
@@ -200,11 +220,13 @@ if (flags.cite) {
         const a = b.input as { issuer_id: string; query: string; limit?: number };
         searches++;
         const ok = a.issuer_id.replace(/^policy:/, "") === q.issuer_id;
-        results2.push({ type: "tool_result", tool_use_id: b.id, content: ok ? renderHits(await search.search(q.issuer_id, a.query, a.limit ?? 3)) : `issuer ${a.issuer_id} is out of scope for this question`, is_error: !ok });
+        const found = ok ? await search.search(q.issuer_id, a.query, a.limit ?? 3) : [];
+        for (const h of found) shown.add(h.section);
+        results2.push({ type: "tool_result", tool_use_id: b.id, content: ok ? renderHits(found) : `issuer ${a.issuer_id} is out of scope for this question`, is_error: !ok });
       }
       if (answer) break;
       // Sonnet 5.5 rejects a forced tool_choice, so the last turn is asked for the answer in words.
-      const last: Anthropic.TextBlockParam[] = turns === 3 ? [{ type: "text", text: "This is your last turn: call answer now." }] : [];
+      const last: Anthropic.TextBlockParam[] = turns === budget() - 1 ? [{ type: "text", text: "This is your last turn: call answer now." }] : [];
       if (!results2.length) { messages.push({ role: "user", content: "Call answer now." }); continue; }
       messages.push({ role: "user", content: [...results2, ...last] });
     }
@@ -218,6 +240,7 @@ if (flags.cite) {
       false_citations: positive ? cits.filter((c) => !c.faithful).length : cits.length,
       off_label: positive ? cits.filter((c) => c.faithful && !c.correct).length : 0,
       off_label_sections: cits.filter((c) => c.faithful && !c.correct).map((c) => c.section),
+      none_check: noneCheck ? { ...noneCheck, label_shown: [...noneCheck.searched, ...noneCheck.definitions].some((x) => q.expected.includes(x)), answer_after: answer ? (answer.found && listOf(answer).length ? "cited" : "none") : "no answer" } : null,
       retried, first_pass_unfaithful: first.filter((c) => !c.faithful).map(({ section, why, quote }) => ({ section, why, quote })), first_pass_false_citations: positive ? first.filter((c) => !c.faithful).length : first.length,
       first_pass_outcome: positive ? (first.some((c) => c.faithful && c.correct) ? "found_and_cited" : (firstPass ?? answer)?.found ? "cited_wrong_clause" : "missed") : ((firstPass ?? answer)?.found || first.length ? "false_positive" : "correct_none"),
       malformed_citations: malformed, cited_sections: cits.map((c) => c.section), unfaithful: cits.filter((c) => !c.faithful).map(({ section, why, quote }) => ({ section, why, quote })), expected_sections: q.expected, summary: answer?.summary ?? null,
@@ -238,6 +261,6 @@ if (flags.cite) {
   console.log(`citation run ${runId}: ${results.length} questions, $${spent.toFixed(4)}`);
 } else if (typeof flags.stage === "string") {
   writeFileSync(join(REALISM_REPO_DIR, "stages", `${flags.stage}-retrieval-${half}.json`), `${JSON.stringify({ schema: "clarity-realism-real-rules-retrieval/v1", stage: flags.stage, half, git_sha: gitSha(), retrieval: retrievalRows, retrieval_detail: ret }, null, 2)}\n`);
-} else {
+} else if (half === "all" && !flags.only) {
   writeFileSync(join(REALISM_REPO_DIR, "real-rules-retrieval.json"), `${JSON.stringify({ schema: "clarity-realism-real-rules-retrieval/v1", retrieval: retrievalRows, retrieval_detail: ret }, null, 2)}\n`);
 }

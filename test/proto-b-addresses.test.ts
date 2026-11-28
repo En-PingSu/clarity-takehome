@@ -98,3 +98,97 @@ describe("renderHits with the agreement's own numbering", () => {
     expect(renderHits([plain])).toBe(`[policy:REAL-T01 section 14.2] ${plain.heading}\n${plain.text}\n\nCite a section as {"doc_id": "policy:REAL-T01", "section": "<section>", "quote": "<a verbatim sentence of at least 20 characters from that section>"}.`);
   });
 });
+
+// ---- the none check (none-check.ts) ---------------------------------------------------
+
+import type Anthropic from "@anthropic-ai/sdk";
+import { runPrototype } from "../src/harness/harness.js";
+import { MemorySink, Recorder, sequentialIds } from "../src/obs/recorder.js";
+import { PROTO_B } from "../src/prototypes/proto-b/agent.js";
+import { ClauseSearch } from "../src/prototypes/proto-b/clause-search.js";
+import { broaderQuery, definitionSections, groupsOf, secondLook, secondLookMessage } from "../src/prototypes/proto-b/none-check.js";
+import { buildPlan } from "../src/prototypes/proto-b/plan.js";
+import { B_JSON, B_KIND } from "../src/prototypes/proto-b/state.js";
+import { freshDb } from "./helpers.js";
+
+const defsPolicy: IssuerPolicy = {
+  doc_id: "policy:REAL-T02", issuer_id: "REAL-T02", title: "Test agreement", effective_date: "2020-01-01",
+  sections: [
+    { section: "1", heading: "1. Definitions", text: "1. Definitions. \"Affiliate\" means a person under common ownership. \"Controlling Interest\" means more than half of the voting power of Franchisee." },
+    { section: "2", heading: "2. Fees", text: "2. Fees. Franchisee pays a monthly fee." },
+    { section: "3", heading: "3. Ownership", text: "3. Ownership. No person may acquire a Controlling Interest in Franchisee without our prior written approval." },
+    { section: "4", heading: "4. Assignment", text: "4. Assignment. Franchisee may not assign this Agreement." },
+    { section: "5", heading: "5. Exit", text: "5. Exit. \"Sale Event\" means a sale of all or substantially all of the assets of Franchisee." },
+  ],
+};
+const defsWorld = new World({ ...realWorld.data, policies: [defsPolicy] } as WorldData);
+
+describe("none check: the second look", () => {
+  it("expands the query to the other words agreements use for each term group it touches", () => {
+    expect(groupsOf("change of control merger acquisition sale substantially all assets stock control").map((g) => g.name)).toEqual(["transfer", "control"]);
+    const q = broaderQuery("change of control merger");
+    expect(q.startsWith("change of control merger ")).toBe(true);
+    for (const t of ["controlling", "consolidation", "majority", "voting"]) expect(q).toContain(t);
+    expect(broaderQuery("lobby carpet colour")).toBe("lobby carpet colour");
+  });
+  it("finds the section that defines a term of the group, else the Definitions section", () => {
+    expect(definitionSections(defsWorld, "policy:REAL-T02", "change of control merger")).toEqual(["1", "5"]);
+    expect(definitionSections(defsWorld, "policy:REAL-T02", "assign transfer consent")).toEqual(["1"]); // no Transfer definition: the Definitions heading
+    expect(definitionSections(defsWorld, "policy:REAL-T02", "lobby carpet")).toEqual(["1"]);
+  });
+  it("shows only sections the model has not seen, and the message asks for a cite or a confirmed none", async () => {
+    const search = await ClauseSearch.load(freshDb(), defsWorld);
+    expect((await search.search("REAL-T02", "merger acquisition", 3)).map((h) => h.section)).not.toContain("3");
+    const look = await secondLook(search, defsWorld, "REAL-T02", "merger acquisition", new Set(["4"]));
+    expect(look.searched).toContain("3");
+    expect(look.searched).not.toContain("4");
+    expect(look.definitions).toEqual(look.searched.includes("1") ? [] : ["1"]);
+    expect(secondLookMessage(look)).toContain("answer again with found false");
+    const none = await secondLook(search, defsWorld, "REAL-T02", "change of control merger", new Set(["1", "2", "3", "4", "5"]));
+    expect(none.text).toContain("found no section you have not already seen");
+  });
+});
+
+describe("none check in B's dispose_check", () => {
+  // A deal whose issuer policy shares no word with any plan query: every plan-step search finds nothing.
+  const deal = "deal:D-006";
+  const issuer = world.deal(deal)!.issuer_id;
+  const odd: IssuerPolicy = { doc_id: `policy:${issuer}`, issuer_id: issuer, title: "Odd policy", effective_date: "2020-01-01", sections: [
+    { section: "1", heading: "1 Lobby", text: "1 Lobby. The lobby carpet is blue." },
+    { section: "3", heading: "3 Conveyance", text: "3 Conveyance. A holder may convey stock only with consent." },
+  ] };
+  const oddWorld = new World({ ...world.data, policies: world.data.policies.map((p) => (p.issuer_id === issuer ? odd : p)) } as WorldData);
+  let n = 0;
+  const use = (name: string, input: unknown) => ({ type: "tool_use", id: `toolu_n${++n}`, name, input }) as unknown as Anthropic.ContentBlock;
+  const checks = buildPlan(oddWorld, deal, oddWorld.manifest.as_of_date).checks;
+  const disposeAll = () => checks.map((c) => use("dispose_check", { check_id: c.id, outcome: "no_issue", note: "checked in a test script" }));
+  it("returns a no_issue on a policy check whose plan search found nothing, once, with the second look's sections", async () => {
+    const results: string[][] = [];
+    const client = { messages: { create: async (p: Anthropic.MessageCreateParamsNonStreaming) => {
+      const turn = p.messages.filter((m) => m.role === "assistant").length;
+      const last = p.messages.at(-1)!;
+      results.push((Array.isArray(last.content) ? last.content : []).filter((b) => b.type === "tool_result").map((b) => String((b as Anthropic.ToolResultBlockParam).content)));
+      const content = turn < 2 ? disposeAll() : [{ type: "text", text: "done" } as unknown as Anthropic.ContentBlock];
+      return { id: `m${turn}`, type: "message", role: "assistant", model: p.model, content, stop_reason: turn < 2 ? "tool_use" : "end_turn", stop_sequence: null, usage: { input_tokens: 10, output_tokens: 10, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 } } as unknown as Anthropic.Message;
+    } } };
+    const mem = new MemorySink();
+    await runPrototype(PROTO_B, { world: oddWorld, recorder: new Recorder({ sinks: [mem], ids: sequentialIds("n") }), entities: [deal], split: "dev", git_sha: "test", client });
+    const ev = (k: string) => mem.events.filter((e) => e.event === "log" && e.attributes[B_KIND] === k).map((e) => JSON.parse(String(e.attributes[B_JSON])));
+    const policyChecks = checks.filter((c) => c.policy_query).map((c) => c.id);
+    expect(policyChecks.length).toBeGreaterThan(0);
+    expect(ev("none_check").map((x) => x.check_id).sort()).toEqual([...policyChecks].sort());
+    // The transfer-worded queries reach "convey" in section 3; the post-ROFR query (timing words only) finds nothing more.
+    expect(ev("none_check").find((x) => x.check_id === "issuer_restrictions").searched).toEqual(["3"]);
+    expect(ev("none_check").find((x) => x.check_id === "post_rofr_window")?.searched ?? []).toEqual([]);
+    // Turn 1's results: every policy check was sent back once with the second look; turn 2's: all accepted.
+    expect(results[1].filter((r) => r.includes("Before \"no such clause\" is accepted")).length).toBe(policyChecks.length);
+    expect(results[2].every((r) => r.includes("closed (no_issue)"))).toBe(true);
+    expect(ev("coverage")[0]).toMatchObject({ open: [] });
+  });
+  it("never fires on the synthetic policies: every plan-step search there finds a section", async () => {
+    const search = await ClauseSearch.load(freshDb(), world);
+    for (const d of world.deals()) for (const c of buildPlan(world, `deal:${d.deal_id}`, world.manifest.as_of_date).checks) {
+      if (c.policy_query) expect((await search.search(d.issuer_id, c.policy_query, 3)).length, `${d.deal_id} ${c.id}`).toBeGreaterThan(0);
+    }
+  });
+});

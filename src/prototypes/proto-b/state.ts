@@ -21,7 +21,7 @@ import type { DealPlan } from "./plan.js";
 export const B_KIND = "clarity.b.kind";
 export const B_JSON = "clarity.b.json";
 
-export type BEventKind = "plan" | "memory" | "finding_meta" | "finding_dropped" | "check_disposition" | "draft_rejected" | "needs_human" | "coverage";
+export type BEventKind = "plan" | "memory" | "finding_meta" | "finding_dropped" | "check_disposition" | "draft_rejected" | "needs_human" | "coverage" | "none_check";
 
 export async function bEvent(span: EntityRecorder, kind: BEventKind, payload: unknown, level: "info" | "warn" = "info"): Promise<void> {
   await span.run.emit("log", span.run.recorder.ids.spanId(), span.span_id, span.entity, {
@@ -46,6 +46,8 @@ export interface DealState {
   drafts: string[];
   /** Draft proposed for an issue code (propose_draft for_issue_type), linked by record_finding. */
   draftFor: Map<string, string>;
+  /** Checks that already had the second look before a no-clause no_issue (none-check.ts); optional so older callers need not set it. */
+  noneChecked?: Set<string>;
 }
 
 const STATES = new WeakMap<EntityRecorder, DealState>();
