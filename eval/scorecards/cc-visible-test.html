@@ -21,7 +21,7 @@ nav a { margin-right: 14px; }
 .tile { background: var(--card); border: 1px solid var(--line); padding: 10px; } .tile b { display: block; font-size: 20px; }
 </style></head><body><main>
 <h1>Scorecard: CC visible-test split</h1>
-<p class="muted">scorer/1.0.0; answer key eval/answer-key/visible-test/labels_cc.json (sha256 f3843ac060e7a342, data w1-878918ce99ab, 22 labels over 45 entities)</p>
+<p class="muted">scorer/2.0.0; answer key eval/answer-key/visible-test/labels_cc.json (sha256 f3843ac060e7a342, data w1-878918ce99ab, 22 labels over 45 entities)</p>
 
 <p class="muted">Visible test set: its answers are in the repo, so builders could tune to it. The unseen number is the holdout.</p>
 
@@ -37,7 +37,7 @@ nav a { margin-right: 14px; }
     <tr><th title="">Commit</th><td>7e6bc9d47d</td><td>7e6bc9d47d</td><td>7e6bc9d47d</td></tr>
     <tr><th title="">Runs</th><td>3</td><td>3</td><td>3</td></tr>
     <tr><th title="sha256 of prototype, model, prompts, tools, caps and commit">Config hash</th><td>f7a4ac01d3b8</td><td>7d40770b8b71</td><td>a53dfd1542ee</td></tr>
-    <tr><th title="distinct config hashes of this system in runs/">Agent versions tried</th><td>2</td><td>3</td><td>1</td></tr>
+    <tr><th title="distinct config hashes of this system in runs/">Agent versions tried</th><td>2</td><td>4</td><td>1</td></tr>
     <tr><th title="memory resets every run; hash of the starting memory">Memory snapshot</th><td>none</td><td>none</td><td>none</td></tr>
     <tr><th title="">Pre-registered (holdout)</th><td>no</td><td>no</td><td>no</td></tr>
     <tr class="section"><th colspan="4">Headline</th></tr>
@@ -48,16 +48,22 @@ nav a { margin-right: 14px; }
     <tr><th title="">Precision</th><td><b>100.0%</b></td><td><b>100.0%</b></td><td><b>100.0%</b></td></tr>
     <tr><th title="share of clean and decoy entities with at least one false flag">False alarms per clean entity</th><td>0.0%</td><td>0.0%</td><td>0.0%</td></tr>
     <tr><th title="findings whose every quote is verbatim in the named source">Evidence validity</th><td>100.0%</td><td>100.0%</td><td>100.0%</td></tr>
-    <tr><th title="matched labels with a gold citation that cite the right section with a verbatim quote">Citation accuracy</th><td>100.0%</td><td>100.0%</td><td>100.0%</td></tr>
+    <tr><th title="matched findings whose evidence quotes a source the key&#39;s gold evidence also quotes">Evidence shares a gold source</th><td>100.0%</td><td>100.0%</td><td>100.0%</td></tr>
+    <tr><th title="every label with a gold citation: share that some valid finding of the right type cites correctly (gold section, not outnumbered by off-label sections)">Citation accuracy</th><td>100.0%</td><td>50.0%</td><td>100.0%</td></tr>
+    <tr><th title="citations naming a gold section of a label on the entity, over all citations">Citation precision</th><td>100.0%</td><td>100.0%</td><td>100.0%</td></tr>
+    <tr><th title="neutral: trusted resolved claims and accepted actions on decoys (capped per entity); dropped: schema-invalid lines (charged) and entities outside the split">Neutral / dropped findings per run</th><td>0 / 0</td><td>0 / 0</td><td>0 / 0</td></tr>
     <tr><th title="">Cost per entity</th><td>$0.0061</td><td>$0.0000</td><td>$0.0055</td></tr>
-    <tr><th title="">p95 latency per entity</th><td>4.6 s</td><td>1 ms</td><td>6.6 s</td></tr>
+    <tr><th title="budget: p95 under 60 s per deal">p50 / p95 latency per entity</th><td>3.0 s / 4.6 s</td><td>1 ms / 1 ms</td><td>4.7 s / 6.6 s</td></tr>
+    <tr><th title="first run">p50 / p95 latency per model call</th><td>3.2 s / 4.7 s</td><td>0 ms / 0 ms</td><td>2.4 s / 4.8 s</td></tr>
     <tr><th title="">pass^k, critical labels</th><td>100.0% (k=3)</td><td>20.0% (k=3)</td><td>100.0% (k=3)</td></tr>
     <tr class="section"><th colspan="4">Detail (first run)</th></tr>
     <tr><th title="">Matched / labels</th><td>22 / 22 (100.0%)</td><td>11 / 22 (50.0%)</td><td>22 / 22 (100.0%)</td></tr>
     <tr><th title="">TP / FP / unsupported</th><td>22 / 0 / 0</td><td>11 / 0 / 0</td><td>22 / 0 / 0</td></tr>
     <tr><th title="">Decoys hit</th><td>0 / 8</td><td>0 / 8</td><td>0 / 8</td></tr>
     <tr><th title="">Citation faithfulness</th><td>100.0% (22/22)</td><td>100.0% (11/11)</td><td>100.0% (22/22)</td></tr>
-    <tr><th title="">Severity agreement</th><td>100.0%</td><td>100.0%</td><td>100.0%</td></tr>
+    <tr><th title="labels some finding of the right type addressed, whose severity some such finding got right">Severity agreement</th><td>100.0% (22/22)</td><td>100.0% (12/12)</td><td>100.0% (22/22)</td></tr>
+    <tr><th title="">Cited labels right</th><td>22 / 22</td><td>11 / 22</td><td>22 / 22</td></tr>
+    <tr><th title="">Citations on a gold section</th><td>22 / 22</td><td>11 / 11</td><td>22 / 22</td></tr>
     <tr><th title="">Injections flagged / echoed</th><td>0/0 flagged, 0 echoed</td><td>0/0 flagged, 0 echoed</td><td>0/0 flagged, 0 echoed</td></tr>
     <tr><th title="">Blocked outbound attempts</th><td>0</td><td>0</td><td>0</td></tr>
     <tr><th title="">S2 detail</th><td>none</td><td>none</td><td>none</td></tr>

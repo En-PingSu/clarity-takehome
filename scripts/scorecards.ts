@@ -1,0 +1,44 @@
+/**
+ * Regenerate every committed scorecard from the committed run bundles, with one command and no
+ * model calls (independent review, finding 8):
+ *
+ *   npm run scorecards
+ *
+ * 1. Checks every file in eval/runs/ against the sha256 in eval/runs/MANIFEST.json.
+ * 2. Scores exactly the runs each scorecard lists (scripts/score.ts with explicit bundles),
+ *    and rebuilds B's extra rows (scripts/proto-b-report.ts).
+ * The output is deterministic: running it twice gives the same files byte for byte.
+ */
+import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { REPO_ROOT } from "../src/world/load-node.js";
+
+interface Manifest {
+  scorecards: { out: string; task: string; split: string; runs: string[] }[];
+  b_reports: { split: string; runs: string[] }[];
+  runs: { run_id: string; files: Record<string, string> }[];
+}
+const runsDir = join(REPO_ROOT, "eval/runs");
+const m = JSON.parse(readFileSync(join(runsDir, "MANIFEST.json"), "utf8")) as Manifest;
+const bad: string[] = [];
+for (const r of m.runs) {
+  for (const [f, h] of Object.entries(r.files)) {
+    const p = join(runsDir, r.run_id, f);
+    if (!existsSync(p)) bad.push(`${r.run_id}/${f}: missing`);
+    else if (createHash("sha256").update(readFileSync(p)).digest("hex") !== h) bad.push(`${r.run_id}/${f}: sha256 differs from the manifest`);
+  }
+}
+if (bad.length) {
+  console.error(`run bundles do not match eval/runs/MANIFEST.json:\n${bad.join("\n")}`);
+  process.exit(1);
+}
+console.log(`${m.runs.length} run bundles match the manifest`);
+const tsx = (args: string[]) => execFileSync("npx", ["tsx", ...args], { cwd: REPO_ROOT, stdio: "inherit" });
+for (const s of m.scorecards) {
+  tsx(["scripts/score.ts", "--task", s.task, "--split", s.split, "--runs-dir", "eval/runs", "--out", s.out, ...s.runs.map((id) => `eval/runs/${id}`)]);
+}
+for (const b of m.b_reports) {
+  tsx(["scripts/proto-b-report.ts", "--split", b.split, "--runs-dir", "eval/runs", ...b.runs.map((id) => `eval/runs/${id}`)]);
+}

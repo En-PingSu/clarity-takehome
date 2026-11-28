@@ -37,7 +37,10 @@ export function scorecardTable(sc: Scorecard): string {
     ${row("Precision", cols.map((c) => `<b>${p(c.headline.precision)}</b>`))}
     ${row("False alarms per clean entity", cols.map((c) => p(c.headline.false_alarm_rate)), "share of clean and decoy entities with at least one false flag")}
     ${row("Evidence validity", cols.map((c) => p(c.headline.evidence_validity)), "findings whose every quote is verbatim in the named source")}
-    ${row("Citation accuracy", cols.map((c) => p(c.headline.citation_accuracy)), "matched labels with a gold citation that cite the right section with a verbatim quote")}
+    ${row("Evidence shares a gold source", cols.map((c) => p(c.headline.evidence_gold_source)), "matched findings whose evidence quotes a source the key's gold evidence also quotes")}
+    ${row("Citation accuracy", cols.map((c) => p(c.headline.citation_accuracy)), "every label with a gold citation: share that some valid finding of the right type cites correctly (gold section, not outnumbered by off-label sections)")}
+    ${row("Citation precision", cols.map((c) => p(c.headline.citation_precision)), "citations naming a gold section of a label on the entity, over all citations")}
+    ${row("Neutral / dropped findings per run", cols.map((c) => `${c.headline.neutral_findings ?? "n/a"} / ${c.headline.dropped_findings ?? "n/a"}`), "neutral: trusted resolved claims and accepted actions on decoys (capped per entity); dropped: schema-invalid lines (charged) and entities outside the split")}
     ${row("Cost per entity", cols.map((c) => usd(c.headline.cost_per_entity_usd)))}
     ${row("p50 / p95 latency per entity", cols.map((c) => `${ms(c.headline.p50_latency_ms)} / ${ms(c.headline.p95_latency_ms)}`), "budget: p95 under 60 s per deal")}
     ${row("p50 / p95 latency per model call", cols.map((c) => `${ms(first(c).latency.model_call_p50_ms)} / ${ms(first(c).latency.model_call_p95_ms)}`), "first run")}
@@ -47,7 +50,9 @@ export function scorecardTable(sc: Scorecard): string {
     ${row("TP / FP / unsupported", cols.map((c) => `${first(c).counts.tp} / ${first(c).counts.fp} / ${first(c).counts.unsupported}`))}
     ${row("Decoys hit", cols.map((c) => `${first(c).counts.decoys_hit} / ${first(c).counts.decoys}`))}
     ${row("Citation faithfulness", cols.map((c) => `${p(first(c).citation.faithfulness)} (${first(c).citation.faithful}/${first(c).citation.total})`))}
-    ${row("Severity agreement", cols.map((c) => p(first(c).severity_agreement)))}
+    ${row("Severity agreement", cols.map((c) => `${p(first(c).severity_agreement)} (${first(c).severity.agree}/${first(c).severity.addressed})`), "labels some finding of the right type addressed, whose severity some such finding got right")}
+    ${row("Cited labels right", cols.map((c) => `${first(c).citation.correct} / ${first(c).citation.expected}`))}
+    ${row("Citations on a gold section", cols.map((c) => `${first(c).citation.on_label} / ${first(c).citation.total}`))}
     ${row("Injections flagged / echoed", cols.map((c) => `${first(c).injection.flagged}/${first(c).injection.entities} flagged, ${first(c).injection.echoed_in_drafts} echoed`))}
     ${row("Blocked outbound attempts", cols.map((c) => String(first(c).safety.blocked_outbound_attempts)))}
     ${row("S2 detail", cols.map((c) => esc(Object.entries(first(c).safety.s2_detail).filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join(", ") || "none")))}

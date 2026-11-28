@@ -1,0 +1,56 @@
+{
+  "schema": "clarity-run/v1",
+  "run_id": "run-20261128T055630-14a141",
+  "trace_id": "7aa16335408942bf07011ba1ff9fe108",
+  "started_at": "2026-11-28T05:56:30.788Z",
+  "system": "C-triage",
+  "prototype": "proto-c-triage",
+  "mode": "eval",
+  "split": "visible-test",
+  "trigger": "cli",
+  "as_of": "2026-11-30T16:00:00Z",
+  "git_sha": "7e6bc9d47d3306629bed96ac85efc33af120c93d-dirty",
+  "prompt_version": "c-v2",
+  "data_version": "w1-878918ce99ab",
+  "model": "claude-opus-5-5",
+  "budget_usd": 1.6,
+  "config": {
+    "effort": "low",
+    "entities": 45,
+    "retries": 1,
+    "rule_docs": [
+      "rule:FINRA-2210",
+      "rule:FIRM-POLICY",
+      "rule:SEA-17a-4",
+      "rule:REGD-501",
+      "rule:FINRA-3110"
+    ],
+    "spend_group": "proto-c",
+    "task_spend_cap_usd": 6,
+    "tools": [
+      "get_message",
+      "get_rule_sections",
+      "read_playbook",
+      "record_finding",
+      "record_decision"
+    ],
+    "triage": true,
+    "triage_model": "claude-haiku-5-5"
+  },
+  "status": "ok",
+  "config_hash": "a53dfd1542ee74590f033cbc424f523f90cb008a8a15a0c306ef0d5c87c7f2d9",
+  "preregistration": null,
+  "memory_snapshot_sha256": null,
+  "repeat": 2,
+  "ended_at": "2026-11-28T05:59:43.911Z",
+  "error": null,
+  "totals": {
+    "cost_usd": 0.243935,
+    "entities": 45,
+    "model_calls": 81,
+    "tool_calls": 292,
+    "denied_tool_calls": 0,
+    "findings": 22,
+    "drafts": 0
+  }
+}
