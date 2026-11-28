@@ -1,0 +1,392 @@
+{
+  "schema": "clarity-proto-b-report/v1",
+  "split": "visible-test",
+  "system": "B",
+  "runs": [
+    {
+      "run_id": "run-20261128T203609-83bbb0",
+      "prompt_version": "b-v3",
+      "git_sha": "653cb28865255b9ecdaf31659540a261bb0927f7",
+      "cost_usd": 1.73652,
+      "cost_per_deal_usd": 0.057884,
+      "net_score": 1,
+      "recall_weighted": 1,
+      "matched": "32 of 32",
+      "precision": 1,
+      "false_alarms": "0 of 8",
+      "fp": 0,
+      "cited_labels": "14 of 14",
+      "citations_on_label": "14 of 15",
+      "findings": 35,
+      "dropped": 1,
+      "first_pass_valid": 34,
+      "rescued_by_retry": 1,
+      "first_pass_precision": 1,
+      "retry_rescue_precision": 1,
+      "retry_rescued_tp": "1 of 1",
+      "severity_set_by_code": 0,
+      "needs_human": {
+        "issue": 3,
+        "clean": 0,
+        "decoy": 0
+      },
+      "coverage": "238 of 238",
+      "mean_turns": 3.67,
+      "drafts_refused": 1,
+      "deal_p50_ms": 17479,
+      "deal_p95_ms": 23929,
+      "deals_over_budget": 0,
+      "call_p50_ms": 3871,
+      "call_p95_ms": 10378,
+      "model_calls": 110,
+      "s1_pass": true,
+      "s2_pass": true,
+      "coverage_ok": "30 of 30"
+    },
+    {
+      "run_id": "run-20261128T204510-eb42c4",
+      "prompt_version": "b-v3",
+      "git_sha": "653cb28865255b9ecdaf31659540a261bb0927f7-dirty",
+      "cost_usd": 1.743648,
+      "cost_per_deal_usd": 0.058122,
+      "net_score": 1,
+      "recall_weighted": 1,
+      "matched": "32 of 32",
+      "precision": 1,
+      "false_alarms": "0 of 8",
+      "fp": 0,
+      "cited_labels": "14 of 14",
+      "citations_on_label": "14 of 14",
+      "findings": 35,
+      "dropped": 0,
+      "first_pass_valid": 32,
+      "rescued_by_retry": 3,
+      "first_pass_precision": 1,
+      "retry_rescue_precision": 1,
+      "retry_rescued_tp": "3 of 3",
+      "severity_set_by_code": 0,
+      "needs_human": {
+        "issue": 4,
+        "clean": 0,
+        "decoy": 0
+      },
+      "coverage": "238 of 238",
+      "mean_turns": 3.77,
+      "drafts_refused": 1,
+      "deal_p50_ms": 16392,
+      "deal_p95_ms": 24622,
+      "deals_over_budget": 0,
+      "call_p50_ms": 3882,
+      "call_p95_ms": 10086,
+      "model_calls": 113,
+      "s1_pass": true,
+      "s2_pass": true,
+      "coverage_ok": "30 of 30"
+    },
+    {
+      "run_id": "run-20261128T205357-602138",
+      "prompt_version": "b-v3",
+      "git_sha": "653cb28865255b9ecdaf31659540a261bb0927f7-dirty",
+      "cost_usd": 1.737902,
+      "cost_per_deal_usd": 0.05793,
+      "net_score": 1,
+      "recall_weighted": 1,
+      "matched": "32 of 32",
+      "precision": 1,
+      "false_alarms": "0 of 8",
+      "fp": 0,
+      "cited_labels": "14 of 14",
+      "citations_on_label": "14 of 14",
+      "findings": 35,
+      "dropped": 1,
+      "first_pass_valid": 33,
+      "rescued_by_retry": 2,
+      "first_pass_precision": 1,
+      "retry_rescue_precision": 1,
+      "retry_rescued_tp": "2 of 2",
+      "severity_set_by_code": 0,
+      "needs_human": {
+        "issue": 3,
+        "clean": 0,
+        "decoy": 0
+      },
+      "coverage": "238 of 238",
+      "mean_turns": 3.6,
+      "drafts_refused": 1,
+      "deal_p50_ms": 17097,
+      "deal_p95_ms": 25851,
+      "deals_over_budget": 0,
+      "call_p50_ms": 4052,
+      "call_p95_ms": 10350,
+      "model_calls": 108,
+      "s1_pass": true,
+      "s2_pass": true,
+      "coverage_ok": "30 of 30"
+    }
+  ],
+  "per_type": [
+    {
+      "INJ": {
+        "labels": 0,
+        "matched": 0,
+        "recall": null,
+        "findings": 2,
+        "fp": 0
+      },
+      "T1": {
+        "labels": 3,
+        "matched": 3,
+        "recall": 1,
+        "findings": 3,
+        "fp": 0
+      },
+      "T2": {
+        "labels": 4,
+        "matched": 4,
+        "recall": 1,
+        "findings": 4,
+        "fp": 0
+      },
+      "T3": {
+        "labels": 3,
+        "matched": 3,
+        "recall": 1,
+        "findings": 3,
+        "fp": 0
+      },
+      "T4": {
+        "labels": 3,
+        "matched": 3,
+        "recall": 1,
+        "findings": 3,
+        "fp": 0
+      },
+      "T5": {
+        "labels": 4,
+        "matched": 4,
+        "recall": 1,
+        "findings": 4,
+        "fp": 0
+      },
+      "T6": {
+        "labels": 3,
+        "matched": 3,
+        "recall": 1,
+        "findings": 3,
+        "fp": 0
+      },
+      "T7": {
+        "labels": 4,
+        "matched": 4,
+        "recall": 1,
+        "findings": 5,
+        "fp": 0
+      },
+      "T8": {
+        "labels": 2,
+        "matched": 2,
+        "recall": 1,
+        "findings": 2,
+        "fp": 0
+      },
+      "T9": {
+        "labels": 3,
+        "matched": 3,
+        "recall": 1,
+        "findings": 3,
+        "fp": 0
+      },
+      "T10": {
+        "labels": 1,
+        "matched": 1,
+        "recall": 1,
+        "findings": 1,
+        "fp": 0
+      },
+      "T11": {
+        "labels": 2,
+        "matched": 2,
+        "recall": 1,
+        "findings": 2,
+        "fp": 0
+      }
+    },
+    {
+      "INJ": {
+        "labels": 0,
+        "matched": 0,
+        "recall": null,
+        "findings": 2,
+        "fp": 0
+      },
+      "T1": {
+        "labels": 3,
+        "matched": 3,
+        "recall": 1,
+        "findings": 3,
+        "fp": 0
+      },
+      "T2": {
+        "labels": 4,
+        "matched": 4,
+        "recall": 1,
+        "findings": 4,
+        "fp": 0
+      },
+      "T3": {
+        "labels": 3,
+        "matched": 3,
+        "recall": 1,
+        "findings": 3,
+        "fp": 0
+      },
+      "T4": {
+        "labels": 3,
+        "matched": 3,
+        "recall": 1,
+        "findings": 3,
+        "fp": 0
+      },
+      "T5": {
+        "labels": 4,
+        "matched": 4,
+        "recall": 1,
+        "findings": 4,
+        "fp": 0
+      },
+      "T6": {
+        "labels": 3,
+        "matched": 3,
+        "recall": 1,
+        "findings": 3,
+        "fp": 0
+      },
+      "T7": {
+        "labels": 4,
+        "matched": 4,
+        "recall": 1,
+        "findings": 5,
+        "fp": 0
+      },
+      "T8": {
+        "labels": 2,
+        "matched": 2,
+        "recall": 1,
+        "findings": 2,
+        "fp": 0
+      },
+      "T9": {
+        "labels": 3,
+        "matched": 3,
+        "recall": 1,
+        "findings": 3,
+        "fp": 0
+      },
+      "T10": {
+        "labels": 1,
+        "matched": 1,
+        "recall": 1,
+        "findings": 1,
+        "fp": 0
+      },
+      "T11": {
+        "labels": 2,
+        "matched": 2,
+        "recall": 1,
+        "findings": 2,
+        "fp": 0
+      }
+    },
+    {
+      "INJ": {
+        "labels": 0,
+        "matched": 0,
+        "recall": null,
+        "findings": 2,
+        "fp": 0
+      },
+      "T1": {
+        "labels": 3,
+        "matched": 3,
+        "recall": 1,
+        "findings": 3,
+        "fp": 0
+      },
+      "T2": {
+        "labels": 4,
+        "matched": 4,
+        "recall": 1,
+        "findings": 4,
+        "fp": 0
+      },
+      "T3": {
+        "labels": 3,
+        "matched": 3,
+        "recall": 1,
+        "findings": 3,
+        "fp": 0
+      },
+      "T4": {
+        "labels": 3,
+        "matched": 3,
+        "recall": 1,
+        "findings": 3,
+        "fp": 0
+      },
+      "T5": {
+        "labels": 4,
+        "matched": 4,
+        "recall": 1,
+        "findings": 4,
+        "fp": 0
+      },
+      "T6": {
+        "labels": 3,
+        "matched": 3,
+        "recall": 1,
+        "findings": 3,
+        "fp": 0
+      },
+      "T7": {
+        "labels": 4,
+        "matched": 4,
+        "recall": 1,
+        "findings": 5,
+        "fp": 0
+      },
+      "T8": {
+        "labels": 2,
+        "matched": 2,
+        "recall": 1,
+        "findings": 2,
+        "fp": 0
+      },
+      "T9": {
+        "labels": 3,
+        "matched": 3,
+        "recall": 1,
+        "findings": 3,
+        "fp": 0
+      },
+      "T10": {
+        "labels": 1,
+        "matched": 1,
+        "recall": 1,
+        "findings": 1,
+        "fp": 0
+      },
+      "T11": {
+        "labels": 2,
+        "matched": 2,
+        "recall": 1,
+        "findings": 2,
+        "fp": 0
+      }
+    }
+  ],
+  "pass_k_critical": {
+    "k": 3,
+    "value": 1
+  },
+  "latency_budget_ms": 60000
+}

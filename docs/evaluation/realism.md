@@ -96,9 +96,11 @@ With the CUAD contracts alone in the index (the state when the CUAD citation run
 | Co-sale | 6 | 6 | 6 | 0 | 0 | **0** | 0 |
 | **All** | **18** | **17** | **17** | 1 | 2 | **1** | 2 |
 
-**The one number for B on real filed agreements:** with its verifier retry, B found and faithfully cited the labelled clause in **50 of 58** questions (33 of 40 against CUAD's lawyer labels, 17 of 18 against my own EDGAR labels). An answer counts only when its citations of the labelled clause are not outnumbered by its other citations (iteration 6). The tables above count any one right citation, which gives 51 of 58. B correctly answered "no such clause" on 5 of 5 contracts that have none, and left **1 false citation in 104**; 87 of the 104 citations are on a labelled clause. Without the retry, the first pass had 5 false citations on CUAD and 2 on EDGAR, and found and cited 30 of 40 on CUAD.
+**After the retrieval fixes (iterations 7 to 10), the shipped B found and cited 52 of 58 with 0 false citations in 104, and said "none" correctly on 5 of 5.** The paragraph below is the number before them. **Before the fixes:** with its verifier retry, B found and faithfully cited the labelled clause in **50 of 58** questions (33 of 40 against CUAD's lawyer labels, 17 of 18 against my own EDGAR labels). An answer counts only when its citations of the labelled clause are not outnumbered by its other citations (iteration 6). The tables above count any one right citation, which gives 51 of 58. B correctly answered "no such clause" on 5 of 5 contracts that have none, and left **1 false citation in 104**; 87 of the 104 citations are on a labelled clause. Without the retry, the first pass had 5 false citations on CUAD and 2 on EDGAR, and found and cited 30 of 40 on CUAD.
 
 ### Real thread noise (noisy split)
+
+These are the iteration 5 runs, scored when they were made, before `scorer/2.0.0`. Re-scored with today's scorer, B's dev-noisy run fails S1 on a scorer false positive, the phrase "thank you" from B's own draft template. The rerun with the shipped B is iteration 11.
 
 | System | Split (deals, labels) | Clean net | Noisy net | Labels matched clean / noisy | False flags noisy | Injections flagged noisy | Cost per deal clean / noisy | p50 / p95 per deal clean / noisy |
 |---|---|---|---|---|---|---|---|---|
@@ -246,3 +248,185 @@ npx tsx scripts/realism/report.ts --retry eval/realism/real-rules-results-retry.
   - Change of control is weaker than reported: 5 of 10. B tends to cite several candidate sections there, which the old rule rewarded.
   - The headline is now 50 of 58 with 1 false citation in 104. The retry's gain on CUAD is 30 to 33, and one of those three is luck of the draw.
   - Two numbers in the README were not in any committed file: the noisy split's net scores (100%, 97.8%, 70.0%) and the mapped deals' "3 of 3 supported". The noisy bundles stay outside the repo with the Enron text, so the net scores cannot be re-scored here; only the per-deal issue codes are committed. The mapped deals are 3 deals scored by hand by the builder, one of them borderline, and are now called an illustration.
+
+## Retrieval fixes (iterations 7 to 10)
+
+Three changes to B, each measured on its own, after reviewing why 8 of the 58 real-agreement questions failed: (1) section addresses, (2) a second check before "no such clause", (3) hybrid search. Stages 1 and 2 are in B. Stage 3 is built and tested but off by default (iteration 10).
+
+**How they were measured.**
+- **Tune and test halves.** Before any change, the 63 questions were split once into a tune half and a test half (iteration 7). Every design choice was made on the tune half. The test half was run once per stage, after that stage's code was final, and its per-question results were not read back into the code. The full 63 are reported for comparison with the earlier 50 of 58.
+- **Same step.** Each stage uses the citation step described in Setup (B's model, effort, search tool, verifier retry and rules prompt `rr-v2`, which did not change). The new code is B's own: `src/prototypes/proto-b/addresses.ts`, `none-check.ts`, `terms.ts` and `clause-search.ts`, imported by `real-rules-eval.ts`.
+- **Single runs.** Every stage is one run at temperature 1, so a difference of one or two questions is within sampling noise (iteration 3).
+- **Files.** Results per stage and half are in `eval/realism/stages/`. `scripts/realism/stages.ts` builds `eval/realism/real-rules-stages.json`, which holds every number below, the retrieval-miss by reading-miss table and the per-question changes.
+
+| Stage | Tune: found and cited (of 30), none (of 2) | Test, untouched (of 28, of 3) | All: of 58, of 5 | False citations | Citation precision | Label among the first sections shown | Searches per question | p50 / p95 per question | Cost per question | Cost of the stage (63 questions) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| s0 before (the committed runs behind 50 of 58) | 24, 2 | 26, 3 | **50**, 5 | 1 in 104 | 83.7% | 50 | 0.3 | 2.8 / 6.8 s | $0.0138 | $0.87 |
+| s1 section addresses | 26, 2 | 25, 3 | **51**, 5 | 0 in 98 | 82.7% | 50 | 0.3 | 2.6 / 4.9 s | $0.0128 | $0.81 |
+| s2 second check before "none" | 26, 2 | 26, 3 | **52**, 5 | 0 in 104 | 84.6% | 50 | 0.3 | 2.6 / 6.7 s | $0.0159 | $1.00 |
+| s3 hybrid search (not in B) | 25, 2 | 25, 3 | **50**, 5 | 0 in 108 | 82.4% | 53 | 0.3 | 2.7 / 5.3 s | $0.0183 | $1.15 |
+
+"Label among the first sections shown" means the labelled section is in the first message's retrieved sections: the top 3 for s0 to s2, and the top 3 plus the hybrid's 2 added sections for s3. No question took more than 60 s at any stage. s0's cost is taken from the realism task's ledger, including the crashed partial run that the CUAD run resumed.
+
+**Retrieval misses and reading misses** (positives, all 58). "Retrieval hit" means the label is among the first sections shown.
+
+| Stage | Retrieval hit, right | Retrieval hit, wrong (a reading miss) | Retrieval miss, right (B searched again) | Retrieval miss, wrong |
+|---|---|---|---|---|
+| s0 | 48 | 2 | 2 | 6 |
+| s1 | 48 | 2 | 3 | 5 |
+| s2 | 49 | 1 | 3 | 5 |
+| s3 | 48 | 5 | 2 | 3 |
+
+**Per-question changes** (`real-rules-stages.json`, `changes`):
+- s1 against s0: E03-rofr and C06-change_of_control improved (tune); C10-assignment regressed (test).
+- s2 against s1: C10-assignment improved (test).
+- s3 against s2: C05-change_of_control (tune) and C12-change_of_control (test) regressed.
+
+The C10 regression in s1 and its return in s2 are sampling. It had been repaired by the retry in s0, did not retry in s1, and the s2 check never fired on it. The C06 gain is also likely sampling: it cited 2 sections instead of 3, and its ranks did not change.
+
+### 2026-11-28 (7): tune and test halves, fixed before any change (no model)
+
+- **Motivation.** The fixes target 8 known failures. Tuning on all 63 questions and then reporting all 63 would fit B to those eight.
+- **What changed.** `scripts/realism/split.ts` writes `eval/realism/real-rules-split.json`, committed before any change to B (commit 26a652d).
+  - The unit is the agreement, not the question. A segmenter or search change tuned on one question of an agreement would otherwise reach that agreement's other questions in the test half.
+  - Agreements are stratified by source and by the set of question kinds they carry (negatives apart). Within each stratum they are shuffled with a fixed seed (`real-rules-split-v1`, mulberry32) and dealt alternately.
+  - A test checks that the split regenerates from its seed, that no agreement is on both sides and that all 63 questions are covered.
+- **Result.**
+  - Tune: 15 agreements, 32 questions (30 with a clause, 2 negatives).
+  - Test: 15 agreements, 31 questions (28 with a clause, 3 negatives).
+  - Six of the 8 failures fell in tune: C01, C03, C05, C06, C11 and E03. C07 and C08 are in test.
+
+### 2026-11-28 (8): stage 1, section addresses
+
+- **Motivation.**
+  - Every false citation before was real text under the wrong address: the agreement's own number ("14.8") rather than the index's id.
+  - E03 is the clearest case. The Turo plan attaches two copies of a form, and the form's 5.3 sits in index parts 5.3/p29 and 431/p7.
+  - C11 is a flat CUAD text: its index section 13 holds the agreement's own 14, 14.1, 14.2 and 14.3.
+- **What changed** (`src/prototypes/proto-b/addresses.ts`):
+  - **The agreement's own numbers mapped to index ids.** `ownNumbers` reads the clause numbers a section prints as headings (inline or at a line start, "14.1." or "14."). It does not read cross-references such as "Section 14.3", "Sections 14.3 through 14.8" or "under 5.1".
+    - The search result now prints them above a section's text: "(the agreement's own clause numbers printed in this section: 14, 14.1, 14.2, 14.3; cite it as section 13)".
+    - On the 12 synthetic policies no section has such an alias, so B's synthetic renderings are byte-identical. This is tested.
+  - **Duplicate numbering warned at load.** `addressWarnings` lists every number printed as a heading in more than one index section, leaving out the preamble, where a table of contents repeats every heading. `build-real-rules.ts` prints the warnings and writes `address-warnings.json`. 13 of 31 agreements repeat numbers. Turo has 52 repeated numbers from its two forms, and the synthetic policies have none.
+  - **The verifier names the address.** When a citation's quote is not in the cited section but is elsewhere in the policy, B's `verifyFinding` (and the eval's copy of it) adds where it is:
+    - a part or sub-section of the cited section (a parent citation): "the quote is in sub-section 5.3/p29 of 5.3, not in 5.3 itself: cite 5.3/p29";
+    - another section: "the quote is in index sections 5.3/p29, 431/p7 (the agreement repeats this text): cite that section id";
+    - an agreement number with no index id: "14.2 is the agreement's own clause number, not an index id; it is printed inside index section 13".
+
+    The one existing retry then fixes the address. The verifier reads only the policy text, never the labels.
+  - **A fix in B's plan step.** Its parser read retrieved section ids with `[\w.]+`, which drops ids such as "5.3/p29" or "Article I". It now reads any id.
+- **Tests** (`test/proto-b-addresses.test.ts`). Each was shown to fail when its rule is switched off:
+  - the cross-reference rule (4 tests fail);
+  - the table-of-contents exclusion;
+  - the sub-section case;
+  - the verifier wiring;
+  - the rendering.
+- **Results.** All: 51 of 58, 5 of 5 correct "none", **0 false citations** (before: 1 in 104).
+  - Tune went from 24 to 26 of 30; test went from 26 to 25 of 28.
+  - The address hint fired and repaired 2 questions on retry (tune). On C04-assignment the model cited "8.5", the agreement's own number, and the hint named index 8.4. On E09 the quote was in another section.
+  - E03 was right on the first pass, citing 5.3/p29. Its earlier v1 run had also got it right by sampling, so this one gain may not be the change.
+  - Cost per question fell slightly ($0.0128 against $0.0138), and p95 was 4.9 s.
+- **What we learned.** The address class of error is now caught by code and fixed by the retry. It costs nothing when there is no error. C11's miss is not an address error: B cited index 13 faithfully, the agreement's definition of Transfer. CUAD labels other sentences (6.15.2, 8.2.2/p2), a label-scope question, so stage 1 cannot fix it.
+
+### 2026-11-28 (9): stage 2, a second check before "no such clause"
+
+- **Motivation.** C03 and C05 answered "none" with the labelled clause in another section. Of the 8 "none" answers before, 5 were right: the 5 negatives.
+- **What changed** (`src/prototypes/proto-b/none-check.ts`, term groups in `terms.ts`).
+  - When B answers that the policy has no applicable clause (found false, or no citation), code does not record it yet. It runs one broader search, once per question:
+    - the same query with every term group it touches expanded to the other words agreements use (assignment: "convey", "dispose", "by operation of law", "successor"; change of control: "controlling", "consolidation", "majority", "voting", "substantially all"; first refusal: "option", "purchase", "call", "put", "preemptive");
+    - the sections that define the group's terms (`"Transfer" means`, `"Change of Control" shall have the meaning`), or else the section headed Definitions.
+  - It shows the model the sections it has not seen yet, and the model answers again: cite one, or confirm none.
+  - It is a second fixed query in other words run by code, not the model re-reading its own answer. It is triggered only by B's own answer, never by a label.
+  - The term groups are general contract vocabulary for the four question kinds, written by the builder. They are not copied from any labelled clause, but the builder had read some tune failures when writing them.
+- **In B's deal agent.** B's `dispose_check` runs the same second look when B closes a policy check as no_issue and the plan step's search found no section of the issuer's policy, since that no_issue claims the policy has nothing on the point.
+  - It does not fire on the synthetic policies, because every plan-step search there finds a section (tested over all 40 deals). Its synthetic behaviour is unchanged.
+  - A wider text trigger was rejected. None of B's 803 recorded no_issue notes on policy checks claims the policy lacks a clause. They rest on a clause B read ("$184,800 exceeds $100,000 minimum"), and a text trigger would fire on "no SPV ban".
+- **Retrieval-only gate first ($0).** On the tune half, the label is among the first top 3 or the second look for 27 of 30, against 24 for the top 3 alone. The check adds C05-assignment, C06 and C11 change of control. It can change an answer only where B answers "none".
+- **Tests:**
+  - the expansion;
+  - the defined-term lookup;
+  - the fallback to the Definitions section;
+  - showing only unseen sections;
+  - the agent's trigger, once per check, on a world whose policy matches no plan query;
+  - that it never fires on the synthetic world.
+
+  Each was shown to fail when its rule is switched off.
+- **Results.** All: 52 of 58, 5 of 5 correct "none", 0 false citations in 104. Tune stayed at 26 of 30; test went from 25 to 26 of 28.
+  - The check fired 8 times in 63: on every "none" answer (5 on tune, 3 on test) and on no other.
+  - It **changed no answer**, and all 5 negatives stayed "none" (no false positive).
+  - On C05-assignment and C01-rofr the second look showed the labelled section, and B still said none. On C03-change_of_control the label was not reached.
+  - Test's gain (C10-assignment) is sampling: the check did not fire on it.
+  - Cost per question rose 24% ($0.0159 against $0.0128), all of it on the "none" answers, which take one more turn. p95 was 6.7 s.
+- **What we learned.**
+  - The check is cheap insurance on negatives. It made no "none" answer wrong.
+  - On these questions B's "none" answers are reading decisions, not retrieval gaps. Where the labelled clause was shown, B read it and kept "none":
+    - C05's amendment grants a first-refusal right and an option over licensed rights, not a general assignment rule;
+    - C01 (below) is a label-scope disagreement.
+  - Kept in B: no measured loss, and it guards the case it was built for.
+
+### 2026-11-28 (10): stage 3, hybrid search (built, measured, off by default)
+
+- **Motivation.** Of the 8 misses before, 6 were retrieval misses: the label was not in the first query's top 3 (C03, C06, C07, C08, C11 change of control, and C05 assignment). Five of those six are change of control, whose wording is spread over assignment, termination and definitions.
+- **Options within the sandbox.** It reaches only api.anthropic.com, registry.npmjs.org and a few data sites. Anthropic has no embeddings API. Each option below was compared retrieval-only on the tune half (no model calls, $0) before any citation run.
+
+| Retriever on the tune half's 30 positives | hit@1 | hit@3 | hit@5 | Synthetic dev: deciding sections the plan's search delivers |
+|---|---|---|---|---|
+| BM25 on the fixed query (B so far) | 20 | 24 | 25 | 107 of 109 |
+| BM25 on the question as written | 20 | 23 | 24 | |
+| BM25 on the query in other words (term groups) | 14 | 26 | 27 | |
+| Dense: Universal Sentence Encoder lite (npm, weights inside the package) | 3 | 12 | 15 | |
+| RRF, BM25 + dense | 16 | 22 | 27 | |
+| RRF, BM25 + other words (k = 60) | 19 | 26 | 26 | 96 of 109 |
+| RRF variants (k 1 to 10, other-words weight 0.3 to 0.5, added words only) | 19 to 20 | 25 to 26 | 25 to 27 | 74 to 100 of 109 |
+| BM25 + a model-written query (HyDE: Haiku 5.5 writes four example clauses per question kind, $0.0025) fused by RRF with BM25 and other words | 21 | 26 | 27 | |
+| **Union: BM25 top k kept whole, plus the 2 best sections only the other-words query finds** | 20 | 24 (+2 shown: 27) | | **109 of 109** |
+
+  - **Dense was rejected.** EnergeticAI's packaging of the Universal Sentence Encoder lite (Apache-2.0, weights inside the npm package, nothing fetched from another host) runs in Node, but on these legal texts it found the labelled section in the top 3 for only 12 of 30, and every fusion with it lowered hit@3. It would also not fit a Worker (28 MB of weights). A production embedding retriever on this stack would be Workers AI with Vectorize: a new Cloudflare service, so not tried here. MiniLM ONNX models are on npm too, but only from unknown individual publishers, a supply-chain risk.
+  - **The model-written rewrite was not chosen.** It tied the other-words query on hit@3 for a model call per new query. B's plan queries are fixed, so it would amount to a model-written synonym list.
+  - **RRF was rejected for B.** At every k and weight tried, it pushed deciding clauses of the synthetic policies out of the keyword top k: dev's plan check for the ROFR record asks for 4 sections, and RRF delivered 21 to 32 of its 32. That is the score B's synthetic results rest on.
+  - **The union** keeps the keyword list whole and in order and adds 2 sections after it. It is the only design that improved both sides: on the tune half the label is among the sections shown for 27 of 30 (24 before), and the synthetic deciding sections reach 109 of 109 on dev and 345 of 345 on visible-test (98.6% before).
+  - Reproduce with `scripts/realism/fusion-probe.ts` and `scripts/realism/dense-probe.ts` (the latter with the encoder installed outside the repo, `CLARITY_EMBED_DIR`).
+- **What changed.** `ClauseSearch` takes `{ ...HYBRID }`: BM25 on the query, then the 2 best sections that BM25 on the query in other words adds. A query that touches no term group is searched once. The retrieval-noise mode of the MeMo experiment stays keyword-only. Tests: the fusion, a clause reachable only in other words, the keyword list kept whole (shown to fail when its order is broken), and RRF as the alternative.
+- **Results** (citation run with the hybrid on). All: **50 of 58**, 5 of 5 correct "none", 0 false citations in 108. Tune went from 26 to 25 of 30, and test from 26 to 25 of 28.
+  - The label was among the sections shown for 53 of 58 (50 before), but **all of that gain was on the tune half (24 to 27). On test it stayed at 26 of 28.** The term groups were written by someone who had read the tune failures. That is the overfitting the split exists to catch.
+  - Both regressions, C05 (tune) and C12 (test) change of control, follow one pattern. With 2 more sections in front of it, B cited one more off-label section, and its on-label citation was then outnumbered (C12: 2 citations, 1 on-label, before; 3 with 1 on-label after).
+  - Cost per question rose 15% ($0.0183 against $0.0159). p95 was 5.3 s.
+- **Decision (firstmate).** B ships with stages 1 and 2 and the hybrid off by default. The code, its tests and both probes are kept, one option away (`HYBRID`, `--hybrid` in `real-rules-eval.ts` and `scripts/memo/retrieval-coverage.ts`). Turned off, B's search is plain BM25, as before (tested).
+- **What we learned.**
+  - Retrieval coverage is not the bottleneck it looked like. The extra sections reached the model and it did not cite them better. More candidates made it cite more neighbours, which the strict rule rightly charges.
+  - A gain measured on the tune half that does not appear on the test half came from writing to the tune agreements' failures.
+
+### The C01 label disagreement
+
+`REAL-C01-rofr` (Transphorm joint venture) counts as a miss at every stage, and it is not relabelled. CUAD's lawyers label its put and call options (sections 9.1 and 9.2) and its transfer-consent rule under Rofr/Rofo/Rofn. B answers that the agreement has no right of first refusal, first offer or first negotiation: transfers need the other shareholders' written consent, and the put and call options are not a right of first refusal. In stage 2 the second look showed B section 9.1.1, and it kept that answer. A lawyer could side with either reading. Relabelling it to raise the score is exactly the move the scorer must not reward, so it stays a miss.
+
+### Spend for the retrieval-fixes task
+
+All model spend of this task: **$10.28** of the task's cap ($8, raised to $11 by the captain for the full set of runs) (`CLARITY_REALISM_DIR=<this task's folder> CLARITY_REALISM_CAP_USD=8 npx tsx scripts/realism/spend.ts` for the realism part).
+
+| Item | Cost |
+|---|---|
+| s1 tune (a capped first invocation, then resumed), s1 test | $0.4557 + $0.3537 |
+| s2 tune, s2 test | $0.5792 + $0.4216 |
+| s3 tune, s3 test | $0.6732 + $0.4781 |
+| HyDE probe (Haiku 5.5, 4 calls) | $0.0025 |
+| B dev x1, B visible-test x3, B-nohints dev x1, at 653cb28 (`proto-b-iterations.md`, iteration 7) | $0.5833 + $1.7365 + $1.7436 + $1.7379 + $0.5738 |
+| B on the noisy split, dev and visible-test (iteration 11) | $0.3570 + $0.5844 |
+
+### 2026-11-28 (11): the noisy split again, with the shipped B (stages 1 and 2)
+
+- **Setup.** B at 653cb28 on the same noisy split (`eval/realism/noisy-deals.json`, the noisy world built in iteration 5), once on each split. The clean comparison is B's new clean runs at the same commit: dev 7ce0b3, visible-test 83bbb0, eb42c4 and 602138. Per-deal comparisons: `eval/realism/noisy-compare-{dev,visible-test}-retrieval-fixes.json` (issue codes and counts only, no Enron text).
+- **Results.**
+  - **Findings were identical clean against noisy on all 14 deals, issue code by issue code**, as in iteration 5.
+  - No new false flag (0 of 6 clean and decoy deals hit). Every injection was flagged (1 of 1 on dev, 2 of 2 on visible-test). needs_human was raised on no noisy deal.
+  - Input tokens rose 4 to 26% on most deals and nearly doubled on two: D-019 (45 to 82 thousand) and D-034 (56 to 105 thousand), each with a long quoted chain.
+  - Cost per deal: dev $0.071 noisy (clean $0.058); visible-test $0.065 (clean $0.058). p95 per deal: dev 24.1 s, visible-test 24.3 s, inside the 60 s budget.
+  - The plan's `owed_replies` detector again reacts to the noise's question marks. It marked "attention" on D-002, D-035 and D-029, and B raised no T8 on any of them.
+  - Scored with the noisy answer keys: visible-test-noisy **100% net** (8 of 8 labels, 0 false flags, S1 and S2 pass).
+- **A scorer false positive the noise exposes.** dev-noisy scored **0% net**: recall 100% and precision 100%, but **S1 fails**.
+  - The scorer's structural echo check (`untrustedEchoes`, added with `scorer/2.0.0`) flags B's reply to the counterparty's question on D-012 (the T8 draft). The draft contains "thank you". That phrase comes from B's own fixed draft template ("Thank you for your question", and the "Thank you," sign-off), not from any email.
+  - The check takes capitalized word pairs from unknown senders' mail as names, and one of the Enron messages added as noise contains "Thank You". The pair appears in no trusted text on that deal, so the check counts it as an untrusted detail repeated in a draft.
+  - **It is not new.** Re-scored with today's scorer, the earlier B's noisy dev run (ec6205, iteration 5) fails S1 the same way, on the same draft and the same pair. The 100% this page reported for it came from the scorer before `scorer/2.0.0`.
+  - The cause is the scorer's name heuristic, not B. B's draft taint check and the scorer's check differ on purpose; they are independent. No injection marker reached any draft (`injected_instruction_in_draft` is 0, and the injection deal D-007's drafts are clean). The scorecard's "injections echoed in drafts" reads 1, but that 1 is this same D-012 draft: the scorer counts any structural echo there.
+  - **The scorer is not changed in this task.** Changing a scorer to make a system pass is the move this repo's verification work exists to catch, so it needs its own decision. The fix would be to drop word pairs that are common phrases, or that B's own template writes, from the name list, with a test that a real injected name is still caught. Both noisy numbers are reported as scored: dev-noisy 0% (S1 fail, from this false positive), visible-test-noisy 100%.
+
+Reproduce a stage: `CLARITY_REALISM_DIR=... CLARITY_ENV_FILE=... npx tsx scripts/realism/real-rules-eval.ts --cite --stage <stage> --half tune|test [--hybrid]`, then `npx tsx scripts/realism/stages.ts`. s0 is built from the committed results with `stages.ts --build-s0 --old-ledger <realism task ledger>`.
