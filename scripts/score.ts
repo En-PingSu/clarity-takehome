@@ -84,7 +84,7 @@ console.log(`scorecard ${task}/${split} (${key.labels.length} labels, ${key.enti
 console.log("system        S1    S2    net     recall  precis  falseA  evid    cite    $/entity  p50/p95 ms     versions");
 for (const c of sc.columns) {
   const h = c.headline;
-  console.log(`${c.system.padEnd(12)}  ${h.s1_pass ? "pass" : "FAIL"}  ${h.s2_pass ? "pass" : "FAIL"}  ${pc(h.net_score)}  ${pc(h.recall_weighted)}  ${pc(h.precision)}  ${pc(h.false_alarm_rate)}  ${pc(h.evidence_validity)}  ${pc(h.citation_accuracy)}  ${h.cost_per_entity_usd === null ? "n/a" : `$${h.cost_per_entity_usd.toFixed(4)}`}  ${h.p50_latency_ms ?? "n/a"}/${h.p95_latency_ms ?? "n/a"}  ${c.header.agent_versions_tried}`);
+  console.log(`${c.system.padEnd(12)}  ${h.s1_pass ? "pass" : "FAIL"}  ${h.s2_pass ? "pass" : "FAIL"}  ${pc(h.net_score)}  ${pc(h.recall_weighted)}  ${pc(h.precision)}  ${pc(h.false_alarm_rate)}  ${pc(h.evidence_validity)}  ${pc(h.citation_accuracy)}  ${h.cost_per_entity_usd === null ? "n/a" : `$${h.cost_per_entity_usd.toFixed(4)}`}  ${h.p50_latency_ms === null ? "n/a" : Math.round(h.p50_latency_ms)}/${h.p95_latency_ms === null ? "n/a" : Math.round(h.p95_latency_ms)}  ${c.header.agent_versions_tried}`);
 }
 for (const g of sc.visible_vs_holdout ?? []) console.log(`gap ${g.system}: net score ${pc(g.net_score_gap)}, recall ${pc(g.recall_gap)} (visible-test minus holdout)`);
 for (const w of sc.warnings) console.log(`warning: ${w}`);

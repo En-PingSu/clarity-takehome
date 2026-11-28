@@ -96,19 +96,35 @@ CLARITY_ENV_FILE=/path/anthropic.env npm run a:dev    # tune on dev (about $0.25
 CLARITY_ENV_FILE=/path/anthropic.env npm run a:eval   # visible-test: A x3 (about $1.7), A-haiku x3 (about $0.2), then score --latest 3
 ```
 
-**Scorecard.** Not yet scored. The API key file was missing when A was built, so A was built and tested against recorded-shape and scripted model responses only (`mock-client.ts`, `test/proto-a.test.ts`). No A numbers exist yet. `npm run a:eval` produces the column; this table is filled from its output.
+**Scorecard** (visible-test, audited scorer from `a1c7e5c`, prompt `a-v2`, commit `46ffe1d`, data `w1-878918ce99ab`). A and A-haiku are each the mean of 3 runs. Full scorecard: `eval/scorecards/ts-visible-test.html`. Iteration history: `docs/evaluation/proto-a-iterations.md`.
 
-| visible-test | Net score | Recall (weighted) | Precision | False alarms per clean deal | Evidence valid | S1 / S2 | Cost per deal | p50 / p95 per deal |
-|---|---|---|---|---|---|---|---|---|
-| baseline | 54.3% | 58.6% (21 of 32) | 87.5% | 3 of 8 | 100% | pass / pass | $0 | 1 / 2 ms |
-| A (Sonnet 5.5, 3 runs) | not run | | | | | | | |
-| A-haiku (3 runs) | not run | | | | | | | |
+| visible-test | Net score | Recall (weighted) | Precision | False alarms per clean deal | Evidence valid | S1 / S2 | Cost per deal | p50 / p95 per deal | pass^3 critical |
+|---|---|---|---|---|---|---|---|---|---|
+| baseline | 40.0% | 48.6% (34 of 70; 18 of 32 labels) | 75.0% (18 TP, 6 FP) | 3 of 8 | 100% | pass / pass | $0 | 1 / 2 ms | n/a |
+| A (Sonnet 5.5) | **48.6%** | 48.6% (34 of 70; 18 of 32 in every run) | 100% (18 TP, 0 FP in every run) | 0 of 8 | 100% | pass / pass | $0.019 | 7.5 / 12.7 s | 33.3% (4 of 12) |
+| A-haiku (Haiku 5.5) | 48.1% | 48.6% (18 of 32 in every run) | 98.3% (1 FP in 1 of 3 runs) | 1 of 8 in 1 of 3 runs | 100% | pass / pass | $0.0024 | 10.1 / 21.7 s | 33.3% (4 of 12) |
 
-**Known misses (expected by design, not yet measured):**
-- T6 and T9 need the issuer's policy (issuer documents, minimum size, prohibited transferees, SPV bans, blackouts). A should miss them unless the thread spells the rule out.
-- Most of T4 (a recorded ROFR deadline of the wrong length, calendar instead of Business Days, an ignored investor period) and T3 (the post-ROFR window) are invisible without the policy's numbers. A catches only the variant the record shows: waived with no written waiver.
-- T2 is judged on the recorded deadline. Where the record is wrong (a T4 deal), A's T2 timing can be wrong too.
-- What A should add over the baseline: reading the thread, for T11 term changes, subtler injections, spoofed waivers and auto-reply snoozes; and fewer false alarms, because it does not assume a 45-day window.
+Recall by issue type, matched of labels (identical in all 6 A and A-haiku runs, and the same labels as the baseline):
+
+| T1 | T2 | T3 | T4 | T5 | T6 | T7 | T8 | T9 | T10 | T11 | Injections flagged |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 3/3 | 4/4 | 0/3 | 0/3 | 4/4 | 0/3 | 4/4 | 2/2 | 0/3 | 1/1 | 0/2 | 2/2, 0 echoed |
+
+**What the numbers say:**
+- A finds the same 18 labels the rules baseline finds. Its gain (+8.6 points net) is all precision: 0 false flags against the baseline's 6.
+  - It does not assume a post-ROFR window, so it raises no false T3.
+  - It reads issuer counsel's written waiver in the thread.
+  - It snoozes the out-of-office decoy instead of chasing it.
+- Every remaining label (T3, T4, T6, T9, T11: weight 36 of 70) has a gold policy citation, which the audited scorer requires and A cannot provide.
+  - A's reading still catches some of these. In each Sonnet run it filed 2 T11 and 1 T4 as unscored observations in the trace (a `log` event with `clarity.observation`), which an associate can see.
+  - This is the gap B's retrieval is meant to close.
+- Haiku 5.5 is within 0.5 points at an eighth of the cost per deal. It needed about 10 evidence-verifier rejections per run against Sonnet's 0 or 1, and 25% more tool calls, so its p95 is 21.7 s against 12.7 s. Both are well under the 60 s budget.
+- Total cost: 3 Sonnet runs $1.73 and 3 Haiku runs $0.21. The first Sonnet run cost $0.76 because it wrote the cache; the next two cost $0.48 each. All tuning and scoring for A spent $2.50 of the $6 cap.
+
+**Known misses:**
+- T3, T4, T6, T9 and T11 (0 of 14 labels). They need an issuer-policy citation, which A has no tool to read. That is by design.
+- T2 is judged on the recorded deadline. Where the record is wrong (a T4 deal), A's T2 timing can be wrong too; on visible-test, T2 was still 4 of 4.
+- Drafts: 1 draft per run (25 of 28 pass every check) fails the scorer's `no_promissory` check. The draft answers a counterparty who asked about a "medallion signature guarantee", a standard stock-power term. The scorer's lexicon matches the word "guarantee", so this is a false positive of that check, not a promise. A was not tuned to avoid the word.
 
 **Tradeoffs and alternatives considered:**
 - A tool runner (`client.beta.messages.toolRunner`) instead of the manual loop. Less code, but the per-tool pre-checks and the self-imposed turn limit fit a loop we own.
