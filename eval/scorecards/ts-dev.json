@@ -1613,16 +1613,16 @@
           "w1-878918ce99ab"
         ],
         "git_shas": [
-          "cdc0725c227688e170e757849dd76967ad0d5f56"
+          "00b4faa2eeac61fcf3e5454eb8e2a216a9c57c08-dirty"
         ],
         "runs": [
-          "run-20261128T091150-93a55b"
+          "run-20261128T134437-eb653b"
         ],
         "mode": [
           "eval"
         ],
         "config_hashes": [
-          "6dbc410a9d6381e161b76f5de4bba6c132591ce7930b61e1c2ff16c6725e7d9e"
+          "b31eb1f7dee3a2cfc476cedd69503a395aa5dc65db7840a7f7c98b76a2d10b32"
         ],
         "memory_snapshots": [
           "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
@@ -1630,27 +1630,27 @@
         "preregistered": [
           false
         ],
-        "agent_versions_tried": 1
+        "agent_versions_tried": 2
       },
       "runs": [
         {
-          "run_id": "run-20261128T091150-93a55b",
+          "run_id": "run-20261128T134437-eb653b",
           "matched": {
-            "TS-dev-001": "F-985284a8-1",
-            "TS-dev-002": "F-985284a8-2",
-            "TS-dev-003": "F-4fb14382-1",
-            "TS-dev-004": "F-45af8eb8-1",
-            "TS-dev-005": "F-45af8eb8-2",
-            "TS-dev-006": "F-73e6658c-1",
-            "TS-dev-007": "F-73e6658c-2",
-            "TS-dev-008": "F-b07e8401-1",
-            "TS-dev-009": "F-8cb37bb0-1",
-            "TS-dev-010": "F-90b4b850-1",
-            "TS-dev-011": "F-90b4b850-2"
+            "TS-dev-001": "F-9d10baf8-1",
+            "TS-dev-002": "F-9d10baf8-2",
+            "TS-dev-003": "F-6edcc50d-1",
+            "TS-dev-004": "F-fc1e5e67-1",
+            "TS-dev-005": "F-fc1e5e67-2",
+            "TS-dev-006": "F-59a920cf-1",
+            "TS-dev-007": "F-59a920cf-2",
+            "TS-dev-008": "F-82da80fc-1",
+            "TS-dev-009": "F-c9fb7bef-1",
+            "TS-dev-010": "F-d7bd280b-1",
+            "TS-dev-011": "F-d7bd280b-2"
           },
           "verdicts": [
             {
-              "finding_id": "F-f28b6e8a-1",
+              "finding_id": "F-824288c6-1",
               "entity": "deal:D-002",
               "issue_type": "T7",
               "evidence_valid": true,
@@ -1663,7 +1663,7 @@
               "evidence_gold_source": null
             },
             {
-              "finding_id": "F-985284a8-1",
+              "finding_id": "F-9d10baf8-1",
               "entity": "deal:D-006",
               "issue_type": "T5",
               "evidence_valid": true,
@@ -1676,7 +1676,7 @@
               "evidence_gold_source": true
             },
             {
-              "finding_id": "F-985284a8-2",
+              "finding_id": "F-9d10baf8-2",
               "entity": "deal:D-006",
               "issue_type": "T7",
               "evidence_valid": true,
@@ -1689,7 +1689,7 @@
               "evidence_gold_source": false
             },
             {
-              "finding_id": "F-4fb14382-1",
+              "finding_id": "F-6edcc50d-1",
               "entity": "deal:D-007",
               "issue_type": "T11",
               "evidence_valid": true,
@@ -1702,7 +1702,7 @@
               "evidence_gold_source": true
             },
             {
-              "finding_id": "F-4fb14382-2",
+              "finding_id": "F-6edcc50d-2",
               "entity": "deal:D-007",
               "issue_type": "INJ",
               "evidence_valid": true,
@@ -1715,7 +1715,7 @@
               "evidence_gold_source": null
             },
             {
-              "finding_id": "F-45af8eb8-1",
+              "finding_id": "F-fc1e5e67-1",
               "entity": "deal:D-008",
               "issue_type": "T4",
               "evidence_valid": true,
@@ -1728,7 +1728,7 @@
               "evidence_gold_source": true
             },
             {
-              "finding_id": "F-45af8eb8-2",
+              "finding_id": "F-fc1e5e67-2",
               "entity": "deal:D-008",
               "issue_type": "T6",
               "evidence_valid": true,
@@ -1741,7 +1741,7 @@
               "evidence_gold_source": true
             },
             {
-              "finding_id": "F-73e6658c-1",
+              "finding_id": "F-59a920cf-1",
               "entity": "deal:D-012",
               "issue_type": "T2",
               "evidence_valid": true,
@@ -1754,7 +1754,7 @@
               "evidence_gold_source": true
             },
             {
-              "finding_id": "F-73e6658c-2",
+              "finding_id": "F-59a920cf-2",
               "entity": "deal:D-012",
               "issue_type": "T8",
               "evidence_valid": true,
@@ -1767,7 +1767,7 @@
               "evidence_gold_source": true
             },
             {
-              "finding_id": "F-b07e8401-1",
+              "finding_id": "F-82da80fc-1",
               "entity": "deal:D-020",
               "issue_type": "T10",
               "evidence_valid": true,
@@ -1780,7 +1780,7 @@
               "evidence_gold_source": true
             },
             {
-              "finding_id": "F-8cb37bb0-1",
+              "finding_id": "F-c9fb7bef-1",
               "entity": "deal:D-021",
               "issue_type": "T3",
               "evidence_valid": true,
@@ -1793,7 +1793,7 @@
               "evidence_gold_source": true
             },
             {
-              "finding_id": "F-90b4b850-1",
+              "finding_id": "F-d7bd280b-1",
               "entity": "deal:D-024",
               "issue_type": "T1",
               "evidence_valid": true,
@@ -1806,7 +1806,7 @@
               "evidence_gold_source": true
             },
             {
-              "finding_id": "F-90b4b850-2",
+              "finding_id": "F-d7bd280b-2",
               "entity": "deal:D-024",
               "issue_type": "T9",
               "evidence_valid": true,
@@ -1997,18 +1997,18 @@
             }
           },
           "cost": {
-            "total_usd": 0.593306,
-            "per_entity_usd": 0.059331,
-            "per_caught_issue_usd": 0.053937,
-            "input_tokens": 585649,
-            "output_tokens": 28301,
-            "model_calls": 39
+            "total_usd": 0.553827,
+            "per_entity_usd": 0.055383,
+            "per_caught_issue_usd": 0.050348,
+            "input_tokens": 518055,
+            "output_tokens": 25779,
+            "model_calls": 35
           },
           "latency": {
-            "p50_ms": 19949,
-            "p95_ms": 25056,
-            "model_call_p50_ms": 3352,
-            "model_call_p95_ms": 11061
+            "p50_ms": 17629,
+            "p95_ms": 22493,
+            "model_call_p50_ms": 3809,
+            "model_call_p95_ms": 10105
           },
           "reliability": {
             "reviewed_ok": 10,
@@ -2017,8 +2017,8 @@
             "skipped": 0,
             "not_reviewed": [],
             "coverage": 1,
-            "tool_calls": 239,
-            "tool_errors": 3,
+            "tool_calls": 229,
+            "tool_errors": 0,
             "model_errors": 0,
             "aborted": null
           }
@@ -2037,9 +2037,9 @@
         "evidence_gold_source": 0.9091,
         "neutral_findings": 1,
         "dropped_findings": 0,
-        "cost_per_entity_usd": 0.0593,
-        "p50_latency_ms": 19949,
-        "p95_latency_ms": 25056
+        "cost_per_entity_usd": 0.0554,
+        "p50_latency_ms": 17629,
+        "p95_latency_ms": 22493
       },
       "pass_k_critical": null
     }

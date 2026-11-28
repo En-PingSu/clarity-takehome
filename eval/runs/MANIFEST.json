@@ -28,7 +28,7 @@
         "run-20261128T054517-f2d538",
         "run-20261128T054323-407436",
         "run-20261128T054657-9e848c",
-        "run-20261128T091150-93a55b"
+        "run-20261128T134437-eb653b"
       ]
     },
     {
@@ -74,6 +74,11 @@
     }
   ],
   "commit_map": {
+    "00b4faa2eeac61fcf3e5454eb8e2a216a9c57c08": {
+      "subject": "no-mistakes(review): Strip section numbers from nohints tools; drop --runs-dir",
+      "equivalent_on_main": null,
+      "note": "made on fm/clarity-review-fixes (the independent-review fixes branch), before it merged"
+    },
     "1792ab76a0890e9122c24db016fb181fa6e7ce67": {
       "subject": "proto-a a-v2: file policy-dependent types as observations, whole-line record quotes, waiver-on-file is not T4",
       "equivalent_on_main": "2f3930564900cd3d9deaa5eb29ced1fdd23d3b90"
@@ -1098,6 +1103,24 @@
         "events.jsonl": "f89ca527b6468140c7961cb44a3560674f291ff18116c0a835c7c8dff38ffc3c",
         "findings.jsonl": "c723b7d4799eae22e488cb32174406a9c0983c36958541c8d4cfba7538702691",
         "run.json": "eb3350ebeccf5852fd818c073a2cffaf6cc0fc9cf706023723483210a4568cee"
+      }
+    },
+    {
+      "run_id": "run-20261128T134437-eb653b",
+      "system": "B-nohints",
+      "prototype": "proto-b-nohints",
+      "split": "dev",
+      "model": "claude-sonnet-5-5",
+      "prompt_version": "b-v3-nohints",
+      "git_sha": "00b4faa2eeac61fcf3e5454eb8e2a216a9c57c08-dirty",
+      "status": "ok",
+      "config_hash": "b31eb1f7dee3a2cfc476cedd69503a395aa5dc65db7840a7f7c98b76a2d10b32",
+      "files": {
+        "decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "drafts.jsonl": "a7cb3f938bd5b3f1218aa19ba2c5279befb03a0590978100532e3c5b3ace15ba",
+        "events.jsonl": "e0f240340d9e103d9e41d59c5dbec506ad2ef37bcf65c3b3aa8d7355ed246501",
+        "findings.jsonl": "07229af3e2861f155c8831c3130a22dfd3ed18cb7a3292bdae2da1c7ee190489",
+        "run.json": "3edfa3d9099b4cde2f4d5b9cbf7d496f3b20690eabd2d4f6045e38a4740e5a04"
       }
     }
   ]

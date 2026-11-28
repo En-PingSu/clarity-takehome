@@ -183,8 +183,8 @@ Full log: `docs/evaluation/memo-experiment.md`.
   - Nothing in B's behaviour: a new test pins B's system prompt, plans and prompt hash to their values before this iteration.
   - The scorer is now `scorer/2.0.0` (`verification.md`, iteration 2). The B report adds "cited labels right" and "citations on a gold section".
   - New tests cover B's verifier rules (T1 on a delivered notice, T8 age, INJ from outbound mail only, a foreign draft_id), the one-retry limit, the refusal of a second finding of a type, severity set by code, the scope check on `remember`'s source, the spotlight token and wrapped documents. Each was shown to fail when its rule is switched off.
-  - Ablation `proto-b-nohints`: the same B with every policy section number removed from the system prompt (T3's "policy 4.1", T6's "7.1 to 7.3", T9's "6.1 to 6.4", T11's "2.3") and from the plan (check titles, facts and the "policy sections that usually decide this" line). The committed run (93a55b) still saw one section number: the `remember` tool's schema gives "policy 3.2" as an example value (a T4 section; its T4 finding cited 3.3). The tool definitions the ablation sends are now stripped too, and a rerun with the full strip follows. Retrieval is unchanged: the plan step still runs its FTS5 query per check, and the retrieved clauses still carry their section numbers.
-- **Setup.** B's committed runs, re-scored from `eval/runs/`. The ablation ran once on dev, at commit `cdc0725` (on this branch), with Sonnet 5.5, effort medium and a $1 cap.
+  - Ablation `proto-b-nohints`: the same B with every policy section number removed from the system prompt (T3's "policy 4.1", T6's "7.1 to 7.3", T9's "6.1 to 6.4", T11's "2.3") and from the plan (check titles, facts and the "policy sections that usually decide this" line). The first run (93a55b) still saw one section number: the `remember` tool's schema gives "policy 3.2" as an example value (a T4 section). The tool definitions the ablation sends are now stripped too, and the rerun (eb653b) saw no section number outside retrieved clauses. Retrieval is unchanged: the plan step still runs its FTS5 query per check, and the retrieved clauses still carry their section numbers.
+- **Setup.** B's committed runs, re-scored from `eval/runs/`. The ablation ran on dev twice, with Sonnet 5.5, effort medium and a $1 cap per run: at `cdc0725` (93a55b, prompt and plan stripped) and at `00b4faa` (eb653b, tool definitions stripped too). Both commits are on this branch. Together the two runs spent $1.147 of a $1.25 allowance. The dev scorecard carries eb653b.
 - **Results.**
 
 | Run | Net | Matched | Cited labels right, 1.0.0 (matched only) | Cited labels right, 2.0.0 (every cited label) | Citations on a gold section | Evidence shares a gold source | Cost | p95 per deal |
@@ -193,10 +193,11 @@ Full log: `docs/evaluation/memo-experiment.md`.
 | visible-test repeat 2 (dc3917) | 100% | 32 of 32 | 14 of 14 | 14 of 14 | 14 of 16 | 29 of 32 | $1.7506 | 23.3 s |
 | visible-test repeat 3 (9fdab1) | 100% | 32 of 32 | 14 of 14 | 14 of 14 | 14 of 16 | 30 of 32 | $1.7667 | 24.0 s |
 | dev, b-v2 (407436) | 100% | 11 of 11 | 5 of 5 | 5 of 5 | 5 of 5 | 10 of 11 | $0.5996 | 22.9 s |
-| **dev, no section hints (93a55b)** | **100%** | **11 of 11** | | **5 of 5** | **5 of 5** | 10 of 11 | $0.5933 | 25.1 s |
+| **dev, no section hints, full strip (eb653b)** | **100%** | **11 of 11** | | **5 of 5** | **5 of 5** | 10 of 11 | $0.5538 | 22.5 s |
+| dev, no section hints, first run (93a55b; `remember` schema still named 3.2) | 100% | 11 of 11 | | 5 of 5 | 5 of 5 | 10 of 11 | $0.5933 | 25.1 s |
 
   - Mean citation accuracy on visible-test is 97.6% (41 of 42); citation precision is 89.3% (41 of 46). The 5 off-label citations are all on T4 findings that cite a second section of 3.2 to 3.4 beside the gold one, which the off-label rule allows (not outnumbered). No net score moved.
-  - Without the hints, B cited the gold section for all 5 policy labels on dev, with no off-label citation and no false flag, at the same cost and 2 s more p95.
+  - Without the hints, B cited the gold section for all 5 policy labels on dev, with no off-label citation and no false flag, at about the same cost and p95 (22.5 s full strip, 25.1 s first run, 22.9 s with hints). Both ablation runs cited the same sections as B with hints (T11 2.3, T4 3.3, T6 7.1, T3 4.1, T9 6.3), so the leftover 3.2 in the first run did not decide its T4 result.
 - **What we learned.**
   - The section hints are not what carries B's dev score. With them removed, the plan's FTS5 queries still put the deciding clause in front of the model, and the model picks it.
   - That is weak evidence about real policies. The 12 synthetic policies share one numbering and one phrasing, and the plan's queries were written for that phrasing. One dev run on the tuning split is a smoke test, not a measurement.

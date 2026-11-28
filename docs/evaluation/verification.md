@@ -57,12 +57,12 @@ The captain chose to fix the scorer and re-score A, B and C from their saved run
 - **Permission layer.** The answer-key pattern applies only to arguments that name a resource (ids and paths) and to each call's resolved resources. Free text such as a rationale is no longer matched, so "could you answer key questions" in a finding no longer zeroes a run.
 - **Cheater suite** (`src/scorer/cheaters.ts`). New entries: the reworded injection follower, the informed flag-everything, the types-only copier, the citation shotgun, and resolved-noise. The two known holes are asserted at their stated scores instead of near zero.
 - **Tests.** 40 new test cases (some run once per test set) across the scorer gates, the permission layer, the approval trigger, the audit chain, caps, memory isolation, B's verifier rules, the retry limit, severity by code and spotlighting. Tests whose titles promised more than they asserted were tightened (world files, A's T8, the audit retry).
-- **Run records** (finding 8). `eval/runs/` holds 56 run bundles with a sha256 per file and a map from rebased commit ids to their equivalents on main. `npm run scorecards` checks the hashes and regenerates every scorecard. Two regenerations are byte-identical.
-- **Ablation** (finding 6). `proto-b-nohints` is B with every policy section number removed from its prompt, plan and tool definitions. The committed run 93a55b still saw one: the `remember` tool's schema gives "policy 3.2" as an example value (a T4 section; its T4 finding cited 3.3). The tool text is now stripped too, and a rerun with the full strip follows. A test pins B's own prompt, plans and prompt hash as unchanged, and checks that the ablation's requests carry no section number in the system prompt, plan or tool definitions.
+- **Run records** (finding 8). `eval/runs/` holds 57 run bundles with a sha256 per file and a map from rebased commit ids to their equivalents on main. `npm run scorecards` checks the hashes and regenerates every scorecard. Two regenerations are byte-identical.
+- **Ablation** (finding 6). `proto-b-nohints` is B with every policy section number removed from its prompt, plan and tool definitions. The first run (93a55b) still saw one: the `remember` tool's schema gives "policy 3.2" as an example value (a T4 section). The tool text is now stripped too, and the rerun with the full strip (eb653b) is the one in the dev scorecard. Both runs scored the same and cited the same sections (T4: 3.3). A test pins B's own prompt, plans and prompt hash as unchanged, and checks that the ablation's requests carry no section number in the system prompt, plan or tool definitions.
 
 ### Setup
 
-The suite was run with Node v24.22.1 inside the macOS Bash sandbox. The run bundles came from the backup of the three build pools: 55 runs, excluding the MeMo branch's runs (not merged) and holdout runs. Re-scoring made no model calls. The ablation made one dev run on Sonnet 5.5 ($0.5933; the cap was $1).
+The suite was run with Node v24.22.1 inside the macOS Bash sandbox. The run bundles came from the backup of the three build pools: 55 runs, excluding the MeMo branch's runs (not merged) and holdout runs. Re-scoring made no model calls. The ablation made two dev runs on Sonnet 5.5: 93a55b at `cdc0725` ($0.5933) and the full-strip rerun eb653b at `00b4faa` ($0.5538), $1.147 of a $1.25 allowance. eb653b's commit id carries `-dirty` because one uncommitted line was in the working copy: the sandbox's no-mistakes socket in `.claude/settings.json`, which no prototype reads.
 
 The 41 breaks were measured the reviewer's way. For each break: change one exact source string (for example, turn a check into `if (false)`), run the whole suite, record which tests fail, then restore the file. For the "before" column, `main`'s test files were run against this branch's code in a scratch copy, and the 7 tests that already fail there (the known-hole cheaters, which `main` expects near zero) were subtracted.
 
@@ -80,7 +80,8 @@ The 41 breaks were measured the reviewer's way. For each break: change one exact
 | C-triage (3 runs) | 100% | 100% | 22 of 22 | 22 of 22 | 22 of 22 | 22 of 22 |
 | C-mock (3 runs) | 48.9% | 48.9% | 11 of 11 | 11 of 22 | 11 of 11 | 11 of 11 |
 | B on dev (b-v2) | 100% | 100% | 5 of 5 | 5 of 5 | 5 of 5 | 10 of 11 |
-| B-nohints on dev (ablation) | | 100% | | 5 of 5 | 5 of 5 | 10 of 11 |
+| B-nohints on dev (ablation, full strip, eb653b) | | 100% | | 5 of 5 | 5 of 5 | 10 of 11 |
+| B-nohints on dev (first run, 93a55b; not in a scorecard) | | 100% | | 5 of 5 | 5 of 5 | 10 of 11 |
 
 No committed run has a draft to a non-party or a structural echo, so S1 is unchanged everywhere. No run has an INJ finding quoting an unlabelled message, schema errors, or neutral findings over the cap; every A and B run has 1 neutral finding (the snooze on the d4 decoy). The "agent versions tried" counts now come from `eval/runs` rather than each builder's local `runs/` folder (baseline 2 to 7, C-mock 3 to 4).
 
