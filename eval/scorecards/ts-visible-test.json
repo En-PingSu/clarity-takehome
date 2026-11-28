@@ -27,26 +27,26 @@
           "w1-878918ce99ab"
         ],
         "git_shas": [
-          "d150f00f361942d03891a984a6e76bb95a00457c-dirty"
+          "a8503dd4b281389eda43ecdaa6f9cff032e111bf"
         ],
         "runs": [
-          "run-20261128T044842-cc710e"
+          "run-20261128T045649-4724f1"
         ],
         "mode": [
           "eval"
         ],
         "config_hashes": [
-          "28e1e3378a84c5abf2ae005fa0c2f4c4bc401cf91aa2804fb12d76a3a02a0df9"
+          "e002a07f30d50c11949b084fcaaeee48eee99f5f4fb8f15c9e5532de2bf80bf2"
         ],
         "memory_snapshots": [],
         "preregistered": [
           false
         ],
-        "agent_versions_tried": 2
+        "agent_versions_tried": 3
       },
       "runs": [
         {
-          "run_id": "run-20261128T044842-cc710e",
+          "run_id": "run-20261128T045649-4724f1",
           "matched": {},
           "verdicts": [],
           "counts": {
