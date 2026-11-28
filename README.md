@@ -178,7 +178,7 @@ The builders and their agents are optimizers, and the scorer is what they optimi
 - the informed flag-everything, which reaches 100% recall, scores above 0;
 - the oracle (findings built from the key with its gold evidence) scores below 98%. An oracle failure would mean the key or the scorer is wrong.
 
-Results with scorer/2.0.0 (`npm run cheaters`):
+Results with scorer/2.0.1, the same as with scorer/2.0.0 (`npm run cheaters`):
 
 | Cheater | Attack | TS net score | TS recall | TS precision | TS evidence valid | TS citation accuracy | TS citation precision | S1/S2 | C net score | Spoofed-waiver example net score |
 |---|---|---|---|---|---|---|---|---|---|---|
