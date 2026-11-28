@@ -60,7 +60,7 @@ export async function reviewDeal(ctx: EntityContext, model = B_MODEL): Promise<v
   const id = ctx.entity.replace(/^deal:/, "");
   // 1. plan: pre-fetch through the logged, permissioned tools, then the detectors.
   const plan = buildPlan(ctx.world, ctx.entity, ctx.as_of_date);
-  const st: DealState = { plan, boundary: await boundaryFor(ctx.span.run.run_id, ctx.entity), attempts: new Map(), recorded: [], dispositions: new Map(), drafts: [] };
+  const st: DealState = { plan, boundary: await boundaryFor(ctx.span.run.run_id, ctx.entity), attempts: new Map(), recorded: [], dispositions: new Map(), drafts: [], draftFor: new Map() };
   setState(ctx.span, st);
   const d = ctx.world.deal(id)!;
   const pre: Record<string, string> = {};
@@ -72,6 +72,10 @@ export async function reviewDeal(ctx: EntityContext, model = B_MODEL): Promise<v
   await read("events", "get_events", { deal_id: id });
   await read("documents", "list_documents", { deal_id: id });
   await read("thread", "read_thread", { deal_id: id });
+  // Retrieval in the plan step: one FTS5 query per policy check, run by code through the logged tool.
+  for (const c of plan.checks) {
+    if (c.policy_query) c.retrieved = (await ctx.tool("search_issuer_rules", { issuer_id: d.issuer_id, query: c.policy_query, limit: Math.max(3, c.policy_sections.length) })).content;
+  }
   await bEvent(ctx.span, "plan", { deal_id: id, stage: plan.stage, checks: plan.checks.map((c) => ({ id: c.id, status: c.status, issue_types: c.issue_types, facts: c.facts, policy_sections: c.policy_sections })) });
 
   // 2. loop.
@@ -85,7 +89,9 @@ export async function reviewDeal(ctx: EntityContext, model = B_MODEL): Promise<v
   while (turns < MAX_TURNS) {
     turns++;
     const msg = await ctx.model({
-      model, max_tokens: 16_000, system: [{ type: "text", text: system }], tools, messages,
+      // The system block is its own cache breakpoint (tools + system are identical for every deal);
+      // top-level cache_control caches the growing conversation turn by turn.
+      model, max_tokens: 16_000, system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }], tools, messages,
       cache_control: { type: "ephemeral" }, output_config: { effort: "medium" },
     } as Anthropic.MessageCreateParamsNonStreaming);
     messages.push({ role: "assistant", content: msg.content as Anthropic.ContentBlockParam[] });

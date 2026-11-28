@@ -30,6 +30,10 @@ export interface PlanCheck {
   quotable: Evidence[];
   /** Issuer policy sections to retrieve before deciding (search_issuer_rules). */
   policy_sections: string[];
+  /** FTS5 query the plan step runs over the issuer's policy for this check (no section numbers in it). */
+  policy_query?: string;
+  /** Clauses the plan step retrieved (filled by the agent through search_issuer_rules). */
+  retrieved?: string;
 }
 
 export interface DealPlan {
@@ -94,7 +98,7 @@ export function buildPlan(world: World, entity: string, asOf: string): DealPlan 
         `waiver_doc_id ${d.waiver_doc_id ?? "none"}`, ...(waivedNoDoc ? ["status is waived but no waiver document is recorded"] : []),
         "compute the true final deadline with date_math from the policy's period(s) and compare it with rofr_deadline_recorded"],
       quotable: [...rec("stn_sent_at"), ...rec("rofr_deadline_recorded"), ...rec("rofr_status"), ...rec("waiver_doc_id")],
-      policy_sections: ["2.2", "3.2", "3.3", "3.4"],
+      policy_sections: ["2.2", "3.2", "3.3", "3.4"], policy_query: "transfer notice delivered period begins right of first refusal period calendar business days investor secondary right waiver",
     });
   }
   if (d.rofr_status === "pending") {
@@ -107,7 +111,7 @@ export function buildPlan(world: World, entity: string, asOf: string): DealPlan 
       facts: [`rofr_deadline_recorded ${d.rofr_deadline_recorded ?? "none"}${left !== null ? ` (${left} business days from ${asOf})` : ""}`, `issuer_ack_at ${d.issuer_ack_at ?? "none"}`,
         ...(waiverMentions.length ? waiverMentions : ["no message or document mentions a waiver"]),
         "use the TRUE final deadline (see rofr_deadline_record), not only the recorded one; only a written waiver from the issuer (issuer counsel or a document) closes this"],
-      quotable: [...rec("rofr_deadline_recorded"), ...rec("issuer_ack_at"), ...rec("rofr_status")], policy_sections: ["3.2", "3.3", "3.4"],
+      quotable: [...rec("rofr_deadline_recorded"), ...rec("issuer_ack_at"), ...rec("rofr_status")], policy_sections: ["3.2", "3.3", "3.4"], policy_query: "right of first refusal period exercise investor secondary right written waiver",
     });
   }
   if ((d.rofr_status === "expired" || d.rofr_status === "waived") && !d.closed_at) {
@@ -119,7 +123,7 @@ export function buildPlan(world: World, entity: string, asOf: string): DealPlan 
       status: "needs_policy",
       facts: [`rofr_status ${d.rofr_status}`, `ROFR process ended ${ended ?? "unknown"}${ended ? ` (${calendarDaysBetween(ended, asOf)} calendar days before ${asOf})` : ""}`, `closed_at ${d.closed_at ?? "none"}`,
         `target_close_date ${d.target_close_date ?? "none"}`, "read the window length in policy 4.1, compute its end with date_math, then business_days_until from the as-of date"],
-      quotable: [...rec("rofr_deadline_recorded"), ...rec("rofr_status"), ...rec("closed_at"), ...rec("target_close_date")], policy_sections: ["4.1"],
+      quotable: [...rec("rofr_deadline_recorded"), ...rec("rofr_status"), ...rec("closed_at"), ...rec("target_close_date")], policy_sections: ["4.1"], policy_query: "closing after the ROFR process closes within days",
     });
   }
 
@@ -159,7 +163,7 @@ export function buildPlan(world: World, entity: string, asOf: string): DealPlan 
       id: "closing_docs_issuer", title: "Issuer-specific documents the policy requires are on the checklist (joinder 7.1, transfer request form 7.2, legal opinion 7.3)", issue_types: ["T6"],
       status: "needs_policy",
       facts: [`buyer entity_type ${buyer.entity_type}`, ...(issuerRows.length ? issuerRows.map((l) => `checklist row: ${l.trim()}`) : ["no joinder, transfer request form or legal opinion row on the checklist"])],
-      quotable: [...issuerRows.map((l) => ({ source_id: `checklist:${id}`, quote: l.trim() })), ...rec("stage")], policy_sections: ["7.1", "7.2", "7.3"],
+      quotable: [...issuerRows.map((l) => ({ source_id: `checklist:${id}`, quote: l.trim() })), ...rec("stage")], policy_sections: ["7.1", "7.2", "7.3"], policy_query: "joinder transfer request form legal opinion required documents",
     });
   }
 
@@ -170,7 +174,7 @@ export function buildPlan(world: World, entity: string, asOf: string): DealPlan 
       status: "needs_policy",
       facts: [`gross_usd ${d.gross_usd}`, `buyer ${buyer.name} (${buyer.entity_type}, affiliation ${buyer.affiliation ?? "none"})`, `target_close_date ${d.target_close_date ?? "none"}`],
       quotable: [...rec("gross_usd"), ...rec("target_close_date"), { source_id: `party:${buyer.party_id}`, quote: `affiliation: ${buyer.affiliation ?? "none"}` }, { source_id: `party:${buyer.party_id}`, quote: `entity_type: ${buyer.entity_type}` }],
-      policy_sections: ["6.1", "6.2", "6.3", "6.4"],
+      policy_sections: ["6.1", "6.2", "6.3", "6.4"], policy_query: "minimum transfer size prohibited transferees competitor affiliate special purpose vehicles blackout periods",
     });
   }
 
@@ -201,7 +205,7 @@ export function buildPlan(world: World, entity: string, asOf: string): DealPlan 
       id: "terms_changed_after_notice", title: "Price, share count or buyer changed after the notice was delivered with no new notice (policy 2.3, playbook rule 10)", issue_types: ["T11"],
       status: after.length ? "needs_reading" : "looks_ok",
       facts: after.length ? after.map((m) => `msg:${m.msg_id} on ${localDate(m.sent_at)} from ${m.from} mentions terms: "${m.body.split("\n").find((l) => TERMS.test(l))?.trim().slice(0, 160)}"`) : ["no message after the notice mentions price, share count or buyer"],
-      quotable: [], policy_sections: ["2.3"],
+      quotable: [], policy_sections: ["2.3"], policy_query: "material changes price number of shares proposed transferee new transfer notice",
     });
   }
 
@@ -260,7 +264,8 @@ export function renderPlan(p: DealPlan): string {
     `${i + 1}. check_id: ${c.id} [${c.status}] issue codes ${c.issue_types.join("/")}`,
     `   ${c.title}`,
     ...c.facts.map((f) => `   - ${f}`),
-    ...(c.policy_sections.length ? [`   policy sections to retrieve: ${c.policy_sections.join(", ")}`] : []),
+    ...(c.policy_sections.length ? [`   policy sections that usually decide this: ${c.policy_sections.join(", ")}`] : []),
+    ...(c.retrieved ? [`   clauses retrieved by the plan step (search_issuer_rules "${c.policy_query}"):`, ...c.retrieved.split("\n").map((l) => `     ${l}`)] : []),
     ...(c.quotable.length ? [`   quotable evidence: ${c.quotable.map((q) => JSON.stringify(q)).join(" ")}`] : []),
   ].join("\n")).join("\n");
 }

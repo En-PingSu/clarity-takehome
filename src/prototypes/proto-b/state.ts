@@ -44,6 +44,8 @@ export interface DealState {
   recorded: { finding_id: string; issue_type: string; rescued_by_retry: boolean }[];
   dispositions: Map<string, Disposition>;
   drafts: string[];
+  /** Draft proposed for an issue code (propose_draft for_issue_type), linked by record_finding. */
+  draftFor: Map<string, string>;
 }
 
 const STATES = new WeakMap<EntityRecorder, DealState>();
