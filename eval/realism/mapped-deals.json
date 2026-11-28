@@ -1,5 +1,21 @@
 {
   "schema": "clarity-realism-mapped/v1",
   "note": "Synthetic deals whose issuer is swapped for a real agreement from the real-rules corpus (scripts/realism/build-mapped.ts). No answer key exists for these runs: they are scored by hand in docs/evaluation/realism.md.",
-  "deals": []
+  "deals": [
+    {
+      "deal_id": "D-024",
+      "issuer_id": "REAL-C12",
+      "why": "T1 + T9 (synthetic minimum size) deal; the real agreement has no minimum size, so T9 should go and T1 stay"
+    },
+    {
+      "deal_id": "D-021",
+      "issuer_id": "REAL-C11",
+      "why": "expired ROFR, not closed: the real 30-day ROFR and 60-day closing window decide T3/T4"
+    },
+    {
+      "deal_id": "D-008",
+      "issuer_id": "REAL-C07",
+      "why": "expired ROFR in closing docs: the real option-to-purchase period decides T4; no joinder or transfer form rule (T6)"
+    }
+  ]
 }

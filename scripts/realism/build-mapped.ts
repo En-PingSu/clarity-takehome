@@ -17,7 +17,7 @@ import { WORLD_FILES, loadWorld, loadWorldData } from "../../src/world/load-node
 import type { IssuerPolicy } from "../../src/world/types.js";
 import { REALISM_REPO_DIR, realismDir, sub } from "./lib.js";
 
-const map = JSON.parse(readFileSync(join(REALISM_REPO_DIR, "mapped-deals.json"), "utf8")) as { deals: { deal_id: string; issuer_id: string }[] };
+const map = JSON.parse(readFileSync(join(REALISM_REPO_DIR, "mapped-deals.json"), "utf8")) as { deals: { deal_id: string; issuer_id: string; why?: string }[] };
 const policies = JSON.parse(readFileSync(join(realismDir(), "real-rules", "policies.json"), "utf8")) as IssuerPolicy[];
 const names = JSON.parse(readFileSync(join(realismDir(), "real-rules", "issuers.json"), "utf8")) as { issuer_id: string; name: string }[];
 const data = loadWorldData();
