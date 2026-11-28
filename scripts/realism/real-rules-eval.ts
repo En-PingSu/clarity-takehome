@@ -27,7 +27,7 @@ import { join } from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
 import { costUsd, normalizeUsage } from "../../src/obs/pricing.js";
 import { openNodeDb } from "../../src/obs/node-db.js";
-import { ClauseSearch, renderHits } from "../../src/prototypes/proto-b/clause-search.js";
+import { ClauseSearch, HYBRID, KEYWORD, renderHits } from "../../src/prototypes/proto-b/clause-search.js";
 import { B_MODEL } from "../../src/prototypes/proto-b/agent.js";
 import { REPO_ROOT } from "../../src/world/load-node.js";
 import type { IssuerPolicy, WorldData } from "../../src/world/types.js";
@@ -54,8 +54,8 @@ const questions = (JSON.parse(readFileSync(join(dir, "questions.json"), "utf8"))
   .filter((q) => !inHalf || inHalf.has(q.qid))
   .filter((q) => typeof flags.only !== "string" || flags.only.split(",").some((o) => q.qid.startsWith(o)));
 const world = new World({ manifest: { as_of: "2026-11-30T16:00:00Z", data_version: "real-rules" }, playbook: "", issuers: [], policies, parties: [], staff: [], deals: [], checklist: [], documents: [], messages: [], events: [], rules: [] } as unknown as WorldData);
-// --keyword-only: B's search before the hybrid stage (BM25 on the query alone), for comparison.
-const search = await ClauseSearch.load(openNodeDb(":memory:", { migrationsDir: join(REPO_ROOT, "migrations") }), world, { hybrid: !flags["keyword-only"] });
+// --hybrid: the hybrid search of stage 3 (off in B by default; clause-search.ts), to reproduce s3-hybrid.
+const search = await ClauseSearch.load(openNodeDb(":memory:", { migrationsDir: join(REPO_ROOT, "migrations") }), world, flags.hybrid ? HYBRID : KEYWORD);
 
 // ---- retrieval ----------------------------------------------------------------------
 // Before any hit@k is trusted: every labelled section must exist in the index being searched (an id
@@ -73,7 +73,7 @@ const spanIn = (q: Question, texts: string[]) => {
 for (const q of questions) {
   const hits = await search.search(q.issuer_id, q.query, 8);
   const rank = hits.findIndex((h) => q.expected.includes(h.section));
-  // The sections the first message shows (limit 3: the keyword top 3, plus the hybrid's 2 added sections from stage 3 on).
+  // The sections the first message shows (limit 3: the keyword top 3, plus the hybrid's 2 added sections with --hybrid).
   const shownFirst = await search.search(q.issuer_id, q.query, 3);
   // What the none check (none-check.ts) would add if B answered "none" right after the first message.
   const look = await secondLook(search, world, q.issuer_id, q.query, new Set(shownFirst.map((h) => h.section)));

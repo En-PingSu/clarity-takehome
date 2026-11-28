@@ -86,7 +86,7 @@ function summarize(rs: Rec[], ret: Map<string, Ret>) {
   const pos = rs.filter((r) => r.positive);
   const neg = rs.filter((r) => !r.positive);
   const sum = (k: keyof Rec) => rs.reduce((a, r) => a + Number(r[k] ?? 0), 0);
-  // The labelled section is among the sections the first message shows: the top 3, and from stage 3 the hybrid's 2 added sections too.
+  // The labelled section is among the sections the first message shows: the top 3, and in s3-hybrid the hybrid's 2 added sections too.
   const inTop3 = (r: Rec) => { const x = ret.get(r.qid); return Boolean(x && (x.first_shown_hit ?? (x.rank !== null && x.rank <= 3))); };
   const grid = { retrieval_hit_right: 0, retrieval_hit_wrong: 0, retrieval_miss_right: 0, retrieval_miss_wrong: 0 };
   for (const r of pos) grid[`retrieval_${inTop3(r) ? "hit" : "miss"}_${strictFound(r) ? "right" : "wrong"}` as keyof typeof grid]++;

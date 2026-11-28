@@ -4,7 +4,11 @@
  * (`policy_sections` / `policy_sections_fts`, loaded by `npm run db:load`) and on an
  * in-memory node:sqlite database built from the world in CLI runs and tests.
  *
- * Hybrid by default (realism.md, iteration 10): two retrievers over the same index.
+ * Keyword only by default (BM25 on the query as written). The hybrid search (realism.md,
+ * iteration 10) is one option away, `{ ...HYBRID }`: measured on the real agreements it put the
+ * labelled clause in front of the model more often (53 against 50 of 58) but B cited it less
+ * often (50 against 52: more sections shown, more off-label citations), at 15% more cost, so B
+ * ships with it off. The hybrid search runs two retrievers over the same index.
  *   1. BM25 on the query as written: its top `limit` sections, in its order;
  *   2. BM25 on the query in other words: every term group the query touches expanded to the
  *      other words agreements use for it (terms.ts: "controlling interest", "by operation of
@@ -16,8 +20,7 @@
  * top k (dev: 107 of 109 deciding sections delivered, 84 to 100 with RRF), while the union
  * keeps them and adds the clause worded differently (realism.md). RRF stays available as
  * `{ fusion: "rrf" }` for that comparison. A query that touches no term group is searched once.
- * A dense (embedding) retriever was tried and rejected (realism.md). `{ hybrid: false }` is the
- * keyword-only search B used before. The retrieval-noise mode ("others") is keyword-only, so
+ * A dense (embedding) retriever was tried and rejected (realism.md). The retrieval-noise mode ("others") is keyword-only, so
  * its bm25 scores stay comparable with the true hits' in mergeByScore.
  *
  * Each hit is one numbered section, so a citation names exactly one clause.
@@ -73,12 +76,14 @@ export function rrfFuse(lists: ClauseHit[][], k = RRF_K, weights: number[] = lis
  */
 export interface SearchOptions { hybrid: boolean; fusion?: "union" | "rrf"; extra?: number; rrfK?: number; altWeight?: number; altOnlyNewTerms?: boolean }
 export const HYBRID: SearchOptions = { hybrid: true, fusion: "union", extra: 2 };
+/** B's search: keyword only (the hybrid is off by default; see the header). */
+export const KEYWORD: SearchOptions = { hybrid: false };
 
 export class ClauseSearch {
-  constructor(private readonly db: Db, readonly opts: SearchOptions = HYBRID) {}
+  constructor(private readonly db: Db, readonly opts: SearchOptions = KEYWORD) {}
 
   /** Index every policy section of the world (idempotent). */
-  static async load(db: Db, world: World, opts: SearchOptions = HYBRID): Promise<ClauseSearch> {
+  static async load(db: Db, world: World, opts: SearchOptions = KEYWORD): Promise<ClauseSearch> {
     const stmts = [db.prepare("DELETE FROM policy_sections")];
     for (const p of world.data.policies) for (const s of p.sections) {
       stmts.push(db.prepare("INSERT INTO policy_sections (doc_id, issuer_id, section, heading, text) VALUES (?, ?, ?, ?, ?)").bind(p.doc_id, p.issuer_id, s.section, s.heading, s.text));

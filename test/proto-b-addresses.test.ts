@@ -137,8 +137,8 @@ describe("none check: the second look", () => {
     expect(definitionSections(defsWorld, "policy:REAL-T02", "lobby carpet")).toEqual(["1"]);
   });
   it("shows only sections the model has not seen, and the message asks for a cite or a confirmed none", async () => {
-    // Keyword-only first search (B before the hybrid search), so the second look has something to add.
-    const search = await ClauseSearch.load(freshDb(), defsWorld, { hybrid: false });
+    // B's keyword-only first search, so the second look has something to add.
+    const search = await ClauseSearch.load(freshDb(), defsWorld);
     expect((await search.search("REAL-T02", "merger acquisition", 3)).map((h) => h.section)).not.toContain("3");
     const look = await secondLook(search, defsWorld, "REAL-T02", "merger acquisition", new Set(["4"]));
     expect(look.searched).toContain("3");
@@ -151,7 +151,7 @@ describe("none check: the second look", () => {
 });
 
 describe("none check in B's dispose_check", () => {
-  // A deal whose issuer policy shares no word with any plan query, even in other words: every plan-step search finds nothing.
+  // A deal whose issuer policy shares no word with any plan query: every plan-step search finds nothing.
   const deal = "deal:D-006";
   const issuer = world.deal(deal)!.issuer_id;
   const odd: IssuerPolicy = { doc_id: `policy:${issuer}`, issuer_id: issuer, title: "Odd policy", effective_date: "2020-01-01", sections: [
@@ -195,7 +195,7 @@ describe("none check in B's dispose_check", () => {
 
 // ---- hybrid search (clause-search.ts) ---------------------------------------------------
 
-import { rrfFuse } from "../src/prototypes/proto-b/clause-search.js";
+import { HYBRID, rrfFuse } from "../src/prototypes/proto-b/clause-search.js";
 
 describe("hybrid search: BM25 on the query and on the query in other words, fused by rank", () => {
   const h = (section: string, score = -1): ClauseHit => ({ doc_id: "policy:X", issuer_id: "X", section, heading: section, text: section, score });
@@ -206,7 +206,7 @@ describe("hybrid search: BM25 on the query and on the query in other words, fuse
   });
   it("finds a clause written in other words that keyword search misses, and leaves keyword-only search as it was", async () => {
     const kw = await ClauseSearch.load(freshDb(), defsWorld, { hybrid: false });
-    const hy = await ClauseSearch.load(freshDb(), defsWorld);
+    const hy = await ClauseSearch.load(freshDb(), defsWorld, HYBRID);
     expect((await kw.search("REAL-T02", "merger acquisition", 3)).map((x) => x.section)).not.toContain("3");
     expect((await hy.search("REAL-T02", "merger acquisition", 3)).map((x) => x.section)).toContain("3");
     // The union keeps the keyword top k whole and in order, and adds at most 2 sections after it, ranked after the last keyword hit.
@@ -222,5 +222,14 @@ describe("hybrid search: BM25 on the query and on the query in other words, fuse
     expect((await r.search("REAL-T02", "merger acquisition", 3)).map((x) => x.section)).toContain("3");
     // A query that touches no term group is one keyword search either way.
     expect(await hy.search("REAL-T02", "monthly fee", 3)).toEqual(await kw.search("REAL-T02", "monthly fee", 3));
+  });
+});
+
+describe("B ships with the hybrid search off", () => {
+  it("the default clause search is keyword only, the same ranking as plain BM25", async () => {
+    const d = await ClauseSearch.load(freshDb(), world);
+    expect(d.opts).toEqual({ hybrid: false });
+    const q = "transfer notice delivered period begins right of first refusal period calendar business days investor secondary right waiver";
+    expect(await d.search("ISS-03", q, 4)).toEqual(await d.bm25("ISS-03", q, 4));
   });
 });
