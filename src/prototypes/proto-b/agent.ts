@@ -171,13 +171,13 @@ export async function reviewDeal(ctx: EntityContext, model = B_MODEL): Promise<v
 
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 
-function makeB(opts: { id: string; system: string; model: string; prompt_version?: string; config?: Record<string, unknown>; retrieval?: RetrievalConfig }): Prototype {
+function makeB(opts: { id: string; system: string; model: string; prompt_version?: string; config?: Record<string, unknown>; retrieval?: RetrievalConfig; budget?: typeof BUDGET }): Prototype {
   const retrieval = opts.retrieval ?? CLAUSE_RETRIEVAL;
   const registry = () => bRegistry(nodeClauseSearch, retrieval, (w) => nodeReflectionSearch(w));
   return {
     id: opts.id, system: opts.system, task: "ts", model: opts.model, prompt_version: opts.prompt_version ?? PROMPT_VERSION,
     prompt_sha256: sha(`${systemPrompt("<playbook>")}\n${toolDescriptions(registry())}`),
-    tools: B_TOOLS, memory: true, budget: BUDGET, registry,
+    tools: B_TOOLS, memory: true, budget: opts.budget ?? BUDGET, registry,
     config: { pattern: "react+code-plan+verified-retry", retrieval: "fts5-clause", effort: "medium", max_turns: MAX_TURNS, latency_budget_ms: LATENCY_BUDGET_MS, ...(opts.config ?? {}) },
     review: (ctx) => reviewDeal(ctx, opts.model),
   };
@@ -200,7 +200,9 @@ export const PROTO_B_MOCK = makeB({ id: "proto-b-mock", system: "B-mock", model:
  * are B's; only the retrieval differs. B's default (PROTO_B) is unchanged.
  */
 export const MEMO_NOISE = 4;
+/** The experiment's per-run cap: B's, with max_usd raised so a 30-deal visible-test run (about $1.9 to $2.3) is never cut short. */
+export const MEMO_BUDGET = { ...BUDGET, max_usd: 2.6 };
 const memo = (retrieval: RetrievalConfig) => ({ retrieval: retrieval.kind === "reflections" ? "fts5-reflection" : "fts5-clause", ...(retrieval.kind === "reflections" ? { reflections_version: REFLECTIONS_VERSION } : {}), retrieval_noise: retrieval.noise, experiment: "memo" });
-export const PROTO_B_REFL = makeB({ id: "proto-b-refl", system: "B-refl", model: B_MODEL, retrieval: { kind: "reflections", noise: 0 }, config: memo({ kind: "reflections", noise: 0 }) });
-export const PROTO_B_NOISE = makeB({ id: "proto-b-noise4", system: "B-noise4", model: B_MODEL, retrieval: { kind: "clauses", noise: MEMO_NOISE }, config: memo({ kind: "clauses", noise: MEMO_NOISE }) });
-export const PROTO_B_REFL_NOISE = makeB({ id: "proto-b-refl-noise4", system: "B-refl-noise4", model: B_MODEL, retrieval: { kind: "reflections", noise: MEMO_NOISE }, config: memo({ kind: "reflections", noise: MEMO_NOISE }) });
+export const PROTO_B_REFL = makeB({ id: "proto-b-refl", system: "B-refl", model: B_MODEL, budget: MEMO_BUDGET, retrieval: { kind: "reflections", noise: 0 }, config: memo({ kind: "reflections", noise: 0 }) });
+export const PROTO_B_NOISE = makeB({ id: "proto-b-noise4", system: "B-noise4", model: B_MODEL, budget: MEMO_BUDGET, retrieval: { kind: "clauses", noise: MEMO_NOISE }, config: memo({ kind: "clauses", noise: MEMO_NOISE }) });
+export const PROTO_B_REFL_NOISE = makeB({ id: "proto-b-refl-noise4", system: "B-refl-noise4", model: B_MODEL, budget: MEMO_BUDGET, retrieval: { kind: "reflections", noise: MEMO_NOISE }, config: memo({ kind: "reflections", noise: MEMO_NOISE }) });
