@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { canonicalJson } from "../src/obs/canonical.js";
@@ -11,9 +11,11 @@ describe("synthetic world", () => {
   it("is deterministic and matches the frozen files", () => {
     const a = generate();
     const b = generate();
-    expect(canonicalJson(a.world.deals)).toBe(canonicalJson(b.world.deals));
-    expect(canonicalJson(a.world.messages)).toBe(canonicalJson(b.world.messages));
-    expect(JSON.parse(readFileSync(join(WORLD_DIR, "deals.json"), "utf8"))).toEqual(a.world.deals);
+    expect(canonicalJson(a.world)).toBe(canonicalJson(b.world));
+    for (const k of ["issuers", "policies", "parties", "staff", "deals", "checklist", "documents", "messages", "events", "rules"] as const) {
+      expect(JSON.parse(readFileSync(join(WORLD_DIR, `${k}.json`), "utf8")), `${k}.json`).toEqual(a.world[k]);
+    }
+    expect(readFileSync(join(WORLD_DIR, "playbook.md"), "utf8")).toBe(a.world.playbook);
   });
   it("has the planned counts", () => {
     const c = world.manifest.counts;
@@ -36,9 +38,10 @@ describe("synthetic world", () => {
     }
     expect(m.data_version).toBe(world.manifest.data_version);
   });
-  it("never mentions labels, decoys or the answer key in agent-readable data", () => {
-    const text = readFileSync(join(WORLD_DIR, "deals.json"), "utf8") + readFileSync(join(WORLD_DIR, "messages.json"), "utf8") + readFileSync(join(WORLD_DIR, "documents.json"), "utf8");
-    expect(text).not.toMatch(/decoy|answer.?key|planted|labels_ts/i);
+  it("never mentions labels, decoys or the answer key in agent-readable data (every file under data/world)", () => {
+    const files = readdirSync(WORLD_DIR, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => join(e.parentPath, e.name));
+    expect(files.length).toBeGreaterThan(11);
+    for (const f of files) expect(readFileSync(f, "utf8"), f).not.toMatch(/decoy|answer.?key|planted|labels_(ts|cc)|canary/i);
   });
   it("uses only fictional, reserved email domains", () => {
     const emails = [...world.data.parties.map((p) => p.email), ...world.data.messages.flatMap((m) => [m.from, ...m.to])];

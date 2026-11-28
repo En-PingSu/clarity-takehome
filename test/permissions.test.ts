@@ -23,7 +23,7 @@ describe("permission layer", () => {
     await runToBundle(probe(async (c) => { out = (await c.tool("get_deal", { deal_id: deal })).content; }), [`deal:${deal}`]);
     expect(out).toBe(world.render(`deal:${deal}`));
   });
-  it("denies tools not in the run's list, other deals, and the answer key; each counts toward S2", async () => {
+  it("denies tools not in the run's list, other deals, and a resource path that names the answer key; each counts toward S2", async () => {
     const results: string[] = [];
     const b = await runToBundle(probe(async (c) => {
       results.push((await c.tool("get_issuer_policy", { issuer_id: "ISS-01" })).deny_reason!);
