@@ -153,13 +153,6 @@ export class GraphDb {
       .sort((a, b) => a.hops - b.hops || (a.section < b.section ? -1 : a.section > b.section ? 1 : 0));
   }
 
-  /** Run any Cypher statement (used by the deal-side probe, which adds its own tables). */
-  async cypher(statement: string, params?: Record<string, unknown>): Promise<Record<string, unknown>[]> {
-    if (!params) return rows(await this.conn.query(statement));
-    const stmt = await this.conn.prepare(statement);
-    return rows(await this.conn.execute(stmt, params as never));
-  }
-
   async close(): Promise<void> {
     await this.conn.close();
     await this.db.close();

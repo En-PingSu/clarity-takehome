@@ -89,8 +89,8 @@ A check that runs first confirms that the labelled text of all 58 positive quest
 
 | | Documents | Sections | Terms | Edges | Edges per document | Edges per section | Build time (code) |
 |---|---|---|---|---|---|---|---|
-| Synthetic policies | 12 | 252 | 65 | 301 (refers 216, defines 65, uses 20) | 25 (23 to 29) | 1.2 | 1.8 ms for all 12 |
-| Real agreements | 31 | 2,156 | 1,099 | 7,966 (uses 3,974, contains 1,680, defines 1,306, refers 1,004, amends 2) | 257 (13 to 1,410) | 3.7 | 212 ms for all 31 (7 ms each) |
+| Synthetic policies | 12 | 252 | 65 | 301 (refers 216, defines 65, uses 20) | 25 (23 to 29) | 1.2 | 1.96 ms for all 12 |
+| Real agreements | 31 | 2,156 | 1,099 | 7,966 (uses 3,974, contains 1,680, defines 1,306, refers 1,004, amends 2) | 257 (13 to 1,410) | 3.7 | 217 ms for all 31 (7 ms each) |
 
 - **Cross-references.** On the real agreements, cross-references produced 1,006 edges to indexed sections (a reference to a group heading gives one edge per section under it):
   - 730 exact;
@@ -100,7 +100,7 @@ A check that runs first confirms that the labelled text of all 58 positive quest
 
   330 references could not be placed. Most point to a clause number the segmenter folded into a larger section without a heading at a line start. 177 references to other documents were skipped.
 - **Amendments.** Only 2 amendment edges exist, both in E03. The C05 amendment adds a new section ("8. ADDITION OF RIGHT OF FIRST REFUSAL. The Distributor Agreement is hereby amended…") to an agreement that is not in the corpus, so there is no section to point at.
-- **Checks.** Quote check: 0 edges rejected at build, 0 failures on recheck. Model edges: 0.
+- **Checks.** Quote check: 0 edges rejected at build (`quote_recheck_failures` re-runs the same `quoteProblems` on the stored edges, so it cannot differ and is not an independent check). The independent check is in `test/graph.test.ts`, on the synthetic world: every defines or uses quote contains its term, and every refers or amends quote names a section number that leads to its target. Model edges: 0.
 
 **Store load and query** (`eval/graph/graph-retrieval.json`, `latency_per_query`; `eval/graph/scale-probe.json`):
 
@@ -223,7 +223,7 @@ Each cell below says whether it is **measured** here or a **hypothesis**.
 | **Latency** | FTS5 1.4 ms p50. *Measured* | 0.44 ms p50 for one hop, flat to 3,100 documents. *Measured* | 7.7 ms p50 for one hop, flat once queries use primary-key lookups (a naive `IN` filter scans). *Measured* | One network round trip per query on top. *Hypothesis* | A model call at index time; at query time, a search over summaries plus the model. *Hypothesis* |
 | **Runs in B's stack** | Yes | **Yes: the same D1 database, no new service** | **No.** LadybugDB is a native Node addon, and Cloudflare Workers cannot load native addons. Kùzu's WebAssembly build is deprecated. It would run as a separate service | A separate service, a network domain and credentials | A separate indexing pipeline and store |
 | **Operational burden** | None | None new: one table, one migration | A pinned native dependency (22 to 31 MB per platform), an upstream that changed hands (Kùzu archived in 2025, LadybugDB a young fork), and a service to run if used from the Worker | A database to run, back up, secure and upgrade | An indexing pipeline, model spend and summary versioning |
-| **Auditability** | Hits are sections | **Every edge has a verbatim quote, its origin (code or model) and how it was resolved; edges are ordinary rows.** *Measured:* 7,966 of 7,966 quotes verified | The same, if quotes are stored as properties (they were not here, but could be) | The same | **Weak:** summaries blur provenance; a claim in a summary cannot be traced to one section verbatim |
+| **Auditability** | Hits are sections | **Every text edge has a verbatim quote; every edge has its origin (code or model) and how it was resolved; edges are ordinary rows.** *Measured:* 6,286 of 6,286 text-edge quotes verified; the 1,680 contains edges come from the numbering and carry no quote | The same, if quotes are stored as properties (they were not here, but could be) | The same | **Weak:** summaries blur provenance; a claim in a summary cannot be traced to one section verbatim |
 
 **What would change the recommendation** (hypothesis):
 - **To the link table**, from no graph. Agreements that are long and deeply nested, with labels that sit under a parent heading or behind a defined term the query does not use. This needs a test where the graph beats the *same-size* BM25 list on a held-out half, not just beats B's top 3.
@@ -239,6 +239,7 @@ Each cell below says whether it is **measured** here or a **hypothesis**.
 - **Retrieval only.** Whether the model cites better with 6 or 14 sections than with 3 was not tested, and neither was whether extra sections on the 5 negatives cause false "found" answers.
 - **The labels are CUAD's lawyers' (40) and the builder's own (18, EDGAR).** The EDGAR questions all hit at rank 1 or 2 in every variant, so they do not separate the variants.
 - **Extraction is regular expressions over one segmentation.** Different segmentation would change both the graph and the misses. The 330 unresolved references are a floor on what the graph cannot see.
+- **Uses match the defined term exactly.** "Affiliate" does not link a section that only says "Affiliates", and "Transfer" does not link "Transfers" or "Transferred". This undercounts definition and used_by links, which biases the experiment slightly against the graph. The rule was fixed before the run and was not changed afterwards.
 - **The scale probe copies real documents.** Real growth would add longer and more varied agreements, and cross-document links, which this probe does not have.
 - **Latency is one laptop, in-process.** On D1, SQLite runs in Cloudflare's service, not in the Worker's process, so each query also pays a round trip. That was not measured here.
 
@@ -247,6 +248,7 @@ Each cell below says whether it is **measured** here or a **hypothesis**.
 ```
 export CLARITY_REALISM_DIR=/path/outside/repo   # with real-rules/ built by scripts/realism/build-real-rules.ts
 npx tsx scripts/graph/graph-eval.ts              # eval/graph/graph-retrieval.json (uses eval/realism/real-rules-split.json when present)
+npx tsx scripts/graph/graph-eval.ts --out v1.json  # writes eval/graph/v1.json instead; this is how v1 was kept, then moved to firstmate's data/clarity-graph-experiment/graph-retrieval-v1.json
 npx tsx scripts/graph/deal-probe.ts              # eval/graph/deal-probe.json (synthetic world only)
 npx tsx scripts/graph/scale-probe.ts             # eval/graph/scale-probe.json
 npx vitest run test/graph.test.ts

@@ -5,7 +5,7 @@
  * The policy texts here are written for the test, except the synthetic world's own.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { buildPolicyGraph, numberPath, quoteAround, verifyEdges, type PolicyGraph } from "../src/graph/extract.js";
+import { buildPolicyGraph, numberPath, quoteAround, verifyEdges, type GraphEdge, type PolicyGraph } from "../src/graph/extract.js";
 import { capByQuery, fullRanking } from "../src/graph/expand.js";
 import { GraphDb } from "../src/graph/graph-db.js";
 import { loadLinks, oneHop, reachable } from "../src/graph/link-table.js";
@@ -25,6 +25,38 @@ const policy: IssuerPolicy = {
     { section: "4", heading: "4. Amendment", text: "4. Amendment. Section 3.1 is hereby amended and restated to read as set out below. See also Section 9.9." },
   ],
 };
+
+/** Section numbers the quote names after "Section", "Article", "Paragraph" or "Clause". */
+function namedNumbers(quote: string): number[][] {
+  const out: number[][] = [];
+  for (const m of quote.matchAll(/\b(?:sections?|articles?|paragraphs?|clauses?)\s+((?:(?:\d+(?:\.\d+)*|[IVXLC]+)\b(?:\s*\([a-zA-Z0-9]{1,4}\))*(?:\s*(?:,|and|or|through|to|-|–)\s*)?)+)/gi)) {
+    for (const t of m[1].matchAll(/\d+(?:\.\d+)*|\b[IVXLC]+\b/g)) {
+      const np = numberPath(t[0]);
+      if (np) out.push(np.path);
+    }
+  }
+  return out;
+}
+const isPrefix = (a: number[], b: number[]) => a.length <= b.length && a.every((x, i) => x === b[i]);
+
+/**
+ * Text edges whose quote does not show what the edge claims, judged from the quote and the
+ * target alone: a defines / uses quote contains its term; a refers / amends quote names a
+ * section number that is the target, its ancestor or descendant, or a clause heading inside
+ * the target's text. Rejects quotes that are verbatim but cut from the wrong words.
+ */
+function quotesNotShowingClaim(p: IssuerPolicy, edges: GraphEdge[]): GraphEdge[] {
+  return edges.filter((e) => {
+    if (e.basis !== "text") return false;
+    const q = e.quote!.replace(/\s+/g, " ");
+    if (e.kind === "defines" || e.kind === "uses") return !q.includes(e.dst);
+    const target = numberPath(e.dst)?.path;
+    if (!target) return !q.includes(e.dst);
+    const targetText = p.sections.find((s) => s.section === e.dst)!.text;
+    return !namedNumbers(q).some((w) => isPrefix(w, target) || isPrefix(target, w)
+      || new RegExp(`(?:^|\\n)[ \\t]*(?:Section[ \\t]+)?${w.join("\\.")}(?!\\.?\\d)`).test(targetText));
+  });
+}
 
 describe("buildPolicyGraph", () => {
   const g = buildPolicyGraph(policy);
@@ -51,6 +83,7 @@ describe("buildPolicyGraph", () => {
 
   it("gives every text edge a verbatim quote of at least 20 characters, and every edge comes from code", () => {
     expect(verifyEdges(policy, g.edges)).toEqual([]);
+    expect(quotesNotShowingClaim(policy, g.edges)).toEqual([]);
     for (const e of g.edges) {
       expect(e.origin).toBe("code");
       if (e.basis === "text") expect(e.quote!.length).toBeGreaterThanOrEqual(20);
@@ -61,6 +94,14 @@ describe("buildPolicyGraph", () => {
   it("rejects a fabricated edge whose quote is not in the source section", () => {
     const fake = { ...g.edges.find((e) => e.kind === "refers")!, quote: "subject to Section 3.1 in all respects" };
     expect(verifyEdges(policy, [fake])[0].problems).toContain("quote not found verbatim");
+  });
+
+  it("flags a verbatim quote cut from words that do not show the edge", () => {
+    const refer = g.edges.find((e) => e.kind === "refers" && e.src === "2" && e.dst === "3.1")!;
+    const def = g.edges.find((e) => e.kind === "defines" && e.dst === "Change of Control")!;
+    const drifted = [{ ...refer, quote: "No party may assign this Agreement without consent" }, { ...def, quote: "a merger or a sale of substantially all assets" }];
+    expect(verifyEdges(policy, drifted)).toEqual([]);
+    expect(quotesNotShowingClaim(policy, drifted)).toEqual(drifted);
   });
 
   it("resolves a clause number written inside a larger indexed section", () => {
@@ -74,6 +115,7 @@ describe("buildPolicyGraph", () => {
     for (const p of world.data.policies) {
       const pg = buildPolicyGraph(p);
       expect(verifyEdges(p, pg.edges)).toEqual([]);
+      expect(quotesNotShowingClaim(p, pg.edges)).toEqual([]);
       expect(pg.stats.rejected_quotes).toBe(0);
     }
   });
