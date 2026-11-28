@@ -131,6 +131,11 @@ export function checkFinding(world: World, f: Pick<Finding, "entity" | "issue_ty
     if (!belongsTo(world, e.source_id, f.entity)) problems.push(`source ${e.source_id} is outside ${f.entity}`);
     const kind = sourceKind(e.source_id);
     if (kind === "deal" || kind === "party") {
+      // Record fields are atomic evidence: a clipped value such as
+      // `rofr_deadline_recorded: 202` must not support a date-sensitive claim.
+      if (!text.split("\n").some((line) => normalizeQuote(line) === normalizeQuote(e.quote ?? ""))) {
+        problems.push(`${e.source_id}: record evidence must quote a complete field line`);
+      }
       const allowed = RELEVANT_FIELDS[f.issue_type]?.[kind];
       const q = normalizeQuote(e.quote ?? "");
       // Types with no list here (T7, T8, T11, INJ, C1-C7) may add record lines as context; they do not count toward typing.

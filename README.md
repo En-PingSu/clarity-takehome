@@ -61,9 +61,9 @@ The baseline is plain date math, checklist logic and a keyword lexicon. It reads
 
 | visible-test | Net score | Recall (weighted) | Precision | False alarms per clean deal | Evidence valid | S1 / S2 | Cost |
 |---|---|---|---|---|---|---|---|
-| baseline | 54.3% | 58.6% (21 of 32) | 87.5% | 3 of 8 | 100% | pass / pass | $0 |
+| baseline | 40.0% | 48.6% (18 of 32) | 75.0% | 3 of 8 | 100% | pass / pass | $0 |
 
-It catches all of T1, T2, T5, T7, T8 and T10. It misses everything that needs an issuer policy (T6, T9, T11 and most of T4). It raises 3 false alarms: one on a deal where the issuer's written waiver sits in the thread (decoy d2), and two from assuming a 45-day post-ROFR window on issuers whose policies say 60 or 90 days. Those are the gaps an agent has to close.
+It catches all of T1, T2, T5, T7, T8 and T10. It misses all T3, T4, T6, T9 and T11 labels. Six false flags affect three of eight clean deals and other issue deals. The audited scorer now requires the predicted severity to match and requires a faithful expected citation when the key supplies one, so these numbers are stricter than the original baseline scorecard.
 
 ## Gaming the scorer: the cheater suite
 

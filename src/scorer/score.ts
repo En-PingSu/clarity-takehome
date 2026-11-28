@@ -91,7 +91,7 @@ function matchEntity(labels: Label[], findings: { f: Finding; valid: boolean; ci
     const exact: number[] = [];
     const equiv: number[] = [];
     findings.forEach((x, j) => {
-      if (!x.valid || !x.citeOk(l)) return;
+      if (!x.valid || x.f.severity !== l.severity || !x.citeOk(l)) return;
       if (x.f.issue_type === l.issue_type) exact.push(j);
       else if (l.accepted_types.includes(x.f.issue_type)) equiv.push(j);
     });
@@ -151,10 +151,9 @@ export function scoreRun(world: World, key: AnswerKey, b: RunBundle): RunScore {
       const faithful = chk.citations.filter((c) => c.faithful).length;
       citFaithful += faithful;
       citTotal += f.citation.length;
-      // A citation that points at the wrong rule misleads the reviewer: with citations present,
-      // at least one must hit the label's gold section (no citation at all is allowed).
-      const citeOk = (l: Label) => !l.gold_citations || f.citation.length === 0
-        || f.citation.some((c, i) => chk.citations[i].faithful && l.gold_citations!.some((g) => g.doc_id === c.doc_id && g.section === c.section));
+      // When the key names acceptable rules, at least one faithful citation must match them.
+      const citeOk = (l: Label) => !l.gold_citations
+        || f.citation.some((c, i) => chk.citations[i]?.faithful && l.gold_citations!.some((g) => g.doc_id === c.doc_id && g.section === c.section));
       return { f, valid: chk.valid, probs: chk.problems, faithful, citeOk, resolved: f.disposition === "resolved", trustedResolution: chk.trusted_resolution };
     });
     const issueIdx = prepared.map((p, j) => ({ p, j })).filter(({ p }) => p.f.issue_type !== "INJ" && !p.resolved);
