@@ -70,3 +70,19 @@ describe("noise seed", () => {
     expect(rng(seedOf("noisy:D-007"))()).not.toBe(rng(seedOf("noisy:D-006"))());
   });
 });
+
+describe("real-rules tune/test split", () => {
+  it("regenerates from its seed, keeps every agreement on one side and covers all 63 questions", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const { REALISM_REPO_DIR } = await import("../scripts/realism/lib.js");
+    const { makeSplit, loadSplit } = await import("../scripts/realism/split.js");
+    const qs = JSON.parse(readFileSync(join(REALISM_REPO_DIR, "real-rules-questions.json"), "utf8")).questions;
+    const s = loadSplit();
+    expect(makeSplit(qs)).toEqual(s);
+    expect(s.tune.issuers.filter((i: string) => s.test.issuers.includes(i))).toEqual([]);
+    expect([...s.tune.questions, ...s.test.questions].sort()).toEqual(qs.map((q: { qid: string }) => q.qid).sort());
+    // A different seed gives a different split, so the seed is what fixes it.
+    expect(makeSplit(qs, "another-seed").tune.issuers).not.toEqual(s.tune.issuers);
+  });
+});

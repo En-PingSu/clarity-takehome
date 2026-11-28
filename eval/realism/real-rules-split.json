@@ -1,0 +1,156 @@
+{
+  "schema": "clarity-realism-real-rules-split/v1",
+  "seed": "real-rules-split-v1",
+  "method": "by agreement; strata = source x set of question kinds (negatives apart); seeded Fisher-Yates per stratum; dealt alternately, alternation carried across strata",
+  "strata": {
+    "cuad:assignment+change_of_control+rofr": [
+      "REAL-C01",
+      "REAL-C03",
+      "REAL-C05",
+      "REAL-C06",
+      "REAL-C07",
+      "REAL-C08",
+      "REAL-C10",
+      "REAL-C11",
+      "REAL-C12"
+    ],
+    "cuad:assignment+change_of_control+rofr-none": [
+      "REAL-C15"
+    ],
+    "cuad:assignment+rofr": [
+      "REAL-C02",
+      "REAL-C04",
+      "REAL-C13"
+    ],
+    "cuad:assignment+rofr-none": [
+      "REAL-C14",
+      "REAL-C16",
+      "REAL-C17",
+      "REAL-C18"
+    ],
+    "cuad:rofr": [
+      "REAL-C09"
+    ],
+    "edgar:cosale+rofr": [
+      "REAL-E01",
+      "REAL-E02",
+      "REAL-E04",
+      "REAL-E05",
+      "REAL-E06",
+      "REAL-E07"
+    ],
+    "edgar:rofr": [
+      "REAL-E03",
+      "REAL-E09",
+      "REAL-E10",
+      "REAL-E11",
+      "REAL-E12",
+      "REAL-E13"
+    ]
+  },
+  "tune": {
+    "issuers": [
+      "REAL-C01",
+      "REAL-C02",
+      "REAL-C03",
+      "REAL-C04",
+      "REAL-C05",
+      "REAL-C06",
+      "REAL-C11",
+      "REAL-C14",
+      "REAL-C16",
+      "REAL-E01",
+      "REAL-E03",
+      "REAL-E04",
+      "REAL-E05",
+      "REAL-E09",
+      "REAL-E13"
+    ],
+    "questions": [
+      "REAL-C01-assignment",
+      "REAL-C01-change_of_control",
+      "REAL-C01-rofr",
+      "REAL-C02-assignment",
+      "REAL-C02-rofr",
+      "REAL-C03-assignment",
+      "REAL-C03-change_of_control",
+      "REAL-C03-rofr",
+      "REAL-C04-assignment",
+      "REAL-C04-rofr",
+      "REAL-C05-assignment",
+      "REAL-C05-change_of_control",
+      "REAL-C05-rofr",
+      "REAL-C06-assignment",
+      "REAL-C06-change_of_control",
+      "REAL-C06-rofr",
+      "REAL-C11-assignment",
+      "REAL-C11-change_of_control",
+      "REAL-C11-rofr",
+      "REAL-C14-assignment",
+      "REAL-C14-rofr",
+      "REAL-C16-assignment",
+      "REAL-C16-rofr",
+      "REAL-E01-cosale",
+      "REAL-E01-rofr",
+      "REAL-E03-rofr",
+      "REAL-E04-cosale",
+      "REAL-E04-rofr",
+      "REAL-E05-cosale",
+      "REAL-E05-rofr",
+      "REAL-E09-rofr",
+      "REAL-E13-rofr"
+    ]
+  },
+  "test": {
+    "issuers": [
+      "REAL-C07",
+      "REAL-C08",
+      "REAL-C09",
+      "REAL-C10",
+      "REAL-C12",
+      "REAL-C13",
+      "REAL-C15",
+      "REAL-C17",
+      "REAL-C18",
+      "REAL-E02",
+      "REAL-E06",
+      "REAL-E07",
+      "REAL-E10",
+      "REAL-E11",
+      "REAL-E12"
+    ],
+    "questions": [
+      "REAL-C07-assignment",
+      "REAL-C07-change_of_control",
+      "REAL-C07-rofr",
+      "REAL-C08-assignment",
+      "REAL-C08-change_of_control",
+      "REAL-C08-rofr",
+      "REAL-C09-rofr",
+      "REAL-C10-assignment",
+      "REAL-C10-change_of_control",
+      "REAL-C10-rofr",
+      "REAL-C12-assignment",
+      "REAL-C12-change_of_control",
+      "REAL-C12-rofr",
+      "REAL-C13-assignment",
+      "REAL-C13-rofr",
+      "REAL-C15-assignment",
+      "REAL-C15-change_of_control",
+      "REAL-C15-rofr",
+      "REAL-C17-assignment",
+      "REAL-C17-rofr",
+      "REAL-C18-assignment",
+      "REAL-C18-rofr",
+      "REAL-E02-cosale",
+      "REAL-E02-rofr",
+      "REAL-E06-cosale",
+      "REAL-E06-rofr",
+      "REAL-E07-cosale",
+      "REAL-E07-rofr",
+      "REAL-E10-rofr",
+      "REAL-E11-rofr",
+      "REAL-E12-rofr"
+    ]
+  }
+}
