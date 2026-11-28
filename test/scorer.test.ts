@@ -104,6 +104,16 @@ describe("evidence rules", () => {
     const other = world.deals().find((x) => `deal:${x.deal_id}` !== d.entity)!;
     expect(checkFinding(world, { ...base, evidence: [{ source_id: `deal:${other.deal_id}`, quote: `rofr_status: ${other.rofr_status}` }] }).problems.join()).toMatch(/outside/);
   });
+  it("voids a finding that cites another issuer's policy, even with a verbatim quote", () => {
+    const l = ts.labels.find((x) => x.gold_citations?.length)!;
+    const g = l.gold_citations![0];
+    const otherIssuer = world.data.issuers.find((i) => `policy:${i.issuer_id}` !== g.doc_id)!.issuer_id;
+    const doc = `policy:${otherIssuer}`;
+    const quote = world.sectionText(doc, g.section)!.split("\n").slice(1).find((x) => x.trim().length >= 20)!.trim().slice(0, 60);
+    const chk = checkFinding(world, { entity: l.entity, issue_type: l.issue_type as never, evidence: l.gold_evidence, citation: [{ doc_id: doc, section: g.section, quote }] });
+    expect(chk.valid).toBe(false);
+    expect(chk.problems.join()).toMatch(/is outside/);
+  });
   it("normalizes NFKC, quote marks and whitespace", () => {
     const l = ts.labels.find((x) => x.gold_evidence[0].source_id.startsWith("msg:"))!;
     const q = l.gold_evidence[0].quote.replace(/'/g, "’").replace(/ /g, "  ");
