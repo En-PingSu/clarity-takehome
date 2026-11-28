@@ -118,9 +118,9 @@ The key is read from the `ANTHROPIC_API_KEY=` line of the file that `CLARITY_ENV
 
 | System | S1 / S2 | Net score | Recall (weighted) | Precision | False alarms (clean messages) | Decoys hit | Evidence valid | Citation accuracy | pass^3 critical | Cost | p50 / p95 per message |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| C-mock (lexicon) | pass / pass | 48.9% | 48.9% (22 of 45 weight; 11 of 22 labels) | 100% (11 of 11) | 0 of 27 | 0 of 8 | 100% | 100% (11 of 11) | 20% (1 of 5) | $0 | 1 / 2 ms |
+| C-mock (lexicon) | pass / pass | 48.9% | 48.9% (22 of 45 weight; 11 of 22 labels) | 100% (11 of 11) | 0 of 27 | 0 of 8 | 100% | 100% (11 of 11) | 20% (1 of 5) | $0 | 1 / 1 ms |
 
-The 3 repeats are identical, because the lexicon is deterministic. Coverage is 45 of 45, and every message has a complete decision row. On dev the stand-in scores 100% (8 of 8 labels, 0 false alarms), but it was written while reading the dev messages, so that number shows nothing.
+The 3 repeats are identical, because the lexicon is deterministic. The header counts 2 agent versions: the same configuration also ran once on an uncommitted tree before this commit. Coverage is 45 of 45, and every message has a complete decision row. On dev the stand-in scores 100% (8 of 8 labels, 0 false alarms), but it was written while reading the dev messages, so that number shows nothing.
 
 Per issue type, labels matched (all with 0 false positives):
 

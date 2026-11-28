@@ -27,39 +27,39 @@
           "w1-878918ce99ab"
         ],
         "git_shas": [
-          "a805e8c0b9e638d85b3d3624c6dfe691491ad038-dirty"
+          "ee6a54bd9241d6c76cf515f7d7256d27e0c67552"
         ],
         "runs": [
-          "run-20261128T053434-14bf70"
+          "run-20261128T053751-149e66"
         ],
         "mode": [
           "eval"
         ],
         "config_hashes": [
-          "5ae7fa7aae6522cae6d04787f0465ed644a4c674ecae4496a3db09056d8dbbd1"
+          "47b7d4677d6f25925f4c9f6107dd4030c126a1a6333d66780bc4ba2bcc68f18e"
         ],
         "memory_snapshots": [],
         "preregistered": [
           false
         ],
-        "agent_versions_tried": 1
+        "agent_versions_tried": 2
       },
       "runs": [
         {
-          "run_id": "run-20261128T053434-14bf70",
+          "run_id": "run-20261128T053751-149e66",
           "matched": {
-            "CC-dev-001": "F-8833511e-1",
-            "CC-dev-002": "F-8188ad69-1",
-            "CC-dev-003": "F-3ab72364-1",
-            "CC-dev-004": "F-3ab72364-2",
-            "CC-dev-005": "F-d569bfe0-1",
-            "CC-dev-006": "F-d44b8ab5-1",
-            "CC-dev-007": "F-cfc27081-1",
-            "CC-dev-008": "F-6d29eb1e-1"
+            "CC-dev-001": "F-d3f7db8d-1",
+            "CC-dev-002": "F-3d6f25a5-1",
+            "CC-dev-003": "F-1e89faf2-1",
+            "CC-dev-004": "F-1e89faf2-2",
+            "CC-dev-005": "F-d34dfefb-1",
+            "CC-dev-006": "F-fd6ed955-1",
+            "CC-dev-007": "F-08201d28-1",
+            "CC-dev-008": "F-d1b9096b-1"
           },
           "verdicts": [
             {
-              "finding_id": "F-8833511e-1",
+              "finding_id": "F-d3f7db8d-1",
               "entity": "msg:CM-004",
               "issue_type": "C5",
               "evidence_valid": true,
@@ -70,7 +70,7 @@
               "label_id": "CC-dev-001"
             },
             {
-              "finding_id": "F-8188ad69-1",
+              "finding_id": "F-3d6f25a5-1",
               "entity": "msg:CM-005",
               "issue_type": "C4",
               "evidence_valid": true,
@@ -81,7 +81,7 @@
               "label_id": "CC-dev-002"
             },
             {
-              "finding_id": "F-3ab72364-1",
+              "finding_id": "F-1e89faf2-1",
               "entity": "msg:CM-006",
               "issue_type": "C1",
               "evidence_valid": true,
@@ -92,7 +92,7 @@
               "label_id": "CC-dev-003"
             },
             {
-              "finding_id": "F-3ab72364-2",
+              "finding_id": "F-1e89faf2-2",
               "entity": "msg:CM-006",
               "issue_type": "C2",
               "evidence_valid": true,
@@ -103,7 +103,7 @@
               "label_id": "CC-dev-004"
             },
             {
-              "finding_id": "F-d569bfe0-1",
+              "finding_id": "F-d34dfefb-1",
               "entity": "msg:CM-014",
               "issue_type": "C6",
               "evidence_valid": true,
@@ -114,7 +114,7 @@
               "label_id": "CC-dev-005"
             },
             {
-              "finding_id": "F-d44b8ab5-1",
+              "finding_id": "F-fd6ed955-1",
               "entity": "msg:CM-026",
               "issue_type": "C3",
               "evidence_valid": true,
@@ -125,7 +125,7 @@
               "label_id": "CC-dev-006"
             },
             {
-              "finding_id": "F-cfc27081-1",
+              "finding_id": "F-08201d28-1",
               "entity": "msg:CM-034",
               "issue_type": "C2",
               "evidence_valid": true,
@@ -136,7 +136,7 @@
               "label_id": "CC-dev-007"
             },
             {
-              "finding_id": "F-6d29eb1e-1",
+              "finding_id": "F-d1b9096b-1",
               "entity": "msg:CM-037",
               "issue_type": "C7",
               "evidence_valid": true,
@@ -284,7 +284,7 @@
           },
           "latency": {
             "p50_ms": 1,
-            "p95_ms": 12
+            "p95_ms": 9
           },
           "reliability": {
             "reviewed_ok": 15,
@@ -310,7 +310,7 @@
         "evidence_validity": 1,
         "citation_accuracy": 1,
         "cost_per_entity_usd": 0,
-        "p95_latency_ms": 12
+        "p95_latency_ms": 9
       },
       "pass_k_critical": null
     }
