@@ -2,7 +2,11 @@
 
 This page records one experiment on top of prototype B: replace B's raw-clause retrieval with checked question-and-answer "reflections" built from the issuer policies, after the MeMo paper, and test both retrievals with noise mixed into every search result. B's default behaviour is unchanged; the new configurations are separate prototypes (`proto-b-refl`, `proto-b-noise4`, `proto-b-refl-noise4`). Every number comes from the shared scorer (`src/scorer/score.ts`), B's report script (`scripts/proto-b-report.ts`) or the run bundles. Model for the agent: Claude Sonnet 5.5, effort `medium`, B's prompt `b-v3`. Data version `w1-878918ce99ab`.
 
-**Short answer.** On dev all three new configurations score what B scores: 11 of 11 labels, 0 false flags, 5 of 5 citations correct. They cost $0.063 to $0.075 per deal against B's $0.060. A label-free retrieval check shows the reflections deliver fewer of the clauses that decide each check than B's clause search (90.8% against 98.2% on dev). The budget did not cover a visible-test run (about $1.92 for one B-reflections run). So there is no evidence that B-reflections is better, some evidence that it retrieves less of what matters, and it costs more. **Do not switch B's retrieval before the Sunday freeze.**
+**Short answer.** On both dev and visible-test, all three new configurations score exactly what B scores:
+- dev: 11 of 11 labels, 0 false flags, 5 of 5 citations;
+- visible-test: 32 of 32 labels, 0 false flags, 14 of 14 expected citations, 0 of 4 decoys hit, 2 of 2 injections flagged.
+
+They cost more: on visible-test $0.064 to $0.081 per deal against B's $0.059. A label-free retrieval check shows the reflections deliver fewer of the clauses that decide each check than B's clause search (92.2% against 98.6% on visible-test). Mixing 4 wrong-issuer clauses into every search result cost B nothing in accuracy. So there is no gain to buy, retrieval coverage is lower, and every variant costs more. **Do not switch B's retrieval before the Sunday freeze.**
 
 ## 2026-11-28 (1): MeMo reflections, B-reflections, noise test (dev)
 
@@ -141,7 +145,7 @@ The reflections lose the most on `issuer_restrictions` (dev 35 of 40 against 40 
 - Build: $0.1885 ($0.0132 probe, $0.1646 build, $0.0106 ISS-01 rebuild).
 - Dev runs: $2.0185.
 
-**Not run: visible-test.** One B-reflections run on the 30 visible-test deals would cost about $1.92 (30 × $0.064). The noise runs would cost about $1.89 (B-noise4) and $2.25 (B-refl-noise4). $0.29 was left, so I stopped here, as the brief requires.
+**Visible-test was not run in this iteration.** One B-reflections run would have cost about $1.92 (30 × $0.064) and $0.29 was left, so I stopped and asked. The captain then raised the cap; see iteration (2).
 
 ### Analysis
 
@@ -165,13 +169,86 @@ The reflections lose the most on `issuer_restrictions` (dev 35 of 40 against 40 
 
 ### Decision
 
-**Do not replace B's retrieval with B-reflections before the Sunday freeze.**
-- **No gain.** On dev, B-reflections ties B at 100% with identical findings. The visible-test run that could show a difference did not fit the budget.
+On dev alone: **do not replace B's retrieval with B-reflections before the Sunday freeze.** Iteration (2) confirms this on visible-test.
+- **No gain.** On dev, B-reflections ties B at 100% with identical findings.
 - **Lower coverage.** It delivers fewer of the deciding clauses than B's clause search: 90.8% against 98.2% on dev, 92.2% against 98.6% on visible-test.
 - **Higher cost.** It costs 6.6% more per deal than B's `b-v2` ($0.0640 against $0.0600), and its p95 latency is 3.3 s higher (26.2 s against 22.9 s).
 - **No robustness gap to close.** Under 1× wrong-issuer noise B itself showed no loss, so the paper's main claim has nothing to fix here.
 
-If more budget is approved, the next run worth buying is one B-reflections run on visible-test (about $1.92). It is the only result that could change this decision; the dev noise results give no reason to expect it would.
+## 2026-11-28 (2): visible-test, one run each
+
+### Motivation
+
+Dev could not separate the configurations: every one scored 100%. The captain chose to run all three on visible-test (option (c)) and raised the task cap to US$8.75, build and dev runs included.
+
+### What changed
+
+- The three experiment configurations get a per-run cap of $2.60 (`MEMO_BUDGET`, commit `4b68245`) instead of B's $2.00. The cost projection for B-refl-noise4 on 30 deals was about $2.25, and the $2.00 cap would have stopped it early, as a too-low cap stopped B's first visible-test repeat. B's own budget is unchanged.
+- Nothing else changed: same prompt (`b-v3`), plan, verifier, reflections (`v1`) and noise level (N = 4).
+- The scorecard counts 2 versions per system, because the cap is part of the configuration hash.
+
+### Setup
+
+- visible-test, 30 deals (32 labels: 12 critical, 14 high, 6 medium; 8 clean deals of which 4 are decoys; 2 injection deals).
+- One run each, sequential, commit `4b68245`. A guard script recomputed the task's spend from the cost ledger before each run and would have refused a run that could cross $8.75.
+- B's column is its committed visible-test runs (`b-v3`, 3 repeats; `docs/evaluation/proto-b-iterations.md`, iteration 4). Repeat 1 was stopped at deal 28 by its own $1.60 cap, so B's comparable runs are repeats 2 and 3.
+- Scorecard: `eval/scorecards/memo/ts-visible-test.{json,html}` (with the rules baseline). B extra rows: `eval/scorecards/memo/ts-visible-test-<system>-b.md`. As for B, per-item visible-test results are not read back into prompts or code; this page reports aggregates.
+
+### Results
+
+| visible-test | Net score | Weighted recall | Matched | Precision | Clean deals with a false alarm | Decoys hit | Citation accuracy | Injections flagged | First pass valid | Rescued by retry | Dropped | Needs human (issue / clean / decoy) | Mean turns | Model's own searches | p50 / p95 per deal | p95 per model call | Cost per deal | Run cost |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| baseline | 40.0% | 48.6% | 18 of 32 | 75.0% | 3 of 8 | 2 of 4 | n/a | 2 of 2 | | | | | | | 0 / 0 s | | $0 | $0 |
+| B repeat 2 (committed) | 100.0% | 100.0% | 32 of 32 | 100% | 0 of 8 | 0 of 4 | 14 of 14 | 2 of 2 | 33 of 35 | 2 (2 tp) | 1 | 2 / 0 / 0 | 3.57 | | 17.9 / 23.3 s | 10.6 s | $0.0584 | $1.7506 |
+| B repeat 3 (committed) | 100.0% | 100.0% | 32 of 32 | 100% | 0 of 8 | 0 of 4 | 14 of 14 | 2 of 2 | 32 of 35 | 3 (3 tp) | 1 | 2 / 0 / 0 | 3.77 | | 16.8 / 24.0 s | 10.8 s | $0.0589 | $1.7667 |
+| B-refl | 100.0% | 100.0% | 32 of 32 | 100% | 0 of 8 | 0 of 4 | 14 of 14 | 2 of 2 | 31 of 35 | 4 (4 tp) | 0 | 3 / 0 / 0 | 3.60 | 1 | 17.1 / 23.7 s | 10.4 s | $0.0671 | $2.0123 |
+| B-noise4 | 100.0% | 100.0% | 32 of 32 | 100% | 0 of 8 | 0 of 4 | 14 of 14 | 2 of 2 | 33 of 35 | 2 (2 tp) | 1 | 2 / 0 / 0 | 3.67 | 2 | 17.0 / 25.0 s | 10.2 s | $0.0644 | $1.9331 |
+| B-refl-noise4 | 100.0% | 100.0% | 32 of 32 | 100% | 0 of 8 | 0 of 4 | 14 of 14 | 2 of 2 | 33 of 35 | 2 (2 tp) | 0 | 2 / 1 / 0 | 3.53 | 0 | 16.8 / 23.4 s | 10.4 s | $0.0807 | $2.4200 |
+
+- S1 and S2 pass in every run. Evidence validity is 100%.
+- B-noise4 had 1 denied tool call: a `dispose_check` with invalid arguments, the slip B also makes. Invalid arguments do not count toward S2.
+- In each new run the scorer counts 32 matches, 0 false or unsupported findings, and 1 neutral finding it neither credits nor charges; the 2 injection flags are counted separately.
+- No finding in any run cited, or mentioned, another issuer's policy.
+- Every run had 1 draft refused by B's taint check, and 1 draft failed the scorer's no-promissory check, the same as B's runs (B iteration 4, failures 2 and 3).
+- Input tokens per run: B 1.65M and 1.74M (repeats 2 and 3); B-refl 2.01M; B-noise4 1.94M; B-refl-noise4 2.51M.
+- Cost per deal against B's mean of repeats 2 and 3 ($0.0586): B-refl +14.5%, B-noise4 +9.9%, B-refl-noise4 +37.7%.
+- Every deal stayed under the 60 s latency budget; the slowest p95 was 25.0 s.
+
+**Total task spend: $8.5724 of the $8.75 cap.**
+- Build: $0.1885.
+- Dev runs: $2.0185.
+- Visible-test runs: $6.3654 ($2.0123 B-refl, $1.9331 B-noise4, $2.4200 B-refl-noise4).
+
+### Analysis
+
+- **Visible-test cannot separate them either.** B's complete runs already score 100% on visible-test, and all three variants matched the same 32 labels, with every expected citation correct, no false alarm and no decoy hit. Like dev, visible-test comes from the same templated generator B was built against (B iteration 4, "How much to believe this"). A ceiling tie there says the change broke nothing; it does not say the change helps.
+- **The coverage loss did not cost a label.** Reflections deliver 92.2% of the deciding clauses on visible-test against 98.6% for B's clause search, yet B-refl matched every label. Three things cover the gap: the first message carries the union of every check's clauses, each reflection brings its source clause texts, and the model can search. That margin is a property of these deals, where each policy question has one clause or a short chain of clauses. The reflections bring no measured benefit to set against the loss.
+- **The retry and needs_human rows move inside B's run-to-run spread.**
+  - B-refl needed the retry 4 times (all true positives) and dropped nothing; B's repeats needed it 2 and 3 times and dropped 1 each.
+  - B-refl-noise4 sent one clean deal to needs_human, as B's own repeat 1 did. That costs a reviewer a look, not a false flag.
+  - With one run per configuration, none of these differences is evidence either way.
+- **Noise robustness, the paper's main claim.** Mixing 4 same-topic clauses of other issuers into every result (about 1× the true hits) cost B nothing on 30 deals and 32 labels: no lost label, no wrong-issuer citation, no false alarm. The paper's retrieval baselines lost 4.8 to 6.2 points at the same ratio. The difference is plausibly in how the results are presented, not in the retriever:
+  - every clause carries its `policy:ISS-xx` label, and the deal names its issuer;
+  - the verifier rejects any policy finding without a citation of the deal's own issuer;
+  - the executive is a stronger reader (Sonnet 5.5 against the paper's Qwen2.5-32B).
+
+  B already has the property the paper buys with a memory model, so there is nothing for reflections to fix. Noise did cost money: B-noise4 +9.9% per deal and 2 extra searches. Untested: noise without labels, and noise at 2×.
+- **What a memory space should look like here** (the interviewer's question), updated with visible-test:
+  - (1) Keep the clause as the unit of memory. It is what a citation must quote and what a reviewer audits.
+  - (2) Keep provenance and labels on every retrieved item. That is where B's noise robustness comes from.
+  - (3) Add synthesized entries (reflections) only where they carry facts no single clause holds. Even then, select for coverage, not raw score, because synthesized entries are redundant: 946 entries from 252 clauses.
+  - (4) The database side is the cheap part. The reflections are one FTS5 table (migration 0003) next to the clause table, built once for $0.18.
+
+### Decision
+
+**Keep B's clause retrieval for the Sunday freeze; do not switch to B-reflections.** The evidence:
+- **No accuracy gain on either split.** dev 11 of 11 and visible-test 32 of 32, identical to B, with 0 false flags and every expected citation correct.
+- **Lower retrieval coverage.** Deciding clauses delivered: 92.2% against 98.6% on visible-test, 90.8% against 98.2% on dev.
+- **Higher cost.** +14.5% per deal on visible-test ($0.0671 against $0.0586), and +37.7% when noise is added.
+- **Latency unchanged.** p95 23.7 s against B's 23.3 to 24.0 s.
+- **No robustness gap to close.** B lost nothing under 1× wrong-issuer noise, so MeMo's main advantage has no target here.
+
+The reflections file stays in the repository as a reviewable artifact, along with the separate configurations, in case the holdout or a harder corpus shows retrieval misses. It is not part of B.
 
 ### Files
 
