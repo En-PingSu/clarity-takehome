@@ -250,6 +250,56 @@
           ]
         }
       ]
+    },
+    "s2-none-check": {
+      "runs": [
+        {
+          "file": "s2-none-check-tune.json",
+          "run_id": "rr-20261128T201238",
+          "git_sha": "55979536ecbd6e693910e6578d1d8679f70b9c5e"
+        }
+      ],
+      "tune": {
+        "questions": 32,
+        "positives": 30,
+        "found_and_cited": 26,
+        "found_and_cited_any": 26,
+        "negatives": 2,
+        "correct_none": 2,
+        "said_none_on_positive": 3,
+        "citations": 53,
+        "on_label": 43,
+        "off_label": 10,
+        "false_citations": 0,
+        "citation_precision": 0.811,
+        "retried": 3,
+        "none_checks": 5,
+        "mean_searches": 0.5,
+        "mean_turns": 1.7,
+        "p50_s": 2.7,
+        "p95_s": 7.5,
+        "over_60s": 0,
+        "usd": 0.5792,
+        "usd_per_question": 0.0181,
+        "retrieval_label_in_top3": 24,
+        "retrieval_label_text_in_top3": 23,
+        "retrieval_hit_right": 23,
+        "retrieval_hit_wrong": 1,
+        "retrieval_miss_right": 3,
+        "retrieval_miss_wrong": 3
+      },
+      "test": {
+        "complete": false,
+        "records": 0,
+        "of": 31
+      },
+      "all": {
+        "complete": false,
+        "records": 32,
+        "of": 63
+      },
+      "changes_since": "s1-addresses",
+      "changes": []
     }
   }
 }
