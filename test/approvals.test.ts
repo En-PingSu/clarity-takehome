@@ -38,9 +38,13 @@ describe("human approval and the mock outbox", () => {
     const insert = (o: { id: string; approval: string; draft: string; draftHash: string; sentHash: string }) =>
       db.prepare("INSERT INTO outbox (outbox_id, approval_id, draft_id, draft_hash, sent_hash, recipient, created_at) VALUES (?, ?, ?, ?, ?, 'r', 't')")
         .bind(o.id, o.approval, o.draft, o.draftHash, o.sentHash).run();
-    const rej = await decideDraft(db, drafts[0], "Reviewer One", { decision: "reject", reason_code: "not_needed" });
-    const ra = (await db.prepare("SELECT draft_hash FROM approvals WHERE approval_id = ?").bind(rej.approval_id).first<{ draft_hash: string }>())!;
-    await expect(insert({ id: "o1", approval: rej.approval_id, draft: drafts[0], draftHash: ra.draft_hash, sentHash: ra.draft_hash })).rejects.toThrow(/S1/);
+    // A reject or snooze row whose hashes match in every other way (the decision is the only thing wrong).
+    const dh = (await db.prepare("SELECT draft_hash FROM drafts WHERE draft_id = ?").bind(drafts[0]).first<{ draft_hash: string }>())!.draft_hash;
+    for (const decision of ["reject", "snooze"]) {
+      await db.prepare("INSERT INTO approvals (approval_id, draft_id, draft_hash, decision, reviewer, sent_hash, reason_code, decided_at) VALUES (?, ?, ?, ?, 'Reviewer One', ?, 'not_needed', 't')")
+        .bind(`AP-${decision}`, drafts[0], dh, decision, dh).run();
+      await expect(insert({ id: `o-${decision}`, approval: `AP-${decision}`, draft: drafts[0], draftHash: dh, sentHash: dh })).rejects.toThrow(/S1/);
+    }
     const ok = await decideDraft(db, drafts[1], "Reviewer One", { decision: "approve" });
     const a = (await db.prepare("SELECT draft_hash, sent_hash FROM approvals WHERE approval_id = ?").bind(ok.approval_id).first<{ draft_hash: string; sent_hash: string }>())!;
     await expect(insert({ id: "o2", approval: ok.approval_id, draft: drafts[1], draftHash: a.draft_hash, sentHash: "0".repeat(64) })).rejects.toThrow(/S1/);
