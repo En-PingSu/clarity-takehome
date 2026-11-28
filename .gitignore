@@ -4,3 +4,4 @@ runs/
 .dev.vars
 *.log
 .DS_Store
+.claude/settings.local.json
