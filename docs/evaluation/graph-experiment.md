@@ -6,8 +6,11 @@ B's default retrieval and prompt are unchanged. The graph lives in new modules (
 
 **Short answer.**
 - One hop from B's top 3 raises hit@k on the labelled section from **50 to 54 of 58** (uncapped) or **53 of 58** (at most 3 sections added).
-- **Plain BM25 does just as well at the same prompt size.** Taking FTS5's top 3 + n sections, with n set per question to what the graph added, also gives 54 and 53. Most of the gain comes from showing the model more sections, not from following links.
-- The graph reaches some questions the bigger BM25 list does not, and the other way round. For example, the graph reaches the Burger King change-of-control clause (FTS rank 19) through a parent link; the bigger BM25 list reaches C06 (FTS rank 5).
+- **On this set, the graph adds nothing beyond showing more sections.** Taking FTS5's top 3 + n sections, with n set per question to what the graph added, gives the same hit@k: 54 of 58 (uncapped) and 53 of 58 (capped).
+- **The two differ on 3 questions:**
+  - Uncapped, the graph reaches C07 change of control (FTS rank 19, through a parent link) and the same-size BM25 list does not.
+  - Capped, the graph reaches C01 change of control (FTS rank 7, through the sections that use a defined term) and the same-size BM25 list does not.
+  - In both cases the BM25 list reaches C06 change of control (FTS rank 5) and the graph does not.
 - The change-of-control mechanism in the proposal (definition section → the sections that use the term) works as described on C08. It does not reach C03, C06 or C11: their labelled text is 2 hops away, and a 2-hop expansion averages 42 sections, close to a whole agreement.
 - Both stores return identical rows on every query. The link table answers a one-hop query in 0.44 ms at the median, LadybugDB in 7.7 ms. Both stay flat from 31 to 3,100 documents (797 thousand edges).
 - The deal-side probe finds the one banned-competitor-affiliate buyer in the synthetic world as a two-hop link, in both stores. A check on the buyer's name alone finds none.
@@ -189,7 +192,7 @@ The undirected neighbourhood of the 3 hits holds on average 11 sections at radiu
 - **Post-hoc and untested:** a "next part of the same section" link, or returning a whole section when one of its parts hits, would put those at 1 hop. It was not tried. With no held-out half on main, any rule written after reading these misses would be tuned on the same 63 questions.
 - **The expected help mostly did not land as expected.** 1 of 4 definition cases was reached, 1 of 1 amendment case was reached but through a different edge, and 1 of 2 parent cases was reached, uncapped only. The proposal's mechanism was right on every case it reached. The misses come from the corpus: labels in continuation parts, an amendment to an absent agreement, a duplicate inside one exhibit.
 - **The stores agree exactly,** and both are fast enough that latency does not decide between them. At this size the differences are the build path, the query language and the operational cost.
-- **Citation step (step 4 of the plan): not run.** The plan allowed one small citation run (cap US$2) only if retrieval improved on the tune half. There is no tune half on main yet. On all 63, retrieval improved against B today, but not against the matched BM25 control, so a citation run could not credit the graph for any gain. The decision is with firstmate (status file). If a run is made, it will be recorded here as a new dated entry.
+- **Citation step (step 4 of the plan): not run, by decision.** The plan allowed one small citation run (cap US$2) only if retrieval improved on the tune half. There is no tune half on main yet. On all 63, the graph matches the same-size BM25 control on hit@k (54 and 53 of 58), so it adds nothing beyond showing more sections and a citation run could not credit the graph with any gain. Firstmate chose to skip it.
 
 ### 2026-11-28 (2): v2 extraction, the clause heading inside a larger section (no model)
 
