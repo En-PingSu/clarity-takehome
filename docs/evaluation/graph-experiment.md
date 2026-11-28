@@ -334,7 +334,7 @@ The gate allowed a citation run for `terms-cap3` and `rights-cap3`.
 
 The pre-call guard in both scripts priced a worst-case call by passing a raw usage object to `costUsd`, which reads normalized fields. The estimate came out as `NaN`, and "spend + NaN > cap" is never true, so the guard never fired. The rights build stayed far under the cap anyway; the citation run went over on its last pair.
 
-Fixed: `worstCaseUsd` in `src/graph/round2.ts` prices through `normalizeUsage` and throws on a result that is not a positive finite number, so a broken estimate stops the run instead of disarming the guard. `test/graph.test.ts` checks it against the price table. No model call was made after the fix.
+Fixed: `worstCaseUsd` in `src/graph/round2.ts` prices through `normalizeUsage` and throws on a result that is not a positive finite number, so a broken estimate stops the run instead of disarming the guard. `test/graph.test.ts` checks it against the price table. The guard is per call: the rights build checks before each call, and the citation run checks before every turn of each arm (as well as once per pair), stopping cleanly and recording the arm and turn in `stopped_before`. Output is priced at the call's full `max_tokens` (8,000 per turn in the citation run). Input is estimated at 3.5 characters per token of the conversation, system prompt and tools; that is a heuristic, not a strict bound, so the guard keeps spend near the cap rather than proving it can never pass it. No model call was made after the fix.
 
 ### Analysis
 

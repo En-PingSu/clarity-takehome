@@ -101,8 +101,11 @@ const hitsOf = (issuer: string, sections: string[]): ClauseHit[] => {
 
 const client = new Anthropic({ apiKey });
 const runId = `gcite-${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}`;
-/** Worst case for one question: up to 5 turns, each re-sending the growing conversation, plus full output. */
-const worstCase = (chars: number) => worstCaseUsd(B_MODEL, 5 * (chars / 3.5 + 2_500), 5 * 2_000);
+const MAX_TOKENS = 8_000;
+/** Estimate for one question before it starts: up to 5 turns, each re-sending the growing conversation, each at full max_tokens out. */
+const worstCase = (chars: number) => worstCaseUsd(B_MODEL, 5 * (chars / 3.5 + 2_500), 5 * MAX_TOKENS);
+/** Thrown by ask when its next call could pass the cap; the run stops there and records where. */
+class CapReached extends Error {}
 
 async function ask(q: Question, sections: string[], arm: string) {
   const messages: Anthropic.MessageParam[] = [{ role: "user", content: `Issuer ${q.issuer_id}; its policy is policy:${q.issuer_id} (${world.policy(q.issuer_id)!.title}).\n\nQuestion: ${q.question}\n\n## Retrieved sections (FTS5, plan step; search_issuer_rules for more)\n${renderHits(hitsOf(q.issuer_id, sections))}` }];
@@ -110,7 +113,10 @@ async function ask(q: Question, sections: string[], arm: string) {
   let turns = 0, searches = 0, retried = false, usd = 0;
   while (turns < (retried ? 5 : 4) && !answer) {
     turns++;
-    const msg = await client.messages.create({ model: B_MODEL, max_tokens: 8_000, system: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }], tools: [SEARCH_TOOL, ANSWER_TOOL] as Anthropic.Tool[], messages, output_config: { effort: "medium" } } as Anthropic.MessageCreateParamsNonStreaming);
+    const inputChars = SYSTEM.length + JSON.stringify([SEARCH_TOOL, ANSWER_TOOL]).length + JSON.stringify(messages).length;
+    const before = ledgerSpend(gdir);
+    if (before + worstCaseUsd(B_MODEL, inputChars / 3.5, MAX_TOKENS) > cap) throw new CapReached(`${arm} turn ${turns}: round spend $${before.toFixed(4)} + a worst-case call would pass --max-total-usd ${cap}`);
+    const msg = await client.messages.create({ model: B_MODEL, max_tokens: MAX_TOKENS, system: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }], tools: [SEARCH_TOOL, ANSWER_TOOL] as Anthropic.Tool[], messages, output_config: { effort: "medium" } } as Anthropic.MessageCreateParamsNonStreaming);
     const u = normalizeUsage(msg.usage as never);
     const c = costUsd(B_MODEL, u);
     usd += c;
@@ -170,8 +176,16 @@ let stoppedAt: string | null = null;
 for (const p of pairs) {
   const need = worstCase(chars(p.q.issuer_id, p.v)) + worstCase(chars(p.q.issuer_id, p.c));
   if (ledgerSpend(gdir) + need > cap) { stoppedAt = `${p.variant} ${p.q.qid} (tier ${p.tier})`; break; }
-  const variantArm = await ask(p.q, p.v, p.variant);
-  const controlArm = await ask(p.q, p.c, `ftsK:${p.variant}`);
+  let variantArm, controlArm;
+  try {
+    variantArm = await ask(p.q, p.v, p.variant);
+    controlArm = await ask(p.q, p.c, `ftsK:${p.variant}`);
+  } catch (e) {
+    if (!(e instanceof CapReached)) throw e;
+    stoppedAt = `${p.variant} ${p.q.qid} (tier ${p.tier}), ${e.message}`;
+    console.error(`stopping in ${stoppedAt}`);
+    break;
+  }
   done.push({ qid: p.q.qid, kind: p.q.kind, positive: p.q.expected.length > 0, tier: p.tier, variant: p.variant, variant_arm: variantArm, control_arm: controlArm });
   console.log(`${p.variant.padEnd(12)} ${p.q.qid.padEnd(30)} tier ${p.tier}  variant ${variantArm.outcome.padEnd(18)} control ${controlArm.outcome.padEnd(18)} round spend $${ledgerSpend(gdir).toFixed(4)}`);
 }
