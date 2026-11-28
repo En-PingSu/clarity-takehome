@@ -26,7 +26,7 @@ import type { ToolDef } from "../obs/permissions.js";
 import { TOOLSETS, sharedRegistry } from "../tools/catalog.js";
 import { sha256Hex } from "../obs/canonical.js";
 
-export const PROMPT_VERSION = "c-v1";
+export const PROMPT_VERSION = "c-v2";
 export const REVIEW_MODEL = "claude-opus-5-5";
 export const TRIAGE_MODEL = "claude-haiku-5-5";
 export const RULE_DOCS = ["rule:FINRA-2210", "rule:FIRM-POLICY", "rule:SEA-17a-4", "rule:REGD-501", "rule:FINRA-3110"] as const;
@@ -57,7 +57,8 @@ How to judge:
 - Flag what the text actually says, not topics it touches. Disclaimers are compliant: "we can't guarantee the outcome" is not a guarantee; "nobody can predict whether or when it will IPO" is not a prediction; quoting a public news source with attribution is not non-public information; naming an issuer whose product is a messaging app is not a channel move; a message that lists benefits together with the illiquidity, total-loss and ROFR risks is balanced.
 - Routine operational messages (documents to sign, fees on the public website, deal status the client is party to) are not violations.
 - C7 depends on the header facts: audience, recipients_retail above 25, and principal_approval "none".
-- A message can carry several issues (for example a guarantee and an IPO-price prediction): give one finding per issue code.
+- Give each problematic statement the single issue code that fits it most specifically. Do not add a second code for the same statement: a prediction of performance, IPO, acquisition or price is C2, not also C1 (C1 needs guarantee or promise language such as "can't miss") and not also C3. C3 is for a message that pitches benefits (growth, team, an attractive price) without the risks; it is not a forecast.
+- A message can still carry several issues when different statements breach different rules (for example "it can't miss" and, separately, "it will IPO next year at double"): give one finding per issue code.
 - Use "escalate" only when a registered principal genuinely has to decide (facts you cannot see would change the answer). Use "pass" when nothing breaches a rule.
 
 Each finding needs:
