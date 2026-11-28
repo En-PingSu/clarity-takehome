@@ -79,6 +79,7 @@ The paper's claims that bear on B:
 ### Setup
 
 - dev split, 10 deals (11 labels, 3 clean deals of which 2 decoys, 1 injection deal), one run per configuration, commit `dfcdac4`.
+- Commit note: `dfcdac4` and `4b68245` (below) are the SHAs that `run.json` and the committed scorecards record. The branch was later rebased onto main `aebfd12`, which did not touch B's code, so on this branch they are `c5f84c3` (dev runs) and `786dbc4` (visible-test runs, and `MEMO_BUDGET`). The B-noise4 and B-refl-noise4 dev runs are recorded as `dfcdac4-dirty` because the only uncommitted files then were untracked scorer output under `eval/scorecards/memo/` (no source change); the B-refl dev run and all three visible-test runs were on clean trees.
 - The B column is B's committed dev result (`b-v2`, run `407436`, commit `afb6d41`; `docs/evaluation/proto-b-iterations.md`). B's submitted version `b-v3` differs from `b-v2` only in showing each retrieved clause once, and was never run on the whole dev split. I did not spend $0.60 to re-run it; the experiment variants are built on `b-v3`.
 - The baseline column is the rules baseline's dev run in this tree.
 - Scorecard: `eval/scorecards/memo/ts-dev.{json,html}`. B extra rows: `eval/scorecards/memo/ts-dev-<system>-b.md`.

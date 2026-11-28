@@ -83,13 +83,25 @@ const SCHEMAS: Record<string, Anthropic.Tool["input_schema"]> = {
 
 // ---- model calls with cost accounting ---------------------------------------------------
 
-const spend = { usd: 0, calls: 0, input_tokens: 0, output_tokens: 0 };
+const MAX_TOKENS = 16_000;
+const spend = { usd: 0, reserved: 0, calls: 0, input_tokens: 0, output_tokens: 0 };
+/** Upper bound on one call's cost: about two characters per input token and a full max_tokens output. */
+function worstCaseUsd(step: keyof typeof PROMPTS, user: string): number {
+  const chars = PROMPTS[step].length + user.length + JSON.stringify(SCHEMAS[step]).length;
+  const input = Math.ceil(chars / 2) + 1_000;
+  return costUsd(MODEL, { input_tokens: input, uncached_input_tokens: input, cache_write_input_tokens: 0, cache_write_1h_input_tokens: 0, cache_read_input_tokens: 0, output_tokens: MAX_TOKENS });
+}
 async function call(step: keyof typeof PROMPTS, user: string, issuer: string): Promise<Record<string, unknown>> {
-  if (spend.usd >= MAX_USD) throw new Error(`stopping: build spend $${spend.usd.toFixed(4)} reached --max-usd ${MAX_USD}`);
+  const reserve = worstCaseUsd(step, user);
+  if (spend.usd + spend.reserved + reserve > MAX_USD) throw new Error(`stopping: build spend $${spend.usd.toFixed(4)} plus $${(spend.reserved + reserve).toFixed(4)} reserved for in-flight and next calls would pass --max-usd ${MAX_USD}`);
+  spend.reserved += reserve;
+  try { return await callOnce(step, user, issuer); } finally { spend.reserved -= reserve; }
+}
+async function callOnce(step: keyof typeof PROMPTS, user: string, issuer: string): Promise<Record<string, unknown>> {
   for (let attempt = 1; ; attempt++) {
     try {
       const msg = await client.messages.create({
-        model: MODEL, max_tokens: 16_000, system: PROMPTS[step],
+        model: MODEL, max_tokens: MAX_TOKENS, system: PROMPTS[step],
         tools: [{ name: "emit", description: "Return the result.", input_schema: SCHEMAS[step] }], tool_choice: { type: "tool", name: "emit" },
         messages: [{ role: "user", content: user }],
       });
@@ -190,11 +202,14 @@ async function buildPolicy(p: IssuerPolicy) {
 }
 
 const started = Date.now();
-const results = await Promise.all(policies.map(async (p) => {
+let kept: number | null = null;
+try {
+const results: ({ issuer_id: string } & Awaited<ReturnType<typeof buildPolicy>>)[] = [];
+for (const p of policies) {
   const r = await buildPolicy(p);
   console.log(`${p.issuer_id}: ${r.reflections.length} reflections kept (direct ${r.counts.direct}, indirect ${r.counts.indirect}, merged ${r.counts.merged}, entity ${r.counts.entity}, cross ${r.counts.cross}; code check failed ${r.failures.length}); spend so far $${spend.usd.toFixed(4)}`);
-  return { issuer_id: p.issuer_id, ...r };
-}));
+  results.push({ issuer_id: p.issuer_id, ...r });
+}
 const reflections = results.flatMap((r) => r.reflections);
 const sum = (f: (c: Counts) => number) => results.reduce((a, r) => a + f(r.counts), 0);
 const counts = {
@@ -235,6 +250,9 @@ else if (only) {
   writeFileSync(failuresPath, `${JSON.stringify(failuresOut, null, 1)}\n`);
 }
 if (rawDir) writeFileSync(join(rawDir, `summary-${only ? "partial" : "full"}.json`), JSON.stringify({ ...out, failures: failuresOut }, null, 1));
-mkdirSync(RUNS_DIR, { recursive: true });
-appendFileSync(join(RUNS_DIR, "cost-ledger.jsonl"), `${JSON.stringify({ ts: new Date().toISOString(), run_id: `memo-build-${only ? "partial" : "full"}`, system: "memo-build", prototype: "build-reflections", model: MODEL, split: "policies", cost_usd: out.cost_usd, model_calls: spend.calls, input_tokens: spend.input_tokens, output_tokens: spend.output_tokens })}\n`);
-console.log(`${reflections.length} reflections; ${spend.calls} calls; $${spend.usd.toFixed(4)}; ${counts.wall_s} s`);
+kept = reflections.length;
+} finally {
+  mkdirSync(RUNS_DIR, { recursive: true });
+  appendFileSync(join(RUNS_DIR, "cost-ledger.jsonl"), `${JSON.stringify({ ts: new Date().toISOString(), run_id: `memo-build-${only ? "partial" : "full"}`, system: "memo-build", prototype: "build-reflections", model: MODEL, split: "policies", cost_usd: Math.round(spend.usd * 1e6) / 1e6, model_calls: spend.calls, input_tokens: spend.input_tokens, output_tokens: spend.output_tokens })}\n`);
+  console.log(`${kept === null ? "build stopped" : `${kept} reflections`}; ${spend.calls} calls; $${spend.usd.toFixed(4)}; ${Math.round((Date.now() - started) / 1000)} s`);
+}
