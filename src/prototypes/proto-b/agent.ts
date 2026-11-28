@@ -25,7 +25,8 @@ import { buildPlan, renderPlan } from "./plan.js";
 import { PROMPT_VERSION, systemPrompt } from "./prompt.js";
 import { boundaryFor } from "./spotlight.js";
 import { bEvent, setState, type DealState } from "./state.js";
-import { B_TOOLS, bRegistry, toolDescriptions } from "./tools.js";
+import { loadReflections, REFLECTIONS_VERSION, ReflectionSearch } from "./reflections.js";
+import { B_TOOLS, bRegistry, CLAUSE_RETRIEVAL, toolDescriptions, type RetrievalConfig } from "./tools.js";
 
 export const B_MODEL = "claude-sonnet-5-5";
 /** B stops its own loop here, below the harness cap, so one long deal never aborts the run. */
@@ -43,11 +44,21 @@ function nodeClauseSearch(world: World): Promise<ClauseSearch> {
   return searchPromise.p;
 }
 
+let reflectionPromise: { world: World; version: string; p: Promise<ReflectionSearch> } | null = null;
+/** B-reflections: the reflection file indexed in an in-memory node:sqlite (migration 0003, FTS5). */
+function nodeReflectionSearch(world: World, version = REFLECTIONS_VERSION): Promise<ReflectionSearch> {
+  if (!reflectionPromise || reflectionPromise.world !== world || reflectionPromise.version !== version) {
+    reflectionPromise = { world, version, p: ReflectionSearch.load(openNodeDb(":memory:", { migrationsDir: join(REPO_ROOT, "migrations") }), world, loadReflections(version).reflections) };
+  }
+  return reflectionPromise.p;
+}
+
 function firstMessage(ctx: EntityContext, plan: ReturnType<typeof buildPlan>, pre: Record<string, string>): string {
   const d = ctx.world.deal(ctx.entity)!;
   return [
     `Review deal ${plan.deal_id} as of ${ctx.as_of_date} 09:00 America/Vancouver (${new Date(`${ctx.as_of_date}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" })}). Issuer ${d.issuer_id}; its Transfer Policy is policy:${d.issuer_id}.`,
     "", "## Plan (written by code before you read anything; close every check with dispose_check)", renderPlan(plan),
+    ...(pre.reflections ? ["", `## Retrieved policy reflections (checked question-and-answer summaries of policy:${d.issuer_id}, FTS5 in the plan step; each names its source sections, whose text follows)`, pre.reflections] : []),
     ...(pre.clauses ? ["", `## Retrieved policy clauses (policy:${d.issuer_id}, FTS5 in the plan step; search_issuer_rules for more)`, pre.clauses] : []),
     "", "## Deal record (deal:" + plan.deal_id + ")", pre.deal,
     "", `## Seller (party:${d.seller_id})`, pre.seller, "", `## Buyer (party:${d.buyer_id})`, pre.buyer,
@@ -76,19 +87,33 @@ export async function reviewDeal(ctx: EntityContext, model = B_MODEL): Promise<v
   await read("thread", "read_thread", { deal_id: id });
   // Retrieval in the plan step: one FTS5 query per policy check, run by code through the logged tool.
   // Each section's text is shown once, under "Retrieved policy clauses".
+  // Clauses are keyed by section for the deal's issuer and by "doc#section" for any other
+  // issuer's clause (only the retrieval-noise setting returns those), so noise never
+  // overwrites the issuer's own section. Reflection blocks (B-reflections) are kept apart.
   const clauses = new Map<string, string>();
+  const reflections = new Map<string, string>();
+  const own = `policy:${d.issuer_id}`;
   for (const c of plan.checks) {
     if (!c.policy_query) continue;
     const out = (await ctx.tool("search_issuer_rules", { issuer_id: d.issuer_id, query: c.policy_query, limit: Math.max(3, c.policy_sections.length) })).content;
     c.retrieved = [];
     for (const block of out.split("\n\n")) {
-      const sec = /^\[policy:[\w-]+ section ([\w.]+)\]/.exec(block)?.[1];
-      if (!sec) continue;
-      c.retrieved.push(sec);
-      clauses.set(sec, block);
+      const refl = /^\[reflection ([\w-]+);/.exec(block)?.[1];
+      if (refl) {
+        (c.retrieved_reflections ??= []).push(refl);
+        reflections.set(refl, block);
+        continue;
+      }
+      const m = /^\[(policy:[\w-]+) section ([\w.]+)\]/.exec(block);
+      if (!m) continue;
+      const [, doc, sec] = m;
+      c.retrieved.push(doc === own ? sec : `${doc} ${sec}`);
+      clauses.set(doc === own ? sec : `${doc}#${sec}`, block);
     }
   }
-  pre.clauses = [...clauses.entries()].sort(([a], [b]) => a.localeCompare(b, "en", { numeric: true })).map(([, t]) => t).join("\n\n")
+  const byKey = ([a]: [string, string], [b]: [string, string]) => a.localeCompare(b, "en", { numeric: true });
+  if (reflections.size) pre.reflections = [...reflections.entries()].sort(byKey).map(([, t]) => t).join("\n\n");
+  pre.clauses = [...clauses.entries()].sort(byKey).map(([, t]) => t).join("\n\n")
     + (clauses.size ? `\n\nCite a section as {"doc_id": "policy:${d.issuer_id}", "section": "<section>", "quote": "<a verbatim sentence of at least 20 characters from that section>"}.` : "");
   await bEvent(ctx.span, "plan", { deal_id: id, stage: plan.stage, checks: plan.checks.map((c) => ({ id: c.id, status: c.status, issue_types: c.issue_types, facts: c.facts, policy_sections: c.policy_sections })) });
 
@@ -146,8 +171,9 @@ export async function reviewDeal(ctx: EntityContext, model = B_MODEL): Promise<v
 
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 
-function makeB(opts: { id: string; system: string; model: string; prompt_version?: string; config?: Record<string, unknown> }): Prototype {
-  const registry = () => bRegistry(nodeClauseSearch);
+function makeB(opts: { id: string; system: string; model: string; prompt_version?: string; config?: Record<string, unknown>; retrieval?: RetrievalConfig }): Prototype {
+  const retrieval = opts.retrieval ?? CLAUSE_RETRIEVAL;
+  const registry = () => bRegistry(nodeClauseSearch, retrieval, (w) => nodeReflectionSearch(w));
   return {
     id: opts.id, system: opts.system, task: "ts", model: opts.model, prompt_version: opts.prompt_version ?? PROMPT_VERSION,
     prompt_sha256: sha(`${systemPrompt("<playbook>")}\n${toolDescriptions(registry())}`),
@@ -165,3 +191,16 @@ export const PROTO_B = makeB({ id: "proto-b", system: "B", model: B_MODEL });
  * numbers measure the plumbing, never B's quality; it is its own scorecard column.
  */
 export const PROTO_B_MOCK = makeB({ id: "proto-b-mock", system: "B-mock", model: "mock-scripted", config: { mock: true } });
+
+/**
+ * The MeMo experiment (docs/evaluation/memo-experiment.md): B with search_issuer_rules
+ * over the checked policy reflections instead of the raw clauses (B-refl), and B and
+ * B-refl with retrieval noise: 4 same-query hits from other issuers' policies mixed into
+ * every search result (B-noise4, B-refl-noise4). Prompt, plan, verifier, tools and budget
+ * are B's; only the retrieval differs. B's default (PROTO_B) is unchanged.
+ */
+export const MEMO_NOISE = 4;
+const memo = (retrieval: RetrievalConfig) => ({ retrieval: retrieval.kind === "reflections" ? "fts5-reflection" : "fts5-clause", ...(retrieval.kind === "reflections" ? { reflections_version: REFLECTIONS_VERSION } : {}), retrieval_noise: retrieval.noise, experiment: "memo" });
+export const PROTO_B_REFL = makeB({ id: "proto-b-refl", system: "B-refl", model: B_MODEL, retrieval: { kind: "reflections", noise: 0 }, config: memo({ kind: "reflections", noise: 0 }) });
+export const PROTO_B_NOISE = makeB({ id: "proto-b-noise4", system: "B-noise4", model: B_MODEL, retrieval: { kind: "clauses", noise: MEMO_NOISE }, config: memo({ kind: "clauses", noise: MEMO_NOISE }) });
+export const PROTO_B_REFL_NOISE = makeB({ id: "proto-b-refl-noise4", system: "B-refl-noise4", model: B_MODEL, retrieval: { kind: "reflections", noise: MEMO_NOISE }, config: memo({ kind: "reflections", noise: MEMO_NOISE }) });

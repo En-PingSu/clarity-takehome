@@ -1,0 +1,205 @@
+[
+ {
+  "issuer_id": "ISS-02",
+  "step": "indirect",
+  "question": "Under Kelpfield Energy, Inc.'s Transfer Policy, must a Proposed Transferee sign a joinder?",
+  "answer": "No, the Company does not require a joinder from a Proposed Transferee; this section is reserved.",
+  "sources": [
+   "7.1"
+  ],
+  "problems": [
+   "self-contained: dangling reference to a section or clause"
+  ]
+ },
+ {
+  "issuer_id": "ISS-02",
+  "step": "merged",
+  "question": "Under Kelpfield Energy, Inc.'s Transfer Policy, must a Proposed Transferee sign a joinder?",
+  "answer": "No, the Company does not require a joinder from a Proposed Transferee; this section is reserved.",
+  "sources": [
+   "7.1"
+  ],
+  "problems": [
+   "self-contained: dangling reference to a section or clause"
+  ]
+ },
+ {
+  "issuer_id": "ISS-02",
+  "step": "cross",
+  "question": "Under Kelpfield Energy, Inc.'s Transfer Policy, what must be in place before a Transfer Notice can start any period, and what must a complete Transfer Notice contain?",
+  "answer": "A Transfer Notice must be signed by the stockholder and the Proposed Transferee and state the number and class of shares, price per share, form of consideration, identity of the Proposed Transferee and proposed closing date; an incomplete one starts no period. It is delivered only when the Company's General Counsel receives it by email at legal@kelpfield.example, and delivery to anyone else is not delivery under Section 2.2.",
+  "sources": [
+   "2.1",
+   "2.2",
+   "9.1"
+  ],
+  "problems": [
+   "numbers: 1 not in the source clauses"
+  ]
+ },
+ {
+  "issuer_id": "ISS-03",
+  "step": "merged",
+  "question": "Under Orrinwave Health, Inc.'s Transfer Policy, will the Company consent to a Transfer of less than $100,000 to a Proposed Transferee who is not already a stockholder, and does the minimum apply to existing stockholders?",
+  "answer": "The Company will not consent to a Transfer of shares with an aggregate purchase price of less than $100,000 to a Proposed Transferee who is not already a stockholder of the Company. The $100,000 minimum applies only to such a Proposed Transferee, not to one who already holds Company stock.",
+  "sources": [
+   "6.1"
+  ],
+  "problems": [
+   "numbers: 1 not in the source clauses"
+  ]
+ },
+ {
+  "issuer_id": "ISS-03",
+  "step": "cross",
+  "question": "Under Orrinwave Health, Inc.'s Transfer Policy, what happens to the Company ROFR Period if the price per share, number of shares or identity of the Proposed Transferee changes after delivery?",
+  "answer": "The earlier Transfer Notice lapses, and the stockholder must deliver a new Transfer Notice. Every period under Section 3, including the 30 Business Day Company ROFR Period, starts again from delivery of the new Transfer Notice, with periods beginning the day after that delivery.",
+  "sources": [
+   "2.3",
+   "3.2",
+   "2.2"
+  ],
+  "problems": [
+   "names: \"Business Day Company ROFR Period\" is not in the source clauses"
+  ]
+ },
+ {
+  "issuer_id": "ISS-04",
+  "step": "cross",
+  "question": "Under Lumaquill Software, Inc.'s Transfer Policy, does a change in the proposed closing date after delivery of a Transfer Notice cause the periods to restart?",
+  "answer": "No. Section 2.3 applies only to changes in the price per share, the number of shares or the identity of the Proposed Transferee, so a change in the closing date does not cause the earlier Transfer Notice to lapse.",
+  "sources": [
+   "2.3"
+  ],
+  "problems": [
+   "cross: fewer than two clauses"
+  ]
+ },
+ {
+  "issuer_id": "ISS-04",
+  "step": "cross",
+  "question": "Under Lumaquill Software, Inc.'s Transfer Policy, what happens to the Company ROFR Period and Investor ROFR Period if the price per share, number of shares or identity of the Proposed Transferee changes after delivery?",
+  "answer": "The earlier Transfer Notice lapses, and the stockholder must deliver a new Transfer Notice. Every period under Section 3 then starts again from delivery of the new Transfer Notice, so the 15 Business Day Company ROFR Period and the 10 Business Day Investor ROFR Period run anew. A complete Transfer Notice is required for the Company ROFR Period to start.",
+  "sources": [
+   "2.1",
+   "2.3",
+   "3.2",
+   "3.3"
+  ],
+  "problems": [
+   "names: \"Business Day Company ROFR Period\" is not in the source clauses",
+   "names: \"Business Day Investor ROFR Period\" is not in the source clauses"
+  ]
+ },
+ {
+  "issuer_id": "ISS-05",
+  "step": "cross",
+  "question": "Under Brindlecore Materials, Inc.'s Transfer Policy, which time periods are measured in calendar days and which rely on Business Day, and what is the Business Day definition?",
+  "answer": "The Company ROFR Period is 45 calendar days after delivery of a complete Transfer Notice, and the closing window is 60 calendar days after the end of the ROFR process. The defined term Business Day means a day other than a Saturday, Sunday or a day on which banks in New York, New York are authorized to close, but no period in Sections 3.2 or 4.1 is stated in Business Days.",
+  "sources": [
+   "1.2",
+   "3.2",
+   "4.1"
+  ],
+  "problems": [
+   "names: \"Business Days\" is not in the source clauses"
+  ]
+ },
+ {
+  "issuer_id": "ISS-06",
+  "step": "indirect",
+  "question": "Under Halcyra Payments, Inc.'s Transfer Policy, has the Company named any competitor as a prohibited transferee?",
+  "answer": "No. The Company has not designated any competitor by name; a competitor is prohibited only if the Board of Directors reasonably determines it to be one.",
+  "sources": [
+   "6.2"
+  ],
+  "problems": [
+   "numbers: 1 not in the source clauses"
+  ]
+ },
+ {
+  "issuer_id": "ISS-06",
+  "step": "cross",
+  "question": "Under Halcyra Payments, Inc.'s Transfer Policy, which periods are measured in calendar days and which, if any, are measured in Business Days?",
+  "answer": "The Company ROFR Period is 30 calendar days after delivery of a complete Transfer Notice, the Investor ROFR Period is 15 calendar days after the end of the Company ROFR Period, and the closing window is 45 calendar days after the end of the ROFR process. The Policy measures none of these in Business Days, and the term Business Day is defined in Section 1.2 without being used in these periods.",
+  "sources": [
+   "3.2",
+   "3.3",
+   "4.1"
+  ],
+  "problems": [
+   "section references 1.2 are neither sources nor named in them",
+   "units: answer says Business Days, the source does not"
+  ]
+ },
+ {
+  "issuer_id": "ISS-09",
+  "step": "indirect",
+  "question": "Under Quorbit Space Systems, Inc.'s Transfer Policy, what rights do the Company and its Major Investors hold over a proposed Transfer?",
+  "answer": "The Policy sets out the rights the Company and its Major Investors hold over any proposed Transfer, including the Company right of first refusal under Section 3 and the Board approval requirement under Section 5.1.",
+  "sources": [
+   "1.1"
+  ],
+  "problems": [
+   "numbers: 3 not in the source clauses",
+   "section references 5.1 are neither sources nor named in them"
+  ]
+ },
+ {
+  "issuer_id": "ISS-09",
+  "step": "cross",
+  "question": "Under Quorbit Space Systems, Inc.'s Transfer Policy, when does the Company ROFR Period and the Investor ROFR Period start, and when does the ROFR process end?",
+  "answer": "Periods under Section 3 begin on the day after delivery of a Transfer Notice, which is when the Company's General Counsel receives it by email at the address in Section 9.1. The Company ROFR Period runs 20 Business Days after delivery of a complete Transfer Notice, and each Major Investor's Investor ROFR Period runs 10 Business Days after the end of the Company ROFR Period. The ROFR process ends only when the Investor ROFR Period has expired or every Major Investor has waived in writing.",
+  "sources": [
+   "2.2",
+   "3.2",
+   "3.3"
+  ],
+  "problems": [
+   "names: \"Major Investor's Investor ROFR Period\" is not in the source clauses"
+  ]
+ },
+ {
+  "issuer_id": "ISS-11",
+  "step": "cross",
+  "question": "Under Zephyrine Bio, Inc.'s Transfer Policy, which time periods are counted in Business Days and which are counted in calendar days?",
+  "answer": "The Policy defines \"Business Day\" as a day other than a Saturday, Sunday or a day on which banks in New York, New York are authorized to close. The Company ROFR Period is measured in 30 calendar days and the post-ROFR closing window in 45 calendar days; neither of those two periods is stated in Business Days.",
+  "sources": [
+   "1.2",
+   "3.2",
+   "4.1"
+  ],
+  "problems": [
+   "numbers: 2 not in the source clauses"
+  ]
+ },
+ {
+  "issuer_id": "ISS-12",
+  "step": "cross",
+  "question": "Under Marrowind Security, Inc.'s Transfer Policy, which time periods are counted in Business Days and which in calendar days?",
+  "answer": "The Company ROFR Period (35 days), the Investor ROFR Period (10 days) and the 90 day closing window are all stated in calendar days. Business Day is defined as a day other than a Saturday, Sunday or a day on which banks in New York, New York are authorized to close, but no period in Sections 3 or 4 is stated in Business Days.",
+  "sources": [
+   "1.2",
+   "3.2",
+   "3.3",
+   "4.1"
+  ],
+  "problems": [
+   "numbers: 4 not in the source clauses"
+  ]
+ },
+ {
+  "issuer_id": "ISS-01",
+  "step": "cross",
+  "question": "Under Vantorra Robotics, Inc.'s Transfer Policy, which Transfers are exempt from or not subject to Board of Directors approval, blackout periods, or a separate request form?",
+  "answer": "Transfers that comply with the Policy do not require Board of Directors approval under Section 5.1. The Company does not impose blackout periods on compliant Transfers under Section 6.4, and it does not use a separate transfer request form under Section 7.2. All three clauses are reserved.",
+  "sources": [
+   "5.1",
+   "6.4",
+   "7.2"
+  ],
+  "problems": [
+   "numbers: 3 not in the source clauses"
+  ]
+ }
+]
