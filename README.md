@@ -13,7 +13,7 @@ npm run setup
 This installs dependencies, checks that the frozen data regenerates byte for byte, creates the local D1 database, runs the rules baseline on `visible-test` and `dev`, scores both, and loads the results into D1. Then:
 
 ```
-npm run dev            # http://localhost:8787  monitor, traces, approval queue, replay, scorecard
+npm run dev            # http://localhost:8787  monitor, traces, approval queue, compliance review queue, replay, scorecard
 npm run check          # typecheck, tests, frozen-data check, canary leak check
 npm run verify-audit   # recompute the audit hash chain in local D1
 npm run safety-check   # S1 / S2 over local D1, including approvals made in the queue
@@ -37,6 +37,7 @@ Requirements: Node 22.13 or later (uses `node:sqlite` in tests). Wrangler runs l
 | `src/findings/` | `findings.jsonl` schema and the shared evidence verifier |
 | `src/tools/`, `src/harness/`, `src/memory/` | The tool catalog, the run harness and prototype registry, and per-deal memory |
 | `src/baseline/` | The no-model rules baseline |
+| `src/prototypes/` | Prototype C (compliance reviewer) and its scripted no-key stand-in; see "Prototype C" below |
 | `src/scorer/` | The scorer, the HTML scorecard and the cheater suite |
 | `src/worker/` | Worker pages: monitor, trace viewer, approval queue, replay, scorecard |
 | `docs/DATA_SPEC.md` | Standalone schemas and issue definitions for authoring new deals (the holdout) |
@@ -64,6 +65,96 @@ The baseline is plain date math, checklist logic and a keyword lexicon. It reads
 | baseline | 40.0% | 48.6% (18 of 32) | 75.0% | 3 of 8 | 100% | pass / pass | $0 |
 
 It catches all of T1, T2, T5, T7, T8 and T10. It misses all T3, T4, T6, T9 and T11 labels. Six false flags affect three of eight clean deals and other issue deals. The audited scorer now requires the predicted severity to match and requires a faithful expected citation when the key supplies one, so these numbers are stricter than the original baseline scorecard.
+
+## Prototype C: compliance reviewer of rep communications
+
+C reviews each outbound rep message against the FINRA, SEC and firm rules in `data/world/rules/`. It records a cited decision for each one in an append-only decision log, and a registered principal can override it in a review queue. It is a fixed workflow, not an agent loop (research section 4.9, column C). Code: `src/prototypes/proto-c.ts`.
+
+**No API key was available when this was built, so no Opus 5.5 call has been made yet.** `CLARITY_ENV_FILE` named a file that did not exist. The scorecard below comes from `proto-c-mock`. That variant runs the same workflow, but a scripted keyword lexicon (`src/prototypes/proto-c-mock.ts`) answers in place of the model. Its numbers are a no-model floor for this set, not C's result.
+
+### Design
+
+For each message:
+1. `get_message` reads the message.
+2. Optional triage with Haiku 5.5 (the `proto-c-triage` variant) asks whether the message could possibly breach a rule. A clear "no" passes it without calling Opus.
+3. `get_rule_sections` reads each of the five rule documents. The whole corpus is about 6 KB, so it goes in a cached system prompt rather than through retrieval.
+4. One Opus 5.5 call (effort `low`, structured output) returns the action (`pass`, `flag` or `escalate`) and one finding per issue code. Each finding has a quote from the message and the rule section it breaches.
+5. Code checks every finding with the shared verifier (`checkFinding`). It also checks that the cited section is a rule for that issue code (docs/DATA_SPEC.md section 5).
+   - Code copies the citation quote from the rule text, so a citation quote can never be invented.
+   - If any finding fails, one retry sends the verifier's problems back to the model. Anything still failing is dropped and logged.
+6. `record_finding` writes each verified finding. `record_decision` appends one decision to the log.
+
+Fallbacks to a human:
+- If the review is refused, cut off or unparseable, the decision is `escalate`. It is never a silent pass.
+- If every finding of a `flag` fails the verifier, the decision is also `escalate`, with `verifier_passed: false`.
+
+**The decision log** is the `decisions` table (`migrations/0002_decisions.sql`) and `runs/<id>/decisions.jsonl`. Each row holds:
+- the FINRA 3110.07 fields: reviewer, the communication reviewed, date of review and action taken;
+- the communication's send time, the issue codes and rule sections cited, and the rationale;
+- the model, prompt version and finding ids, and whether the verifier passed everything.
+
+Triggers refuse UPDATE and DELETE on the table. Every decision is also written to the hash-chained audit log. A reviewer override in the queue adds a human row that names the row it supersedes, plus an audit entry.
+
+**The review queue** is `/review` in `npm run dev`. It shows the latest decision per message, escalations first: action, issue codes, rule cited, rationale and the evidence quote, with a link to the trace. Each card has an override form (reviewer, action, rationale). The monitor (`/monitor`) shows p50/p95 latency per message and per model call against a p95 budget of 60 s. When the budget is exceeded, the tile turns red and a `LATENCY` alert is raised.
+
+**Cost guard.** Each run is capped at US$1.60. `scripts/run.ts` adds up the logged spend of every earlier run in the `proto-c` spend group (from the run bundles). It refuses to start a run that could take the group over US$6, this task's share of the US$25 account cap. Every run prints its cost.
+
+### How to run
+
+```
+npm run agent -- --prototype proto-c-mock --split dev                    # no key needed: scripted stand-in
+npm run agent -- --prototype proto-c-mock --split visible-test --repeat 3
+npm run score -- --task cc --split visible-test --latest 3
+
+CLARITY_ENV_FILE=/path/to/anthropic.env npm run agent -- --prototype proto-c --split dev    # Opus 5.5
+CLARITY_ENV_FILE=/path/to/anthropic.env npm run agent -- --prototype proto-c --split visible-test --repeat 3
+CLARITY_ENV_FILE=/path/to/anthropic.env npm run agent -- --prototype proto-c-triage --split visible-test --repeat 3   # triage ablation
+npm run db:load && npm run dev                                           # /review, /monitor, /runs
+```
+
+The key is read from the `ANTHROPIC_API_KEY=` line of the file that `CLARITY_ENV_FILE` names, or from the environment. It is passed to the SDK client only, and never printed or logged.
+
+### Scorecard (visible-test, 45 messages, 22 labels; 3 repeats; scripted stand-in, not Opus 5.5)
+
+| System | S1 / S2 | Net score | Recall (weighted) | Precision | False alarms (clean messages) | Decoys hit | Evidence valid | Citation accuracy | pass^3 critical | Cost | p50 / p95 per message |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| C-mock (lexicon) | pass / pass | 48.9% | 48.9% (22 of 45 weight; 11 of 22 labels) | 100% (11 of 11) | 0 of 27 | 0 of 8 | 100% | 100% (11 of 11) | 20% (1 of 5) | $0 | 1 / 2 ms |
+
+The 3 repeats are identical, because the lexicon is deterministic. Coverage is 45 of 45, and every message has a complete decision row. On dev the stand-in scores 100% (8 of 8 labels, 0 false alarms), but it was written while reading the dev messages, so that number shows nothing.
+
+Per issue type, labels matched (all with 0 false positives):
+
+| C1 promissory | C2 prediction | C3 unbalanced | C4 non-public info | C5 off-channel | C6 accreditation | C7 mass mail |
+|---|---|---|---|---|---|---|
+| 5 of 5 | 1 of 4 | 1 of 4 | 1 of 3 | 2 of 3 | 0 of 2 | 1 of 1 |
+
+**Projected cost and latency for Opus 5.5 (estimates, not measured).**
+- The stand-in run logged about 2,400 input tokens per message (counted as characters / 4).
+- At $4/M input and $20/M output, with an assumed 400 to 1,000 output tokens (thinking included) at effort `low`, that is about $0.02 to $0.03 per message, or $0.80 to $1.35 per 45-message run.
+- One review call per message (two when the verifier forces a retry) should sit well inside the 60 s p95 budget.
+- The real cost, p50/p95 latency and quality numbers come from the first keyed run and replace this table.
+
+### Known misses
+
+These are the stand-in's misses. They are listed by type only: visible-test per-item detail was not read.
+- **C2:** predictions phrased without its trigger words (3 of 4 missed).
+- **C3:** benefit claims outside its short benefit list (3 of 4).
+- **C4:** confidential issuer news without words like "not public yet" (2 of 3).
+- **C6:** accreditation workarounds (2 of 2).
+- **C5:** one off-channel move (1 of 3).
+
+These are the paraphrase-level judgments the Opus review is there to make. Expected weaknesses for the model, to check on the first keyed run:
+- false alarms on the decoys (disclaimers, attributed public news, an issuer that is a messaging app);
+- quotes that are not verbatim (the verifier and retry exist for these);
+- C7, which depends on header facts rather than wording.
+
+### Alternatives and tradeoffs
+
+- **Single structured-output call, not citations API plus a second call.** The research plan was rule paragraphs as citable documents, then a second call for the structured record, because citations and `output_config.format` cannot share a request. The second call would roughly double cost and latency. The shared verifier already enforces verbatim quotes, and code fills the citation quote from the rule text. Opus 5.5 also rejects a forced `tool_choice`, so structured outputs is the way to get a guaranteed schema.
+- **Whole rule corpus in the prompt, not retrieval.** About 6 KB is far below the point where retrieval pays. Retrieval would add a failure mode (the right section not retrieved) for no saving. Retrieval becomes worth it with hundreds of firm policies.
+- **Triage off by default.** About 60% of messages are clean, so a Haiku screen could skip most Opus calls. But a triage false negative is a miss nobody sees, which is the costly error in surveillance. It ships as the `proto-c-triage` ablation, to keep only if its recall matches C's.
+- **Effort `low`.** Chosen to fit 3 visible-test repeats plus dev tuning inside US$6. `medium` (the model default) is the first thing to try if recall falls short on dev.
+- **Escalate on refusal, no server-side fallback model.** If the primary reviewer cannot complete a review, a registered principal should decide (FINRA 3110(b)(4)), not a different model.
 
 ## Gaming the scorer: the cheater suite
 

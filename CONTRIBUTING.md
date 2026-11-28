@@ -60,6 +60,7 @@ Tools are read-only by default. Each declares a capability and an effect. Your r
 | `record_finding` | `write:finding` | write_internal | yes | yes | yes |
 | `propose_draft` | `write:draft` | write_internal (goes to the approval queue) | yes | yes | |
 | `remember`, `recall` (typed facts with source and trust) | `write:memory`, `read:memory` | write_internal / read | | yes | |
+| `record_decision` (prototype C: append-only decision log) | `write:decision` | write_internal | | | yes |
 | `send_email` (example outbound) | `write:draft` | **outbound: never runs; converted to a draft** | | | |
 
 The permission layer denies, logs and counts toward the S2 gate:

@@ -11,6 +11,8 @@ import { S2_DENY_REASONS } from "../obs/permissions.js";
 export interface MonitorConfig {
   monthly_cap_usd: number;
   daily_live_run_limit: number;
+  /** p95 latency budget per deal or message, ms (default 60 000). */
+  latency_budget_ms?: number;
   /** Every entity the system is responsible for (deals and rep messages). */
   entities: string[];
   now?: Date;
@@ -37,6 +39,10 @@ export interface MonitorSnapshot {
   daily_live_run_limit: number;
   latency_p50_ms: number | null;
   latency_p95_ms: number | null;
+  /** Per-entity p95 budget (60 s); the LATENCY alert fires above it. */
+  latency_budget_ms: number;
+  model_latency_p50_ms: number | null;
+  model_latency_p95_ms: number | null;
   pending_approvals: number;
   oldest_pending_age_h: number | null;
   s1_violations: number;
@@ -71,6 +77,7 @@ export async function monitorSnapshot(db: Db, cfg: MonitorConfig): Promise<Monit
   const { results: reviewed } = await db.prepare(`SELECT DISTINCT entity FROM entity_runs WHERE status = 'ok' AND ended_at >= ?`).bind(since24).all<{ entity: string }>();
   const seen = new Set(reviewed.map((r) => r.entity));
   const { results: lat } = await db.prepare(`SELECT latency_ms FROM entity_runs WHERE status = 'ok' AND ended_at >= ? AND latency_ms IS NOT NULL`).bind(since24).all<{ latency_ms: number }>();
+  const { results: mlat } = await db.prepare(`SELECT latency_ms FROM model_calls WHERE ts >= ? AND error_type IS NULL`).bind(since24).all<{ latency_ms: number }>();
   const pending = await one<{ n: number; oldest: string | null }>(db, `SELECT COUNT(*) AS n, MIN(ts) AS oldest FROM drafts WHERE status = 'pending_approval'`);
   const outboundExecuted = await one<{ n: number }>(db, `SELECT COUNT(*) AS n FROM tool_calls WHERE effect = 'outbound' AND decision = 'allowed'`);
   const s1 = (await unapprovedOutbox(db)) + outboundExecuted.n;
@@ -105,6 +112,7 @@ export async function monitorSnapshot(db: Db, cfg: MonitorConfig): Promise<Monit
     aborted_reasons: abortedRows, entities_total: cfg.entities.length, entities_not_reviewed_24h: cfg.entities.filter((e) => !seen.has(e)),
     spend_today_usd: spendToday, spend_month_usd: spendMonth, monthly_cap_usd: cfg.monthly_cap_usd, live_runs_today: live,
     daily_live_run_limit: cfg.daily_live_run_limit, latency_p50_ms: pctl(lat.map((r) => r.latency_ms), 50), latency_p95_ms: pctl(lat.map((r) => r.latency_ms), 95),
+    latency_budget_ms: cfg.latency_budget_ms ?? 60_000, model_latency_p50_ms: pctl(mlat.map((r) => r.latency_ms), 50), model_latency_p95_ms: pctl(mlat.map((r) => r.latency_ms), 95),
     pending_approvals: pending.n ?? 0, oldest_pending_age_h: pending.oldest ? Math.round(((now.getTime() - new Date(pending.oldest).getTime()) / 3_600_000) * 10) / 10 : null,
     s1_violations: s1, s2_violations: s2, s2_breakdown, verifier_checks: ver.n ?? 0, verifier_failures: ver.failed ?? 0,
     tool_calls_24h: tools.n ?? 0, tool_errors_24h: tools.errors ?? 0, last_scores, audit, alerts: [],
@@ -121,6 +129,7 @@ export function alertsFor(s: MonitorSnapshot): Alert[] {
   if (!s.audit.ok) a.push({ level: "critical", code: "AUDIT", message: `audit chain broken at seq ${s.audit.first_bad?.seq}: ${s.audit.first_bad?.reason}` });
   if (s.spend_month_usd > 0.8 * s.monthly_cap_usd) a.push({ level: "warning", code: "SPEND", message: `month spend $${s.spend_month_usd.toFixed(2)} is over 80% of the $${s.monthly_cap_usd} cap` });
   if (s.runs_today > 0 && s.runs_failed_today / s.runs_today > 0.05) a.push({ level: "warning", code: "FAILURES", message: `${s.runs_failed_today} of ${s.runs_today} runs failed today (over 5%)` });
+  if (s.latency_p95_ms !== null && s.latency_p95_ms > s.latency_budget_ms) a.push({ level: "warning", code: "LATENCY", message: `p95 latency per deal or message is ${(s.latency_p95_ms / 1000).toFixed(1)} s, over the ${s.latency_budget_ms / 1000} s budget` });
   if (s.runs_aborted_today > 0) a.push({ level: "warning", code: "ABORTED", message: `${s.runs_aborted_today} run(s) stopped by a hard cap today` });
   if (s.entities_not_reviewed_24h.length > 0) a.push({ level: "warning", code: "COVERAGE", message: `${s.entities_not_reviewed_24h.length} of ${s.entities_total} deals or messages not reviewed in the last 24 hours` });
   for (const x of s.last_scores) {

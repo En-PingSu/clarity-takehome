@@ -5,12 +5,23 @@
  */
 import { BASELINE } from "../baseline/rules.js";
 import { PROTO_B, PROTO_B_MOCK } from "../prototypes/proto-b/agent.js";
+import type { MessagesClient } from "../obs/model.js";
+import { PROTO_C, PROTO_C_MOCK, PROTO_C_TRIAGE } from "../prototypes/proto-c.js";
+import { scriptedClient } from "../prototypes/proto-c-mock.js";
 import type { Prototype } from "./harness.js";
 
 export const PROTOTYPES: Record<string, Prototype> = {
   [BASELINE.id]: BASELINE,
   [PROTO_B.id]: PROTO_B,
   [PROTO_B_MOCK.id]: PROTO_B_MOCK,
+  [PROTO_C.id]: PROTO_C,
+  [PROTO_C_TRIAGE.id]: PROTO_C_TRIAGE,
+  [PROTO_C_MOCK.id]: PROTO_C_MOCK,
+};
+
+/** Prototypes whose model is a scripted stand-in (model id "mock-..."): the client that answers them, no network. */
+export const MOCK_CLIENTS: Record<string, () => MessagesClient> = {
+  [PROTO_C_MOCK.id]: scriptedClient,
 };
 
 export function registerPrototype(p: Prototype): void {

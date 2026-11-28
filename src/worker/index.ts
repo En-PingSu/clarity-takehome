@@ -9,6 +9,7 @@ import { asDb, type Db } from "../obs/db.js";
 import { bundledWorld } from "../world/bundled.js";
 import { monitorSnapshot } from "./queries.js";
 import { bDealPanes, bMonitorPage, bQueuePage } from "./proto-b-pages.js";
+import { overrideDecision, reviewCardAfterOverride, reviewPage } from "./review.js";
 import { approvalsPage, draftCard, homePage, layout, monitorPage, replayIndex, replayPage, runsPage, scorecardIndex, tracePage } from "./pages.js";
 
 export interface Env {
@@ -66,6 +67,17 @@ export async function handle(req: Request, env: Env): Promise<Response> {
         // HTMX swaps only 2xx responses by default, so return the error inside a 200 card.
         const row = await db.prepare("SELECT * FROM drafts WHERE draft_id = ?").bind(m[1]).first<Record<string, string>>();
         return html(row ? draftCard(row, `Not recorded: ${(e as Error).message}`) : `<p class="bad">${(e as Error).message}</p>`);
+      }
+    }
+    if (req.method === "GET" && path === "/review") return html(await reviewPage(db));
+    m = /^\/review\/([\w-]+)$/.exec(path);
+    if (req.method === "POST" && m) {
+      const form = await req.formData();
+      try {
+        const id = await overrideDecision(db, m[1], String(form.get("reviewer") ?? ""), String(form.get("action") ?? ""), String(form.get("rationale") ?? ""));
+        return html(await reviewCardAfterOverride(db, m[1], id));
+      } catch (e) {
+        return html(`<p class="bad">Not recorded: ${String((e as Error).message).replace(/</g, "&lt;")}</p>`);
       }
     }
     if (req.method === "GET" && path === "/replay") return html(await replayIndex(db));

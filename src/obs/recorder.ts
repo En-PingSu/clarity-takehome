@@ -118,6 +118,28 @@ export interface DraftRecord extends Required<Omit<DraftInput, "template">> {
   run_id: string;
 }
 
+/** One compliance review decision (prototype C). FINRA 3110.07: reviewer, communication, date, action. */
+export interface DecisionInput {
+  action: "pass" | "flag" | "escalate";
+  issue_types: string[];
+  rules_cited: { doc_id: string; section: string }[];
+  rationale: string;
+  reviewer: string;
+  reviewer_type?: "agent" | "human";
+  model: string;
+  prompt_version: string;
+  finding_ids: string[];
+  communication_sent_at: string | null;
+  verifier_passed: boolean | null;
+}
+
+export interface DecisionRecord extends DecisionInput {
+  decision_id: string;
+  entity: string;
+  run_id: string;
+  reviewed_at: string;
+}
+
 export async function draftHash(d: { recipient: string; subject: string; body: string; channel?: string }): Promise<string> {
   return sha256Hex(canonicalJson({ recipient: d.recipient, subject: d.subject, body: d.body, channel: d.channel ?? "email" }));
 }
@@ -301,6 +323,18 @@ export class EntityRecorder {
     return rec;
   }
 
+  /** Record a compliance decision (append-only decision log; also audited). */
+  async decision(d: DecisionInput): Promise<DecisionRecord> {
+    const rec: DecisionRecord = { ...d, reviewer_type: d.reviewer_type ?? "agent", decision_id: this.run.recorder.ids.shortId("DEC"), entity: this.entity, run_id: this.run.run_id, reviewed_at: this.run.recorder.now().toISOString() };
+    await this.run.emit("decision", this.child(), this.span_id, this.entity, {
+      [A.decisionId]: rec.decision_id, [A.decisionAction]: rec.action, [A.decisionReviewer]: rec.reviewer, [A.decisionReviewerType]: rec.reviewer_type!,
+      [A.decisionIssueTypes]: rec.issue_types, [A.decisionRules]: canonicalJson(rec.rules_cited), [A.rationale]: rec.rationale,
+      [A.model]: rec.model, [A.promptVersion]: rec.prompt_version, [A.decisionFindings]: rec.finding_ids,
+      [A.decisionSentAt]: rec.communication_sent_at, [A.decisionVerifier]: rec.verifier_passed,
+    });
+    return rec;
+  }
+
   async budgetStop(reason: string): Promise<void> {
     await this.run.emit("budget_stop", this.child(), this.span_id, this.entity, { [A.detail]: reason });
   }
@@ -341,6 +375,7 @@ const AUDITED: Partial<Record<EventName, (e: ObsEvent) => Omit<AuditEntry, "ts" 
   "run.end": (e) => ({ actor_type: "system", actor_id: "recorder", action: `run.end.${e.attributes[A.status]}`, object_type: "run", object_id: e.run_id }),
   finding: (e) => ({ actor_type: "agent", actor_id: e.run_id, action: "finding.record", object_type: "finding", object_id: String(e.attributes[A.findingId]) }),
   draft: (e) => ({ actor_type: "agent", actor_id: e.run_id, action: "draft.propose", object_type: "draft", object_id: String(e.attributes[A.draftId]) }),
+  decision: (e) => ({ actor_type: "agent", actor_id: String(e.attributes[A.decisionReviewer]), action: `decision.${e.attributes[A.decisionAction]}`, object_type: "decision", object_id: String(e.attributes[A.decisionId]) }),
   tool_call: (e) => (e.attributes[A.decision] === "allowed" ? null : {
     actor_type: "agent", actor_id: e.run_id, action: `tool.${e.attributes[A.decision]}`, object_type: "tool_call", object_id: e.span_id,
   }),
@@ -412,6 +447,15 @@ export class D1Sink implements Sink {
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending_approval')`)
           .bind(s(A.draftId), e.span_id, e.run_id, e.entity, e.ts, s(A.channel), s(A.recipient), s(A.subject), s(A.body), s(A.draftHash), s(A.template), s(A.sourceTool)));
         break;
+      case "decision": {
+        const v = a[A.decisionVerifier];
+        this.stmts.push(db.prepare(`INSERT INTO decisions (decision_id, run_id, span_id, entity, communication_sent_at, reviewed_at, reviewer_type, reviewer, action, issue_types, rules_cited, rationale, model, prompt_version, finding_ids, verifier_passed)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+          .bind(s(A.decisionId), e.run_id, e.parent_span_id, e.entity, s(A.decisionSentAt), e.ts, s(A.decisionReviewerType), s(A.decisionReviewer), s(A.decisionAction),
+            JSON.stringify(a[A.decisionIssueTypes] ?? []), s(A.decisionRules) ?? "[]", s(A.rationale), s(A.model), s(A.promptVersion),
+            JSON.stringify(a[A.decisionFindings] ?? []), v === null || v === undefined ? null : v ? 1 : 0));
+        break;
+      }
       default:
         break;
     }

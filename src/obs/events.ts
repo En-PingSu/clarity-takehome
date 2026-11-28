@@ -14,6 +14,7 @@
  *       verifier_check
  *       finding
  *       draft
+ *       decision             compliance decision record (prototype C)
  *   approval (human, later)  linked by draft_id
  *   outbox_send              human-triggered only
  */
@@ -26,7 +27,8 @@ export type EventName =
   | "model_call" | "tool_call" | "verifier_check"
   | "finding" | "draft"
   | "approval" | "outbox_send"
-  | "budget_stop" | "alert" | "log";
+  | "budget_stop" | "alert" | "log"
+  | "decision";
 
 export interface ObsEvent {
   schema: "clarity-event/v1";
@@ -115,6 +117,16 @@ export const A = {
   level: "clarity.log.level",
   message: "clarity.log.message",
   alertCode: "clarity.alert.code",
+  // compliance decision log (prototype C)
+  decisionId: "clarity.decision.id",
+  decisionAction: "clarity.decision.action",
+  decisionReviewer: "clarity.decision.reviewer",
+  decisionReviewerType: "clarity.decision.reviewer_type",
+  decisionIssueTypes: "clarity.decision.issue_types",
+  decisionRules: "clarity.decision.rules_cited_json",
+  decisionFindings: "clarity.decision.finding_ids",
+  decisionSentAt: "clarity.decision.communication_sent_at",
+  decisionVerifier: "clarity.decision.verifier_passed",
 } as const;
 
 export function attr<T extends AttrValue>(e: ObsEvent, key: string): T | undefined {

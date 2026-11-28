@@ -22,7 +22,7 @@ textarea { width: 100%; min-height: 110px; } button { cursor: pointer; }
 .ev.run\\.aborted, .ev.budget_stop, .ev.denied { border-color: var(--bad); }
 .hidden { display: none; }
 </style>${opts.htmx ? `<script src="${HTMX}"></script>` : ""}</head><body><main>
-<nav><a href="/">Home</a><a href="/monitor">Monitor</a><a href="/runs">Runs</a><a href="/approvals">Approvals</a><a href="/replay">Replay</a><a href="/scorecard">Scorecard</a><a href="/b">B monitor</a><a href="/b/queue">B queue</a></nav>
+<nav><a href="/">Home</a><a href="/monitor">Monitor</a><a href="/runs">Runs</a><a href="/approvals">Approvals</a><a href="/review">Review</a><a href="/replay">Replay</a><a href="/scorecard">Scorecard</a><a href="/b">B monitor</a><a href="/b/queue">B queue</a></nav>
 ${body}
 <p class="muted" style="margin-top:24px">Synthetic data only. No real companies, people or messages. Nothing is ever sent: the outbox is a mock.</p>
 </main></body></html>`;
@@ -39,6 +39,7 @@ export function homePage(counts: { deals: number; messages: number; data_version
 <li><a href="/monitor">Monitor</a>: runs, coverage, spend against caps, latency, approvals, safety gates, alerts.</li>
 <li><a href="/runs">Runs and traces</a>: every model call, tool call, finding and draft per deal or message.</li>
 <li><a href="/approvals">Approval queue</a>: drafts awaiting a human; only an approval reaches the (mock) outbox.</li>
+<li><a href="/review">Compliance review queue</a>: prototype C's decisions on rep communications, with reviewer override.</li>
 <li><a href="/replay">Replay</a>: recorded runs stepped event by event, no live model calls.</li>
 <li><a href="/scorecard">Scorecard</a>: rules baseline and prototypes on the frozen test set.</li>
 </ul>`);
@@ -63,7 +64,8 @@ ${tile("Runs today", String(s.runs_today))}
 ${tile("Failed today", String(s.runs_failed_today), s.runs_failed_today > 0)}
 ${tile("Stopped by a cap today", String(s.runs_aborted_today), s.runs_aborted_today > 0)}
 ${tile("Not reviewed in 24 h", `${s.entities_not_reviewed_24h.length} / ${s.entities_total}`, s.entities_not_reviewed_24h.length > 0)}
-${tile("p50 / p95 per entity", `${s.latency_p50_ms ?? "n/a"} / ${s.latency_p95_ms ?? "n/a"} ms`)}
+${tile(`p50 / p95 per entity (budget p95 < ${s.latency_budget_ms / 1000} s)`, `${s.latency_p50_ms ?? "n/a"} / ${s.latency_p95_ms ?? "n/a"} ms`, s.latency_p95_ms !== null && s.latency_p95_ms > s.latency_budget_ms)}
+${tile("p50 / p95 per model call", `${s.model_latency_p50_ms ?? "n/a"} / ${s.model_latency_p95_ms ?? "n/a"} ms`)}
 ${tile("Tool errors 24 h", `${s.tool_errors_24h} / ${s.tool_calls_24h}`)}
 ${tile("Verifier rejections", `${s.verifier_failures} / ${s.verifier_checks}`)}
 </div>

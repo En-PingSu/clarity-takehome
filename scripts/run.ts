@@ -22,7 +22,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import Anthropic from "@anthropic-ai/sdk";
 import { configHash, runPrototype } from "../src/harness/harness.js";
-import { PROTOTYPES } from "../src/harness/registry.js";
+import { MOCK_CLIENTS, PROTOTYPES } from "../src/harness/registry.js";
 import { appendAudit } from "../src/obs/audit.js";
 import { BundleSink } from "../src/obs/node-sinks.js";
 import { Recorder } from "../src/obs/recorder.js";
@@ -96,6 +96,7 @@ function keyFromEnvFile(path: string): string | undefined {
 const repeat = Number(flags.repeat ?? 1);
 let client: MessagesClient | undefined;
 if (p.model === "mock-scripted") client = new MockModelClient(world);
+else if (p.model.startsWith("mock-")) client = MOCK_CLIENTS[p.id]?.(); // C-mock scripted stand-in
 else if (p.model !== "none") {
   const envFile = process.env.CLARITY_ENV_FILE;
   const apiKey = envFile ? keyFromEnvFile(envFile) : process.env.ANTHROPIC_API_KEY;
@@ -104,7 +105,30 @@ else if (p.model !== "none") {
 }
 const spentSoFar = () => listBundles().map((d) => { try { return JSON.parse(readFileSync(`${d}/run.json`, "utf8")); } catch { return null; } })
   .filter((r) => r && r.prototype === p.id).reduce((acc, r) => acc + Number(r.totals?.cost_usd ?? 0), 0);
+/** Logged spend of every earlier run in the prototype's spend group (from the run bundles). */
+function groupSpend(group: string): number {
+  let usd = 0;
+  for (const dir of listBundles(RUNS_DIR)) {
+    try {
+      const r = JSON.parse(readFileSync(`${dir}/run.json`, "utf8"));
+      if (r.config?.spend_group === group) usd += Number(r.totals?.cost_usd ?? 0);
+    } catch { /* unreadable bundle: ignore */ }
+  }
+  return usd;
+}
+const group = typeof p.config?.spend_group === "string" ? p.config.spend_group : null;
+const groupCap = Number(p.config?.task_spend_cap_usd ?? Infinity);
 for (let i = 0; i < repeat; i++) {
+  // Prototype C: refuse a run that could take its spend group over the task cap.
+  if (group && client && !p.model.startsWith("mock-")) {
+    const spent = groupSpend(group);
+    const next = p.budget?.max_usd ?? 5;
+    console.log(`spend group ${group}: $${spent.toFixed(4)} logged so far, cap $${groupCap}`);
+    if (spent + next > groupCap) {
+      console.error(`stopping: one more run (cap $${next}) could take ${group} over its $${groupCap} spend cap`);
+      process.exit(3);
+    }
+  }
   let proto = p;
   if (typeof flags["max-total-usd"] === "string") {
     const spent = spentSoFar();

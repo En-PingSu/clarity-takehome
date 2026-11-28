@@ -23,6 +23,9 @@ export const PRICES: Record<string, ModelPrice> = {
   "claude-fable-5-2": { input: 8, output: 40, cache_read: 0.2 },
   /** Scripted stand-in used to build and test a prototype without an API key (B-mock). Costs nothing. */
   "mock-scripted": { input: 0, output: 0, cache_read: 0 },
+  // Scripted stand-ins used when no API key is available (prototype C --mock). They cost nothing.
+  "mock-claude-opus-5-5": { input: 0, output: 0, cache_read: 0 },
+  "mock-claude-haiku-5-5": { input: 0, output: 0, cache_read: 0 },
 };
 
 /** Subset of the Messages API `usage` object. */
