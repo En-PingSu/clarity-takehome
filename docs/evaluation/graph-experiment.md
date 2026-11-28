@@ -106,7 +106,7 @@ A check that runs first confirms that the labelled text of all 58 positive quest
 
 | | Link table (SQLite) | Graph database (LadybugDB) |
 |---|---|---|
-| Load, 31 agreements | 50 ms | 45 ms with COPY FROM CSV; 214 ms with row-by-row Cypher |
+| Load, 31 agreements | 50 ms | 45 ms with COPY FROM CSV; 213 ms with row-by-row Cypher |
 | One hop from 3 hits, p50 / p95 | **0.44 / 1.6 ms** | 7.7 / 8.9 ms |
 | Reachable within 3 hops, p50 | 0.15 ms | 1.7 ms |
 | FTS5 top 3 itself (for scale), p50 / p95 | 1.4 / 3.9 ms | (FTS stays in SQLite) |
@@ -122,7 +122,7 @@ A check that runs first confirms that the labelled text of all 58 positive quest
 | 100 | 3,100 | 215,600 | 796,600 | 6.7 s | 1.7 s | 0.53 / 8.2 ms | 0.18 / 1.8 ms |
 
 Two engineering findings on the graph database:
-- Its row-by-row Cypher insert grew worse than linearly (214 ms to 6.6 s for 5 times the data). Its CSV bulk path did not.
+- Its row-by-row Cypher insert grew worse than linearly (213 ms to 6.6 s for 5 times the data). Its CSV bulk path did not.
 - A `WHERE s.id IN $ids` filter scanned every node, so its latency grew with the corpus. An `UNWIND $ids` form was slower still. A primary-key lookup per hit was flat.
 
 Neither shows up on 31 documents. They are the kind of tuning a graph database asks for and a table with an index does not.
