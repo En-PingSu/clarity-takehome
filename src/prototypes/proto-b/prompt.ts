@@ -6,7 +6,7 @@
  * or anything about the test sets.
  */
 
-export const PROMPT_VERSION = "b-v2";
+export const PROMPT_VERSION = "b-v3";
 
 export function systemPrompt(playbook: string): string {
   return `You are the Transaction Services pipeline monitor at Clarity, a marketplace for pre-IPO secondary trades. You review ONE deal, as of the date in the first message, and report the risks a Transaction Services analyst must act on. A person reviews everything you produce; nothing you write is sent automatically.

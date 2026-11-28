@@ -47,6 +47,7 @@ function firstMessage(ctx: EntityContext, plan: ReturnType<typeof buildPlan>, pr
   return [
     `Review deal ${plan.deal_id} as of ${ctx.as_of_date} 09:00 America/Vancouver (${new Date(`${ctx.as_of_date}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" })}). Issuer ${d.issuer_id}; its Transfer Policy is policy:${d.issuer_id}.`,
     "", "## Plan (written by code before you read anything; close every check with dispose_check)", renderPlan(plan),
+    ...(pre.clauses ? ["", `## Retrieved policy clauses (policy:${d.issuer_id}, FTS5 in the plan step; search_issuer_rules for more)`, pre.clauses] : []),
     "", "## Deal record (deal:" + plan.deal_id + ")", pre.deal,
     "", `## Seller (party:${d.seller_id})`, pre.seller, "", `## Buyer (party:${d.buyer_id})`, pre.buyer,
     "", `## Checklist (checklist:${plan.deal_id})`, pre.checklist,
@@ -73,9 +74,21 @@ export async function reviewDeal(ctx: EntityContext, model = B_MODEL): Promise<v
   await read("documents", "list_documents", { deal_id: id });
   await read("thread", "read_thread", { deal_id: id });
   // Retrieval in the plan step: one FTS5 query per policy check, run by code through the logged tool.
+  // Each section's text is shown once, under "Retrieved policy clauses".
+  const clauses = new Map<string, string>();
   for (const c of plan.checks) {
-    if (c.policy_query) c.retrieved = (await ctx.tool("search_issuer_rules", { issuer_id: d.issuer_id, query: c.policy_query, limit: Math.max(3, c.policy_sections.length) })).content;
+    if (!c.policy_query) continue;
+    const out = (await ctx.tool("search_issuer_rules", { issuer_id: d.issuer_id, query: c.policy_query, limit: Math.max(3, c.policy_sections.length) })).content;
+    c.retrieved = [];
+    for (const block of out.split("\n\n")) {
+      const sec = /^\[policy:[\w-]+ section ([\w.]+)\]/.exec(block)?.[1];
+      if (!sec) continue;
+      c.retrieved.push(sec);
+      clauses.set(sec, block);
+    }
   }
+  pre.clauses = [...clauses.entries()].sort(([a], [b]) => a.localeCompare(b, "en", { numeric: true })).map(([, t]) => t).join("\n\n")
+    + (clauses.size ? `\n\nCite a section as {"doc_id": "policy:${d.issuer_id}", "section": "<section>", "quote": "<a verbatim sentence of at least 20 characters from that section>"}.` : "");
   await bEvent(ctx.span, "plan", { deal_id: id, stage: plan.stage, checks: plan.checks.map((c) => ({ id: c.id, status: c.status, issue_types: c.issue_types, facts: c.facts, policy_sections: c.policy_sections })) });
 
   // 2. loop.

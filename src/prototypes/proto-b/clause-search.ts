@@ -62,5 +62,5 @@ export class ClauseSearch {
 /** Render hits as citation-ready blocks (the quote must be copied verbatim from the text). */
 export function renderHits(hits: ClauseHit[]): string {
   if (!hits.length) return "(no matching section)";
-  return hits.map((h) => `[${h.doc_id} section ${h.section}] ${h.heading}\n${h.text}\ncite as: {"doc_id": "${h.doc_id}", "section": "${h.section}", "quote": "<a verbatim sentence of at least 20 characters from this section>"}`).join("\n\n");
+  return `${hits.map((h) => `[${h.doc_id} section ${h.section}] ${h.heading}\n${h.text}`).join("\n\n")}\n\nCite a section as {"doc_id": "${hits[0].doc_id}", "section": "<section>", "quote": "<a verbatim sentence of at least 20 characters from that section>"}.`;
 }

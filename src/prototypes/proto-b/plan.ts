@@ -32,8 +32,8 @@ export interface PlanCheck {
   policy_sections: string[];
   /** FTS5 query the plan step runs over the issuer's policy for this check (no section numbers in it). */
   policy_query?: string;
-  /** Clauses the plan step retrieved (filled by the agent through search_issuer_rules). */
-  retrieved?: string;
+  /** Sections the plan step retrieved for this check (filled by the agent through search_issuer_rules). */
+  retrieved?: string[];
 }
 
 export interface DealPlan {
@@ -265,7 +265,7 @@ export function renderPlan(p: DealPlan): string {
     `   ${c.title}`,
     ...c.facts.map((f) => `   - ${f}`),
     ...(c.policy_sections.length ? [`   policy sections that usually decide this: ${c.policy_sections.join(", ")}`] : []),
-    ...(c.retrieved ? [`   clauses retrieved by the plan step (search_issuer_rules "${c.policy_query}"):`, ...c.retrieved.split("\n").map((l) => `     ${l}`)] : []),
+    ...(c.retrieved ? [`   retrieved by the plan step (FTS5): sections ${c.retrieved.join(", ") || "none"} (text below)`] : []),
     ...(c.quotable.length ? [`   quotable evidence: ${c.quotable.map((q) => JSON.stringify(q)).join(" ")}`] : []),
   ].join("\n")).join("\n");
 }
