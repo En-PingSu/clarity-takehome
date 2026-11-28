@@ -21,9 +21,10 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "agent": "tsx scripts/run.ts",
-    "check": "npm run typecheck && npm test && npm run seed:check",
+    "check": "npm run typecheck && npm test && npm run seed:check && npm run canary-check",
     "canary-check": "tsx scripts/canary-check.ts",
-    "cheaters": "tsx scripts/cheaters.ts"
+    "cheaters": "tsx scripts/cheaters.ts",
+    "holdout:validate": "tsx scripts/holdout-validate.ts"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261128.1",

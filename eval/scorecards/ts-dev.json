@@ -6,7 +6,7 @@
   "detail": true,
   "answer_key": {
     "path": "eval/answer-key/dev/labels_ts.json",
-    "sha256": "7f25eb130212d95c25ee8a19ebfdbae115ed7c38ee3941ea78bd5c5c470be471",
+    "sha256": "0c4e7daafdc2f102f6ae77e2525eeb28c320b900b9195bc3ddd9487a4eb48f9e",
     "data_version": "w1-878918ce99ab",
     "labels": 11,
     "entities": 10
@@ -42,7 +42,7 @@
         "preregistered": [
           false
         ],
-        "agent_versions_tried": 1
+        "agent_versions_tried": 2
       },
       "runs": [
         {
