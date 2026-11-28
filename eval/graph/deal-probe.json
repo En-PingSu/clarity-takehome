@@ -1,0 +1,48 @@
+{
+  "schema": "clarity-graph-deal-probe/v1",
+  "note": "A demonstration on the synthetic world: one positive exists. Query times are one cold run in-process (the Cypher time includes compiling the query).",
+  "links": 176,
+  "by_rel": {
+    "buyer": 40,
+    "governed_by": 40,
+    "is": 92,
+    "affiliate_of": 1,
+    "names_competitor": 3
+  },
+  "quote_rejected": 0,
+  "competitor_clauses": [
+    {
+      "section": "policy:ISS-01#6.2",
+      "org": "org:cindervale analytics, inc",
+      "quote": "competitors include Cindervale Analytics, Inc., and any entity"
+    },
+    {
+      "section": "policy:ISS-05#6.2",
+      "org": "org:ostrander metals corp",
+      "quote": "competitors include Ostrander Metals Corp., and any entity"
+    },
+    {
+      "section": "policy:ISS-09#6.2",
+      "org": "org:tessaline orbital, inc",
+      "quote": "competitors include Tessaline Orbital, Inc., and any entity"
+    }
+  ],
+  "deals": 40,
+  "flagged_sql": 1,
+  "flagged_cypher": 1,
+  "stores_agree": true,
+  "paths": [
+    {
+      "hops": 2,
+      "path": "party:P-058 -affiliate_of-> org:cindervale analytics, inc <-names_competitor- policy:ISS-01#6.2",
+      "section": "policy:ISS-01#6.2"
+    }
+  ],
+  "t9_labels_citing_a_competitor_clause": 1,
+  "flagged_that_carry_such_a_label": 1,
+  "flagged_by_buyer_name_alone": 0,
+  "query_ms": {
+    "sql": 0.252,
+    "cypher": 19.392
+  }
+}

@@ -1,0 +1,7467 @@
+{
+  "schema": "clarity-graph-retrieval-r2/v1",
+  "note": "Round 2, retrieval only. Variants, controls and gate frozen in docs/evaluation/graph-experiment.md entry 3 before any round-2 result. hop1cap3 is round 1's variant, shown on the halves for reference.",
+  "split": {
+    "file": "eval/realism/real-rules-split.json",
+    "tune": 32,
+    "test": 31
+  },
+  "halves_reported": [
+    "tune",
+    "test",
+    "all"
+  ],
+  "model_layer": {
+    "run_id": "rights-20261128T211702",
+    "model": "claude-haiku-5-5",
+    "edges": 2079,
+    "origin": "model"
+  },
+  "graph": {
+    "next_part_edges": 885
+  },
+  "checks": {
+    "parts_one_hop_sql_equals_cypher": "63 of 63"
+  },
+  "gate": {
+    "parts-cap3": {
+      "tune_variant": 26,
+      "tune_control": 26,
+      "passes": false
+    },
+    "whole": {
+      "tune_variant": 26,
+      "tune_control": 27,
+      "passes": false
+    },
+    "terms-cap3": {
+      "tune_variant": 25,
+      "tune_control": 24,
+      "passes": true
+    },
+    "rights-cap3": {
+      "tune_variant": 27,
+      "tune_control": 25,
+      "passes": true
+    }
+  },
+  "summary": {
+    "tune": {
+      "positives": 30,
+      "negatives": 2,
+      "variants": {
+        "fts3": {
+          "id_hit": 24,
+          "text_hit": 23,
+          "mean_sections": 3,
+          "mean_chars": 5248,
+          "negatives_mean_added": 0
+        },
+        "hop1cap3": {
+          "id_hit": 26,
+          "text_hit": 25,
+          "mean_sections": 5.733,
+          "mean_chars": 10254,
+          "negatives_mean_added": 1.5
+        },
+        "ftsK:hop1cap3": {
+          "id_hit": 26,
+          "text_hit": 25,
+          "mean_sections": 5.733,
+          "mean_chars": 10049,
+          "negatives_mean_added": 1.5
+        },
+        "parts-cap3": {
+          "id_hit": 26,
+          "text_hit": 25,
+          "mean_sections": 5.767,
+          "mean_chars": 10277,
+          "negatives_mean_added": 1.5
+        },
+        "ftsK:parts-cap3": {
+          "id_hit": 26,
+          "text_hit": 25,
+          "mean_sections": 5.767,
+          "mean_chars": 10110,
+          "negatives_mean_added": 1.5
+        },
+        "whole": {
+          "id_hit": 26,
+          "text_hit": 25,
+          "mean_sections": 10.1,
+          "mean_chars": 19054,
+          "negatives_mean_added": 0
+        },
+        "ftsK:whole": {
+          "id_hit": 27,
+          "text_hit": 26,
+          "mean_sections": 10.1,
+          "mean_chars": 18237,
+          "negatives_mean_added": 0
+        },
+        "terms-cap3": {
+          "id_hit": 25,
+          "text_hit": 24,
+          "mean_sections": 4.967,
+          "mean_chars": 8907,
+          "negatives_mean_added": 0
+        },
+        "ftsK:terms-cap3": {
+          "id_hit": 24,
+          "text_hit": 23,
+          "mean_sections": 4.967,
+          "mean_chars": 8722,
+          "negatives_mean_added": 0
+        },
+        "rights-cap3": {
+          "id_hit": 27,
+          "text_hit": 26,
+          "mean_sections": 5.433,
+          "mean_chars": 9386,
+          "negatives_mean_added": 1.5
+        },
+        "ftsK:rights-cap3": {
+          "id_hit": 25,
+          "text_hit": 24,
+          "mean_sections": 5.433,
+          "mean_chars": 9583,
+          "negatives_mean_added": 1.5
+        }
+      },
+      "against_control": {
+        "hop1cap3": {
+          "variant_only": [
+            {
+              "qid": "REAL-C01-change_of_control",
+              "fts_rank": 7,
+              "position": 6
+            }
+          ],
+          "control_only": [
+            {
+              "qid": "REAL-C06-change_of_control",
+              "fts_rank": 5,
+              "position": 5
+            }
+          ]
+        },
+        "parts-cap3": {
+          "variant_only": [
+            {
+              "qid": "REAL-C01-change_of_control",
+              "fts_rank": 7,
+              "position": 6
+            }
+          ],
+          "control_only": [
+            {
+              "qid": "REAL-C06-change_of_control",
+              "fts_rank": 5,
+              "position": 5
+            }
+          ]
+        },
+        "whole": {
+          "variant_only": [],
+          "control_only": [
+            {
+              "qid": "REAL-C01-change_of_control",
+              "fts_rank": 7,
+              "position": 7
+            }
+          ]
+        },
+        "terms-cap3": {
+          "variant_only": [
+            {
+              "qid": "REAL-C01-change_of_control",
+              "fts_rank": 7,
+              "position": 5
+            }
+          ],
+          "control_only": []
+        },
+        "rights-cap3": {
+          "variant_only": [
+            {
+              "qid": "REAL-C01-change_of_control",
+              "fts_rank": 7,
+              "position": 4
+            },
+            {
+              "qid": "REAL-C03-assignment",
+              "fts_rank": 15,
+              "position": 4
+            }
+          ],
+          "control_only": []
+        }
+      },
+      "against_fts3": {
+        "hop1cap3": {
+          "improved": [
+            {
+              "qid": "REAL-C01-change_of_control",
+              "fts_rank": 7,
+              "position": 6
+            },
+            {
+              "qid": "REAL-C05-assignment",
+              "fts_rank": 6,
+              "position": 5
+            }
+          ],
+          "regressed": []
+        },
+        "ftsK:hop1cap3": {
+          "improved": [
+            {
+              "qid": "REAL-C05-assignment",
+              "fts_rank": 6,
+              "position": 6
+            },
+            {
+              "qid": "REAL-C06-change_of_control",
+              "fts_rank": 5,
+              "position": 5
+            }
+          ],
+          "regressed": []
+        },
+        "parts-cap3": {
+          "improved": [
+            {
+              "qid": "REAL-C01-change_of_control",
+              "fts_rank": 7,
+              "position": 6
+            },
+            {
+              "qid": "REAL-C05-assignment",
+              "fts_rank": 6,
+              "position": 5
+            }
+          ],
+          "regressed": []
+        },
+        "ftsK:parts-cap3": {
+          "improved": [
+            {
+              "qid": "REAL-C05-assignment",
+              "fts_rank": 6,
+              "position": 6
+            },
+            {
+              "qid": "REAL-C06-change_of_control",
+              "fts_rank": 5,
+              "position": 5
+            }
+          ],
+          "regressed": []
+        },
+        "whole": {
+          "improved": [
+            {
+              "qid": "REAL-C05-assignment",
+              "fts_rank": 6,
+              "position": 2
+            },
+            {
+              "qid": "REAL-C06-change_of_control",
+              "fts_rank": 5,
+              "position": 12
+            }
+          ],
+          "regressed": []
+        },
+        "ftsK:whole": {
+          "improved": [
+            {
+              "qid": "REAL-C01-change_of_control",
+              "fts_rank": 7,
+              "position": 7
+            },
+            {
+              "qid": "REAL-C05-assignment",
+              "fts_rank": 6,
+              "position": 6
+            },
+            {
+              "qid": "REAL-C06-change_of_control",
+              "fts_rank": 5,
+              "position": 5
+            }
+          ],
+          "regressed": []
+        },
+        "terms-cap3": {
+          "improved": [
+            {
+              "qid": "REAL-C01-change_of_control",
+              "fts_rank": 7,
+              "position": 5
+            }
+          ],
+          "regressed": []
+        },
+        "ftsK:terms-cap3": {
+          "improved": [],
+          "regressed": []
+        },
+        "rights-cap3": {
+          "improved": [
+            {
+              "qid": "REAL-C01-change_of_control",
+              "fts_rank": 7,
+              "position": 4
+            },
+            {
+              "qid": "REAL-C03-assignment",
+              "fts_rank": 15,
+              "position": 4
+            },
+            {
+              "qid": "REAL-C06-change_of_control",
+              "fts_rank": 5,
+              "position": 5
+            }
+          ],
+          "regressed": []
+        },
+        "ftsK:rights-cap3": {
+          "improved": [
+            {
+              "qid": "REAL-C06-change_of_control",
+              "fts_rank": 5,
+              "position": 5
+            }
+          ],
+          "regressed": []
+        }
+      }
+    },
+    "test": {
+      "positives": 28,
+      "negatives": 3,
+      "variants": {
+        "fts3": {
+          "id_hit": 26,
+          "text_hit": 25,
+          "mean_sections": 3,
+          "mean_chars": 5413,
+          "negatives_mean_added": 0
+        },
+        "hop1cap3": {
+          "id_hit": 27,
+          "text_hit": 27,
+          "mean_sections": 5.857,
+          "mean_chars": 10460,
+          "negatives_mean_added": 2.667
+        },
+        "ftsK:hop1cap3": {
+          "id_hit": 27,
+          "text_hit": 27,
+          "mean_sections": 5.857,
+          "mean_chars": 10042,
+          "negatives_mean_added": 2.667
+        },
+        "parts-cap3": {
+          "id_hit": 27,
+          "text_hit": 27,
+          "mean_sections": 5.857,
+          "mean_chars": 10391,
+          "negatives_mean_added": 2.667
+        },
+        "ftsK:parts-cap3": {
+          "id_hit": 27,
+          "text_hit": 27,
+          "mean_sections": 5.857,
+          "mean_chars": 10042,
+          "negatives_mean_added": 2.667
+        },
+        "whole": {
+          "id_hit": 26,
+          "text_hit": 25,
+          "mean_sections": 8.821,
+          "mean_chars": 16752,
+          "negatives_mean_added": 5.333
+        },
+        "ftsK:whole": {
+          "id_hit": 27,
+          "text_hit": 27,
+          "mean_sections": 8.821,
+          "mean_chars": 16477,
+          "negatives_mean_added": 5.333
+        },
+        "terms-cap3": {
+          "id_hit": 27,
+          "text_hit": 27,
+          "mean_sections": 5.107,
+          "mean_chars": 9486,
+          "negatives_mean_added": 2
+        },
+        "ftsK:terms-cap3": {
+          "id_hit": 27,
+          "text_hit": 27,
+          "mean_sections": 5.071,
+          "mean_chars": 9075,
+          "negatives_mean_added": 2
+        },
+        "rights-cap3": {
+          "id_hit": 26,
+          "text_hit": 26,
+          "mean_sections": 5.429,
+          "mean_chars": 9695,
+          "negatives_mean_added": 1.333
+        },
+        "ftsK:rights-cap3": {
+          "id_hit": 27,
+          "text_hit": 27,
+          "mean_sections": 5.429,
+          "mean_chars": 9443,
+          "negatives_mean_added": 1.333
+        }
+      },
+      "against_control": {
+        "hop1cap3": {
+          "variant_only": [],
+          "control_only": []
+        },
+        "parts-cap3": {
+          "variant_only": [],
+          "control_only": []
+        },
+        "whole": {
+          "variant_only": [],
+          "control_only": [
+            {
+              "qid": "REAL-C08-change_of_control",
+              "fts_rank": 6,
+              "position": 6
+            }
+          ]
+        },
+        "terms-cap3": {
+          "variant_only": [],
+          "control_only": []
+        },
+        "rights-cap3": {
+          "variant_only": [],
+          "control_only": [
+            {
+              "qid": "REAL-C08-change_of_control",
+              "fts_rank": 6,
+              "position": 6
+            }
+          ]
+        }
+      },
+      "against_fts3": {
+        "hop1cap3": {
+          "improved": [
+            {
+              "qid": "REAL-C08-change_of_control",
+              "fts_rank": 6,
+              "position": 6
+            }
+          ],
+          "regressed": []
+        },
+        "ftsK:hop1cap3": {
+          "improved": [
+            {
+              "qid": "REAL-C08-change_of_control",
+              "fts_rank": 6,
+              "position": 6
+            }
+          ],
+          "regressed": []
+        },
+        "parts-cap3": {
+          "improved": [
+            {
+              "qid": "REAL-C08-change_of_control",
+              "fts_rank": 6,
+              "position": 6
+            }
+          ],
+          "regressed": []
+        },
+        "ftsK:parts-cap3": {
+          "improved": [
+            {
+              "qid": "REAL-C08-change_of_control",
+              "fts_rank": 6,
+              "position": 6
+            }
+          ],
+          "regressed": []
+        },
+        "whole": {
+          "improved": [],
+          "regressed": []
+        },
+        "ftsK:whole": {
+          "improved": [
+            {
+              "qid": "REAL-C08-change_of_control",
+              "fts_rank": 6,
+              "position": 6
+            }
+          ],
+          "regressed": []
+        },
+        "terms-cap3": {
+          "improved": [
+            {
+              "qid": "REAL-C08-change_of_control",
+              "fts_rank": 6,
+              "position": 6
+            }
+          ],
+          "regressed": []
+        },
+        "ftsK:terms-cap3": {
+          "improved": [
+            {
+              "qid": "REAL-C08-change_of_control",
+              "fts_rank": 6,
+              "position": 6
+            }
+          ],
+          "regressed": []
+        },
+        "rights-cap3": {
+          "improved": [],
+          "regressed": []
+        },
+        "ftsK:rights-cap3": {
+          "improved": [
+            {
+              "qid": "REAL-C08-change_of_control",
+              "fts_rank": 6,
+              "position": 6
+            }
+          ],
+          "regressed": []
+        }
+      }
+    },
+    "all": {
+      "positives": 58,
+      "negatives": 5,
+      "variants": {
+        "fts3": {
+          "id_hit": 50,
+          "text_hit": 48,
+          "mean_sections": 3,
+          "mean_chars": 5327,
+          "negatives_mean_added": 0
+        },
+        "hop1cap3": {
+          "id_hit": 53,
+          "text_hit": 52,
+          "mean_sections": 5.793,
+          "mean_chars": 10353,
+          "negatives_mean_added": 2.2
+        },
+        "ftsK:hop1cap3": {
+          "id_hit": 53,
+          "text_hit": 52,
+          "mean_sections": 5.793,
+          "mean_chars": 10046,
+          "negatives_mean_added": 2.2
+        },
+        "parts-cap3": {
+          "id_hit": 53,
+          "text_hit": 52,
+          "mean_sections": 5.81,
+          "mean_chars": 10332,
+          "negatives_mean_added": 2.2
+        },
+        "ftsK:parts-cap3": {
+          "id_hit": 53,
+          "text_hit": 52,
+          "mean_sections": 5.81,
+          "mean_chars": 10077,
+          "negatives_mean_added": 2.2
+        },
+        "whole": {
+          "id_hit": 52,
+          "text_hit": 50,
+          "mean_sections": 9.483,
+          "mean_chars": 17942,
+          "negatives_mean_added": 3.2
+        },
+        "ftsK:whole": {
+          "id_hit": 54,
+          "text_hit": 53,
+          "mean_sections": 9.483,
+          "mean_chars": 17387,
+          "negatives_mean_added": 3.2
+        },
+        "terms-cap3": {
+          "id_hit": 52,
+          "text_hit": 51,
+          "mean_sections": 5.034,
+          "mean_chars": 9186,
+          "negatives_mean_added": 1.2
+        },
+        "ftsK:terms-cap3": {
+          "id_hit": 51,
+          "text_hit": 50,
+          "mean_sections": 5.017,
+          "mean_chars": 8892,
+          "negatives_mean_added": 1.2
+        },
+        "rights-cap3": {
+          "id_hit": 53,
+          "text_hit": 52,
+          "mean_sections": 5.431,
+          "mean_chars": 9535,
+          "negatives_mean_added": 1.4
+        },
+        "ftsK:rights-cap3": {
+          "id_hit": 52,
+          "text_hit": 51,
+          "mean_sections": 5.431,
+          "mean_chars": 9515,
+          "negatives_mean_added": 1.4
+        }
+      },
+      "against_control": {
+        "hop1cap3": {
+          "variant_only": [
+            {
+              "qid": "REAL-C01-change_of_control",
+              "fts_rank": 7,
+              "position": 6
+            }
+          ],
+          "control_only": [
+            {
+              "qid": "REAL-C06-change_of_control",
+              "fts_rank": 5,
+              "position": 5
+            }
+          ]
+        },
+        "parts-cap3": {
+          "variant_only": [
+            {
+              "qid": "REAL-C01-change_of_control",
+              "fts_rank": 7,
+              "position": 6
+            }
+          ],
+          "control_only": [
+            {
+              "qid": "REAL-C06-change_of_control",
+              "fts_rank": 5,
+              "position": 5
+            }
+          ]
+        },
+        "whole": {
+          "variant_only": [],
+          "control_only": [
+            {
+              "qid": "REAL-C01-change_of_control",
+              "fts_rank": 7,
+              "position": 7
+            },
+            {
+              "qid": "REAL-C08-change_of_control",
+              "fts_rank": 6,
+              "position": 6
+            }
+          ]
+        },
+        "terms-cap3": {
+          "variant_only": [
+            {
+              "qid": "REAL-C01-change_of_control",
+              "fts_rank": 7,
+              "position": 5
+            }
+          ],
+          "control_only": []
+        },
+        "rights-cap3": {
+          "variant_only": [
+            {
+              "qid": "REAL-C01-change_of_control",
+              "fts_rank": 7,
+              "position": 4
+            },
+            {
+              "qid": "REAL-C03-assignment",
+              "fts_rank": 15,
+              "position": 4
+            }
+          ],
+          "control_only": [
+            {
+              "qid": "REAL-C08-change_of_control",
+              "fts_rank": 6,
+              "position": 6
+            }
+          ]
+        }
+      },
+      "against_fts3": {
+        "hop1cap3": {
+          "improved": [
+            {
+              "qid": "REAL-C01-change_of_control",
+              "fts_rank": 7,
+              "position": 6
+            },
+            {
+              "qid": "REAL-C05-assignment",
+              "fts_rank": 6,
+              "position": 5
+            },
+            {
+              "qid": "REAL-C08-change_of_control",
+              "fts_rank": 6,
+              "position": 6
+            }
+          ],
+          "regressed": []
+        },
+        "ftsK:hop1cap3": {
+          "improved": [
+            {
+              "qid": "REAL-C05-assignment",
+              "fts_rank": 6,
+              "position": 6
+            },
+            {
+              "qid": "REAL-C06-change_of_control",
+              "fts_rank": 5,
+              "position": 5
+            },
+            {
+              "qid": "REAL-C08-change_of_control",
+              "fts_rank": 6,
+              "position": 6
+            }
+          ],
+          "regressed": []
+        },
+        "parts-cap3": {
+          "improved": [
+            {
+              "qid": "REAL-C01-change_of_control",
+              "fts_rank": 7,
+              "position": 6
+            },
+            {
+              "qid": "REAL-C05-assignment",
+              "fts_rank": 6,
+              "position": 5
+            },
+            {
+              "qid": "REAL-C08-change_of_control",
+              "fts_rank": 6,
+              "position": 6
+            }
+          ],
+          "regressed": []
+        },
+        "ftsK:parts-cap3": {
+          "improved": [
+            {
+              "qid": "REAL-C05-assignment",
+              "fts_rank": 6,
+              "position": 6
+            },
+            {
+              "qid": "REAL-C06-change_of_control",
+              "fts_rank": 5,
+              "position": 5
+            },
+            {
+              "qid": "REAL-C08-change_of_control",
+              "fts_rank": 6,
+              "position": 6
+            }
+          ],
+          "regressed": []
+        },
+        "whole": {
+          "improved": [
+            {
+              "qid": "REAL-C05-assignment",
+              "fts_rank": 6,
+              "position": 2
+            },
+            {
+              "qid": "REAL-C06-change_of_control",
+              "fts_rank": 5,
+              "position": 12
+            }
+          ],
+          "regressed": []
+        },
+        "ftsK:whole": {
+          "improved": [
+            {
+              "qid": "REAL-C01-change_of_control",
+              "fts_rank": 7,
+              "position": 7
+            },
+            {
+              "qid": "REAL-C05-assignment",
+              "fts_rank": 6,
+              "position": 6
+            },
+            {
+              "qid": "REAL-C06-change_of_control",
+              "fts_rank": 5,
+              "position": 5
+            },
+            {
+              "qid": "REAL-C08-change_of_control",
+              "fts_rank": 6,
+              "position": 6
+            }
+          ],
+          "regressed": []
+        },
+        "terms-cap3": {
+          "improved": [
+            {
+              "qid": "REAL-C01-change_of_control",
+              "fts_rank": 7,
+              "position": 5
+            },
+            {
+              "qid": "REAL-C08-change_of_control",
+              "fts_rank": 6,
+              "position": 6
+            }
+          ],
+          "regressed": []
+        },
+        "ftsK:terms-cap3": {
+          "improved": [
+            {
+              "qid": "REAL-C08-change_of_control",
+              "fts_rank": 6,
+              "position": 6
+            }
+          ],
+          "regressed": []
+        },
+        "rights-cap3": {
+          "improved": [
+            {
+              "qid": "REAL-C01-change_of_control",
+              "fts_rank": 7,
+              "position": 4
+            },
+            {
+              "qid": "REAL-C03-assignment",
+              "fts_rank": 15,
+              "position": 4
+            },
+            {
+              "qid": "REAL-C06-change_of_control",
+              "fts_rank": 5,
+              "position": 5
+            }
+          ],
+          "regressed": []
+        },
+        "ftsK:rights-cap3": {
+          "improved": [
+            {
+              "qid": "REAL-C06-change_of_control",
+              "fts_rank": 5,
+              "position": 5
+            },
+            {
+              "qid": "REAL-C08-change_of_control",
+              "fts_rank": 6,
+              "position": 6
+            }
+          ],
+          "regressed": []
+        }
+      }
+    }
+  },
+  "per_question": [
+    {
+      "qid": "REAL-C01-rofr",
+      "half": "tune",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [
+        "Sale Shares",
+        "Default Notice",
+        "Election Notice",
+        "Put Exercise Notice",
+        "Call Exercise Notice",
+        "Disclosing Party"
+      ],
+      "matched_rights": [
+        "inspection right",
+        "transfer restriction",
+        "permitted transfer right",
+        "indemnification right",
+        "waiver right",
+        "arbitration right",
+        "continued performance and exercise of rights"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 3892,
+          "id_hit": true,
+          "text_hit": false,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 7880,
+          "id_hit": true,
+          "text_hit": false,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 7880,
+          "id_hit": true,
+          "text_hit": false,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 7880,
+          "id_hit": true,
+          "text_hit": false,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 7880,
+          "id_hit": true,
+          "text_hit": false,
+          "position": 1
+        },
+        "whole": {
+          "n": 3,
+          "chars": 3892,
+          "id_hit": true,
+          "text_hit": false,
+          "position": 1
+        },
+        "ftsK:whole": {
+          "n": 3,
+          "chars": 3892,
+          "id_hit": true,
+          "text_hit": false,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 6,
+          "chars": 7176,
+          "id_hit": true,
+          "text_hit": false,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 6,
+          "chars": 7880,
+          "id_hit": true,
+          "text_hit": false,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 6104,
+          "id_hit": true,
+          "text_hit": false,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 7880,
+          "id_hit": true,
+          "text_hit": false,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-C01-assignment",
+      "half": "tune",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "fts_rank": 2,
+      "matched_terms": [
+        "Ancillary Agreements",
+        "Governmental Approvals",
+        "Joinder Agreement",
+        "Disclosing Party"
+      ],
+      "matched_rights": [
+        "transfer restriction",
+        "board approval of share transfer",
+        "assignment",
+        "consent to assignment"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 3624,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 9107,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 6616,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 9107,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 6616,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "whole": {
+          "n": 6,
+          "chars": 9195,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "ftsK:whole": {
+          "n": 6,
+          "chars": 6616,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "terms-cap3": {
+          "n": 6,
+          "chars": 9300,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "ftsK:terms-cap3": {
+          "n": 6,
+          "chars": 6616,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "rights-cap3": {
+          "n": 5,
+          "chars": 3880,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "ftsK:rights-cap3": {
+          "n": 5,
+          "chars": 6323,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        }
+      }
+    },
+    {
+      "qid": "REAL-C01-change_of_control",
+      "half": "tune",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "positive": true,
+      "fts_rank": 7,
+      "matched_terms": [
+        "Change of Control Transaction",
+        "Company Assets",
+        "Control",
+        "Sale Shares",
+        "Disclosing Party"
+      ],
+      "matched_rights": [
+        "change of control",
+        "change of control to objectionable entity",
+        "termination on change of control"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 5295,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 9679,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 6
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 8792,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 9679,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 6
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 8792,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "whole": {
+          "n": 9,
+          "chars": 16426,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:whole": {
+          "n": 9,
+          "chars": 10716,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 7
+        },
+        "terms-cap3": {
+          "n": 6,
+          "chars": 8829,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 5
+        },
+        "ftsK:terms-cap3": {
+          "n": 6,
+          "chars": 8792,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "rights-cap3": {
+          "n": 4,
+          "chars": 6561,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 4
+        },
+        "ftsK:rights-cap3": {
+          "n": 4,
+          "chars": 5674,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        }
+      }
+    },
+    {
+      "qid": "REAL-C02-rofr",
+      "half": "tune",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "fts_rank": 2,
+      "matched_terms": [
+        "Acceptance Notice",
+        "Market Purchases",
+        "Option Exercise Notice",
+        "Other Purchasers",
+        "Purchased Shares",
+        "Rights Notice",
+        "Transactions",
+        "Participating Transaction",
+        "Tender Offer Transaction"
+      ],
+      "matched_rights": [
+        "option exercise notice",
+        "market purchase right",
+        "private purchase right",
+        "rights notice entitlement",
+        "board meeting notice right",
+        "right of first offer",
+        "exclusive negotiation right",
+        "tender offer",
+        "right to complete share purchase",
+        "indemnification right"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 6224,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 10327,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 10327,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 10327,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 10327,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "whole": {
+          "n": 8,
+          "chars": 14929,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 4
+        },
+        "ftsK:whole": {
+          "n": 8,
+          "chars": 13152,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "terms-cap3": {
+          "n": 6,
+          "chars": 10997,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "ftsK:terms-cap3": {
+          "n": 6,
+          "chars": 10327,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 10327,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 10327,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        }
+      }
+    },
+    {
+      "qid": "REAL-C02-assignment",
+      "half": "tune",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [
+        "Subscription Agreement",
+        "Other Purchasers",
+        "Transactions",
+        "Participating Transaction"
+      ],
+      "matched_rights": [
+        "breach of agreement",
+        "consent to assignment",
+        "assignment"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 2855,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 8041,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 7139,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 8041,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 7139,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 6,
+          "chars": 8288,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:whole": {
+          "n": 6,
+          "chars": 7139,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 6,
+          "chars": 8465,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 6,
+          "chars": 7139,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 4,
+          "chars": 5288,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 4,
+          "chars": 3454,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-C03-rofr",
+      "half": "tune",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [
+        "Demand Notice",
+        "Indemnified Party",
+        "Indemnifying Party",
+        "Underwritten Offering"
+      ],
+      "matched_rights": [
+        "sale transaction fee payment",
+        "termination on notice",
+        "right of first refusal",
+        "right to purchase on transfer to competitor",
+        "consent right over transfers",
+        "public sale participation right",
+        "advance notice right",
+        "underwritten offering",
+        "indemnification right",
+        "contribution right",
+        "existing partners right of first refusal"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 5407,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 12472,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 11304,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 12472,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 11304,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 7,
+          "chars": 12922,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:whole": {
+          "n": 7,
+          "chars": 13458,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 6,
+          "chars": 11325,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 6,
+          "chars": 11304,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 11654,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 11304,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-C03-assignment",
+      "half": "tune",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "fts_rank": 15,
+      "matched_terms": [
+        "Prior Agreement",
+        "Indemnified Party",
+        "Indemnifying Party",
+        "Partnership Interests",
+        "Subscription Agreement"
+      ],
+      "matched_rights": [
+        "consent right over transfers",
+        "consent to settlement",
+        "assignment without consent",
+        "consent to assignment"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 5343,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 10996,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 10359,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 10445,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 10359,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "whole": {
+          "n": 10,
+          "chars": 18909,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:whole": {
+          "n": 10,
+          "chars": 16771,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "terms-cap3": {
+          "n": 6,
+          "chars": 9394,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:terms-cap3": {
+          "n": 6,
+          "chars": 10359,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "rights-cap3": {
+          "n": 5,
+          "chars": 9286,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 4
+        },
+        "ftsK:rights-cap3": {
+          "n": 5,
+          "chars": 8306,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        }
+      }
+    },
+    {
+      "qid": "REAL-C03-change_of_control",
+      "half": "tune",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "positive": true,
+      "fts_rank": 39,
+      "matched_terms": [
+        "Indemnified Party",
+        "Indemnifying Party"
+      ],
+      "matched_rights": [
+        "contribution for losses",
+        "contribution right"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 5904,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 12616,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 12584,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 12616,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 12584,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "whole": {
+          "n": 25,
+          "chars": 49102,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:whole": {
+          "n": 25,
+          "chars": 46271,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "terms-cap3": {
+          "n": 6,
+          "chars": 12466,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:terms-cap3": {
+          "n": 6,
+          "chars": 12584,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "rights-cap3": {
+          "n": 5,
+          "chars": 9505,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:rights-cap3": {
+          "n": 5,
+          "chars": 10170,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        }
+      }
+    },
+    {
+      "qid": "REAL-C04-rofr",
+      "half": "tune",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [
+        "Purchased Shares",
+        "Farids Transferee",
+        "Permitted Transfer",
+        "Rights Agreement",
+        "Transaction Documents",
+        "Transfer",
+        "Share Purchase",
+        "Purchase Price",
+        "Indemnified Party",
+        "Indemnifying Party",
+        "ROFO Sale Notice",
+        "ROFO Purchase Notice",
+        "ROFR Sale Notice",
+        "ROFR Purchase Notice"
+      ],
+      "matched_rights": [
+        "transfer of shares",
+        "registration rights",
+        "transfer",
+        "pledge right",
+        "prohibited transfer",
+        "underwritten offering",
+        "indemnification right",
+        "company purchase right",
+        "company purchase right on refusal",
+        "right to sell to proposed transferee",
+        "notice right",
+        "assignment or transfer of rights",
+        "permitted transfer"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 6183,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 12397,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 12783,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 13109,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 12783,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 6,
+          "chars": 10981,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:whole": {
+          "n": 6,
+          "chars": 12783,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 6,
+          "chars": 12503,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 6,
+          "chars": 12783,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 12963,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 12783,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-C04-assignment",
+      "half": "tune",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [
+        "Farids Transferee",
+        "Indemnification Agreement",
+        "Permitted Transfer",
+        "Rights Agreement",
+        "Transaction Documents",
+        "Transfer",
+        "Underwriting Agreement",
+        "Indemnified Party",
+        "Indemnifying Party"
+      ],
+      "matched_rights": [
+        "transfer of shares",
+        "transfer",
+        "transfer without registration",
+        "prohibited transfer",
+        "assignment or transfer of rights",
+        "consent to assignment",
+        "permitted transfer",
+        "joinder to agreement"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 6936,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 14094,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 14164,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 14094,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 14164,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 15,
+          "chars": 29314,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:whole": {
+          "n": 15,
+          "chars": 32409,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 6,
+          "chars": 14094,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 6,
+          "chars": 14164,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 13039,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 14164,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-C05-rofr",
+      "half": "tune",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [
+        "Offeree",
+        "Offering Notice",
+        "Terms and Conditions"
+      ],
+      "matched_rights": [
+        "right of first refusal",
+        "option to purchase",
+        "termination right",
+        "joinder to right of first refusal"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 4492,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 5,
+          "chars": 7490,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 5,
+          "chars": 7490,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 5,
+          "chars": 7490,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 5,
+          "chars": 7490,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 4,
+          "chars": 5906,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:whole": {
+          "n": 4,
+          "chars": 6076,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 3,
+          "chars": 4492,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 3,
+          "chars": 4492,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 8642,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 9496,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-C05-assignment",
+      "half": "tune",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "fts_rank": 6,
+      "matched_terms": [
+        "Distributor Agreement"
+      ],
+      "matched_rights": [],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 5004,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 8709,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 5
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 8998,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 6
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 8709,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 5
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 8998,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 6
+        },
+        "whole": {
+          "n": 6,
+          "chars": 9496,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "ftsK:whole": {
+          "n": 6,
+          "chars": 8998,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 6
+        },
+        "terms-cap3": {
+          "n": 4,
+          "chars": 5867,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:terms-cap3": {
+          "n": 4,
+          "chars": 6156,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "rights-cap3": {
+          "n": 3,
+          "chars": 5004,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:rights-cap3": {
+          "n": 3,
+          "chars": 5004,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        }
+      }
+    },
+    {
+      "qid": "REAL-C05-change_of_control",
+      "half": "tune",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [],
+      "matched_rights": [
+        "merger or asset sale restriction"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 4285,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 5,
+          "chars": 7490,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 5,
+          "chars": 6162,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 5,
+          "chars": 7490,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 5,
+          "chars": 6162,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 4,
+          "chars": 5906,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 4
+        },
+        "ftsK:whole": {
+          "n": 4,
+          "chars": 5906,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 3,
+          "chars": 4285,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 3,
+          "chars": 4285,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 3,
+          "chars": 4285,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 3,
+          "chars": 4285,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-C06-rofr",
+      "half": "tune",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [],
+      "matched_rights": [
+        "transfer",
+        "transfer of ownership",
+        "termination right",
+        "lease transfer on franchise sale",
+        "purchase of the unit",
+        "approval of third party transferee",
+        "right of first refusal",
+        "proposed sale or transfer for consideration",
+        "right to complete sale on same terms",
+        "material change in sale terms",
+        "right to object to offering literature",
+        "sale or transfer of franchise",
+        "option to purchase",
+        "exercise of purchase option",
+        "indemnification right",
+        "approval right"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 5535,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 11434,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 11415,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 10778,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 11415,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 19,
+          "chars": 34307,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 7
+        },
+        "ftsK:whole": {
+          "n": 19,
+          "chars": 35814,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 3,
+          "chars": 5535,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 3,
+          "chars": 5535,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 11566,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 11415,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-C06-assignment",
+      "half": "tune",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "fts_rank": 2,
+      "matched_terms": [],
+      "matched_rights": [
+        "transfer",
+        "assignment of franchise",
+        "transfer of ownership",
+        "expiration of agreement",
+        "termination of agreement",
+        "right to assign lease without consent",
+        "consent to transfer of securities",
+        "approval of third party transferee",
+        "transfer of control without approval",
+        "approval right"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 6205,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "hop1cap3": {
+          "n": 5,
+          "chars": 10684,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "ftsK:hop1cap3": {
+          "n": 5,
+          "chars": 9679,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 12158,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 11516,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "whole": {
+          "n": 14,
+          "chars": 26776,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "ftsK:whole": {
+          "n": 14,
+          "chars": 26663,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "terms-cap3": {
+          "n": 3,
+          "chars": 6205,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "ftsK:terms-cap3": {
+          "n": 3,
+          "chars": 6205,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 11773,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 11516,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        }
+      }
+    },
+    {
+      "qid": "REAL-C06-change_of_control",
+      "half": "tune",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "positive": true,
+      "fts_rank": 5,
+      "matched_terms": [],
+      "matched_rights": [
+        "merger or consolidation",
+        "sale of majority of capital stock",
+        "material change in sale terms"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 5503,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 11171,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 11321,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 5
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 10870,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 11321,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 5
+        },
+        "whole": {
+          "n": 15,
+          "chars": 28914,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 12
+        },
+        "ftsK:whole": {
+          "n": 15,
+          "chars": 28946,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 5
+        },
+        "terms-cap3": {
+          "n": 3,
+          "chars": 5503,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:terms-cap3": {
+          "n": 3,
+          "chars": 5503,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 11310,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 5
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 11321,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 5
+        }
+      }
+    },
+    {
+      "qid": "REAL-C07-rofr",
+      "half": "test",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [],
+      "matched_rights": [
+        "termination right",
+        "audit right",
+        "indemnity right",
+        "advance notice of proposed transfer",
+        "right of first refusal",
+        "right of first refusal survives waiver",
+        "unauthorized transfer without first refusal",
+        "consent right over sale to purchaser",
+        "conditions on transfer",
+        "secondary offering",
+        "arbitration right",
+        "notice address designation right"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 3663,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 5960,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 5715,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 5960,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 5715,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 3,
+          "chars": 3663,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:whole": {
+          "n": 3,
+          "chars": 3663,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 3,
+          "chars": 3663,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 3,
+          "chars": 3663,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 4997,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 5715,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-C07-assignment",
+      "half": "test",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [
+        "Development Agreement",
+        "BKC Agreements"
+      ],
+      "matched_rights": [
+        "consent to agreement registration",
+        "transfer of franchisee interest",
+        "transfer of principal equity interest",
+        "conditions on transfer",
+        "termination without successor agreement"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 1274,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 3524,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 4012,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 3524,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 4012,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 3,
+          "chars": 1274,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:whole": {
+          "n": 3,
+          "chars": 1274,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 6,
+          "chars": 6417,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 6,
+          "chars": 4012,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 4625,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 4012,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-C07-change_of_control",
+      "half": "test",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "positive": true,
+      "fts_rank": 19,
+      "matched_terms": [],
+      "matched_rights": [
+        "sale of substantially all restaurant assets"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 5587,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 9190,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 7955,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 9190,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 7955,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "whole": {
+          "n": 3,
+          "chars": 5587,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:whole": {
+          "n": 3,
+          "chars": 5587,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "terms-cap3": {
+          "n": 3,
+          "chars": 5587,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:terms-cap3": {
+          "n": 3,
+          "chars": 5587,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "rights-cap3": {
+          "n": 4,
+          "chars": 6231,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:rights-cap3": {
+          "n": 4,
+          "chars": 6231,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        }
+      }
+    },
+    {
+      "qid": "REAL-C08-rofr",
+      "half": "test",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [
+        "Asset Transfer",
+        "First Commercial Sale",
+        "Patent Rights",
+        "Third Party",
+        "Notice of Interest",
+        "Third Party Right",
+        "Disclosing Party",
+        "Receiving Party",
+        "Contemplated Transactions",
+        "Indemnified Party",
+        "Indemnifying Party"
+      ],
+      "matched_rights": [
+        "option to purchase",
+        "option exercise right",
+        "retained rights",
+        "sublicensing right",
+        "subcontracting right",
+        "right to license to third party",
+        "audit right",
+        "approval right",
+        "right to assistance",
+        "third party right determination",
+        "regulatory materials transfer right",
+        "trademark transfer right",
+        "transition assistance right",
+        "know-how transfer right",
+        "patent prosecution transfer right",
+        "inventory transfer right",
+        "technology transfer right",
+        "commercialization transition services right",
+        "regulatory approvals transfer right",
+        "third party claim notice",
+        "termination right exercise dispute"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 4399,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 11288,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 7732,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 11288,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 7732,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 3,
+          "chars": 4399,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:whole": {
+          "n": 3,
+          "chars": 4399,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 6,
+          "chars": 11133,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 6,
+          "chars": 7732,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 11173,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 7732,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-C08-assignment",
+      "half": "test",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [
+        "Ancillary Agreement",
+        "Asset Transfer",
+        "Marketing Approval",
+        "Regulatory Approval",
+        "Third Party",
+        "Notice of Interest",
+        "Pharmacovigilance Agreement",
+        "Supply Agreement",
+        "Quality Agreement",
+        "Disclosing Party",
+        "Receiving Party",
+        "Contemplated Transactions",
+        "Indemnified Party",
+        "Indemnifying Party",
+        "Confidentiality Agreement",
+        "Collaboration Agreement"
+      ],
+      "matched_rights": [
+        "license grant to other party",
+        "assignment of regulatory approvals",
+        "approval right",
+        "termination of agreement",
+        "regulatory approvals transfer right",
+        "assignment without consent",
+        "consent to assignment of revmed patents"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 6507,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 12922,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 12693,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 12922,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 12693,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 3,
+          "chars": 6507,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:whole": {
+          "n": 3,
+          "chars": 6507,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 6,
+          "chars": 13082,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 6,
+          "chars": 12693,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 10905,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 12693,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-C08-change_of_control",
+      "half": "test",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "positive": true,
+      "fts_rank": 6,
+      "matched_terms": [
+        "Acquired Party Family",
+        "Acquiror Family",
+        "Change of Control",
+        "Asset Transfer",
+        "Controlled",
+        "Third Party",
+        "Disclosing Party",
+        "Receiving Party",
+        "Indemnified Party",
+        "Indemnifying Party"
+      ],
+      "matched_rights": [
+        "change of control",
+        "merger",
+        "sale of substantially all assets",
+        "assignment to successor on merger or asset sale",
+        "acquisition by acquiror"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 6593,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 12119,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 6
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 12119,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 6
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 12119,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 6
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 12119,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 6
+        },
+        "whole": {
+          "n": 26,
+          "chars": 54748,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:whole": {
+          "n": 26,
+          "chars": 48963,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 6
+        },
+        "terms-cap3": {
+          "n": 6,
+          "chars": 12119,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 6
+        },
+        "ftsK:terms-cap3": {
+          "n": 6,
+          "chars": 12119,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 6
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 12802,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 12119,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 6
+        }
+      }
+    },
+    {
+      "qid": "REAL-C09-rofr",
+      "half": "test",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [
+        "Transferor",
+        "Transferee"
+      ],
+      "matched_rights": [
+        "right of first refusal",
+        "right to purchase offered shares",
+        "right to sell to third party",
+        "transfer to third party",
+        "third party transfer conditions",
+        "transfer of shares",
+        "option to purchase",
+        "arbitration right",
+        "failed negotiations"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 3420,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 4,
+          "chars": 4890,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 4,
+          "chars": 4596,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 4,
+          "chars": 4890,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 4,
+          "chars": 4596,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 3,
+          "chars": 3420,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:whole": {
+          "n": 3,
+          "chars": 3420,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 4,
+          "chars": 4890,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 4,
+          "chars": 4596,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 7532,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 7284,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-C10-rofr",
+      "half": "test",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [
+        "Indemnified Party,",
+        "Transfer"
+      ],
+      "matched_rights": [
+        "reservation of rights",
+        "termination right",
+        "notice of violation",
+        "indemnification right",
+        "inspection right",
+        "audit right",
+        "franchisor transfer right",
+        "right of first refusal",
+        "right of approval of transfer",
+        "material change in offer terms",
+        "unauthorized transfer",
+        "right to take over operations",
+        "notice of asset purchase",
+        "absolute right to refuse approval"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 4528,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 10455,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 10083,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 10712,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 10083,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 5,
+          "chars": 8323,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:whole": {
+          "n": 5,
+          "chars": 7902,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 6,
+          "chars": 10070,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 6,
+          "chars": 10083,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 10680,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 10083,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-C10-assignment",
+      "half": "test",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "fts_rank": 3,
+      "matched_terms": [
+        "Agreement Date",
+        "Management Agreement",
+        "Waiver Agreement",
+        "Indemnified Party,",
+        "Interest",
+        "Transfer",
+        "Franchise Agreement",
+        "Assignor",
+        "Assignee"
+      ],
+      "matched_rights": [
+        "breach of agreement",
+        "approval of employee confidentiality agreement",
+        "transfer of franchise interest",
+        "transfer in violation of agreement",
+        "consent to family transfer",
+        "transfer of controlling interest",
+        "franchisor approval of transfer",
+        "right of approval of transfer",
+        "unauthorized transfer",
+        "consent to collateral assignment",
+        "assignor default"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 6986,
+          "id_hit": true,
+          "text_hit": false,
+          "position": 3
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 12646,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 3
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 12758,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 3
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 12646,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 3
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 12758,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 3
+        },
+        "whole": {
+          "n": 10,
+          "chars": 20079,
+          "id_hit": true,
+          "text_hit": false,
+          "position": 6
+        },
+        "ftsK:whole": {
+          "n": 10,
+          "chars": 19480,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 3
+        },
+        "terms-cap3": {
+          "n": 6,
+          "chars": 12758,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 3
+        },
+        "ftsK:terms-cap3": {
+          "n": 6,
+          "chars": 12758,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 3
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 12028,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 3
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 12758,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 3
+        }
+      }
+    },
+    {
+      "qid": "REAL-C10-change_of_control",
+      "half": "test",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [
+        "Indemnified Party,"
+      ],
+      "matched_rights": [
+        "right to change advertising contribution",
+        "change in law"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 5361,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 11774,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 11774,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 11774,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 11774,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 6,
+          "chars": 9472,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:whole": {
+          "n": 6,
+          "chars": 11774,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 4,
+          "chars": 7035,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 4,
+          "chars": 7858,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 5,
+          "chars": 10076,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 5,
+          "chars": 9282,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-C11-rofr",
+      "half": "tune",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [
+        "Transfer Fee"
+      ],
+      "matched_rights": [
+        "termination right",
+        "approval right over trainees",
+        "approval right",
+        "inspection right",
+        "transfer by franchisor",
+        "option to purchase",
+        "indemnification right"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 6132,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 5,
+          "chars": 10540,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 5,
+          "chars": 9692,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 5,
+          "chars": 10540,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 5,
+          "chars": 9692,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 4,
+          "chars": 8165,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:whole": {
+          "n": 4,
+          "chars": 7321,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 5,
+          "chars": 10951,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 5,
+          "chars": 9692,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 13103,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 12153,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-C11-assignment",
+      "half": "tune",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [
+        "Transfer Fee"
+      ],
+      "matched_rights": [
+        "agreement expiration",
+        "approval of plans",
+        "approval right",
+        "transfer of ownership interest",
+        "transfer by franchisor"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 5740,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 10644,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 12868,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 10644,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 12868,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 7,
+          "chars": 12914,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:whole": {
+          "n": 7,
+          "chars": 15292,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 5,
+          "chars": 10559,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 5,
+          "chars": 10461,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 11592,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 12868,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-C11-change_of_control",
+      "half": "tune",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "positive": true,
+      "fts_rank": 24,
+      "matched_terms": [],
+      "matched_rights": [],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 5620,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 12907,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 10739,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 12907,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 10739,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "whole": {
+          "n": 6,
+          "chars": 12162,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:whole": {
+          "n": 6,
+          "chars": 10739,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "terms-cap3": {
+          "n": 3,
+          "chars": 5620,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:terms-cap3": {
+          "n": 3,
+          "chars": 5620,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "rights-cap3": {
+          "n": 3,
+          "chars": 5620,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:rights-cap3": {
+          "n": 3,
+          "chars": 5620,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        }
+      }
+    },
+    {
+      "qid": "REAL-C12-rofr",
+      "half": "test",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [
+        "Transfer"
+      ],
+      "matched_rights": [
+        "renewal right",
+        "termination right",
+        "approval right over standards",
+        "approval right",
+        "unauthorized transfer",
+        "transfer",
+        "termination right on failure to transfer",
+        "right of first refusal",
+        "transfer approval right"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 3989,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 10041,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 10412,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 9664,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 10412,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 8,
+          "chars": 14213,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:whole": {
+          "n": 8,
+          "chars": 14533,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 5,
+          "chars": 8531,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 5,
+          "chars": 8256,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 9869,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 10412,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-C12-assignment",
+      "half": "test",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [
+        "Transfer",
+        "Agreements",
+        "Franchise Agreement"
+      ],
+      "matched_rights": [
+        "internet use approval right",
+        "unapproved interest in other business",
+        "approval right",
+        "unauthorized transfer",
+        "assignment by franchisor",
+        "transfer",
+        "franchisor consent to transfer",
+        "transfer approval right",
+        "assignment of lease"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 6621,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 11816,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 12217,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 11364,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 12217,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 16,
+          "chars": 29922,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:whole": {
+          "n": 16,
+          "chars": 30321,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 6,
+          "chars": 12616,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 6,
+          "chars": 12217,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 13580,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 12217,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-C12-change_of_control",
+      "half": "test",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "positive": true,
+      "fts_rank": 2,
+      "matched_terms": [],
+      "matched_rights": [
+        "fund contributions",
+        "merger"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 5632,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 10213,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 9190,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 10213,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 9190,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "whole": {
+          "n": 46,
+          "chars": 92581,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:whole": {
+          "n": 46,
+          "chars": 90797,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "terms-cap3": {
+          "n": 3,
+          "chars": 5632,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "ftsK:terms-cap3": {
+          "n": 3,
+          "chars": 5632,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "rights-cap3": {
+          "n": 4,
+          "chars": 8016,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "ftsK:rights-cap3": {
+          "n": 4,
+          "chars": 6634,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        }
+      }
+    },
+    {
+      "qid": "REAL-C13-rofr",
+      "half": "test",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [],
+      "matched_rights": [
+        "termination right",
+        "approval right",
+        "inspection right",
+        "transfer of shares",
+        "allocation right",
+        "order refusal right",
+        "transfer consent approval right",
+        "right of first refusal",
+        "termination right on unapproved transfer",
+        "unauthorized transfer",
+        "indemnification right"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 3142,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 7710,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 6369,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 7710,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 6369,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 4,
+          "chars": 5227,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:whole": {
+          "n": 4,
+          "chars": 4819,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 3,
+          "chars": 3142,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 3,
+          "chars": 3142,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 9430,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 6369,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-C13-assignment",
+      "half": "test",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [],
+      "matched_rights": [
+        "approval right",
+        "transfer of shares",
+        "transfer without consent",
+        "transfer consent approval right",
+        "unauthorized transfer"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 7045,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 8718,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 9654,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 8718,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 9654,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 6,
+          "chars": 11734,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:whole": {
+          "n": 6,
+          "chars": 9654,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 3,
+          "chars": 7045,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 3,
+          "chars": 7045,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 4,
+          "chars": 9439,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 4,
+          "chars": 8562,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-C14-rofr",
+      "half": "tune",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": false,
+      "fts_rank": null,
+      "matched_terms": [],
+      "matched_rights": [
+        "consent to transfer",
+        "transfer of interest"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 2458,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "hop1cap3": {
+          "n": 5,
+          "chars": 4048,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:hop1cap3": {
+          "n": 5,
+          "chars": 3220,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "parts-cap3": {
+          "n": 5,
+          "chars": 4048,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:parts-cap3": {
+          "n": 5,
+          "chars": 3220,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "whole": {
+          "n": 3,
+          "chars": 2458,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:whole": {
+          "n": 3,
+          "chars": 2458,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "terms-cap3": {
+          "n": 3,
+          "chars": 2458,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:terms-cap3": {
+          "n": 3,
+          "chars": 2458,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "rights-cap3": {
+          "n": 3,
+          "chars": 2458,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:rights-cap3": {
+          "n": 3,
+          "chars": 2458,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        }
+      }
+    },
+    {
+      "qid": "REAL-C14-assignment",
+      "half": "tune",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [],
+      "matched_rights": [
+        "consent approval right",
+        "consent to transfer",
+        "transfer of interest",
+        "assignment by successor"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 1752,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 3,
+          "chars": 1752,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 3,
+          "chars": 1752,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 3,
+          "chars": 1752,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 3,
+          "chars": 1752,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 3,
+          "chars": 1752,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:whole": {
+          "n": 3,
+          "chars": 1752,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 3,
+          "chars": 1752,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 3,
+          "chars": 1752,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 5,
+          "chars": 2800,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 5,
+          "chars": 2816,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-C15-rofr",
+      "half": "test",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": false,
+      "fts_rank": null,
+      "matched_terms": [
+        "Proprietary Rights",
+        "Other Party",
+        "Indemnified Party",
+        "Indemnifying Party"
+      ],
+      "matched_rights": [
+        "right to purchase products on termination",
+        "indemnification right",
+        "claim notice"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 6914,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 12842,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 12945,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 10980,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 12945,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "whole": {
+          "n": 13,
+          "chars": 24402,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:whole": {
+          "n": 13,
+          "chars": 25757,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "terms-cap3": {
+          "n": 6,
+          "chars": 13750,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:terms-cap3": {
+          "n": 6,
+          "chars": 12945,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 11967,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 12945,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        }
+      }
+    },
+    {
+      "qid": "REAL-C15-assignment",
+      "half": "test",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [
+        "Other Party",
+        "Indemnified Party",
+        "Indemnifying Party"
+      ],
+      "matched_rights": [
+        "conflicting agreement",
+        "termination of agreement"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 7279,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 12297,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 12226,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 12297,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 12226,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 6,
+          "chars": 11643,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "ftsK:whole": {
+          "n": 6,
+          "chars": 12226,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 5,
+          "chars": 11661,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 5,
+          "chars": 9932,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 10748,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 12226,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-C15-change_of_control",
+      "half": "test",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [
+        "Other Party",
+        "Indemnified Party",
+        "Indemnifying Party"
+      ],
+      "matched_rights": [
+        "termination on insolvency or asset sale",
+        "sale of substantially all assets"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 6677,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 13527,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 12571,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 13527,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 12571,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 13,
+          "chars": 24402,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "ftsK:whole": {
+          "n": 13,
+          "chars": 26570,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 6,
+          "chars": 13513,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 6,
+          "chars": 12571,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 3,
+          "chars": 6677,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 3,
+          "chars": 6677,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-C16-rofr",
+      "half": "tune",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": false,
+      "fts_rank": null,
+      "matched_terms": [],
+      "matched_rights": [
+        "approval right",
+        "termination right",
+        "indemnification right"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 3092,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "hop1cap3": {
+          "n": 4,
+          "chars": 4590,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:hop1cap3": {
+          "n": 4,
+          "chars": 4301,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "parts-cap3": {
+          "n": 4,
+          "chars": 4590,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:parts-cap3": {
+          "n": 4,
+          "chars": 4301,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "whole": {
+          "n": 3,
+          "chars": 3092,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:whole": {
+          "n": 3,
+          "chars": 3092,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "terms-cap3": {
+          "n": 3,
+          "chars": 3092,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:terms-cap3": {
+          "n": 3,
+          "chars": 3092,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 6703,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 6703,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        }
+      }
+    },
+    {
+      "qid": "REAL-C16-assignment",
+      "half": "tune",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [],
+      "matched_rights": [
+        "approval right",
+        "consent to assignment",
+        "transfer of member interest",
+        "member consent to outside interests"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 3675,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 5,
+          "chars": 6555,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 5,
+          "chars": 6553,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 5,
+          "chars": 6555,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 5,
+          "chars": 6553,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 3,
+          "chars": 3675,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:whole": {
+          "n": 3,
+          "chars": 3675,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 3,
+          "chars": 3675,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 3,
+          "chars": 3675,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 7166,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 7758,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-C17-rofr",
+      "half": "test",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": false,
+      "fts_rank": null,
+      "matched_terms": [],
+      "matched_rights": [
+        "termination right"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 5387,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 11035,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 11035,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 11035,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 11035,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "whole": {
+          "n": 9,
+          "chars": 16483,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:whole": {
+          "n": 9,
+          "chars": 16958,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "terms-cap3": {
+          "n": 3,
+          "chars": 5387,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:terms-cap3": {
+          "n": 3,
+          "chars": 5387,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "rights-cap3": {
+          "n": 3,
+          "chars": 5387,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:rights-cap3": {
+          "n": 3,
+          "chars": 5387,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        }
+      }
+    },
+    {
+      "qid": "REAL-C17-assignment",
+      "half": "test",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [],
+      "matched_rights": [],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 5515,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 11559,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 10421,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 11559,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 10421,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 8,
+          "chars": 15491,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:whole": {
+          "n": 8,
+          "chars": 13054,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 3,
+          "chars": 5515,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 3,
+          "chars": 5515,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 3,
+          "chars": 5515,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 3,
+          "chars": 5515,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-C18-rofr",
+      "half": "test",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": false,
+      "fts_rank": null,
+      "matched_terms": [
+        "Transaction",
+        "Dispute Notice"
+      ],
+      "matched_rights": [
+        "termination right",
+        "extension right",
+        "dispute notice right",
+        "arbitration right"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 2816,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "hop1cap3": {
+          "n": 5,
+          "chars": 4776,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:hop1cap3": {
+          "n": 5,
+          "chars": 4405,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "parts-cap3": {
+          "n": 5,
+          "chars": 4776,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:parts-cap3": {
+          "n": 5,
+          "chars": 4405,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "whole": {
+          "n": 3,
+          "chars": 2816,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:whole": {
+          "n": 3,
+          "chars": 2816,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "terms-cap3": {
+          "n": 6,
+          "chars": 5391,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:terms-cap3": {
+          "n": 6,
+          "chars": 4844,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "rights-cap3": {
+          "n": 4,
+          "chars": 3093,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        },
+        "ftsK:rights-cap3": {
+          "n": 4,
+          "chars": 3782,
+          "id_hit": false,
+          "text_hit": false,
+          "position": null
+        }
+      }
+    },
+    {
+      "qid": "REAL-C18-assignment",
+      "half": "test",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [
+        "Transaction"
+      ],
+      "matched_rights": [
+        "assignment",
+        "consent to assignment"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 1563,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 4,
+          "chars": 3496,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 4,
+          "chars": 2367,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 4,
+          "chars": 3496,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 4,
+          "chars": 2367,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 3,
+          "chars": 1563,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:whole": {
+          "n": 3,
+          "chars": 1563,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 5,
+          "chars": 3699,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 4,
+          "chars": 2367,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 3,
+          "chars": 1563,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 3,
+          "chars": 1563,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-E01-rofr",
+      "half": "tune",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [
+        "Company Notice",
+        "Investor Notice",
+        "Proposed Transfer Notice",
+        "Prospective Transferee",
+        "Right of Co-Sale",
+        "Right of First Refusal",
+        "Secondary Notice",
+        "Secondary Refusal Right",
+        "Transfer Stock",
+        "Undersubscription Notice",
+        "Exercising Investors",
+        "Prohibited Transfer"
+      ],
+      "matched_rights": [
+        "right of first refusal",
+        "secondary refusal right",
+        "right to purchase forfeiture",
+        "right of co-sale",
+        "right to require co-sale purchase",
+        "refusal to purchase by transferee",
+        "right to require purchase of co-sale shares",
+        "exempted transfer",
+        "transfer of transfer stock",
+        "right to become party",
+        "co-sale right",
+        "proposed transfer notice"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 6775,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 12083,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 13019,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 12083,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 13019,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 3,
+          "chars": 6775,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:whole": {
+          "n": 3,
+          "chars": 6775,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 6,
+          "chars": 13019,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 6,
+          "chars": 13019,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 11809,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 13019,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-E01-cosale",
+      "half": "tune",
+      "source": "edgar",
+      "kind": "cosale",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [
+        "Company Notice",
+        "Investor Notice",
+        "Key Holders",
+        "Proposed Key Holder Transfer",
+        "Proposed Transfer Notice",
+        "Prospective Transferee",
+        "Right of Co-Sale",
+        "Secondary Notice",
+        "Transfer Stock",
+        "Undersubscription Notice",
+        "Exercising Investors",
+        "Prohibited Transfer",
+        "Transferring Key Holder"
+      ],
+      "matched_rights": [
+        "proposed key holder transfer",
+        "right of co-sale",
+        "delivery of shares for co-sale",
+        "right to require co-sale purchase",
+        "right to require purchase of co-sale shares",
+        "exempted transfer",
+        "transfer of transfer stock",
+        "co-sale right",
+        "proposed transfer notice"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 6386,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 12631,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 12266,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 12631,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 12266,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 6,
+          "chars": 12174,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:whole": {
+          "n": 6,
+          "chars": 12266,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 6,
+          "chars": 12266,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 6,
+          "chars": 12266,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 11421,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 12266,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-E02-rofr",
+      "half": "test",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [
+        "Exercising Stockholder Notice",
+        "Proposed Transfer",
+        "Proposed Transfer Notice",
+        "Prospective Transferee",
+        "Right of Co-Sale",
+        "Right of First Refusal",
+        "Transfer Stock",
+        "Undersubscription Notice",
+        "Prospective Transferor",
+        "Offer Period",
+        "Co-Sale Notice",
+        "Purchase and Sale Agreement",
+        "Prohibited Transfer"
+      ],
+      "matched_rights": [
+        "right of co-sale",
+        "right of first refusal",
+        "proposed transfer notice",
+        "right to purchase on violation",
+        "co-sale right to require purchase",
+        "prohibited transfer",
+        "public offering",
+        "notice right",
+        "right to become party as investor"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 5827,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 12038,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 12038,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 12038,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 12038,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 7,
+          "chars": 13998,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:whole": {
+          "n": 7,
+          "chars": 12803,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 6,
+          "chars": 12038,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 6,
+          "chars": 12038,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 12955,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 12038,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-E02-cosale",
+      "half": "test",
+      "source": "edgar",
+      "kind": "cosale",
+      "positive": true,
+      "fts_rank": 2,
+      "matched_terms": [
+        "Exercising Stockholder Notice",
+        "Key Holders",
+        "Proposed Transfer",
+        "Proposed Transfer Notice",
+        "Prospective Transferee",
+        "Right of Co-Sale",
+        "Transfer Stock",
+        "Undersubscription Notice",
+        "Prospective Transferor",
+        "Co-Sale Notice",
+        "Prohibited Transfer"
+      ],
+      "matched_rights": [
+        "right of co-sale",
+        "proposed transfer notice",
+        "co-sale right to require purchase",
+        "prohibited transfer",
+        "regulated holder exercise",
+        "transfer to affiliates or equity holders",
+        "regulated holder transfer",
+        "notice right",
+        "series f holder consent right"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 7073,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 13764,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 12105,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 13241,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 12105,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "whole": {
+          "n": 7,
+          "chars": 13998,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 4
+        },
+        "ftsK:whole": {
+          "n": 7,
+          "chars": 14006,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "terms-cap3": {
+          "n": 6,
+          "chars": 12105,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "ftsK:terms-cap3": {
+          "n": 6,
+          "chars": 12105,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 13510,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 12105,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        }
+      }
+    },
+    {
+      "qid": "REAL-E03-rofr",
+      "half": "tune",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "fts_rank": 2,
+      "matched_terms": [
+        "Exercise Agreement",
+        "Exercise Price",
+        "Purchase Price",
+        "Purchaser",
+        "Secondary Refusal Right",
+        "Offered Shares",
+        "Refusal Right",
+        "Notice",
+        "Proposed Transferee",
+        "Offered Price"
+      ],
+      "matched_rights": [
+        "right of first refusal and co-sale agreement",
+        "option not transferable",
+        "company right of first refusal",
+        "investors secondary right of first refusal",
+        "holder right to transfer after refusal",
+        "exempt transfers from refusal right",
+        "exercise of refusal right",
+        "sale of shares",
+        "right of first refusal",
+        "exercise of option",
+        "secondary right of first refusal",
+        "termination of refusal right on ipo",
+        "termination of purchaser",
+        "assignment by purchaser",
+        "transfer of securities",
+        "option exercise",
+        "corporate transaction",
+        "company right of first refusal trigger",
+        "proposed transfer",
+        "assignee purchase right",
+        "proposed transfer notice",
+        "termination right",
+        "permitted transfer",
+        "right of first refusal and co-sale",
+        "secondary investor refusal right",
+        "purchaser is 1% holder"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 7063,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 12300,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 11590,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 12300,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 11590,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "whole": {
+          "n": 69,
+          "chars": 146903,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 50
+        },
+        "ftsK:whole": {
+          "n": 69,
+          "chars": 134301,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "terms-cap3": {
+          "n": 6,
+          "chars": 12300,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "ftsK:terms-cap3": {
+          "n": 6,
+          "chars": 11590,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 12092,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 11590,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 2
+        }
+      }
+    },
+    {
+      "qid": "REAL-E04-rofr",
+      "half": "tune",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [
+        "Demand Notice",
+        "Shelf Notice",
+        "Offer Notice",
+        "Proposed Transfer Notice",
+        "Prospective Transferee",
+        "Right of Co-Sale",
+        "Transfer Stock",
+        "Purchase and Sale Agreement",
+        "Prohibited Transfer"
+      ],
+      "matched_rights": [
+        "contribution right",
+        "inspection right",
+        "right of first offer",
+        "qpo termination of first offer",
+        "right of co-sale",
+        "right to purchase co-sale shares",
+        "failure to negotiate purchase agreement",
+        "right to require purchase of shares",
+        "prohibited transfer",
+        "right to instruct transfer restrictions",
+        "assignment of rights"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 6214,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 9997,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 11232,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 9997,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 11232,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 6,
+          "chars": 11246,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:whole": {
+          "n": 6,
+          "chars": 11232,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 6,
+          "chars": 11232,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 6,
+          "chars": 11232,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 11721,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 11232,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-E04-cosale",
+      "half": "tune",
+      "source": "edgar",
+      "kind": "cosale",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [
+        "Key Holders",
+        "Holder",
+        "Initiating Holders",
+        "Demand Notice",
+        "Shelf Notice",
+        "Offer Notice",
+        "Proposed Key Holder Transfer",
+        "Proposed Transfer Notice",
+        "Prospective Transferee",
+        "Right of Co-Sale",
+        "Transfer Stock",
+        "Prohibited Transfer"
+      ],
+      "matched_rights": [
+        "indemnification right of holders",
+        "contribution right",
+        "proposed transfer of restricted securities",
+        "inspection right",
+        "right of co-sale",
+        "proposed key holder transfer",
+        "right to elect participation",
+        "right to purchase co-sale shares",
+        "prohibited transfer",
+        "right to instruct transfer restrictions",
+        "assignment of rights",
+        "joinder right of preferred holders",
+        "key holder consent right"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 3090,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 9871,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 9871,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 9871,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 9871,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 5,
+          "chars": 7584,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:whole": {
+          "n": 5,
+          "chars": 7570,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 6,
+          "chars": 9871,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 6,
+          "chars": 9871,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 10002,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 9871,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-E05-rofr",
+      "half": "tune",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [
+        "Purchase Agreement",
+        "Company Notice",
+        "Investor Notice",
+        "Proposed Transfer Notice",
+        "Prospective Transferee",
+        "Right of Co-Sale",
+        "Right of First Refusal",
+        "Secondary Notice",
+        "Secondary Refusal Right",
+        "Transfer Stock",
+        "Undersubscription Notice",
+        "Exercising Investors",
+        "Prohibited Transfer",
+        "Public Offering"
+      ],
+      "matched_rights": [
+        "right of first refusal",
+        "secondary refusal right",
+        "secondary refusal right on company rights",
+        "right of co-sale",
+        "right to require purchase on prohibited transfer",
+        "prohibited transfer",
+        "exempt transfer",
+        "transfer of transfer stock"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 5499,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 11316,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 11316,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 11316,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 11316,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 7,
+          "chars": 11397,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:whole": {
+          "n": 7,
+          "chars": 12240,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 6,
+          "chars": 11316,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 6,
+          "chars": 11316,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 10022,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 11316,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-E05-cosale",
+      "half": "tune",
+      "source": "edgar",
+      "kind": "cosale",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [
+        "Company Notice",
+        "Investor Notice",
+        "Key Holders",
+        "Proposed Key Holder Transfer",
+        "Proposed Transfer Notice",
+        "Prospective Transferee",
+        "Right of Co-Sale",
+        "Secondary Notice",
+        "Transfer Stock",
+        "Undersubscription Notice",
+        "Exercising Investors",
+        "Prohibited Transfer"
+      ],
+      "matched_rights": [
+        "proposed key holder transfer",
+        "right of co-sale",
+        "reduction of key holder sale",
+        "purchase of co-sale securities by key holder",
+        "prohibited transfer",
+        "exempt transfer",
+        "transfer of transfer stock"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 5552,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 11432,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 10769,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 11432,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 10769,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 7,
+          "chars": 12228,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:whole": {
+          "n": 7,
+          "chars": 12713,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 6,
+          "chars": 10769,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 6,
+          "chars": 10769,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 11268,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 10769,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-E06-rofr",
+      "half": "test",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [
+        "Purchase Agreement",
+        "Company Notice",
+        "Proposed Transfer Notice",
+        "Prospective Transferee",
+        "Right of Co-Sale",
+        "Right of First Refusal",
+        "Secondary Notice",
+        "Secondary Refusal Right",
+        "Tertiary Notice",
+        "Tertiary Refusal Right",
+        "Transfer Stock",
+        "Undersubscription Notice",
+        "Prohibited Transfer"
+      ],
+      "matched_rights": [
+        "right of first refusal",
+        "right of co-sale",
+        "refusal to purchase co-sale securities",
+        "right to require purchase of shares",
+        "prohibited transfer",
+        "right to purchase transfer stock on default",
+        "public offering sale",
+        "transfer to competitor",
+        "arbitration right",
+        "consent right over amendment"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 5885,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 12078,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 12078,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 12078,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 12078,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 7,
+          "chars": 14139,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:whole": {
+          "n": 7,
+          "chars": 14368,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 6,
+          "chars": 12078,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 6,
+          "chars": 12078,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 10399,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 12078,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-E06-cosale",
+      "half": "test",
+      "source": "edgar",
+      "kind": "cosale",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [
+        "Class B Common Holder Notice",
+        "Company Notice",
+        "Key Holders",
+        "Proposed Key Holder Transfer",
+        "Proposed Transfer Notice",
+        "Prospective Transferee",
+        "Right of Co-Sale",
+        "Secondary Notice",
+        "Tertiary Notice",
+        "Transfer Stock",
+        "Undersubscription Notice",
+        "Exercising Common A Holder",
+        "Exercising Common A Holder Notice Period",
+        "Exercising Common B Holders",
+        "Exercising Common B Holder Notice Period",
+        "Prohibited Transfer"
+      ],
+      "matched_rights": [
+        "proposed key holder transfer",
+        "right of co-sale",
+        "prohibited transfer",
+        "transfer to affiliates or equity holders",
+        "transfer to competitor",
+        "arbitration right",
+        "transfer of key holder shares"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 5233,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 12333,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 12333,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 12333,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 12333,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 7,
+          "chars": 14139,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:whole": {
+          "n": 7,
+          "chars": 14610,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 6,
+          "chars": 12333,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 6,
+          "chars": 12333,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 10237,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 12333,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-E07-rofr",
+      "half": "test",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [
+        "Purchase Agreement",
+        "Company Notice",
+        "Investor Notice",
+        "Proposed Transfer Notice",
+        "Prospective Transferee",
+        "Right of Co-Sale",
+        "Right of First Refusal",
+        "Secondary Notice",
+        "Secondary Refusal Right",
+        "Transfer Stock",
+        "Exercising Investors",
+        "Purchase and Sale Agreement",
+        "Prohibited Transfer",
+        "Public Offering"
+      ],
+      "matched_rights": [
+        "right of first refusal",
+        "forfeiture of rights",
+        "proposed transfer notice",
+        "right of co-sale",
+        "right to require purchase of co-sale shares",
+        "prohibited transfer",
+        "exempted transfer",
+        "public offering",
+        "arbitration right",
+        "transfer of transfer stock"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 6273,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 10505,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 10451,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 10505,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 10451,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 4,
+          "chars": 7267,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:whole": {
+          "n": 4,
+          "chars": 8402,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 6,
+          "chars": 10451,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 6,
+          "chars": 10451,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 10872,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 10451,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-E07-cosale",
+      "half": "test",
+      "source": "edgar",
+      "kind": "cosale",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [
+        "Company Notice",
+        "Investor Notice",
+        "Key Holders",
+        "Proposed Key Holder Transfer",
+        "Proposed Transfer Notice",
+        "Prospective Transferee",
+        "Right of Co-Sale",
+        "Secondary Notice",
+        "Transfer Stock",
+        "Exercising Investors",
+        "Prohibited Transfer"
+      ],
+      "matched_rights": [
+        "proposed key holder transfer",
+        "forfeiture of rights",
+        "proposed transfer notice",
+        "right of co-sale",
+        "proposed transfer not consummated",
+        "right to require purchase of co-sale shares",
+        "prohibited transfer",
+        "exempted transfer",
+        "arbitration right",
+        "transfer of transfer stock"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 5824,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 12361,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 12361,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 12361,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 12361,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 8,
+          "chars": 14842,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:whole": {
+          "n": 8,
+          "chars": 14831,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 6,
+          "chars": 12361,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 6,
+          "chars": 12361,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 10160,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 12361,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-E09-rofr",
+      "half": "tune",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [
+        "Demand Notice",
+        "Offer Notice",
+        "Refused Securities",
+        "Purchase Agreement"
+      ],
+      "matched_rights": [
+        "deferral right",
+        "termination right",
+        "underwritten offering",
+        "consent right over subsequent registration rights",
+        "inspection right",
+        "right of first offer",
+        "right to offer refused securities to third parties",
+        "revival of right of first offer",
+        "right of first refusal on employee transfers",
+        "consent right over green dot transactions",
+        "sale of the company",
+        "notice to party",
+        "assignment of rights",
+        "right to purchase shares",
+        "proposed sale or transfer of shares",
+        "company notice and opinion right",
+        "stop-transfer instruction right",
+        "consent to transfer",
+        "proposed sale or transfer",
+        "purchase commitment",
+        "assignment right"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 4208,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 9214,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 9221,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 9214,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 9221,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 3,
+          "chars": 4208,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:whole": {
+          "n": 3,
+          "chars": 4208,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 6,
+          "chars": 10388,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 6,
+          "chars": 9221,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 9392,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 9221,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-E10-rofr",
+      "half": "test",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [
+        "Permitted Transferees",
+        "Sale Event",
+        "Sale Price",
+        "Transfer Notice",
+        "Offered Shares",
+        "ROFR Notice",
+        "Exercise Period",
+        "Undersubscription Notice",
+        "Exercising Holders",
+        "Grant Notice",
+        "Exercise Notice",
+        "Award Notice"
+      ],
+      "matched_rights": [
+        "exercise right",
+        "stockholder rights upon exercise",
+        "net exercise right",
+        "post-termination exercise right",
+        "transfer of shares",
+        "transfer to permitted transferees",
+        "right of first refusal",
+        "secondary right of first refusal of company",
+        "public offering",
+        "third party enforcement rights",
+        "first public sale of stock",
+        "repurchase right",
+        "right of first refusal and co-sale agreement joinder",
+        "sale event",
+        "termination right",
+        "transfer restriction",
+        "arbitration right",
+        "first sale to general public",
+        "public offering transfer lockout",
+        "approval right",
+        "transfer"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 5878,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 12078,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 11696,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 11255,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 11696,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 10,
+          "chars": 18994,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 4
+        },
+        "ftsK:whole": {
+          "n": 10,
+          "chars": 20478,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 6,
+          "chars": 12033,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 6,
+          "chars": 11696,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 12306,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 11696,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-E11-rofr",
+      "half": "test",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [
+        "Purchase Agreement",
+        "Required Transfer Notice",
+        "Right of First Refusal",
+        "Notice",
+        "Offered Price",
+        "Purchase Price"
+      ],
+      "matched_rights": [
+        "right of first refusal",
+        "restrictions on transfers",
+        "transfer of stock",
+        "co-sale right",
+        "hedging or short sale transaction",
+        "right to transfer eligible shares",
+        "proposed transfer notice",
+        "right to elect purchase of securities",
+        "security holder right to transfer",
+        "waiver of right of first refusal",
+        "exempt transfers from right of first refusal"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 6650,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 11276,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 11276,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 11276,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 11276,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 14,
+          "chars": 29014,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 10
+        },
+        "ftsK:whole": {
+          "n": 14,
+          "chars": 28708,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 6,
+          "chars": 11675,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 6,
+          "chars": 11276,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 11276,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 11276,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-E12-rofr",
+      "half": "test",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [
+        "Right of First Refusal",
+        "Notice",
+        "Proposed Transferee",
+        "Offered Price",
+        "Purchase Price"
+      ],
+      "matched_rights": [
+        "right to prompt notice",
+        "transfer",
+        "right of first refusal",
+        "right to elect purchase of shares",
+        "stockholder right to transfer after refusal",
+        "exempt transfers from right of first refusal"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 7128,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 12290,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 11979,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 12290,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 11979,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 8,
+          "chars": 18411,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 5
+        },
+        "ftsK:whole": {
+          "n": 8,
+          "chars": 16644,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 6,
+          "chars": 12414,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 6,
+          "chars": 11979,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 13850,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 11979,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    },
+    {
+      "qid": "REAL-E13-rofr",
+      "half": "tune",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "fts_rank": 1,
+      "matched_terms": [],
+      "matched_rights": [
+        "transfer of stock",
+        "indemnification right",
+        "transfer of shares",
+        "consent right over transfers",
+        "right of first refusal",
+        "transfer fee right",
+        "expiration of right of first refusal",
+        "exempt transfer"
+      ],
+      "parts_sql_equals_cypher": true,
+      "cells": {
+        "fts3": {
+          "n": 3,
+          "chars": 7048,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 11802,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:hop1cap3": {
+          "n": 6,
+          "chars": 13569,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "parts-cap3": {
+          "n": 6,
+          "chars": 11802,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:parts-cap3": {
+          "n": 6,
+          "chars": 13569,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "whole": {
+          "n": 17,
+          "chars": 35161,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 14
+        },
+        "ftsK:whole": {
+          "n": 17,
+          "chars": 31415,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "terms-cap3": {
+          "n": 3,
+          "chars": 7048,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:terms-cap3": {
+          "n": 3,
+          "chars": 7048,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "rights-cap3": {
+          "n": 6,
+          "chars": 12396,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        },
+        "ftsK:rights-cap3": {
+          "n": 6,
+          "chars": 13569,
+          "id_hit": true,
+          "text_hit": true,
+          "position": 1
+        }
+      }
+    }
+  ]
+}

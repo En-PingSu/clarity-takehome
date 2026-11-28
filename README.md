@@ -44,7 +44,8 @@ Requirements: Node 22.13 or later (uses `node:sqlite` in tests). Wrangler runs l
 | `src/scorer/` | The scorer, the HTML scorecard and the cheater suite |
 | `src/worker/` | Worker pages: monitor, trace viewer, approval queue, replay, scorecard |
 | `docs/DATA_SPEC.md` | Standalone schemas and issue definitions for authoring new deals (the holdout) |
-| `docs/evaluation/` | Per-prototype iteration logs: what changed, scores, cost, latency and what was learned (`proto-b-iterations.md`, `proto-c-iterations.md`), the realism tests on real agreements and real email noise (`realism.md`), and the MeMo reflections experiment on B (`memo-experiment.md`) |
+| `docs/evaluation/` | Per-prototype iteration logs: what changed, scores, cost, latency and what was learned (`proto-b-iterations.md`, `proto-c-iterations.md`), the realism tests on real agreements and real email noise (`realism.md`), the MeMo reflections experiment on B (`memo-experiment.md`), and the graph experiment on B's issuer-rule retrieval (`graph-experiment.md`) |
+| `src/graph/`, `scripts/graph/`, `eval/graph/` | The graph experiment: a code-built link graph over policy sections in a SQLite link table and in an embedded graph database (LadybugDB), its retrieval-only test on the real agreements, a deal-side probe and a scale probe |
 | `scripts/realism/`, `eval/realism/` | The realism tests: CUAD and EDGAR agreements as issuer policies, the Enron-noise split, synthetic deals under real rules; their deal ids, labels and results (no Enron text) |
 | `docs/METRICS.md` | Each metric: why it fits, who it concerns |
 | `CONTRIBUTING.md` | How a prototype registers, which tools it may call, what it writes, how to score |
@@ -169,6 +170,15 @@ Every number above comes from one synthetic world. [`docs/evaluation/realism.md`
 - **Synthetic deals under real rules (an illustration, not a measurement).** 3 dev deals under real agreements, scored by hand by the builder, one of them borderline: 3 of 3 findings supported, 0 false flags. The synthetic issuer's minimum-size and joinder rules, which the real agreements lack, were not raised.
 
 All downloads, the Enron corpus and the noisy split stay outside the repo; no Enron text is committed. Spend: $3.53 of a $4 cap for the realism tests, and $10.28 of $11 for the retrieval fixes and B's re-runs.
+
+**Graph experiment.** [`docs/evaluation/graph-experiment.md`](docs/evaluation/graph-experiment.md) adds a code-built graph of definitions, cross-references, sub-sections and amendments over the same 31 agreements. It stores the graph in a SQLite link table and in an embedded graph database (LadybugDB), and follows one hop from B's top 3. Retrieval-only, at $0:
+- hit@k on the labelled section rises from 50 to 53 or 54 of 58;
+- plain BM25 given the same number of extra sections rises just as far;
+- the two stores return identical rows, in 0.44 ms (SQL) and 7.7 ms (Cypher) at the median, flat up to 3,100 documents.
+
+A second round tried four more variants on the retrieval worker's tune/test split: links between parts of a long section, whole-section return, defined-term seeding, and a model-built rights layer with every quote checked. Two beat their same-size BM25 control on tune by one or two questions; none did on the test half. In a citation run the model cited the same clauses either way in 40 of 41 pairs. Round 2 spent $2.0133 against a $2 cap; the doc explains the overrun.
+
+B's retrieval is unchanged. The page ends with a hypothesis on which store fits which scale.
 
 ## Gaming the scorer: the cheater suite
 
