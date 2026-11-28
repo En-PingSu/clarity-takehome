@@ -106,13 +106,13 @@ describe("prototype A: the loop runs every finding through the shared verifier",
   });
   it("files policy-dependent types (T3, T4, T6, T9, T11) as unscored observations, not findings", async () => {
     const seen: Anthropic.MessageCreateParamsNonStreaming[] = [];
-    const obs = use("record_finding", { issue_type: "T11", severity: "critical", evidence: [{ source_id: `deal:${unsent}`, quote: "stn_sent_at: none" }], citation: [], action: "escalate", rationale: "terms changed" });
+    const obs = use("record_finding", { issue_type: "T4", severity: "critical", evidence: [{ source_id: `deal:${unsent}`, quote: `rofr_status: ${world.deal(unsent)!.rofr_status}` }], citation: [], action: "escalate", rationale: "ROFR length looks wrong" });
     const { r, events } = await run(scripted([() => [obs], () => [text("done")]], seen), [`deal:${unsent}`]);
     expect(r.findings).toHaveLength(0);
     expect(resultFor(seen, (obs as Anthropic.ToolUseBlock).id)?.is_error).toBeFalsy();
     expect(String(resultFor(seen, (obs as Anthropic.ToolUseBlock).id)?.content)).toContain("Filed as an observation");
     const log = events.find((e) => e.event === "log" && e.attributes["clarity.observation"] === true)!;
-    expect(log.attributes[A.issueType]).toBe("T11");
+    expect(log.attributes[A.issueType]).toBe("T4");
     expect(log.attributes["clarity.entity"]).toBe(`deal:${unsent}`);
   });
   it("recomputes dates: T1 on a notice signed less than 2 business days ago is refused", () => {
