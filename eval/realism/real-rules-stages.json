@@ -105,6 +105,11 @@
           "git_sha": "26a652d087b7bc52eae46b3109240dc174043f01-dirty"
         },
         {
+          "file": "s1-addresses-test.json",
+          "run_id": "rr-20261128T200626",
+          "git_sha": "1bfd4a8c433464ec34e7f3df0ebc8d265602fb01"
+        },
+        {
           "file": "s1-addresses-tune.json",
           "run_id": "rr-20261128T200523",
           "git_sha": "e5d2ac6fc7a0ba79c621b370ad31797adfcac868-dirty"
@@ -140,17 +145,80 @@
         "retrieval_miss_wrong": 3
       },
       "test": {
-        "complete": false,
-        "records": 0,
-        "of": 31
+        "questions": 31,
+        "positives": 28,
+        "found_and_cited": 25,
+        "found_and_cited_any": 25,
+        "negatives": 3,
+        "correct_none": 3,
+        "said_none_on_positive": 0,
+        "citations": 49,
+        "on_label": 42,
+        "off_label": 7,
+        "false_citations": 0,
+        "citation_precision": 0.857,
+        "retried": 0,
+        "none_checks": 0,
+        "mean_searches": 0.2,
+        "mean_turns": 1.2,
+        "p50_s": 2.5,
+        "p95_s": 4.3,
+        "over_60s": 0,
+        "usd": 0.3537,
+        "usd_per_question": 0.0114,
+        "retrieval_label_in_top3": 26,
+        "retrieval_label_text_in_top3": 25,
+        "retrieval_hit_right": 25,
+        "retrieval_hit_wrong": 1,
+        "retrieval_miss_right": 0,
+        "retrieval_miss_wrong": 2
       },
       "all": {
-        "complete": false,
-        "records": 32,
-        "of": 63
+        "questions": 63,
+        "positives": 58,
+        "found_and_cited": 51,
+        "found_and_cited_any": 51,
+        "negatives": 5,
+        "correct_none": 5,
+        "said_none_on_positive": 3,
+        "citations": 98,
+        "on_label": 81,
+        "off_label": 17,
+        "false_citations": 0,
+        "citation_precision": 0.827,
+        "retried": 3,
+        "none_checks": 0,
+        "mean_searches": 0.3,
+        "mean_turns": 1.4,
+        "p50_s": 2.6,
+        "p95_s": 4.9,
+        "over_60s": 0,
+        "usd": 0.8095,
+        "usd_per_question": 0.0128,
+        "retrieval_label_in_top3": 50,
+        "retrieval_label_text_in_top3": 48,
+        "retrieval_hit_right": 48,
+        "retrieval_hit_wrong": 2,
+        "retrieval_miss_right": 3,
+        "retrieval_miss_wrong": 5
       },
       "changes_since": "s0-before",
       "changes": [
+        {
+          "qid": "REAL-C10-assignment",
+          "half": "test",
+          "change": "regressed",
+          "rank_before": 3,
+          "rank_after": 3,
+          "cited_before": [
+            "14.3",
+            "14.3"
+          ],
+          "cited_after": [
+            "14.3/p2",
+            "14.6"
+          ]
+        },
         {
           "qid": "REAL-C06-change_of_control",
           "half": "tune",
