@@ -29,7 +29,7 @@ import { REALISM_REPO_DIR } from "./lib.js";
 import { loadSplit } from "./split.js";
 
 export interface Rec { qid: string; source: string; kind: string; positive: boolean; outcome: string; citations: number; correct: number; off_label: number; false_citations: number; retried?: boolean; searches: number; turns: number; ms: number; usd?: number; found: boolean | null; cited_sections?: string[]; none_check?: unknown }
-interface Ret { qid: string; rank: number | null; top: string[]; span_in_top3?: boolean | null }
+interface Ret { qid: string; rank: number | null; top: string[]; span_in_top3?: boolean | null; first_shown_hit?: boolean | null }
 
 const STAGES = join(REALISM_REPO_DIR, "stages");
 const { flags } = parseArgs();
@@ -86,7 +86,8 @@ function summarize(rs: Rec[], ret: Map<string, Ret>) {
   const pos = rs.filter((r) => r.positive);
   const neg = rs.filter((r) => !r.positive);
   const sum = (k: keyof Rec) => rs.reduce((a, r) => a + Number(r[k] ?? 0), 0);
-  const inTop3 = (r: Rec) => { const x = ret.get(r.qid); return Boolean(x && x.rank !== null && x.rank <= 3); };
+  // The labelled section is among the sections the first message shows: the top 3, and from stage 3 the hybrid's 2 added sections too.
+  const inTop3 = (r: Rec) => { const x = ret.get(r.qid); return Boolean(x && (x.first_shown_hit ?? (x.rank !== null && x.rank <= 3))); };
   const grid = { retrieval_hit_right: 0, retrieval_hit_wrong: 0, retrieval_miss_right: 0, retrieval_miss_wrong: 0 };
   for (const r of pos) grid[`retrieval_${inTop3(r) ? "hit" : "miss"}_${strictFound(r) ? "right" : "wrong"}` as keyof typeof grid]++;
   const spans = pos.map((r) => ret.get(r.qid)?.span_in_top3).filter((x) => x !== undefined && x !== null);
@@ -100,7 +101,7 @@ function summarize(rs: Rec[], ret: Map<string, Ret>) {
     mean_searches: r1(sum("searches") / rs.length), mean_turns: r1(sum("turns") / rs.length),
     p50_s: r1((q(rs.map((r) => r.ms), 0.5) ?? 0) / 1000), p95_s: r1((q(rs.map((r) => r.ms), 0.95) ?? 0) / 1000), over_60s: rs.filter((r) => r.ms > 60_000).length,
     usd: Math.round(sum("usd") * 1e4) / 1e4, usd_per_question: rs.length ? Math.round((sum("usd") / rs.length) * 1e4) / 1e4 : null,
-    retrieval_label_in_top3: pos.filter(inTop3).length, retrieval_label_text_in_top3: spans.length === pos.length ? spans.filter(Boolean).length : null,
+    retrieval_label_in_first_shown: pos.filter(inTop3).length, retrieval_label_text_in_first_shown: spans.length === pos.length ? spans.filter(Boolean).length : null,
     ...grid,
   };
 }
@@ -128,10 +129,10 @@ for (const name of stageNames) {
 writeFileSync(join(REALISM_REPO_DIR, "real-rules-stages.json"), `${JSON.stringify(out, null, 2)}\n`);
 
 const fmt = (s: Record<string, unknown>) => ("complete" in s ? `incomplete (${s.records} of ${s.of})` : `${s.found_and_cited} of ${s.positives}${s.negatives ? `, none ${s.correct_none} of ${s.negatives}` : ""}`);
-console.log("| Stage | Tune | Test | All 63 | False citations (all) | Citation precision (all) | Label in first top 3 (all) | p95 s (all) | $ per question (all) |\n|---|---|---|---|---|---|---|---|---|");
+console.log("| Stage | Tune | Test | All 63 | False citations (all) | Citation precision (all) | Label in the first sections shown (all) | p95 s (all) | $ per question (all) |\n|---|---|---|---|---|---|---|---|---|");
 for (const [name, s] of Object.entries(out.stages as Record<string, Record<string, Record<string, unknown>>>)) {
   const a = s.all;
-  console.log(`| ${name} | ${fmt(s.tune)} | ${fmt(s.test)} | ${fmt(a)} | ${a.false_citations ?? ""} | ${a.citation_precision ?? ""} | ${a.retrieval_label_in_top3 ?? ""} | ${a.p95_s ?? ""} | ${a.usd_per_question ?? ""} |`);
+  console.log(`| ${name} | ${fmt(s.tune)} | ${fmt(s.test)} | ${fmt(a)} | ${a.false_citations ?? ""} | ${a.citation_precision ?? ""} | ${a.retrieval_label_in_first_shown ?? ""} | ${a.p95_s ?? ""} | ${a.usd_per_question ?? ""} |`);
 }
 for (const [name, s] of Object.entries(out.stages as Record<string, { changes: { qid: string; half: string; change: string; rank_before: number | null; rank_after: number | null }[]; changes_since: string | null }>)) {
   if (s.changes.length) console.log(`\n${name} vs ${s.changes_since}: ${s.changes.map((c) => `${c.qid} ${c.change} (${c.half}, rank ${c.rank_before ?? "-"} -> ${c.rank_after ?? "-"})`).join("; ")}`);

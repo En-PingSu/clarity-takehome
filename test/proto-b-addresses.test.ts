@@ -137,7 +137,8 @@ describe("none check: the second look", () => {
     expect(definitionSections(defsWorld, "policy:REAL-T02", "lobby carpet")).toEqual(["1"]);
   });
   it("shows only sections the model has not seen, and the message asks for a cite or a confirmed none", async () => {
-    const search = await ClauseSearch.load(freshDb(), defsWorld);
+    // Keyword-only first search (B before the hybrid search), so the second look has something to add.
+    const search = await ClauseSearch.load(freshDb(), defsWorld, { hybrid: false });
     expect((await search.search("REAL-T02", "merger acquisition", 3)).map((h) => h.section)).not.toContain("3");
     const look = await secondLook(search, defsWorld, "REAL-T02", "merger acquisition", new Set(["4"]));
     expect(look.searched).toContain("3");
@@ -150,12 +151,12 @@ describe("none check: the second look", () => {
 });
 
 describe("none check in B's dispose_check", () => {
-  // A deal whose issuer policy shares no word with any plan query: every plan-step search finds nothing.
+  // A deal whose issuer policy shares no word with any plan query, even in other words: every plan-step search finds nothing.
   const deal = "deal:D-006";
   const issuer = world.deal(deal)!.issuer_id;
   const odd: IssuerPolicy = { doc_id: `policy:${issuer}`, issuer_id: issuer, title: "Odd policy", effective_date: "2020-01-01", sections: [
     { section: "1", heading: "1 Lobby", text: "1 Lobby. The lobby carpet is blue." },
-    { section: "3", heading: "3 Conveyance", text: "3 Conveyance. A holder may convey stock only with consent." },
+    { section: "2", heading: "2 Definitions", text: "2 Definitions. \"Lobby\" means the entrance hall." },
   ] };
   const oddWorld = new World({ ...world.data, policies: world.data.policies.map((p) => (p.issuer_id === issuer ? odd : p)) } as WorldData);
   let n = 0;
@@ -177,9 +178,8 @@ describe("none check in B's dispose_check", () => {
     const policyChecks = checks.filter((c) => c.policy_query).map((c) => c.id);
     expect(policyChecks.length).toBeGreaterThan(0);
     expect(ev("none_check").map((x) => x.check_id).sort()).toEqual([...policyChecks].sort());
-    // The transfer-worded queries reach "convey" in section 3; the post-ROFR query (timing words only) finds nothing more.
-    expect(ev("none_check").find((x) => x.check_id === "issuer_restrictions").searched).toEqual(["3"]);
-    expect(ev("none_check").find((x) => x.check_id === "post_rofr_window")?.searched ?? []).toEqual([]);
+    // Nothing matches in other words either; the second look still shows the Definitions section.
+    expect(ev("none_check").every((x) => x.searched.length === 0 && x.definitions.includes("2"))).toBe(true);
     // Turn 1's results: every policy check was sent back once with the second look; turn 2's: all accepted.
     expect(results[1].filter((r) => r.includes("Before \"no such clause\" is accepted")).length).toBe(policyChecks.length);
     expect(results[2].every((r) => r.includes("closed (no_issue)"))).toBe(true);
@@ -190,5 +190,37 @@ describe("none check in B's dispose_check", () => {
     for (const d of world.deals()) for (const c of buildPlan(world, `deal:${d.deal_id}`, world.manifest.as_of_date).checks) {
       if (c.policy_query) expect((await search.search(d.issuer_id, c.policy_query, 3)).length, `${d.deal_id} ${c.id}`).toBeGreaterThan(0);
     }
+  });
+});
+
+// ---- hybrid search (clause-search.ts) ---------------------------------------------------
+
+import { rrfFuse } from "../src/prototypes/proto-b/clause-search.js";
+
+describe("hybrid search: BM25 on the query and on the query in other words, fused by rank", () => {
+  const h = (section: string, score = -1): ClauseHit => ({ doc_id: "policy:X", issuer_id: "X", section, heading: section, text: section, score });
+  it("RRF ranks a section both lists hold above one that heads only one list, and ignores raw scores", () => {
+    const fused = rrfFuse([[h("a", -100), h("b"), h("c")], [h("d", -0.1), h("c"), h("b")]]).map((x) => x.section);
+    expect(fused.slice(0, 2).sort()).toEqual(["b", "c"]);
+    expect(fused).toEqual(["b", "c", "a", "d"]);
+  });
+  it("finds a clause written in other words that keyword search misses, and leaves keyword-only search as it was", async () => {
+    const kw = await ClauseSearch.load(freshDb(), defsWorld, { hybrid: false });
+    const hy = await ClauseSearch.load(freshDb(), defsWorld);
+    expect((await kw.search("REAL-T02", "merger acquisition", 3)).map((x) => x.section)).not.toContain("3");
+    expect((await hy.search("REAL-T02", "merger acquisition", 3)).map((x) => x.section)).toContain("3");
+    // The union keeps the keyword top k whole and in order, and adds at most 2 sections after it, ranked after the last keyword hit.
+    const k = await kw.search("REAL-T02", "assign fee merger", 2);
+    const u = await hy.search("REAL-T02", "assign fee merger", 2);
+    expect(k.length).toBe(2);
+    expect(u.slice(0, k.length)).toEqual(k);
+    expect(u.length - k.length).toBeGreaterThan(0);
+    expect(u.length - k.length).toBeLessThanOrEqual(2);
+    expect(u.slice(k.length).every((x) => x.score === k.at(-1)!.score)).toBe(true);
+    // RRF is the alternative fusion, kept for the comparison: it may reorder the keyword list.
+    const r = await ClauseSearch.load(freshDb(), defsWorld, { hybrid: true, fusion: "rrf" });
+    expect((await r.search("REAL-T02", "merger acquisition", 3)).map((x) => x.section)).toContain("3");
+    // A query that touches no term group is one keyword search either way.
+    expect(await hy.search("REAL-T02", "monthly fee", 3)).toEqual(await kw.search("REAL-T02", "monthly fee", 3));
   });
 });

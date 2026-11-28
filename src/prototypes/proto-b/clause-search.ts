@@ -4,11 +4,28 @@
  * (`policy_sections` / `policy_sections_fts`, loaded by `npm run db:load`) and on an
  * in-memory node:sqlite database built from the world in CLI runs and tests.
  *
+ * Hybrid by default (realism.md, iteration 10): two retrievers over the same index.
+ *   1. BM25 on the query as written: its top `limit` sections, in its order;
+ *   2. BM25 on the query in other words: every term group the query touches expanded to the
+ *      other words agreements use for it (terms.ts: "controlling interest", "by operation of
+ *      law", "option to purchase"). Its 2 best sections that the first list did not return are
+ *      added after the first list.
+ * The fusion is by rank, never by score (the two BM25 scores come from different queries). It
+ * is a union that keeps the keyword list whole rather than reciprocal rank fusion: RRF, at
+ * every k and weight tried, displaced deciding clauses from the synthetic policies' keyword
+ * top k (dev: 107 of 109 deciding sections delivered, 84 to 100 with RRF), while the union
+ * keeps them and adds the clause worded differently (realism.md). RRF stays available as
+ * `{ fusion: "rrf" }` for that comparison. A query that touches no term group is searched once.
+ * A dense (embedding) retriever was tried and rejected (realism.md). `{ hybrid: false }` is the
+ * keyword-only search B used before. The retrieval-noise mode ("others") is keyword-only, so
+ * its bm25 scores stay comparable with the true hits' in mergeByScore.
+ *
  * Each hit is one numbered section, so a citation names exactly one clause.
  */
 import type { Db } from "../../obs/db.js";
 import { aliasesOf } from "./addresses.js";
 import type { World } from "../../world/world.js";
+import { broaderQuery } from "./terms.js";
 
 export interface ClauseHit {
   doc_id: string;
@@ -16,7 +33,7 @@ export interface ClauseHit {
   section: string;
   heading: string;
   text: string;
-  /** FTS5 bm25(); lower is a better match. */
+  /** Lower is a better match: FTS5 bm25() (a hit added by the hybrid union takes the last keyword hit's), or minus the RRF score with fusion "rrf". */
   score: number;
 }
 
@@ -33,18 +50,42 @@ export function ftsQuery(text: string): string | null {
   return toks.length ? toks.map((t) => `"${t}"*`).join(" OR ") : null;
 }
 
+/** How deep each retriever's list goes before fusion, and the RRF constant (the usual 60). */
+export const FUSE_DEPTH = 20;
+export const RRF_K = 60;
+
+/** Reciprocal rank fusion of ranked lists of hits, keyed by doc and section; ties keep the first list's order. */
+export function rrfFuse(lists: ClauseHit[][], k = RRF_K, weights: number[] = lists.map(() => 1)): ClauseHit[] {
+  const by = new Map<string, { h: ClauseHit; s: number; first: number }>();
+  lists.forEach((l, li) => l.forEach((h, i) => {
+    const key = `${h.doc_id}#${h.section}`;
+    const e = by.get(key) ?? { h, s: 0, first: li * 1_000 + i };
+    e.s += weights[li] / (k + i + 1);
+    by.set(key, e);
+  }));
+  return [...by.values()].sort((a, b) => b.s - a.s || a.first - b.first).map((e) => ({ ...e.h, score: -e.s }));
+}
+
+/**
+ * hybrid: false is keyword only. fusion "union" (default) adds `extra` (default 2) sections from
+ * the other-words list after the keyword top k; "rrf" fuses the two lists by reciprocal rank
+ * (k rrfK, the other-words list weighted altWeight; altOnlyNewTerms searches only the added words).
+ */
+export interface SearchOptions { hybrid: boolean; fusion?: "union" | "rrf"; extra?: number; rrfK?: number; altWeight?: number; altOnlyNewTerms?: boolean }
+export const HYBRID: SearchOptions = { hybrid: true, fusion: "union", extra: 2 };
+
 export class ClauseSearch {
-  constructor(private readonly db: Db) {}
+  constructor(private readonly db: Db, readonly opts: SearchOptions = HYBRID) {}
 
   /** Index every policy section of the world (idempotent). */
-  static async load(db: Db, world: World): Promise<ClauseSearch> {
+  static async load(db: Db, world: World, opts: SearchOptions = HYBRID): Promise<ClauseSearch> {
     const stmts = [db.prepare("DELETE FROM policy_sections")];
     for (const p of world.data.policies) for (const s of p.sections) {
       stmts.push(db.prepare("INSERT INTO policy_sections (doc_id, issuer_id, section, heading, text) VALUES (?, ?, ?, ?, ?)").bind(p.doc_id, p.issuer_id, s.section, s.heading, s.text));
     }
     stmts.push(db.prepare("INSERT INTO policy_sections_fts(policy_sections_fts) VALUES ('rebuild')"));
     await db.batch(stmts);
-    return new ClauseSearch(db);
+    return new ClauseSearch(db, opts);
   }
 
   /**
@@ -53,6 +94,23 @@ export class ClauseSearch {
    * same-topic clauses of the wrong issuer into a result (docs/evaluation/memo-experiment.md).
    */
   async search(issuerId: string, query: string, limit = 3, mode: "issuer" | "others" = "issuer"): Promise<ClauseHit[]> {
+    const n = Math.max(1, Math.min(8, limit));
+    const wider = this.opts.hybrid && mode === "issuer" ? broaderQuery(query) : query;
+    if (wider === query) return this.bm25(issuerId, query, n, mode);
+    const alt = this.opts.altOnlyNewTerms ? wider.slice(query.length).trim() : wider;
+    const kw = await this.bm25(issuerId, query, FUSE_DEPTH, mode);
+    const ex = await this.bm25(issuerId, alt, FUSE_DEPTH, mode);
+    if ((this.opts.fusion ?? "union") === "union") {
+      const top = kw.slice(0, n);
+      // An added hit ranks after the keyword list: it takes the last keyword hit's score, so a merge by score keeps this order.
+      const last = top.at(-1)?.score;
+      return [...top, ...ex.filter((h) => !top.some((t) => t.section === h.section && t.doc_id === h.doc_id)).slice(0, this.opts.extra ?? 2).map((h) => ({ ...h, score: last ?? h.score }))];
+    }
+    return rrfFuse([kw, ex], this.opts.rrfK ?? RRF_K, [1, this.opts.altWeight ?? 1]).slice(0, n);
+  }
+
+  /** One BM25 retriever: the best `n` sections for the query (heading weighted 2, text 1). */
+  async bm25(issuerId: string, query: string, n: number, mode: "issuer" | "others" = "issuer"): Promise<ClauseHit[]> {
     const q = ftsQuery(query);
     if (!q) return [];
     const { results } = await this.db.prepare(
@@ -60,7 +118,7 @@ export class ClauseSearch {
          FROM policy_sections_fts JOIN policy_sections s ON s.rowid = policy_sections_fts.rowid
         WHERE policy_sections_fts MATCH ? AND ${mode === "issuer" ? "s.issuer_id = ?" : "s.issuer_id <> ?"}
         ORDER BY score, s.doc_id, s.section LIMIT ?`,
-    ).bind(q, issuerId, Math.max(1, Math.min(8, limit))).all<ClauseHit>();
+    ).bind(q, issuerId, Math.max(1, n)).all<ClauseHit>();
     return results;
   }
 }

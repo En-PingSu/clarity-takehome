@@ -54,14 +54,15 @@ const questions = (JSON.parse(readFileSync(join(dir, "questions.json"), "utf8"))
   .filter((q) => !inHalf || inHalf.has(q.qid))
   .filter((q) => typeof flags.only !== "string" || flags.only.split(",").some((o) => q.qid.startsWith(o)));
 const world = new World({ manifest: { as_of: "2026-11-30T16:00:00Z", data_version: "real-rules" }, playbook: "", issuers: [], policies, parties: [], staff: [], deals: [], checklist: [], documents: [], messages: [], events: [], rules: [] } as unknown as WorldData);
-const search = await ClauseSearch.load(openNodeDb(":memory:", { migrationsDir: join(REPO_ROOT, "migrations") }), world);
+// --keyword-only: B's search before the hybrid stage (BM25 on the query alone), for comparison.
+const search = await ClauseSearch.load(openNodeDb(":memory:", { migrationsDir: join(REPO_ROOT, "migrations") }), world, { hybrid: !flags["keyword-only"] });
 
 // ---- retrieval ----------------------------------------------------------------------
 // Before any hit@k is trusted: every labelled section must exist in the index being searched (an id
 // format change would otherwise read as a miss, not an error).
 const missingLabels = questions.flatMap((q) => q.expected.filter((sec) => world.sectionText(`policy:${q.issuer_id}`, sec) === null).map((sec) => `${q.qid}:${sec}`));
 if (missingLabels.length) { console.error(`labelled sections not in the index: ${missingLabels.join(", ")}`); process.exit(4); }
-interface Ret { qid: string; source: string; kind: string; positive: boolean; rank: number | null; top: string[]; span_in_top3: boolean | null; second_look: string[]; second_look_hit: boolean | null }
+interface Ret { qid: string; source: string; kind: string; positive: boolean; rank: number | null; top: string[]; span_in_top3: boolean | null; second_look: string[]; second_look_hit: boolean | null; first_shown: string[]; first_shown_hit: boolean | null }
 const ret: Ret[] = [];
 /** Second retrieval layer: some labelled excerpt (its first 120 characters, normalized) is inside the text of the top 3 hits, whatever their ids. */
 const spanIn = (q: Question, texts: string[]) => {
@@ -72,20 +73,23 @@ const spanIn = (q: Question, texts: string[]) => {
 for (const q of questions) {
   const hits = await search.search(q.issuer_id, q.query, 8);
   const rank = hits.findIndex((h) => q.expected.includes(h.section));
-  // What the none check (none-check.ts) would add if B answered "none" right after the pre-retrieved top 3.
-  const look = await secondLook(search, world, q.issuer_id, q.query, new Set(hits.slice(0, 3).map((h) => h.section)));
+  // The sections the first message shows (limit 3: the keyword top 3, plus the hybrid's 2 added sections from stage 3 on).
+  const shownFirst = await search.search(q.issuer_id, q.query, 3);
+  // What the none check (none-check.ts) would add if B answered "none" right after the first message.
+  const look = await secondLook(search, world, q.issuer_id, q.query, new Set(shownFirst.map((h) => h.section)));
   const lookSecs = [...look.searched, ...look.definitions];
-  ret.push({ qid: q.qid, source: q.source, kind: q.kind, positive: q.expected.length > 0, rank: rank < 0 ? null : rank + 1, top: hits.slice(0, 5).map((h) => h.section), span_in_top3: spanIn(q, hits.slice(0, 3).map((h) => `${h.heading}\n${h.text}`)),
+  ret.push({ qid: q.qid, source: q.source, kind: q.kind, positive: q.expected.length > 0, rank: rank < 0 ? null : rank + 1, top: hits.slice(0, 5).map((h) => h.section), span_in_top3: spanIn(q, shownFirst.map((h) => `${h.heading}\n${h.text}`)),
+    first_shown: shownFirst.map((h) => h.section), first_shown_hit: q.expected.length ? shownFirst.some((h) => q.expected.includes(h.section)) : null,
     second_look: lookSecs, second_look_hit: q.expected.length ? lookSecs.some((x) => q.expected.includes(x)) : null });
 }
-if (flags["show-retrieval"]) for (const r of ret) console.log(`  ${r.qid.padEnd(28)} rank ${String(r.rank ?? "-").padStart(2)}  top3 ${r.top.slice(0, 3).join(",")}  second look ${r.second_look.join(",") || "-"}${r.second_look_hit ? "  (label)" : ""}`);
+if (flags["show-retrieval"]) for (const r of ret) console.log(`  ${r.qid.padEnd(28)} rank ${String(r.rank ?? "-").padStart(2)}  shown ${r.first_shown.join(",")}  second look ${r.second_look.join(",") || "-"}${r.second_look_hit ? "  (label)" : ""}`);
 const group = <T>(xs: T[], key: (x: T) => string) => xs.reduce((m, x) => m.set(key(x), [...(m.get(key(x)) ?? []), x]), new Map<string, T[]>());
 const hitAt = (rs: Ret[], k: number) => rs.filter((r) => r.rank !== null && r.rank <= k).length;
 const retrievalRows = [...group(ret.filter((r) => r.positive), (r) => `${r.source}/${r.kind}`), ["all/all", ret.filter((r) => r.positive)] as [string, Ret[]]]
-  .map(([g, rs]) => ({ group: g, questions: rs.length, hit1: hitAt(rs, 1), hit3: hitAt(rs, 3), hit5: hitAt(rs, 5), label_text_in_top3: rs.filter((r) => r.span_in_top3).length,
-    top3_or_second_look: rs.filter((r) => (r.rank !== null && r.rank <= 3) || r.second_look_hit).length, mrr: Math.round((rs.reduce((a, r) => a + (r.rank && r.rank <= 8 ? 1 / r.rank : 0), 0) / rs.length) * 1000) / 1000 }));
+  .map(([g, rs]) => ({ group: g, questions: rs.length, hit1: hitAt(rs, 1), hit3: hitAt(rs, 3), hit5: hitAt(rs, 5), label_in_first_shown: rs.filter((r) => r.first_shown_hit).length, label_text_in_first_shown: rs.filter((r) => r.span_in_top3).length,
+    first_shown_or_second_look: rs.filter((r) => r.first_shown_hit || r.second_look_hit).length, mrr: Math.round((rs.reduce((a, r) => a + (r.rank && r.rank <= 8 ? 1 / r.rank : 0), 0) / rs.length) * 1000) / 1000 }));
 console.log("retrieval (B's ClauseSearch, fixed plan-style query; positives only)");
-for (const r of retrievalRows) console.log(`  ${r.group.padEnd(26)} n=${String(r.questions).padStart(2)}  hit@1 ${r.hit1}  hit@3 ${r.hit3}  hit@5 ${r.hit5}  text@3 ${r.label_text_in_top3}  top3+second look ${r.top3_or_second_look}  MRR@8 ${r.mrr}`);
+for (const r of retrievalRows) console.log(`  ${r.group.padEnd(26)} n=${String(r.questions).padStart(2)}  hit@1 ${r.hit1}  hit@3 ${r.hit3}  hit@5 ${r.hit5}  shown ${r.label_in_first_shown} (text ${r.label_text_in_first_shown})  shown+second look ${r.first_shown_or_second_look}  MRR@8 ${r.mrr}`);
 
 // ---- citation (model) -----------------------------------------------------------------
 const SEARCH_TOOL = {
