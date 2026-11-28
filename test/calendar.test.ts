@@ -27,7 +27,8 @@ describe("business-day calendar", () => {
     expect(periodEnd("2026-10-26", 30, "business")).toBe("2026-12-09");
   });
   it("converts timestamps to America/Vancouver dates", () => {
-    expect(localDate("2026-11-30T07:59:00Z")).toBe("2026-11-29");
-    expect(localDate("2026-11-30T17:00:00Z")).toBe("2026-11-30");
+    // Current tzdata has British Columbia on UTC-7 all year from 2026.
+    expect(localDate("2026-11-30T06:59:00Z")).toBe("2026-11-29");
+    expect(localDate("2026-11-30T07:00:00Z")).toBe("2026-11-30");
   });
 });

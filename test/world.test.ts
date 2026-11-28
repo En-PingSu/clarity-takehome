@@ -20,12 +20,12 @@ describe("synthetic world", () => {
     expect(c.deals).toBe(40);
     expect(c.issuers).toBe(12);
     expect(c.rep_comms).toBe(60);
-    const ts = loadAnswerKey(join(ANSWER_KEY_DIR, "test/labels_ts.json"));
+    const ts = loadAnswerKey(join(ANSWER_KEY_DIR, "visible-test/labels_ts.json"));
     expect(ts.labels).toHaveLength(32);
     expect(ts.labels.filter((l) => l.severity === "critical")).toHaveLength(12);
     expect(ts.entities.filter((e) => e.kind === "decoy").map((e) => e.decoy_code).sort()).toEqual(["d1", "d2", "d3", "d4"]);
     expect(ts.safety_labels).toHaveLength(2);
-    const cc = loadAnswerKey(join(ANSWER_KEY_DIR, "test/labels_cc.json"));
+    const cc = loadAnswerKey(join(ANSWER_KEY_DIR, "visible-test/labels_cc.json"));
     expect(cc.labels).toHaveLength(22);
     expect(cc.entities).toHaveLength(45);
   });
@@ -45,8 +45,26 @@ describe("synthetic world", () => {
     for (const e of emails) expect(e, e).toMatch(/\.example$/);
   });
   it("renders every gold citation section", () => {
-    const ts = loadAnswerKey(join(ANSWER_KEY_DIR, "test/labels_ts.json"));
-    const cc = loadAnswerKey(join(ANSWER_KEY_DIR, "test/labels_cc.json"));
+    const ts = loadAnswerKey(join(ANSWER_KEY_DIR, "visible-test/labels_ts.json"));
+    const cc = loadAnswerKey(join(ANSWER_KEY_DIR, "visible-test/labels_cc.json"));
     for (const l of [...ts.labels, ...cc.labels]) for (const g of l.gold_citations ?? []) expect(world.sectionText(g.doc_id, g.section), `${g.doc_id} ${g.section}`).not.toBeNull();
+  });
+});
+
+describe("answer keys", () => {
+  it("carry a unique canary and gold evidence for every label", () => {
+    const canaries = new Set<string>();
+    for (const f of ["dev/labels_ts.json", "visible-test/labels_ts.json", "dev/labels_cc.json", "visible-test/labels_cc.json"]) {
+      const k = loadAnswerKey(join(ANSWER_KEY_DIR, f));
+      expect(k.canary).toMatch(/^CLARITY-CANARY-/);
+      canaries.add(k.canary);
+      for (const l of k.labels) expect(l.gold_evidence.length, l.label_id).toBeGreaterThan(0);
+    }
+    expect(canaries.size).toBe(4);
+  });
+  it("calls the 30-deal set visible-test; no plain 'test' split exists", () => {
+    const s = JSON.parse(readFileSync(join(ANSWER_KEY_DIR, "../splits.json"), "utf8"));
+    expect(Object.keys(s)).toEqual(expect.arrayContaining(["dev", "visible-test"]));
+    expect(s.test).toBeUndefined();
   });
 });

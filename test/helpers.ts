@@ -9,7 +9,7 @@ import type { Finding } from "../src/findings/schema.js";
 export const world = loadWorld();
 export const freshDb = () => openNodeDb(":memory:", { migrationsDir: join(REPO_ROOT, "migrations") });
 
-export async function runToBundle(p: Prototype, entities: string[], extraSinks: Sink[] = [], split = "test"): Promise<RunBundle> {
+export async function runToBundle(p: Prototype, entities: string[], extraSinks: Sink[] = [], split = "visible-test"): Promise<RunBundle> {
   const mem = new MemorySink();
   const run = await runPrototype(p, { world, recorder: new Recorder({ sinks: [mem, ...extraSinks], ids: sequentialIds(p.id.slice(0, 3)) }), entities, split, git_sha: "test" });
   return { run: { run_id: run.run_id, system: p.system, split, status: "ok" }, events: mem.events, findings: run.findings as Finding[], finding_errors: [] };

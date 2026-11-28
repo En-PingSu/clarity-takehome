@@ -1,6 +1,6 @@
 {
   "schema": "clarity-splits/v1",
-  "as_of": "2026-11-30T17:00:00Z",
+  "as_of": "2026-11-30T16:00:00Z",
   "dev": {
     "deals": [
       "D-002",

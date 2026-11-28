@@ -10,12 +10,13 @@
  * Veterans Day 2026-11-11).
  */
 import { addBusinessDays, addCalendarDays, isBusinessDay, type IsoDate } from "../calendar/business-days.js";
-import { DealBuilder, first, fmtUsd, type PartySpec } from "./builder.js";
+import { DealBuilder, first, fmtUsd, vancouver, type PartySpec } from "./builder.js";
 import { requiredDocs, sentForFinal, trueRofr } from "./truth.js";
 import type { DocType, Party } from "./types.js";
 
 export const AS_OF_DATE: IsoDate = "2026-11-30";
-export const AS_OF = "2026-11-30T17:00:00Z"; // 09:00 America/Vancouver (PST)
+/** 09:00 America/Vancouver on the as-of date, from the tz database (BC is on UTC-7 all of 2026 in current tzdata). */
+export const AS_OF = vancouver(AS_OF_DATE, "09:00");
 
 /** Business day n days ahead of the as-of date. */
 export const bd = (n: number): IsoDate => addBusinessDays(AS_OF_DATE, n);
