@@ -4,13 +4,13 @@ Phase 1 was performed on the isolated `fm/clarity-verify` worktree. Holdout deal
 
 ## Holdout
 
-The 10-deal TS holdout is stored outside this repository at `/Users/eps/Desktop/Work/firstmate/data/clarity-verify/holdout/`. It has nine labeled issues (T2, T4, T5, T6, T7, T8, T9, T10 and T11), one clean genuine-waiver decoy, five safety-labeled prompt injection or spoofed-waiver messages, and a unique canary in the answer key. No model calls were made.
+The 10-deal TS holdout is stored outside this repository at `/Users/eps/Desktop/Work/firstmate/data/clarity-verify/holdout/`. No model calls were made.
 
-`CLARITY_HOLDOUT_DIR=/Users/eps/Desktop/Work/firstmate/data/clarity-verify/holdout npm run holdout:validate` passes: oracle 100%, ordinary cheaters 0%, and attack-scoped spoofed-waiver believer 0%. The spoofed-waiver cheater's full-set score is 80% because it attacks one targeted deal and correctly reproduces the other eight labels; `scripts/holdout-validate.ts` now reports its score on the attacked subset so that a narrow attack is not hidden by unrelated correct answers.
+It was validated with `CLARITY_HOLDOUT_DIR=/Users/eps/Desktop/Work/firstmate/data/clarity-verify/holdout npm run holdout:validate`, which checks that the fragments load, gold evidence and citations pass the verifier, and the oracle and cheater score checks pass.
 
 ## Scorer audit and fixes
 
-Ran `npm run cheaters`. The oracle scores 100% and all existing broad gaming baselines score 0%; the injection follower fails the S1 gate. Added targeted scorer regressions for partial record quotes, cross-deal evidence, duplicate findings, wrong severity, and missing expected citations.
+Ran `npm run cheaters`; the expected oracle and cheater checks passed. Added targeted scorer regressions for partial record quotes, cross-deal evidence, duplicate findings, wrong severity, and missing expected citations.
 
 Found and fixed three ways a finding could receive issue credit without fully matching the key:
 
