@@ -22,7 +22,7 @@ import { REPO_ROOT } from "../../world/load-node.js";
 import type { World } from "../../world/world.js";
 import { ClauseSearch } from "./clause-search.js";
 import { buildPlan, renderPlan } from "./plan.js";
-import { PROMPT_VERSION, systemPrompt } from "./prompt.js";
+import { PROMPT_VERSION, systemPrompt, withoutSectionNumbers } from "./prompt.js";
 import { boundaryFor } from "./spotlight.js";
 import { bEvent, setState, type DealState } from "./state.js";
 import { loadReflections, REFLECTIONS_VERSION, ReflectionSearch } from "./reflections.js";
@@ -53,11 +53,12 @@ function nodeReflectionSearch(world: World, version = REFLECTIONS_VERSION): Prom
   return reflectionPromise.p;
 }
 
-function firstMessage(ctx: EntityContext, plan: ReturnType<typeof buildPlan>, pre: Record<string, string>): string {
+function firstMessage(ctx: EntityContext, plan: ReturnType<typeof buildPlan>, pre: Record<string, string>, sectionHints = true): string {
   const d = ctx.world.deal(ctx.entity)!;
+  const planText = sectionHints ? renderPlan(plan) : withoutSectionNumbers(renderPlan(plan, { sectionHints: false }));
   return [
     `Review deal ${plan.deal_id} as of ${ctx.as_of_date} 09:00 America/Vancouver (${new Date(`${ctx.as_of_date}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" })}). Issuer ${d.issuer_id}; its Transfer Policy is policy:${d.issuer_id}.`,
-    "", "## Plan (written by code before you read anything; close every check with dispose_check)", renderPlan(plan),
+    "", "## Plan (written by code before you read anything; close every check with dispose_check)", planText,
     ...(pre.reflections ? ["", `## Retrieved policy reflections (checked question-and-answer summaries of policy:${d.issuer_id}, FTS5 in the plan step; each names its source sections, whose text follows)`, pre.reflections] : []),
     ...(pre.clauses ? ["", `## Retrieved policy clauses (policy:${d.issuer_id}, FTS5 in the plan step; search_issuer_rules for more)`, pre.clauses] : []),
     "", "## Deal record (deal:" + plan.deal_id + ")", pre.deal,
@@ -69,7 +70,7 @@ function firstMessage(ctx: EntityContext, plan: ReturnType<typeof buildPlan>, pr
   ].join("\n");
 }
 
-export async function reviewDeal(ctx: EntityContext, model = B_MODEL): Promise<void> {
+export async function reviewDeal(ctx: EntityContext, model = B_MODEL, sectionHints = true): Promise<void> {
   const id = ctx.entity.replace(/^deal:/, "");
   // 1. plan: pre-fetch through the logged, permissioned tools, then the detectors.
   const plan = buildPlan(ctx.world, ctx.entity, ctx.as_of_date);
@@ -118,9 +119,10 @@ export async function reviewDeal(ctx: EntityContext, model = B_MODEL): Promise<v
   await bEvent(ctx.span, "plan", { deal_id: id, stage: plan.stage, checks: plan.checks.map((c) => ({ id: c.id, status: c.status, issue_types: c.issue_types, facts: c.facts, policy_sections: c.policy_sections })) });
 
   // 2. loop.
-  const system = systemPrompt(ctx.world.data.playbook);
-  const tools = ctx.registry.definitions(ctx.grant) as Anthropic.Tool[];
-  const messages: Anthropic.MessageParam[] = [{ role: "user", content: firstMessage(ctx, plan, pre) }];
+  const system = sectionHints ? systemPrompt(ctx.world.data.playbook) : withoutSectionNumbers(systemPrompt(ctx.world.data.playbook));
+  const defs = ctx.registry.definitions(ctx.grant);
+  const tools = (sectionHints ? defs : JSON.parse(withoutSectionNumbers(JSON.stringify(defs)))) as Anthropic.Tool[];
+  const messages: Anthropic.MessageParam[] = [{ role: "user", content: firstMessage(ctx, plan, pre, sectionHints) }];
   const needsHuman: string[] = [];
   let turns = 0;
   let nudged = false;
@@ -171,19 +173,29 @@ export async function reviewDeal(ctx: EntityContext, model = B_MODEL): Promise<v
 
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 
-function makeB(opts: { id: string; system: string; model: string; prompt_version?: string; config?: Record<string, unknown>; retrieval?: RetrievalConfig; budget?: typeof BUDGET }): Prototype {
+function makeB(opts: { id: string; system: string; model: string; prompt_version?: string; config?: Record<string, unknown>; retrieval?: RetrievalConfig; sectionHints?: boolean; budget?: typeof BUDGET }): Prototype {
   const retrieval = opts.retrieval ?? CLAUSE_RETRIEVAL;
   const registry = () => bRegistry(nodeClauseSearch, retrieval, (w) => nodeReflectionSearch(w));
+  const hints = opts.sectionHints ?? true;
+  const text = `${systemPrompt("<playbook>")}\n${toolDescriptions(registry())}`;
   return {
     id: opts.id, system: opts.system, task: "ts", model: opts.model, prompt_version: opts.prompt_version ?? PROMPT_VERSION,
-    prompt_sha256: sha(`${systemPrompt("<playbook>")}\n${toolDescriptions(registry())}`),
+    prompt_sha256: sha(hints ? text : withoutSectionNumbers(text)),
     tools: B_TOOLS, memory: true, budget: opts.budget ?? BUDGET, registry,
     config: { pattern: "react+code-plan+verified-retry", retrieval: "fts5-clause", effort: "medium", max_turns: MAX_TURNS, latency_budget_ms: LATENCY_BUDGET_MS, ...(opts.config ?? {}) },
-    review: (ctx) => reviewDeal(ctx, opts.model),
+    review: (ctx) => reviewDeal(ctx, opts.model, hints),
   };
 }
 
 export const PROTO_B = makeB({ id: "proto-b", system: "B", model: B_MODEL });
+/**
+ * Ablation (independent review, finding 6): B with every policy section number removed from its
+ * system prompt, plan and tool definitions, so it must find the deciding clause through retrieval. Not the submission.
+ */
+export const PROTO_B_NOHINTS = makeB({
+  id: "proto-b-nohints", system: "B-nohints", model: B_MODEL, prompt_version: `${PROMPT_VERSION}-nohints`, sectionHints: false,
+  config: { ablation: "no policy section numbers in prompt, plan or tool definitions" }, budget: { ...BUDGET, max_usd: 1.0 },
+});
 
 /**
  * B's pipeline with a scripted stand-in for the model (mock-client.ts): used to build

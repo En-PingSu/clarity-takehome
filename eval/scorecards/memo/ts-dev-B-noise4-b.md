@@ -1,8 +1,8 @@
 # B-noise4 on dev: extra rows (1 run)
 
-| Run | Prompt | Net | Recall (w) | Matched | Precision | False alarms | First pass valid | Rescued (tp) | Dropped | Needs human (issue/clean/decoy) | Coverage | Turns | p50 / p95 per deal | p95 per call | Cost |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 10954b | b-v3 | 100.0% | 100.0% | 11 of 11 | 100.0% | 0 of 3 | 13 of 13 | 0 of 0 | 0 | 0/0/1 | 75 of 75 | 3.7 | 18.4 s / 24.3 s | 11.1 s | $0.6297 |
+| Run | Prompt | Net | Recall (w) | Matched | Precision | False alarms | Cited labels right | Citations on a gold section | First pass valid | Rescued (tp) | Dropped | Needs human (issue/clean/decoy) | Coverage | Turns | p50 / p95 per deal | p95 per call | Cost |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 10954b | b-v3 | 100.0% | 100.0% | 11 of 11 | 100.0% | 0 of 3 | 5 of 5 | 5 of 5 | 13 of 13 | 0 of 0 | 0 | 0/0/1 | 75 of 75 | 3.7 | 18.4 s / 24.3 s | 11.1 s | $0.6297 |
 
 pass^1 on critical labels: n/a
 

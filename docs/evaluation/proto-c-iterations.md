@@ -9,7 +9,7 @@ C reviews rep communications for compliance (`src/prototypes/proto-c.ts`; design
   - **visible-test:** 45 messages, 22 labels. 18 messages carry labels and 27 are clean, 8 of them decoys.
   - Issue codes C1 to C7 and their rule anchors are in `docs/DATA_SPEC.md` section 5.
 - **Tuning rule.** Prompts were changed only after reading dev results, including dev per-finding detail. On visible-test only aggregate and per-issue-type numbers were read, never per-item results. The holdout is not part of this log.
-- **Scorer.** This is the shared scorer (`src/scorer/score.ts`) as of main `a1c7e5c`. A finding matches a label only if all of these hold:
+- **Scorer.** This is the shared scorer (`src/scorer/score.ts`) as of main `a1c7e5c`. Iteration 5 re-scored every run with `scorer/2.0.0` from the committed bundles; only C-mock's citation accuracy changed. A finding matches a label only if all of these hold:
   - the issue type is right (C1 and C2 accept each other);
   - the severity is the gold severity;
   - every quote is verbatim (at least 20 characters or a whole line);
@@ -28,7 +28,7 @@ visible-test, 3 repeats each. Counts are per run, and the runs were identical un
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | **C** (Opus 5.5, effort low) | c-v2 | pass / pass | **100%** | 22 of 22 (45 of 45 weight) | 0 | 0 of 27 | 0 of 8 | 22 of 22 | 5 of 5 | $0.274 to $0.281 ($0.0061) | 2.8 to 3.2 s / 4.5 to 4.7 s |
 | C-triage (Haiku 5.5 screen, then Opus 5.5) | c-v2 | pass / pass | 100% | 22 of 22 | 0 | 0 of 27 | 0 of 8 | 22 of 22 | 5 of 5 | $0.244 to $0.249 ($0.0055) | 4.5 to 5.1 s / 6.3 to 6.7 s |
-| C-mock (keyword lexicon, no model) | c-v2 | pass / pass | 48.9% | 11 of 22 (22 of 45 weight) | 0 | 0 of 27 | 0 of 8 | 11 of 11 | 1 of 5 | $0 | 1 ms |
+| C-mock (keyword lexicon, no model) | c-v2 | pass / pass | 48.9% | 11 of 22 (22 of 45 weight) | 0 | 0 of 27 | 0 of 8 | 11 of 22 | 1 of 5 | $0 | 1 ms |
 
 Per issue type, labels matched per run:
 
@@ -54,7 +54,7 @@ Reliability for C:
 
   These are the high-weight types, so the lexicon reaches only 22 of 45 weight. C reaches 45 of 45, with no false flags on the 8 decoys (disclaimers, attributed public news, an issuer that is a messaging app, balanced risk text).
 - **A perfect score is a ceiling effect, not proof.** The synthetic messages are short and each turns on one or two sentences. The visible-test labels and generator notes sit in this repo, so the builders, though not the agent, could have tuned to them. We did not read per-item visible-test results, and the prompt changed only once, on dev evidence. Still, this set cannot tell C apart from a stronger or weaker reviewer above about 95%. The independent holdout and real, longer rep threads are where the next misses will show. Treat 100% as "no failures found on this set".
-- **Verifier and citations.** All 22 citations per run named a gold section, and all 112 verifier checks passed. That is partly by construction: code copies the citation quote from the rule text, and the review must pick a section from the allowed list for the issue code. The retry path was never needed on visible-test. It is exercised in `test/proto-c.test.ts`.
+- **Verifier and citations.** All 22 citations per run named a gold section, and all 112 verifier checks passed. Citation accuracy is now computed over every label with a gold citation (iteration 5), which is why C-mock reads 11 of 22, not 11 of 11. C's 22 of 22 is still partly by construction: code copies the citation quote from the rule text, and the review must pick a section from the allowed list for the issue code. The retry path was never needed on visible-test. It is exercised in `test/proto-c.test.ts`.
 - **Cost and latency are far below the budgets.** Per message: about 4,100 input tokens, 94% of them read from the prompt cache, and about 230 output tokens. That is $0.006 per message, or about $0.28 per 45-message run. At 1,000 messages a day that is about $6 a day. p95 is 4.7 s against a 60 s budget.
 - **Triage is not worth it here.** Haiku screened out only 8 of 27 clean messages, because it is told to escalate when unsure, which is the right bias for surveillance. That saved 10% of cost but added a second sequential call, so p50 rose about 1.6 s and p95 about 2 s (+40%). Opus on a cached prompt is already cheap, so the screen buys little and adds a new way to miss. Keep it off. Revisit only if the corpus grows large enough to lose caching, or volume makes 10% matter.
 - **Who this concerns.**
@@ -153,3 +153,27 @@ The rebase changed no code that C uses.
 
 - **Effort `medium`.** Effort low already found every label. Higher effort would add cost and latency with nothing left to gain on this set. Try it first if the holdout shows misses.
 - **Citations API with a second structured call.** Not needed: the shared verifier plus code-copied rule quotes gave 100% citation accuracy at half the calls. Reasoning in the README.
+
+### Iteration 5: independent review fixes (2026-11-28, UTC; scorer 2.0.0, no model calls)
+
+- **Motivation.** An independent review of the tests and the evaluation found two things in C's numbers:
+  - "Citation accuracy 22 of 22" was 100% by construction. It counted only matched labels, and matching already required the citation.
+  - A system that knows only which code sits on which message can score 100% on this set.
+- **What changed.**
+  - Nothing in C.
+  - The scorer is now `scorer/2.0.0` (`verification.md`, iteration 2), and C's runs are committed in `eval/runs/` and re-scored from there.
+- **Results.**
+
+| System | Net, 1.0.0 | Net, 2.0.0 | Cited labels right, 1.0.0 (matched only) | Cited labels right, 2.0.0 (every label) | Citations on a gold section |
+|---|---|---|---|---|---|
+| C, each of 3 runs | 100% | 100% | 22 of 22 | 22 of 22 | 22 of 22 |
+| C-triage, each of 3 runs | 100% | 100% | 22 of 22 | 22 of 22 | 22 of 22 |
+| C-mock, each of 3 runs | 48.9% | 48.9% | 11 of 11 | 11 of 22 | 11 of 11 |
+| C on dev (c-v2) | 100% | 100% | 8 of 8 | 8 of 8 | 8 of 8 |
+
+  - The new types-only copier cheater scores 100% on C's visible-test. It is given each label's message and code, and quotes the message's last long line with the first gold rule section the public table lists for the code.
+- **What we learned.**
+  - On C, evidence cannot separate knowing from finding. Every finding quotes the message under review, and the rule section is a public function of the code. So C's 100% says C reached the right codes; the scorer cannot say how.
+  - What keeps it honest is that C never sees the key, and the independent holdout.
+  - C-mock scoring 100% on dev and 48.9% on visible-test is the clearest overfitting example in the repo. It is now stated in the README.
+  - Not changed here: a `flag` answer with no findings becomes `pass` (`src/prototypes/proto-c.ts`). The README's "never a silent pass" covers refusals and dropped findings, not this case.

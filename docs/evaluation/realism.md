@@ -96,7 +96,7 @@ With the CUAD contracts alone in the index (the state when the CUAD citation run
 | Co-sale | 6 | 6 | 6 | 0 | 0 | **0** | 0 |
 | **All** | **18** | **17** | **17** | 1 | 2 | **1** | 2 |
 
-**The one number for B on real filed agreements:** with its verifier retry, B found and faithfully cited the labelled clause in **51 of 58** questions (34 of 40 against CUAD's lawyer labels, 17 of 18 against my own EDGAR labels). It correctly answered "no such clause" on 5 of 5 contracts that have none, and left **1 false citation in 124**. Without the retry, the first pass had 5 false citations on CUAD and 2 on EDGAR.
+**The one number for B on real filed agreements:** with its verifier retry, B found and faithfully cited the labelled clause in **50 of 58** questions (33 of 40 against CUAD's lawyer labels, 17 of 18 against my own EDGAR labels). An answer counts only when its citations of the labelled clause are not outnumbered by its other citations (iteration 6). The tables above count any one right citation, which gives 51 of 58. B correctly answered "no such clause" on 5 of 5 contracts that have none, and left **1 false citation in 104**; 87 of the 104 citations are on a labelled clause. Without the retry, the first pass had 5 false citations on CUAD and 2 on EDGAR, and found and cited 30 of 40 on CUAD.
 
 ### Real thread noise (noisy split)
 
@@ -116,7 +116,7 @@ Per deal (`eval/realism/noisy-compare-*.json`):
 - **Verifier.** One extra verifier rejection on noisy data (D-012), rescued by the retry.
 - **The plan step (code, before the model) changed on 7 of 14 deals.** Its `owed_replies` detector counts any inbound message containing "?" as a counterparty question. Enron questions and quoted chains therefore created a T8 check on 7 deals, marked "attention" on 3 of them (D-002, D-035, D-029: two decoys and a decoy-like clean deal). The model read the messages and raised no T8 on any of them.
 
-### B end to end under real rules (hand-scored)
+### B end to end under real rules (hand-scored; an illustration, not a measurement)
 
 | Deal | Real agreement (CUAD) | B's findings | Hand score | needs_human |
 |---|---|---|---|---|
@@ -167,7 +167,7 @@ Reported above. B spent $1.23 on the noisy split and the clean dev comparison, A
 
 ## Analysis
 
-- **Retrieval holds up on real agreements, except for change of control.** ROFR, co-sale and anti-assignment clauses use distinctive words, so BM25 ranks them first or second (hit@3: 13 of 13, 12 of 12, 6 of 6, 15 of 17). Change-of-control language is spread across assignment, termination and definitions, and the fixed query found the labelled section in the top 3 only 4 times in 10. With the model searching again, B found it 6 times in 10. Even then, 12 of its 19 faithful citations were off-label.
+- **Retrieval holds up on real agreements, except for change of control.** ROFR, co-sale and anti-assignment clauses use distinctive words, so BM25 ranks them first or second (hit@3: 13 of 13, 12 of 12, 6 of 6, 15 of 17). Change-of-control language is spread across assignment, termination and definitions, and the fixed query found the labelled section in the top 3 only 4 times in 10. With the model searching again, B cited it 6 times in 10, but once only as 1 of 3 sections, so it found it 5 times in 10 under the stricter rule. 12 of its 19 faithful citations were off-label.
 - **Off-label is often a label-scope difference, not an error.** For example:
   - On the Burger King agreement (C07), B cited 15.4.1, the franchisor's option to purchase on a sale of the majority of the voting stock, as the change-of-control clause. CUAD labels other sentences for that category.
   - On the Transphorm joint venture (C01), B said the agreement has no right of first refusal. CUAD labels its put and call options under Rofr/Rofo/Rofn, a broader reading than a transfer ROFR.
@@ -220,3 +220,29 @@ npm run score -- --split dev-noisy --answer-key $CLARITY_REALISM_DIR/noisy/keys/
 npx tsx scripts/realism/build-mapped.ts
 npx tsx scripts/realism/report.ts --retry eval/realism/real-rules-results-retry.json
 ```
+
+### 2026-11-28 (6): independent review fixes (no model calls)
+
+- **Motivation.** An independent review of the tests and the evaluation found three things here:
+  - The headline "1 false citation in 124" had the wrong denominator: the committed result files give 66 + 38 = 104 citations after the retry.
+  - The retry sentence hid that two of CUAD's gains were not the same kind: only questions with a rejected citation were re-run, so failures got a second draw and successes did not.
+  - The "found and cited" rule had the same loophole as the scorer: one citation of the labelled clause among many counted.
+- **What changed.**
+  - `scripts/realism/report.ts` now counts a question as found and cited only when its on-label citations are not outnumbered by its other citations, the same rule as `scorer/2.0.0`, and reports citation precision.
+  - `eval/realism/real-rules-summary.json` was regenerated from the committed result files; it keeps the old count as `found_and_cited_any`.
+- **Results.**
+
+| | Found and cited, earlier rule (any citation) | Found and cited, new rule | Citations | On a labelled clause |
+|---|---|---|---|---|
+| CUAD, first pass | 32 of 40 | 30 of 40 | 67 | 47 |
+| CUAD, with B's verifier retry | 34 of 40 | 33 of 40 | 66 | 52 |
+| change of control, with retry | 6 of 10 | 5 of 10 | 19 | 7 |
+| EDGAR, with retry | 17 of 18 | 17 of 18 | 38 | 35 |
+| **All, with retry** | **51 of 58** | **50 of 58** | **104** | **87** |
+
+  - Under the new rule, `REAL-C06-change_of_control` (1 of its 3 citations on the labelled clause) no longer counts. On the first pass, `REAL-C10-assignment` (1 of 3) also did not count; its retried answer did (2 of 2).
+  - Of CUAD's 3 gains from the retry under the new rule, two were repairs by the retry (`REAL-C11-rofr`, `REAL-C10-assignment`). One (`REAL-C04-assignment`) was a fresh draw that came out right without any retry (`"retried": false`).
+- **What we learned.**
+  - Change of control is weaker than reported: 5 of 10. B tends to cite several candidate sections there, which the old rule rewarded.
+  - The headline is now 50 of 58 with 1 false citation in 104. The retry's gain on CUAD is 30 to 33, and one of those three is luck of the draw.
+  - Two numbers in the README were not in any committed file: the noisy split's net scores (100%, 97.8%, 70.0%) and the mapped deals' "3 of 3 supported". The noisy bundles stay outside the repo with the Enron text, so the net scores cannot be re-scored here; only the per-deal issue codes are committed. The mapped deals are 3 deals scored by hand by the builder, one of them borderline, and are now called an illustration.

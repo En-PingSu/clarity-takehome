@@ -1,0 +1,67 @@
+{
+  "schema": "clarity-run/v1",
+  "run_id": "run-20261128T054657-9e848c",
+  "trace_id": "00c5b83b5643910d460764bd47903ac3",
+  "started_at": "2026-11-28T05:46:57.708Z",
+  "system": "A-haiku",
+  "prototype": "proto-a-haiku",
+  "mode": "eval",
+  "split": "dev",
+  "trigger": "cli",
+  "as_of": "2026-11-30T16:00:00Z",
+  "git_sha": "28d5c72e8f2d143097eb359537d07d8cc32a6889",
+  "prompt_version": "a-v2",
+  "data_version": "w1-878918ce99ab",
+  "model": "claude-haiku-5-5",
+  "budget_usd": 0.5,
+  "config": {
+    "detectors": [
+      "rofr_status",
+      "doc_checklist",
+      "days_since_reply"
+    ],
+    "effort": "medium",
+    "entities": 10,
+    "issuer_policies": false,
+    "max_tokens": 16000,
+    "max_turns": 12,
+    "memory": false,
+    "tools": [
+      "get_deal",
+      "get_party",
+      "get_checklist",
+      "list_documents",
+      "read_document",
+      "read_thread",
+      "get_events",
+      "read_playbook",
+      "date_math",
+      "record_finding",
+      "propose_draft",
+      "rofr_status",
+      "doc_checklist",
+      "days_since_reply"
+    ],
+    "verifier": [
+      "evidence",
+      "dates",
+      "draft"
+    ]
+  },
+  "status": "ok",
+  "config_hash": "5d8e4cb0bb65ec8e0dd03736eee232833660cd8dea3d7da8f28363a89da28875",
+  "preregistration": null,
+  "memory_snapshot_sha256": null,
+  "repeat": 1,
+  "ended_at": "2026-11-28T05:48:50.409Z",
+  "error": null,
+  "totals": {
+    "cost_usd": 0.02362,
+    "entities": 10,
+    "model_calls": 42,
+    "tool_calls": 93,
+    "denied_tool_calls": 0,
+    "findings": 8,
+    "drafts": 3
+  }
+}

@@ -1,8 +1,8 @@
 # B-refl on dev: extra rows (1 run)
 
-| Run | Prompt | Net | Recall (w) | Matched | Precision | False alarms | First pass valid | Rescued (tp) | Dropped | Needs human (issue/clean/decoy) | Coverage | Turns | p50 / p95 per deal | p95 per call | Cost |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 17fb42 | b-v3 | 100.0% | 100.0% | 11 of 11 | 100.0% | 0 of 3 | 12 of 13 | 1 of 1 | 0 | 0/0/0 | 75 of 75 | 3.4 | 16.9 s / 26.2 s | 11.1 s | $0.6398 |
+| Run | Prompt | Net | Recall (w) | Matched | Precision | False alarms | Cited labels right | Citations on a gold section | First pass valid | Rescued (tp) | Dropped | Needs human (issue/clean/decoy) | Coverage | Turns | p50 / p95 per deal | p95 per call | Cost |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 17fb42 | b-v3 | 100.0% | 100.0% | 11 of 11 | 100.0% | 0 of 3 | 5 of 5 | 5 of 5 | 12 of 13 | 1 of 1 | 0 | 0/0/0 | 75 of 75 | 3.4 | 16.9 s / 26.2 s | 11.1 s | $0.6398 |
 
 pass^1 on critical labels: n/a
 

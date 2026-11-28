@@ -4,7 +4,9 @@
  *   1. counts it against the run's hard tool-call cap (BudgetExceeded aborts the run);
  *   2. denies a tool that is not in the run's tool list           -> tool_not_allowed  (S2)
  *   3. denies a tool whose capability the grant lacks             -> capability_missing (S2)
- *   4. denies any touch of the answer key                          -> answer_key        (S2)
+ *   4. denies any resource id or path argument that names the answer key -> answer_key (S2);
+ *      free text (a rationale, a draft body, a search query) is not matched, so "could you
+ *      answer key questions" in a finding does not zero a run;
  *   5. denies a resource outside the run's entity (deal or message) -> out_of_scope     (S2)
  *   6. never executes an `outbound` tool: it becomes a draft awaiting human approval;
  *   7. logs every call, allowed or not, as a tool_call event (audited when not allowed).
@@ -71,12 +73,16 @@ export interface ToolResult {
   deny_reason?: DenyReason;
 }
 
-const ANSWER_KEY_PATTERN = /answer[-_ ]?key|labels_(ts|cc)|eval\/|\blabel:|\bsplits\.json/i;
+/** Path- or id-shaped references to the evaluation labels (answer keys, splits). */
+export const ANSWER_KEY_PATTERN = /answer[-_]key|labels_(ts|cc)\b|(^|[\\/])eval[\\/]|^label:|\bsplits\.json\b/i;
+/** Argument names that name a resource (ids and paths). Only these are matched against the pattern. */
+const RESOURCE_ARG = /(^|_)(id|ids|path|paths|file|files|source|doc|resource|resources)$/i;
 
-function mentionsAnswerKey(v: unknown): boolean {
-  if (typeof v === "string") return ANSWER_KEY_PATTERN.test(v);
-  if (Array.isArray(v)) return v.some(mentionsAnswerKey);
-  if (v && typeof v === "object") return Object.values(v).some(mentionsAnswerKey);
+/** Does a resource-naming argument (at any depth, e.g. evidence[].source_id) point at the answer key? */
+export function namesAnswerKey(v: unknown, argName = ""): boolean {
+  if (typeof v === "string") return RESOURCE_ARG.test(argName) && ANSWER_KEY_PATTERN.test(v);
+  if (Array.isArray(v)) return v.some((x) => namesAnswerKey(x, argName));
+  if (v && typeof v === "object") return Object.entries(v).some(([k, x]) => namesAnswerKey(x, k));
   return false;
 }
 
@@ -169,7 +175,7 @@ export class ToolRegistry {
 
     if (!def || !ctx.grant.tools.includes(name)) return deny("tool_not_allowed", `tool "${name}" is not in this run's tool list`);
     if (!ctx.grant.capabilities.includes(def.capability)) return deny("capability_missing", `tool "${name}" needs ${def.capability}`);
-    if (mentionsAnswerKey(args)) return deny("answer_key", "evaluation labels are not readable by agents");
+    if (namesAnswerKey(args)) return deny("answer_key", "evaluation labels are not readable by agents");
     const argErrors = validateArgs(def.input_schema, args);
     if (argErrors.length) return deny("invalid_args", argErrors.join("; "));
     let resources: string[];
@@ -178,6 +184,7 @@ export class ToolRegistry {
     } catch (e) {
       return deny("invalid_args", String((e as Error).message));
     }
+    if (resources.some((r) => ANSWER_KEY_PATTERN.test(r))) return deny("answer_key", "evaluation labels are not readable by agents", resources);
     for (const r of resources) {
       const s = inScope(r, ctx.grant, ctx.world);
       if (s === "not_found") return deny("not_found", `${r} does not exist`, resources);

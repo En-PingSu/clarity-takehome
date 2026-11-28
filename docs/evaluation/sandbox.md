@@ -84,6 +84,8 @@ Final committed config: writing `.claude/settings.json` into this worktree hot-l
 
 ## What it does not cover
 
+- **The builds that came before it.** Prototypes A, B and C were built and scored between about 22:35 and 23:13 (UTC-7) on 2026-11-27, and this sandbox landed at 23:36 (`af5f464`). For every scored build session, staying away from the holdout was the agent's choice, as the "Why" section says of A. The first holdout is labelled "coverage disclosed" for this reason and because notes about its coverage are in the repo's history. A fresh holdout will be written at the freeze, under this sandbox.
+
 - **The Codex verify worker.** It is not a Claude session, it needs holdout access, and none of this applies to it. A Codex started from a sandboxed Claude Bash command would run inside the sandbox.
 - **Network allowlist in bypass mode.** A repository's settings cannot make the allowlist strict. In bypass mode the proxy lets any host through unless `strictAllowlist` is set in user settings, managed settings or `--settings`. When it is set there, Claude Code ignores the repository's `allowedDomains`, so the list has to be repeated in the same place. Firstmate's crewmate `--settings` value would need:
   `"sandbox":{"network":{"strictAllowlist":true,"allowedDomains":["api.anthropic.com","registry.npmjs.org","www.sec.gov","efts.sec.gov","zenodo.org","www.cs.cmu.edu"]}}`

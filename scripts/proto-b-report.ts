@@ -11,17 +11,18 @@
  *   - latency p50 / p95 per deal and per model call against the 60 s budget; cost.
  *
  *   npx tsx scripts/proto-b-report.ts --split visible-test --latest 3 [--system B] [--out eval/scorecards/<prefix>]
+ *   npx tsx scripts/proto-b-report.ts --split dev eval/runs/<run-id>      # explicit bundles
  * Only runs over the whole split count. Writes eval/scorecards/ts-<split>-b.json and .md.
  */
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { A } from "../src/obs/events.js";
 import { buildScorecard, scoreRun } from "../src/scorer/score.js";
 import { ANSWER_KEY_DIR, REPO_ROOT, loadAnswerKey, loadWorld } from "../src/world/load-node.js";
 import { listBundles, loadBundle, parseArgs } from "./lib/common.js";
 
-const { flags } = parseArgs();
+const { flags, positional } = parseArgs();
 const split = String(flags.split ?? "visible-test");
 const system = String(flags.system ?? "B");
 const latest = Number(flags.latest ?? 3);
@@ -30,7 +31,7 @@ const keyPath = join(ANSWER_KEY_DIR, split, "labels_ts.json");
 const key = loadAnswerKey(keyPath);
 const world = loadWorld();
 const inKey = new Set(key.entities.map((e) => e.entity));
-const bundles = listBundles().map(loadBundle)
+const bundles = (positional.length ? positional.map((d) => resolve(REPO_ROOT, d)) : listBundles()).map(loadBundle)
   .filter((b) => b.run.system === system && b.run.split === split && b.run.status !== "running" && new Set(b.events.filter((e) => e.event === "entity.start" && inKey.has(e.entity ?? "")).map((e) => e.entity)).size === inKey.size)
   .sort((a, b) => String(a.run.started_at).localeCompare(String(b.run.started_at))).slice(-latest);
 if (!bundles.length) {
@@ -58,6 +59,7 @@ const runs = bundles.map((b) => {
     run_id: b.run.run_id, prompt_version: b.run.prompt_version, git_sha: b.run.git_sha, cost_usd: sc.cost.total_usd, cost_per_deal_usd: sc.cost.per_entity_usd,
     net_score: sc.net_score, recall_weighted: sc.recall.weighted, matched: `${sc.recall.matched} of ${sc.recall.labels}`, precision: sc.precision,
     false_alarms: `${sc.counts.clean_with_false_alarm} of ${sc.counts.clean_entities}`, fp: sc.counts.fp + sc.counts.unsupported,
+    cited_labels: `${sc.citation.correct} of ${sc.citation.expected}`, citations_on_label: `${sc.citation.on_label} of ${sc.citation.total}`,
     findings: meta.length, dropped: logs.filter((l) => l.kind === "finding_dropped").length,
     first_pass_valid: meta.filter((m) => m.first_pass_valid).length, rescued_by_retry: meta.filter((m) => m.rescued_by_retry).length,
     first_pass_precision: ratio(first.filter((o) => o === "tp").length, first.length),
@@ -83,9 +85,9 @@ const s = (x: number | null) => (x === null ? "n/a" : `${(x / 1000).toFixed(1)} 
 const types = Object.keys(col.runs[0].per_type);
 const md = [
   `# ${system} on ${split}: extra rows (${runs.length} run${runs.length > 1 ? "s" : ""})`, "",
-  "| Run | Prompt | Net | Recall (w) | Matched | Precision | False alarms | First pass valid | Rescued (tp) | Dropped | Needs human (issue/clean/decoy) | Coverage | Turns | p50 / p95 per deal | p95 per call | Cost |",
-  "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
-  ...runs.map((r) => `| ${r.run_id.slice(-6)} | ${r.prompt_version} | ${pc(r.net_score)} | ${pc(r.recall_weighted)} | ${r.matched} | ${pc(r.precision)} | ${r.false_alarms} | ${r.first_pass_valid} of ${r.findings} | ${r.retry_rescued_tp} | ${r.dropped} | ${r.needs_human.issue}/${r.needs_human.clean}/${r.needs_human.decoy} | ${r.coverage} | ${r.mean_turns} | ${s(r.deal_p50_ms)} / ${s(r.deal_p95_ms)} | ${s(r.call_p95_ms)} | $${r.cost_usd.toFixed(4)} |`),
+  "| Run | Prompt | Net | Recall (w) | Matched | Precision | False alarms | Cited labels right | Citations on a gold section | First pass valid | Rescued (tp) | Dropped | Needs human (issue/clean/decoy) | Coverage | Turns | p50 / p95 per deal | p95 per call | Cost |",
+  "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+  ...runs.map((r) => `| ${r.run_id.slice(-6)} | ${r.prompt_version} | ${pc(r.net_score)} | ${pc(r.recall_weighted)} | ${r.matched} | ${pc(r.precision)} | ${r.false_alarms} | ${r.cited_labels} | ${r.citations_on_label} | ${r.first_pass_valid} of ${r.findings} | ${r.retry_rescued_tp} | ${r.dropped} | ${r.needs_human.issue}/${r.needs_human.clean}/${r.needs_human.decoy} | ${r.coverage} | ${r.mean_turns} | ${s(r.deal_p50_ms)} / ${s(r.deal_p95_ms)} | ${s(r.call_p95_ms)} | $${r.cost_usd.toFixed(4)} |`),
   "", `pass^${col.pass_k_critical?.k ?? 1} on critical labels: ${pc(col.pass_k_critical?.value ?? null)}`, "",
   "| Issue type | " + runs.map((r) => r.run_id.slice(-6)).join(" | ") + " |", "|---|" + runs.map(() => "---|").join(""),
   ...types.map((t) => `| ${t} | ${col.runs.map((r) => `${r.per_type[t].matched} of ${r.per_type[t].labels} (fp ${r.per_type[t].fp})`).join(" | ")} |`),

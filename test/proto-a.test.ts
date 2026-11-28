@@ -122,11 +122,17 @@ describe("prototype A: the loop runs every finding through the shared verifier",
   });
   it("T7 and T8 need message evidence old enough under the business-day calendar", () => {
     const d = world.deals().find((x) => world.messagesOf(x.deal_id, "deal_email").some((m) => m.direction === "outbound" && m.sent_at.startsWith("2026-11-25")));
+    expect(d).toBeDefined();
     if (!d) return;
     const m = world.messagesOf(d.deal_id, "deal_email").find((x) => x.direction === "outbound" && x.sent_at.startsWith("2026-11-25"))!;
     const f = { issue_type: "T7" as const, severity: "medium" as const, evidence: [{ source_id: `msg:${m.msg_id}`, quote: m.subject }], citation: [], action: "draft_followup" as const };
     expect(dateCheck(world, `deal:${d.deal_id}`, f, world.manifest.as_of_date)).toMatch(/T7 needs more than 3/);
     expect(dateCheck(world, `deal:${d.deal_id}`, { ...f, action: "snooze" }, world.manifest.as_of_date)).toBeNull();
+    // T8: a counterparty question sent on Friday 2026-11-27 has waited 1 business day by Monday's as-of.
+    const q = world.data.messages.find((x) => x.kind === "deal_email" && x.direction === "inbound" && x.deal_id && x.sent_at.startsWith("2026-11-27"));
+    expect(q).toBeDefined();
+    const t8 = { issue_type: "T8" as const, severity: "medium" as const, evidence: [{ source_id: `msg:${q!.msg_id}`, quote: q!.subject }], citation: [], action: "draft_followup" as const };
+    expect(dateCheck(world, `deal:${q!.deal_id}`, t8, world.manifest.as_of_date)).toMatch(/T8 needs more than 1/);
   });
 });
 

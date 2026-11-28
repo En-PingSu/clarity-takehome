@@ -15,6 +15,7 @@
     "db:load": "tsx scripts/db-load.ts",
     "baseline": "tsx scripts/run.ts --prototype baseline --split visible-test && tsx scripts/run.ts --prototype baseline --split dev",
     "score": "tsx scripts/score.ts",
+    "scorecards": "tsx scripts/scorecards.ts",
     "verify-audit": "tsx scripts/verify-audit.ts",
     "safety-check": "tsx scripts/safety-check.ts",
     "dev": "wrangler dev",

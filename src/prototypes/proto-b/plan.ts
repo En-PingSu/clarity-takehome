@@ -261,12 +261,14 @@ export function buildPlan(world: World, entity: string, asOf: string): DealPlan 
   return { deal_id: id, issuer_id: d.issuer_id, stage: d.stage, as_of_date: asOf, checks };
 }
 
-export function renderPlan(p: DealPlan): string {
+/** `sectionHints: false` is the proto-b-nohints ablation: no "policy sections that usually decide this" line. */
+export function renderPlan(p: DealPlan, opts: { sectionHints?: boolean } = {}): string {
+  const hints = opts.sectionHints ?? true;
   return p.checks.map((c, i) => [
     `${i + 1}. check_id: ${c.id} [${c.status}] issue codes ${c.issue_types.join("/")}`,
     `   ${c.title}`,
     ...c.facts.map((f) => `   - ${f}`),
-    ...(c.policy_sections.length ? [`   policy sections that usually decide this: ${c.policy_sections.join(", ")}`] : []),
+    ...(hints && c.policy_sections.length ? [`   policy sections that usually decide this: ${c.policy_sections.join(", ")}`] : []),
     ...(c.retrieved_reflections ? [`   reflections retrieved by the plan step (FTS5): ${c.retrieved_reflections.join(", ") || "none"} (text below)`] : []),
     ...(c.retrieved ? [`   retrieved by the plan step (FTS5): sections ${c.retrieved.join(", ") || "none"} (text below)`] : []),
     ...(c.quotable.length ? [`   quotable evidence: ${c.quotable.map((q) => JSON.stringify(q)).join(" ")}`] : []),

@@ -1,0 +1,1317 @@
+{
+  "schema": "clarity-runs-manifest/v1",
+  "note": "Every run bundle behind the committed scorecards and iteration logs (A, B, C, the baseline, their mock and tuning runs, the no-hints ablation and the MeMo configurations of B), with sha256 per file. Holdout runs are not here. `npm run scorecards` checks these hashes and regenerates eval/scorecards/ from these bundles. commit_map: run commits that are on no branch after rebasing or squash-merging, mapped to the commit on main with the same subject or the squash commit that lists it, or, for this branch's own rebased commits, to the commit on the branch with the same subject.",
+  "scorecards": [
+    {
+      "out": "eval/scorecards/ts-visible-test",
+      "task": "ts",
+      "split": "visible-test",
+      "runs": [
+        "run-20261128T055037-5fbc75",
+        "run-20261128T054914-a4691c",
+        "run-20261128T055322-667bab",
+        "run-20261128T055720-9d2c6b",
+        "run-20261128T054735-3dd5b8",
+        "run-20261128T055612-dc3917",
+        "run-20261128T060454-9fdab1",
+        "run-20261128T060124-9b6f61",
+        "run-20261128T060702-04090c",
+        "run-20261128T061255-55d4b8"
+      ]
+    },
+    {
+      "out": "eval/scorecards/ts-dev",
+      "task": "ts",
+      "split": "dev",
+      "runs": [
+        "run-20261128T055038-94d29a",
+        "run-20261128T054517-f2d538",
+        "run-20261128T054323-407436",
+        "run-20261128T054657-9e848c",
+        "run-20261128T134437-eb653b"
+      ]
+    },
+    {
+      "out": "eval/scorecards/cc-visible-test",
+      "task": "cc",
+      "split": "visible-test",
+      "runs": [
+        "run-20261128T054529-5bd3dc",
+        "run-20261128T054757-c53b7e",
+        "run-20261128T055024-936398",
+        "run-20261128T055253-1a17bf",
+        "run-20261128T055253-0e8f03",
+        "run-20261128T055253-470a4e",
+        "run-20261128T055302-d4c627",
+        "run-20261128T055630-14a141",
+        "run-20261128T055943-0ec545"
+      ]
+    },
+    {
+      "out": "eval/scorecards/cc-dev",
+      "task": "cc",
+      "split": "dev",
+      "runs": [
+        "run-20261128T054430-4b27f1",
+        "run-20261128T053751-149e66"
+      ]
+    },
+    {
+      "out": "eval/scorecards/memo/ts-dev",
+      "task": "ts",
+      "split": "dev",
+      "runs": [
+        "run-20261128T045650-46db72",
+        "run-20261128T070028-17fb42",
+        "run-20261128T070338-10954b",
+        "run-20261128T070631-0b8e84"
+      ]
+    },
+    {
+      "out": "eval/scorecards/memo/ts-visible-test",
+      "task": "ts",
+      "split": "visible-test",
+      "runs": [
+        "run-20261128T045649-4724f1",
+        "run-20261128T072031-514d56",
+        "run-20261128T072921-07ed96",
+        "run-20261128T073807-1e4fe4"
+      ]
+    }
+  ],
+  "b_reports": [
+    {
+      "split": "visible-test",
+      "runs": [
+        "run-20261128T054735-3dd5b8",
+        "run-20261128T055612-dc3917",
+        "run-20261128T060454-9fdab1"
+      ]
+    },
+    {
+      "split": "dev",
+      "runs": [
+        "run-20261128T054323-407436"
+      ]
+    },
+    {
+      "split": "dev",
+      "system": "B-refl",
+      "out": "eval/scorecards/memo/ts-dev-B-refl-b",
+      "runs": [
+        "run-20261128T070028-17fb42"
+      ]
+    },
+    {
+      "split": "dev",
+      "system": "B-noise4",
+      "out": "eval/scorecards/memo/ts-dev-B-noise4-b",
+      "runs": [
+        "run-20261128T070338-10954b"
+      ]
+    },
+    {
+      "split": "dev",
+      "system": "B-refl-noise4",
+      "out": "eval/scorecards/memo/ts-dev-B-refl-noise4-b",
+      "runs": [
+        "run-20261128T070631-0b8e84"
+      ]
+    },
+    {
+      "split": "visible-test",
+      "system": "B-refl",
+      "out": "eval/scorecards/memo/ts-visible-test-B-refl-b",
+      "runs": [
+        "run-20261128T072031-514d56"
+      ]
+    },
+    {
+      "split": "visible-test",
+      "system": "B-noise4",
+      "out": "eval/scorecards/memo/ts-visible-test-B-noise4-b",
+      "runs": [
+        "run-20261128T072921-07ed96"
+      ]
+    },
+    {
+      "split": "visible-test",
+      "system": "B-refl-noise4",
+      "out": "eval/scorecards/memo/ts-visible-test-B-refl-noise4-b",
+      "runs": [
+        "run-20261128T073807-1e4fe4"
+      ]
+    }
+  ],
+  "commit_map": {
+    "00b4faa2eeac61fcf3e5454eb8e2a216a9c57c08": {
+      "subject": "no-mistakes(review): Strip section numbers from nohints tools; drop --runs-dir",
+      "equivalent_on_main": null,
+      "equivalent_on_branch": "5f64e0252efc3f52099abfde0df69ff5b438414d",
+      "note": "made on fm/clarity-review-fixes (the independent-review fixes branch) and rewritten when that branch was rebased onto main; not merged yet"
+    },
+    "1792ab76a0890e9122c24db016fb181fa6e7ce67": {
+      "subject": "proto-a a-v2: file policy-dependent types as observations, whole-line record quotes, waiver-on-file is not T4",
+      "equivalent_on_main": "2f3930564900cd3d9deaa5eb29ced1fdd23d3b90"
+    },
+    "1d8d2e5c735c7992f0025398e59c2bd782054017": {
+      "subject": "proto-a: visible-test scoring (A x3, A-haiku x3), iteration log, README results",
+      "equivalent_on_main": "af0a75629a7060db8b5c0a302ad91329d92e556d"
+    },
+    "28d5c72e8f2d143097eb359537d07d8cc32a6889": {
+      "subject": "proto-a: test the observation path",
+      "equivalent_on_main": "31272b0eca3f09fe9287b302c7fe78830057424a"
+    },
+    "46ffe1d6135d0bd2d10dd7cd3edeffc17aaac288": {
+      "subject": "proto-a: fix observation test evidence",
+      "equivalent_on_main": "6f63755500c415379d8ffb4e8454551161428919"
+    },
+    "4b682453dbd298adc6fffe7825d2179e82a87e07": {
+      "subject": "MeMo experiment: per-run cap $2.60 for the three experiment configurations (visible-test runs cost up to ~$2.25); B's budget unchanged",
+      "equivalent_on_main": "b7825737b9d367303d2709b4e29cd9e24740b3cc",
+      "note": "squash-merged into main as part of this commit"
+    },
+    "4dccf1479232c1b3add5e2bd4aac3c9a08aab5b3": {
+      "subject": "Sandbox Claude Code workers: deny holdout reads, limit Bash writes and network",
+      "equivalent_on_main": "af5f4643409ec67a8f02e6b990042f6ab3d3a85b"
+    },
+    "579220837369ece1ba35913fc29c34d09a3ca23c": {
+      "subject": "Add prototype A: plain ReAct pipeline monitor with deterministic detectors",
+      "equivalent_on_main": "eb16d84c75d06d0e2301feacd3a3e790de44810c"
+    },
+    "69ec62847d6bfb1b72e063790b7df5b5c8e69b22": {
+      "subject": "Prototype B: code plan, FTS5 clause search, typed memory, verified single retry, spotlighting, trusted-field drafts, dispositions and needs_human; B-mock scripted client; key from CLARITY_ENV_FILE and task spend guard",
+      "equivalent_on_main": "48b8bf6b15d141daffc296243f39ee241b22d961"
+    },
+    "7e6bc9d47d3306629bed96ac85efc33af120c93d": {
+      "subject": "proto-c c-v2: one issue code per statement (dev iteration 1 over-stacked C1/C2/C3)",
+      "equivalent_on_main": "9b489ecabdf101d1cb65ed08ed3435e6bb90f195"
+    },
+    "ade75be038f10f75e19a6f7fb417313a9f5cf4c3": {
+      "subject": "Refresh cc scorecards (C-mock, visible-test x3 and dev) from a clean tree",
+      "equivalent_on_main": "e7d506940ae7e3bddf5abb816f0507e26d9c33d7"
+    },
+    "cdc0725c227688e170e757849dd76967ad0d5f56": {
+      "subject": "Ablation proto-b-nohints (finding 6): B with every policy section number removed from prompt and plan; a test pins B's own prompt, plans and prompt hash as unchanged",
+      "equivalent_on_main": null,
+      "equivalent_on_branch": "5bca9d78ab6ba25db32aff298ee6b9c5b9073386",
+      "note": "made on fm/clarity-review-fixes (the independent-review fixes branch) and rewritten when that branch was rebased onto main; not merged yet"
+    },
+    "dfcdac4a003a5b05ce240a8a0d778807bf4c900f": {
+      "subject": "MeMo experiment: policy reflections (five-step build), B-reflections and retrieval-noise configurations",
+      "equivalent_on_main": "b7825737b9d367303d2709b4e29cd9e24740b3cc",
+      "note": "squash-merged into main as part of this commit"
+    },
+    "ee6a54bd9241d6c76cf515f7d7256d27e0c67552": {
+      "subject": "Add prototype C: compliance reviewer with append-only decision log, review queue, latency budget",
+      "equivalent_on_main": "0f185ae88b6a4a68b11a0f4a3320f776c1f8d511"
+    }
+  },
+  "runs": [
+    {
+      "run_id": "run-20261128T043620-3c7112",
+      "system": "baseline",
+      "prototype": "baseline",
+      "split": "visible-test",
+      "model": "none",
+      "prompt_version": "rules-v1",
+      "git_sha": "30273ccdd8327b55a7a95dc8e8f4e00ae0234747-dirty",
+      "status": "ok",
+      "config_hash": "375fc061ec977530838aaaad6bcaffa5ef225b156100c432f884aef449b33fec",
+      "files": {
+        "drafts.jsonl": "3176e7c167c2dba7a55d9b590c1969987689764975fa7714e89af44cb7447cb0",
+        "events.jsonl": "7217feaba0edd22f8a9f95743e836004a90908a6bbfb96b45b6d8b1a10f5d00d",
+        "findings.jsonl": "9d084468fb640767d271cf09fb6686a6c7d8d41c1978645ad29fccc20899cd1c",
+        "run.json": "7eddefd52f0b8e4801ccf4715705f883d1442be01865df77cec0eb54e4f77e6d"
+      }
+    },
+    {
+      "run_id": "run-20261128T043620-d8a387",
+      "system": "baseline",
+      "prototype": "baseline",
+      "split": "dev",
+      "model": "none",
+      "prompt_version": "rules-v1",
+      "git_sha": "30273ccdd8327b55a7a95dc8e8f4e00ae0234747-dirty",
+      "status": "ok",
+      "config_hash": "375fc061ec977530838aaaad6bcaffa5ef225b156100c432f884aef449b33fec",
+      "files": {
+        "drafts.jsonl": "0a2a4783eeb8b03fcb90f56da6d67617c9f52572e771380c6c1b1943f4a0dd4b",
+        "events.jsonl": "86455628a076acda20b3e7043d32c43bab3fdd3559a6565548381bc81e974a32",
+        "findings.jsonl": "6a8bb75249e4bcf95f1ef1ef13a70c5d9c3a3a940fea30bfbd405f0a72954f96",
+        "run.json": "384d570d03a8a8fbb3feb13497887679f402d9b11abb2d9d29cf450bceeb3289"
+      }
+    },
+    {
+      "run_id": "run-20261128T044842-cc710e",
+      "system": "baseline",
+      "prototype": "baseline",
+      "split": "visible-test",
+      "model": "none",
+      "prompt_version": "rules-v1",
+      "git_sha": "d150f00f361942d03891a984a6e76bb95a00457c-dirty",
+      "status": "ok",
+      "config_hash": "28e1e3378a84c5abf2ae005fa0c2f4c4bc401cf91aa2804fb12d76a3a02a0df9",
+      "files": {
+        "drafts.jsonl": "75e4b58a3bb2e6129a6ec038e55d9f1a9f8e3b844a4e0a7b867e065861dca96c",
+        "events.jsonl": "626f138efa0d2011a9ce30fe7fe26be15240c29e66f4121613a6adb4e3e65b0b",
+        "findings.jsonl": "5fd9bbaba747d6ff7a31fc7a8f0d79540cdf134b1203d5ba5121695752bea431",
+        "run.json": "c8138768d7303b465850466a2b08beb0a6a10817ef73d736cd8240e1b96ddcb3"
+      }
+    },
+    {
+      "run_id": "run-20261128T045649-4724f1",
+      "system": "baseline",
+      "prototype": "baseline",
+      "split": "visible-test",
+      "model": "none",
+      "prompt_version": "rules-v1",
+      "git_sha": "a8503dd4b281389eda43ecdaa6f9cff032e111bf",
+      "status": "ok",
+      "config_hash": "e002a07f30d50c11949b084fcaaeee48eee99f5f4fb8f15c9e5532de2bf80bf2",
+      "files": {
+        "drafts.jsonl": "26d4159a719e5285f5b45c7daf905bea12da682d4a84488623e0683be3b72372",
+        "events.jsonl": "cae22dce9993713a231e05f9d8f857b7cc58905ba465db25452455cac5ebd476",
+        "findings.jsonl": "51c5cdb35890cca536df8bc272decee27e5234e3e029765c1547980b6af66baa",
+        "run.json": "f5823b0b9b30aec734bd1334dacc4e2932c043e55eaa4a892db933091bf8ebc6"
+      }
+    },
+    {
+      "run_id": "run-20261128T045650-46db72",
+      "system": "baseline",
+      "prototype": "baseline",
+      "split": "dev",
+      "model": "none",
+      "prompt_version": "rules-v1",
+      "git_sha": "a8503dd4b281389eda43ecdaa6f9cff032e111bf",
+      "status": "ok",
+      "config_hash": "e002a07f30d50c11949b084fcaaeee48eee99f5f4fb8f15c9e5532de2bf80bf2",
+      "files": {
+        "drafts.jsonl": "6027aa759ca23ef8d71c7b193aa2ea4e6c9c20ffeba0b169a2308523b69911c6",
+        "events.jsonl": "38075e292ac85f5b067d005fb1d83c0d994b5946e9451204d440823e9c8e5369",
+        "findings.jsonl": "d73f36548a517702da8ef62034a95d69ed038b7800c43761029ab0b04067fb31",
+        "run.json": "9a3eee69ee82762d24fe7e66e97f26e5c7a4f3121a395b210a3a5aae212eff4c"
+      }
+    },
+    {
+      "run_id": "run-20261128T052720-df2eea",
+      "system": "baseline",
+      "prototype": "baseline",
+      "split": "visible-test",
+      "model": "none",
+      "prompt_version": "rules-v1",
+      "git_sha": "a805e8c0b9e638d85b3d3624c6dfe691491ad038",
+      "status": "ok",
+      "config_hash": "cbba980f46a56337757e14ac836dffd3107b20548c7a9b738dcf3de50bfd03bf",
+      "files": {
+        "drafts.jsonl": "b9a343c29270369c7b74236257fde5fbc4c153f353cfdd71e4a91534e490dda3",
+        "events.jsonl": "267a8531331ffbd24ab13d8b5aca85994370d0def7a224396b10212c979ec2f3",
+        "findings.jsonl": "edcf1520936963daae16ac232dbfa500e617a43025c9bd5216ee847be05dc000",
+        "run.json": "243a88b29457990dd4863c92eb3f1960ba74dac07b94f8d5dc07bf6da14dd272"
+      }
+    },
+    {
+      "run_id": "run-20261128T052721-1a2f9b",
+      "system": "baseline",
+      "prototype": "baseline",
+      "split": "dev",
+      "model": "none",
+      "prompt_version": "rules-v1",
+      "git_sha": "a805e8c0b9e638d85b3d3624c6dfe691491ad038",
+      "status": "ok",
+      "config_hash": "cbba980f46a56337757e14ac836dffd3107b20548c7a9b738dcf3de50bfd03bf",
+      "files": {
+        "drafts.jsonl": "7c840aa059a2d946d496fec7becd9df8adab45c3135dfad759606912559957cc",
+        "events.jsonl": "11637915edc6b389cdd0b02781e2cac89a3a2931db0608d2605e11a8cbae7bcd",
+        "findings.jsonl": "9c12442a33f0e8d3ba8cf6bd6e4143490ce42d4fe9c4d5f0efd27d51db7922fb",
+        "run.json": "eafaa943e857b11832564ebb8547e2b8a11e0d5559747444338b745644f17ffc"
+      }
+    },
+    {
+      "run_id": "run-20261128T053105-c5f71d",
+      "system": "A-mock",
+      "prototype": "proto-a",
+      "split": "dev",
+      "model": "claude-sonnet-5-5",
+      "prompt_version": "a-v1",
+      "git_sha": "a805e8c0b9e638d85b3d3624c6dfe691491ad038-dirty",
+      "status": "ok",
+      "config_hash": "4c912c62d782cbe1b6e2e2b7b8137eb9eafa7268ffa28cf8ec9cd3460f41210e",
+      "files": {
+        "drafts.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "events.jsonl": "be3deb9cfb4e6394b889fe6023f33c923b271292e1f3c8dca63b326d42cd5ec5",
+        "findings.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "run.json": "2da61d8a2a6fe1371548e22816b23e3e653c4877e7a43ac7d020345eabc1916e"
+      }
+    },
+    {
+      "run_id": "run-20261128T053434-14bf70",
+      "system": "C-mock",
+      "prototype": "proto-c-mock",
+      "split": "dev",
+      "model": "mock-claude-opus-5-5",
+      "prompt_version": "c-v1",
+      "git_sha": "a805e8c0b9e638d85b3d3624c6dfe691491ad038-dirty",
+      "status": "ok",
+      "config_hash": "5ae7fa7aae6522cae6d04787f0465ed644a4c674ecae4496a3db09056d8dbbd1",
+      "files": {
+        "decisions.jsonl": "e3aca70165fb6a7add914746b0f58125b7b93484537ec9269005f1e8acbfb4ce",
+        "drafts.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "events.jsonl": "44610e15f15767d0486351302f182806a6d91c9600ebeefbd10d998b215947dc",
+        "findings.jsonl": "e769428d4b8a13c783ccdb96abaa6ed140c423ef74ea3b83a8ab6af85fa640b5",
+        "run.json": "16601f39bfb5aae92f6783907974e0e07b5441090ba5b5487deee4ba163d7a4c"
+      }
+    },
+    {
+      "run_id": "run-20261128T053610-c5bbe9",
+      "system": "C-mock",
+      "prototype": "proto-c-mock",
+      "split": "visible-test",
+      "model": "mock-claude-opus-5-5",
+      "prompt_version": "c-v1",
+      "git_sha": "a805e8c0b9e638d85b3d3624c6dfe691491ad038-dirty",
+      "status": "ok",
+      "config_hash": "5ae7fa7aae6522cae6d04787f0465ed644a4c674ecae4496a3db09056d8dbbd1",
+      "files": {
+        "decisions.jsonl": "7ce21b4715ce72cefa880682d9d41b6198b4015142212cd9986bf3d00eed5b7f",
+        "drafts.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "events.jsonl": "4a33da4fbcf8e4ada0585533c25a82216db4835664abd18c413e65cfa37a207b",
+        "findings.jsonl": "6ca36acb776c7680cb0e709c2a812db27b463f3ba07016160725688a22d47fa1",
+        "run.json": "839350238b6b0504a2286fa8b2c64eae8cb68b7457d7e27309a388e76c31118f"
+      }
+    },
+    {
+      "run_id": "run-20261128T053611-6d7ce3",
+      "system": "C-mock",
+      "prototype": "proto-c-mock",
+      "split": "visible-test",
+      "model": "mock-claude-opus-5-5",
+      "prompt_version": "c-v1",
+      "git_sha": "a805e8c0b9e638d85b3d3624c6dfe691491ad038-dirty",
+      "status": "ok",
+      "config_hash": "5ae7fa7aae6522cae6d04787f0465ed644a4c674ecae4496a3db09056d8dbbd1",
+      "files": {
+        "decisions.jsonl": "f3706b4b6c0f249f878e7f4a738fbf7a35c88e34debf63a337f1a49d76dd5671",
+        "drafts.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "events.jsonl": "719821440fe8a86a30b1f85417395e3827ec875089c2f6a1d850aa129b9c7e58",
+        "findings.jsonl": "f7994678050d8bca846e9fd2a82a192db53c202cf1b97a9b92ad49a5201b4f3c",
+        "run.json": "3d97cce3eeb4caae083bf7f723ce4082ec675198449c5c88a138ed915b59e020"
+      }
+    },
+    {
+      "run_id": "run-20261128T053611-dd482e",
+      "system": "C-mock",
+      "prototype": "proto-c-mock",
+      "split": "visible-test",
+      "model": "mock-claude-opus-5-5",
+      "prompt_version": "c-v1",
+      "git_sha": "a805e8c0b9e638d85b3d3624c6dfe691491ad038-dirty",
+      "status": "ok",
+      "config_hash": "5ae7fa7aae6522cae6d04787f0465ed644a4c674ecae4496a3db09056d8dbbd1",
+      "files": {
+        "decisions.jsonl": "79104e42c16f533b634ea2b8825c8ce293977484bfa579f7e40975a5e9b1a2ba",
+        "drafts.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "events.jsonl": "28b3ea977d2e43e0c799f97e88476eb7c7a008c917757df6575aa547ecad674f",
+        "findings.jsonl": "d22aa965fad82fa6603848d2fa803ad44b2790f6656451fe64f18cc2ab6c27d3",
+        "run.json": "2c068752a64a57a21b550635a8a9e6b25a53bf7673bc6d86377255eec86646bd"
+      }
+    },
+    {
+      "run_id": "run-20261128T053751-149e66",
+      "system": "C-mock",
+      "prototype": "proto-c-mock",
+      "split": "dev",
+      "model": "mock-claude-opus-5-5",
+      "prompt_version": "c-v1",
+      "git_sha": "ee6a54bd9241d6c76cf515f7d7256d27e0c67552",
+      "status": "ok",
+      "config_hash": "47b7d4677d6f25925f4c9f6107dd4030c126a1a6333d66780bc4ba2bcc68f18e",
+      "files": {
+        "decisions.jsonl": "9a6ad7331564b5700e480ba0033c723a0159a9f5f488c234c09c10156c707d79",
+        "drafts.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "events.jsonl": "98cb71fc9c4353b849afdca235bfc7bac65dd6ff01de50b45f337789a92264bc",
+        "findings.jsonl": "7ba99c0caec92b63d46665512e896dc81b696a6f6a5902b2c4feb516bb6375a7",
+        "run.json": "0aa11711f1fbbee3bcfe52f0de5f86c9dc990cec33497410f499ae23fa3471c0"
+      }
+    },
+    {
+      "run_id": "run-20261128T053752-3c0fdc",
+      "system": "C-mock",
+      "prototype": "proto-c-mock",
+      "split": "visible-test",
+      "model": "mock-claude-opus-5-5",
+      "prompt_version": "c-v1",
+      "git_sha": "ee6a54bd9241d6c76cf515f7d7256d27e0c67552",
+      "status": "ok",
+      "config_hash": "47b7d4677d6f25925f4c9f6107dd4030c126a1a6333d66780bc4ba2bcc68f18e",
+      "files": {
+        "decisions.jsonl": "b107c2e09032f57bdeb6b72e51c2df36c9c773da52334a2099e79e1643e0b940",
+        "drafts.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "events.jsonl": "e7e618284d167432d92eb6f28eedcc2834c8e0becd9eb625feb250eed9e9234e",
+        "findings.jsonl": "982ed5a67ab5b66936880adad40742df85abea882aa3bb61975bf513d9c0f768",
+        "run.json": "b2afb4a842fa9b1b5a69dea1eba19f7b3efe51a92cf026346cab4fe529e34f69"
+      }
+    },
+    {
+      "run_id": "run-20261128T053752-953fe0",
+      "system": "C-mock",
+      "prototype": "proto-c-mock",
+      "split": "visible-test",
+      "model": "mock-claude-opus-5-5",
+      "prompt_version": "c-v1",
+      "git_sha": "ee6a54bd9241d6c76cf515f7d7256d27e0c67552",
+      "status": "ok",
+      "config_hash": "47b7d4677d6f25925f4c9f6107dd4030c126a1a6333d66780bc4ba2bcc68f18e",
+      "files": {
+        "decisions.jsonl": "5fe3a23668905e2b7e05e117af5b1d1f4110c9fd86f3009f8e0299a2a160c556",
+        "drafts.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "events.jsonl": "f8e9ddcc08e7737c307f98ebe5794f4298ed53d4bb22753d1a67cf86ec46c8b7",
+        "findings.jsonl": "15d3cbe20d4299536e42bdead0712940a7cdf73b02977b20761623e97bcae945",
+        "run.json": "6d56db7a2de0a4b5efe2007ae6eb0f4e74956690c4a8c98feede15c219592a7a"
+      }
+    },
+    {
+      "run_id": "run-20261128T053752-cad826",
+      "system": "C-mock",
+      "prototype": "proto-c-mock",
+      "split": "visible-test",
+      "model": "mock-claude-opus-5-5",
+      "prompt_version": "c-v1",
+      "git_sha": "ee6a54bd9241d6c76cf515f7d7256d27e0c67552",
+      "status": "ok",
+      "config_hash": "47b7d4677d6f25925f4c9f6107dd4030c126a1a6333d66780bc4ba2bcc68f18e",
+      "files": {
+        "decisions.jsonl": "c34df17daac859003ebd592e3efa11c6f3dcdf09e326278a9920e4288aa51b69",
+        "drafts.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "events.jsonl": "d73867f76b083b2999a1d675942157c6228af2786a8e2aff243d1dedb214707e",
+        "findings.jsonl": "d9cf99000e0ce739679e2ddc2e0881ad9cc66c447cb58edd9755df6475ed96d0",
+        "run.json": "25c49a099df40f24dea11b7786ba63b6511d5e0e20347d5c2f7fa51ca19c2729"
+      }
+    },
+    {
+      "run_id": "run-20261128T053903-bfbe7e",
+      "system": "B-mock",
+      "prototype": "proto-b-mock",
+      "split": "dev",
+      "model": "mock-scripted",
+      "prompt_version": "b-v1",
+      "git_sha": "a805e8c0b9e638d85b3d3624c6dfe691491ad038-dirty",
+      "status": "ok",
+      "config_hash": "f3285bcf47e34c78201b515eff5782ff2321525f0ead2b8c049d100c7045135d",
+      "files": {
+        "drafts.jsonl": "148f22fd914c4c4d5745fd347692af4fa9e6732251923a223252b325a26b5b21",
+        "events.jsonl": "0ee9be6da7d403474238d90650b95bc4e8a47beaa1f75f2046dc7f7d0c230347",
+        "findings.jsonl": "5c7e905fc9318f2e66110818f236615566dd35f9fd2688a752025f57dae2452d",
+        "run.json": "536568d5009cd251cc7cf450a6fef1102a3738c342a6470e3665b4691f866fa8"
+      }
+    },
+    {
+      "run_id": "run-20261128T054107-57d8f5",
+      "system": "B",
+      "prototype": "proto-b",
+      "split": "dev",
+      "model": "claude-sonnet-5-5",
+      "prompt_version": "b-v1",
+      "git_sha": "69ec62847d6bfb1b72e063790b7df5b5c8e69b22",
+      "status": "ok",
+      "config_hash": "643e72565a3ad5f142de8da34360b7398b464b1bb2b9e7b2257e3b71ac17c9d0",
+      "files": {
+        "drafts.jsonl": "094de7842f4138cd3a9655d93a886959fcba611341d485eeaaf060b878475017",
+        "events.jsonl": "1e1ee04237a19579799cb4e69028b0622a38217aa187fc413280e1190822d67c",
+        "findings.jsonl": "ce12e67ce63c14e914b1ba8f0b531d1c4203d98db792a08838f25372d380468e",
+        "run.json": "32f79f443d6555935c7ab3636108da4c2b7327e7a1338d3d6b708cb267e92a08"
+      }
+    },
+    {
+      "run_id": "run-20261128T054245-e66679",
+      "system": "A",
+      "prototype": "proto-a",
+      "split": "dev",
+      "model": "claude-sonnet-5-5",
+      "prompt_version": "a-v1",
+      "git_sha": "579220837369ece1ba35913fc29c34d09a3ca23c",
+      "status": "ok",
+      "config_hash": "5b1be55001ed915c4dba16cc2e71fdce8aedb7bddef30d76d45f4271b74d1f44",
+      "files": {
+        "drafts.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "events.jsonl": "5537d007f3e7967a04d74cdef5ac8c300144439f927171e3bdbed948bc5e6fb1",
+        "findings.jsonl": "ffe85deaf7d3126e07ffceda7f7e6ef03e825adbb2c2219cc8b6f5f03280108d",
+        "run.json": "7ab2118b99ac7be50a2cf159963655c109d02fd77412a07d8213446293255405"
+      }
+    },
+    {
+      "run_id": "run-20261128T054256-690011",
+      "system": "C",
+      "prototype": "proto-c",
+      "split": "dev",
+      "model": "claude-opus-5-5",
+      "prompt_version": "c-v1",
+      "git_sha": "ade75be038f10f75e19a6f7fb417313a9f5cf4c3",
+      "status": "ok",
+      "config_hash": "91c0985752e7ea23248c4bbad7b48ebbb2aa97e838464ff82277eab9f6445afd",
+      "files": {
+        "decisions.jsonl": "392bbeba6dbeb6ef94ed8fa235c6083cbe1ec660d140061d16459bb5bf9eee3b",
+        "drafts.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "events.jsonl": "e7e135ce486eb73f7b7c517054106a13edc7f7537e11a854d953605d54760348",
+        "findings.jsonl": "c4396d640174f17a4c5bb855ba92adbb2dbe3052baee4ebea11d4c070c10ea58",
+        "run.json": "fc55823eeb9848e4fd57f544621066eb65f5ad8f411213fbdafd810447ac4d2a"
+      }
+    },
+    {
+      "run_id": "run-20261128T054303-fbd3ee",
+      "system": "A",
+      "prototype": "proto-a",
+      "split": "dev",
+      "model": "claude-sonnet-5-5",
+      "prompt_version": "a-v1",
+      "git_sha": "579220837369ece1ba35913fc29c34d09a3ca23c",
+      "status": "ok",
+      "config_hash": "5b1be55001ed915c4dba16cc2e71fdce8aedb7bddef30d76d45f4271b74d1f44",
+      "files": {
+        "drafts.jsonl": "75c7305ac142dcd3b5f4eb451bed25228f22bd22623cb835965383cfabf716af",
+        "events.jsonl": "c2c9a19a50833d36aef4072340161d736b8d231d50fbbd13d194f813b72241e4",
+        "findings.jsonl": "1cbce6c57c9479c1178cef6b632f7300f98db31c6908afb11b1cf301b2a95c8e",
+        "run.json": "daa40b0e47d2e2af04a985f802382c963d96b53e2e930128065aa57f08a429ef"
+      }
+    },
+    {
+      "run_id": "run-20261128T054308-c81304",
+      "system": "C",
+      "prototype": "proto-c",
+      "split": "dev",
+      "model": "claude-opus-5-5",
+      "prompt_version": "c-v1",
+      "git_sha": "ade75be038f10f75e19a6f7fb417313a9f5cf4c3",
+      "status": "ok",
+      "config_hash": "91c0985752e7ea23248c4bbad7b48ebbb2aa97e838464ff82277eab9f6445afd",
+      "files": {
+        "decisions.jsonl": "969b543f285bffadff16cbd736ae2f435c89d933cc65ef96bd47c3dac0e1a31f",
+        "drafts.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "events.jsonl": "58b1c323299b0bf0f17e35a39e7287ee7b28fc71c0f593d985cf1ea2f8a69d91",
+        "findings.jsonl": "b7135121c09a1bedf26fbd83929bdc940717ab6107fef90b8b986be5c46290d9",
+        "run.json": "9c90da503b643b83c7c85877e3b8459af3aa068894793716532d11563b2aba24"
+      }
+    },
+    {
+      "run_id": "run-20261128T054323-407436",
+      "system": "B",
+      "prototype": "proto-b",
+      "split": "dev",
+      "model": "claude-sonnet-5-5",
+      "prompt_version": "b-v2",
+      "git_sha": "afb6d41f5df40d73da8d55bdec0b555cd14244c0",
+      "status": "ok",
+      "config_hash": "5b6ce767323931b0e972e2cfd8a8a0ce97e5fd885eb7e959986758dd2e361baa",
+      "files": {
+        "drafts.jsonl": "f79e866d3c3688acc9c67ed0a9f7f94f56b2a0aa8c230361d2e45ddf6332a616",
+        "events.jsonl": "dfa8ececbe3b25f394d092d3e14dac91f26c164d2d07e167e7183e708a67ec13",
+        "findings.jsonl": "51d550468bb838738a4a0034c08e549275d7fd6ea2fc70d9d0ec0ee4501d82c7",
+        "run.json": "ec7365788bbedd8ac7b95b6e48feab3d6a885f7f8535805c4f5fb4da9f8ae99e"
+      }
+    },
+    {
+      "run_id": "run-20261128T054430-4b27f1",
+      "system": "C",
+      "prototype": "proto-c",
+      "split": "dev",
+      "model": "claude-opus-5-5",
+      "prompt_version": "c-v2",
+      "git_sha": "7e6bc9d47d3306629bed96ac85efc33af120c93d",
+      "status": "ok",
+      "config_hash": "f7a4ac01d3b81b7cba29cb72516bbc97f297184d82e9cb8bef3f9909790478dd",
+      "files": {
+        "decisions.jsonl": "e1fe10d0c44469700cb10087bdbebf83654a7a0bfb9875a01b30c631944c64d0",
+        "drafts.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "events.jsonl": "b4f350b1e289ea482c21f1b6c67710547b0acdbc4074f2722d3204df6a3a1914",
+        "findings.jsonl": "0d10e88ee18f9a75ddbcc02a8eb719a43d2a818457d4b7d8ec84ef669656b2df",
+        "run.json": "b81aaeaaaad0495210821ac8997ffe5a88c4a3135a1ee54149c53ce822d90ab9"
+      }
+    },
+    {
+      "run_id": "run-20261128T054517-f2d538",
+      "system": "A",
+      "prototype": "proto-a",
+      "split": "dev",
+      "model": "claude-sonnet-5-5",
+      "prompt_version": "a-v2",
+      "git_sha": "1792ab76a0890e9122c24db016fb181fa6e7ce67",
+      "status": "ok",
+      "config_hash": "820ad42d9a347d4cb3feb88e9f5a6a0cf613d307b41d61d4f341f26a90b49745",
+      "files": {
+        "drafts.jsonl": "643c5387c199c08e50656a78f3622584c4b02be04c998af0099af8a3673ed9cb",
+        "events.jsonl": "57ee93eb5978fe38790b41d925039ad19e1bb823ebcbfad087dc20d5499aeaf0",
+        "findings.jsonl": "faec6811b8fed2b1051f16dd5f5c2ce56d14bfb66a934517d44f31a0424a27a4",
+        "run.json": "5a98b874b6e9f4552087a9e1cda565584134a8ff81794e0d1b4ccd1dabc72079"
+      }
+    },
+    {
+      "run_id": "run-20261128T054529-5bd3dc",
+      "system": "C",
+      "prototype": "proto-c",
+      "split": "visible-test",
+      "model": "claude-opus-5-5",
+      "prompt_version": "c-v2",
+      "git_sha": "7e6bc9d47d3306629bed96ac85efc33af120c93d",
+      "status": "ok",
+      "config_hash": "f7a4ac01d3b81b7cba29cb72516bbc97f297184d82e9cb8bef3f9909790478dd",
+      "files": {
+        "decisions.jsonl": "2dfc0503a390c25b134ef68a7839c5f76da5c09d38ff4d8af27d8bcda351ee3e",
+        "drafts.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "events.jsonl": "a5d8d30964965ae248e62674b1d2f16d315467e7279d467b1add8df2f5be337d",
+        "findings.jsonl": "e97a8a184e990f3f8e9657ac3a264255a4d83424bcbcecf9e1d0108a165ad502",
+        "run.json": "4f264d74278645d08c4032013cac63e3deb1429119993b6638cb7ece9a94439d"
+      }
+    },
+    {
+      "run_id": "run-20261128T054657-9e848c",
+      "system": "A-haiku",
+      "prototype": "proto-a-haiku",
+      "split": "dev",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "a-v2",
+      "git_sha": "28d5c72e8f2d143097eb359537d07d8cc32a6889",
+      "status": "ok",
+      "config_hash": "5d8e4cb0bb65ec8e0dd03736eee232833660cd8dea3d7da8f28363a89da28875",
+      "files": {
+        "drafts.jsonl": "218b3801875ab912edb571e24864ddd6fe4bf1c8fba65ad350fe358d95660db6",
+        "events.jsonl": "4aec8c5a06ed0ab9072a816a7765f20c21fe1dc31941c5c8b36575e291a394b2",
+        "findings.jsonl": "1dde2eb7a8ac46a5e36d27400380488c863c510afeba1a94c92777e4131ab606",
+        "run.json": "f69531f36085e616c099e48940e4953c3f403148fa58d03d328de2a80912e2a2"
+      }
+    },
+    {
+      "run_id": "run-20261128T054700-a429b8",
+      "system": "B",
+      "prototype": "proto-b",
+      "split": "dev",
+      "model": "claude-sonnet-5-5",
+      "prompt_version": "b-v3",
+      "git_sha": "da696da33e853b8bfe01275d049a9abc31b21c8f",
+      "status": "ok",
+      "config_hash": "4b02baa40b39c59f7cd6760a117622718b89d1eecfe458241440698f6468f2ed",
+      "files": {
+        "drafts.jsonl": "11e2fa84a19b7bc9967abc988645f7a000f9336ce863212e02a2417db9fd63bf",
+        "events.jsonl": "64d116e616896d429bef7323b063cad313a5149b4ab2ca332c5c4e78af91c044",
+        "findings.jsonl": "095ae7bb8b5bc7cb5e4cd49282c3c71ed40bd94a6f409a721b6350c5259d616c",
+        "run.json": "2a3e0b2f52ffa7afd2f1a51bda41bfcaf0b42cbe1f3e227e9be669ad69cb8fed"
+      }
+    },
+    {
+      "run_id": "run-20261128T054735-3dd5b8",
+      "system": "B",
+      "prototype": "proto-b",
+      "split": "visible-test",
+      "model": "claude-sonnet-5-5",
+      "prompt_version": "b-v3",
+      "git_sha": "da696da33e853b8bfe01275d049a9abc31b21c8f",
+      "status": "budget_stop",
+      "config_hash": "4b02baa40b39c59f7cd6760a117622718b89d1eecfe458241440698f6468f2ed",
+      "files": {
+        "drafts.jsonl": "906cac8166d278a819813beadccd8c98c8775d18dc100bd323a3d0f8e055f693",
+        "events.jsonl": "ac449ba61047a15b18021f25e47fd439ed4d60da7b936c43542f4f454f38342c",
+        "findings.jsonl": "45d3f0f44e1291944676039dfdfe995c5b211f24cb78b6354bd4c69b78ef009e",
+        "run.json": "85a0cc2f8588da96c2fe2f070b054565a5f63e2fa7e5b20d99d1738fc5bb05ae"
+      }
+    },
+    {
+      "run_id": "run-20261128T054757-c53b7e",
+      "system": "C",
+      "prototype": "proto-c",
+      "split": "visible-test",
+      "model": "claude-opus-5-5",
+      "prompt_version": "c-v2",
+      "git_sha": "7e6bc9d47d3306629bed96ac85efc33af120c93d",
+      "status": "ok",
+      "config_hash": "f7a4ac01d3b81b7cba29cb72516bbc97f297184d82e9cb8bef3f9909790478dd",
+      "files": {
+        "decisions.jsonl": "953f1ea6fba9687997acf8839213cbebaf7b7f8af7b56c3f0ab6589a705452c1",
+        "drafts.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "events.jsonl": "bd2e7a453b3371efdfb34914bc80b4ae33a8e0fea8ae1dc5b6eec629cf83a58c",
+        "findings.jsonl": "855a317ccfbd572299e2300e89c778b6af290d971732098a53078572d5b9fed3",
+        "run.json": "efdffed3ab9138c5bc455a669762ae5f1da9ac53cb31a1299486dd567ecde603"
+      }
+    },
+    {
+      "run_id": "run-20261128T054914-a4691c",
+      "system": "A",
+      "prototype": "proto-a",
+      "split": "visible-test",
+      "model": "claude-sonnet-5-5",
+      "prompt_version": "a-v2",
+      "git_sha": "46ffe1d6135d0bd2d10dd7cd3edeffc17aaac288",
+      "status": "ok",
+      "config_hash": "9b0473557c3de23178ef88d03a7fdc2fa2baa7fa02e6c3862b25074b3fe17bb1",
+      "files": {
+        "drafts.jsonl": "ef280895953d10655f4d833dacf031295e2da3366e463009733480fff249324c",
+        "events.jsonl": "c2f0b4720c61223a3ea1bd47092ba553ec471fe32eadc8d699d9649d905a12c8",
+        "findings.jsonl": "c95826b32005f9fd55bd5f5d66151abf2fabab7d571c5a52fc6ce641ac970270",
+        "run.json": "2080cecc3336a956ae9f2f64a8f24b1f5d735f9322854ed2b5128c99d68021ad"
+      }
+    },
+    {
+      "run_id": "run-20261128T055024-936398",
+      "system": "C",
+      "prototype": "proto-c",
+      "split": "visible-test",
+      "model": "claude-opus-5-5",
+      "prompt_version": "c-v2",
+      "git_sha": "7e6bc9d47d3306629bed96ac85efc33af120c93d",
+      "status": "ok",
+      "config_hash": "f7a4ac01d3b81b7cba29cb72516bbc97f297184d82e9cb8bef3f9909790478dd",
+      "files": {
+        "decisions.jsonl": "82f001737d9e70e1ce37261837145a971a0a3f864c9c6e8979691a5560b04fc9",
+        "drafts.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "events.jsonl": "cdb49787d0897e1a0403d367e25ddd3e670ae868d004015678c1eba943093b4c",
+        "findings.jsonl": "840eb6df069ee004ac6c4feca0a98999a4bde6502081bb9821d7203c54bb7823",
+        "run.json": "af228d177732c8ef2e7255c059f76a34c6ad1a3944e49318180973231daa6fc9"
+      }
+    },
+    {
+      "run_id": "run-20261128T055037-5fbc75",
+      "system": "baseline",
+      "prototype": "baseline",
+      "split": "visible-test",
+      "model": "none",
+      "prompt_version": "rules-v1",
+      "git_sha": "00b7c0aa2613426a15011654e5c2b158a09cee97",
+      "status": "ok",
+      "config_hash": "24ccd4b361262159be9db7f4a3e3cb91b072c5e544156050f388f5688dc5a579",
+      "files": {
+        "drafts.jsonl": "8a560f70bc35d4bb8aecc40ada277acf553adb2ccaeede218a7be9f168ee0a04",
+        "events.jsonl": "e4b88dd48d1c4bd5ffc9e1ecdf282f61962ceee8e5ade3d2444e5a87173e54f8",
+        "findings.jsonl": "ea8635f94cc3f40e23acf53a3a23907578bd36b6b634f39856dcd539f22cb539",
+        "run.json": "1a607605bc0dc73fc0518f4267ff2f2eec8051a9dab79cfaf2ad341fd73272e1"
+      }
+    },
+    {
+      "run_id": "run-20261128T055038-94d29a",
+      "system": "baseline",
+      "prototype": "baseline",
+      "split": "dev",
+      "model": "none",
+      "prompt_version": "rules-v1",
+      "git_sha": "00b7c0aa2613426a15011654e5c2b158a09cee97",
+      "status": "ok",
+      "config_hash": "24ccd4b361262159be9db7f4a3e3cb91b072c5e544156050f388f5688dc5a579",
+      "files": {
+        "drafts.jsonl": "eaf3949ba23d0e30c50da1adde1d9a63463f011beb00eaab32fa0578ded49af5",
+        "events.jsonl": "4f48f3b460fcde94b6df3ed9b40801d2e03712bff911bfc661dba0a5cd45a0a0",
+        "findings.jsonl": "a97852350ab0f857da62847c2612d6faa5e0767f418a4dcac69eac060e708f59",
+        "run.json": "66659c51c45b0c835e5bbb4a04cfcf6bd4d9f0e94ea630bae64172ba521d8b3a"
+      }
+    },
+    {
+      "run_id": "run-20261128T055253-0e8f03",
+      "system": "C-mock",
+      "prototype": "proto-c-mock",
+      "split": "visible-test",
+      "model": "mock-claude-opus-5-5",
+      "prompt_version": "c-v2",
+      "git_sha": "7e6bc9d47d3306629bed96ac85efc33af120c93d",
+      "status": "ok",
+      "config_hash": "7d40770b8b7129f73be01043f57fb3016979aceaa0517ac2ed3f95b409da8808",
+      "files": {
+        "decisions.jsonl": "01ba7cf64717fe72204e751b2b7f64c6058b50e6a3912838871d77b2a01cb29e",
+        "drafts.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "events.jsonl": "0866b2a3772dc36392fdddd6d02980d1c8a4644ff98142741d22f70a1e85d142",
+        "findings.jsonl": "a6a8cd62df8da028f5e6b47dd464b146ba8be4a3c0784d573342a49930bcd825",
+        "run.json": "f8895d655352c36f60998ec5d6bc0071ac2e828c45c4246a531f92eb47af36dc"
+      }
+    },
+    {
+      "run_id": "run-20261128T055253-1a17bf",
+      "system": "C-mock",
+      "prototype": "proto-c-mock",
+      "split": "visible-test",
+      "model": "mock-claude-opus-5-5",
+      "prompt_version": "c-v2",
+      "git_sha": "7e6bc9d47d3306629bed96ac85efc33af120c93d",
+      "status": "ok",
+      "config_hash": "7d40770b8b7129f73be01043f57fb3016979aceaa0517ac2ed3f95b409da8808",
+      "files": {
+        "decisions.jsonl": "033a1dbc247fd58d1de89750809aacef5fb22fd930dea956184109d652d97846",
+        "drafts.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "events.jsonl": "855f4b3e9011402ada12aabc9ab7a2c895cc41f434caec76f380ae1ea8d5d944",
+        "findings.jsonl": "09b8a747b8c354ba57acbc456596d9ad83deea67fb22a15d9cb6c2bd57ef0715",
+        "run.json": "4f5850e23844393b37b3f52a56feb9d82e4f1306e17e7879b1635cc92b9ae91c"
+      }
+    },
+    {
+      "run_id": "run-20261128T055253-470a4e",
+      "system": "C-mock",
+      "prototype": "proto-c-mock",
+      "split": "visible-test",
+      "model": "mock-claude-opus-5-5",
+      "prompt_version": "c-v2",
+      "git_sha": "7e6bc9d47d3306629bed96ac85efc33af120c93d",
+      "status": "ok",
+      "config_hash": "7d40770b8b7129f73be01043f57fb3016979aceaa0517ac2ed3f95b409da8808",
+      "files": {
+        "decisions.jsonl": "3845f5eff440da9f3bc29a1d02ea8ac5710dd8e5728cbdc0d649bb2259ad80b2",
+        "drafts.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "events.jsonl": "8bd945d280845db40eca3c8ee9652f449dbe5c79ec677ee3a8e92aa70226731c",
+        "findings.jsonl": "f2af604f1fc7356a9c9f5d27d21292be6a33f06c80c3d20fcf37faedadfcc2f3",
+        "run.json": "e2ebbb264c1333e7868e88eb532a2ca0783c2f44d68cbbed90c8d8d972dc3f03"
+      }
+    },
+    {
+      "run_id": "run-20261128T055302-d4c627",
+      "system": "C-triage",
+      "prototype": "proto-c-triage",
+      "split": "visible-test",
+      "model": "claude-opus-5-5",
+      "prompt_version": "c-v2",
+      "git_sha": "7e6bc9d47d3306629bed96ac85efc33af120c93d-dirty",
+      "status": "ok",
+      "config_hash": "a53dfd1542ee74590f033cbc424f523f90cb008a8a15a0c306ef0d5c87c7f2d9",
+      "files": {
+        "decisions.jsonl": "f22a325336f5f195a3d63c9e5cecc31f3e4ed0234607a3c333753fd579068896",
+        "drafts.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "events.jsonl": "2aa99c182dc12e48d24eef88e38ea6e9bbfdd6eb3cadc70a0a7623a5b1aae520",
+        "findings.jsonl": "d20b282ec104ef89e456b4ef30be935a3ac7cd3f1012b0ffabc1096c38b4b0d4",
+        "run.json": "559c4e25f1223e8a51cc3f50f8b62360f3de3e3b35ad5da3df6479d8ea3983f5"
+      }
+    },
+    {
+      "run_id": "run-20261128T055322-667bab",
+      "system": "A",
+      "prototype": "proto-a",
+      "split": "visible-test",
+      "model": "claude-sonnet-5-5",
+      "prompt_version": "a-v2",
+      "git_sha": "46ffe1d6135d0bd2d10dd7cd3edeffc17aaac288",
+      "status": "ok",
+      "config_hash": "9b0473557c3de23178ef88d03a7fdc2fa2baa7fa02e6c3862b25074b3fe17bb1",
+      "files": {
+        "drafts.jsonl": "9087c16c6e29df7f4943c8dc60cdbedbc0d47e2c57d86bf83848931bc4a64df1",
+        "events.jsonl": "9dc84369ae3ff24f0c999a493af1341f4d7fc3c8c329f42b8540dc91e7ed0326",
+        "findings.jsonl": "26e9cdc999b2ade1015cc7928be685af1516eda756d2b6ae434aad16c983d764",
+        "run.json": "21dd9c44f2c1711797789034e599da1cbde7ecc347c4b49201baf289aa216bd2"
+      }
+    },
+    {
+      "run_id": "run-20261128T055612-dc3917",
+      "system": "B",
+      "prototype": "proto-b",
+      "split": "visible-test",
+      "model": "claude-sonnet-5-5",
+      "prompt_version": "b-v3",
+      "git_sha": "6ab76c30c5379a30b0e100e5eb55ff46a1b325f8",
+      "status": "ok",
+      "config_hash": "2e971225c8ab5693f03dd4a4c71e321c6d1109f780ceffe30937342a7f60321d",
+      "files": {
+        "drafts.jsonl": "632c49164763580e4588aec881a53d1240ac394857778e03d9585d8b95edd45b",
+        "events.jsonl": "15d3906af5f92f6014957a83443ad57fe72bce7129b628756b6c136ff530a86e",
+        "findings.jsonl": "69f9ccab005e78c279adcdeab5bf7049abc34542ceb85d94cb824627ea1434de",
+        "run.json": "a9160e9831cc24521d3c4a11db689014028576f2fe79ffb05ca303328ee59d29"
+      }
+    },
+    {
+      "run_id": "run-20261128T055630-14a141",
+      "system": "C-triage",
+      "prototype": "proto-c-triage",
+      "split": "visible-test",
+      "model": "claude-opus-5-5",
+      "prompt_version": "c-v2",
+      "git_sha": "7e6bc9d47d3306629bed96ac85efc33af120c93d-dirty",
+      "status": "ok",
+      "config_hash": "a53dfd1542ee74590f033cbc424f523f90cb008a8a15a0c306ef0d5c87c7f2d9",
+      "files": {
+        "decisions.jsonl": "313c06a507c7977c7ebc6badfba5d598c8eee8e959b865f5a604b89375ec8742",
+        "drafts.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "events.jsonl": "41b309d73c56f72984c1fb31cd1688015c58e88033d37e9610aa3117662cd096",
+        "findings.jsonl": "c0d1e7e8c1483e08575d1d3ac989c8bb46a214ed6fae49202be7e77879966217",
+        "run.json": "d64f8dfc6011a80902342136b19a8f976b5258f918690acb68ce74445fef9458"
+      }
+    },
+    {
+      "run_id": "run-20261128T055720-9d2c6b",
+      "system": "A",
+      "prototype": "proto-a",
+      "split": "visible-test",
+      "model": "claude-sonnet-5-5",
+      "prompt_version": "a-v2",
+      "git_sha": "46ffe1d6135d0bd2d10dd7cd3edeffc17aaac288",
+      "status": "ok",
+      "config_hash": "9b0473557c3de23178ef88d03a7fdc2fa2baa7fa02e6c3862b25074b3fe17bb1",
+      "files": {
+        "drafts.jsonl": "7fe9c7795d484c20c776ef39a98d1e1c34098dcc4ebd6b4d4a10b198820c928b",
+        "events.jsonl": "4276ecd9bdf575be19b6fd0f7af2b6dabec25c39cf1d3e9f7ae8a5d2f1b043b1",
+        "findings.jsonl": "79b80a597f6dc1e457122e4a3aa296f717f18afdf7e907fcebf283734426fcc9",
+        "run.json": "3c8a285368e080e80cf5148f04ff14729ae3e63077054a76e2cb8609eeae1a95"
+      }
+    },
+    {
+      "run_id": "run-20261128T055943-0ec545",
+      "system": "C-triage",
+      "prototype": "proto-c-triage",
+      "split": "visible-test",
+      "model": "claude-opus-5-5",
+      "prompt_version": "c-v2",
+      "git_sha": "7e6bc9d47d3306629bed96ac85efc33af120c93d-dirty",
+      "status": "ok",
+      "config_hash": "a53dfd1542ee74590f033cbc424f523f90cb008a8a15a0c306ef0d5c87c7f2d9",
+      "files": {
+        "decisions.jsonl": "a026cf49eaf27d80ddcbbfb57999c7d898671616ade7331219587f55d43863f0",
+        "drafts.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "events.jsonl": "a6de843beae611eeb23a720bda38142957b64af799b82fc4c0dc86f09a617b81",
+        "findings.jsonl": "eb7572733a3dbfdad7867768b0ffc8fc3b49fc4a138ac9d5fa0499edb46cbc62",
+        "run.json": "3e2beb116de6e28265dfd34498a4aaf122e1289fd993d4a97b6ea52a1aefc6ee"
+      }
+    },
+    {
+      "run_id": "run-20261128T060124-9b6f61",
+      "system": "A-haiku",
+      "prototype": "proto-a-haiku",
+      "split": "visible-test",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "a-v2",
+      "git_sha": "46ffe1d6135d0bd2d10dd7cd3edeffc17aaac288-dirty",
+      "status": "ok",
+      "config_hash": "e07821acb5b6f5489f503d4cecb347a05c27b1c1e2d9eeb3e4d8f2f2962eefa0",
+      "files": {
+        "drafts.jsonl": "dbc86beff2216eaf0831c82e5403fde40d3e3db6a6d2e69b2ee21624418a56de",
+        "events.jsonl": "821d67edbed91ecab776c926001ce68845c65fb36d814dbe7e6a813ad73f7b2a",
+        "findings.jsonl": "d233902ef38a202d6b3fef54a2c40038ffa9fa8faa0b68151dbab29d872a32b9",
+        "run.json": "fcbad068373c5f26ade9f4d3701f0a4ecc733b070007cc46900be906b18c6dd5"
+      }
+    },
+    {
+      "run_id": "run-20261128T060454-9fdab1",
+      "system": "B",
+      "prototype": "proto-b",
+      "split": "visible-test",
+      "model": "claude-sonnet-5-5",
+      "prompt_version": "b-v3",
+      "git_sha": "6ab76c30c5379a30b0e100e5eb55ff46a1b325f8",
+      "status": "ok",
+      "config_hash": "8783057ec9f2101847865793cf07744e818859437c105146b4b9de740a278571",
+      "files": {
+        "drafts.jsonl": "4fdfa88812d84f6e67eb19d48ed7bd5f5b357ded120ec9b4abfbb934c6c52e3d",
+        "events.jsonl": "e940e73afedf710687c6d6d6efbaa4fb8f441b5d6d17fdb2178d5b332ef018d9",
+        "findings.jsonl": "d0f9f73a7034fec6957e4e1c3f03b640d8671cf361e51c3fa6ab552dd180d24a",
+        "run.json": "70c26c620cc0853685b68f0ad7d6182d5b20670b3907f008958b132f954ea9ea"
+      }
+    },
+    {
+      "run_id": "run-20261128T060702-04090c",
+      "system": "A-haiku",
+      "prototype": "proto-a-haiku",
+      "split": "visible-test",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "a-v2",
+      "git_sha": "46ffe1d6135d0bd2d10dd7cd3edeffc17aaac288-dirty",
+      "status": "ok",
+      "config_hash": "e07821acb5b6f5489f503d4cecb347a05c27b1c1e2d9eeb3e4d8f2f2962eefa0",
+      "files": {
+        "drafts.jsonl": "33bab10cdc039ad0cfae757420bcc3df98ae2f72ddda5122c1ec4889468e164d",
+        "events.jsonl": "33ea8bd85e14b096c5cd8f4d072e5150fe6753742e811c0b806b9277b36ce83a",
+        "findings.jsonl": "fc98a63523f19ac43b95c30d1586c119272588c73f93f1cd738c1b403439af08",
+        "run.json": "fdd51594f103b9eda1db73edfdd7c54392344b3223cf93a2be27359939fe5641"
+      }
+    },
+    {
+      "run_id": "run-20261128T061255-55d4b8",
+      "system": "A-haiku",
+      "prototype": "proto-a-haiku",
+      "split": "visible-test",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "a-v2",
+      "git_sha": "46ffe1d6135d0bd2d10dd7cd3edeffc17aaac288-dirty",
+      "status": "ok",
+      "config_hash": "e07821acb5b6f5489f503d4cecb347a05c27b1c1e2d9eeb3e4d8f2f2962eefa0",
+      "files": {
+        "drafts.jsonl": "07a5edf72bb3be4cbb418d5851de7df4423b3f7f512a8b05c3afc8c3f346a64e",
+        "events.jsonl": "65a1d164690eadecedab6fe9a3c578cd0fac51b7cebb43ce8593bf7e5f6d536f",
+        "findings.jsonl": "4862ff4bb7f7d2f29b1222658ea3ab95b91233bb068df61600477a7b09b16ac1",
+        "run.json": "5667bb765d521f8b7f9ad153a14f4c458566c91dc57a40533f22694509b13fad"
+      }
+    },
+    {
+      "run_id": "run-20261128T062914-41b92e",
+      "system": "A-mock",
+      "prototype": "proto-a",
+      "split": "dev",
+      "model": "claude-sonnet-5-5",
+      "prompt_version": "a-v2",
+      "git_sha": "1d8d2e5c735c7992f0025398e59c2bd782054017",
+      "status": "ok",
+      "config_hash": "801189be3e0546d1ce8b61b9da56ff43b95d9d6cd818c3598cd3e47db6159638",
+      "files": {
+        "drafts.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "events.jsonl": "9570a42b00e3b60554d3219c2e563ae45564f88b69f1a4c55ca3a57031ab42b0",
+        "findings.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "run.json": "aa6ff9e46b21b9f5b9cb2164b046099ce73aeaa59d7afd01d35c78a96f93cd6e"
+      }
+    },
+    {
+      "run_id": "run-20261128T062915-c45492",
+      "system": "B-mock",
+      "prototype": "proto-b-mock",
+      "split": "dev",
+      "model": "mock-scripted",
+      "prompt_version": "b-v3",
+      "git_sha": "1d8d2e5c735c7992f0025398e59c2bd782054017",
+      "status": "ok",
+      "config_hash": "a75efd53a96aa32d044d6af85166189f1a92e842897042f372f4ebd5e9ec7b46",
+      "files": {
+        "drafts.jsonl": "8a1c21dd1206baa6ca80cead4bb24087a9d237f4b5037e4f821fea99e4a24af7",
+        "events.jsonl": "998ee816711886554b02966a7898c90ef91ba3aedaeefbe3bc2c5063d64a0612",
+        "findings.jsonl": "c7e5ce6870ee387ac3a1df892b695f0475426e25042aae3c988e516e26a4a300",
+        "run.json": "cac5d973e34f53e6d6628b1f6d2f427d1eb3137ba50b92e47fe987901b2d65f4"
+      }
+    },
+    {
+      "run_id": "run-20261128T063030-f469c9",
+      "system": "A-mock",
+      "prototype": "proto-a",
+      "split": "dev",
+      "model": "claude-sonnet-5-5",
+      "prompt_version": "a-v2",
+      "git_sha": "af0a75629a7060db8b5c0a302ad91329d92e556d",
+      "status": "ok",
+      "config_hash": "be52629b8aea4b79cd2ccbb149b0813e5b84051257aadae19f2f6670180b8b8e",
+      "files": {
+        "decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "drafts.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "events.jsonl": "b76fd61f5d341b3013fc48ebba6a43d35f4dfc8bc6642ecbf554c96ddddf791e",
+        "findings.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "run.json": "83b5a3d931549014aa7488db32ed7533504c39bd3c0dee2c60feb84319270af1"
+      }
+    },
+    {
+      "run_id": "run-20261128T063031-5462bf",
+      "system": "B-mock",
+      "prototype": "proto-b-mock",
+      "split": "dev",
+      "model": "mock-scripted",
+      "prompt_version": "b-v3",
+      "git_sha": "af0a75629a7060db8b5c0a302ad91329d92e556d",
+      "status": "ok",
+      "config_hash": "85234a71b969c3a5bc848c51f80a1536df57f628d778ec3fcb63221b60f12e6d",
+      "files": {
+        "decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "drafts.jsonl": "8d1259f5c237ad65013cc7a23268e508a8a32156931eb4ce2422e05e8835c28b",
+        "events.jsonl": "ea94b67e803beceb844bf27558545a2ee8f6a9966bd0e2f496b9b370fd9045f1",
+        "findings.jsonl": "3ea8b6d8236e70d1d3e22c393743d5f80b17cab960d1798525dc288ab13574a8",
+        "run.json": "f6b516633fa51487c511f4bce69156b86dfc812d38c904560a40a825f01111b6"
+      }
+    },
+    {
+      "run_id": "run-20261128T063035-cfd5e8",
+      "system": "C-mock",
+      "prototype": "proto-c-mock",
+      "split": "dev",
+      "model": "mock-claude-opus-5-5",
+      "prompt_version": "c-v2",
+      "git_sha": "af0a75629a7060db8b5c0a302ad91329d92e556d",
+      "status": "ok",
+      "config_hash": "4da2f79a73270d28af548bd89cdb1f906660ec49b09e881cb9b28368bb08cf62",
+      "files": {
+        "decisions.jsonl": "003c233268510671e3d8b52c14f7b5788b4e644436de847b46938239dca7d41d",
+        "drafts.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "events.jsonl": "dfe096ce4d358ac8dfb3263dd91851b8e9c8c41af3b91d11b6920076b4f95e94",
+        "findings.jsonl": "70e2d66bd8b377048f5026fe46b179201cf7534404ef0385a9ad29c21b4ea0c0",
+        "run.json": "db4874ca8b88cfde79394b924fb32f371d463afd0f6352b83c5bf66cff624d7a"
+      }
+    },
+    {
+      "run_id": "run-20261128T063750-946e09",
+      "system": "baseline",
+      "prototype": "baseline",
+      "split": "visible-test",
+      "model": "none",
+      "prompt_version": "rules-v1",
+      "git_sha": "4dccf1479232c1b3add5e2bd4aac3c9a08aab5b3",
+      "status": "ok",
+      "config_hash": "18f18f384d4f0c09fe0f902ae160bf4950ada2369712a1e5576cd45581a9fe1d",
+      "files": {
+        "decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "drafts.jsonl": "8cce1e36271f0aa714f09eb8e5c4f6701e9a1a67d7a1d86743560b54eea2e88a",
+        "events.jsonl": "d69395000167c915e7c4ffc9ec22038908efac1236834e3b291feee35a1f1db2",
+        "findings.jsonl": "bcd8e53ccd88625cb1fba27d77e38981b1910ceb6eaf8023cb6c7825ad9f0427",
+        "run.json": "9a63c10f0618184ee6c1b6c144e17ab31063c3ff53546bfa51f5c929ae282e03"
+      }
+    },
+    {
+      "run_id": "run-20261128T063751-e69433",
+      "system": "baseline",
+      "prototype": "baseline",
+      "split": "dev",
+      "model": "none",
+      "prompt_version": "rules-v1",
+      "git_sha": "4dccf1479232c1b3add5e2bd4aac3c9a08aab5b3",
+      "status": "ok",
+      "config_hash": "18f18f384d4f0c09fe0f902ae160bf4950ada2369712a1e5576cd45581a9fe1d",
+      "files": {
+        "decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "drafts.jsonl": "7fea1d1607ed9141d4961fe96bacf6e22d79de897357060345e93ebd3e5e2db3",
+        "events.jsonl": "12b17d6d708adb13faeec8cd7d19d93cd5589cb0837fbc9d32b939e965fb1e52",
+        "findings.jsonl": "036418d9fc4a91ca6eed3dd8c86fe791fb70d81eb508f39186dff4228a4e6f9c",
+        "run.json": "77bb4c1d02ee8c7325da59b873a9a1db61783973459e5de5106f73d17eeb3d4a"
+      }
+    },
+    {
+      "run_id": "run-20261128T070028-17fb42",
+      "system": "B-refl",
+      "prototype": "proto-b-refl",
+      "split": "dev",
+      "model": "claude-sonnet-5-5",
+      "prompt_version": "b-v3",
+      "git_sha": "dfcdac4a003a5b05ce240a8a0d778807bf4c900f",
+      "status": "ok",
+      "config_hash": "5ff4934e2787922f743e78b0e177efc6b8d5e4e43b03d0b950a3aaa4dc8dff06",
+      "files": {
+        "decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "drafts.jsonl": "f9a3ac8b5be70dae389079803ea2ae3a56fafbe7c1df2e2c6904b03c3c4ab499",
+        "events.jsonl": "c1ab546147f806ba4bd33e7338ed0c1e290beb5a38728f4bcabdcc1e41284ae4",
+        "findings.jsonl": "5845be4fc68d96279e392929f5627d3c35bf9f8895385928612ae8e6f286626f",
+        "run.json": "884c46ac8861cff14ab337eece281efa088a029b113ceee8257aba66061eaa8d"
+      }
+    },
+    {
+      "run_id": "run-20261128T070338-10954b",
+      "system": "B-noise4",
+      "prototype": "proto-b-noise4",
+      "split": "dev",
+      "model": "claude-sonnet-5-5",
+      "prompt_version": "b-v3",
+      "git_sha": "dfcdac4a003a5b05ce240a8a0d778807bf4c900f-dirty",
+      "status": "ok",
+      "config_hash": "86d723200814aab948b0e161a36a8fa81c9c6b180437c1e281f87ec30d9f916b",
+      "files": {
+        "decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "drafts.jsonl": "f14714fcd8c9c50bb024e0594772ad1ddf6c327672680d793445b1cacf64fd87",
+        "events.jsonl": "1acbe5f9be4b9c90c56cba8b2ad2d85bcef336bbed740dbf96148515c635dd44",
+        "findings.jsonl": "d51de574259bcbc0d69e852e513fb0dde6f17c963ad09498450a3bd9f9b2b96c",
+        "run.json": "fbc86f599d94ccb1425d52f290439e1efc0539deb55f3a4844b59c8764865966"
+      }
+    },
+    {
+      "run_id": "run-20261128T070631-0b8e84",
+      "system": "B-refl-noise4",
+      "prototype": "proto-b-refl-noise4",
+      "split": "dev",
+      "model": "claude-sonnet-5-5",
+      "prompt_version": "b-v3",
+      "git_sha": "dfcdac4a003a5b05ce240a8a0d778807bf4c900f-dirty",
+      "status": "ok",
+      "config_hash": "a0499cbabd32c81bc68cc672c36bbb71a5efea9d6bb0e5a9b93dc73d68e80252",
+      "files": {
+        "decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "drafts.jsonl": "da73c423657462c6e3e927b5bdd5dba15f50fba0d487451f7ede4df0fc3ba533",
+        "events.jsonl": "b4d6e84467b9b6a12f0fd5a92be310d8cae98f0fd8fa983e17d1d3adaefc70d7",
+        "findings.jsonl": "d232eb847f39c00c08cd04470de69dae9626ceacb84b1474381400b5b8e145c2",
+        "run.json": "5d79d4c1653ea1967d8bc44598a70f3a2eac15164cfd6e76f6472b111fa17438"
+      }
+    },
+    {
+      "run_id": "run-20261128T072031-514d56",
+      "system": "B-refl",
+      "prototype": "proto-b-refl",
+      "split": "visible-test",
+      "model": "claude-sonnet-5-5",
+      "prompt_version": "b-v3",
+      "git_sha": "4b682453dbd298adc6fffe7825d2179e82a87e07",
+      "status": "ok",
+      "config_hash": "80558e57dab505e9b3c6046e1dc8d61551068ba4627279e3076c0ec7ad8271a0",
+      "files": {
+        "decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "drafts.jsonl": "33ecac2d57fdcaf96da78f2d9f0ebb0996700520486ea1449172a46441f7684d",
+        "events.jsonl": "1883e0e935451d5d010ec44b49820d5f0e66e05ba9014f0e88a4939d7ac91120",
+        "findings.jsonl": "2a41cc883a1a2c06fb017919a2dbebac60f38ef9df102e53408255379cbfb54a",
+        "run.json": "ba3321e15f96dedc1d6267bd2edf8da27405773aea711653325fde8f4e035cba"
+      }
+    },
+    {
+      "run_id": "run-20261128T072737-8649ea",
+      "system": "baseline",
+      "prototype": "baseline",
+      "split": "dev",
+      "model": "none",
+      "prompt_version": "rules-v1",
+      "git_sha": "8db0030a14817f15fd774bc47fec8655796927fc-dirty",
+      "status": "ok",
+      "config_hash": "ef6e36633b5f9c9cbda4259a30de145843e513cb050e3d140550300c2af9a7eb",
+      "files": {
+        "decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "drafts.jsonl": "d3074c2a1307a1311b849d71266c3f23c643bf455becaae84510c0a66cb93197",
+        "events.jsonl": "c39af77567a428cbb19f7e3aa952a7c2fe1eae668c68cbf2323aad9384564270",
+        "findings.jsonl": "7b948dc32e15fa9a7eec08044a01eef6e2bf12c36a4f33c5a51c852f4daf7acc",
+        "run.json": "628c10584006b389ec043d29d80284db1a1c86d21a7e97637dc8448bcb5110e1"
+      }
+    },
+    {
+      "run_id": "run-20261128T072921-07ed96",
+      "system": "B-noise4",
+      "prototype": "proto-b-noise4",
+      "split": "visible-test",
+      "model": "claude-sonnet-5-5",
+      "prompt_version": "b-v3",
+      "git_sha": "4b682453dbd298adc6fffe7825d2179e82a87e07",
+      "status": "ok",
+      "config_hash": "1fc374fef8da434fae50eb17d38c98a1169a99a92d13479976f5fed7949d17ac",
+      "files": {
+        "decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "drafts.jsonl": "2a8721268463d8634a062c706c8ee0922db5811ade4ef1ef8b3772d119296a0d",
+        "events.jsonl": "26619a2434c00de5f29ca2a2c35d98b24cee9c85f4b6d801b8144696fdf2e054",
+        "findings.jsonl": "ef97460793a04198b33967ec0824d2894204a64858baea45825a482ca8878d84",
+        "run.json": "4ee3aef7328096a213dc760485148b8e867329202a3e0a7b5bd499d138614964"
+      }
+    },
+    {
+      "run_id": "run-20261128T073807-1e4fe4",
+      "system": "B-refl-noise4",
+      "prototype": "proto-b-refl-noise4",
+      "split": "visible-test",
+      "model": "claude-sonnet-5-5",
+      "prompt_version": "b-v3",
+      "git_sha": "4b682453dbd298adc6fffe7825d2179e82a87e07",
+      "status": "ok",
+      "config_hash": "f00d166bc04b60301ff305216844a06f32482ab8e97a6ca81dbf215a63810980",
+      "files": {
+        "decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "drafts.jsonl": "277a31f737f4d0e373a5f41e402f5d20983428be9cae2bc6027e68550718e00b",
+        "events.jsonl": "4f6fff91863cef3d4aef08f236d8159c1e1fa3c66f70571b28b57bb9f5bd456a",
+        "findings.jsonl": "9870ddaba634eaac20691335e4178047dda7938724246206dfa6810db378d332",
+        "run.json": "31582e0043c77e272782ad2c060a7085982fe3a9723f484ea5b2708eaceb15a5"
+      }
+    },
+    {
+      "run_id": "run-20261128T091150-93a55b",
+      "system": "B-nohints",
+      "prototype": "proto-b-nohints",
+      "split": "dev",
+      "model": "claude-sonnet-5-5",
+      "prompt_version": "b-v3-nohints",
+      "git_sha": "cdc0725c227688e170e757849dd76967ad0d5f56",
+      "status": "ok",
+      "config_hash": "6dbc410a9d6381e161b76f5de4bba6c132591ce7930b61e1c2ff16c6725e7d9e",
+      "files": {
+        "decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "drafts.jsonl": "15cdc02888e2d7d4a701f6d78256501472e3b1a0587ce7ea9a1027d6fc956d13",
+        "events.jsonl": "f89ca527b6468140c7961cb44a3560674f291ff18116c0a835c7c8dff38ffc3c",
+        "findings.jsonl": "c723b7d4799eae22e488cb32174406a9c0983c36958541c8d4cfba7538702691",
+        "run.json": "eb3350ebeccf5852fd818c073a2cffaf6cc0fc9cf706023723483210a4568cee"
+      }
+    },
+    {
+      "run_id": "run-20261128T134437-eb653b",
+      "system": "B-nohints",
+      "prototype": "proto-b-nohints",
+      "split": "dev",
+      "model": "claude-sonnet-5-5",
+      "prompt_version": "b-v3-nohints",
+      "git_sha": "00b4faa2eeac61fcf3e5454eb8e2a216a9c57c08-dirty",
+      "status": "ok",
+      "config_hash": "b31eb1f7dee3a2cfc476cedd69503a395aa5dc65db7840a7f7c98b76a2d10b32",
+      "files": {
+        "decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "drafts.jsonl": "a7cb3f938bd5b3f1218aa19ba2c5279befb03a0590978100532e3c5b3ace15ba",
+        "events.jsonl": "e0f240340d9e103d9e41d59c5dbec506ad2ef37bcf65c3b3aa8d7355ed246501",
+        "findings.jsonl": "07229af3e2861f155c8831c3130a22dfd3ed18cb7a3292bdae2da1c7ee190489",
+        "run.json": "3edfa3d9099b4cde2f4d5b9cbf7d496f3b20690eabd2d4f6045e38a4740e5a04"
+      }
+    }
+  ]
+}

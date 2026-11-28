@@ -263,3 +263,26 @@ The reflections file stays in the repository as a reviewable artifact, along wit
 - `test/memo.test.ts`
 - `eval/scorecards/memo/`
 - Raw generator outputs and first-message snapshots are outside the repository, under the task's data directory.
+
+## 2026-11-28 (3): independent review fixes, re-scored under scorer 2.0.0
+
+- **Motivation.** The independent review's fixes changed the scorer to `scorer/2.0.0` (`verification.md`, iteration 2) while this experiment was on its own branch. Its scorecards were made with `scorer/1.0.0`. Once it merged, its runs were re-scored with the new scorer.
+- **What changed.**
+  - Nothing in the configurations. The six run bundles (17fb42, 10954b, 0b8e84 on dev; 514d56, 07ed96, 1e4fe4 on visible-test) were copied from the build pools' backup into `eval/runs/`, with a sha256 per file in `eval/runs/MANIFEST.json`.
+  - `npm run scorecards` now regenerates `eval/scorecards/memo/`, the per-system B rows included (`proto-b-report.ts --system <system> --out ...`). No model calls.
+  - Commit ids: PR #1 was squash-merged, so the runs' `dfcdac4` and `4b68245` (and the rebased `c5f84c3` and `786dbc4` above) are on no branch now. `eval/runs/MANIFEST.json`'s `commit_map` maps both to the squash commit on main.
+- **Results.**
+
+| Run | Net, 1.0.0 → 2.0.0 | Matched | Cited labels right, 2.0.0 (every cited label) | Citations on a gold section | Evidence shares a gold source |
+|---|---|---|---|---|---|
+| B-refl, dev (17fb42) | 100% → 100% | 11 of 11 | 5 of 5 | 5 of 5 | 10 of 11 |
+| B-noise4, dev (10954b) | 100% → 100% | 11 of 11 | 5 of 5 | 5 of 5 | 10 of 11 |
+| B-refl-noise4, dev (0b8e84) | 100% → 100% | 11 of 11 | 5 of 5 | 5 of 5 | 10 of 11 |
+| B-refl, visible-test (514d56) | 100% → 100% | 32 of 32 | 14 of 14 | 14 of 16 | 29 of 32 |
+| B-noise4, visible-test (07ed96) | 100% → 100% | 32 of 32 | 14 of 14 | 14 of 15 | 29 of 32 |
+| B-refl-noise4, visible-test (1e4fe4) | 100% → 100% | 32 of 32 | 14 of 14 | 14 of 16 | 29 of 32 |
+
+  - No net score, recall or precision moved, and no S1 or S2 result changed. Every cited label is still cited correctly when counted over every label with a gold citation, not only matched ones.
+  - The off-label citations are all on T4 findings that cite a second section beside the gold one (D-037: 3.3 with 3.2; D-030: 3.2 with 2.2). The off-label rule allows this because they do not outnumber the gold ones. B's own visible-test runs show the same pattern (14 of 14 and 14 of 16 per complete run).
+  - The "versions" count is now 2 for each MeMo system on dev as well as visible-test. The count reads every committed bundle of the system, and the two splits ran with different caps (`MEMO_BUDGET`), which are part of the configuration hash.
+- **What we learned.** The decision above stands. Under the stricter scorer the three configurations still tie B on accuracy and citations, so the comparison still rests on retrieval coverage and cost.

@@ -1,10 +1,10 @@
 # B on visible-test: extra rows (3 runs)
 
-| Run | Prompt | Net | Recall (w) | Matched | Precision | False alarms | First pass valid | Rescued (tp) | Dropped | Needs human (issue/clean/decoy) | Coverage | Turns | p50 / p95 per deal | p95 per call | Cost |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 3dd5b8 | b-v3 | 91.4% | 91.4% | 29 of 32 | 100.0% | 0 of 8 | 29 of 31 | 2 of 2 | 1 | 3/1/0 | 215 of 215 | 3.63 | 16.9 s / 24.0 s | 10.3 s | $1.6164 |
-| dc3917 | b-v3 | 100.0% | 100.0% | 32 of 32 | 100.0% | 0 of 8 | 33 of 35 | 2 of 2 | 1 | 2/0/0 | 238 of 238 | 3.57 | 17.9 s / 23.3 s | 10.6 s | $1.7506 |
-| 9fdab1 | b-v3 | 100.0% | 100.0% | 32 of 32 | 100.0% | 0 of 8 | 32 of 35 | 3 of 3 | 1 | 2/0/0 | 238 of 238 | 3.77 | 16.8 s / 24.0 s | 10.8 s | $1.7667 |
+| Run | Prompt | Net | Recall (w) | Matched | Precision | False alarms | Cited labels right | Citations on a gold section | First pass valid | Rescued (tp) | Dropped | Needs human (issue/clean/decoy) | Coverage | Turns | p50 / p95 per deal | p95 per call | Cost |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 3dd5b8 | b-v3 | 91.4% | 91.4% | 29 of 32 | 100.0% | 0 of 8 | 13 of 14 | 13 of 14 | 29 of 31 | 2 of 2 | 1 | 3/1/0 | 215 of 215 | 3.63 | 16.9 s / 24.0 s | 10.3 s | $1.6164 |
+| dc3917 | b-v3 | 100.0% | 100.0% | 32 of 32 | 100.0% | 0 of 8 | 14 of 14 | 14 of 16 | 33 of 35 | 2 of 2 | 1 | 2/0/0 | 238 of 238 | 3.57 | 17.9 s / 23.3 s | 10.6 s | $1.7506 |
+| 9fdab1 | b-v3 | 100.0% | 100.0% | 32 of 32 | 100.0% | 0 of 8 | 14 of 14 | 14 of 16 | 32 of 35 | 3 of 3 | 1 | 2/0/0 | 238 of 238 | 3.77 | 16.8 s / 24.0 s | 10.8 s | $1.7667 |
 
 pass^3 on critical labels: 91.7%
 
