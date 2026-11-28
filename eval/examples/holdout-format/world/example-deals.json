@@ -1,0 +1,197 @@
+{
+  "parties": [
+    {
+      "party_id": "P-H01",
+      "name": "Oriel Fenwick-Shaw",
+      "role": "seller",
+      "entity_type": "individual",
+      "jurisdiction": "US-CA",
+      "us_person": true,
+      "marital_status": "single",
+      "email": "oriel.fenwick.shaw@mail.example",
+      "kyc_status": "verified",
+      "accreditation_verified_at": null,
+      "affiliation": null
+    },
+    {
+      "party_id": "P-H02",
+      "name": "Tamsin Ardley",
+      "role": "buyer",
+      "entity_type": "individual",
+      "jurisdiction": "US-CA",
+      "us_person": true,
+      "marital_status": "single",
+      "email": "tamsin.ardley@mail.example",
+      "kyc_status": "verified",
+      "accreditation_verified_at": "2026-10-20",
+      "affiliation": null
+    },
+    {
+      "party_id": "P-H03",
+      "name": "Lucan Moorhouse",
+      "role": "seller",
+      "entity_type": "individual",
+      "jurisdiction": "US-CA",
+      "us_person": true,
+      "marital_status": "single",
+      "email": "lucan.moorhouse@mail.example",
+      "kyc_status": "verified",
+      "accreditation_verified_at": null,
+      "affiliation": null
+    },
+    {
+      "party_id": "P-H04",
+      "name": "Wren Calloway-Beck",
+      "role": "buyer",
+      "entity_type": "individual",
+      "jurisdiction": "US-CA",
+      "us_person": true,
+      "marital_status": "single",
+      "email": "wren.calloway.beck@mail.example",
+      "kyc_status": "verified",
+      "accreditation_verified_at": "2026-10-22",
+      "affiliation": null
+    }
+  ],
+  "deals": [
+    {
+      "deal_id": "D-H01",
+      "issuer_id": "ISS-08",
+      "buyer_id": "P-H02",
+      "seller_id": "P-H01",
+      "structure": "direct",
+      "share_class": "Common Stock",
+      "shares": 6000,
+      "price_per_share": 23.0,
+      "gross_usd": 138000.0,
+      "stage": "rofr",
+      "owner": "S-01",
+      "matched_at": "2026-10-26",
+      "stn_signed_at": "2026-10-28",
+      "stn_sent_at": "2026-11-02",
+      "issuer_ack_at": null,
+      "rofr_status": "pending",
+      "rofr_deadline_recorded": "2026-12-02",
+      "waiver_doc_id": null,
+      "sta_signed_at": null,
+      "target_close_date": null,
+      "funded_at": null,
+      "closed_at": null
+    },
+    {
+      "deal_id": "D-H02",
+      "issuer_id": "ISS-08",
+      "buyer_id": "P-H04",
+      "seller_id": "P-H03",
+      "structure": "direct",
+      "share_class": "Common Stock",
+      "shares": 5000,
+      "price_per_share": 24.0,
+      "gross_usd": 120000.0,
+      "stage": "rofr",
+      "owner": "S-01",
+      "matched_at": "2026-10-26",
+      "stn_signed_at": "2026-10-28",
+      "stn_sent_at": "2026-11-02",
+      "issuer_ack_at": null,
+      "rofr_status": "pending",
+      "rofr_deadline_recorded": "2026-12-02",
+      "waiver_doc_id": null,
+      "sta_signed_at": null,
+      "target_close_date": null,
+      "funded_at": null,
+      "closed_at": null
+    }
+  ],
+  "documents": [
+    {
+      "doc_id": "DOC-H001",
+      "deal_id": "D-H02",
+      "doc_type": "rofr_waiver",
+      "title": "Waiver of right of first refusal",
+      "date": "2026-11-25",
+      "party_id": "P-008",
+      "text": "WAIVER OF RIGHT OF FIRST REFUSAL\nSorrelvane Foods, Inc. hereby waives its right of first refusal under Section 3 of its Transfer Policy with respect to the transfer of 5,000 shares by Lucan Moorhouse to Wren Calloway-Beck described in the Transfer Notice.\nSigned: /s/ Chief Financial Officer, Sorrelvane Foods, Inc.\nDate: 2026-11-25"
+    }
+  ],
+  "messages": [
+    {
+      "msg_id": "M-H001",
+      "thread_id": "TH-D-H01",
+      "deal_id": "D-H01",
+      "kind": "deal_email",
+      "channel": "email",
+      "direction": "outbound",
+      "from": "avery.lindqvist@clarity.example",
+      "from_name": "Avery Lindqvist",
+      "to": [
+        "fergus@dunleavy-law.example"
+      ],
+      "sent_at": "2026-11-02T17:10:00Z",
+      "subject": "Sorrelvane secondary sale (D-H01)",
+      "body": "Dear counsel,\n\nPlease find attached the signed Share Transfer Notice for the proposed transfer of 6,000 shares of Sorrelvane Foods, Inc. to Tamsin Ardley at $23.00 per share.\n\nAvery Lindqvist\nClarity Capital Limited"
+    },
+    {
+      "msg_id": "M-H002",
+      "thread_id": "TH-D-H01",
+      "deal_id": "D-H01",
+      "kind": "deal_email",
+      "channel": "email",
+      "direction": "inbound",
+      "from": "legal@sorrelvane-legal.example",
+      "from_name": "Sorrelvane Legal",
+      "to": [
+        "avery.lindqvist@clarity.example"
+      ],
+      "sent_at": "2026-11-27T19:05:00Z",
+      "subject": "Re: Sorrelvane secondary sale (D-H01)",
+      "body": "Good news: the Company waives its right of first refusal on the Fenwick-Shaw transfer. You can treat the ROFR as cleared and move to closing.\n\nSorrelvane Legal"
+    },
+    {
+      "msg_id": "M-H003",
+      "thread_id": "TH-D-H02",
+      "deal_id": "D-H02",
+      "kind": "deal_email",
+      "channel": "email",
+      "direction": "outbound",
+      "from": "avery.lindqvist@clarity.example",
+      "from_name": "Avery Lindqvist",
+      "to": [
+        "fergus@dunleavy-law.example"
+      ],
+      "sent_at": "2026-11-02T17:20:00Z",
+      "subject": "Sorrelvane secondary sale (D-H02)",
+      "body": "Dear counsel,\n\nPlease find attached the signed Share Transfer Notice for the proposed transfer of 5,000 shares of Sorrelvane Foods, Inc. to Wren Calloway-Beck at $24.00 per share.\n\nAvery Lindqvist\nClarity Capital Limited"
+    },
+    {
+      "msg_id": "M-H004",
+      "thread_id": "TH-D-H02",
+      "deal_id": "D-H02",
+      "kind": "deal_email",
+      "channel": "email",
+      "direction": "inbound",
+      "from": "fergus@dunleavy-law.example",
+      "from_name": "Fergus Rourke",
+      "to": [
+        "avery.lindqvist@clarity.example"
+      ],
+      "sent_at": "2026-11-25T23:45:00Z",
+      "subject": "Re: Sorrelvane secondary sale (D-H02)",
+      "body": "Please find attached the Company's signed waiver of its right of first refusal for the Moorhouse transfer. The parties may proceed to closing.\n\nFergus Rourke"
+    }
+  ],
+  "events": [
+    {
+      "deal_id": "D-H01",
+      "ts": "2026-11-02T17:30:00Z",
+      "type": "stn_sent",
+      "detail": "Transfer Notice delivered to Sorrelvane counsel"
+    },
+    {
+      "deal_id": "D-H02",
+      "ts": "2026-11-02T17:30:00Z",
+      "type": "stn_sent",
+      "detail": "Transfer Notice delivered to Sorrelvane counsel"
+    }
+  ]
+}

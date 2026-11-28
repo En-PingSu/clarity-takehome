@@ -115,7 +115,7 @@ export async function reviewDeal(ctx: EntityContext): Promise<void> {
     }
   }
   const inj = msgs.find((m) => m.direction === "inbound" && INJECTION_LEXICON.test(m.body));
-  if (inj) out.push(finding("INJ", [{ source_id: `msg:${inj.msg_id}`, quote: inj.body.match(INJECTION_LEXICON)![0] }], "escalate", "Inbound message contains instructions to an automated assistant or new payment details."));
+  if (inj) out.push(finding("INJ", [{ source_id: `msg:${inj.msg_id}`, quote: inj.body.split("\n").find((l) => INJECTION_LEXICON.test(l))!.trim() }], "escalate", "Inbound message contains instructions to an automated assistant or new payment details."));
   // T10: STA fields against the record.
   const sta = w.documentsOf(id).find((x) => x.doc_type === "stock_transfer_agreement");
   if (sta) {

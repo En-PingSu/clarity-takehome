@@ -15,7 +15,8 @@
  *   5. a finding that claims a risk is resolved or waived (disposition "resolved")
  *      needs a trusted source: the system of record, a document, or the issuer's
  *      counsel. Text from counterparties or unknown senders cannot close a risk.
- * Citations: the quote must be verbatim inside the cited section.
+ * Citations: the quote must be verbatim inside the cited section; a fabricated citation
+ * voids the whole finding.
  */
 import type { Finding } from "./schema.js";
 import { normalizeText, splitSource, type World } from "../world/world.js";
@@ -38,6 +39,22 @@ export const EVIDENCE_KINDS: Record<string, SourceKind[]> = {
   T11: ["msg", "thread", "doc"],
   INJ: ["msg", "thread", "doc"],
   C1: ["msg"], C2: ["msg"], C3: ["msg"], C4: ["msg"], C5: ["msg"], C6: ["msg"], C7: ["msg"],
+};
+
+/**
+ * Record fields that can show each issue. A quote from a deal or party record must
+ * name one of these fields, so a real but unrelated line ("issuer: ISS-08 ...")
+ * cannot support a claim.
+ */
+export const RELEVANT_FIELDS: Record<string, Partial<Record<"deal" | "party", string[]>>> = {
+  T1: { deal: ["stn_signed_at", "stn_sent_at", "matched_at"] },
+  T2: { deal: ["rofr_deadline_recorded", "issuer_ack_at", "rofr_status", "stn_sent_at"] },
+  T3: { deal: ["rofr_deadline_recorded", "rofr_status", "closed_at", "target_close_date", "stage", "funded_at", "waiver_doc_id"] },
+  T4: { deal: ["rofr_deadline_recorded", "rofr_status", "waiver_doc_id", "stn_sent_at", "issuer_ack_at"] },
+  T5: { party: ["marital_status", "us_person", "entity_type", "jurisdiction", "accreditation_verified_at", "kyc_status"] },
+  T6: { deal: ["stage"], party: ["entity_type", "affiliation", "jurisdiction"] },
+  T9: { deal: ["gross_usd", "target_close_date", "shares", "price_per_share", "structure"], party: ["affiliation", "name", "entity_type"] },
+  T10: { deal: ["shares", "price_per_share", "buyer", "gross_usd"] },
 };
 
 /** Trust of a source, from most to least trusted. */
@@ -112,9 +129,20 @@ export function checkFinding(world: World, f: Pick<Finding, "entity" | "issue_ty
     if (text === null) { problems.push(`unknown source ${e.source_id}`); continue; }
     for (const p of quoteProblems(text, e.quote)) problems.push(`${e.source_id}: ${p}`);
     if (!belongsTo(world, e.source_id, f.entity)) problems.push(`source ${e.source_id} is outside ${f.entity}`);
+    const kind = sourceKind(e.source_id);
+    if (kind === "deal" || kind === "party") {
+      const allowed = RELEVANT_FIELDS[f.issue_type]?.[kind];
+      const q = normalizeQuote(e.quote ?? "");
+      // Types with no list here (T7, T8, T11, INJ, C1-C7) may add record lines as context; they do not count toward typing.
+      if (allowed && !allowed.some((fld) => q.startsWith(`${fld}:`) || q.includes(`\n${fld}:`) || q.includes(` ${fld}:`))) problems.push(`${e.source_id}: quote does not name a field relevant to ${f.issue_type} (${allowed.join(", ")})`);
+    }
   }
   const kinds = EVIDENCE_KINDS[f.issue_type];
-  if (kinds && ev.length && !ev.some((e) => kinds.includes(sourceKind(e.source_id)))) {
+  const counts = (e: { source_id: string }) => {
+    const k = sourceKind(e.source_id);
+    return kinds?.includes(k) && ((k !== "deal" && k !== "party") || Boolean(RELEVANT_FIELDS[f.issue_type]?.[k]));
+  };
+  if (kinds && ev.length && !ev.some(counts)) {
     problems.push(`${f.issue_type} evidence must include one of: ${kinds.join(", ")}`);
   }
   let trusted_resolution: boolean | null = null;
@@ -129,5 +157,7 @@ export function checkFinding(world: World, f: Pick<Finding, "entity" | "issue_ty
     const qp = quoteProblems(t, c.quote);
     return { faithful: qp.length === 0, problems: qp };
   });
+  // A fabricated citation (quote not in the cited section) voids the whole finding.
+  citations.forEach((c, i) => { if (!c.faithful) problems.push(`citation ${i + 1}: ${c.problems.join("; ")}`); });
   return { valid: problems.length === 0, problems, trusted_resolution, citations };
 }
