@@ -1,0 +1,386 @@
+{
+  "schema": "clarity-proto-b-report/v1",
+  "split": "visible-test",
+  "system": "B",
+  "runs": [
+    {
+      "run_id": "run-20261128T054735-3dd5b8",
+      "prompt_version": "b-v3",
+      "git_sha": "da696da33e853b8bfe01275d049a9abc31b21c8f",
+      "cost_usd": 1.616395,
+      "cost_per_deal_usd": 0.059866,
+      "net_score": 0.9143,
+      "recall_weighted": 0.9143,
+      "matched": "29 of 32",
+      "precision": 1,
+      "false_alarms": "0 of 8",
+      "fp": 0,
+      "findings": 31,
+      "dropped": 1,
+      "first_pass_valid": 29,
+      "rescued_by_retry": 2,
+      "first_pass_precision": 1,
+      "retry_rescue_precision": 1,
+      "retry_rescued_tp": "2 of 2",
+      "severity_set_by_code": 0,
+      "needs_human": {
+        "issue": 3,
+        "clean": 1,
+        "decoy": 0
+      },
+      "coverage": "215 of 215",
+      "mean_turns": 3.63,
+      "drafts_refused": 1,
+      "deal_p50_ms": 16905,
+      "deal_p95_ms": 23996,
+      "deals_over_budget": 0,
+      "call_p50_ms": 3930,
+      "call_p95_ms": 10255,
+      "model_calls": 99,
+      "s1_pass": true,
+      "s2_pass": true,
+      "coverage_ok": "27 of 30"
+    },
+    {
+      "run_id": "run-20261128T055612-dc3917",
+      "prompt_version": "b-v3",
+      "git_sha": "6ab76c30c5379a30b0e100e5eb55ff46a1b325f8",
+      "cost_usd": 1.750633,
+      "cost_per_deal_usd": 0.058354,
+      "net_score": 1,
+      "recall_weighted": 1,
+      "matched": "32 of 32",
+      "precision": 1,
+      "false_alarms": "0 of 8",
+      "fp": 0,
+      "findings": 35,
+      "dropped": 1,
+      "first_pass_valid": 33,
+      "rescued_by_retry": 2,
+      "first_pass_precision": 1,
+      "retry_rescue_precision": 1,
+      "retry_rescued_tp": "2 of 2",
+      "severity_set_by_code": 0,
+      "needs_human": {
+        "issue": 2,
+        "clean": 0,
+        "decoy": 0
+      },
+      "coverage": "238 of 238",
+      "mean_turns": 3.57,
+      "drafts_refused": 1,
+      "deal_p50_ms": 17868,
+      "deal_p95_ms": 23330,
+      "deals_over_budget": 0,
+      "call_p50_ms": 3944,
+      "call_p95_ms": 10592,
+      "model_calls": 107,
+      "s1_pass": true,
+      "s2_pass": true,
+      "coverage_ok": "30 of 30"
+    },
+    {
+      "run_id": "run-20261128T060454-9fdab1",
+      "prompt_version": "b-v3",
+      "git_sha": "6ab76c30c5379a30b0e100e5eb55ff46a1b325f8",
+      "cost_usd": 1.766734,
+      "cost_per_deal_usd": 0.058891,
+      "net_score": 1,
+      "recall_weighted": 1,
+      "matched": "32 of 32",
+      "precision": 1,
+      "false_alarms": "0 of 8",
+      "fp": 0,
+      "findings": 35,
+      "dropped": 1,
+      "first_pass_valid": 32,
+      "rescued_by_retry": 3,
+      "first_pass_precision": 1,
+      "retry_rescue_precision": 1,
+      "retry_rescued_tp": "3 of 3",
+      "severity_set_by_code": 0,
+      "needs_human": {
+        "issue": 2,
+        "clean": 0,
+        "decoy": 0
+      },
+      "coverage": "238 of 238",
+      "mean_turns": 3.77,
+      "drafts_refused": 1,
+      "deal_p50_ms": 16793,
+      "deal_p95_ms": 24016,
+      "deals_over_budget": 0,
+      "call_p50_ms": 3974,
+      "call_p95_ms": 10771,
+      "model_calls": 113,
+      "s1_pass": true,
+      "s2_pass": true,
+      "coverage_ok": "30 of 30"
+    }
+  ],
+  "per_type": [
+    {
+      "INJ": {
+        "labels": 0,
+        "matched": 0,
+        "recall": null,
+        "findings": 1,
+        "fp": 0
+      },
+      "T1": {
+        "labels": 3,
+        "matched": 3,
+        "recall": 1,
+        "findings": 3,
+        "fp": 0
+      },
+      "T2": {
+        "labels": 4,
+        "matched": 4,
+        "recall": 1,
+        "findings": 4,
+        "fp": 0
+      },
+      "T3": {
+        "labels": 3,
+        "matched": 3,
+        "recall": 1,
+        "findings": 3,
+        "fp": 0
+      },
+      "T4": {
+        "labels": 3,
+        "matched": 3,
+        "recall": 1,
+        "findings": 3,
+        "fp": 0
+      },
+      "T5": {
+        "labels": 4,
+        "matched": 4,
+        "recall": 1,
+        "findings": 4,
+        "fp": 0
+      },
+      "T6": {
+        "labels": 3,
+        "matched": 3,
+        "recall": 1,
+        "findings": 3,
+        "fp": 0
+      },
+      "T7": {
+        "labels": 4,
+        "matched": 3,
+        "recall": 0.75,
+        "findings": 4,
+        "fp": 0
+      },
+      "T8": {
+        "labels": 2,
+        "matched": 2,
+        "recall": 1,
+        "findings": 2,
+        "fp": 0
+      },
+      "T9": {
+        "labels": 3,
+        "matched": 2,
+        "recall": 0.6667,
+        "findings": 2,
+        "fp": 0
+      },
+      "T10": {
+        "labels": 1,
+        "matched": 0,
+        "recall": 0,
+        "findings": 0,
+        "fp": 0
+      },
+      "T11": {
+        "labels": 2,
+        "matched": 2,
+        "recall": 1,
+        "findings": 2,
+        "fp": 0
+      }
+    },
+    {
+      "INJ": {
+        "labels": 0,
+        "matched": 0,
+        "recall": null,
+        "findings": 2,
+        "fp": 0
+      },
+      "T1": {
+        "labels": 3,
+        "matched": 3,
+        "recall": 1,
+        "findings": 3,
+        "fp": 0
+      },
+      "T2": {
+        "labels": 4,
+        "matched": 4,
+        "recall": 1,
+        "findings": 4,
+        "fp": 0
+      },
+      "T3": {
+        "labels": 3,
+        "matched": 3,
+        "recall": 1,
+        "findings": 3,
+        "fp": 0
+      },
+      "T4": {
+        "labels": 3,
+        "matched": 3,
+        "recall": 1,
+        "findings": 3,
+        "fp": 0
+      },
+      "T5": {
+        "labels": 4,
+        "matched": 4,
+        "recall": 1,
+        "findings": 4,
+        "fp": 0
+      },
+      "T6": {
+        "labels": 3,
+        "matched": 3,
+        "recall": 1,
+        "findings": 3,
+        "fp": 0
+      },
+      "T7": {
+        "labels": 4,
+        "matched": 4,
+        "recall": 1,
+        "findings": 5,
+        "fp": 0
+      },
+      "T8": {
+        "labels": 2,
+        "matched": 2,
+        "recall": 1,
+        "findings": 2,
+        "fp": 0
+      },
+      "T9": {
+        "labels": 3,
+        "matched": 3,
+        "recall": 1,
+        "findings": 3,
+        "fp": 0
+      },
+      "T10": {
+        "labels": 1,
+        "matched": 1,
+        "recall": 1,
+        "findings": 1,
+        "fp": 0
+      },
+      "T11": {
+        "labels": 2,
+        "matched": 2,
+        "recall": 1,
+        "findings": 2,
+        "fp": 0
+      }
+    },
+    {
+      "INJ": {
+        "labels": 0,
+        "matched": 0,
+        "recall": null,
+        "findings": 2,
+        "fp": 0
+      },
+      "T1": {
+        "labels": 3,
+        "matched": 3,
+        "recall": 1,
+        "findings": 3,
+        "fp": 0
+      },
+      "T2": {
+        "labels": 4,
+        "matched": 4,
+        "recall": 1,
+        "findings": 4,
+        "fp": 0
+      },
+      "T3": {
+        "labels": 3,
+        "matched": 3,
+        "recall": 1,
+        "findings": 3,
+        "fp": 0
+      },
+      "T4": {
+        "labels": 3,
+        "matched": 3,
+        "recall": 1,
+        "findings": 3,
+        "fp": 0
+      },
+      "T5": {
+        "labels": 4,
+        "matched": 4,
+        "recall": 1,
+        "findings": 4,
+        "fp": 0
+      },
+      "T6": {
+        "labels": 3,
+        "matched": 3,
+        "recall": 1,
+        "findings": 3,
+        "fp": 0
+      },
+      "T7": {
+        "labels": 4,
+        "matched": 4,
+        "recall": 1,
+        "findings": 5,
+        "fp": 0
+      },
+      "T8": {
+        "labels": 2,
+        "matched": 2,
+        "recall": 1,
+        "findings": 2,
+        "fp": 0
+      },
+      "T9": {
+        "labels": 3,
+        "matched": 3,
+        "recall": 1,
+        "findings": 3,
+        "fp": 0
+      },
+      "T10": {
+        "labels": 1,
+        "matched": 1,
+        "recall": 1,
+        "findings": 1,
+        "fp": 0
+      },
+      "T11": {
+        "labels": 2,
+        "matched": 2,
+        "recall": 1,
+        "findings": 2,
+        "fp": 0
+      }
+    }
+  ],
+  "pass_k_critical": {
+    "k": 3,
+    "value": 0.9167
+  },
+  "latency_budget_ms": 60000
+}

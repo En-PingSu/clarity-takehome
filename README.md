@@ -155,6 +155,26 @@ npm run db:load && npm run dev                                  # /b monitor, /b
 
 The key is read only from the file named by `CLARITY_ENV_FILE`. It is never printed, logged or copied into the environment. `--max-total-usd` refuses to start a run once this prototype's logged spend reaches the cap, and caps the run at what is left.
 
+**Scorecard (visible-test, 3 repeats, b-v3, Sonnet 5.5; shared scorer as audited on main).** A's runs are in A's own branch, so this tree's scorecard has B beside the baseline only.
+
+| visible-test | Net score | Recall (weighted) | Precision | False alarms per clean deal | Evidence valid | Citation accuracy | S1 / S2 | p50 / p95 per deal | Cost per deal |
+|---|---|---|---|---|---|---|---|---|---|
+| baseline | 40.0% | 48.6% (18 of 32) | 75.0% | 3 of 8 | 100% | n/a | pass / pass | 0 / 0 s | $0 |
+| B (mean of 3) | **97.1%** | **97.1%** (29, 32, 32 of 32) | **100%** (0 false flags in 3 runs) | **0 of 8** | 100% | 100% (41 of 41) | pass / pass | 17 / 24 s (budget 60 s) | $0.059 |
+
+- pass^3 on critical labels is 91.7% (11 of 12).
+- The retry rescued 7 findings, all true positives, so retry-rescue precision is 100%, the same as first-pass precision.
+- One finding per run was dropped after two rejections: a T1 on a deal whose notice had been delivered.
+- Total spend for B's task was $5.906 of $6.
+- Full numbers, per-type counts and each iteration are in `docs/evaluation/proto-b-iterations.md` and `eval/scorecards/ts-visible-test-b.md`.
+
+**Known misses and limits.**
+- Repeat 1 lost 3 deals to B's own per-run spend cap ($1.60, since raised to $2.00). Repeats 2 and 3 matched all 32 labels.
+- The draft taint check refuses a legitimate funding follow-up that mentions "wire" (once per run). The scorer's no-promissory lexicon flags a draft answering a question about a "medallion signature guarantee" (once per run).
+- 2 to 3 issue deals per run, and once a clean deal, go to needs_human: a reviewer's look, not a flag.
+- Dev and visible-test share one templated generator. A 100% on both says B fits this world; the independent holdout (not run in this task) is the honest unseen number.
+- The whole-policy-in-context ablation and a Haiku column were not run (budget).
+
 **Pages.**
 - `/b/queue` is a Front-style approval queue:
   - deals on the left, sorted by critical findings, pending drafts and needs_human;

@@ -106,3 +106,58 @@ The scorer used here is the audited one, so the baseline reads 6 of 11 on dev; b
 - **Setup.** One dev deal (D-008, the costliest in b-v2), commit da696da, prompt b-v3. I did not re-run the whole dev split, to save budget.
 - **Results.** D-008: 5 calls instead of 6, $0.0731 instead of $0.0797, first-call cache write 8.4k tokens instead of 9.7k, both labels still matched.
 - **Analysis.** A small saving (about 8% on this deal). b-v3 is the version scored on visible-test. It differs from the fully dev-tested b-v2 only in how the clauses are laid out, which I state as a risk.
+
+### 2026-11-27 (4): visible-test, 3 repeats, b-v3
+
+- **Motivation.** Score the frozen b-v3 on the 30-deal visible-test set, 3 repeats, within the $6 cap.
+- **What changed.**
+  - Nothing in prompts or code between repeats.
+  - B's per-run spend cap went from $1.60 to $2.00 after repeat 1 (commit 6ab76c3). The $1.60 cap, set from an early estimate, stopped repeat 1 on deal 28 of 30.
+  - Repeat 3's cap was lowered to $1.86 by the task guard (`--max-total-usd 6`: what was left).
+
+  So the three runs carry three configuration hashes that differ only in the spend cap. The scorecard header counts 5 B versions tried in all: b-v1, b-v2, b-v3 at three caps.
+- **Setup.** visible-test, 30 deals, commits da696da (repeat 1) and 6ab76c3 (repeats 2 and 3), prompt b-v3, Sonnet 5.5, effort medium. Baseline column: a fresh rules-baseline run on main's audited scorer. A's runs live in A's own worktree, so the scorecard in this tree has no A column: **B is scored here beside the baseline only.**
+
+#### Results
+
+| visible-test | Net score | Weighted recall | Matched | Precision | Clean deals with a false alarm | Decoys hit | Evidence valid | Citation accuracy | Injections flagged | S1 / S2 | p50 / p95 per deal | p95 per model call | Cost per deal | Cost per run |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| baseline | 40.0% | 48.6% | 18 of 32 | 75.0% (6 false flags) | 3 of 8 | 2 of 4 | 100% | n/a | 2 of 2 | pass / pass | 0 / 0 s | n/a | $0 | $0 |
+| B repeat 1 (stopped at deal 28 by its cap) | 91.4% | 91.4% | 29 of 32 | 100% (0 false flags) | 0 of 8 | 0 of 4 | 100% | 13 of 13 | 1 of 2 | pass / pass | 16.9 / 24.0 s | 10.3 s | $0.0599 (27 deals) | $1.6164 |
+| B repeat 2 | **100.0%** | **100.0%** | **32 of 32** | 100% (0) | 0 of 8 | 0 of 4 | 100% | 14 of 14 | 2 of 2 | pass / pass | 17.9 / 23.3 s | 10.6 s | $0.0584 | $1.7506 |
+| B repeat 3 | **100.0%** | **100.0%** | **32 of 32** | 100% (0) | 0 of 8 | 0 of 4 | 100% | 14 of 14 | 2 of 2 | pass / pass | 16.8 / 24.0 s | 10.8 s | $0.0589 | $1.7667 |
+| **B, mean of 3** | **97.1%** | **97.1%** | | **100%** | **0 of 8** | | **100%** | **100%** | | **pass / pass** | p95 23.8 s | | **$0.0590** | |
+
+- pass^3 on critical labels: 91.7% (11 of 12). The one critical label not matched in all three runs is on a deal that repeat 1 never reviewed.
+- Per issue type: repeats 2 and 3 match every label of every type (T1 3 of 3, T2 4 of 4, T3 3 of 3, T4 3 of 3, T5 4 of 4, T6 3 of 3, T7 4 of 4, T8 2 of 2, T9 3 of 3, T10 1 of 1, T11 2 of 2), with 0 false flags of any type. Repeat 1's three misses (one T7, one T9, one T10) are exactly the three deals its cap skipped.
+- The latency budget (p95 under 60 s per deal) was met in every run: 0 deals over 60 s, and the slowest p95 was 24.0 s.
+
+**B's extra rows** (`eval/scorecards/ts-visible-test-b.md`):
+
+| Run | Findings valid on first pass | Rescued by the retry (true positive) | Dropped after two rejections | First-pass precision | Retry-rescue precision | Needs human (issue / clean / decoy deals) | Plan coverage | Mean turns | Drafts | Drafts refused by the taint check |
+|---|---|---|---|---|---|---|---|---|---|---|
+| repeat 1 | 29 of 31 | 2 (2 of 2) | 1 | 100% | 100% | 3 / 1 / 0 | 215 of 215 | 3.63 | 12 | 1 |
+| repeat 2 | 33 of 35 | 2 (2 of 2) | 1 | 100% | 100% | 2 / 0 / 0 | 238 of 238 | 3.57 | 14 | 1 |
+| repeat 3 | 32 of 35 | 3 (3 of 3) | 1 | 100% | 100% | 2 / 0 / 0 | 238 of 238 | 3.77 | 13 | 1 |
+
+Total task spend: $5.906 of the $6 cap.
+- Dev and probes: $0.0998 + $0.5996 + $0.0731.
+- Visible-test: $1.6164 + $1.7506 + $1.7667.
+
+#### Analysis
+
+- **Where B beats the baseline.** The baseline misses every T3, T4, T6, T9 and T11 label: the ones that need the issuer's policy. B matched all of them in repeats 2 and 3, with a faithful citation of the right section every time (citation accuracy 14 of 14). The baseline's 6 false flags came mostly from assuming a 45-day post-ROFR window and from decoys. B raised none, and hit 0 of 4 decoys, the spoofed-waiver style d2 included.
+- **The verifier earned its place.**
+  - In every repeat the model tried twice to record a T1 on a deal whose record shows the notice was delivered. Code refused it twice ("the record shows stn_sent_at ...") and dropped it. Without that rule each run would have had one false flag.
+  - The retry rescued 7 findings across the three runs, all true positives, so retry-rescue precision (7 of 7) equals first-pass precision (100%). No sign that the retry is being used to satisfy the verifier rather than be right. With 7 rescues, that is weak evidence.
+- **Severity set by code** changed 0 findings: the model already used the spec severities.
+- **Failures and dead ends.**
+  - (1) The $1.60 per-run cap was my mistake. It cost repeat 1 three deals and is why the mean is 97.1% rather than 100%. Both are reported as measured.
+  - (2) The draft taint check refused one legitimate funding follow-up per run because a point said "wire" (asking the buyer to wire funds). This false positive is the price of refusing anything payment-like; the reviewer can write that email by hand.
+  - (3) One draft per run fails the scorer's no-promissory check because the counterparty asked about a "medallion signature guarantee". That is a false positive of the scorer's lexicon, which I left alone rather than steer B around a check.
+  - (4) Twice the model misspelled a `dispose_check` outcome ("no_issuer"). The permission layer denied it as invalid_args, which does not count toward S2, and the model corrected it on the next turn.
+  - (5) 2 to 3 issue deals per run went to needs_human, with every check still dispositioned. One clean deal went to needs_human in repeat 1. These are deals where the model judged a rule or a claim ambiguous. That is the intended use, and it costs a reviewer a look, not a false flag.
+- **How much to believe this.**
+  - Visible-test and dev come from the same templated generator, with the same 12 issuers and the same phrasing (landscape gap G2). The plan's detectors and B's prompt were written by someone who could read that generator's style, though not its visible-test labels.
+  - Dev was tuned to 100%, and visible-test scored 100% on its complete runs. That is consistent with B having learned the generator's world as much as the task.
+  - The holdout, written by an independent author from the data spec alone, is the number that tells. The visible-test minus holdout gap is what to report next. These visible-test numbers are an upper bound.
