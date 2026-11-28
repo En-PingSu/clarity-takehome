@@ -11,7 +11,15 @@ import { join } from "node:path";
 import { listBundles } from "../lib/common.js";
 import { realismDir } from "./lib.js";
 
-export const TASK_CAP_USD = Number(process.env.CLARITY_REALISM_CAP_USD ?? 4);
+/** The task cap from CLARITY_REALISM_CAP_USD: unset is US$4; anything else must be a finite number above 0. */
+export function parseCap(v: string | undefined): number {
+  if (v === undefined) return 4;
+  const cap = v.trim() === "" ? NaN : Number(v);
+  if (!Number.isFinite(cap) || cap <= 0) throw new Error(`CLARITY_REALISM_CAP_USD must be a number of US dollars above 0, got ${JSON.stringify(v)}`);
+  return cap;
+}
+
+export const TASK_CAP_USD = parseCap(process.env.CLARITY_REALISM_CAP_USD);
 
 export function realismSpend(): { ledger: number; runs: number; total: number } {
   const dir = realismDir();
