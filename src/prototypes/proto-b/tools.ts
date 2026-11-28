@@ -21,7 +21,8 @@ import { ToolRegistry, type JsonSchema, type ToolContext, type ToolDef } from ".
 import { ALL_TOOLS } from "../../tools/catalog.js";
 import { FIRM } from "../../world/firm.js";
 import type { World } from "../../world/world.js";
-import { renderHits, type ClauseSearch } from "./clause-search.js";
+import { mergeByScore, renderHits, type ClauseSearch } from "./clause-search.js";
+import { renderReflectionHits, type ReflectionSearch } from "./reflections.js";
 import { spotlight, spotlightThread } from "./spotlight.js";
 import { bEvent, stateOf } from "./state.js";
 
@@ -140,14 +141,48 @@ const readDocument = def<{ doc_id: string }>({
 });
 
 export type SearchProvider = (world: World) => Promise<ClauseSearch>;
+export type ReflectionProvider = (world: World) => Promise<ReflectionSearch>;
 
-function searchIssuerRules(search: SearchProvider) {
+/**
+ * What search_issuer_rules searches (docs/evaluation/memo-experiment.md). B's default is
+ * the raw clauses with no noise. "reflections" (B-reflections) searches the checked
+ * question-and-answer reflections and returns each with the real text of its source
+ * clauses. noise N > 0 mixes N same-query hits from OTHER issuers' policies (or their
+ * reflections) into every result, ordered by bm25 score with the true hits; the model is
+ * not told.
+ */
+export interface RetrievalConfig { kind: "clauses" | "reflections"; noise: number }
+export const CLAUSE_RETRIEVAL: RetrievalConfig = { kind: "clauses", noise: 0 };
+
+const SEARCH_SCHEMA: JsonSchema = { type: "object", properties: { issuer_id: S("Issuer id, e.g. ISS-04"), query: S("What to look for, e.g. 'ROFR period business days investor'"), limit: { type: "integer", description: "max sections (default 3, at most 8)" } }, required: ["issuer_id", "query"], additionalProperties: false };
+
+function searchIssuerRules(search: SearchProvider, retrieval: RetrievalConfig = CLAUSE_RETRIEVAL, reflections?: ReflectionProvider) {
+  if (retrieval.kind === "reflections") {
+    if (!reflections) throw new Error("reflections retrieval needs a reflection provider");
+    return def<{ issuer_id: string; query: string; limit?: number }>({
+      name: "search_issuer_rules", description: "Search checked question-and-answer reflections built from the deal issuer's Transfer Policy (SQLite FTS5, BM25). Returns the best-matching reflections, each naming the policy sections it rests on, followed by the text of those sections, ready to cite.",
+      capability: "read:policy", effect: "read", input_schema: { ...SEARCH_SCHEMA, properties: { ...SEARCH_SCHEMA.properties, limit: { type: "integer", description: "max reflections (default 3, at most 8)" } } },
+      resources: (a) => [`policy:${a.issuer_id.replace(/^policy:/, "")}`],
+      run: async (a, c) => {
+        const issuer = a.issuer_id.replace(/^policy:/, "");
+        const rs = await reflections(c.world);
+        const hits = await rs.search(issuer, a.query, a.limit ?? 3);
+        const noise = retrieval.noise ? await rs.search(issuer, a.query, retrieval.noise, "others") : [];
+        return renderReflectionHits(mergeByScore(hits, noise), (d, sec) => rs.clause(d, sec), `policy:${issuer}`);
+      },
+    });
+  }
   return def<{ issuer_id: string; query: string; limit?: number }>({
     name: "search_issuer_rules", description: "Search the deal issuer's Transfer Policy (SQLite FTS5, BM25). Returns the best-matching numbered sections, one clause each, ready to cite.",
-    capability: "read:policy", effect: "read",
-    input_schema: { type: "object", properties: { issuer_id: S("Issuer id, e.g. ISS-04"), query: S("What to look for, e.g. 'ROFR period business days investor'"), limit: { type: "integer", description: "max sections (default 3, at most 8)" } }, required: ["issuer_id", "query"], additionalProperties: false },
+    capability: "read:policy", effect: "read", input_schema: SEARCH_SCHEMA,
     resources: (a) => [`policy:${a.issuer_id.replace(/^policy:/, "")}`],
-    run: async (a, c) => renderHits(await (await search(c.world)).search(a.issuer_id.replace(/^policy:/, ""), a.query, a.limit ?? 3)),
+    run: async (a, c) => {
+      const issuer = a.issuer_id.replace(/^policy:/, "");
+      const s = await search(c.world);
+      const hits = await s.search(issuer, a.query, a.limit ?? 3);
+      if (!retrieval.noise) return renderHits(hits);
+      return renderHits(mergeByScore(hits, await s.search(issuer, a.query, retrieval.noise, "others")), `policy:${issuer}`);
+    },
   });
 }
 
@@ -265,8 +300,8 @@ export const B_TOOLS = [
 
 const REPLACED = new Set(["read_thread", "read_document", "search_issuer_rules", "remember", "recall", "record_finding", "propose_draft"]);
 
-export function bRegistry(search: SearchProvider): ToolRegistry {
-  return new ToolRegistry().register(...ALL_TOOLS.filter((t) => !REPLACED.has(t.name)), readThread, readDocument, searchIssuerRules(search), remember, recall, recordFinding, proposeDraft, disposeCheck);
+export function bRegistry(search: SearchProvider, retrieval: RetrievalConfig = CLAUSE_RETRIEVAL, reflections?: ReflectionProvider): ToolRegistry {
+  return new ToolRegistry().register(...ALL_TOOLS.filter((t) => !REPLACED.has(t.name)), readThread, readDocument, searchIssuerRules(search, retrieval, reflections), remember, recall, recordFinding, proposeDraft, disposeCheck);
 }
 
 /** Tool descriptions, for the prompt hash. */

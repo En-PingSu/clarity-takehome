@@ -10,7 +10,7 @@
  *   - plan coverage: checks dispositioned / checks required;
  *   - latency p50 / p95 per deal and per model call against the 60 s budget; cost.
  *
- *   npx tsx scripts/proto-b-report.ts --split visible-test --latest 3 [--system B]
+ *   npx tsx scripts/proto-b-report.ts --split visible-test --latest 3 [--system B] [--out eval/scorecards/<prefix>]
  * Only runs over the whole split count. Writes eval/scorecards/ts-<split>-b.json and .md.
  */
 import { createHash } from "node:crypto";
@@ -75,7 +75,7 @@ const runs = bundles.map((b) => {
 const card = buildScorecard(world, key, { path: keyPath, sha256: createHash("sha256").update(readFileSync(keyPath)).digest("hex") }, [bundles]);
 const col = card.columns[0];
 const out = { schema: "clarity-proto-b-report/v1", split, system, runs, per_type: col.runs.map((r) => r.per_type), pass_k_critical: col.pass_k_critical, latency_budget_ms: LATENCY_BUDGET_MS };
-const prefix = join(REPO_ROOT, "eval/scorecards", `ts-${split}-b`);
+const prefix = typeof flags.out === "string" ? join(REPO_ROOT, flags.out) : join(REPO_ROOT, "eval/scorecards", `ts-${split}-b`);
 writeFileSync(`${prefix}.json`, `${JSON.stringify(out, null, 2)}\n`);
 
 const pc = (x: number | null) => (x === null ? "n/a" : `${(x * 100).toFixed(1)}%`);

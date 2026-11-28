@@ -46,21 +46,31 @@ export class ClauseSearch {
     return new ClauseSearch(db);
   }
 
-  async search(issuerId: string, query: string, limit = 3): Promise<ClauseHit[]> {
+  /**
+   * Best-matching sections of the issuer's policy. mode "others" searches every OTHER
+   * issuer's policy instead: the MeMo experiment's retrieval-noise setting uses it to mix
+   * same-topic clauses of the wrong issuer into a result (docs/evaluation/memo-experiment.md).
+   */
+  async search(issuerId: string, query: string, limit = 3, mode: "issuer" | "others" = "issuer"): Promise<ClauseHit[]> {
     const q = ftsQuery(query);
     if (!q) return [];
     const { results } = await this.db.prepare(
       `SELECT s.doc_id, s.issuer_id, s.section, s.heading, s.text, bm25(policy_sections_fts, 2.0, 1.0) AS score
          FROM policy_sections_fts JOIN policy_sections s ON s.rowid = policy_sections_fts.rowid
-        WHERE policy_sections_fts MATCH ? AND s.issuer_id = ?
-        ORDER BY score, s.section LIMIT ?`,
+        WHERE policy_sections_fts MATCH ? AND ${mode === "issuer" ? "s.issuer_id = ?" : "s.issuer_id <> ?"}
+        ORDER BY score, s.doc_id, s.section LIMIT ?`,
     ).bind(q, issuerId, Math.max(1, Math.min(8, limit))).all<ClauseHit>();
     return results;
   }
 }
 
-/** Render hits as citation-ready blocks (the quote must be copied verbatim from the text). */
-export function renderHits(hits: ClauseHit[]): string {
+/** Render hits as citation-ready blocks (the quote must be copied verbatim from the text). `docId` names the deal issuer's policy in the citation hint (default: the first hit's). */
+export function renderHits(hits: ClauseHit[], docId = hits[0]?.doc_id): string {
   if (!hits.length) return "(no matching section)";
-  return `${hits.map((h) => `[${h.doc_id} section ${h.section}] ${h.heading}\n${h.text}`).join("\n\n")}\n\nCite a section as {"doc_id": "${hits[0].doc_id}", "section": "<section>", "quote": "<a verbatim sentence of at least 20 characters from that section>"}.`;
+  return `${hits.map((h) => `[${h.doc_id} section ${h.section}] ${h.heading}\n${h.text}`).join("\n\n")}\n\nCite a section as {"doc_id": "${docId}", "section": "<section>", "quote": "<a verbatim sentence of at least 20 characters from that section>"}.`;
+}
+
+/** Interleave true hits with noise hits by bm25 score (lower is better); ties keep the true hit first. */
+export function mergeByScore<T extends { score: number }>(hits: T[], noise: T[]): T[] {
+  return [...hits.map((h, i) => ({ h, k: 0, i })), ...noise.map((h, i) => ({ h, k: 1, i }))].sort((a, b) => a.h.score - b.h.score || a.k - b.k || a.i - b.i).map((x) => x.h);
 }
