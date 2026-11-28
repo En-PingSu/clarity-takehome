@@ -8,6 +8,7 @@ import { decideDraft, type Decision, type RejectReason } from "../obs/approvals.
 import { asDb, type Db } from "../obs/db.js";
 import { bundledWorld } from "../world/bundled.js";
 import { monitorSnapshot } from "./queries.js";
+import { bDealPanes, bMonitorPage, bQueuePage } from "./proto-b-pages.js";
 import { approvalsPage, draftCard, homePage, layout, monitorPage, replayIndex, replayPage, runsPage, scorecardIndex, tracePage } from "./pages.js";
 
 export interface Env {
@@ -40,6 +41,9 @@ export async function handle(req: Request, env: Env): Promise<Response> {
       return Response.json(snap);
     }
     if (req.method === "GET" && path === "/runs") return html(await runsPage(db));
+    if (req.method === "GET" && path === "/b") return html(await bMonitorPage(db));
+    if (req.method === "GET" && path === "/b/queue") return html(await bQueuePage(db, { run: url.searchParams.get("run"), entity: url.searchParams.get("entity") }));
+    if (req.method === "GET" && path === "/b/queue/deal") return html(await bDealPanes(db, url.searchParams.get("run") ?? "", url.searchParams.get("entity") ?? ""));
     let m = /^\/runs\/([\w-]+)$/.exec(path);
     if (req.method === "GET" && m) return html((await tracePage(db, m[1])) ?? layout("Not found", "<h1>No such run</h1>"), 200);
     if (req.method === "GET" && path === "/approvals") return html(await approvalsPage(db));

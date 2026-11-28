@@ -22,7 +22,7 @@ textarea { width: 100%; min-height: 110px; } button { cursor: pointer; }
 .ev.run\\.aborted, .ev.budget_stop, .ev.denied { border-color: var(--bad); }
 .hidden { display: none; }
 </style>${opts.htmx ? `<script src="${HTMX}"></script>` : ""}</head><body><main>
-<nav><a href="/">Home</a><a href="/monitor">Monitor</a><a href="/runs">Runs</a><a href="/approvals">Approvals</a><a href="/replay">Replay</a><a href="/scorecard">Scorecard</a></nav>
+<nav><a href="/">Home</a><a href="/monitor">Monitor</a><a href="/runs">Runs</a><a href="/approvals">Approvals</a><a href="/replay">Replay</a><a href="/scorecard">Scorecard</a><a href="/b">B monitor</a><a href="/b/queue">B queue</a></nav>
 ${body}
 <p class="muted" style="margin-top:24px">Synthetic data only. No real companies, people or messages. Nothing is ever sent: the outbox is a mock.</p>
 </main></body></html>`;
@@ -119,6 +119,7 @@ function eventLine(e: EvRow): string {
     case "approval": text = `${g("clarity.approval.decision")} by ${g("clarity.approval.reviewer")} on ${g("clarity.draft.id")}`; break;
     case "outbox_send": text = `mock send to ${g("clarity.draft.recipient")} (approval ${g("clarity.approval.id")})`; break;
     case "run.start": text = `${g("clarity.system")} ${g("clarity.model")} prompt ${g("clarity.prompt_version")} data ${g("clarity.data_version")} commit ${String(g("clarity.git_sha")).slice(0, 10)}`; break;
+    case "log": text = g("clarity.b.kind") ? `${g("clarity.b.kind")}: ${String(g("clarity.b.json") ?? "").slice(0, 600)}` : `${g("clarity.log.level")}: ${g("clarity.log.message")}`; break;
     default: text = JSON.stringify(a).slice(0, 300);
   }
   const denied = e.event === "tool_call" && g("clarity.permission.decision") === "denied" ? " denied" : "";

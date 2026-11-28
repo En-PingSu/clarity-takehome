@@ -228,3 +228,28 @@ describe("proto-b prompts carry no scorer, label or audit text", () => {
     expect(systemPrompt(world.data.playbook)).not.toMatch(/\b(D|P|M|DOC)-\d{3,4}\b/);
   });
 });
+
+describe("proto-b pages", () => {
+  it("serve the B monitor, the Front-style queue with citations, memory and Slack preview, and approve from the queue", async () => {
+    const { handle } = await import("../src/worker/index.js");
+    const { D1Sink } = await import("../src/obs/recorder.js");
+    const db = openNodeDb(":memory:", { migrationsDir: join(REPO_ROOT, "migrations") });
+    const r = await runPrototype(PROTO_B_MOCK, { world, recorder: new Recorder({ sinks: [new D1Sink(db)], ids: sequentialIds("p") }), entities: dev, split: "dev", git_sha: "test", client: new MockModelClient(world) });
+    const env = { DB: db };
+    const get = async (p: string) => { const res = await handle(new Request(`http://x${p}`), env); expect(res.status, p).toBe(200); return res.text(); };
+    const mon = await get("/b");
+    expect(mon).toContain("p50 / p95 per deal (budget 60 s)");
+    expect(mon).toContain("Plan checks dispositioned");
+    const q = await get(`/b/queue?run=${r.run_id}&entity=deal:D-006`);
+    expect(q).toContain("Slack preview");
+    expect(q).toContain("Deal memory");
+    expect(q).toContain("closing_docs_general");
+    const pane = await get(`/b/queue/deal?run=${r.run_id}&entity=deal:D-012`);
+    expect(pane).toContain("Findings");
+    const trace = await get(`/runs/${r.run_id}`);
+    expect(trace).toContain("coverage:");
+    const draft = r.drafts[0];
+    const res = await handle(new Request(`http://x/approvals/${draft.draft_id}`, { method: "POST", body: new URLSearchParams({ decision: "approve", reviewer: "Tester" }) }), env);
+    expect(await res.text()).toMatch(/approve recorded/);
+  });
+});
