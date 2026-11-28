@@ -192,7 +192,7 @@ if (flags.cite) {
       false_citations: positive ? cits.filter((c) => !c.faithful).length : cits.length,
       off_label: positive ? cits.filter((c) => c.faithful && !c.correct).length : 0,
       off_label_sections: cits.filter((c) => c.faithful && !c.correct).map((c) => c.section),
-      retried, first_pass_false_citations: positive ? first.filter((c) => !c.faithful).length : first.length,
+      retried, first_pass_unfaithful: first.filter((c) => !c.faithful).map(({ section, why, quote }) => ({ section, why, quote })), first_pass_false_citations: positive ? first.filter((c) => !c.faithful).length : first.length,
       first_pass_outcome: positive ? (first.some((c) => c.faithful && c.correct) ? "found_and_cited" : (firstPass ?? answer)?.found ? "cited_wrong_clause" : "missed") : ((firstPass ?? answer)?.found || first.length ? "false_positive" : "correct_none"),
       malformed_citations: malformed, cited_sections: cits.map((c) => c.section), unfaithful: cits.filter((c) => !c.faithful).map(({ section, why, quote }) => ({ section, why, quote })), expected_sections: q.expected, summary: answer?.summary ?? null,
       // Question-level outcome.
@@ -207,7 +207,7 @@ if (flags.cite) {
   writeFileSync(join(dir, `results-${runId}.json`), `${JSON.stringify(out, null, 2)}\n`);
   // --tag <name>: a diagnostic run, kept outside the repo; the committed results stay the full run's.
   if (typeof flags.tag === "string") writeFileSync(join(dir, `results-${flags.tag}-${runId}.json`), `${JSON.stringify(out, null, 2)}\n`);
-  else writeFileSync(join(REALISM_REPO_DIR, "real-rules-results.json"), `${JSON.stringify(out, null, 2)}\n`);
+  else writeFileSync(join(REALISM_REPO_DIR, typeof flags["results-name"] === "string" ? flags["results-name"] : "real-rules-results.json"), `${JSON.stringify(out, null, 2)}\n`);
   console.log(`citation run ${runId}: ${results.length} questions, $${spent.toFixed(4)}`);
 } else {
   writeFileSync(join(REALISM_REPO_DIR, "real-rules-retrieval.json"), `${JSON.stringify({ schema: "clarity-realism-real-rules-retrieval/v1", retrieval: retrievalRows, retrieval_detail: ret }, null, 2)}\n`);

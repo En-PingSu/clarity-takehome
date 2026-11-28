@@ -8,7 +8,7 @@
  * records in the "with retry" columns (the retry only fires on a verifier rejection, so
  * the other questions would run the same way).
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { parseArgs } from "../lib/common.js";
 import { REALISM_REPO_DIR } from "./lib.js";
@@ -45,5 +45,21 @@ const row = (k: string, s: ReturnType<typeof summarize>) => `| ${k} | ${s.positi
 for (const [name, g] of [["First pass", groups(full.citation)], ["With B's verifier retry", groups(withRetry)]] as const) {
   console.log(`\n${name}\n\n| Group | Found and cited the labelled clause | Cited only other clauses | Said none (missed) | No clause: correctly said none | Citations | Faithful | On a labelled clause | Off-label (faithful) | False |\n|---|---|---|---|---|---|---|---|---|---|`);
   for (const [k, s] of g) console.log(row(k, s));
+}
+// EDGAR: the citation step already ran with B's verifier retry, so first pass and after-retry come from one run.
+const edgarPath = join(REALISM_REPO_DIR, "real-rules-results-edgar.json");
+if (existsSync(edgarPath)) {
+  const e = JSON.parse(readFileSync(edgarPath, "utf8")) as { run_id: string; citation: (R & { first_pass_false_citations: number; first_pass_outcome: string })[] };
+  const byKind = [...new Set(e.citation.map((r) => r.kind))].sort().map((k) => [k, e.citation.filter((r) => r.kind === k)] as const);
+  const rows = [...byKind, ["all", e.citation] as const].map(([k, rs]) => ({
+    group: `edgar/${k}`, questions: rs.length,
+    first_pass_found_and_cited: rs.filter((r) => r.first_pass_outcome === "found_and_cited").length, found_and_cited: rs.filter((r) => r.outcome === "found_and_cited").length,
+    retried: rs.filter((r) => r.retried).length, first_pass_false_citations: rs.reduce((a, r) => a + r.first_pass_false_citations, 0), false_citations: rs.reduce((a, r) => a + r.false_citations, 0),
+    citations: rs.reduce((a, r) => a + r.citations, 0), off_label: rs.reduce((a, r) => a + r.off_label, 0),
+  }));
+  (out as Record<string, unknown>).edgar = { run_id: e.run_id, rows };
+  writeFileSync(join(REALISM_REPO_DIR, "real-rules-summary.json"), `${JSON.stringify(out, null, 2)}\n`);
+  console.log("\nEDGAR (self-labelled; one run with B's verifier retry)\n\n| Group | Questions | Found and cited, first pass | Found and cited, after retry | Retried | False citations, first pass | False citations, after retry | Citations | Off-label (faithful) |\n|---|---|---|---|---|---|---|---|---|");
+  for (const r of rows) console.log(`| ${r.group} | ${r.questions} | ${r.first_pass_found_and_cited} | ${r.found_and_cited} | ${r.retried} | ${r.first_pass_false_citations} | ${r.false_citations} | ${r.citations} | ${r.off_label} |`);
 }
 for (const r of out.retried_questions) console.log(`retried ${r.qid}: first run ${r.first_pass}, rerun first pass ${r.rerun_first_pass}, after retry ${r.after_retry}`);

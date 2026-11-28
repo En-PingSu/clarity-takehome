@@ -1,0 +1,899 @@
+{
+  "schema": "clarity-realism-real-rules-results/v1",
+  "run_id": "rr-20261128T072055",
+  "resumed_from": null,
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "prompt_version": "rr-v2",
+  "cost_usd_this_invocation": 0.218,
+  "cost_usd_all_attempts_of_these_questions": 0.218,
+  "retrieval": [
+    {
+      "group": "edgar/rofr",
+      "questions": 12,
+      "hit1": 11,
+      "hit3": 12,
+      "hit5": 12,
+      "mrr": 0.958
+    },
+    {
+      "group": "edgar/cosale",
+      "questions": 6,
+      "hit1": 5,
+      "hit3": 6,
+      "hit5": 6,
+      "mrr": 0.917
+    },
+    {
+      "group": "all/all",
+      "questions": 18,
+      "hit1": 16,
+      "hit3": 18,
+      "hit5": 18,
+      "mrr": 0.944
+    }
+  ],
+  "retrieval_detail": [
+    {
+      "qid": "REAL-E01-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "2.1",
+        "2.1/p2",
+        "2.1/p3",
+        "2.2",
+        "1/p2"
+      ]
+    },
+    {
+      "qid": "REAL-E01-cosale",
+      "source": "edgar",
+      "kind": "cosale",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "2.2/p3",
+        "2.2",
+        "2.1",
+        "1/p2",
+        "2.1/p3"
+      ]
+    },
+    {
+      "qid": "REAL-E02-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "2.1",
+        "2.1/p2",
+        "2.1/p7",
+        "2.1/p3",
+        "2.1/p4"
+      ]
+    },
+    {
+      "qid": "REAL-E02-cosale",
+      "source": "edgar",
+      "kind": "cosale",
+      "positive": true,
+      "rank": 2,
+      "top": [
+        "2.1/p3",
+        "2.1/p7",
+        "2.1/p4",
+        "2.1",
+        "2.3/p2"
+      ]
+    },
+    {
+      "qid": "REAL-E03-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 2,
+      "top": [
+        "8.3.3/p16",
+        "5.3/p29",
+        "431/p7",
+        "7.5/p2",
+        "8.5/p2"
+      ]
+    },
+    {
+      "qid": "REAL-E04-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "4.1",
+        "5.2",
+        "4.1/p2",
+        "5.3",
+        "5.2/p4"
+      ]
+    },
+    {
+      "qid": "REAL-E04-cosale",
+      "source": "edgar",
+      "kind": "cosale",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "5.2",
+        "5.2/p4",
+        "5.1",
+        "5.3",
+        "5.2/p3"
+      ]
+    },
+    {
+      "qid": "REAL-E05-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "2.1",
+        "2.1/p2",
+        "1/p2",
+        "2.2",
+        "2.1/p3"
+      ]
+    },
+    {
+      "qid": "REAL-E05-cosale",
+      "source": "edgar",
+      "kind": "cosale",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "2.2/p3",
+        "2.2",
+        "2.1",
+        "1/p2",
+        "2.1/p2"
+      ]
+    },
+    {
+      "qid": "REAL-E06-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "2.1",
+        "2.1/p2",
+        "2.2",
+        "1/p3",
+        "2.1/p4"
+      ]
+    },
+    {
+      "qid": "REAL-E06-cosale",
+      "source": "edgar",
+      "kind": "cosale",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "2.2/p3",
+        "2.2",
+        "2.1",
+        "1/p2",
+        "2.1/p4"
+      ]
+    },
+    {
+      "qid": "REAL-E07-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "2.1",
+        "2.1/p2",
+        "2.1/p3",
+        "2.2",
+        "1/p3"
+      ]
+    },
+    {
+      "qid": "REAL-E07-cosale",
+      "source": "edgar",
+      "kind": "cosale",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "2.2",
+        "2.2/p4",
+        "2.1",
+        "1/p2",
+        "2.1/p3"
+      ]
+    },
+    {
+      "qid": "REAL-E09-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "4.1/p2",
+        "4.1",
+        "5.15",
+        "6.16/p28",
+        "5.3"
+      ]
+    },
+    {
+      "qid": "REAL-E10-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "9/p4",
+        "9/p6",
+        "9/p5",
+        "9/p8",
+        "16/p12"
+      ]
+    },
+    {
+      "qid": "REAL-E11-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "Article VIII/p11",
+        "Article VIII/p12",
+        "Article VIII/p10",
+        "Article VIII/p5",
+        "preamble/p2"
+      ]
+    },
+    {
+      "qid": "REAL-E12-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "Article VIII/p6",
+        "Article VIII/p5",
+        "Article VIII/p8",
+        "preamble/p2",
+        "Article II/p6"
+      ]
+    },
+    {
+      "qid": "REAL-E13-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "16/p14",
+        "16/p15",
+        "16/p13",
+        "16/p11",
+        "16/p4"
+      ]
+    }
+  ],
+  "citation": [
+    {
+      "qid": "REAL-E01-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "labelled_by": "builder (self-labelled)",
+      "answered": true,
+      "found": true,
+      "turns": 2,
+      "searches": 0,
+      "ms": 5985,
+      "citations": 3,
+      "faithful": 3,
+      "correct": 2,
+      "false_citations": 0,
+      "off_label": 1,
+      "off_label_sections": [
+        "2.1/p2"
+      ],
+      "retried": true,
+      "first_pass_false_citations": 1,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "2.1",
+        "2.1",
+        "2.1/p2"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "2.1"
+      ],
+      "summary": "Yes. The Company has a ROFR over Key Holder transfers and must give notice within 15 days of the Proposed Transfer Notice. Investors have a Secondary Refusal Right, exercisable within 10 days after the Company's deadline, plus a further 10-day undersubscription option.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-E01-cosale",
+      "source": "edgar",
+      "kind": "cosale",
+      "positive": true,
+      "labelled_by": "builder (self-labelled)",
+      "answered": true,
+      "found": true,
+      "turns": 1,
+      "searches": 0,
+      "ms": 2895,
+      "citations": 2,
+      "faithful": 2,
+      "correct": 2,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": false,
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "2.2",
+        "2.2"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "2.2",
+        "2.2/p2",
+        "2.2/p3"
+      ],
+      "summary": "Yes. If Transfer Stock isn't bought under the ROFR, each Investor may join the sale pro rata on the same terms by giving the selling Key Holder written notice within 15 days after the Secondary Notice deadline. Notice alone effects the exercise.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-E02-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "labelled_by": "builder (self-labelled)",
+      "answered": true,
+      "found": true,
+      "turns": 1,
+      "searches": 0,
+      "ms": 2516,
+      "citations": 2,
+      "faithful": 2,
+      "correct": 2,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": false,
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "2.1",
+        "2.1/p2"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "2.1",
+        "2.1/p2"
+      ],
+      "summary": "Yes. Eligible Stockholders hold a right of first refusal over a Prospective Transferor's Transfer Stock. They must exercise within 30 days after the Proposed Transfer Notice. Fully exercising holders then have 10 more days for undersubscribed shares.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-E02-cosale",
+      "source": "edgar",
+      "kind": "cosale",
+      "positive": true,
+      "labelled_by": "builder (self-labelled)",
+      "answered": true,
+      "found": true,
+      "turns": 2,
+      "searches": 0,
+      "ms": 4247,
+      "citations": 2,
+      "faithful": 2,
+      "correct": 2,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": true,
+      "first_pass_false_citations": 1,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "2.1/p4",
+        "2.1/p4"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "2.1/p4",
+        "2.1/p5",
+        "2.1/p6",
+        "2.1/p7"
+      ],
+      "summary": "Yes. Each Investor not exercising its ROFR may elect co-sale, selling the same proportion of its shares on the same terms, by delivering a Co-Sale Notice to the Company and the Prospective Transferor within the Offer Period. Notice effects the exercise.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-E03-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "labelled_by": "builder (self-labelled)",
+      "answered": true,
+      "found": true,
+      "turns": 1,
+      "searches": 0,
+      "ms": 2399,
+      "citations": 2,
+      "faithful": 2,
+      "correct": 2,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": false,
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "5.3/p29",
+        "5.3/p29"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "5.3/p29",
+        "431/p7"
+      ],
+      "summary": "Yes. The Company and/or its assignees have a right of first refusal over any sale or transfer of shares. They can exercise it within 30 days after the transfer Notice is effective.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-E04-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "labelled_by": "builder (self-labelled)",
+      "answered": true,
+      "found": true,
+      "turns": 1,
+      "searches": 0,
+      "ms": 1929,
+      "citations": 2,
+      "faithful": 2,
+      "correct": 2,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": false,
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "4.1",
+        "4.1"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "4.1",
+        "4.1/p2"
+      ],
+      "summary": "Yes. Major Investors have a right of first offer on the Company's New Securities, exercisable within 20 days after the Offer Notice, plus a 10-day over-allotment period for Fully Exercising Investors. They also have a co-sale right on Key Holder transfers (15 days).",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-E04-cosale",
+      "source": "edgar",
+      "kind": "cosale",
+      "positive": true,
+      "labelled_by": "builder (self-labelled)",
+      "answered": true,
+      "found": true,
+      "turns": 1,
+      "searches": 0,
+      "ms": 2317,
+      "citations": 2,
+      "faithful": 2,
+      "correct": 2,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": false,
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "5.2",
+        "5.2"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "5.2",
+        "5.2/p2",
+        "5.2/p3"
+      ],
+      "summary": "Yes. Each Major Investor has a pro rata co-sale right in a Key Holder's proposed transfer. The Key Holder must give notice at least 30 days before closing. Investors elect by written notice to the selling Key Holder within 15 days after the notice deadline.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-E05-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "labelled_by": "builder (self-labelled)",
+      "answered": true,
+      "found": true,
+      "turns": 2,
+      "searches": 0,
+      "ms": 5218,
+      "citations": 2,
+      "faithful": 2,
+      "correct": 2,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": true,
+      "first_pass_false_citations": 1,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "2.1",
+        "2.1/p2"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "2.1",
+        "2.1/p2"
+      ],
+      "summary": "Company has a ROFR over Key Holder transfers, exercisable within 15 days of the Proposed Transfer Notice. Investors have a secondary refusal right, exercisable within 10 days after the Company's notice deadline, plus a further 10-day undersubscription option.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-E05-cosale",
+      "source": "edgar",
+      "kind": "cosale",
+      "positive": true,
+      "labelled_by": "builder (self-labelled)",
+      "answered": true,
+      "found": true,
+      "turns": 1,
+      "searches": 0,
+      "ms": 2149,
+      "citations": 2,
+      "faithful": 2,
+      "correct": 2,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": false,
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "2.2",
+        "2.2"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "2.2",
+        "2.2/p2",
+        "2.2/p3"
+      ],
+      "summary": "Yes. Investors may join a Key Holder's sale pro rata on the same terms if the Transfer Stock isn't bought under the ROFR. They must give the selling Key Holder written notice within 15 days after the Secondary Notice deadline.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-E06-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "labelled_by": "builder (self-labelled)",
+      "answered": true,
+      "found": true,
+      "turns": 1,
+      "searches": 0,
+      "ms": 3030,
+      "citations": 3,
+      "faithful": 3,
+      "correct": 3,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": false,
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "2.1",
+        "2.1/p2",
+        "2.1/p2"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "2.1",
+        "2.1/p2"
+      ],
+      "summary": "Yes. The Company has a ROFR over Key Holder transfers and must exercise it within 15 days of the Proposed Transfer Notice. The majority Class A holder then has 15 days (secondary), and Class B holders have 15 days (tertiary).",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-E06-cosale",
+      "source": "edgar",
+      "kind": "cosale",
+      "positive": true,
+      "labelled_by": "builder (self-labelled)",
+      "answered": true,
+      "found": true,
+      "turns": 1,
+      "searches": 0,
+      "ms": 2640,
+      "citations": 2,
+      "faithful": 2,
+      "correct": 2,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": false,
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "2.2",
+        "2.2"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "2.2",
+        "2.2/p2",
+        "2.2/p3"
+      ],
+      "summary": "Yes. Each Investor may join a Key Holder's sale pro rata on the same terms if the stock isn't bought under the ROFR. It must give the selling Key Holder written notice within 10 days after the Exercising Common B Holder Notice Period expires.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-E07-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "labelled_by": "builder (self-labelled)",
+      "answered": true,
+      "found": true,
+      "turns": 2,
+      "searches": 0,
+      "ms": 6461,
+      "citations": 3,
+      "faithful": 3,
+      "correct": 3,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": true,
+      "first_pass_false_citations": 1,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "2.1",
+        "2.1/p2",
+        "2.1/p2"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "2.1",
+        "2.1/p2"
+      ],
+      "summary": "Company has a ROFR over Key Holder transfers, exercisable within 15 days of the Proposed Transfer Notice. Investors have a secondary refusal right, exercisable within 10 days after the Company's notice deadline. Exercising Investors then have 10 more days for undersubscribed shares.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-E07-cosale",
+      "source": "edgar",
+      "kind": "cosale",
+      "positive": true,
+      "labelled_by": "builder (self-labelled)",
+      "answered": true,
+      "found": true,
+      "turns": 2,
+      "searches": 0,
+      "ms": 3855,
+      "citations": 1,
+      "faithful": 1,
+      "correct": 1,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": true,
+      "first_pass_false_citations": 1,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "2.2"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "2.2",
+        "2.2/p2",
+        "2.2/p3",
+        "2.2/p4"
+      ],
+      "summary": "Yes. If Transfer Stock isn't bought under the ROFR and is to be sold, each Investor may join pro rata on the same terms by written notice to the selling Key Holder within 15 days after the Secondary Notice deadline; notice effects exercise.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-E09-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "labelled_by": "builder (self-labelled)",
+      "answered": true,
+      "found": true,
+      "turns": 1,
+      "searches": 0,
+      "ms": 2242,
+      "citations": 2,
+      "faithful": 2,
+      "correct": 2,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": false,
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "4.1",
+        "4.1"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "4.1",
+        "4.1/p2",
+        "5.3"
+      ],
+      "summary": "Holders have a right of first offer over Company issuances of New Securities (not holder transfers). Holders have 20 calendar days after the Offer Notice mailing to elect; Fully-Exercising Parties get a further 10 days for oversubscription.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-E10-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "labelled_by": "builder (self-labelled)",
+      "answered": true,
+      "found": true,
+      "turns": 1,
+      "searches": 0,
+      "ms": 2556,
+      "citations": 2,
+      "faithful": 2,
+      "correct": 2,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": false,
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "9/p4",
+        "9/p5"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "9/p4",
+        "9/p5"
+      ],
+      "summary": "Yes. Investors and Founders (ROFR Holders) have a pro rata ROFR with 15 Business Days to exercise. Exercising Holders get 10 Business Days for overallotment. The Company then has a secondary ROFR for 30 days after that.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-E11-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "labelled_by": "builder (self-labelled)",
+      "answered": true,
+      "found": true,
+      "turns": 1,
+      "searches": 0,
+      "ms": 2517,
+      "citations": 2,
+      "faithful": 2,
+      "correct": 2,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": false,
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "Article VIII/p10",
+        "Article VIII/p11"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "Article VIII/p10",
+        "Article VIII/p11",
+        "Article VIII/p12"
+      ],
+      "summary": "Yes. The corporation or its assignee(s) has a right of first refusal over transfers of securities (Section 8.13). It may exercise it within 30 days after receiving the Notice, for all but not less than all of the Securities.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-E12-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "labelled_by": "builder (self-labelled)",
+      "answered": true,
+      "found": true,
+      "turns": 1,
+      "searches": 0,
+      "ms": 2840,
+      "citations": 2,
+      "faithful": 2,
+      "correct": 2,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": false,
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "Article VIII/p5",
+        "Article VIII/p6"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "Article VIII/p5",
+        "Article VIII/p6"
+      ],
+      "summary": "The corporation or its assignee(s) holds a right of first refusal over any Share transfer. It has 30 days after receiving the Notice to elect to purchase all the offered Shares. Certain transfers are exempt.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-E13-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "labelled_by": "builder (self-labelled)",
+      "answered": true,
+      "found": true,
+      "turns": 2,
+      "searches": 0,
+      "ms": 4962,
+      "citations": 2,
+      "faithful": 2,
+      "correct": 2,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": true,
+      "first_pass_false_citations": 2,
+      "first_pass_outcome": "cited_wrong_clause",
+      "malformed_citations": false,
+      "cited_sections": [
+        "16/p14",
+        "16/p15"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "16/p14",
+        "16/p15"
+      ],
+      "summary": "The corporation (or its assigns) has a right of first refusal over stockholder transfers of Common Stock, exercisable for 15 business days after receipt of notice. It terminates on July 1, 2029 or at IPO effectiveness, whichever is first.",
+      "outcome": "found_and_cited"
+    }
+  ]
+}

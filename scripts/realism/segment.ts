@@ -6,7 +6,8 @@
  * realism test the synthetic policies never exercised.
  *
  * Rules:
- *   - a heading line starts with "ARTICLE <n>", "Section <n>", or a number such as
+ *   - a heading line starts with "ARTICLE <n>", "Section <n>" (but not a cross-reference
+ *     such as "Section 145 of the General Corporation Law"), or a number such as
  *     "14.", "14.2" or "2.1(a)" followed by text; its number becomes the section id;
  *   - a repeated id gets a suffix (#2, #3);
  *   - a section longer than MAX_CHARS is split at paragraph breaks into parts
@@ -21,7 +22,7 @@ export const MAX_CHARS = 2_500;
 
 export interface Segment { section: string; heading: string; text: string; start: number; end: number }
 
-const HEADING = /^[ \t]*(?:(ARTICLE|Article)[ \t]+([IVXLC]+|\d+)\b|(?:SECTION|Section)[ \t]+(\d+(?:\.\d+)*[a-z]?)\b|(\d{1,2}(?:\.\d{1,2}){0,3})(?:\.|\)|[ \t])(?=[ \t]*[A-Z(])|([IVXL]{1,6})\.[ \t]+(?=[A-Z][A-Z ,&'-]{3,}))/;
+const HEADING = /^[ \t]*(?:(ARTICLE|Article)[ \t]+([IVXLC]+|\d+)\b|(?:SECTION|Section)[ \t]+(\d+(?:\.\d+)*[a-z]?)\b(?!\.?\d)(?![ \t]*(?:of|shall|and|or|to|in|is|are|hereof|above|below|as|has|will|may)\b)|(\d{1,2}(?:\.\d{1,2}){0,3})(?:\.|\)|[ \t])(?=[ \t]*[A-Z(])|([IVXL]{1,6})\.[ \t]+(?=[A-Z][A-Z ,&'-]{3,}))/;
 const ROMAN: Record<string, number> = { I: 1, V: 5, X: 10, L: 50, C: 100 };
 const roman = (r: string) => [...r].reduce((acc, c, i, a) => acc + (ROMAN[c] < (ROMAN[a[i + 1]] ?? 0) ? -ROMAN[c] : ROMAN[c]), 0);
 
@@ -137,6 +138,10 @@ export function quoteIn(quote: string, text: string): boolean {
 
 const ENTITIES: Record<string, string> = { nbsp: " ", amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", rsquo: "'", lsquo: "'", rdquo: '"', ldquo: '"', ndash: "-", mdash: "-", sect: "§", middot: "·", bull: "•", hellip: "..." };
 
+/** Windows-1252 characters for code points 128-159 (EDGAR filings write curly quotes as &#146; and the like). */
+const CP1252: Record<number, string> = { 128: "€", 130: "‚", 131: "ƒ", 132: "„", 133: "…", 134: "†", 135: "‡", 136: "ˆ", 137: "‰", 138: "Š", 139: "‹", 140: "Œ", 142: "Ž", 145: "‘", 146: "’", 147: "“", 148: "”", 149: "•", 150: "–", 151: "—", 152: "˜", 153: "™", 154: "š", 155: "›", 156: "œ", 158: "ž", 159: "Ÿ" };
+const codePoint = (n: number) => CP1252[n] ?? String.fromCodePoint(n);
+
 /** EDGAR exhibit HTML to plain text: block tags become line breaks, entities decoded. Never executes anything. */
 export function htmlToText(html: string): string {
   return html
@@ -145,8 +150,9 @@ export function htmlToText(html: string): string {
     .replace(/<\/(p|div|tr|li|h[1-6]|table|center)>/gi, "\n\n")
     .replace(/<\/t[dh]>/gi, " ")
     .replace(/<[^>]+>/g, "")
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/&#(\d+);/g, (_, n) => codePoint(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => codePoint(parseInt(n, 16)))
+    .replace(/[\u0080-\u009f]/g, (c) => codePoint(c.charCodeAt(0)))
     .replace(/&([a-z]+);/gi, (m, n) => ENTITIES[n.toLowerCase()] ?? m)
     .replace(/[ \t ]+/g, " ")
     .replace(/ *\n */g, "\n")

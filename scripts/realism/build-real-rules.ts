@@ -57,6 +57,11 @@ export const QUESTIONS = {
     question: "Can a party assign or transfer this agreement, or its interest in it, without the other party's consent?",
     query: "assign assignment transfer consent prior written approval",
   },
+  cosale: {
+    category: "(none in CUAD; EDGAR only)",
+    question: "Do other holders have a right of co-sale (to join a holder's sale on the same terms), and how and when must they exercise it?",
+    query: "right of co-sale participate proposed transfer notice same terms exercise days",
+  },
   change_of_control: {
     category: "Change Of Control",
     question: "What happens if a party has a change of control, merger, or sale of all or substantially all of its assets or stock?",
@@ -125,7 +130,7 @@ const negatives = cuad.filter((c) => NEGATIVE_TYPES.test(c.title) && !(answersOf
 });
 
 // ---- EDGAR (hand-downloaded; self-labelled) -------------------------------------------
-interface Filing { n: number; company: string; doc_type: string; filing_date: string; form: string; exhibit: string; url: string; save_as: string; questions: { kind: QKind; expected: string[]; note: string }[] }
+interface Filing { n: number; company: string; doc_type: string; doc_type_confirmed?: string; filing_date: string; form: string; exhibit: string; url: string; save_as: string; questions: { kind: QKind; expected: string[]; note: string }[] }
 const filingsPath = join(REALISM_REPO_DIR, "edgar-filings.json");
 const filings: Filing[] = existsSync(filingsPath) ? JSON.parse(readFileSync(filingsPath, "utf8")).filings : [];
 const edgarDir = sub("downloads", "edgar");
@@ -136,8 +141,8 @@ for (const f of filings) {
   const issuer = `REAL-E${String(f.n).padStart(2, "0")}`;
   const text = htmlToText(readFileSync(p, "utf8"));
   const segs = segment(text);
-  addPolicy(issuer, `${f.company} ${f.doc_type} (${f.form} ${f.exhibit}, filed ${f.filing_date})`, f.filing_date, segs);
-  issuers.push({ issuer_id: issuer, name: f.company, source: "edgar", citation: `${f.company}, ${f.doc_type}, ${f.form} exhibit ${f.exhibit}, filed ${f.filing_date}, ${f.url}` });
+  addPolicy(issuer, `${f.company} ${f.doc_type_confirmed ?? f.doc_type} (${f.form} ${f.exhibit}, filed ${f.filing_date})`, f.filing_date, segs);
+  issuers.push({ issuer_id: issuer, name: f.company, source: "edgar", citation: `${f.company}, ${f.doc_type_confirmed ?? f.doc_type}, ${f.form} exhibit ${f.exhibit}, filed ${f.filing_date}, ${f.url}` });
   edgarLoaded++;
   for (const q of f.questions ?? []) {
     const missing = q.expected.filter((s) => !segs.some((x) => x.section === s));

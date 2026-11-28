@@ -155,5 +155,43 @@
       "off_label": 14,
       "false_citations": 0
     }
+  },
+  "edgar": {
+    "run_id": "rr-20261128T072321",
+    "rows": [
+      {
+        "group": "edgar/cosale",
+        "questions": 6,
+        "first_pass_found_and_cited": 6,
+        "found_and_cited": 6,
+        "retried": 0,
+        "first_pass_false_citations": 0,
+        "false_citations": 0,
+        "citations": 11,
+        "off_label": 0
+      },
+      {
+        "group": "edgar/rofr",
+        "questions": 12,
+        "first_pass_found_and_cited": 11,
+        "found_and_cited": 11,
+        "retried": 1,
+        "first_pass_false_citations": 2,
+        "false_citations": 1,
+        "citations": 27,
+        "off_label": 2
+      },
+      {
+        "group": "edgar/all",
+        "questions": 18,
+        "first_pass_found_and_cited": 17,
+        "found_and_cited": 17,
+        "retried": 1,
+        "first_pass_false_citations": 2,
+        "false_citations": 1,
+        "citations": 38,
+        "off_label": 2
+      }
+    ]
   }
 }

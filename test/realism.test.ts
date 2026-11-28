@@ -56,6 +56,10 @@ describe("htmlToText", () => {
     expect(t).toBe("Section 2.1 Right of First Refusal—the Company's right.\n\n3. Notices\n\na b");
     expect(t).not.toContain("alert");
   });
+
+  it("reads Windows-1252 character references as the quotes they stand for", () => {
+    expect(htmlToText("<p>the Company&#146;s deadline (the &#147;Notice&#148;)</p>")).toBe("the Company\u2019s deadline (the \u201cNotice\u201d)");
+  });
 });
 
 describe("noise seed", () => {

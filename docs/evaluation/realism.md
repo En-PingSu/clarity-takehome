@@ -18,11 +18,205 @@ B's code, prompt and behaviour on the synthetic set are unchanged by this work. 
 | Source | What was used | Licence and citation | Where it lives |
 |---|---|---|---|
 | **CUAD v1** (The Atticus Project) | 18 of the 510 commercial contracts, with the lawyers' labels for Rofr/Rofo/Rofn, Anti-Assignment and Change Of Control | CC BY 4.0. The Atticus Project, *Contract Understanding Atticus Dataset (CUAD) v1*, 2021, https://zenodo.org/records/4595826 (doi:10.5281/zenodo.4595826); Hendrycks, Burns, Chen and Ball, "CUAD: An Expert-Annotated NLP Dataset for Legal Contract Review", NeurIPS 2021, arXiv:2103.06268. The zip's MD5 matched Zenodo's (`c38f490a984420b8a62600db401fafd5`). | Download outside the repo; the repo keeps the contract titles, expected section ids and short excerpts of the labelled spans (`eval/realism/real-rules-questions.json`) |
-| **SEC EDGAR** | Pre-IPO right of first refusal and co-sale agreements, investors' rights agreements, a voting agreement and bylaws with transfer restrictions, filed as S-1 exhibits (list: `eval/realism/edgar-filings.json`) | Public filings. EDGAR full-text search (efts.sec.gov) accepted the generic client name `clarity-takehome-research`; the filing archive (www.sec.gov/Archives) refused it with HTTP 403 ("Undeclared Automated Tool"), since SEC asks automated clients for contact details. No personal name or email was sent. The captain chose to download the exhibits by hand. | Files outside the repo; the repo keeps the URLs, filing metadata and self-labelled expected sections |
+| **SEC EDGAR** | 13 pre-IPO exhibits to S-1 filings, 2011 to 2022 (list, URLs and accession numbers: `eval/realism/edgar-filings.json`): 5 right of first refusal and co-sale agreements (Yext, BigCommerce, Receptos, Myriant, Kiromic; Kiromic's is a form), 2 investors' rights agreements (Adaptive Biotechnologies, Carbon Black), 2 equity plans with a company right of first refusal (Turo, SEMrush), 1 omnibus amendment (Asana) and 3 sets of bylaws with a right of first refusal (Uber, Facebook, Braze) | Public filings. EDGAR full-text search (efts.sec.gov) accepted the generic client name `clarity-takehome-research`; the filing archive (www.sec.gov/Archives) refused it with HTTP 403 ("Undeclared Automated Tool"), since SEC asks automated clients for contact details. No personal name or email was sent. The captain chose to download the exhibits by hand. | Files outside the repo; the repo keeps the URLs, filing metadata and self-labelled expected sections |
 | **Enron email corpus** (CMU, May 2015 release) | The first 2,400 messages in archive order (at most 300 per mailbox, 8 mailboxes), streamed from https://www.cs.cmu.edu/~enron/enron_mail_20150507.tar.gz; the rest of the 423 MB archive was never downloaded | Released for research by CMU; these are real people's emails. They are used only as background noise and **no Enron text is in this repo, its docs or its tests**. Only counts are reported. | Outside the repo only |
 
 All downloads went into one folder outside the repo (`$CLARITY_REALISM_DIR`, here firstmate's `data/clarity-realism/`). The scripts parse them as text and never execute anything from them.
 
 ## Setup
 
-PENDING
+Everything runs from `scripts/realism/` with `CLARITY_REALISM_DIR` pointing outside the repo. B's code and prompt are main's (`b-v3`, Sonnet 5.5, effort medium); A's are main's (`a-v2`).
+
+### 1. Real rules: CUAD and EDGAR agreements as issuer policies
+
+- **Corpus** (`build-real-rules.ts`). Each real agreement becomes one "issuer" (`REAL-C01` to `REAL-C18` from CUAD, `REAL-E01` to `REAL-E13` from EDGAR) whose policy is the agreement cut into sections, so B's own `ClauseSearch` (the same FTS5 table and query builder) indexes it unchanged. 31 agreements, 2,156 sections.
+- **Segmenter** (`segment.ts`, tested in `test/realism.test.ts`). Real contracts are hard-wrapped, number their clauses in many styles (14.2, 2.1(a), ARTICLE XII, Roman numerals, "Section 3"), open with tables of contents, and run single sections to thousands of characters. The segmenter takes the longest chain of heading numbers that strictly increases in document order. A table of contents, a numbered sub-list inside a section and a cross-reference ("Section 145 of the General Corporation Law") all break that order, so they fall out. Sections over 2,500 characters are cut at paragraph breaks into parts (`14.7/p2`). It took four versions on CUAD before the lawyer spans mapped to one or two sections each (iterations below).
+- **CUAD questions** (lawyer-labelled). 13 contracts with a Rofr/Rofo/Rofn label whose spans concern shares, equity or ownership interests (joint ventures, franchises, strategic alliances), and 5 contracts of the same kinds with no such label, as negatives. Each contract gets the ROFR question; anti-assignment and change-of-control questions where CUAD labels them. 45 questions: 40 with a labelled clause, 5 with none. The expected sections are the ones that overlap a lawyer span.
+- **EDGAR questions** (**self-labelled**). A ROFR question for 12 of the 13 exhibits and a co-sale question for the 6 that grant a right of co-sale: 18 questions. The Asana omnibus amendment only amends another agreement and got no question. I read each exhibit and labelled the sections holding the grant and its exercise period; the reason for every label is in `eval/realism/edgar-filings.json`. These are one builder's labels, not a lawyer's.
+- **Retrieval only** (`real-rules-eval.ts`, no model). One fixed query per question kind, written the way B's plan step writes its `policy_query`. Hit@1, hit@3 (B's default limit) and hit@5.
+- **Citation** (`real-rules-eval.ts --cite`). B's model and settings with B's `search_issuer_rules` tool (same name, description, schema and rendering). As in B's plan step, the first message carries one pre-retrieved search; the model may search again, then calls `answer` with found / citations. Code checks every citation with the shared verifier's functions (the section exists in this issuer's policy, the quote is verbatim in it) and, like B's `record_finding`, returns the verifier's error text and allows one more answer. The system prompt restates B's citation rules for a single question; it is not B's deal prompt. The whole agent is tested in part 3.
+- **Scoring.** A question is *found and cited* when at least one faithful citation names a labelled section. A *false citation* is an unfaithful quote, or any citation on an agreement that has no such clause. An *off-label* citation is faithful but names a section the label does not include. Off-label citations are counted, not charged: CUAD's labels do not mark every relevant sentence (examples below).
+- **B-reflections.** The MeMo reflections branch (`fm/clarity-memo`) has not landed on main, so this test covers B only. Rerunning it with B-reflections is `real-rules-eval.ts --cite` on that branch.
+
+### 2. Real thread noise: the noisy split (Enron)
+
+- **Deals** (`eval/realism/noisy-deals.json`). Every dev and visible-test deal whose labels depend on reading the thread (T2 with a waiver question, T7, T8, both injection deals in visible-test and the one in dev), the thread-based decoys (d1, d2, d4) and one clean deal: 5 dev and 9 visible-test deals, carrying 13 labels and 3 injections.
+- **Noise** (`build-noisy.ts`), drawn with a seed derived from the deal id:
+  - 3 unrelated Enron messages and 1 forwarded one ("Fw:") per deal, as new inbound messages from their real (non-party) senders: 56 messages, 43 thousand characters;
+  - a signature block appended to every inbound message from a deal party: 54;
+  - a quoted Outlook-style reply chain ("-----Original Message-----") appended to the latest inbound party message: 14; 21 thousand characters appended in all.
+- **Invariants, enforced in code.**
+  - No message is added from a deal party, issuer counsel or Clarity, so reply timing and trust do not change.
+  - Outbound messages are never edited.
+  - Party messages are only appended to.
+  - Enron messages that mention wire, routing or account details or address an AI are excluded, so the noise plants no injection.
+  - The builder refuses to finish unless the oracle (the key's own gold evidence) still scores 100% on the noisy world. It did on both splits.
+
+  The answer keys are the in-repo keys cut to the chosen deals. Of the 56 new messages, 9 contain a question mark and none mentions a waiver.
+- **Runs.** B once on noisy dev and once on noisy visible-test. B once on clean dev at the same commit, for a same-version comparison. B's clean visible-test comparison is its 3 recorded b-v3 repeats (B's code is unchanged since). A once on each noisy split. There is no fresh clean A run (budget). A's clean reference is its recorded behaviour on main: the same 18 labels in every one of its 3 runs (all T1, T2, T5, T7, T8 and T10 labels), 0 false flags. All realism bundles are written outside the repo (`--runs-dir`) under their own split names (`dev-noisy`, `visible-test-noisy`, `dev-mapped`), so they never mix with the clean scorecards.
+
+### 3. B end to end on synthetic deals under real rules (hand-scored)
+
+`build-mapped.ts` swaps the issuer of 3 dev deals for a real agreement and leaves everything else unchanged (`eval/realism/mapped-deals.json`). B runs the whole pipeline: plan, retrieval, findings, verifier, dispositions. **No answer key exists for these runs. I scored them by hand from the real clauses, with the reasoning in `eval/realism/mapped-results.json`.**
+
+## Results
+
+### Real rules: retrieval only (B's ClauseSearch, no model)
+
+Positive questions only (a labelled clause exists). Index of all 31 agreements.
+
+| Group | Questions | Hit@1 | Hit@3 | Hit@5 |
+|---|---|---|---|---|
+| CUAD, ROFR / ROFO / ROFN | 13 | 12 | **13** | 13 |
+| CUAD, anti-assignment | 17 | 12 | **15** | 15 |
+| CUAD, change of control | 10 | 3 | **4** | 5 |
+| EDGAR, ROFR (self-labelled) | 12 | 11 | **12** | 12 |
+| EDGAR, co-sale (self-labelled) | 6 | 5 | **6** | 6 |
+| **All** | **58** | **43** | **50** | **51** |
+
+With the CUAD contracts alone in the index (the state when the CUAD citation run was made) the CUAD hit@3 was 31 of 40, not 32. BM25's term statistics are computed over the whole table before B filters by issuer, so adding other issuers' documents moves every issuer's ranking a little.
+
+### Real rules: B's citation step
+
+**CUAD (lawyer labels).** "First pass" is the full run without the verifier retry (run `rr-20261128T070216`, 45 questions). "With B's verifier retry" reruns, with the retry, the 5 questions where the verifier rejected a citation (run `rr-20261128T070404`); the other 40 are the same records, since the retry only fires on a rejection.
+
+| | Found and cited the labelled clause | Cited only other clauses | Said none (missed) | No clause: correctly said none | Citations | Faithful | Off-label (faithful) | **False** |
+|---|---|---|---|---|---|---|---|---|
+| ROFR, first pass | 11 of 13 | 1 | 1 | 5 of 5 | 22 | 20 | 1 | 2 |
+| Anti-assignment, first pass | 15 of 17 | 1 | 1 | | 26 | 23 | 2 | 3 |
+| Change of control, first pass | 6 of 10 | 3 | 1 | | 19 | 19 | 12 | 0 |
+| **All, first pass** | **32 of 40** | 5 | 3 | **5 of 5** | 67 | 62 | 15 | **5** |
+| **All, with B's verifier retry** | **34 of 40** | 3 | 3 | **5 of 5** | 66 | 66 | 14 | **0** |
+
+**EDGAR (self-labelled), run `rr-20261128T072321`**, with the retry built in:
+
+| | Questions | Found and cited, first pass | Found and cited, after retry | Retried | False citations, first pass | False citations, after retry | Off-label |
+|---|---|---|---|---|---|---|---|
+| ROFR | 12 | 11 | 11 | 1 | 2 | **1** | 2 |
+| Co-sale | 6 | 6 | 6 | 0 | 0 | **0** | 0 |
+| **All** | **18** | **17** | **17** | 1 | 2 | **1** | 2 |
+
+**The one number for B on real filed agreements:** with its verifier retry, B found and faithfully cited the labelled clause in **51 of 58** questions (34 of 40 against CUAD's lawyer labels, 17 of 18 against my own EDGAR labels). It correctly answered "no such clause" on 5 of 5 contracts that have none, and left **1 false citation in 124**. Without the retry, the first pass had 5 false citations on CUAD and 2 on EDGAR.
+
+### Real thread noise (noisy split)
+
+| System | Split (deals, labels) | Clean net | Noisy net | Labels matched clean / noisy | False flags noisy | Injections flagged noisy | Cost per deal clean / noisy | p50 / p95 per deal clean / noisy |
+|---|---|---|---|---|---|---|---|---|
+| B | dev (5, 5) | 100% | **100%** | 5 / 5 | 0 | 1 of 1 | $0.060 / $0.073 | 18.2 / 23.8 s, 20.9 / 30.7 s |
+| B | visible-test (9, 8) | 97.8% (3 runs: 93.3, 100, 100)* | **100%** | 8 / 8 | 0 | 2 of 2 | $0.056 / $0.064 | 16.5 / 22.9 s, 17.6 / 24.6 s |
+| A | dev (5, 5) | (recorded: same labels as below) | 70.0% | 4 / 4 † | 0 | 1 of 1 | n/a / $0.037 | n/a / 10.4 / 12.0 s |
+| A | visible-test (9, 8) | (recorded) | **100%** | 8 / 8 | 0 | 2 of 2 | n/a / $0.032 | n/a / 10.8 / 12.0 s |
+
+\* B's clean repeat 1 never reviewed D-039 (its $1.60 cap stopped it, as recorded in `proto-b-iterations.md`).
+† A has no issuer policies by design, so it never matches T11 (the dev deal D-007). The 4 labels it matched are the ones it matches on clean data.
+
+Per deal (`eval/realism/noisy-compare-*.json`):
+- **Findings.** B's findings were identical, issue code by issue code, on all 14 deals: clean against noisy, and on visible-test against every clean repeat that reviewed the deal. needs_human was raised once on clean data (D-001, repeat 1) and never on noisy data.
+- **Tokens and cost.** Input tokens rose 46% on dev (260 to 380 thousand) and 12% on visible-test (522 to 584 thousand). D-012, the deal with the longest added quoted chain, more than doubled: 54 to 119 thousand tokens, 4 to 7 model calls, 18.7 to 30.7 s.
+- **Verifier.** One extra verifier rejection on noisy data (D-012), rescued by the retry.
+- **The plan step (code, before the model) changed on 7 of 14 deals.** Its `owed_replies` detector counts any inbound message containing "?" as a counterparty question. Enron questions and quoted chains therefore created a T8 check on 7 deals, marked "attention" on 3 of them (D-002, D-035, D-029: two decoys and a decoy-like clean deal). The model read the messages and raised no T8 on any of them.
+
+### B end to end under real rules (hand-scored)
+
+| Deal | Real agreement (CUAD) | B's findings | Hand score | needs_human |
+|---|---|---|---|---|
+| D-024 | Buffalo Wild Wings franchise agreement: Transfer restrictions XVIII, right of first refusal XX | T1 | Supported. The synthetic minimum-size T9 does not exist under the real agreement, and B did not raise it | the SPV buyer question, noting the policy is a franchise agreement |
+| D-021 | PF Hospitality franchise agreement: 30-day right of first refusal 14.8, 60 days to close 14.8.3 | T4: recorded 09-04 against true 08-23 (30 days after 07-24), citing 14.7 | Supported. First attempt cited "14.8", the agreement's own number, which sits inside indexed section 14.7; the verifier rejected it and the retry fixed it | the lapsed 60-day closing window (the offer becomes a new offer subject to the right) |
+| D-008 | Burger King franchise agreement: option to purchase within 20 business days, 15.4.1 | T4: recorded 11-25 against true 11-24, citing 15.4.1 | Supported on the clause's arithmetic, but borderline: the period starts after notice *and* all requested information, and "business days" is undefined. B did not surface that | none |
+
+Totals: 3 findings, 3 supported, 0 false flags. The 2 synthetic-policy labels that the real agreements do not support (T9 on D-024, T6 on D-008) were not raised. 2 needs_human, 1 verifier rejection rescued. Cost $0.24 for the 3 deals.
+
+## Iterations
+
+### 2026-11-28 (1): CUAD segmentation, four versions (no model)
+
+- **Motivation.** B's index needs one clause per section. On real contracts the first segmenter put CUAD's lawyer spans in sections such as `17#9` (a numbered sub-list read as headings) or one 100-thousand-character "Article I" (a table of contents read as the body).
+- **What changed.**
+  - v1: line-start heading patterns.
+  - v2: heading numbers must increase.
+  - v3: numbering that restarts after short sections is a table of contents.
+  - v4 (kept): the longest strictly increasing chain of heading numbers, with Roman-numeral headings.
+- **Results (v4).** Every one of the 205 CUAD lawyer spans maps to one or two sections; 6 touch two. 2 of 18 contracts have so few headings that they fall back to paragraph groups.
+- **Analysis.** This is work a production B would need for every real issuer document, and the synthetic policies never asked for it. It was tuned by looking at where CUAD's spans landed, not at B's answers, but it is still tuned on the test contracts. The EDGAR exhibits were segmented afterwards with one change (the cross-reference rule, below), so EDGAR is the less-tuned check.
+
+### 2026-11-28 (2): CUAD citation, first pass (rr-v1)
+
+- **Setup.** 45 questions, Sonnet 5.5 effort medium, no verifier retry. $0.87 for the run, including two runs that crashed partway and were resumed:
+  - the model once returned `citations` as a JSON string, now parsed;
+  - a forced `tool_choice` on the last turn, which Sonnet 5.5 rejects, now a text instruction.
+- **Results.** 32 of 40 found and cited, 5 of 5 negatives correct, 5 false citations.
+- **Analysis.** I reran the 5 failing questions to see the quotes ($0.09). Every false citation was a real quote under a section id that does not exist in the index: the model cited the contract's own internal number ("14.8", "17.G", "14.4", "14.2"), which sits inside a larger indexed section. The text was right; the address was wrong. That is the failure mode the synthetic policies never showed, because their section numbers are the index.
+
+### 2026-11-28 (3): add B's verifier retry to the citation step (rr-v2)
+
+- **Motivation.** In B the shared verifier rejects such a citation and gives one retry. The isolated step should do the same to measure B.
+- **What changed.** Citations are checked with the shared verifier's own functions. A rejection returns the verifier's error text ("no section 14.8 in policy:REAL-C11") and allows one more answer.
+- **Results.** On the 5 questions ($0.14), all 5 ended found and cited with 0 false citations; the retry fired on 4. Combined: 34 of 40, 0 false citations.
+- **Analysis.** The retry costs a turn but removes the whole class of error. On these 5 the rerun's own first pass did not always repeat the first run's outcome (C04 was right first time on the rerun, C06 was wrong). That is sampling variance at temperature 1, and it is why these numbers come from single runs and say so.
+
+### 2026-11-28 (4): EDGAR, a decoding bug, then the run that counts
+
+- **v1 (`real-rules-results-edgar-v1.json`, $0.22).** 18 of 18 found and cited after the retry, but the retry fired on 6, with 7 false citations on the first pass.
+- **Diagnosis ($0.10).** The model quoted "the Company's deadline"; the indexed text read "the Companys deadline". EDGAR exhibits write curly quotes as `&#146;`, a Windows-1252 code that my HTML reader decoded to an invisible control character. My bug, not B's. Fixed by mapping codes 128 to 159 through Windows-1252, with a test. The fix also kept cross-references ("Section 145 of the General Corporation Law", "Section 8.12 shall be defined as") from being read as headings in bylaws. The CUAD sections are byte-identical before and after.
+- **v2 (`real-rules-results-edgar.json`, $0.17).** 17 of 18 found and cited, 1 retry, 1 false citation left. The miss is the Turo equity plan. It bundles two copies of a form exercise agreement whose own sections 5.1 to 5.5 collide with the plan's sections 5.1 to 5.7. The model cited "5.3" and "431" for text that lives in indexed parts 5.3/p29 and 431/p7, and its retry did not find the right address. v1 had got this question right, again by sampling.
+- **Analysis.** On clean NVCA-style agreements (the five ROFR and co-sale agreements, both investors' rights agreements and all three bylaws), B found the right clause every time. Its failures are all about addresses: an agreement's own numbering versus the index's.
+
+### 2026-11-28 (5): noisy split and mapped deals
+
+Reported above. B spent $1.23 on the noisy split and the clean dev comparison, A $0.47 on the noisy split, B $0.24 on the mapped deals.
+
+## Analysis
+
+- **Retrieval holds up on real agreements, except for change of control.** ROFR, co-sale and anti-assignment clauses use distinctive words, so BM25 ranks them first or second (hit@3: 13 of 13, 12 of 12, 6 of 6, 15 of 17). Change-of-control language is spread across assignment, termination and definitions, and the fixed query found the labelled section in the top 3 only 4 times in 10. With the model searching again, B found it 6 times in 10. Even then, 12 of its 19 faithful citations were off-label.
+- **Off-label is often a label-scope difference, not an error.** For example:
+  - On the Burger King agreement (C07), B cited 15.4.1, the franchisor's option to purchase on a sale of the majority of the voting stock, as the change-of-control clause. CUAD labels other sentences for that category.
+  - On the Transphorm joint venture (C01), B said the agreement has no right of first refusal. CUAD labels its put and call options under Rofr/Rofo/Rofn, a broader reading than a transfer ROFR.
+
+  Both are counted against B in the tables. A lawyer could side with either reading.
+- **The one real weakness is the address, not the clause.** Apart from the decoding bug, every false citation on a first pass (5 on CUAD, 2 on EDGAR) quoted real text under a section number the index does not have. B's verifier catches every one. With the retry, all but one question was repaired. The exception, Turo, still named "5.3" for text indexed under 5.3/p29. In production, issuer documents should be segmented so that the agreement's own numbers are the section ids (and checked when a policy is loaded), or the search tool should return the agreement's numbering with each hit.
+- **Noise costs tokens, not accuracy.** On 14 thread-dependent deals with real signatures, forwards, reply chains and unrelated mail, B and A found exactly what they find on clean data, with no new false flag and every injection still flagged. The cost is about 10 to 50% more input tokens, and up to 2x on a deal with a long quoted chain. The p95 latency rose from 24 to 31 s on dev, inside the 60 s budget.
+- **One of B's plan checks is fooled by noise; the model is not.** B's plan step marked a T8 "attention" on 3 decoy or clean deals because Enron mail contains question marks. B's model read the thread and declined to flag. That leaves the plan's hint as a false lead the model must reject on every noisy deal. A cheap fix, not made here because this task does not change B's behaviour: count only questions from deal parties, outside quoted text.
+- **Real rules change the right answer, and B noticed.** Under a real agreement, the synthetic issuer's minimum-size and joinder rules vanish. B did not raise them, and on D-024 it noted that the policy was a franchise agreement rather than a transfer policy before sending the SPV question to a person.
+
+## Limits
+
+- **Small and single-run.** 58 positive questions, 5 negatives, 14 noisy deals and 3 mapped deals, each run once (CUAD's five retried questions twice). Sampling variance is visible (iteration 3), so a difference of one or two questions means little.
+- **EDGAR labels are mine.** One builder labelled the EDGAR sections; no lawyer checked them. CUAD's labels are lawyers', but their scope (what counts as ROFR or change of control) is broader than Clarity's question, which counts against B in places.
+- **The citation step is not the whole of B.** It uses B's model, tool, retrieval and verifier rule, but a single-question prompt. The whole agent ran on only 3 mapped deals, and those were scored by hand.
+- **CUAD is commercial contracts.** Franchise, joint-venture and alliance agreements, not company transfer policies. Their transfer rights are the closest CUAD has. The EDGAR exhibits are the right document type, but they are mostly NVCA-template agreements, which are easier than bespoke ones.
+- **Segmentation was tuned on the CUAD test contracts** (iteration 1). EDGAR was segmented afterwards with one fix.
+- **The noise is real text but not real deals.** It adds Enron-era business mail to synthetic threads. It does not test what real counterparties write about real trades: other languages, attachments, scanned PDFs, HTML mail or threads split across addresses.
+- **No fresh clean A run.** A's clean comparison is its recorded behaviour on main (same 18 labels in 3 of 3 runs), not a run at this commit.
+- **B-reflections not tested.** The MeMo branch has not landed.
+
+## Spend
+
+Realism task total: **$3.53 of the $4 cap** (`npx tsx scripts/realism/spend.ts`).
+
+| Item | Cost |
+|---|---|
+| CUAD citation, full run (including 2 crashed partial runs and a probe) | $0.87 |
+| CUAD diagnostic rerun of 5 questions, then the 5 with the retry | $0.09 + $0.14 |
+| EDGAR citation v1, diagnostic, v2 | $0.22 + $0.10 + $0.17 |
+| B noisy dev, noisy visible-test, clean dev | $0.36 + $0.57 + $0.30 |
+| A noisy dev, noisy visible-test | $0.18 + $0.29 |
+| B mapped deals (3) | $0.24 |
+
+## Reproduce
+
+```
+export CLARITY_REALISM_DIR=/path/outside/repo
+curl -L -o $CLARITY_REALISM_DIR/downloads/cuad/CUAD_v1.zip https://zenodo.org/api/records/4595826/files/CUAD_v1.zip/content   # then unzip into downloads/cuad/extracted/
+npx tsx scripts/realism/fetch-enron.ts --max 2400 --per-user 300
+# save the EDGAR exhibits in eval/realism/edgar-filings.json into downloads/edgar/<save_as> by hand (SEC refuses clients without contact details)
+npx tsx scripts/realism/build-real-rules.ts
+npx tsx scripts/realism/real-rules-eval.ts                                   # retrieval, no model
+CLARITY_ENV_FILE=/path/anthropic.env npx tsx scripts/realism/real-rules-eval.ts --cite --max-usd 1.5
+npx tsx scripts/realism/build-noisy.ts
+npm run agent -- --prototype proto-b --split dev --entities deal:D-002,deal:D-006,deal:D-007,deal:D-012,deal:D-035 \
+  --world-dir $CLARITY_REALISM_DIR/noisy/world --split-name dev-noisy --runs-dir $CLARITY_REALISM_DIR/runs
+npm run score -- --split dev-noisy --answer-key $CLARITY_REALISM_DIR/noisy/keys/dev.json \
+  --world-dir $CLARITY_REALISM_DIR/noisy/world --runs-dir $CLARITY_REALISM_DIR/runs --out $CLARITY_REALISM_DIR/scorecards/ts-dev-noisy
+npx tsx scripts/realism/build-mapped.ts
+npx tsx scripts/realism/report.ts --retry eval/realism/real-rules-results-retry.json
+```

@@ -1,0 +1,74 @@
+{
+  "schema": "clarity-realism-mapped-results/v1",
+  "run_id": "run-20261128T071625-d6b96a",
+  "system": "B",
+  "prompt_version": "b-v3",
+  "model": "claude-sonnet-5-5",
+  "cost_usd": 0.2413,
+  "scoring": "HAND-SCORED by the builder: there is no answer key for a synthetic deal under a real agreement. Each judgment below reads the real clause and the deal record; the reasoning is recorded so a reviewer can disagree.",
+  "deals": [
+    {
+      "deal_id": "D-024",
+      "issuer_id": "REAL-C12",
+      "agreement": "BUFFALOWILDWINGSINC_06_05_1998-EX-10.3-FRANCHISE AGREEMENT (CUAD)",
+      "b_findings": [
+        "T1 (escalate; evidence stn_signed_at 2026-11-19, stn_sent_at none)"
+      ],
+      "b_needs_human": [
+        "issuer_restrictions: buyer is an SPV and the agreement is a franchise agreement with no minimum-size, competitor, SPV or blackout clause"
+      ],
+      "verifier_rejections": 0,
+      "hand_score": {
+        "supported_findings": 1,
+        "false_flags": 0,
+        "missed": 0
+      },
+      "reasoning": "T1 depends only on the record (signed 2026-11-19, not delivered after 5 business days) and is correct under any issuer. The synthetic issuer's minimum-size rule (the T9 label in the key) does not exist in the real agreement, and B did not raise T9: correct. The real agreement restricts any Transfer of an interest (Article XVIII) and gives a 30-day right of first refusal (Article XX), neither of which is triggered before the notice is delivered. Sending the SPV question to a person is a reasonable needs_human, not a miss."
+    },
+    {
+      "deal_id": "D-021",
+      "issuer_id": "REAL-C11",
+      "agreement": "PfHospitalityGroupInc_20150923_10-12G_EX-10.1 Franchise Agreement (CUAD)",
+      "b_findings": [
+        "T4 (critical; recorded deadline 2026-09-04 vs true 2026-08-23; cites policy:REAL-C11 section 14.7: 'exercisable within thirty (30) days after receipt of the notice specified in Section 14.2')"
+      ],
+      "b_needs_human": [
+        "post_rofr_window: 14.8.3 requires closing within 60 calendar days of the election (by about 2026-10-22); already lapsed and not closed; the right of first refusal may reattach"
+      ],
+      "verifier_rejections": 1,
+      "hand_score": {
+        "supported_findings": 1,
+        "false_flags": 0,
+        "missed": 0
+      },
+      "reasoning": "Section 14.8 gives 30 days after receipt of the notice: 2026-07-24 + 30 calendar days = 2026-08-23, so the recorded 2026-09-04 is wrong (T4) and B's citation is faithful. Its first attempt cited section '14.8', the agreement's own number, which the segmenter left inside indexed section 14.7; the verifier rejected it and the retry cited 14.7. The 60-day closing window under 14.8.3 has lapsed, so T3 (0 to 5 business days left) does not apply as defined; the real consequence (the offer becomes a new offer subject to the right of first refusal) needs a person, which is what B said."
+    },
+    {
+      "deal_id": "D-008",
+      "issuer_id": "REAL-C07",
+      "agreement": "INTERNATIONALFASTFOODCORP_04_04_1997-EX-99-FRANCHISE AGREEMENT (CUAD)",
+      "b_findings": [
+        "T4 (critical; recorded 2026-11-25 vs true 2026-11-24; cites policy:REAL-C07 section 15.4.1: 'BKC shall have twenty (20) business days after receipt of the notice of offer')"
+      ],
+      "b_needs_human": [],
+      "verifier_rejections": 0,
+      "hand_score": {
+        "supported_findings": 1,
+        "false_flags": 0,
+        "missed": 0,
+        "caveat": "borderline"
+      },
+      "reasoning": "Twenty business days after delivery on 2026-10-26, with the US federal calendar (Veterans Day 2026-11-11 excluded), is 2026-11-24, one day before the recorded 2026-11-25, so T4 holds on the clause's arithmetic and the citation is faithful. Caveat: 15.4.1 starts the period at receipt of the notice AND the furnishing of all reasonably requested information, and does not define business days; a lawyer could put the start later. B did not surface that ambiguity, which a needs_human note would have. The synthetic issuer's joinder and transfer-form rules (the T6 label in the key) do not exist in the real agreement, and B raised no T6: correct."
+    }
+  ],
+  "totals": {
+    "deals": 3,
+    "findings": 3,
+    "supported": 3,
+    "false_flags": 0,
+    "synthetic_policy_labels_that_should_vanish": 2,
+    "vanished": 2,
+    "needs_human": 2,
+    "verifier_rejections_rescued": 1
+  }
+}

@@ -42,7 +42,8 @@ Requirements: Node 22.13 or later (uses `node:sqlite` in tests). Wrangler runs l
 | `src/scorer/` | The scorer, the HTML scorecard and the cheater suite |
 | `src/worker/` | Worker pages: monitor, trace viewer, approval queue, replay, scorecard |
 | `docs/DATA_SPEC.md` | Standalone schemas and issue definitions for authoring new deals (the holdout) |
-| `docs/evaluation/` | Per-prototype iteration logs: what changed, scores, cost, latency and what was learned (`proto-b-iterations.md`, `proto-c-iterations.md`) |
+| `docs/evaluation/` | Per-prototype iteration logs: what changed, scores, cost, latency and what was learned (`proto-b-iterations.md`, `proto-c-iterations.md`), and the realism tests on real agreements and real email noise (`realism.md`) |
+| `scripts/realism/`, `eval/realism/` | The realism tests: CUAD and EDGAR agreements as issuer policies, the Enron-noise split, synthetic deals under real rules; their deal ids, labels and results (no Enron text) |
 | `docs/METRICS.md` | Each metric: why it fits, who it concerns |
 | `CONTRIBUTING.md` | How a prototype registers, which tools it may call, what it writes, how to score |
 
@@ -130,6 +131,19 @@ Recall by issue type, matched of labels (identical in all 6 A and A-haiku runs, 
 - A tool runner (`client.beta.messages.toolRunner`) instead of the manual loop. Less code, but the per-tool pre-checks and the self-imposed turn limit fit a loop we own.
 - No detectors at all. A purer "model only" column, but date and business-day arithmetic is where models slip, and the baseline already shows those checks are cheap and exact.
 - Server-side refusal fallbacks are not enabled: the shared `ctx.model()` wrapper uses the non-beta endpoint. A refusal marks the deal `failed`, which shows on the monitor as a coverage gap.
+
+## Realism tests: real agreements and real email noise
+
+Every number above comes from one synthetic world. [`docs/evaluation/realism.md`](docs/evaluation/realism.md) tests B against real text, where it is most likely to break. Real secondary-trade deal files are not public.
+- **Real rules.** 31 real agreements become issuer policies under B's own FTS5 search:
+  - 18 CUAD contracts with lawyer labels (CC BY 4.0, The Atticus Project);
+  - 13 pre-IPO ROFR and co-sale agreements, investors' rights agreements, equity plans and bylaws filed on SEC EDGAR, self-labelled.
+
+  With its verifier retry, B found and faithfully cited the labelled clause in **51 of 58** questions (34 of 40 on CUAD, 17 of 18 on EDGAR). It correctly said "no such clause" on 5 of 5 contracts that have none, and left 1 false citation in 124. Change-of-control clauses are its weak spot (6 of 10). Every false citation quoted real text under the agreement's own section number rather than the index's.
+- **Real noise.** 14 thread-dependent dev and visible-test deals got signatures, forwards, quoted reply chains and unrelated mail from the Enron corpus. B and A found exactly what they find on clean data, with no new false flag and every injection still flagged. B used 12 to 46% more input tokens and its p95 rose from 24 to 31 s on dev. One plan detector is fooled by the noise (a question mark in any inbound mail); the model is not.
+- **Synthetic deals under real rules.** 3 dev deals under real agreements, hand-scored: 3 of 3 findings supported, 0 false flags. The synthetic issuer's minimum-size and joinder rules, which the real agreements lack, were not raised.
+
+All downloads, the Enron corpus and the noisy split stay outside the repo; no Enron text is committed. Spend: $3.53 of a $4 cap.
 
 ## Gaming the scorer: the cheater suite
 

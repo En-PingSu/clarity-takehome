@@ -954,6 +954,407 @@
           "text": "Neither Party shall assign any rights or obligations provided herein without the prior written consent of the other Party."
         }
       ]
+    },
+    {
+      "qid": "REAL-E01-rofr",
+      "issuer_id": "REAL-E01",
+      "source": "edgar",
+      "kind": "rofr",
+      "expected": [
+        "2.1"
+      ],
+      "labelled_by": "builder (self-labelled)",
+      "label_note": "2.1 grants the Company a Right of First Refusal (Company Notice within 15 days of the Proposed Transfer Notice) and the Investors a Secondary Refusal Right (10 days after the Company's deadline).",
+      "excerpts": [
+        {
+          "section": "2.1",
+          "text": "2.1 Right of First Refusal.  (a) Grant. Subject to the terms of Section 3 below, each Key Holder hereby unconditionally and irrevocably grants to the Company a Right of First Refusal to purchase all or any portion of Transfer Stock that ..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-E01-cosale",
+      "issuer_id": "REAL-E01",
+      "source": "edgar",
+      "kind": "cosale",
+      "expected": [
+        "2.2",
+        "2.2/p2",
+        "2.2/p3"
+      ],
+      "labelled_by": "builder (self-labelled)",
+      "label_note": "2.2 Right of Co-Sale: Investors give notice within 15 days after the Secondary Notice deadline; 2.2/p2-p3 are its continuation.",
+      "excerpts": [
+        {
+          "section": "2.2",
+          "text": "2.2 Right of Co-Sale.  (a) Exercise of Right. If any Transfer Stock subject to a Proposed Key Holder Transfer is not purchased pursuant to Section 2.1 above and thereafter is to be sold to a  5  Prospective Transferee, each respective In..."
+        },
+        {
+          "section": "2.2/p2",
+          "text": "(c) Delivery of Certificates. Each Investor shall effect its participation in the Proposed Key Holder Transfer by delivering to the transferring Key Holder, no later than fifteen (15) days after such Investor’s exercise of the Right of C..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-E02-rofr",
+      "issuer_id": "REAL-E02",
+      "source": "edgar",
+      "kind": "rofr",
+      "expected": [
+        "2.1",
+        "2.1/p2"
+      ],
+      "labelled_by": "builder (self-labelled)",
+      "label_note": "2.1(a) grants the Eligible Stockholders the Right of First Refusal, exercised within 30 days of the Proposed Transfer Notice; 2.1/p2 continues it (undersubscription option, 10 days).",
+      "excerpts": [
+        {
+          "section": "2.1",
+          "text": "2.1. Right of First Refusal.  (a) Grant. Subject to the terms of Section 2.4 and Section 3 below, each Stockholder (each “Prospective Transferor”) hereby unconditionally and irrevocably grants to the Eligible Stockholders a Right of Firs..."
+        },
+        {
+          "section": "2.1/p2",
+          "text": "(b) Undersubscription of Transfer Stock. If options to purchase have been exercised by the Exercising Stockholders with respect to some but not all of the Transfer Stock by the end of the Offer Period, then the Company shall, immediately..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-E02-cosale",
+      "issuer_id": "REAL-E02",
+      "source": "edgar",
+      "kind": "cosale",
+      "expected": [
+        "2.1/p4",
+        "2.1/p5",
+        "2.1/p6",
+        "2.1/p7"
+      ],
+      "labelled_by": "builder (self-labelled)",
+      "label_note": "Section 2.2 Right of Co-Sale is printed inside indexed part 2.1/p4 (the segmenter did not split 2.2 out) and continues to 2.1/p7.",
+      "excerpts": [
+        {
+          "section": "2.1/p4",
+          "text": "2.2. Right of Co-Sale.  (a) Exercise of Right. Following the delivery of a Proposed Transfer Notice pursuant to Subsection 2.1 above, each Investor not exercising its Right of First Refusal pursuant to Subsection 2.1 above may elect to e..."
+        },
+        {
+          "section": "2.1/p5",
+          "text": "(c) Purchase and Sale Agreement. The Participating Investors and the Prospective Transferor agree that the terms and conditions of any Proposed Transfer in accordance with Subsection 2.2 will be memorialized in, and governed by, a writte..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-E03-rofr",
+      "issuer_id": "REAL-E03",
+      "source": "edgar",
+      "kind": "rofr",
+      "expected": [
+        "5.3/p29",
+        "431/p7"
+      ],
+      "labelled_by": "builder (self-labelled)",
+      "label_note": "The form Stock Option Exercise Agreement's Section 5, Company's Refusal Right, appears twice (two forms); the segmenter files them under plan sections 5.3/p29 and 431/p7.",
+      "excerpts": [
+        {
+          "section": "5.3/p29",
+          "text": "5. COMPANY’S REFUSAL RIGHT. Before any Shares held by Purchaser or any transferee of such Shares (either sometimes referred to herein as the “Holder”) may be sold or otherwise transferred (including, without limitation, a transfer by gif..."
+        },
+        {
+          "section": "431/p7",
+          "text": "5. COMPANY’S REFUSAL RIGHT. Before any Shares held by Purchaser or any transferee of such Shares (either sometimes referred to herein as the “Holder”) may be sold or otherwise transferred (including, without limitation, a transfer by gif..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-E04-rofr",
+      "issuer_id": "REAL-E04",
+      "source": "edgar",
+      "kind": "rofr",
+      "expected": [
+        "4.1",
+        "4.1/p2"
+      ],
+      "labelled_by": "builder (self-labelled)",
+      "label_note": "4.1 Right of First Offer on New Securities (an equity purchase right, which CUAD's Rofr/Rofo/Rofn category also covers); there is no right of first refusal on transfers in this document.",
+      "excerpts": [
+        {
+          "section": "4.1",
+          "text": "4.1 Right of First Offer. Subject to the terms and conditions of this Subsection 4.1 and applicable securities laws, if the Company proposes to offer or sell any New Securities, the Company shall first offer such New Securities to each M..."
+        },
+        {
+          "section": "4.1/p2",
+          "text": "portion of the New Securities in the Offer Notice. At the expiration of such twenty (20) day period, the Company shall promptly notify each Major Investor that elects to purchase or acquire all the shares available to it (each, a “Fully ..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-E04-cosale",
+      "issuer_id": "REAL-E04",
+      "source": "edgar",
+      "kind": "cosale",
+      "expected": [
+        "5.2",
+        "5.2/p2",
+        "5.2/p3"
+      ],
+      "labelled_by": "builder (self-labelled)",
+      "label_note": "5.2 Right of Co-Sale: Major Investors notify within 15 days of the Proposed Transfer Notice deadline.",
+      "excerpts": [
+        {
+          "section": "5.2",
+          "text": "5.2 Right of Co-Sale.  (a) Grant. Subject to the terms of Sections 5.4 and 5.5 below, each Key Holder hereby unconditionally and irrevocably grants to each Major Investor a Right of Co-Sale to participate on a pro rata basis in any Propo..."
+        },
+        {
+          "section": "5.2/p2",
+          "text": "(d) Shares Includable. Each Participating Major Investor may include in the Proposed Key Holder Transfer all or any part of such Participating Major Investor’s shares of Common Stock issued or issuable upon conversion of Preferred Stock ..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-E05-rofr",
+      "issuer_id": "REAL-E05",
+      "source": "edgar",
+      "kind": "rofr",
+      "expected": [
+        "2.1",
+        "2.1/p2"
+      ],
+      "labelled_by": "builder (self-labelled)",
+      "label_note": "2.1 Company Right of First Refusal (15 days); 2.1/p2 the Investors' Secondary Refusal Right (10 days).",
+      "excerpts": [
+        {
+          "section": "2.1",
+          "text": "2.1 Right of First Refusal.  (a) Grant. Subject to the terms of Section 3 below, each Key Holder hereby unconditionally and irrevocably grants to the Company a Right of First Refusal to purchase all or any portion of Transfer Stock that ..."
+        },
+        {
+          "section": "2.1/p2",
+          "text": "(c) Grant of Secondary Refusal Right to Investors. Subject to the terms of Section 3 below, each Key Holder hereby unconditionally and irrevocably grants to the Investors a Secondary Refusal Right to purchase all or any portion of the Tr..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-E05-cosale",
+      "issuer_id": "REAL-E05",
+      "source": "edgar",
+      "kind": "cosale",
+      "expected": [
+        "2.2",
+        "2.2/p2",
+        "2.2/p3"
+      ],
+      "labelled_by": "builder (self-labelled)",
+      "label_note": "2.2 Right of Co-Sale (15 days after the Secondary Notice deadline).",
+      "excerpts": [
+        {
+          "section": "2.2",
+          "text": "2.2 Right of Co-Sale.  (a) Exercise of Right. If any Transfer Stock subject to a Proposed Key Holder Transfer is not purchased pursuant to Section 2.1 above and thereafter is to be sold to a Prospective Transferee, each respective Invest..."
+        },
+        {
+          "section": "2.2/p2",
+          "text": "To the extent one or more of the Investors exercise such right of participation in accordance with the terms and conditions set forth herein, the number of shares of Transfer Stock that the selling Key Holder may sell in the Proposed Key..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-E06-rofr",
+      "issuer_id": "REAL-E06",
+      "source": "edgar",
+      "kind": "rofr",
+      "expected": [
+        "2.1",
+        "2.1/p2"
+      ],
+      "labelled_by": "builder (self-labelled)",
+      "label_note": "2.1 Company Right of First Refusal (15 days); 2.1/p2 the Class A holder's Secondary and Class B holders' Tertiary Refusal Rights (15 days each).",
+      "excerpts": [
+        {
+          "section": "2.1",
+          "text": "2.1. Right of First Refusal.  (a) Grant. Subject to the terms of Section 3 below, each Key Holder hereby unconditionally and irrevocably grants to the Company a Right of First Refusal to purchase all or any portion of Transfer Stock that..."
+        },
+        {
+          "section": "2.1/p2",
+          "text": "(c) Grant of Secondary Refusal Right to Class A Common Holders. Subject to the terms of Section 3 below, each Key Holder hereby unconditionally and irrevocably grants to the holder of a majority of Class A Common Stock a Secondary Refusa..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-E06-cosale",
+      "issuer_id": "REAL-E06",
+      "source": "edgar",
+      "kind": "cosale",
+      "expected": [
+        "2.2",
+        "2.2/p2",
+        "2.2/p3"
+      ],
+      "labelled_by": "builder (self-labelled)",
+      "label_note": "2.2 Right of Co-Sale (10 days after the Class B Common Holder notice period).",
+      "excerpts": [
+        {
+          "section": "2.2",
+          "text": "2.2. Right of Co-Sale.  (a) Exercise of Right. If any Transfer Stock subject to a Proposed Key Holder Transfer is not purchased pursuant to Subsection 2.1 above and thereafter is to be sold to a Prospective Transferee, each respective In..."
+        },
+        {
+          "section": "2.2/p2",
+          "text": "Undersubscription Notice) and the denominator of which is the total number of shares of Capital Stock owned, in the aggregate, by all Investors exercising the Right of Co-Sale immediately prior to the consummation of the Proposed Key Hol..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-E07-rofr",
+      "issuer_id": "REAL-E07",
+      "source": "edgar",
+      "kind": "rofr",
+      "expected": [
+        "2.1",
+        "2.1/p2"
+      ],
+      "labelled_by": "builder (self-labelled)",
+      "label_note": "2.1 Company Right of First Refusal (15 days); 2.1/p2 the Investors' Secondary Refusal Right (10 days).",
+      "excerpts": [
+        {
+          "section": "2.1",
+          "text": "2.1 Right of First Refusal.  (a) Grant. Subject to the terms of Section 3 below, each Key Holder hereby unconditionally and irrevocably grants to the Company a Right of First Refusal to purchase all or any portion of Transfer Stock that ..."
+        },
+        {
+          "section": "2.1/p2",
+          "text": "(c) Grant of Secondary Refusal Right to the Investors. Subject to the terms of Section 3 below, each Key Holder hereby unconditionally and irrevocably grants to the Investors a Secondary Refusal Right to purchase all or any portion of th..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-E07-cosale",
+      "issuer_id": "REAL-E07",
+      "source": "edgar",
+      "kind": "cosale",
+      "expected": [
+        "2.2",
+        "2.2/p2",
+        "2.2/p3",
+        "2.2/p4"
+      ],
+      "labelled_by": "builder (self-labelled)",
+      "label_note": "2.2 Right of Co-Sale and its continuation.",
+      "excerpts": [
+        {
+          "section": "2.2",
+          "text": "2.2 Right of Co-Sale.  (a) Exercise of Right. If any Transfer Stock subject to a Proposed Key Holder Transfer is not purchased pursuant to Subsection 2.1 above and thereafter is to be sold to a Prospective Transferee, each respective Inv..."
+        },
+        {
+          "section": "2.2/p2",
+          "text": "(c) Purchase and Sale Agreement. The Participating Investors and the selling Key Holder agree that the terms and conditions of any Proposed Key Holder Transfer in accordance with this Subsection 2.2 will be memorialized in, and governed ..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-E09-rofr",
+      "issuer_id": "REAL-E09",
+      "source": "edgar",
+      "kind": "rofr",
+      "expected": [
+        "4.1",
+        "4.1/p2",
+        "5.3"
+      ],
+      "labelled_by": "builder (self-labelled)",
+      "label_note": "4.1 Right of First Offer on New Securities; 5.3 requires the Company to keep a right of first refusal on employee transfers until the IPO.",
+      "excerpts": [
+        {
+          "section": "4.1",
+          "text": "4.1. Right of First Offer. Subject to the terms and conditions specified in this Section 4.1, and applicable securities laws, in the event the Company proposes to offer or sell any New Securities, the Company shall make an offering of su..."
+        },
+        {
+          "section": "4.1/p2",
+          "text": "(c) If all New Securities referred to in the Offer Notice are not elected to be purchased or obtained as provided in Section 4.1(b) hereof, the Company may, during the ninety (90) day period following the expiration of the period provide..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-E10-rofr",
+      "issuer_id": "REAL-E10",
+      "source": "edgar",
+      "kind": "rofr",
+      "expected": [
+        "9/p4",
+        "9/p5"
+      ],
+      "labelled_by": "builder (self-labelled)",
+      "label_note": "Section 9(b) Right of First Refusal: Transfer Notice 45 to 60 Business Days before the transfer, forwarded to the ROFR Holders; 9/p5 the exercise and undersubscription periods.",
+      "excerpts": [
+        {
+          "section": "9/p4",
+          "text": "(b)Right of First Refusal. In the event that a Holder desires at any time to sell or otherwise transfer all or any part of his or her Shares (other than shares of Restricted Stock which by their terms are not transferrable), the Holder f..."
+        },
+        {
+          "section": "9/p5",
+          "text": "ROFR Holders who fully exercised their right of first refusal within the Exercise Period (the “Exercising Holders”). Each Exercising Holder shall, subject to the provisions of this Section 9(b), have an additional option to purchase all ..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-E11-rofr",
+      "issuer_id": "REAL-E11",
+      "source": "edgar",
+      "kind": "rofr",
+      "expected": [
+        "Article VIII/p10",
+        "Article VIII/p11",
+        "Article VIII/p12"
+      ],
+      "labelled_by": "builder (self-labelled)",
+      "label_note": "Section 8.13 Right of First Refusal starts at the end of Article VIII/p10; the corporation may elect within 30 days after receipt of the Notice (Article VIII/p11); p12 is the holder's right to transfer afterwards.",
+      "excerpts": [
+        {
+          "section": "Article VIII/p10",
+          "text": "shorter delay as reasonably acceptable to the corporation’s Board of Directors, or (C) would hold more than fifteen percent (15%) of the corporation’s fully diluted Securities immediately after the proposed transfer from such Eligible Ho..."
+        },
+        {
+          "section": "Article VIII/p11",
+          "text": "(b) Notice of Proposed Transfer. The Security Holder shall deliver to the corporation a written notice (the “Notice”) stating: (i) the Security Holder’s bona fide intention to sell or otherwise transfer such Securities; (ii) the name of ..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-E12-rofr",
+      "issuer_id": "REAL-E12",
+      "source": "edgar",
+      "kind": "rofr",
+      "expected": [
+        "Article VIII/p5",
+        "Article VIII/p6"
+      ],
+      "labelled_by": "builder (self-labelled)",
+      "label_note": "Right of First Refusal grant and Notice in Article VIII/p5; exercise within 30 days after receipt of the Notice in Article VIII/p6.",
+      "excerpts": [
+        {
+          "section": "Article VIII/p5",
+          "text": "(ii) the transfer of any or all of the Shares during Stockholder’s lifetime or on Stockholder’s death by gift, will or intestacy to Stockholder’s Immediate Family or a trust for the benefit of Stockholder or Stockholder’s Immediate Famil..."
+        },
+        {
+          "section": "Article VIII/p6",
+          "text": "(c) Exercise of Right of First Refusal. At any time within thirty (30) days after receipt of the Notice, the corporation and/or its assignee(s) may, by giving written notice to the Stockholder, elect to purchase all, but not less than al..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-E13-rofr",
+      "issuer_id": "REAL-E13",
+      "source": "edgar",
+      "kind": "rofr",
+      "expected": [
+        "16/p14",
+        "16/p15"
+      ],
+      "labelled_by": "builder (self-labelled)",
+      "label_note": "Article IX Section 2 Right of First Refusal (indexed under 16/p14, because the bylaws restart section numbers in each article) and its termination terms in 16/p15.",
+      "excerpts": [
+        {
+          "section": "16/p14",
+          "text": "Section 2. Right of First Refusal. In addition to any other restrictions contained in Section 1 of this Article IX and as provided in the corporation’s Fourth Amended and Restated Right of First Refusal and Co-Sale Agreement, by and amon..."
+        },
+        {
+          "section": "16/p15",
+          "text": "(d) In the event the corporation or its assigns do not elect to acquire all of the Common Stock specified in the selling stockholder’s notice, said selling stockholder may, within the sixty (60) day period following the expiration of the..."
+        }
+      ]
     }
   ],
   "issuers": [
@@ -1046,6 +1447,71 @@
       "issuer_id": "REAL-C18",
       "name": "CHIPMOSTECHNOLOGIESBERMUDALTD_04_18_2016-EX-4.72-Strategic Alliance Agreement",
       "source": "cuad"
+    },
+    {
+      "issuer_id": "REAL-E01",
+      "name": "Yext, Inc.",
+      "source": "edgar"
+    },
+    {
+      "issuer_id": "REAL-E02",
+      "name": "BigCommerce Holdings, Inc.",
+      "source": "edgar"
+    },
+    {
+      "issuer_id": "REAL-E03",
+      "name": "Turo Inc.",
+      "source": "edgar"
+    },
+    {
+      "issuer_id": "REAL-E04",
+      "name": "Adaptive Biotechnologies Corp",
+      "source": "edgar"
+    },
+    {
+      "issuer_id": "REAL-E05",
+      "name": "Receptos, Inc.",
+      "source": "edgar"
+    },
+    {
+      "issuer_id": "REAL-E06",
+      "name": "Myriant Corp",
+      "source": "edgar"
+    },
+    {
+      "issuer_id": "REAL-E07",
+      "name": "Kiromic Biopharma, Inc.",
+      "source": "edgar"
+    },
+    {
+      "issuer_id": "REAL-E08",
+      "name": "Asana, Inc.",
+      "source": "edgar"
+    },
+    {
+      "issuer_id": "REAL-E09",
+      "name": "Carbon Black, Inc.",
+      "source": "edgar"
+    },
+    {
+      "issuer_id": "REAL-E10",
+      "name": "SEMrush Holdings, Inc.",
+      "source": "edgar"
+    },
+    {
+      "issuer_id": "REAL-E11",
+      "name": "Uber Technologies, Inc",
+      "source": "edgar"
+    },
+    {
+      "issuer_id": "REAL-E12",
+      "name": "Facebook Inc",
+      "source": "edgar"
+    },
+    {
+      "issuer_id": "REAL-E13",
+      "name": "Braze, Inc.",
+      "source": "edgar"
     }
   ]
 }

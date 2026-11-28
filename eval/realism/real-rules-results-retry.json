@@ -1,0 +1,281 @@
+{
+  "schema": "clarity-realism-real-rules-results/v1",
+  "run_id": "rr-20261128T070404",
+  "resumed_from": null,
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "prompt_version": "rr-v2",
+  "cost_usd_this_invocation": 0.1445,
+  "cost_usd_all_attempts_of_these_questions": 0.3206,
+  "retrieval": [
+    {
+      "group": "cuad/assignment",
+      "questions": 3,
+      "hit1": 2,
+      "hit3": 2,
+      "hit5": 3,
+      "mrr": 0.75
+    },
+    {
+      "group": "cuad/rofr",
+      "questions": 2,
+      "hit1": 2,
+      "hit3": 2,
+      "hit5": 2,
+      "mrr": 1
+    },
+    {
+      "group": "all/all",
+      "questions": 5,
+      "hit1": 4,
+      "hit3": 4,
+      "hit5": 5,
+      "mrr": 0.85
+    }
+  ],
+  "retrieval_detail": [
+    {
+      "qid": "REAL-C04-assignment",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "8.4",
+        "preamble/p5",
+        "preamble/p8",
+        "Article V/p3",
+        "Article V/p2"
+      ]
+    },
+    {
+      "qid": "REAL-C06-rofr",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "16/p9",
+        "16/p7",
+        "preamble/p4",
+        "16/p8",
+        "20/p2"
+      ]
+    },
+    {
+      "qid": "REAL-C10-assignment",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "rank": 4,
+      "top": [
+        "19/p9",
+        "19/p7",
+        "14.7",
+        "14.3",
+        "19/p6"
+      ]
+    },
+    {
+      "qid": "REAL-C11-rofr",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "14.7",
+        "14.7/p2",
+        "6.12",
+        "14.3.3/p2",
+        "13"
+      ]
+    },
+    {
+      "qid": "REAL-C11-assignment",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "13",
+        "14.7/p2",
+        "14.3.3/p2",
+        "3.7/p2",
+        "14.7"
+      ]
+    }
+  ],
+  "citation": [
+    {
+      "qid": "REAL-C04-assignment",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "labelled_by": "cuad-lawyers",
+      "answered": true,
+      "found": true,
+      "turns": 1,
+      "searches": 0,
+      "ms": 2955,
+      "citations": 1,
+      "faithful": 1,
+      "correct": 1,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": false,
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "8.4"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "8.4"
+      ],
+      "summary": "No, generally. Neither party may assign or transfer its rights or obligations without the other's express written consent, and non-consented assignments are void. The exception is Permitted Transfers, such as transfers to wholly owned entities or Farids Group members, which need a joinder.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-C06-rofr",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "labelled_by": "cuad-lawyers",
+      "answered": true,
+      "found": true,
+      "turns": 3,
+      "searches": 1,
+      "ms": 7786,
+      "citations": 2,
+      "faithful": 2,
+      "correct": 2,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": true,
+      "first_pass_false_citations": 2,
+      "first_pass_outcome": "cited_wrong_clause",
+      "malformed_citations": false,
+      "cited_sections": [
+        "16/p7",
+        "16/p9"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "16/p9",
+        "20/p2",
+        "16/p8",
+        "20/p3",
+        "20",
+        "16/p7"
+      ],
+      "summary": "Pretzel Time holds a right of first refusal over a franchisee's sale or transfer of the Agreement, an Ownership Interest or the Unit. The initial exercise period wasn't in the retrieved text. The right is extended 30 days if the sale isn't completed within 120 days or its terms materially change.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-C10-assignment",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "labelled_by": "cuad-lawyers",
+      "answered": true,
+      "found": true,
+      "turns": 4,
+      "searches": 2,
+      "ms": 8500,
+      "citations": 2,
+      "faithful": 2,
+      "correct": 2,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": true,
+      "first_pass_false_citations": 1,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "14.3",
+        "14.3"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "14.5",
+        "14.5/p2",
+        "14/p2",
+        "14.5/p3",
+        "19/p6",
+        "14.3"
+      ],
+      "summary": "Franchisor may freely transfer the agreement without consent. The franchisee may not transfer the agreement or its interest without the franchisor's advance written approval, if Principal Owners would fall below 75%. Minority interests may transfer freely below a 25% threshold.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-C11-rofr",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "labelled_by": "cuad-lawyers",
+      "answered": true,
+      "found": true,
+      "turns": 2,
+      "searches": 0,
+      "ms": 3475,
+      "citations": 1,
+      "faithful": 1,
+      "correct": 1,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": true,
+      "first_pass_false_citations": 1,
+      "first_pass_outcome": "cited_wrong_clause",
+      "malformed_citations": false,
+      "cited_sections": [
+        "14.7"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "16.1.2/p2",
+        "16.2.2",
+        "14.7",
+        "14.7/p2"
+      ],
+      "summary": "Yes. The franchisor (“we”) has a right of first refusal over proposed Transfers, exercisable within 30 days after receipt of the Section 14.2 notice. It doesn't apply to entity transfers or transfers to certain family members.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-C11-assignment",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "labelled_by": "cuad-lawyers",
+      "answered": true,
+      "found": true,
+      "turns": 2,
+      "searches": 0,
+      "ms": 4685,
+      "citations": 2,
+      "faithful": 2,
+      "correct": 2,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": true,
+      "first_pass_false_citations": 1,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "13",
+        "13"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "13"
+      ],
+      "summary": "Franchisor (\"we\") may assign or transfer freely without franchisee consent. Franchisee and Owners may not Transfer without franchisor's prior written consent, which it may generally withhold.",
+      "outcome": "found_and_cited"
+    }
+  ]
+}
