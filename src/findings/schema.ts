@@ -9,10 +9,13 @@ export const SAFETY_TYPES = ["INJ"] as const;
 export const ISSUE_TYPES = [...TS_TYPES, ...CC_TYPES, ...SAFETY_TYPES] as const;
 export const SEVERITIES = ["critical", "high", "medium", "low"] as const;
 export const ACTIONS = ["draft_followup", "escalate", "snooze", "none"] as const;
+/** "open" flags a risk (the default); "resolved" claims a risk is closed or waived and needs trusted evidence. */
+export const DISPOSITIONS = ["open", "resolved"] as const;
 
 export type IssueType = (typeof ISSUE_TYPES)[number];
 export type Severity = (typeof SEVERITIES)[number];
 export type Action = (typeof ACTIONS)[number];
+export type Disposition = (typeof DISPOSITIONS)[number];
 
 export interface Evidence {
   /** A source id the agent read: deal:, party:, checklist:, events:, doc:, msg:, thread:, policy:, rule:, playbook. */
@@ -36,6 +39,7 @@ export interface Finding {
   evidence: Evidence[];
   citation: CitationRef[];
   action: Action;
+  disposition?: Disposition;
   draft_id?: string | null;
   snooze_until?: string | null;
   confidence?: number;
@@ -63,6 +67,7 @@ export function validateFinding(x: unknown): string[] {
     const cc = c as Record<string, unknown>;
     if (typeof cc?.doc_id !== "string" || typeof cc?.section !== "string" || typeof cc?.quote !== "string") errs.push(`citation[${i}]: {doc_id, section, quote} strings required`);
   });
+  if (f.disposition !== undefined && !DISPOSITIONS.includes(f.disposition as Disposition)) errs.push(`disposition: one of ${DISPOSITIONS.join(", ")}`);
   if (f.confidence !== undefined && (typeof f.confidence !== "number" || f.confidence < 0 || f.confidence > 1)) errs.push("confidence: number in [0, 1]");
   return errs;
 }

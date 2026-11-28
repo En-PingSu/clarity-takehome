@@ -67,6 +67,13 @@ export interface RunConfig {
   model: string; // "none" for the rules baseline
   budget?: BudgetLimits;
   config?: Record<string, unknown>;
+  /** sha256 of the frozen agent configuration (prototype, model, prompts, tools, caps, commit). */
+  config_hash?: string;
+  /** Holdout runs: the audit-log entry that pre-registered config_hash before the run. */
+  preregistration?: { audit_seq: number; audit_hash: string } | null;
+  /** sha256 of the memory store at run start (memory resets every run). */
+  memory_snapshot_sha256?: string | null;
+  repeat?: number;
 }
 
 export interface ModelCallRecord {
@@ -142,6 +149,10 @@ export class Recorder {
       [A.trigger]: cfg.trigger, [A.asOf]: cfg.as_of, [A.gitSha]: cfg.git_sha, [A.promptVersion]: cfg.prompt_version,
       [A.dataVersion]: cfg.data_version, [A.model]: cfg.model, [A.budgetUsd]: cfg.budget?.max_usd ?? null,
       [A.config]: canonicalJson(cfg.config ?? {}),
+      "clarity.config_hash": cfg.config_hash ?? null,
+      "clarity.preregistration": cfg.preregistration ? canonicalJson(cfg.preregistration) : null,
+      "clarity.memory.snapshot_sha256": cfg.memory_snapshot_sha256 ?? null,
+      "clarity.repeat": cfg.repeat ?? 1,
     });
     return run;
   }
@@ -268,7 +279,7 @@ export class EntityRecorder {
     await this.run.emit("finding", this.child(), this.span_id, finding.entity, {
       [A.findingId]: finding.finding_id!, [A.issueType]: finding.issue_type, [A.severity]: finding.severity,
       [A.evidence]: canonicalJson(finding.evidence), [A.citation]: canonicalJson(finding.citation), [A.action]: finding.action,
-      [A.draftId]: finding.draft_id ?? null, [A.confidence]: finding.confidence ?? null, [A.rationale]: finding.rationale ?? null,
+      [A.disposition]: finding.disposition ?? "open", [A.draftId]: finding.draft_id ?? null, [A.confidence]: finding.confidence ?? null, [A.rationale]: finding.rationale ?? null,
       "clarity.finding.snooze_until": finding.snooze_until ?? null,
     });
     return finding;

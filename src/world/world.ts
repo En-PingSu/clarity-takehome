@@ -234,6 +234,7 @@ function stripPrefix(id: string, prefix: string): string {
 /** Whitespace- and quote-normalized text for verbatim checks. */
 export function normalizeText(s: string): string {
   return s
+    .normalize("NFKC")
     .replace(/[‘’]/g, "'")
     .replace(/[“”]/g, '"')
     .replace(/[–—]/g, "-")

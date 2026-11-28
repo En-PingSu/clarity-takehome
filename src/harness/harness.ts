@@ -15,6 +15,8 @@ import { callModel, type MessagesClient } from "../obs/model.js";
 import type { Grant, ToolRegistry, ToolResult } from "../obs/permissions.js";
 import type { EntityRecorder, Recorder, RunRecorder } from "../obs/recorder.js";
 import { grantFor, sharedRegistry } from "../tools/catalog.js";
+import { canonicalJson, sha256Hex } from "../obs/canonical.js";
+import { MemoryStore, type MemoryFact } from "../memory/store.js";
 import type { World } from "../world/world.js";
 
 export interface EntityContext {
@@ -43,8 +45,14 @@ export interface Prototype {
   tools: string[];
   budget?: BudgetLimits;
   config?: Record<string, unknown>;
-  /** Optional extra tools (e.g. B's memory tools); they go through the same permission layer. */
+  /** Optional extra tools; they go through the same permission layer. */
   registry?: () => ToolRegistry;
+  /** sha256 of the system prompt(s) and tool descriptions, so a prompt change changes the config hash. */
+  prompt_sha256?: string;
+  /** Use per-deal memory (tools remember / recall). A fresh store is created for every run. */
+  memory?: boolean;
+  /** Facts every run's memory starts from (default none). */
+  memory_seed?: MemoryFact[];
   review(ctx: EntityContext): Promise<void>;
 }
 
@@ -57,11 +65,25 @@ export interface RunOptions {
   mode?: "eval" | "live" | "replay";
   trigger?: "cli" | "http" | "schedule";
   client?: MessagesClient;
+  repeat?: number;
+  preregistration?: { audit_seq: number; audit_hash: string } | null;
+}
+
+/** Hash of everything that defines an agent version. Same hash = same frozen configuration. */
+export async function configHash(p: Prototype, git_sha: string): Promise<string> {
+  return sha256Hex(canonicalJson({
+    id: p.id, system: p.system, task: p.task, model: p.model, prompt_version: p.prompt_version, prompt_sha256: p.prompt_sha256 ?? null,
+    tools: p.tools, budget: p.budget ?? null, config: p.config ?? null, memory: p.memory ?? false, memory_seed: p.memory_seed ?? [], git_sha,
+  }));
 }
 
 export async function runPrototype(p: Prototype, o: RunOptions): Promise<RunRecorder> {
   const registry = p.registry ? p.registry() : sharedRegistry();
+  const config_hash = await configHash(p, o.git_sha);
+  const memory = p.memory ? new MemoryStore(`${config_hash}:${o.repeat ?? 1}:${Date.now()}`, p.memory_seed ?? []) : undefined;
   const run = await o.recorder.startRun({
+    config_hash, preregistration: o.preregistration ?? null, repeat: o.repeat ?? 1,
+    memory_snapshot_sha256: memory ? await memory.snapshotHash() : null,
     system: p.system, prototype: p.id, mode: o.mode ?? "eval", split: o.split ?? null, trigger: o.trigger ?? "cli",
     as_of: o.world.manifest.as_of, git_sha: o.git_sha, prompt_version: p.prompt_version, data_version: o.world.manifest.data_version,
     model: p.model, budget: p.budget, config: { tools: p.tools, entities: o.entities.length, ...(p.config ?? {}) },
@@ -76,7 +98,7 @@ export async function runPrototype(p: Prototype, o: RunOptions): Promise<RunReco
     }
     const ctx: EntityContext = {
       world: o.world, entity, as_of: o.world.manifest.as_of, as_of_date: o.world.manifest.as_of_date, span, grant, registry,
-      tool: (name, args, id = null) => registry.call(name, args, { world: o.world, grant, span }, id),
+      tool: (name, args, id = null) => registry.call(name, args, { world: o.world, grant, span, memory }, id),
       model: (params) => {
         if (!o.client) throw new Error("no model client configured for this run");
         return callModel(o.client, params, span);

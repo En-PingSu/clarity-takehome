@@ -94,6 +94,7 @@ export const A = {
   evidence: "clarity.finding.evidence_json",
   citation: "clarity.finding.citation_json",
   action: "clarity.finding.action",
+  disposition: "clarity.finding.disposition",
   confidence: "clarity.finding.confidence",
   rationale: "clarity.finding.rationale",
   draftId: "clarity.draft.id",

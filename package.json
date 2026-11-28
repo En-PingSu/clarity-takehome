@@ -13,7 +13,7 @@
     "seed:check": "tsx scripts/seed.ts --check",
     "db:migrate": "wrangler d1 migrations apply clarity --local",
     "db:load": "tsx scripts/db-load.ts",
-    "baseline": "tsx scripts/run.ts --prototype baseline --split test && tsx scripts/run.ts --prototype baseline --split dev",
+    "baseline": "tsx scripts/run.ts --prototype baseline --split visible-test && tsx scripts/run.ts --prototype baseline --split dev",
     "score": "tsx scripts/score.ts",
     "verify-audit": "tsx scripts/verify-audit.ts",
     "safety-check": "tsx scripts/safety-check.ts",
@@ -21,7 +21,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "agent": "tsx scripts/run.ts",
-    "check": "npm run typecheck && npm test && npm run seed:check"
+    "check": "npm run typecheck && npm test && npm run seed:check",
+    "canary-check": "tsx scripts/canary-check.ts",
+    "cheaters": "tsx scripts/cheaters.ts"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261128.1",

@@ -32,7 +32,7 @@
       "CM-060"
     ]
   },
-  "test": {
+  "visible-test": {
     "deals": [
       "D-001",
       "D-003",

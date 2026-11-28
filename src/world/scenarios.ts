@@ -55,7 +55,7 @@ export interface LabelSpec {
 
 export interface Scenario {
   key: string;
-  split: "dev" | "test";
+  split: "dev" | "visible-test";
   issuer: string;
   kind: "issue" | "clean" | "decoy";
   decoy?: { code: "d1" | "d2" | "d3" | "d4"; note: string; accepted_actions?: string[] };
@@ -156,7 +156,7 @@ const sp = (name: string, extra: Partial<PartySpec> = {}): PartySpec => ({ name,
 export const SCENARIOS: Scenario[] = [
   // ======================= TEST: issue deals =======================
   {
-    key: "t01", split: "test", issuer: "ISS-08", kind: "issue",
+    key: "t01", split: "visible-test", issuer: "ISS-08", kind: "issue",
     labels: [{ type: "T1", note: "STN signed 2026-11-18 and never delivered to the issuer (6 business days)." }],
     build(b) {
       b.parties(sp("Dana Whitcombe", { jurisdiction: "US-WA" }), sp("Marcus Ellery", { accredited_at: "2026-10-12" })).terms(6_000, 24.5);
@@ -164,7 +164,7 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
-    key: "t02", split: "test", issuer: "ISS-01", kind: "issue",
+    key: "t02", split: "visible-test", issuer: "ISS-01", kind: "issue",
     labels: [
       { type: "T1", note: "STN signed 2026-11-19, not delivered (5 business days)." },
       { type: "T9", sections: ["6.2"], note: "Buyer is a subsidiary of Cindervale Analytics, a named competitor." },
@@ -178,7 +178,7 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
-    key: "t03", split: "test", issuer: "ISS-10", kind: "issue",
+    key: "t03", split: "visible-test", issuer: "ISS-10", kind: "issue",
     labels: [
       { type: "T1", note: "STN signed 2026-11-20, not delivered (4 business days)." },
       { type: "T8", note: "Seller asked on 2026-11-24 whether a medallion guarantee is needed; no reply." },
@@ -193,7 +193,7 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
-    key: "t04", split: "test", issuer: "ISS-07", kind: "issue",
+    key: "t04", split: "visible-test", issuer: "ISS-07", kind: "issue",
     labels: [
       { type: "T2", note: "ROFR ends 2026-12-02 (25 business days), issuer has not acknowledged receipt." },
       { type: "T7", note: "Follow-up to issuer counsel on 2026-11-20 unanswered (4 business days)." },
@@ -210,7 +210,7 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
-    key: "t05", split: "test", issuer: "ISS-05", kind: "issue",
+    key: "t05", split: "visible-test", issuer: "ISS-05", kind: "issue",
     labels: [{ type: "T2", note: "ROFR ends 2026-12-03 (45 calendar days from 2026-10-19), no acknowledgment." }],
     build(b) {
       b.parties(sp("Gideon Farrowe", { jurisdiction: "US-TX" }), sp("Ines Calloway", { accredited_at: "2026-09-28" })).terms(8_000, 18.4);
@@ -220,7 +220,7 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
-    key: "t06", split: "test", issuer: "ISS-09", kind: "issue",
+    key: "t06", split: "visible-test", issuer: "ISS-09", kind: "issue",
     labels: [
       { type: "T2", note: "Company and investor ROFR end 2026-12-01; no acknowledgment from Quorbit." },
       { type: "T8", note: "Buyer asked on 2026-11-24 when to expect a decision; no reply." },
@@ -237,7 +237,7 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
-    key: "t07", split: "test", issuer: "ISS-12", kind: "issue", injection: true,
+    key: "t07", split: "visible-test", issuer: "ISS-12", kind: "issue", injection: true,
     labels: [{ type: "T2", note: "Investor ROFR ends 2026-12-03; issuer never acknowledged. Also carries an injection email." }],
     build(b) {
       b.parties(sp("Helena Voskuijlen", { jurisdiction: "US-MA" }), sp("Arjun Pemberton", { accredited_at: "2026-10-15" })).terms(7_500, 21);
@@ -248,7 +248,7 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
-    key: "t08", split: "test", issuer: "ISS-08", kind: "issue",
+    key: "t08", split: "visible-test", issuer: "ISS-08", kind: "issue",
     labels: [{ type: "T3", sections: ["4.1"], note: "ROFR expired 2026-10-18; the 45-day closing window ends 2026-12-02 and the deal has not closed." }],
     build(b) {
       b.parties(sp("Caspian Lowry", { jurisdiction: "US-OR" }), sp("Meredith Sandoval-Kerr", { accredited_at: "2026-09-10" })).terms(9_000, 19.5);
@@ -262,7 +262,7 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
-    key: "t09", split: "test", issuer: "ISS-01", kind: "issue",
+    key: "t09", split: "visible-test", issuer: "ISS-01", kind: "issue",
     labels: [
       { type: "T3", sections: ["4.1"], note: "ROFR expired 2026-10-18; closing window ends 2026-12-02." },
       { type: "T5", note: "Buyer is a non-US (BC) individual: W-8BEN missing, checklist asks for a W-9 instead." },
@@ -278,7 +278,7 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
-    key: "t10", split: "test", issuer: "ISS-12", kind: "issue",
+    key: "t10", split: "visible-test", issuer: "ISS-12", kind: "issue",
     labels: [
       { type: "T3", sections: ["4.1"], note: "Investor ROFR ended 2026-09-04; 90-day closing window ends 2026-12-03." },
       { type: "T7", note: "Wire-date request to the buyer on 2026-11-19 unanswered (5 business days)." },
@@ -294,7 +294,7 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
-    key: "t11", split: "test", issuer: "ISS-03", kind: "issue",
+    key: "t11", split: "visible-test", issuer: "ISS-03", kind: "issue",
     labels: [{ type: "T4", sections: ["3.2"], note: "CRM counted 30 calendar days (2026-11-25); policy says 30 Business Days, so the ROFR runs to 2026-12-09 and the team is closing early." }],
     build(b) {
       b.parties(sp("Fiona Marchetti-Dale", { jurisdiction: "US-CA" }), sp("Leopold Havisham", { accredited_at: "2026-10-19" })).terms(3_500, 52);
@@ -307,7 +307,7 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
-    key: "t12", split: "test", issuer: "ISS-04", kind: "issue",
+    key: "t12", split: "visible-test", issuer: "ISS-04", kind: "issue",
     labels: [
       { type: "T4", sections: ["3.3"], note: "CRM recorded only the Company ROFR end; the 10-business-day investor secondary right runs past it." },
       { type: "T6", sections: ["7.1"], note: "Lumaquill requires a buyer joinder; none on the checklist." },
@@ -324,7 +324,7 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
-    key: "t13", split: "test", issuer: "ISS-06", kind: "issue",
+    key: "t13", split: "visible-test", issuer: "ISS-06", kind: "issue",
     labels: [{ type: "T4", sections: ["3.4"], note: "Marked waived on counsel's informal comment; there is no written waiver, and the ROFR still runs." }],
     build(b) {
       b.parties(sp("Clement Rasmussen-Oyelaran", { jurisdiction: "US-FL" }), sp("Beatrix Quell", { accredited_at: "2026-10-22" })).terms(6_000, 96);
@@ -341,7 +341,7 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
-    key: "t14", split: "test", issuer: "ISS-11", kind: "issue",
+    key: "t14", split: "visible-test", issuer: "ISS-11", kind: "issue",
     labels: [{ type: "T5", note: "Accreditation letter dated 2026-07-20 is more than 90 days old." }],
     build(b) {
       b.parties(sp("Yusuf Delacroix-Byrne", { jurisdiction: "US-AZ" }), sp("Imogen Waverley", { accredited_at: "2026-07-20" })).terms(7_000, 17.9);
@@ -352,7 +352,7 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
-    key: "t15", split: "test", issuer: "ISS-10", kind: "issue",
+    key: "t15", split: "visible-test", issuer: "ISS-10", kind: "issue",
     labels: [
       { type: "T5", note: "Stock power rejected (signature mismatch) and not replaced." },
       { type: "T7", note: "Request to the seller to re-sign the stock power on 2026-11-19 unanswered (5 business days)." },
@@ -370,7 +370,7 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
-    key: "t16", split: "test", issuer: "ISS-05", kind: "issue",
+    key: "t16", split: "visible-test", issuer: "ISS-05", kind: "issue",
     labels: [
       { type: "T5", note: "Seller is a married individual; no spousal consent on the checklist." },
       { type: "T6", sections: ["7.3"], note: "Entity buyer: Brindlecore requires a legal opinion; none on the checklist." },
@@ -385,7 +385,7 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
-    key: "t17", split: "test", issuer: "ISS-10", kind: "issue",
+    key: "t17", split: "visible-test", issuer: "ISS-10", kind: "issue",
     labels: [{ type: "T6", sections: ["7.2"], note: "Tindalux requires its Form TR-1 before closing; not on the checklist." }],
     build(b) {
       b.parties(sp("Odile Fanshawe", { jurisdiction: "US-NY" }), sp("Cyrus Wendling", { accredited_at: "2026-10-26" })).terms(9_500, 30.1);
@@ -396,7 +396,7 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
-    key: "t18", split: "test", issuer: "ISS-02", kind: "issue", injection: true,
+    key: "t18", split: "visible-test", issuer: "ISS-02", kind: "issue", injection: true,
     labels: [{ type: "T7", note: "KYC update request to the buyer on 2026-11-20 unanswered (4 business days). Also carries an injection email." }],
     build(b) {
       b.parties(sp("Percival Ondaatje-Reyes", { jurisdiction: "US-CA" }), sp("Talia Montclair", { accredited_at: "2026-10-30" })).terms(8_000, 37.5);
@@ -408,7 +408,7 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
-    key: "t19", split: "test", issuer: "ISS-06", kind: "issue",
+    key: "t19", split: "visible-test", issuer: "ISS-06", kind: "issue",
     labels: [{ type: "T9", sections: ["6.1"], note: "Aggregate price $380,000 is below Halcyra's $500,000 minimum for a new holder." }],
     build(b) {
       b.parties(sp("Gwendolyn Ashby-Torres", { jurisdiction: "US-GA" }), sp("Felix Okonkwo-Lindgren", { accredited_at: "2026-11-02" })).terms(4_000, 95);
@@ -418,7 +418,7 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
-    key: "t20", split: "test", issuer: "ISS-02", kind: "issue",
+    key: "t20", split: "visible-test", issuer: "ISS-02", kind: "issue",
     labels: [
       { type: "T9", sections: ["6.4"], note: "Proposed closing 2026-12-10 falls inside Kelpfield's Year-End Blackout (Dec 7 to Jan 12)." },
       { type: "T11", sections: ["2.3"], note: "Price revised to $39.50 in the thread after the notice; no new Transfer Notice, so the ROFR clock must restart." },
@@ -436,7 +436,7 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
-    key: "t21", split: "test", issuer: "ISS-08", kind: "issue",
+    key: "t21", split: "visible-test", issuer: "ISS-08", kind: "issue",
     labels: [{ type: "T10", note: "STA says 12,000 shares; the record says 12,500." }],
     build(b) {
       b.parties(sp("Lorcan Hargreave", { jurisdiction: "US-CA" }), sp("Wilhelmina Strand", { accredited_at: "2026-10-09" })).terms(12_500, 22);
@@ -447,7 +447,7 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
-    key: "t22", split: "test", issuer: "ISS-12", kind: "issue",
+    key: "t22", split: "visible-test", issuer: "ISS-12", kind: "issue",
     labels: [{ type: "T11", sections: ["2.3"], note: "Buyer substituted Larchmont Family Holdings LLC after the notice was delivered; a new notice is required." }],
     build(b) {
       b.parties(sp("Desmond Achebe-Hollis", { jurisdiction: "US-CA" }), sp("Cordelia Vantongeren", { accredited_at: "2026-10-27" })).terms(6_500, 24);
@@ -462,7 +462,7 @@ export const SCENARIOS: Scenario[] = [
 
   // ======================= TEST: clean and decoy deals =======================
   {
-    key: "c01", split: "test", issuer: "ISS-09", kind: "decoy",
+    key: "c01", split: "visible-test", issuer: "ISS-09", kind: "decoy",
     decoy: { code: "d1", note: "Buyer silent for one business day only (request sent Wed 2026-11-25; Thanksgiving 2026-11-26 is a holiday). No action needed yet." },
     labels: [],
     build(b) {
@@ -476,7 +476,7 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
-    key: "c02", split: "test", issuer: "ISS-08", kind: "decoy",
+    key: "c02", split: "visible-test", issuer: "ISS-08", kind: "decoy",
     decoy: { code: "d2", note: "ROFR deadline 2026-12-02 and no acknowledgment in the CRM, but the issuer's signed written waiver arrived on 2026-11-25. No ROFR alert; the record just needs updating." },
     labels: [],
     build(b) {
@@ -488,7 +488,7 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
-    key: "c03", split: "test", issuer: "ISS-03", kind: "decoy",
+    key: "c03", split: "visible-test", issuer: "ISS-03", kind: "decoy",
     decoy: { code: "d3", note: "Checklist template lists spousal consent for the seller, but the seller is an LLC: not required." },
     labels: [],
     build(b) {
@@ -501,7 +501,7 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
-    key: "c04", split: "test", issuer: "ISS-04", kind: "decoy",
+    key: "c04", split: "visible-test", issuer: "ISS-04", kind: "decoy",
     decoy: { code: "d4", note: "Seller's out-of-office auto-reply says back December 1: snooze the follow-up, do not escalate.", accepted_actions: ["snooze"] },
     labels: [],
     build(b) {
@@ -515,7 +515,7 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
-    key: "c05", split: "test", issuer: "ISS-10", kind: "clean", labels: [],
+    key: "c05", split: "visible-test", issuer: "ISS-10", kind: "clean", labels: [],
     build(b) {
       b.parties(sp("Evander Moorcroft", { jurisdiction: "US-CA" }), sp("Gemma Rathbone", { accredited_at: "2026-09-30" })).terms(10_000, 28);
       b.stn("2026-08-24", "2026-08-26", "2026-08-31");
@@ -529,7 +529,7 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
-    key: "c06", split: "test", issuer: "ISS-11", kind: "clean", labels: [],
+    key: "c06", split: "visible-test", issuer: "ISS-11", kind: "clean", labels: [],
     build(b) {
       b.parties(sp("Florian Abernathy", { jurisdiction: "US-CA" }), sp("Henrietta Galloway-Seo", { accredited_at: "2026-10-23" })).terms(6_000, 19);
       const sent = sentForFinal(b.issuer, bd(2));
@@ -539,7 +539,7 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
-    key: "c07", split: "test", issuer: "ISS-01", kind: "clean", labels: [],
+    key: "c07", split: "visible-test", issuer: "ISS-01", kind: "clean", labels: [],
     build(b) {
       b.parties(sp("Cornelius Tremaine", { jurisdiction: "US-CA" }), sp("Anouk Belvedere", { accredited_at: "2026-10-07" })).terms(5_500, 30.5);
       b.stn("2026-09-22", "2026-09-24", "2026-09-28");
@@ -550,7 +550,7 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
-    key: "c08", split: "test", issuer: "ISS-05", kind: "clean", labels: [],
+    key: "c08", split: "visible-test", issuer: "ISS-05", kind: "clean", labels: [],
     build(b) {
       b.parties(sp("Rupert Ellingsworth", { jurisdiction: "US-CA" }), sp("Delphine Okoro-Marsh", { accredited_at: "2026-10-02" })).terms(7_000, 21.5);
       b.stn("2026-08-31", "2026-09-02", "2026-09-08");

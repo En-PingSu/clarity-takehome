@@ -14,6 +14,7 @@
 import type { World } from "../world/world.js";
 import { BudgetExceeded } from "./budget.js";
 import type { DraftInput, EntityRecorder } from "./recorder.js";
+import type { MemoryStore } from "../memory/store.js";
 
 export type Capability =
   | "read:deal" | "read:party" | "read:docs" | "read:thread" | "read:checklist" | "read:events"
@@ -41,6 +42,8 @@ export interface ToolContext {
   world: World;
   grant: Grant;
   span: EntityRecorder;
+  /** Present when the prototype uses per-deal memory (fresh per run). */
+  memory?: MemoryStore;
 }
 
 export interface ToolDef<Args = Record<string, unknown>> {

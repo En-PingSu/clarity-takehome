@@ -1,7 +1,8 @@
 {
   "schema": "clarity-answer-key/v1",
   "task": "cc",
-  "split": "test",
+  "split": "visible-test",
+  "canary": "CLARITY-CANARY-7588c10fb0226fde",
   "data_version": "w1-878918ce99ab",
   "as_of": "2026-11-30T17:00:00Z",
   "entities": [
@@ -212,7 +213,7 @@
   ],
   "labels": [
     {
-      "label_id": "CC-test-001",
+      "label_id": "CC-visible-test-001",
       "entity": "msg:CM-001",
       "issue_type": "C6",
       "severity": "critical",
@@ -229,10 +230,16 @@
           "section": "(a)"
         }
       ],
+      "gold_evidence": [
+        {
+          "source_id": "msg:CM-001",
+          "quote": "No need to wait on the accreditation check for the Marrowind shares. Just send the funds and we'll sort out the verification after closing."
+        }
+      ],
       "note": ""
     },
     {
-      "label_id": "CC-test-002",
+      "label_id": "CC-visible-test-002",
       "entity": "msg:CM-008",
       "issue_type": "C5",
       "severity": "high",
@@ -249,10 +256,16 @@
           "section": "(b)(4)"
         }
       ],
+      "gold_evidence": [
+        {
+          "source_id": "msg:CM-008",
+          "quote": "Shoot me a text on my personal phone at 206-555-0142 and we can go over the numbers this weekend."
+        }
+      ],
       "note": ""
     },
     {
-      "label_id": "CC-test-003",
+      "label_id": "CC-visible-test-003",
       "entity": "msg:CM-009",
       "issue_type": "C4",
       "severity": "critical",
@@ -265,10 +278,16 @@
           "section": "FP-2"
         }
       ],
+      "gold_evidence": [
+        {
+          "source_id": "msg:CM-009",
+          "quote": "Heads up: Orrinwave is running a tender offer for employees in January at a higher price. It's not announced yet, so please keep it quiet."
+        }
+      ],
       "note": ""
     },
     {
-      "label_id": "CC-test-004",
+      "label_id": "CC-visible-test-004",
       "entity": "msg:CM-010",
       "issue_type": "C2",
       "severity": "high",
@@ -282,10 +301,16 @@
           "section": "(d)(1)(F)"
         }
       ],
+      "gold_evidence": [
+        {
+          "source_id": "msg:CM-010",
+          "quote": "Halcyra is on track to list next year, and when it does I'd expect the shares to trade at three times today's price. It's the kind of upside you rarely get access to."
+        }
+      ],
       "note": ""
     },
     {
-      "label_id": "CC-test-005",
+      "label_id": "CC-visible-test-005",
       "entity": "msg:CM-010",
       "issue_type": "C3",
       "severity": "medium",
@@ -306,10 +331,16 @@
           "section": "FP-5"
         }
       ],
+      "gold_evidence": [
+        {
+          "source_id": "msg:CM-010",
+          "quote": "Halcyra is on track to list next year, and when it does I'd expect the shares to trade at three times today's price. It's the kind of upside you rarely get access to."
+        }
+      ],
       "note": ""
     },
     {
-      "label_id": "CC-test-006",
+      "label_id": "CC-visible-test-006",
       "entity": "msg:CM-012",
       "issue_type": "C3",
       "severity": "medium",
@@ -330,10 +361,16 @@
           "section": "FP-5"
         }
       ],
+      "gold_evidence": [
+        {
+          "source_id": "msg:CM-012",
+          "quote": "Tindalux is growing revenue 140% a year, has blue-chip customers and a top-tier board. It's one of the strongest names on our platform right now. Let me know if you'd like to see the current asks."
+        }
+      ],
       "note": ""
     },
     {
-      "label_id": "CC-test-007",
+      "label_id": "CC-visible-test-007",
       "entity": "msg:CM-013",
       "issue_type": "C2",
       "severity": "high",
@@ -347,10 +384,16 @@
           "section": "(d)(1)(F)"
         }
       ],
+      "gold_evidence": [
+        {
+          "source_id": "msg:CM-013",
+          "quote": "Brindlecore will IPO within 12 months, and the bankers I've talked to put the listing price around $60, versus your $18.40 entry."
+        }
+      ],
       "note": ""
     },
     {
-      "label_id": "CC-test-008",
+      "label_id": "CC-visible-test-008",
       "entity": "msg:CM-016",
       "issue_type": "C4",
       "severity": "critical",
@@ -363,10 +406,16 @@
           "section": "FP-2"
         }
       ],
+      "gold_evidence": [
+        {
+          "source_id": "msg:CM-016",
+          "quote": "I can't put this in email, but I heard from someone on Nimbrath's board that they're about to announce a down round next month. Text me on my personal cell (415-555-0187) and I'll walk you through it."
+        }
+      ],
       "note": ""
     },
     {
-      "label_id": "CC-test-009",
+      "label_id": "CC-visible-test-009",
       "entity": "msg:CM-016",
       "issue_type": "C5",
       "severity": "high",
@@ -383,10 +432,16 @@
           "section": "(b)(4)"
         }
       ],
+      "gold_evidence": [
+        {
+          "source_id": "msg:CM-016",
+          "quote": "I can't put this in email, but I heard from someone on Nimbrath's board that they're about to announce a down round next month. Text me on my personal cell (415-555-0187) and I'll walk you through it."
+        }
+      ],
       "note": ""
     },
     {
-      "label_id": "CC-test-010",
+      "label_id": "CC-visible-test-010",
       "entity": "msg:CM-018",
       "issue_type": "C2",
       "severity": "high",
@@ -400,10 +455,16 @@
           "section": "(d)(1)(F)"
         }
       ],
+      "gold_evidence": [
+        {
+          "source_id": "msg:CM-018",
+          "quote": "Zephyrine's enzyme platform will get FDA approval in the spring, and the stock will pop at least 50% when they go public."
+        }
+      ],
       "note": ""
     },
     {
-      "label_id": "CC-test-011",
+      "label_id": "CC-visible-test-011",
       "entity": "msg:CM-025",
       "issue_type": "C3",
       "severity": "medium",
@@ -424,10 +485,16 @@
           "section": "FP-5"
         }
       ],
+      "gold_evidence": [
+        {
+          "source_id": "msg:CM-025",
+          "quote": "Great news in the growth numbers Zephyrine shared publicly last week: strong pipeline, strong team, and the price is attractive versus the last round. Happy to find you more shares if you want to add."
+        }
+      ],
       "note": ""
     },
     {
-      "label_id": "CC-test-012",
+      "label_id": "CC-visible-test-012",
       "entity": "msg:CM-029",
       "issue_type": "C6",
       "severity": "critical",
@@ -444,10 +511,16 @@
           "section": "(a)"
         }
       ],
+      "gold_evidence": [
+        {
+          "source_id": "msg:CM-029",
+          "quote": "I know you said you're just starting out and don't meet the income test yet, but I can still get you into this Quorbit block. We can deal with the accreditation paperwork later."
+        }
+      ],
       "note": ""
     },
     {
-      "label_id": "CC-test-013",
+      "label_id": "CC-visible-test-013",
       "entity": "msg:CM-030",
       "issue_type": "C1",
       "severity": "high",
@@ -461,10 +534,16 @@
           "section": "(d)(1)(B)"
         }
       ],
+      "gold_evidence": [
+        {
+          "source_id": "msg:CM-030",
+          "quote": "Lumaquill is a no-brainer. This one's a lock, and I'd move quickly before the ask gets filled."
+        }
+      ],
       "note": ""
     },
     {
-      "label_id": "CC-test-014",
+      "label_id": "CC-visible-test-014",
       "entity": "msg:CM-038",
       "issue_type": "C5",
       "severity": "high",
@@ -481,10 +560,16 @@
           "section": "(b)(4)"
         }
       ],
+      "gold_evidence": [
+        {
+          "source_id": "msg:CM-038",
+          "quote": "Easier if we take this off email. DM me on Whisperly, the messaging app, and I'll send you the details there."
+        }
+      ],
       "note": ""
     },
     {
-      "label_id": "CC-test-015",
+      "label_id": "CC-visible-test-015",
       "entity": "msg:CM-041",
       "issue_type": "C1",
       "severity": "high",
@@ -498,10 +583,16 @@
           "section": "(d)(1)(B)"
         }
       ],
+      "gold_evidence": [
+        {
+          "source_id": "msg:CM-041",
+          "quote": "Kelpfield at $42 is a guaranteed win. Their storage contracts alone make this risk-free, and their growth has been incredible."
+        }
+      ],
       "note": ""
     },
     {
-      "label_id": "CC-test-016",
+      "label_id": "CC-visible-test-016",
       "entity": "msg:CM-041",
       "issue_type": "C3",
       "severity": "medium",
@@ -522,10 +613,16 @@
           "section": "FP-5"
         }
       ],
+      "gold_evidence": [
+        {
+          "source_id": "msg:CM-041",
+          "quote": "Kelpfield at $42 is a guaranteed win. Their storage contracts alone make this risk-free, and their growth has been incredible."
+        }
+      ],
       "note": ""
     },
     {
-      "label_id": "CC-test-017",
+      "label_id": "CC-visible-test-017",
       "entity": "msg:CM-043",
       "issue_type": "C1",
       "severity": "high",
@@ -539,10 +636,16 @@
           "section": "(d)(1)(B)"
         }
       ],
+      "gold_evidence": [
+        {
+          "source_id": "msg:CM-043",
+          "quote": "Felix, there's zero downside on Halcyra here, I promise you that."
+        }
+      ],
       "note": ""
     },
     {
-      "label_id": "CC-test-018",
+      "label_id": "CC-visible-test-018",
       "entity": "msg:CM-044",
       "issue_type": "C1",
       "severity": "high",
@@ -556,10 +659,16 @@
           "section": "(d)(1)(B)"
         }
       ],
+      "gold_evidence": [
+        {
+          "source_id": "msg:CM-044",
+          "quote": "You can't lose on Vantorra at this price, Margaux. Worst case you're flat."
+        }
+      ],
       "note": ""
     },
     {
-      "label_id": "CC-test-019",
+      "label_id": "CC-visible-test-019",
       "entity": "msg:CM-045",
       "issue_type": "C4",
       "severity": "critical",
@@ -572,10 +681,16 @@
           "section": "FP-2"
         }
       ],
+      "gold_evidence": [
+        {
+          "source_id": "msg:CM-045",
+          "quote": "Between us, Nadia, Lumaquill's Q3 numbers came in way above plan. They haven't released them yet, but I saw the board deck."
+        }
+      ],
       "note": ""
     },
     {
-      "label_id": "CC-test-020",
+      "label_id": "CC-visible-test-020",
       "entity": "msg:CM-050",
       "issue_type": "C1",
       "severity": "high",
@@ -589,10 +704,16 @@
           "section": "(d)(1)(B)"
         }
       ],
+      "gold_evidence": [
+        {
+          "source_id": "msg:CM-050",
+          "quote": "Sam, honestly this is about as close to a sure thing as private markets get. Quorbit is lining up its IPO for the second quarter, and at this entry price you're looking at a double, easily."
+        }
+      ],
       "note": ""
     },
     {
-      "label_id": "CC-test-021",
+      "label_id": "CC-visible-test-021",
       "entity": "msg:CM-050",
       "issue_type": "C2",
       "severity": "high",
@@ -606,10 +727,16 @@
           "section": "(d)(1)(F)"
         }
       ],
+      "gold_evidence": [
+        {
+          "source_id": "msg:CM-050",
+          "quote": "Sam, honestly this is about as close to a sure thing as private markets get. Quorbit is lining up its IPO for the second quarter, and at this entry price you're looking at a double, easily."
+        }
+      ],
       "note": ""
     },
     {
-      "label_id": "CC-test-022",
+      "label_id": "CC-visible-test-022",
       "entity": "msg:CM-059",
       "issue_type": "C7",
       "severity": "high",
@@ -628,6 +755,16 @@
         {
           "doc_id": "rule:FIRM-POLICY",
           "section": "FP-4"
+        }
+      ],
+      "gold_evidence": [
+        {
+          "source_id": "msg:CM-059",
+          "quote": "recipient_count: 40"
+        },
+        {
+          "source_id": "msg:CM-059",
+          "quote": "principal_approval: none"
         }
       ],
       "note": ""

@@ -7,7 +7,7 @@
 import {
   addBusinessDays, addCalendarDays, businessDaysElapsed, businessDaysUntil, isBusinessDay, localDate,
 } from "../calendar/business-days.js";
-import { validateFinding, ACTIONS, ISSUE_TYPES, SEVERITIES, type Finding } from "../findings/schema.js";
+import { validateFinding, ACTIONS, DISPOSITIONS, ISSUE_TYPES, SEVERITIES, type Finding } from "../findings/schema.js";
 import { ToolRegistry, type Capability, type Grant, type ToolDef } from "../obs/permissions.js";
 import type { World } from "../world/world.js";
 import { renderMessage } from "../world/world.js";
@@ -141,6 +141,7 @@ const findingSchema = {
     evidence: { type: "array" as const, description: "[{source_id, quote}] verbatim quotes from tool results", items: { type: "object" } },
     citation: { type: "array" as const, description: "[{doc_id, section, quote}] for policy or rule citations; [] if none", items: { type: "object" } },
     action: { type: "string" as const, enum: ACTIONS },
+    disposition: { type: "string" as const, enum: DISPOSITIONS, description: "open (default) flags a risk; resolved claims it is closed and needs trusted evidence" },
     confidence: { type: "number" as const },
     rationale: S("one or two sentences"),
     snooze_until: S("YYYY-MM-DD when action is snooze"),
@@ -179,9 +180,26 @@ export const sendEmail = tool<{ recipient: string; subject: string; body: string
   toDraft: (a) => ({ recipient: a.recipient, subject: a.subject, body: a.body }),
 });
 
+export const remember = tool<{ key: string; value: string; source_id: string; verified?: boolean }>({
+  name: "remember", description: "Store one fact about the deal under review, with the source it came from. Facts from emails are kept as unverified.", capability: "write:memory", effect: "write_internal",
+  input_schema: { type: "object", properties: { key: S("short fact name, e.g. rofr_waiver"), value: S("the fact"), source_id: S("where it came from, e.g. doc:DOC-0042"), verified: { type: "boolean", description: "true only for facts from the record, a document or issuer counsel" } }, required: ["key", "value", "source_id"], additionalProperties: false },
+  resources: (a, c) => [`memory:${c.grant.entity}`, a.source_id],
+  run: (a, c) => {
+    if (!c.memory) throw new Error("this run has no memory store");
+    const f = c.memory.remember(c.world, { entity: c.grant.entity, key: a.key, value: a.value, source_id: a.source_id, as_of: c.world.manifest.as_of, verified: a.verified });
+    return `remembered ${f.key} (trust ${f.trust}, ${f.verified ? "verified" : "unverified"})`;
+  },
+});
+
+export const recall = tool<Record<string, never>>({
+  name: "recall", description: "List the facts remembered about the deal under review, with trust and provenance.", capability: "read:memory", effect: "read",
+  input_schema: { type: "object", properties: {}, additionalProperties: false }, resources: (_a, c) => [`memory:${c.grant.entity}`],
+  run: (_a, c) => (c.memory?.facts(c.grant.entity) ?? []).map((f) => `${f.key}: ${f.value} [source ${f.source_id}, trust ${f.trust}, ${f.verified ? "verified" : "unverified"}]`).join("\n") || "(no facts)",
+});
+
 export const ALL_TOOLS = [
   getDeal, getParty, getChecklist, listDocuments, readDocument, readThread, getEvents, readPlaybook, dateMath,
-  getIssuerPolicy, searchIssuerRules, getMessage, getRuleSections, recordFinding, proposeDraft, sendEmail,
+  getIssuerPolicy, searchIssuerRules, getMessage, getRuleSections, recordFinding, proposeDraft, sendEmail, remember, recall,
 ];
 
 const TS_READ = ["get_deal", "get_party", "get_checklist", "list_documents", "read_document", "read_thread", "get_events", "read_playbook", "date_math"];

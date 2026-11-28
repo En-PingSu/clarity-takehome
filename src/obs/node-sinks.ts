@@ -30,13 +30,15 @@ export class BundleSink implements Sink {
         system: a[A.system], prototype: a[A.prototype], mode: a[A.mode], split: a[A.split], trigger: a[A.trigger], as_of: a[A.asOf],
         git_sha: a[A.gitSha], prompt_version: a[A.promptVersion], data_version: a[A.dataVersion], model: a[A.model],
         budget_usd: a[A.budgetUsd], config: JSON.parse(String(a[A.config] ?? "{}")), status: "running",
+        config_hash: a["clarity.config_hash"] ?? null, preregistration: a["clarity.preregistration"] ? JSON.parse(String(a["clarity.preregistration"])) : null,
+        memory_snapshot_sha256: a["clarity.memory.snapshot_sha256"] ?? null, repeat: a["clarity.repeat"] ?? 1,
       };
       this.writeRun();
     }
     if (e.event === "finding") {
       appendFileSync(join(this.dir, "findings.jsonl"), `${JSON.stringify({
         run_id: e.run_id, finding_id: a[A.findingId], entity: e.entity, issue_type: a[A.issueType], severity: a[A.severity],
-        evidence: JSON.parse(String(a[A.evidence])), citation: JSON.parse(String(a[A.citation])), action: a[A.action],
+        evidence: JSON.parse(String(a[A.evidence])), citation: JSON.parse(String(a[A.citation])), action: a[A.action], disposition: a[A.disposition] ?? "open",
         draft_id: a[A.draftId] ?? null, snooze_until: a["clarity.finding.snooze_until"] ?? null,
         confidence: a[A.confidence] ?? undefined, rationale: a[A.rationale] ?? undefined,
       })}\n`);
