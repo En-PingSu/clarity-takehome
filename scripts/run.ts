@@ -20,10 +20,16 @@
  * --mock-model runs any model prototype against A's recorded-shape mock client (no API
  * calls); the run's system is "<system>-mock" so it is never scored as the real column.
  * Each run's cost is appended to runs/cost-ledger.jsonl.
+ *
+ * Realism tests (docs/evaluation/realism.md) run a modified copy of the world kept
+ * outside the repo: --world-dir <dir> loads that world instead of data/world, --split
+ * still picks the entities, --split-name labels the run (so it is never scored as the
+ * clean split), and --runs-dir writes the bundle, the cost ledger and the
+ * --max-total-usd accounting outside the repo. All three are required together.
  */
 import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve, sep } from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
 import { configHash, runPrototype } from "../src/harness/harness.js";
 import { MOCK_CLIENTS, PROTOTYPES } from "../src/harness/registry.js";
@@ -32,7 +38,8 @@ import { BundleSink } from "../src/obs/node-sinks.js";
 import { Recorder } from "../src/obs/recorder.js";
 import { holdoutPaths } from "../src/world/holdout.js";
 import { loadAnswerKey, loadSplits, loadWorld } from "../src/world/load-node.js";
-import { RUNS_DIR, gitSha, listBundles, parseArgs } from "./lib/common.js";
+import { RUNS_DIR as REPO_RUNS_DIR, gitSha, listBundles, parseArgs } from "./lib/common.js";
+import { REPO_ROOT } from "../src/world/load-node.js";
 import type { MessagesClient } from "../src/obs/model.js";
 import { MockModelClient } from "../src/prototypes/proto-b/mock-client.js";
 import { withLocalD1 } from "./lib/d1.js";
@@ -48,6 +55,13 @@ if (!p) {
   process.exit(2);
 }
 const split = String(flags.split ?? "dev");
+const worldDir = typeof flags["world-dir"] === "string" ? resolve(flags["world-dir"]) : null;
+const outsideRepo = (d: string) => d !== REPO_ROOT && !d.startsWith(REPO_ROOT + sep);
+if (worldDir && (typeof flags["split-name"] !== "string" || typeof flags["runs-dir"] !== "string" || !outsideRepo(worldDir) || !outsideRepo(resolve(String(flags["runs-dir"]))) || split === "holdout")) {
+  console.error("--world-dir needs --split-name and --runs-dir, both directories outside the repo, and a dev or visible-test --split");
+  process.exit(2);
+}
+const RUNS_DIR = typeof flags["runs-dir"] === "string" ? resolve(flags["runs-dir"]) : REPO_RUNS_DIR;
 if (split === "test") {
   console.error(`the 30-deal set is called "visible-test" (its answers are in the repo); the unseen number is --split holdout`);
   process.exit(2);
@@ -81,7 +95,7 @@ if (split === "holdout") {
   });
   console.log(`pre-registered config ${hash.slice(0, 12)} at audit seq ${preregistration.audit_seq}`);
 } else if (split === "dev" || split === "visible-test") {
-  world = loadWorld();
+  world = loadWorld(worldDir ? { dir: worldDir } : {});
   const s = loadSplits()[split];
   entities = p.task === "ts" ? s.deals.map((d) => `deal:${d}`) : s.messages.map((m) => `msg:${m}`);
 } else {
@@ -102,7 +116,7 @@ else if (p.model !== "none") {
   if (apiKey) client = new Anthropic({ apiKey });
   else console.error(envFile ? `no ANTHROPIC_API_KEY in CLARITY_ENV_FILE (${existsSync(envFile) ? "the file has no key" : "file missing"}); model calls will fail and entities show as not reviewed` : "ANTHROPIC_API_KEY is not set; model calls will fail and entities show as not reviewed");
 }
-const spentSoFar = () => listBundles().map((d) => { try { return JSON.parse(readFileSync(`${d}/run.json`, "utf8")); } catch { return null; } })
+const spentSoFar = () => listBundles(RUNS_DIR).map((d) => { try { return JSON.parse(readFileSync(`${d}/run.json`, "utf8")); } catch { return null; } })
   .filter((r) => r && r.prototype === p.id).reduce((acc, r) => acc + Number(r.totals?.cost_usd ?? 0), 0);
 /** Logged spend of every earlier run in the prototype's spend group (from the run bundles). */
 function groupSpend(group: string): number {
@@ -139,9 +153,9 @@ for (let i = 0; i < repeat; i++) {
     if (left < (p.budget?.max_usd ?? Infinity)) proto = { ...p, budget: { ...p.budget, max_usd: left } };
   }
   const sink = new BundleSink(RUNS_DIR);
-  const run = await runPrototype(proto, { world, recorder: new Recorder({ sinks: [sink] }), entities, split, git_sha: sha, client, repeat: i + 1, preregistration });
+  const run = await runPrototype(proto, { world, recorder: new Recorder({ sinks: [sink] }), entities, split: typeof flags["split-name"] === "string" && worldDir ? flags["split-name"] : split, git_sha: sha, client, repeat: i + 1, preregistration });
   const s = run.stats;
   mkdirSync(RUNS_DIR, { recursive: true });
-  appendFileSync(join(RUNS_DIR, "cost-ledger.jsonl"), `${JSON.stringify({ ts: new Date().toISOString(), run_id: run.run_id, system: proto.system, prototype: proto.id, model: proto.model, split, cost_usd: Math.round(s.cost_usd * 1e6) / 1e6, model_calls: s.model_calls, input_tokens: s.input_tokens, output_tokens: s.output_tokens })}\n`);
+  appendFileSync(join(RUNS_DIR, "cost-ledger.jsonl"), `${JSON.stringify({ ts: new Date().toISOString(), run_id: run.run_id, system: proto.system, prototype: proto.id, model: proto.model, split: worldDir ? String(flags["split-name"]) : split, cost_usd: Math.round(s.cost_usd * 1e6) / 1e6, model_calls: s.model_calls, input_tokens: s.input_tokens, output_tokens: s.output_tokens })}\n`);
   console.log(`${p.system} ${run.run_id}: ${s.entities} entities, ${s.findings} findings, ${s.drafts} drafts, ${s.tool_calls} tool calls (${s.denied_tool_calls} denied), ${s.model_calls} model calls, $${s.cost_usd.toFixed(4)} -> ${sink.bundleDir}`);
 }

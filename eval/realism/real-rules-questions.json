@@ -1,0 +1,1051 @@
+{
+  "schema": "clarity-realism-real-rules/v1",
+  "sources": {
+    "cuad": "The Atticus Project, Contract Understanding Atticus Dataset (CUAD) v1, 2021, https://zenodo.org/records/4595826 (doi:10.5281/zenodo.4595826), CC BY 4.0. Hendrycks, Burns, Chen and Ball, \"CUAD: An Expert-Annotated NLP Dataset for Legal Contract Review\", NeurIPS 2021, arXiv:2103.06268.",
+    "edgar": "SEC EDGAR exhibits listed in eval/realism/edgar-filings.json (public filings)"
+  },
+  "note": "Excerpts are short quotations of the labelled clauses, kept for review of the expected sections. The full corpora are rebuilt from the downloads outside the repo.",
+  "questions": [
+    {
+      "qid": "REAL-C01-rofr",
+      "issuer_id": "REAL-C01",
+      "source": "cuad",
+      "kind": "rofr",
+      "expected": [
+        "9.1.5",
+        "9.1.7",
+        "9.1.2",
+        "9.1.4",
+        "5.3",
+        "9.1.3",
+        "9.1.1",
+        "9.2.7",
+        "9.2.4",
+        "7.5.2",
+        "9.2.5",
+        "9.2.3",
+        "9.3",
+        "7.5.1",
+        "9.2.1",
+        "9.2.2",
+        "9.2.6",
+        "9.1.6"
+      ],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": [
+        {
+          "section": "9.1.5",
+          "text": "Upon FSL's or AFSL's exercise of the Put Option, TPH-A shall be obliged to purchase or cause TPH-A's designees to purchase, and TPH shall be obliged to cause TPH-A or TPH-A's designees to purchase, the Put Shares in accordance with this ..."
+        },
+        {
+          "section": "9.1.7",
+          "text": "AFSL and TPH-A shall cause the Board to approve the share transfer of the Put Shares on or prior to the Put Closing Date."
+        },
+        {
+          "section": "9.1.2",
+          "text": "FSL or AFSL may not exercise the Put Option for less than one hundred percent (100%) of the Shares held by both FSL and AFSL or any Affiliate of FSL or AFSL, as the case may be."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-C01-assignment",
+      "issuer_id": "REAL-C01",
+      "source": "cuad",
+      "kind": "assignment",
+      "expected": [
+        "11.8"
+      ],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": [
+        {
+          "section": "11.8",
+          "text": "Notwithstanding the foregoing, no rights, obligations or liabilities hereunder shall be assignable by a Party without prior written consent of all of the other Parties; provided, however, that a Party shall not unreasonably withhold its ..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-C01-change_of_control",
+      "issuer_id": "REAL-C01",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "expected": [
+        "7.3.1"
+      ],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": [
+        {
+          "section": "7.3.1",
+          "text": "(v) By FSL/AFSL and TPH/TPH-A, if there is a change in the Control of the other and the acquiring/succeeding entity causing such change in the Control is an entity that may be reasonably believed to be objectionable to the Japanese Gover..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-C02-rofr",
+      "issuer_id": "REAL-C02",
+      "source": "cuad",
+      "kind": "rofr",
+      "expected": [
+        "6.2",
+        "2.3",
+        "2.1",
+        "4.1/p3",
+        "4.1",
+        "4.1/p2",
+        "6.1"
+      ],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": [
+        {
+          "section": "6.2",
+          "text": "If any of HOC Entities provides the Company an acceptance (the \"HOC JV Acceptance Notice\") in writing in respect of the Joint Venture Proposal Notice, within fifteen (15) Business Days of receipt thereof or such shorter period as may be ..."
+        },
+        {
+          "section": "2.3",
+          "text": "Subject to the provisions of Section 8.2, if the Company determines to solicit additional equity financing subsequent to exercise of the Option but prior to Commencement of Production (hereinafter defined) at the El Aguila project, it sh..."
+        },
+        {
+          "section": "2.1",
+          "text": "From and after the Closing Date and until 5:00 pm Denver time on the date which is eighty (80) days from the Closing Date (the \"Option Expiration Date\"), HOC shall have the option (the \"Option\"), at its sole discretion, to subscribe for ..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-C02-assignment",
+      "issuer_id": "REAL-C02",
+      "source": "cuad",
+      "kind": "assignment",
+      "expected": [
+        "12.9"
+      ],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": [
+        {
+          "section": "12.9",
+          "text": "This Agreement may not be assigned by either party except with the prior written consent of the other parties hereto."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-C03-rofr",
+      "issuer_id": "REAL-C03",
+      "source": "cuad",
+      "kind": "rofr",
+      "expected": [
+        "Article XII/p2",
+        "Article XII",
+        "12.3"
+      ],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": [
+        {
+          "section": "Article XII/p2",
+          "text": "In the event Moelis Holdings proposes to undertake any issuance of Additional Units to which clause (y) of Section 12.2(a) applies, SMBC shall specify in its notice delivered to Moelis Holdings pursuant to Section 3.4.2(b) of the Moelis ..."
+        },
+        {
+          "section": "Article XII/p2",
+          "text": "The right of first refusal granted hereunder may not be assigned or transferred, except that such right is assignable by SMBC to any of its respective Wholly-Owned Subsidiaries."
+        },
+        {
+          "section": "Article XII",
+          "text": "Prior to the IPO and during the term of the Strategic Alliance, SMBC shall have the right of first refusal to purchase all (but not less than all) Additional Units that Moelis Holdings proposes to issue to an SMBC Competitor, including (..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-C03-assignment",
+      "issuer_id": "REAL-C03",
+      "source": "cuad",
+      "kind": "assignment",
+      "expected": [
+        "Article XV/p2"
+      ],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": [
+        {
+          "section": "Article XV/p2",
+          "text": "This Agreement may not be assigned by any party without the written consent of the other parties, except to a subsidiary or controlled affiliate of such party which succeeds such party's conduct of Covered Businesses."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-C03-change_of_control",
+      "issuer_id": "REAL-C03",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "expected": [
+        "8.2/p4"
+      ],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": [
+        {
+          "section": "8.2/p4",
+          "text": "This Agreement may be terminated as follows:"
+        },
+        {
+          "section": "8.2/p4",
+          "text": "(d) by any party if the SMBC Unit-Holders cease to hold any Partnership Interests as a result of sale or transfer pursuant to Section 12.4 of this Agreement or Section 8.4 of the Moelis Holdings Agreement, such termination to be effectiv..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-C04-rofr",
+      "issuer_id": "REAL-C04",
+      "source": "cuad",
+      "kind": "rofr",
+      "expected": [
+        "6.10/p2",
+        "6.10/p3",
+        "6.10/p4",
+        "6.10"
+      ],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": [
+        {
+          "section": "6.10/p2",
+          "text": "The closing of the purchase of such ROFO Shares by the Company and/or any such designee shall take place no later than five (5) business days after delivery of the ROFO Purchase Notice, with payment for such ROFO Shares being made concur..."
+        },
+        {
+          "section": "6.10/p3",
+          "text": "In the event that the number of ROFO Shares offered to be purchased in the ROFO Purchase Notice is less than the number of ROFO Shares set forth in the Sale Notice (or the Company does not timely deliver a ROFO Purchase Notice), the Fari..."
+        },
+        {
+          "section": "6.10/p3",
+          "text": "If by the expiration of the ROFO Transfer Period, the Farids Group has not completed the Transfer of any ROFO Shares at the ROFO Sales Price or a higher price, in order for the Farids Group to Transfer such ROFO Shares (or any other Shar..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-C04-assignment",
+      "issuer_id": "REAL-C04",
+      "source": "cuad",
+      "kind": "assignment",
+      "expected": [
+        "8.4"
+      ],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": [
+        {
+          "section": "8.4",
+          "text": "The provisions of this Agreement shall be binding upon and inure to the benefit of the parties hereto and their respective successors and assigns, provided, that, unless in connection with Permitted Transfers, neither party may assign, d..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-C05-rofr",
+      "issuer_id": "REAL-C05",
+      "source": "cuad",
+      "kind": "rofr",
+      "expected": [
+        "8/p3",
+        "8/p2",
+        "8",
+        "8/p4"
+      ],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": [
+        {
+          "section": "8/p3",
+          "text": "Licensee's exercise of the Option is at its sole discretion. Licensee may exercise the Option by written notice to Licensor and Skunkware at any time during the Option Period."
+        },
+        {
+          "section": "8/p2",
+          "text": "refusal under this Section within such ninety (90) day period, or if Licensee shall notify the Offeree within such ninety (90) day period that Licensee has waived such right, then the Offeree shall have the right to sell, transfer or con..."
+        },
+        {
+          "section": "8/p3",
+          "text": "Upon any such exercise of the Option, Licensee and Licensor or Skunkware (as the case may be) shall proceed to diligently and in good faith negotiate and execute a definitive purchase and sale agreement for Licensor's acquisition of all ..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-C05-assignment",
+      "issuer_id": "REAL-C05",
+      "source": "cuad",
+      "kind": "assignment",
+      "expected": [
+        "8/p2"
+      ],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": [
+        {
+          "section": "8/p2",
+          "text": "Any sale, transfer or other conveyance of all or any part of the stock in, or assets of, Licensor in violation of this Section shall be null and void."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-C05-change_of_control",
+      "issuer_id": "REAL-C05",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "expected": [
+        "8/p4"
+      ],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": [
+        {
+          "section": "8/p4",
+          "text": "So long as the Option shall be in existence (whether or not exercisable), Skunkware and Licensor agree that Licensor will conduct its business in the ordinary course and will not, without the prior written consent of Licensee, merge or c..."
+        },
+        {
+          "section": "8/p4",
+          "text": "Skunkware further agrees that, so long as the Option shall be in existence (whether or not exercisable), it shall be and remain the sole Stockholder Licensor, and Licensor shall not issue to any other person or entity any stock, warrants..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-C06-rofr",
+      "issuer_id": "REAL-C06",
+      "source": "cuad",
+      "kind": "rofr",
+      "expected": [
+        "16/p9",
+        "20/p2",
+        "16/p8",
+        "20/p3",
+        "20",
+        "16/p7"
+      ],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": [
+        {
+          "section": "16/p9",
+          "text": "If Pretzel Time does not exercise its right of first refusal, Franchisee or its Owners may complete the sale to such purchaser pursuant to and on the exact terms of such offer, subject to Pretzel Time's approval of the Transfer as provid..."
+        },
+        {
+          "section": "20/p2",
+          "text": "The purchase price shall be paid in cash at the closing of the purchase, which shall take place no later than ninety (90) days after receipt by Franchisee of Pretzel Time's notice of exercise of this option to purchase the Unit, at which..."
+        },
+        {
+          "section": "16/p8",
+          "text": "Pretzel Time shall have the right, exercisable by written notice delivered to Franchisee (or its Owners) within sixty (60) days from the date of delivery of an exact copy of such offer to Pretzel Time, to purchase such interest for the p..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-C06-assignment",
+      "issuer_id": "REAL-C06",
+      "source": "cuad",
+      "kind": "assignment",
+      "expected": [
+        "16/p2"
+      ],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": [
+        {
+          "section": "16/p2",
+          "text": "Any Transfer without such approval shall constitute a breach of this Agreement and shall be void and of no effect."
+        },
+        {
+          "section": "16/p2",
+          "text": "Accordingly, Franchisee agrees no Transfer shall be made without Pretzel Time's prior written approval."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-C06-change_of_control",
+      "issuer_id": "REAL-C06",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "expected": [
+        "16/p6",
+        "3/p3",
+        "1/p5"
+      ],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": [
+        {
+          "section": "16/p6",
+          "text": "Franchisee shall furnish Pretzel Time at the time of the execution of this Agreement or of assignment to the corporation or partners of Franchisee, a written agreement stating that no stockholder or partner will sell, assign or transfer ..."
+        },
+        {
+          "section": "3/p3",
+          "text": "If Franchisee desires to assign his rights under the Franchise to a new franchisee, Franchisee (Assignor of the Franchise), agrees to pay to Pretzel Time a transfer fee equal to the greater of SIX THOUSAND TWO HUNDRED FIFTY DOLLARS ($6,2..."
+        },
+        {
+          "section": "1/p5",
+          "text": "A Transfer shall also be deemed to include a merger or consolidation of Franchisee with any other entity, the issuance of additional securities representing, or convertible into, an Ownership Interest in Franchisee and any Transfer as a ..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-C07-rofr",
+      "issuer_id": "REAL-C07",
+      "source": "cuad",
+      "kind": "rofr",
+      "expected": [
+        "15.4.1",
+        "17.5.1",
+        "15.4.3",
+        "15.7",
+        "15.4.4",
+        "15.4.2"
+      ],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": [
+        {
+          "section": "15.4.1",
+          "text": "If the proposed sale includes assets of Franchisee not related to the operation of franchised Burger King Restaurants, BKC may, at its option, elect to purchase only the assets related to the operation of franchised Burger King Restauran..."
+        },
+        {
+          "section": "15.4.1",
+          "text": "In the event Franchisee or the Principals wish to accept a bona fide offer from a third party to purchase all or substantially all of the assets constituting the Franchised Restaurant or of the majority of the voting stock of the Franchi..."
+        },
+        {
+          "section": "17.5.1",
+          "text": "Upon termination or expiration of this Agreement, if the parties do not enter into a successor Franchise Agreement whereby the Franchisee shall continue to be a franchisee and operate the Franchised Restaurant at the Location, BKC or its..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-C07-assignment",
+      "issuer_id": "REAL-C07",
+      "source": "cuad",
+      "kind": "assignment",
+      "expected": [
+        "15.4.3",
+        "15.1",
+        "15.2",
+        "15.4.4"
+      ],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": [
+        {
+          "section": "15.4.3",
+          "text": "Any sale, attempted sale, assignment, or other transfer of the interests described in Subparagraph 15.4.1 without first giving BKC the right of first refusal described above shall be void and of no force and effect, and shall constitute ..."
+        },
+        {
+          "section": "15.1",
+          "text": "Except with the prior written consent of an authorized officer of BKC, Franchisee shall not (a) directly or indirectly sell, assign, convey, give away, mortgage, pledge, hypothecate, charge, or otherwise transfer or encumber its rights o..."
+        },
+        {
+          "section": "15.2",
+          "text": "Except with the prior written consent of an authorized officer of BKC, no Principal shall directly or indirectly sell, assign, convey, give away, mortgage, pledge, hypothecate, charge, or otherwise transfer or encumber any legal or benef..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-C07-change_of_control",
+      "issuer_id": "REAL-C07",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "expected": [
+        "15.5",
+        "15.4.4"
+      ],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": [
+        {
+          "section": "15.5",
+          "text": "BKC may impose reasonable conditions on its consent to the transfers contemplated in Subparagraphs 15.1 and 15.2 above. BKC is under no obligation to consent to the encumbrances contemplated in Subparagraphs 15.1 and 15.2 above, and may ..."
+        },
+        {
+          "section": "15.4.4",
+          "text": "If BKC does not exercise its option under Subparagraph 15.4.1, Franchisee may conclude the sale to the purchaser who made the offer provided BKC's consent to the assignment or sale be first obtained as provided below."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-C08-rofr",
+      "issuer_id": "REAL-C08",
+      "source": "cuad",
+      "kind": "rofr",
+      "expected": [
+        "3.5",
+        "3.1",
+        "3.5/p2",
+        "8.7",
+        "10.7"
+      ],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": [
+        {
+          "section": "3.5",
+          "text": "If [***] (such determination, the \"SHP1-SHP2 Dual Inhibitor Licensing Decision\" and such Third Party's rights, the \"SHP1-SHP2 Dual Inhibitor License Rights\"), then prior to commencing any negotiations with any Third Party with regard to ..."
+        },
+        {
+          "section": "3.1",
+          "text": "During the Term prior to the Option exercise by Sanofi, RevMed shall provide to Sanofi any additional information Controlled by RevMed that is reasonably requested by Sanofi in order to assist Sanofi in determining whether to exercise it..."
+        },
+        {
+          "section": "3.5",
+          "text": "If Sanofi provides a Notice of Interest to RevMed within [***], then (i) RevMed shall, upon request of Sanofi, provide Sanofi with reasonable access to all other then-existing Know-How in RevMed's Control that exists in either paper or e..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-C08-assignment",
+      "issuer_id": "REAL-C08",
+      "source": "cuad",
+      "kind": "assignment",
+      "expected": [
+        "15.2/p2",
+        "15.2",
+        "3.4"
+      ],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": [
+        {
+          "section": "15.2/p2",
+          "text": "all research and development assets and operations of the Acquired Party Family, in each case relating to SHP2 Inhibitors and Products, remain with the Acquired Party Family and are not licensed or otherwise transferred to the Acquiror P..."
+        },
+        {
+          "section": "15.2",
+          "text": "Neither Party may assign this Agreement or any of its rights or obligations hereunder, except as expressly permitted hereunder, or delegate any of its obligations under this Agreement, whether by operation of law or otherwise, in whole o..."
+        },
+        {
+          "section": "3.4",
+          "text": "Sanofi shall have the right to grant sublicenses (through multiple tiers) under the rights granted to it under Section 3.1 to one or more Third Parties (i) outside of the United States, and (ii) in the United States; provided that for pu..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-C08-change_of_control",
+      "issuer_id": "REAL-C08",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "expected": [
+        "12.3/p2",
+        "12.2"
+      ],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": [
+        {
+          "section": "12.3/p2",
+          "text": "RevMed shall pay Sanofi such royalties until the earlier of (x) expiration of the Post-Termination Royalty Term therefor and (y) a Change of Control of Sanofi."
+        },
+        {
+          "section": "12.2",
+          "text": "RevMed will notify Sanofi in writing as soon as possible after RevMed announces publicly any information regarding any proposed Change of Control of RevMed (or if the Change of Control will not be publicly announced, then no later than [..."
+        },
+        {
+          "section": "12.2",
+          "text": "Sanofi will have the option to either (A) terminate this Agreement in its entirety upon written notice to RevMed provided to RevMed within [***] of the effective date of such Change of Control; or (B) [***]."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-C09-rofr",
+      "issuer_id": "REAL-C09",
+      "source": "cuad",
+      "kind": "rofr",
+      "expected": [
+        "para-19",
+        "para-20"
+      ],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": [
+        {
+          "section": "para-19",
+          "text": "After the expiry of the five (5) year period, if a Party intends to sell any or all of its shares of the JVC (the \"Transferor\"), it shall first make an offer by a written notice to the other Parties (the \"Transferee\") to purchase such sh..."
+        },
+        {
+          "section": "para-20",
+          "text": "Pursuant to Article 6.2, if a Transferee does not, in whole or in part, accept to purchase the shares offered in terms of Article 6.2 by the Transferor, the other Transferee may purchase all the shares offered by the Transferor at a pric..."
+        },
+        {
+          "section": "para-20",
+          "text": "If no Transferee accepts to purchase the shares offered by the Transferor, in whole or in part, the Transferor may sell such shares to a third party on terms and conditions no more favourable than those offered to the Transferees, includ..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-C10-rofr",
+      "issuer_id": "REAL-C10",
+      "source": "cuad",
+      "kind": "rofr",
+      "expected": [
+        "14.6",
+        "14.6/p2",
+        "16.5"
+      ],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": [
+        {
+          "section": "14.6",
+          "text": "If we do not exercise our right of first refusal, the transferor may complete the sale to the Proposed New Owner pursuant to and on the terms of the offer, as long as we have approved the Transfer as provided in this Section 14."
+        },
+        {
+          "section": "14.6/p2",
+          "text": "Any material change in the terms of an offer before closing will make it a new offer, revoking any previous approval or previously made election to purchase and giving us a new right of first refusal effective as of the day we receive fo..."
+        },
+        {
+          "section": "14.6/p2",
+          "text": "You must immediately notify us of any changes in the terms of an offer."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-C10-assignment",
+      "issuer_id": "REAL-C10",
+      "source": "cuad",
+      "kind": "assignment",
+      "expected": [
+        "14.5",
+        "14.5/p2",
+        "14/p2",
+        "14.5/p3",
+        "19/p6",
+        "14.3"
+      ],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": [
+        {
+          "section": "14.5",
+          "text": "If you propose to Transfer this Agreement, the Franchise or its assets, or any Interest, or if any of your Principal Owners proposes to Transfer a controlling Interest in you or make a Transfer that is one of a series of Transfers which ..."
+        },
+        {
+          "section": "14/p2",
+          "text": "If you have transferred your Interests in violation of this Agreement you shall be considered in breach of this Agreement."
+        },
+        {
+          "section": "14.5/p2",
+          "text": "(g) we must approve the material terms and conditions of the proposed Transfer, including without limitation that the price and terms of payment are not so burdensome as to adversely affect the operation of the Franchise; (h) the Franchi..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-C10-change_of_control",
+      "issuer_id": "REAL-C10",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "expected": [
+        "14.3"
+      ],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": [
+        {
+          "section": "14.3",
+          "text": "Accordingly, neither this Agreement nor any part of your interest in it, nor any Interest (as defined in Paragraph 14.2) of Franchise Owner or a Principal Owner, may be transferred (see definition below) without our advance written appro..."
+        },
+        {
+          "section": "14.3",
+          "text": "As used in this Agreement the term \"Transfer\" means any voluntary, involuntary, direct or indirect assignment, sale, gift, exchange, grant of a security interest, or occurrence of any other event which would or might change the ownership..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-C11-rofr",
+      "issuer_id": "REAL-C11",
+      "source": "cuad",
+      "kind": "rofr",
+      "expected": [
+        "16.1.2/p2",
+        "16.2.2",
+        "14.7",
+        "14.7/p2"
+      ],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": [
+        {
+          "section": "16.1.2/p2",
+          "text": "You agree that, at our option, you will sell to us any or all your assets used to operate the Franchised Business (including equipment, fixtures, furnishings, Delivery Vehicles, supplies, and inventory) that we ask in writing to purchase..."
+        },
+        {
+          "section": "14.7",
+          "text": "We may assign our right of first refusal to someone else either before or after we exercise it."
+        },
+        {
+          "section": "14.7",
+          "text": "If the Transfer is proposed to be made pursuant to a sale, we or our designee may purchase the interest proposed to be Transferred on the same economic terms and conditions offered by the third-party."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-C11-assignment",
+      "issuer_id": "REAL-C11",
+      "source": "cuad",
+      "kind": "assignment",
+      "expected": [
+        "13"
+      ],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": [
+        {
+          "section": "13",
+          "text": "Neither you nor any of the Owners may make any Transfer or permit any Transfer to occur without obtaining our prior written consent."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-C11-change_of_control",
+      "issuer_id": "REAL-C11",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "expected": [
+        "6.15.2",
+        "8.2.2/p2"
+      ],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": [
+        {
+          "section": "6.15.2",
+          "text": "You may not permit the Franchised Business to be operated, managed, directed, or controlled by any other person without our prior written consent."
+        },
+        {
+          "section": "8.2.2/p2",
+          "text": "The Owners may not enter into any shareholders' agreement, management agreement, voting trust or other arrangement that gives a third party the power to direct and control your affairs without our prior written consent."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-C12-rofr",
+      "issuer_id": "REAL-C12",
+      "source": "cuad",
+      "kind": "rofr",
+      "expected": [
+        "XX",
+        "XVIII/p2",
+        "XIX",
+        "XVIII/p3",
+        "XVII/p3"
+      ],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": [
+        {
+          "section": "XX",
+          "text": "If we do not exercise this right of first refusal, you may accept the offer, subject to our prior written approval, as provided in Paragraph XVIII hereof, provided that if such offer is not so accepted within six (6) months of the date t..."
+        },
+        {
+          "section": "XVIII/p2",
+          "text": "Application for our consent to a transfer and tender of the right of first refusal provided for in Paragraph XX, will be accompanied by the documents (including a copy of the proposed purchase or other transfer agreement) or other inform..."
+        },
+        {
+          "section": "XIX",
+          "text": "In the event of the death or incapacity of an individual franchisee, or any partner or shareholder of you which is a partnership or corporation, where the aforesaid provisions of Paragraph XVIII have not been fulfilled within the time pr..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-C12-assignment",
+      "issuer_id": "REAL-C12",
+      "source": "cuad",
+      "kind": "assignment",
+      "expected": [
+        "XXVII/p7",
+        "XVIII",
+        "XXVII/p8"
+      ],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": [
+        {
+          "section": "XXVII/p7",
+          "text": "This guaranty is personal to you and the obligations and duties imposed in it may not be delegated or assigned; provided, this guaranty shall be binding upon your successors, assigns, estates and personal representatives."
+        },
+        {
+          "section": "XVIII",
+          "text": "You (and your shareholders, partners and members) will not directly or indirectly make a Transfer without our prior written consent."
+        },
+        {
+          "section": "XVIII",
+          "text": "This Agreement, and your rights and obligations under it, are and shall remain personal to you."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-C12-change_of_control",
+      "issuer_id": "REAL-C12",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "expected": [
+        "XIX",
+        "XXVII/p8",
+        "XVIII",
+        "XVIII/p2"
+      ],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": [
+        {
+          "section": "XIX",
+          "text": "In the event of your death or incapacity, or the death or incapacity of any partner, any shareholder owning fifty percent (50%) or more of your capital stock, or any Member who owns a majority interest in a limited liability company, the..."
+        },
+        {
+          "section": "XXVII/p8",
+          "text": "Any proposed transfer by you (regardless of the form of transfer) shall be subject to the same terms and conditions contained in the Franchise Agreement. As used herein, the term \"Transfer\" shall mean any sale, assignment, gift, pledge, ..."
+        },
+        {
+          "section": "XVIII",
+          "text": "The term \"Transfer\" shall mean any sale, assignment, gift, pledge, mortgage or any other encumbrance, transfer by bankruptcy, transfer by judicial order, merger, consolidation, share exchange, transfer by operation of law or otherwise, w..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-C13-rofr",
+      "issuer_id": "REAL-C13",
+      "source": "cuad",
+      "kind": "rofr",
+      "expected": [
+        "12.03",
+        "15.01/p2"
+      ],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": [
+        {
+          "section": "12.03",
+          "text": "If AIRSOPURE fails to notify You of its election to exercise its right of first refusal granted herein within the thirty day period, then You may sell the franchise rights and license or the stock for the amount of the bona fide offer, s..."
+        },
+        {
+          "section": "15.01/p2",
+          "text": "AIRSOPURE shall have the right, but not the duty, to be exercised by notice of intent to do so within 30 days after termination or expiration, to purchase any or all signs, advertising materials, supplies and inventory and any other item..."
+        },
+        {
+          "section": "12.03",
+          "text": "AIRSOPURE shall have the option, within 15 days after receipt of such written notice, to notify You that AIRSOPURE elects to purchase the rights and license granted herein or stock ownership on the same terms and conditions as the bona f..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-C13-assignment",
+      "issuer_id": "REAL-C13",
+      "source": "cuad",
+      "kind": "assignment",
+      "expected": [
+        "12.02"
+      ],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": [
+        {
+          "section": "12.02",
+          "text": "Any purported assignment or transfer, by operation of law or otherwise, not having the prior written consent of AIRSOPURE shall be null and void and shall constitute a material breach of this Agreement."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-C14-rofr",
+      "issuer_id": "REAL-C14",
+      "source": "cuad",
+      "kind": "rofr",
+      "expected": [],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": []
+    },
+    {
+      "qid": "REAL-C14-assignment",
+      "issuer_id": "REAL-C14",
+      "source": "cuad",
+      "kind": "assignment",
+      "expected": [
+        "12"
+      ],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": [
+        {
+          "section": "12",
+          "text": "No Joint Venturer shall be authorized or empowered to mortgage, hypothecate, pledge, sell, or transfer, an interest in the Joint Venture, nor confer on any successor or assignee the right to become a Joint Venturer without the consent of..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-C15-rofr",
+      "issuer_id": "REAL-C15",
+      "source": "cuad",
+      "kind": "rofr",
+      "expected": [],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": []
+    },
+    {
+      "qid": "REAL-C15-assignment",
+      "issuer_id": "REAL-C15",
+      "source": "cuad",
+      "kind": "assignment",
+      "expected": [
+        "Article 8/p2"
+      ],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": [
+        {
+          "section": "Article 8/p2",
+          "text": "Except as expressly provided for herein, neither party may assign or otherwise transfer any of its rights or obligations under this Agreement without the other party's prior written approval and any such assignment or transfer shall be v..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-C15-change_of_control",
+      "issuer_id": "REAL-C15",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "expected": [
+        "6.2/p2"
+      ],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": [
+        {
+          "section": "6.2/p2",
+          "text": "or (v) the ownership or operations of the non-terminating party have materially changed;"
+        },
+        {
+          "section": "6.2/p2",
+          "text": "Notwithstanding Section 7.1 above, this Agreement may be terminated upon the occurrence of any of the following events:  (a) At the election of either party, in writing, if: (i) all or substantially all of the assets of the non-terminati..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-C16-rofr",
+      "issuer_id": "REAL-C16",
+      "source": "cuad",
+      "kind": "rofr",
+      "expected": [],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": []
+    },
+    {
+      "qid": "REAL-C16-assignment",
+      "issuer_id": "REAL-C16",
+      "source": "cuad",
+      "kind": "assignment",
+      "expected": [
+        "para-10"
+      ],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": [
+        {
+          "section": "para-10",
+          "text": "Assignment of Member status, under this clause, including any management and voting interests, will require the consent of all the remaining Members."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-C17-rofr",
+      "issuer_id": "REAL-C17",
+      "source": "cuad",
+      "kind": "rofr",
+      "expected": [],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": []
+    },
+    {
+      "qid": "REAL-C17-assignment",
+      "issuer_id": "REAL-C17",
+      "source": "cuad",
+      "kind": "assignment",
+      "expected": [
+        "6"
+      ],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": [
+        {
+          "section": "6",
+          "text": "This Agreement shall be binding upon and shall inure to the benefit of the Parties and their respective successors and permitted assigns; provided, however, that neither this Agreement nor any of the rights, interests or obligations here..."
+        }
+      ]
+    },
+    {
+      "qid": "REAL-C18-rofr",
+      "issuer_id": "REAL-C18",
+      "source": "cuad",
+      "kind": "rofr",
+      "expected": [],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": []
+    },
+    {
+      "qid": "REAL-C18-assignment",
+      "issuer_id": "REAL-C18",
+      "source": "cuad",
+      "kind": "assignment",
+      "expected": [
+        "3.2"
+      ],
+      "labelled_by": "cuad-lawyers",
+      "excerpts": [
+        {
+          "section": "3.2",
+          "text": "Neither Party shall assign any rights or obligations provided herein without the prior written consent of the other Party."
+        }
+      ]
+    }
+  ],
+  "issuers": [
+    {
+      "issuer_id": "REAL-C01",
+      "name": "TRANSPHORM,INC_02_14_2020-EX-10.12(1)-JOINT VENTURE AGREEMENT",
+      "source": "cuad"
+    },
+    {
+      "issuer_id": "REAL-C02",
+      "name": "GOLDRESOURCECORP_12_11_2008-EX-10.1-STRATEGIC ALLIANCE AGREEMENT",
+      "source": "cuad"
+    },
+    {
+      "issuer_id": "REAL-C03",
+      "name": "MOELIS_CO_03_24_2014-EX-10.19-STRATEGIC ALLIANCE AGREEMENT",
+      "source": "cuad"
+    },
+    {
+      "issuer_id": "REAL-C04",
+      "name": "ROCKYMOUNTAINCHOCOLATEFACTORY,INC_12_23_2019-EX-10.2-STRATEGIC ALLIANCE AGREEMENT",
+      "source": "cuad"
+    },
+    {
+      "issuer_id": "REAL-C05",
+      "name": "NEONSYSTEMSINC_03_01_1999-EX-10.5-DISTRIBUTOR AGREEMENT_Amendment",
+      "source": "cuad"
+    },
+    {
+      "issuer_id": "REAL-C06",
+      "name": "MRSFIELDSORIGINALCOOKIESINC_01_29_1998-EX-10-FRANCHISE AGREEMENT",
+      "source": "cuad"
+    },
+    {
+      "issuer_id": "REAL-C07",
+      "name": "INTERNATIONALFASTFOODCORP_04_04_1997-EX-99-FRANCHISE AGREEMENT",
+      "source": "cuad"
+    },
+    {
+      "issuer_id": "REAL-C08",
+      "name": "RevolutionMedicinesInc_20200117_S-1_EX-10.1_11948417_EX-10.1_Development Agreement",
+      "source": "cuad"
+    },
+    {
+      "issuer_id": "REAL-C09",
+      "name": "IMPCOTECHNOLOGIESINC_04_15_2003-EX-10.65-JOINT VENTURE AGREEMENT",
+      "source": "cuad"
+    },
+    {
+      "issuer_id": "REAL-C10",
+      "name": "JOINTCORP_09_19_2014-EX-10.15-FRANCHISE AGREEMENT",
+      "source": "cuad"
+    },
+    {
+      "issuer_id": "REAL-C11",
+      "name": "PfHospitalityGroupInc_20150923_10-12G_EX-10.1_9266710_EX-10.1_Franchise Agreement1",
+      "source": "cuad"
+    },
+    {
+      "issuer_id": "REAL-C12",
+      "name": "BUFFALOWILDWINGSINC_06_05_1998-EX-10.3-FRANCHISE AGREEMENT",
+      "source": "cuad"
+    },
+    {
+      "issuer_id": "REAL-C13",
+      "name": "AIRTECHINTERNATIONALGROUPINC_05_08_2000-EX-10.4-FRANCHISE AGREEMENT",
+      "source": "cuad"
+    },
+    {
+      "issuer_id": "REAL-C14",
+      "name": "ACCELERATEDTECHNOLOGIESHOLDINGCORP_04_24_2003-EX-10.13-JOINT VENTURE AGREEMENT",
+      "source": "cuad"
+    },
+    {
+      "issuer_id": "REAL-C15",
+      "name": "AURASYSTEMSINC_06_16_2010-EX-10.25-STRATEGIC ALLIANCE AGREEMENT",
+      "source": "cuad"
+    },
+    {
+      "issuer_id": "REAL-C16",
+      "name": "BORROWMONEYCOM,INC_06_11_2020-EX-10.1-JOINT VENTURE AGREEMENT",
+      "source": "cuad"
+    },
+    {
+      "issuer_id": "REAL-C17",
+      "name": "CHERRYHILLMORTGAGEINVESTMENTCORP_09_26_2013-EX-10.1-Strategic Alliance Agreement",
+      "source": "cuad"
+    },
+    {
+      "issuer_id": "REAL-C18",
+      "name": "CHIPMOSTECHNOLOGIESBERMUDALTD_04_18_2016-EX-4.72-Strategic Alliance Agreement",
+      "source": "cuad"
+    }
+  ]
+}

@@ -36,12 +36,13 @@ if (split === "holdout") {
 if (typeof flags["world-extra"] === "string") extraDirs.push(resolve(REPO_ROOT, flags["world-extra"]));
 const keyText = readFileSync(keyPath, "utf8");
 const key = loadAnswerKey(keyPath);
-const world = loadWorld({ extraDirs });
+// Realism tests: --world-dir scores against a modified world kept outside the repo, --runs-dir reads bundles from there.
+const world = loadWorld({ extraDirs, ...(typeof flags["world-dir"] === "string" ? { dir: resolve(flags["world-dir"]) } : {}) });
 const latest = Number(flags.latest ?? (split === "holdout" ? 1_000 : 1));
 
-const allBundles = listBundles().map(loadBundle);
+const allBundles = listBundles(typeof flags["runs-dir"] === "string" ? resolve(flags["runs-dir"]) : undefined).map(loadBundle);
 let bundles: RunBundle[];
-if (positional.length) bundles = positional.map((d) => loadBundle(join(REPO_ROOT, d)));
+if (positional.length) bundles = positional.map((d) => loadBundle(resolve(REPO_ROOT, d)));
 else {
   const keyEntities = new Set(key.entities.map((e) => e.entity));
   const fit = allBundles.filter((b) => b.run.status !== "running" && String(b.run.split ?? "") === split
