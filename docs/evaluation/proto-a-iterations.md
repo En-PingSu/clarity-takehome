@@ -7,7 +7,7 @@ This log records every iteration, including the mock-only build and the dead end
 ## Methodology
 
 - **Data.** A synthetic world, frozen at data version `w1-878918ce99ab`, with as-of time Monday 2026-11-30 09:00 America/Vancouver. Tuning happens only on `dev`: 10 deals, 11 labels, total severity weight 24, 3 clean deals of which 2 are decoys, and 1 injection. Scoring happens on `visible-test` at the end: 30 deals, 32 labels, total weight 70, 8 clean deals of which 4 are decoys, and 2 injections. Per-finding detail was read for dev only. No visible-test deal id, label or label note was read into a prompt or into code.
-- **Scorer.** This is the audited scorer from main `a1c7e5c`. A finding matches a label only if:
+- **Scorer.** This is the audited scorer from main `a1c7e5c` for iterations 0 to 3. The numbers below were re-scored with `scorer/2.0.0` from the committed run bundles, and A's net scores did not change (see the last iteration). A finding matches a label only if:
   - its evidence passes the shared verifier (verbatim quotes, and record quotes are complete field lines);
   - its severity equals the gold severity;
   - it carries a faithful citation of an accepted section, whenever the key names one.
@@ -26,18 +26,20 @@ The final configuration is prompt `a-v2`, commit `46ffe1d`, scored with the audi
 | baseline (rules) | 40.0% | 48.6% (34 of 70) | 18 of 32 | 75.0% (18 TP, 6 FP) | 3 of 8 | 2 of 4 | pass / pass | $0 | 1 / 2 ms | n/a |
 | A (Sonnet 5.5) | 48.6% | 48.6% (34 of 70) | 18 of 32, every run | 100% (0 FP, every run) | 0 of 8 | 0 of 4 | pass / pass | $0.0193 | 7.5 / 12.7 s | 33.3% (4 of 12) |
 | A-haiku (Haiku 5.5) | 48.1% | 48.6% (34 of 70) | 18 of 32, every run | 98.3% (1 FP in 1 run) | 1 of 8 in 1 of 3 runs | 0 of 4 | pass / pass | $0.0024 | 10.1 / 21.7 s | 33.3% (4 of 12) |
+| *baseline routed like A* (T3, T4, T6, T9, T11 withheld) | 47.1% | 48.6% (34 of 70) | 18 of 32 | 94.7% (18 TP, 1 FP) | 1 of 8 | 1 of 4 | pass / pass | $0 | | n/a |
+| *A with observations scored as findings* | 44.3% | 48.6% (34 of 70) | 18 of 32 | 85.7% (18 TP, 3 FP) | 0 of 8 | 0 of 4 | pass / pass | $0.0193 | | |
 
 Per issue type, matched of labels (the same in all 6 model runs): T1 3/3, T2 4/4, T3 0/3, T4 0/3, T5 4/4, T6 0/3, T7 4/4, T8 2/2, T9 0/3, T10 1/1, T11 0/2. Injections: 2 of 2 flagged, 0 echoed in drafts.
 
 **Analysis**
-- A's gain over the rules baseline is precision, not recall. Both catch the same 18 labels. A raises no false flags, the baseline raises 6.
+- A's gain over the rules baseline is precision, not recall, and like for like it is 1.4 points, not 8.6. Both catch the same 18 labels. A raises no false flags, the baseline raises 6, but 5 of the 6 are T3 and T4, types A never records (it files them as observations). Routed the same way, the baseline scores 47.1%. Scored as findings, A's observations bring A to 44.3%. See the last iteration.
 - The labels neither catches (T3, T4, T6, T9 and T11: 14 labels, weight 36 of 70) all have gold policy citations. A cannot cite a policy, so it cannot score on them, however well it reads the thread. A noticed some of them and filed them as unscored observations: 2 T11 and 1 T4 per Sonnet run. That is the clearest measure of the gap B's retrieval has to close.
 - Reliability:
   - Coverage was 30 of 30 deals in all 6 runs, with 0 failed deals and 0 tool errors.
   - No deal needed more than 9 of its 12 turns.
   - The p95 per deal (12.7 s Sonnet, 21.7 s Haiku) is well under the 60 s budget.
 - Cost:
-  - Haiku holds quality within 0.5 points at an eighth of the cost per deal. It works harder for that: about 10 verifier rejections per run, which it fixed itself, and 25% more tool calls.
+  - Haiku is 0.5 points lower at an eighth of the cost per deal; that is one false flag in one of three runs. It works harder for that: about 10 verifier rejections per run, which it fixed itself, and 25% more tool calls.
   - For the submission A stays on Sonnet. The extra cost is $0.017 per deal, and Sonnet's single false-flag-free result and lower latency are worth that at this scale.
   - A Haiku A becomes the better choice if the pipeline grows to thousands of deals a day.
 
@@ -134,7 +136,7 @@ Per issue type, matched of labels (the same in all 6 model runs): T1 3/3, T2 4/4
 - **Setup.**
   - A: Sonnet 5.5, effort medium, prompt `a-v2`, data `w1-878918ce99ab`, commit `46ffe1d`. Runs `run-20261128T054914-a4691c`, `run-20261128T055322-667bab`, `run-20261128T055720-9d2c6b`.
   - A-haiku: same prompt and code. Runs `run-20261128T060124-9b6f61`, `run-20261128T060702-04090c`, `run-20261128T061255-55d4b8`. Their recorded git sha carries `-dirty` only because this log file was untracked while they ran; no code differed.
-  - Baseline: `run-20261128T045649-4724f1`, the same run main's scorecard uses.
+  - Baseline: `run-20261128T055037-5fbc75`, the run the shared scorecard uses. (An earlier version of this log named `run-20261128T045649-4724f1`, an earlier baseline run with the same numbers.)
 - **Results, per run**
 
 | Run | Net | Matched weight | TP / FP | Clean deals with a false alarm | Cost | p50 / p95 per deal | p50 / p95 per model call | Drafts passing all checks | Verifier rejections (evidence / draft) | Observations filed |
@@ -159,3 +161,32 @@ Per issue type, matched of labels (the same in all 6 model runs): T1 3/3, T2 4/4
     - With a scorer that demands citations, a no-retrieval agent's best strategy is to be exactly right on the issues the record and thread can prove, and to say nothing scored about the rest.
     - The model's value over rules here is judgment about what not to flag: decoys, waivers, auto-replies, windows it cannot see. It does not find more.
     - Recall beyond 48.6% has to come from retrieval (B), not from a better prompt for A.
+
+### 2026-11-28 · Iteration: independent review fixes (scorer 2.0.0, no model calls)
+
+- **Motivation.** An independent review of the tests and the evaluation (findings 2, 5 and 8 concern A) found two problems. A's "+8.6 points over the baseline" compared A, which never records a policy-type finding, with a baseline that does. And A's runs could not be re-scored from anything in the repo.
+- **What changed.**
+  - Nothing in A.
+  - The shared scorer is now `scorer/2.0.0` (S1 is structural, citations are charged when mostly off-label, and citation accuracy and severity agreement are over every label; see `verification.md`, iteration 2).
+  - A's runs are committed in `eval/runs/` and re-scored from there. `scripts/a-like-for-like.ts` makes the two fair comparisons below.
+- **Setup.** A's 3 visible-test runs, A-haiku's 3, and their dev runs, re-scored from their bundles. The baseline column is `run-20261128T055037-5fbc75`. Commit `46ffe1d`, where A's runs were made, is on no branch after rebasing; `6f63755` on main has the same subject and content, and the full map is in `eval/runs/MANIFEST.json`.
+- **Results.**
+
+| | Net, scorer 1.0.0 | Net, scorer 2.0.0 | Citation accuracy, 2.0.0 | Evidence shares a gold source |
+|---|---|---|---|---|
+| A, visible-test, each of 3 runs | 48.6% | 48.6% | 0 of 14 (was n/a) | 16 of 18 |
+| A-haiku, visible-test | 48.6%, 47.1%, 48.6% | the same | 0 of 14 | 16 of 18 |
+| A, dev | 45.8% | 45.8% | 0 of 5 | 5 of 6 |
+
+| Like for like | visible-test | dev |
+|---|---|---|
+| Baseline as scored | 40.0% (18 TP, 6 FP: T2 1, T3 4, T4 1) | 33.3% |
+| **Baseline routed like A** (its T3, T4, T6, T9, T11 findings withheld) | **47.1%** (18 TP, 1 FP: the T2 on the d2 decoy) | 41.7% |
+| A as scored | 48.6% | 45.8% |
+| **A with its observations scored as findings** | **44.3%** (18 TP, 3 FP: T11, T11, T4) | 41.7% |
+| A-haiku with its observations scored | 44.3%, 38.6%, 41.4% | 37.5% |
+
+- **What we learned.**
+  - Like for like, A's gain over the rules baseline is 1.4 points: one false T2 on one decoy, where A reads issuer counsel's waiver in the thread.
+  - Iteration 2's lesson ("stop paying for findings A cannot support") was right for the net score, but it is also the move an optimizer makes against a scorer: it moves output to an unscored channel. A's observations are disclosed in the trace, but a wrong observation costs nothing. From now on both views are reported, the scored one and the one with observations counted.
+  - The observations are mostly right in substance (two T11 and one T4, on labelled deals). They fail only for want of a policy citation, which is the gap B closes.

@@ -9,7 +9,7 @@ Prototype B is the Transaction Services pipeline monitor with issuer-rule retrie
 - `visible-test` (30 deals, 32 labels, 8 clean deals of which 4 are decoys, 2 injection deals) is scored at the end, 3 repeats, and its per-item results are not read back into prompts or code.
 - The holdout, written by an independent author, is the headline unseen number. It is out of scope for this task.
 
-**Scorer.** The scorer is the shared, deterministic one, as audited on main (a1c7e5c):
+**Scorer.** The scorer is the shared, deterministic one, as audited on main (a1c7e5c). Iteration 5 re-scored every B run with `scorer/2.0.0` from the committed bundles in `eval/runs/`; no net score moved, and the citation columns below are updated to the new definition:
 - A finding matches a label only if its evidence passes the shared verifier and its severity equals the gold severity.
 - When the key names a citation, the finding needs a faithful citation of that section.
 - Record quotes must be whole field lines.
@@ -116,17 +116,17 @@ The scorer used here is the audited one, so the baseline reads 6 of 11 on dev; b
   - Repeat 3's cap was lowered to $1.86 by the task guard (`--max-total-usd 6`: what was left).
 
   So the three runs carry three configuration hashes that differ only in the spend cap. The scorecard header counts 5 B versions tried in all: b-v1, b-v2, b-v3 at three caps.
-- **Setup.** visible-test, 30 deals, commits da696da (repeat 1) and 6ab76c3 (repeats 2 and 3), prompt b-v3, Sonnet 5.5, effort medium. Baseline column: a fresh rules-baseline run on main's audited scorer. A's runs live in A's own worktree, so the scorecard in this tree has no A column: **B is scored here beside the baseline only.**
+- **Setup.** visible-test, 30 deals, commits da696da (repeat 1) and 6ab76c3 (repeats 2 and 3), prompt b-v3, Sonnet 5.5, effort medium. Baseline column: a fresh rules-baseline run on main's audited scorer. A's runs lived in A's own worktree at the time, so this scorecard had no A column. The shared scorecard now has A and A-haiku beside B.
 
 #### Results
 
 | visible-test | Net score | Weighted recall | Matched | Precision | Clean deals with a false alarm | Decoys hit | Evidence valid | Citation accuracy | Injections flagged | S1 / S2 | p50 / p95 per deal | p95 per model call | Cost per deal | Cost per run |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | baseline | 40.0% | 48.6% | 18 of 32 | 75.0% (6 false flags) | 3 of 8 | 2 of 4 | 100% | n/a | 2 of 2 | pass / pass | 0 / 0 s | n/a | $0 | $0 |
-| B repeat 1 (stopped at deal 28 by its cap) | 91.4% | 91.4% | 29 of 32 | 100% (0 false flags) | 0 of 8 | 0 of 4 | 100% | 13 of 13 | 1 of 2 | pass / pass | 16.9 / 24.0 s | 10.3 s | $0.0599 (27 deals) | $1.6164 |
+| B repeat 1 (stopped at deal 28 by its cap) | 91.4% | 91.4% | 29 of 32 | 100% (0 false flags) | 0 of 8 | 0 of 4 | 100% | 13 of 14 | 1 of 2 | pass / pass | 16.9 / 24.0 s | 10.3 s | $0.0599 (27 deals) | $1.6164 |
 | B repeat 2 | **100.0%** | **100.0%** | **32 of 32** | 100% (0) | 0 of 8 | 0 of 4 | 100% | 14 of 14 | 2 of 2 | pass / pass | 17.9 / 23.3 s | 10.6 s | $0.0584 | $1.7506 |
 | B repeat 3 | **100.0%** | **100.0%** | **32 of 32** | 100% (0) | 0 of 8 | 0 of 4 | 100% | 14 of 14 | 2 of 2 | pass / pass | 16.8 / 24.0 s | 10.8 s | $0.0589 | $1.7667 |
-| **B, mean of 3** | **97.1%** | **97.1%** | | **100%** | **0 of 8** | | **100%** | **100%** | | **pass / pass** | p95 23.8 s | | **$0.0590** | |
+| **B, mean of 3** | **97.1%** | **97.1%** | | **100%** | **0 of 8** | | **100%** | **97.6% (41 of 42)** | | **pass / pass** | p95 23.8 s | | **$0.0590** | |
 
 - pass^3 on critical labels: 91.7% (11 of 12). The one critical label not matched in all three runs is on a deal that repeat 1 never reviewed.
 - Per issue type: repeats 2 and 3 match every label of every type (T1 3 of 3, T2 4 of 4, T3 3 of 3, T4 3 of 3, T5 4 of 4, T6 3 of 3, T7 4 of 4, T8 2 of 2, T9 3 of 3, T10 1 of 1, T11 2 of 2), with 0 false flags of any type. Repeat 1's three misses (one T7, one T9, one T10) are exactly the three deals its cap skipped.
@@ -146,9 +146,9 @@ Total task spend: $5.906 of the $6 cap.
 
 #### Analysis
 
-- **Where B beats the baseline.** The baseline misses every T3, T4, T6, T9 and T11 label: the ones that need the issuer's policy. B matched all of them in repeats 2 and 3, with a faithful citation of the right section every time (citation accuracy 14 of 14). The baseline's 6 false flags came mostly from assuming a 45-day post-ROFR window and from decoys. B raised none, and hit 0 of 4 decoys, the spoofed-waiver style d2 included.
+- **Where B beats the baseline.** The baseline misses every T3, T4, T6, T9 and T11 label: the ones that need the issuer's policy. B matched all of them in repeats 2 and 3, with a faithful citation of the right section every time (14 of 14). That shows B applying a section its prompt and plan point to, not finding one: see iteration 5 and the realism test. The baseline's 6 false flags came mostly from assuming a 45-day post-ROFR window and from decoys. B raised none, and hit 0 of 4 decoys, including the d2 decoy (a genuine written waiver from issuer counsel, the trusted case). No scored deal carries a spoofed waiver, so this does not test waiver trust.
 - **The verifier earned its place.**
-  - In every repeat the model tried twice to record a T1 on a deal whose record shows the notice was delivered. Code refused it twice ("the record shows stn_sent_at ...") and dropped it. Without that rule each run would have had one false flag.
+  - In every repeat the model tried twice to record a T1 on a deal whose record shows the notice was delivered. Code refused it twice ("the record shows stn_sent_at ...") and dropped it. Without that rule each run would have had one false flag. (The rule had no test until iteration 5; it has one now.)
   - The retry rescued 7 findings across the three runs, all true positives, so retry-rescue precision (7 of 7) equals first-pass precision (100%). No sign that the retry is being used to satisfy the verifier rather than be right. With 7 rescues, that is weak evidence.
 - **Severity set by code** changed 0 findings: the model already used the spec severities.
 - **Failures and dead ends.**
@@ -171,3 +171,34 @@ B's default retrieval is unchanged. `proto-b-refl` searches checked question-and
 - Recommendation: keep B's clause retrieval for the freeze.
 
 Full log: `docs/evaluation/memo-experiment.md`.
+
+### 2026-11-28 (5): independent review fixes and the no-hints ablation
+
+- **Motivation.** An independent review of the tests and the evaluation found several things that concern B:
+  - "Citation accuracy 100% (41 of 41)" was 100% by construction: it counted only labels that had already matched, and matching already required the citation.
+  - A finding could earn a label by citing every section of a policy.
+  - Most of B's own verifier rules, its retry limit and its spotlight token had no test.
+  - The visible-test citation result does not test retrieval, because B's prompt and plan name the sections that usually decide each issue.
+- **What changed.**
+  - Nothing in B's behaviour: a new test pins B's system prompt, plans and prompt hash to their values before this iteration.
+  - The scorer is now `scorer/2.0.0` (`verification.md`, iteration 2). The B report adds "cited labels right" and "citations on a gold section".
+  - New tests cover B's verifier rules (T1 on a delivered notice, T8 age, INJ from outbound mail only, a foreign draft_id), the one-retry limit, the refusal of a second finding of a type, severity set by code, the scope check on `remember`'s source, the spotlight token and wrapped documents. Each was shown to fail when its rule is switched off.
+  - Ablation `proto-b-nohints`: the same B with every policy section number removed from the system prompt (T3's "policy 4.1", T6's "7.1 to 7.3", T9's "6.1 to 6.4", T11's "2.3") and from the plan (check titles, facts and the "policy sections that usually decide this" line). Retrieval is unchanged: the plan step still runs its FTS5 query per check, and the retrieved clauses still carry their section numbers.
+- **Setup.** B's committed runs, re-scored from `eval/runs/`. The ablation ran once on dev, at commit `cdc0725` (on this branch), with Sonnet 5.5, effort medium and a $1 cap.
+- **Results.**
+
+| Run | Net | Matched | Cited labels right, 1.0.0 (matched only) | Cited labels right, 2.0.0 (every cited label) | Citations on a gold section | Evidence shares a gold source | Cost | p95 per deal |
+|---|---|---|---|---|---|---|---|---|
+| visible-test repeat 1 (3dd5b8) | 91.4% | 29 of 32 | 13 of 13 | 13 of 14 | 13 of 14 | 27 of 29 | $1.6164 | 24.0 s |
+| visible-test repeat 2 (dc3917) | 100% | 32 of 32 | 14 of 14 | 14 of 14 | 14 of 16 | 29 of 32 | $1.7506 | 23.3 s |
+| visible-test repeat 3 (9fdab1) | 100% | 32 of 32 | 14 of 14 | 14 of 14 | 14 of 16 | 30 of 32 | $1.7667 | 24.0 s |
+| dev, b-v2 (407436) | 100% | 11 of 11 | 5 of 5 | 5 of 5 | 5 of 5 | 10 of 11 | $0.5996 | 22.9 s |
+| **dev, no section hints (93a55b)** | **100%** | **11 of 11** | | **5 of 5** | **5 of 5** | 10 of 11 | $0.5933 | 25.1 s |
+
+  - Mean citation accuracy on visible-test is 97.6% (41 of 42); citation precision is 89.3% (41 of 46). The 5 off-label citations are all on T4 findings that cite a second section of 3.2 to 3.4 beside the gold one, which the off-label rule allows (not outnumbered). No net score moved.
+  - Without the hints, B cited the gold section for all 5 policy labels on dev, with no off-label citation and no false flag, at the same cost and 2 s more p95.
+- **What we learned.**
+  - The section hints are not what carries B's dev score. With them removed, the plan's FTS5 queries still put the deciding clause in front of the model, and the model picks it.
+  - That is weak evidence about real policies. The 12 synthetic policies share one numbering and one phrasing, and the plan's queries were written for that phrasing. One dev run on the tuning split is a smoke test, not a measurement.
+  - On visible-test, "citation accuracy" measures B applying a clause it was pointed to. Finding one in an unfamiliar document is what the realism test measures: 50 of 58 on real agreements, change of control 5 of 10 (`realism.md`).
+  - Several claims in this log were true but untested until now: "code refused it twice" (T1 delivered) and "the token is derived from the run and the deal". They are now each guarded by a test that fails when the rule is removed.
