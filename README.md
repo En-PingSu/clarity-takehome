@@ -101,7 +101,7 @@ CLARITY_ENV_FILE=/path/anthropic.env npm run a:dev    # tune on dev (about $0.25
 CLARITY_ENV_FILE=/path/anthropic.env npm run a:eval   # visible-test: A x3 (about $1.7), A-haiku x3 (about $0.2), then score --latest 3
 ```
 
-**Scorecard** (visible-test, prompt `a-v2`, data `w1-878918ce99ab`; scorer/2.0.0, re-scored from the committed run bundles). The runs were made at commit `46ffe1d`, which rebasing left on no branch; `6f63755` on main has the same content (`eval/runs/MANIFEST.json`). A and A-haiku are each the mean of 3 runs. Full scorecard: `eval/scorecards/ts-visible-test.html`. Iteration history: `docs/evaluation/proto-a-iterations.md`.
+**Scorecard** (visible-test, prompt `a-v2`, data `w1-878918ce99ab`; scorer/2.0.1, re-scored from the committed run bundles; the numbers are the same as under scorer/2.0.0). The runs were made at commit `46ffe1d`, which rebasing left on no branch; `6f63755` on main has the same content (`eval/runs/MANIFEST.json`). A and A-haiku are each the mean of 3 runs. Full scorecard: `eval/scorecards/ts-visible-test.html`. Iteration history: `docs/evaluation/proto-a-iterations.md`.
 
 | visible-test | Net score | Recall (weighted) | Precision | False alarms per clean deal | Evidence valid | S1 / S2 | Cost per deal | p50 / p95 per deal | pass^3 critical |
 |---|---|---|---|---|---|---|---|---|---|
@@ -296,7 +296,7 @@ npm run db:load && npm run dev                                  # /b monitor, /b
 
 The key is read only from the file named by `CLARITY_ENV_FILE`. It is never printed, logged or copied into the environment. `--max-total-usd` refuses to start a run once this prototype's logged spend reaches the cap, and caps the run at what is left.
 
-**Scorecard (visible-test, 3 repeats each, Sonnet 5.5; scorer/2.0.0, from the committed run bundles).** The submission is B with the retrieval fixes (prompt `b-v3` unchanged, commit 653cb28; `eval/scorecards/b-retrieval-fixes/`). The b-v3 row is the same prompt before the fixes (`eval/scorecards/ts-visible-test.*`, which also has the A and A-haiku columns).
+**Scorecard (visible-test, 3 repeats each, Sonnet 5.5; scorer/2.0.1, from the committed run bundles; the numbers are the same as under scorer/2.0.0).** The submission is B with the retrieval fixes (prompt `b-v3` unchanged, commit 653cb28; `eval/scorecards/b-retrieval-fixes/`). The b-v3 row is the same prompt before the fixes (`eval/scorecards/ts-visible-test.*`, which also has the A and A-haiku columns).
 
 | visible-test | Net score | Recall (weighted) | Precision | False alarms per clean deal | Evidence valid | Citation accuracy | S1 / S2 | p50 / p95 per deal | Cost per deal |
 |---|---|---|---|---|---|---|---|---|---|
