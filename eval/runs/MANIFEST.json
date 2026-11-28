@@ -1,6 +1,6 @@
 {
   "schema": "clarity-runs-manifest/v1",
-  "note": "Every run bundle behind the committed scorecards and iteration logs (A, B, C, the baseline, their mock and tuning runs, the no-hints ablation and the MeMo configurations of B), with sha256 per file. Holdout runs are not here. `npm run scorecards` checks these hashes and regenerates eval/scorecards/ from these bundles. commit_map: run commits that are on no branch after rebasing, mapped to the commit on main with the same subject.",
+  "note": "Every run bundle behind the committed scorecards and iteration logs (A, B, C, the baseline, their mock and tuning runs, the no-hints ablation and the MeMo configurations of B), with sha256 per file. Holdout runs are not here. `npm run scorecards` checks these hashes and regenerates eval/scorecards/ from these bundles. commit_map: run commits that are on no branch after rebasing or squash-merging, mapped to the commit on main with the same subject or the squash commit that lists it, or, for this branch's own rebased commits, to the commit on the branch with the same subject.",
   "scorecards": [
     {
       "out": "eval/scorecards/ts-visible-test",
@@ -147,7 +147,8 @@
     "00b4faa2eeac61fcf3e5454eb8e2a216a9c57c08": {
       "subject": "no-mistakes(review): Strip section numbers from nohints tools; drop --runs-dir",
       "equivalent_on_main": null,
-      "note": "made on fm/clarity-review-fixes (the independent-review fixes branch), before it merged"
+      "equivalent_on_branch": "5f64e0252efc3f52099abfde0df69ff5b438414d",
+      "note": "made on fm/clarity-review-fixes (the independent-review fixes branch) and rewritten when that branch was rebased onto main; not merged yet"
     },
     "1792ab76a0890e9122c24db016fb181fa6e7ce67": {
       "subject": "proto-a a-v2: file policy-dependent types as observations, whole-line record quotes, waiver-on-file is not T4",
@@ -167,7 +168,8 @@
     },
     "4b682453dbd298adc6fffe7825d2179e82a87e07": {
       "subject": "MeMo experiment: per-run cap $2.60 for the three experiment configurations (visible-test runs cost up to ~$2.25); B's budget unchanged",
-      "equivalent_on_main": null
+      "equivalent_on_main": "b7825737b9d367303d2709b4e29cd9e24740b3cc",
+      "note": "squash-merged into main as part of this commit"
     },
     "4dccf1479232c1b3add5e2bd4aac3c9a08aab5b3": {
       "subject": "Sandbox Claude Code workers: deny holdout reads, limit Bash writes and network",
@@ -192,11 +194,13 @@
     "cdc0725c227688e170e757849dd76967ad0d5f56": {
       "subject": "Ablation proto-b-nohints (finding 6): B with every policy section number removed from prompt and plan; a test pins B's own prompt, plans and prompt hash as unchanged",
       "equivalent_on_main": null,
-      "note": "made on fm/clarity-review-fixes (the independent-review fixes branch), before it merged"
+      "equivalent_on_branch": "5bca9d78ab6ba25db32aff298ee6b9c5b9073386",
+      "note": "made on fm/clarity-review-fixes (the independent-review fixes branch) and rewritten when that branch was rebased onto main; not merged yet"
     },
     "dfcdac4a003a5b05ce240a8a0d778807bf4c900f": {
       "subject": "MeMo experiment: policy reflections (five-step build), B-reflections and retrieval-noise configurations",
-      "equivalent_on_main": null
+      "equivalent_on_main": "b7825737b9d367303d2709b4e29cd9e24740b3cc",
+      "note": "squash-merged into main as part of this commit"
     },
     "ee6a54bd9241d6c76cf515f7d7256d27e0c67552": {
       "subject": "Add prototype C: compliance reviewer with append-only decision log, review queue, latency budget",

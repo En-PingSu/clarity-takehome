@@ -32,7 +32,7 @@ Requirements: Node 22.13 or later (uses `node:sqlite` in tests). Wrangler runs l
 | `eval/splits.json` | Entity ids per split |
 | `eval/examples/holdout-format/` | A two-deal example of the holdout format. Its issue deal carries a spoofed waiver from a lookalike domain, which must not clear the T2; its decoy carries a genuine waiver from issuer counsel. Not the holdout |
 | `eval/scorecards/` | Scorer output, JSON and HTML. `npm run scorecards` regenerates every one of them from `eval/runs/` |
-| `eval/runs/` | The run bundles behind every scorecard and iteration log (63 runs: A, B, C, the baseline, their mocks, tuning runs, two ablation runs and the six MeMo runs), with a sha256 per file and a map from rebased commit ids to their commits on main (`MANIFEST.json`) |
+| `eval/runs/` | The run bundles behind every scorecard and iteration log (63 runs: A, B, C, the baseline, their mocks, tuning runs, two ablation runs and the six MeMo runs), with a sha256 per file and a map from rewritten (rebased or squash-merged) commit ids to their current commits (`MANIFEST.json`) |
 | `src/world/` | The deterministic generator (`npm run seed`), with a truth oracle that checks every planted label, and the read-only `World` with canonical source renderings |
 | `src/calendar/` | Business days: US federal holidays, America/Vancouver |
 | `src/obs/` | Observability and safety: event recorder and sinks (D1, JSONL bundle, console), hash-chained audit log, permission layer, caps, approvals and the mock outbox, model-call wrapper, pricing |

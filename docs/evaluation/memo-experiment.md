@@ -270,6 +270,7 @@ The reflections file stays in the repository as a reviewable artifact, along wit
 - **What changed.**
   - Nothing in the configurations. The six run bundles (17fb42, 10954b, 0b8e84 on dev; 514d56, 07ed96, 1e4fe4 on visible-test) were copied from the build pools' backup into `eval/runs/`, with a sha256 per file in `eval/runs/MANIFEST.json`.
   - `npm run scorecards` now regenerates `eval/scorecards/memo/`, the per-system B rows included (`proto-b-report.ts --system <system> --out ...`). No model calls.
+  - Commit ids: PR #1 was squash-merged, so the runs' `dfcdac4` and `4b68245` (and the rebased `c5f84c3` and `786dbc4` above) are on no branch now. `eval/runs/MANIFEST.json`'s `commit_map` maps both to the squash commit on main.
 - **Results.**
 
 | Run | Net, 1.0.0 → 2.0.0 | Matched | Cited labels right, 2.0.0 (every cited label) | Citations on a gold section | Evidence shares a gold source |
