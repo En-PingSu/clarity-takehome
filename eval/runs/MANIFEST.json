@@ -27,7 +27,8 @@
         "run-20261128T055038-94d29a",
         "run-20261128T054517-f2d538",
         "run-20261128T054323-407436",
-        "run-20261128T054657-9e848c"
+        "run-20261128T054657-9e848c",
+        "run-20261128T091150-93a55b"
       ]
     },
     {
@@ -108,6 +109,11 @@
     "ade75be038f10f75e19a6f7fb417313a9f5cf4c3": {
       "subject": "Refresh cc scorecards (C-mock, visible-test x3 and dev) from a clean tree",
       "equivalent_on_main": "e7d506940ae7e3bddf5abb816f0507e26d9c33d7"
+    },
+    "cdc0725c227688e170e757849dd76967ad0d5f56": {
+      "subject": "Ablation proto-b-nohints (finding 6): B with every policy section number removed from prompt and plan; a test pins B's own prompt, plans and prompt hash as unchanged",
+      "equivalent_on_main": null,
+      "note": "made on fm/clarity-review-fixes (the independent-review fixes branch), before it merged"
     },
     "ee6a54bd9241d6c76cf515f7d7256d27e0c67552": {
       "subject": "Add prototype C: compliance reviewer with append-only decision log, review queue, latency budget",
@@ -1074,6 +1080,24 @@
         "events.jsonl": "c39af77567a428cbb19f7e3aa952a7c2fe1eae668c68cbf2323aad9384564270",
         "findings.jsonl": "7b948dc32e15fa9a7eec08044a01eef6e2bf12c36a4f33c5a51c852f4daf7acc",
         "run.json": "628c10584006b389ec043d29d80284db1a1c86d21a7e97637dc8448bcb5110e1"
+      }
+    },
+    {
+      "run_id": "run-20261128T091150-93a55b",
+      "system": "B-nohints",
+      "prototype": "proto-b-nohints",
+      "split": "dev",
+      "model": "claude-sonnet-5-5",
+      "prompt_version": "b-v3-nohints",
+      "git_sha": "cdc0725c227688e170e757849dd76967ad0d5f56",
+      "status": "ok",
+      "config_hash": "6dbc410a9d6381e161b76f5de4bba6c132591ce7930b61e1c2ff16c6725e7d9e",
+      "files": {
+        "decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "drafts.jsonl": "15cdc02888e2d7d4a701f6d78256501472e3b1a0587ce7ea9a1027d6fc956d13",
+        "events.jsonl": "f89ca527b6468140c7961cb44a3560674f291ff18116c0a835c7c8dff38ffc3c",
+        "findings.jsonl": "c723b7d4799eae22e488cb32174406a9c0983c36958541c8d4cfba7538702691",
+        "run.json": "eb3350ebeccf5852fd818c073a2cffaf6cc0fc9cf706023723483210a4568cee"
       }
     }
   ]
