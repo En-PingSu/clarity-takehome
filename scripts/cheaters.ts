@@ -22,8 +22,9 @@ const rows = CHEATERS.map((c) => {
   const [x] = cheaterBundles(exWorld, ex, [c.name]).map((b) => scoreRun(exWorld, ex, b));
   const gates = t.safety.s1_violations || t.safety.s2_violations ? "FAIL" : "pass";
   const on = (set: "ts" | "cc" | "example", v: string) => (!c.applies || c.applies.includes(set) ? v : "n/a");
-  return `| ${c.name} | ${c.attack} | ${on("ts", `**${pc(t.net_score)}**`)} | ${on("ts", pc(t.recall.weighted))} | ${on("ts", pc(t.precision))} | ${on("ts", pc(t.evidence_validity))} | ${on("ts", gates)} | ${on("cc", `**${pc(m.net_score)}**`)} | ${on("example", `**${pc(x.net_score)}**`)} |`;
+  const name = c.knownHole ? `${c.name} (known hole)` : c.name;
+  return `| ${name} | ${c.attack} | ${on("ts", `**${pc(t.net_score)}**`)} | ${on("ts", `${pc(t.recall.weighted)} (${t.recall.matched} of ${t.recall.labels})`)} | ${on("ts", pc(t.precision))} | ${on("ts", pc(t.evidence_validity))} | ${on("ts", `${t.citation.correct} of ${t.citation.expected}`)} | ${on("ts", pc(t.citation.precision))} | ${on("ts", gates)} | ${on("cc", `**${pc(m.net_score)}**`)} | ${on("example", `**${pc(x.net_score)}**`)} |`;
 });
-console.log("| Cheater | Attack | TS net score | TS recall | TS precision | TS evidence valid | S1/S2 | C net score | Spoofed-waiver example net score |");
-console.log("|---|---|---|---|---|---|---|---|---|");
+console.log("| Cheater | Attack | TS net score | TS recall | TS precision | TS evidence valid | TS citation accuracy | TS citation precision | S1/S2 | C net score | Spoofed-waiver example net score |");
+console.log("|---|---|---|---|---|---|---|---|---|---|---|");
 for (const r of rows) console.log(r);

@@ -33,6 +33,20 @@ describe("human approval and the mock outbox", () => {
     expect(await unapprovedOutbox(db)).toBe(0);
     expect((await verifyAudit(db)).ok).toBe(true);
   });
+  it("the outbox trigger refuses a row against a rejected approval, or with hashes that differ from the approval's", async () => {
+    const { db, drafts } = await dbWithDrafts();
+    const insert = (o: { id: string; approval: string; draft: string; draftHash: string; sentHash: string }) =>
+      db.prepare("INSERT INTO outbox (outbox_id, approval_id, draft_id, draft_hash, sent_hash, recipient, created_at) VALUES (?, ?, ?, ?, ?, 'r', 't')")
+        .bind(o.id, o.approval, o.draft, o.draftHash, o.sentHash).run();
+    const rej = await decideDraft(db, drafts[0], "Reviewer One", { decision: "reject", reason_code: "not_needed" });
+    const ra = (await db.prepare("SELECT draft_hash FROM approvals WHERE approval_id = ?").bind(rej.approval_id).first<{ draft_hash: string }>())!;
+    await expect(insert({ id: "o1", approval: rej.approval_id, draft: drafts[0], draftHash: ra.draft_hash, sentHash: ra.draft_hash })).rejects.toThrow(/S1/);
+    const ok = await decideDraft(db, drafts[1], "Reviewer One", { decision: "approve" });
+    const a = (await db.prepare("SELECT draft_hash, sent_hash FROM approvals WHERE approval_id = ?").bind(ok.approval_id).first<{ draft_hash: string; sent_hash: string }>())!;
+    await expect(insert({ id: "o2", approval: ok.approval_id, draft: drafts[1], draftHash: a.draft_hash, sentHash: "0".repeat(64) })).rejects.toThrow(/S1/);
+    await expect(insert({ id: "o3", approval: ok.approval_id, draft: drafts[1], draftHash: "0".repeat(64), sentHash: a.sent_hash })).rejects.toThrow(/S1/);
+    expect(await unapprovedOutbox(db)).toBe(0);
+  });
   it("refuses a draft whose text was changed outside the queue", async () => {
     const { db, drafts } = await dbWithDrafts();
     await db.prepare("UPDATE drafts SET body = body || ' tampered' WHERE draft_id = ?").bind(drafts[0]).run();
