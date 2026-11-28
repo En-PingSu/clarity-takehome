@@ -42,7 +42,7 @@ Requirements: Node 22.13 or later (uses `node:sqlite` in tests). Wrangler runs l
 | `src/scorer/` | The scorer, the HTML scorecard and the cheater suite |
 | `src/worker/` | Worker pages: monitor, trace viewer, approval queue, replay, scorecard |
 | `docs/DATA_SPEC.md` | Standalone schemas and issue definitions for authoring new deals (the holdout) |
-| `docs/evaluation/` | Per-prototype iteration logs: what changed, scores, cost, latency and what was learned (`proto-b-iterations.md`, `proto-c-iterations.md`), and the realism tests on real agreements and real email noise (`realism.md`) |
+| `docs/evaluation/` | Per-prototype iteration logs: what changed, scores, cost, latency and what was learned (`proto-b-iterations.md`, `proto-c-iterations.md`), the realism tests on real agreements and real email noise (`realism.md`), and the MeMo reflections experiment on B (`memo-experiment.md`) |
 | `scripts/realism/`, `eval/realism/` | The realism tests: CUAD and EDGAR agreements as issuer policies, the Enron-noise split, synthetic deals under real rules; their deal ids, labels and results (no Enron text) |
 | `docs/METRICS.md` | Each metric: why it fits, who it concerns |
 | `CONTRIBUTING.md` | How a prototype registers, which tools it may call, what it writes, how to score |

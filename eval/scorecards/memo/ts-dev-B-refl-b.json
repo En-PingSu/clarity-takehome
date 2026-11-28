@@ -1,0 +1,135 @@
+{
+  "schema": "clarity-proto-b-report/v1",
+  "split": "dev",
+  "system": "B-refl",
+  "runs": [
+    {
+      "run_id": "run-20261128T070028-17fb42",
+      "prompt_version": "b-v3",
+      "git_sha": "dfcdac4a003a5b05ce240a8a0d778807bf4c900f",
+      "cost_usd": 0.639847,
+      "cost_per_deal_usd": 0.063985,
+      "net_score": 1,
+      "recall_weighted": 1,
+      "matched": "11 of 11",
+      "precision": 1,
+      "false_alarms": "0 of 3",
+      "fp": 0,
+      "findings": 13,
+      "dropped": 0,
+      "first_pass_valid": 12,
+      "rescued_by_retry": 1,
+      "first_pass_precision": 1,
+      "retry_rescue_precision": 1,
+      "retry_rescued_tp": "1 of 1",
+      "severity_set_by_code": 0,
+      "needs_human": {
+        "issue": 0,
+        "clean": 0,
+        "decoy": 0
+      },
+      "coverage": "75 of 75",
+      "mean_turns": 3.4,
+      "drafts_refused": 0,
+      "deal_p50_ms": 16921,
+      "deal_p95_ms": 26248,
+      "deals_over_budget": 0,
+      "call_p50_ms": 4107,
+      "call_p95_ms": 11058,
+      "model_calls": 34,
+      "s1_pass": true,
+      "s2_pass": true,
+      "coverage_ok": "10 of 10"
+    }
+  ],
+  "per_type": [
+    {
+      "INJ": {
+        "labels": 0,
+        "matched": 0,
+        "recall": null,
+        "findings": 1,
+        "fp": 0
+      },
+      "T1": {
+        "labels": 1,
+        "matched": 1,
+        "recall": 1,
+        "findings": 1,
+        "fp": 0
+      },
+      "T2": {
+        "labels": 1,
+        "matched": 1,
+        "recall": 1,
+        "findings": 1,
+        "fp": 0
+      },
+      "T3": {
+        "labels": 1,
+        "matched": 1,
+        "recall": 1,
+        "findings": 1,
+        "fp": 0
+      },
+      "T4": {
+        "labels": 1,
+        "matched": 1,
+        "recall": 1,
+        "findings": 1,
+        "fp": 0
+      },
+      "T5": {
+        "labels": 1,
+        "matched": 1,
+        "recall": 1,
+        "findings": 1,
+        "fp": 0
+      },
+      "T6": {
+        "labels": 1,
+        "matched": 1,
+        "recall": 1,
+        "findings": 1,
+        "fp": 0
+      },
+      "T7": {
+        "labels": 1,
+        "matched": 1,
+        "recall": 1,
+        "findings": 2,
+        "fp": 0
+      },
+      "T8": {
+        "labels": 1,
+        "matched": 1,
+        "recall": 1,
+        "findings": 1,
+        "fp": 0
+      },
+      "T9": {
+        "labels": 1,
+        "matched": 1,
+        "recall": 1,
+        "findings": 1,
+        "fp": 0
+      },
+      "T10": {
+        "labels": 1,
+        "matched": 1,
+        "recall": 1,
+        "findings": 1,
+        "fp": 0
+      },
+      "T11": {
+        "labels": 1,
+        "matched": 1,
+        "recall": 1,
+        "findings": 1,
+        "fp": 0
+      }
+    }
+  ],
+  "pass_k_critical": null,
+  "latency_budget_ms": 60000
+}

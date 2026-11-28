@@ -161,3 +161,12 @@ Total task spend: $5.906 of the $6 cap.
   - Visible-test and dev come from the same templated generator, with the same 12 issuers and the same phrasing (landscape gap G2). The plan's detectors and B's prompt were written by someone who could read that generator's style, though not its visible-test labels.
   - Dev was tuned to 100%, and visible-test scored 100% on its complete runs. That is consistent with B having learned the generator's world as much as the task.
   - The holdout, written by an independent author from the data spec alone, is the number that tells. The visible-test minus holdout gap is what to report next. These visible-test numbers are an upper bound.
+
+### 2026-11-28 (5): MeMo reflections experiment (separate configurations)
+
+B's default retrieval is unchanged. `proto-b-refl` searches checked question-and-answer reflections built from the policies with MeMo's five synthesis steps; `proto-b-noise4` and `proto-b-refl-noise4` mix 4 other-issuer hits into every search result.
+- On dev all three tie B at 100%: 11 of 11, 0 false flags, 5 of 5 citations.
+- The reflections deliver fewer of each check's deciding clauses than B's clause search (90.8% against 98.2% on dev) and cost more per deal ($0.064 to $0.075).
+- Recommendation: keep B's clause retrieval for the freeze.
+
+Full log: `docs/evaluation/memo-experiment.md`.
