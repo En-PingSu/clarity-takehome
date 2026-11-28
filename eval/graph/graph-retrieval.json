@@ -1,0 +1,4710 @@
+{
+  "schema": "clarity-graph-retrieval/v1",
+  "note": "Retrieval only, no model calls. Latencies are in-process on one laptop (Apple silicon, Node), measured warm, and are machine-dependent.",
+  "split": "none: all 63 questions reported together (no tune/test split on main yet)",
+  "graph_db": {
+    "package": "@ladybugdb/core",
+    "version": "0.22.3",
+    "nodes": 3255,
+    "edges": 7966
+  },
+  "build": {
+    "synthetic": {
+      "documents": 12,
+      "sections": 252,
+      "terms": 65,
+      "edges": 301,
+      "by_kind": {
+        "contains": 0,
+        "defines": 65,
+        "uses": 20,
+        "refers": 216,
+        "amends": 0
+      },
+      "edges_per_document": {
+        "mean": 25.083,
+        "min": 23,
+        "max": 29
+      },
+      "edges_per_section": 1.194,
+      "cross_references": {
+        "resolved": 216,
+        "unresolved": 0,
+        "external_skipped": 0
+      },
+      "resolution": {
+        "exact": 24,
+        "ancestor": 0,
+        "group": 192,
+        "inner": 0
+      },
+      "model_edges": 0,
+      "quote_rejected_at_build": 0,
+      "quote_recheck_failures": 0,
+      "build_ms_median_of_5": 1.963
+    },
+    "real": {
+      "documents": 31,
+      "sections": 2156,
+      "terms": 1099,
+      "edges": 7966,
+      "by_kind": {
+        "contains": 1680,
+        "defines": 1306,
+        "uses": 3974,
+        "refers": 1004,
+        "amends": 2
+      },
+      "edges_per_document": {
+        "mean": 256.968,
+        "min": 13,
+        "max": 1410
+      },
+      "edges_per_section": 3.695,
+      "cross_references": {
+        "resolved": 1006,
+        "unresolved": 330,
+        "external_skipped": 177
+      },
+      "resolution": {
+        "exact": 730,
+        "ancestor": 177,
+        "group": 69,
+        "inner": 30
+      },
+      "model_edges": 0,
+      "quote_rejected_at_build": 0,
+      "quote_recheck_failures": 0,
+      "build_ms_median_of_5": 217.361
+    },
+    "load_ms": {
+      "link_table": 50.374,
+      "graph_db": 44.951
+    },
+    "link_rows": 7966
+  },
+  "checks": {
+    "sql_equals_cypher_one_hop": "63 of 63",
+    "labelled_text_found_in_policy": "58 of 58"
+  },
+  "latency_per_query": {
+    "fts": {
+      "n": 1260,
+      "p50_ms": 1.413,
+      "p95_ms": 3.852,
+      "max_ms": 4.559
+    },
+    "sql_hop": {
+      "n": 1260,
+      "p50_ms": 0.443,
+      "p95_ms": 1.62,
+      "max_ms": 1.846
+    },
+    "cypher_hop": {
+      "n": 1260,
+      "p50_ms": 7.655,
+      "p95_ms": 8.851,
+      "max_ms": 12.904
+    }
+  },
+  "hop_depth": [
+    {
+      "depth": 1,
+      "reachable_mean": 2.968,
+      "reachable_max": 10,
+      "sql_p50_ms": 0.092,
+      "sql_p95_ms": 0.175,
+      "cypher_p50_ms": 1.532,
+      "cypher_p95_ms": 1.957,
+      "stores_agree": "63 of 63"
+    },
+    {
+      "depth": 2,
+      "reachable_mean": 6.111,
+      "reachable_max": 20,
+      "sql_p50_ms": 0.116,
+      "sql_p95_ms": 0.274,
+      "cypher_p50_ms": 1.738,
+      "cypher_p95_ms": 2.186,
+      "stores_agree": "63 of 63"
+    },
+    {
+      "depth": 3,
+      "reachable_mean": 8.143,
+      "reachable_max": 28,
+      "sql_p50_ms": 0.148,
+      "sql_p95_ms": 0.43,
+      "cypher_p50_ms": 1.683,
+      "cypher_p95_ms": 2.287,
+      "stores_agree": "63 of 63"
+    },
+    {
+      "depth": 4,
+      "reachable_mean": 9.587,
+      "reachable_max": 47,
+      "sql_p50_ms": 0.161,
+      "sql_p95_ms": 0.639,
+      "cypher_p50_ms": 1.841,
+      "cypher_p95_ms": 2.383,
+      "stores_agree": "63 of 63"
+    }
+  ],
+  "summary": {
+    "all": {
+      "questions": 58,
+      "all": {
+        "fts3": {
+          "id_hit": 50,
+          "text_hit": 48,
+          "mean_sections": 3,
+          "mean_chars": 5327
+        },
+        "hop1": {
+          "id_hit": 54,
+          "text_hit": 54,
+          "mean_sections": 13.845,
+          "mean_chars": 22868
+        },
+        "hop1cap3": {
+          "id_hit": 53,
+          "text_hit": 52,
+          "mean_sections": 5.793,
+          "mean_chars": 10353
+        },
+        "ftsK:hop1": {
+          "id_hit": 54,
+          "text_hit": 54,
+          "mean_sections": 13.707,
+          "mean_chars": 23954
+        },
+        "ftsK:cap3": {
+          "id_hit": 53,
+          "text_hit": 52,
+          "mean_sections": 5.793,
+          "mean_chars": 10046
+        }
+      },
+      "by_group": {
+        "cuad/assignment": {
+          "questions": 17,
+          "fts3": {
+            "id_hit": 15,
+            "text_hit": 14,
+            "mean_sections": 3,
+            "mean_chars": 4937
+          },
+          "hop1": {
+            "id_hit": 16,
+            "text_hit": 16,
+            "mean_sections": 12.882,
+            "mean_chars": 21553
+          },
+          "hop1cap3": {
+            "id_hit": 16,
+            "text_hit": 16,
+            "mean_sections": 5.588,
+            "mean_chars": 9268
+          },
+          "ftsK:hop1": {
+            "id_hit": 16,
+            "text_hit": 16,
+            "mean_sections": 12.412,
+            "mean_chars": 20754
+          },
+          "ftsK:cap3": {
+            "id_hit": 16,
+            "text_hit": 16,
+            "mean_sections": 5.588,
+            "mean_chars": 9087
+          }
+        },
+        "cuad/change_of_control": {
+          "questions": 10,
+          "fts3": {
+            "id_hit": 4,
+            "text_hit": 4,
+            "mean_sections": 3,
+            "mean_chars": 5646
+          },
+          "hop1": {
+            "id_hit": 7,
+            "text_hit": 7,
+            "mean_sections": 19,
+            "mean_chars": 31803
+          },
+          "hop1cap3": {
+            "id_hit": 6,
+            "text_hit": 6,
+            "mean_sections": 5.9,
+            "mean_chars": 11069
+          },
+          "ftsK:hop1": {
+            "id_hit": 7,
+            "text_hit": 7,
+            "mean_sections": 19,
+            "mean_chars": 32183
+          },
+          "ftsK:cap3": {
+            "id_hit": 6,
+            "text_hit": 6,
+            "mean_sections": 5.9,
+            "mean_chars": 10321
+          }
+        },
+        "cuad/rofr": {
+          "questions": 13,
+          "fts3": {
+            "id_hit": 13,
+            "text_hit": 12,
+            "mean_sections": 3,
+            "mean_chars": 4693
+          },
+          "hop1": {
+            "id_hit": 13,
+            "text_hit": 13,
+            "mean_sections": 10.462,
+            "mean_chars": 15678
+          },
+          "hop1cap3": {
+            "id_hit": 13,
+            "text_hit": 12,
+            "mean_sections": 5.692,
+            "mean_chars": 9453
+          },
+          "ftsK:hop1": {
+            "id_hit": 13,
+            "text_hit": 13,
+            "mean_sections": 10.462,
+            "mean_chars": 16156
+          },
+          "ftsK:cap3": {
+            "id_hit": 13,
+            "text_hit": 12,
+            "mean_sections": 5.692,
+            "mean_chars": 8908
+          }
+        },
+        "edgar/cosale": {
+          "questions": 6,
+          "fts3": {
+            "id_hit": 6,
+            "text_hit": 6,
+            "mean_sections": 3,
+            "mean_chars": 5526
+          },
+          "hop1": {
+            "id_hit": 6,
+            "text_hit": 6,
+            "mean_sections": 11.667,
+            "mean_chars": 19236
+          },
+          "hop1cap3": {
+            "id_hit": 6,
+            "text_hit": 6,
+            "mean_sections": 6,
+            "mean_chars": 12065
+          },
+          "ftsK:hop1": {
+            "id_hit": 6,
+            "text_hit": 6,
+            "mean_sections": 11.667,
+            "mean_chars": 22782
+          },
+          "ftsK:cap3": {
+            "id_hit": 6,
+            "text_hit": 6,
+            "mean_sections": 6,
+            "mean_chars": 11618
+          }
+        },
+        "edgar/rofr": {
+          "questions": 12,
+          "fts3": {
+            "id_hit": 12,
+            "text_hit": 12,
+            "mean_sections": 3,
+            "mean_chars": 6204
+          },
+          "hop1": {
+            "id_hit": 12,
+            "text_hit": 12,
+            "mean_sections": 15.667,
+            "mean_chars": 26892
+          },
+          "hop1cap3": {
+            "id_hit": 12,
+            "text_hit": 12,
+            "mean_sections": 6,
+            "mean_chars": 11415
+          },
+          "ftsK:hop1": {
+            "id_hit": 12,
+            "text_hit": 12,
+            "mean_sections": 15.667,
+            "mean_chars": 30664
+          },
+          "ftsK:cap3": {
+            "id_hit": 12,
+            "text_hit": 12,
+            "mean_sections": 6,
+            "mean_chars": 11622
+          }
+        }
+      }
+    }
+  },
+  "two_by_two": {
+    "fts3": {
+      "in_set_cited": 48,
+      "in_set_not_cited": [
+        "REAL-C01-rofr",
+        "REAL-E03-rofr"
+      ],
+      "not_in_set_cited": [
+        "REAL-C01-change_of_control",
+        "REAL-C03-assignment"
+      ],
+      "not_in_set_not_cited": [
+        "REAL-C03-change_of_control",
+        "REAL-C05-assignment",
+        "REAL-C06-change_of_control",
+        "REAL-C07-change_of_control",
+        "REAL-C08-change_of_control",
+        "REAL-C11-change_of_control"
+      ]
+    },
+    "hop1": {
+      "in_set_cited": 49,
+      "in_set_not_cited": [
+        "REAL-C01-rofr",
+        "REAL-C05-assignment",
+        "REAL-C07-change_of_control",
+        "REAL-C08-change_of_control",
+        "REAL-E03-rofr"
+      ],
+      "not_in_set_cited": [
+        "REAL-C03-assignment"
+      ],
+      "not_in_set_not_cited": [
+        "REAL-C03-change_of_control",
+        "REAL-C06-change_of_control",
+        "REAL-C11-change_of_control"
+      ]
+    },
+    "hop1cap3": {
+      "in_set_cited": 49,
+      "in_set_not_cited": [
+        "REAL-C01-rofr",
+        "REAL-C05-assignment",
+        "REAL-C08-change_of_control",
+        "REAL-E03-rofr"
+      ],
+      "not_in_set_cited": [
+        "REAL-C03-assignment"
+      ],
+      "not_in_set_not_cited": [
+        "REAL-C03-change_of_control",
+        "REAL-C06-change_of_control",
+        "REAL-C07-change_of_control",
+        "REAL-C11-change_of_control"
+      ]
+    },
+    "ftsK:hop1": {
+      "in_set_cited": 49,
+      "in_set_not_cited": [
+        "REAL-C01-rofr",
+        "REAL-C05-assignment",
+        "REAL-C06-change_of_control",
+        "REAL-C08-change_of_control",
+        "REAL-E03-rofr"
+      ],
+      "not_in_set_cited": [
+        "REAL-C03-assignment"
+      ],
+      "not_in_set_not_cited": [
+        "REAL-C03-change_of_control",
+        "REAL-C07-change_of_control",
+        "REAL-C11-change_of_control"
+      ]
+    },
+    "ftsK:cap3": {
+      "in_set_cited": 48,
+      "in_set_not_cited": [
+        "REAL-C01-rofr",
+        "REAL-C05-assignment",
+        "REAL-C06-change_of_control",
+        "REAL-C08-change_of_control",
+        "REAL-E03-rofr"
+      ],
+      "not_in_set_cited": [
+        "REAL-C01-change_of_control",
+        "REAL-C03-assignment"
+      ],
+      "not_in_set_not_cited": [
+        "REAL-C03-change_of_control",
+        "REAL-C07-change_of_control",
+        "REAL-C11-change_of_control"
+      ]
+    }
+  },
+  "flips": {
+    "hop1": {
+      "improved": [
+        {
+          "qid": "REAL-C01-change_of_control",
+          "half": "all",
+          "fts_rank": 7,
+          "position": 27,
+          "via": "used_by from Article I/p2",
+          "added": 25
+        },
+        {
+          "qid": "REAL-C05-assignment",
+          "half": "all",
+          "fts_rank": 6,
+          "position": 4,
+          "via": "definition from 8/p4",
+          "added": 4
+        },
+        {
+          "qid": "REAL-C07-change_of_control",
+          "half": "all",
+          "fts_rank": 19,
+          "position": 8,
+          "via": "parent from 15.5.1",
+          "added": 5
+        },
+        {
+          "qid": "REAL-C08-change_of_control",
+          "half": "all",
+          "fts_rank": 6,
+          "position": 17,
+          "via": "used_by from Article I/p4",
+          "added": 78
+        }
+      ],
+      "regressed": []
+    },
+    "hop1cap3": {
+      "improved": [
+        {
+          "qid": "REAL-C01-change_of_control",
+          "half": "all",
+          "fts_rank": 7,
+          "position": 6,
+          "via": "used_by from Article I/p2",
+          "added": 3
+        },
+        {
+          "qid": "REAL-C05-assignment",
+          "half": "all",
+          "fts_rank": 6,
+          "position": 5,
+          "via": "definition from 8/p4",
+          "added": 3
+        },
+        {
+          "qid": "REAL-C08-change_of_control",
+          "half": "all",
+          "fts_rank": 6,
+          "position": 6,
+          "via": "used_by from Article I/p4",
+          "added": 3
+        }
+      ],
+      "regressed": []
+    },
+    "ftsK:hop1": {
+      "improved": [
+        {
+          "qid": "REAL-C01-change_of_control",
+          "half": "all",
+          "fts_rank": 7,
+          "position": 7,
+          "via": null,
+          "added": 25
+        },
+        {
+          "qid": "REAL-C05-assignment",
+          "half": "all",
+          "fts_rank": 6,
+          "position": 6,
+          "via": null,
+          "added": 4
+        },
+        {
+          "qid": "REAL-C06-change_of_control",
+          "half": "all",
+          "fts_rank": 5,
+          "position": 5,
+          "via": null,
+          "added": 5
+        },
+        {
+          "qid": "REAL-C08-change_of_control",
+          "half": "all",
+          "fts_rank": 6,
+          "position": 6,
+          "via": null,
+          "added": 78
+        }
+      ],
+      "regressed": []
+    },
+    "ftsK:cap3": {
+      "improved": [
+        {
+          "qid": "REAL-C05-assignment",
+          "half": "all",
+          "fts_rank": 6,
+          "position": 6,
+          "via": null,
+          "added": 3
+        },
+        {
+          "qid": "REAL-C06-change_of_control",
+          "half": "all",
+          "fts_rank": 5,
+          "position": 5,
+          "via": null,
+          "added": 3
+        },
+        {
+          "qid": "REAL-C08-change_of_control",
+          "half": "all",
+          "fts_rank": 6,
+          "position": 6,
+          "via": null,
+          "added": 3
+        }
+      ],
+      "regressed": []
+    }
+  },
+  "negatives": [
+    {
+      "qid": "REAL-C14-rofr",
+      "added_hop1": 2,
+      "added_cap3": 2
+    },
+    {
+      "qid": "REAL-C15-rofr",
+      "added_hop1": 13,
+      "added_cap3": 3
+    },
+    {
+      "qid": "REAL-C16-rofr",
+      "added_hop1": 1,
+      "added_cap3": 1
+    },
+    {
+      "qid": "REAL-C17-rofr",
+      "added_hop1": 6,
+      "added_cap3": 3
+    },
+    {
+      "qid": "REAL-C18-rofr",
+      "added_hop1": 2,
+      "added_cap3": 2
+    }
+  ],
+  "label_hops_from_top3": {
+    "note": "Diagnostic only: fewest hops from a top-3 hit to a labelled section, undirected, all edge kinds (null: not within 6).",
+    "by_hops": {
+      "0": 50,
+      "1": [
+        "REAL-C01-change_of_control",
+        "REAL-C05-assignment",
+        "REAL-C07-change_of_control",
+        "REAL-C08-change_of_control"
+      ],
+      "2": [
+        "REAL-C03-assignment",
+        "REAL-C03-change_of_control",
+        "REAL-C06-change_of_control",
+        "REAL-C11-change_of_control"
+      ]
+    },
+    "undirected_ball_sections": {
+      "r1": {
+        "mean": 11,
+        "p95": 27,
+        "max": 78
+      },
+      "r2": {
+        "mean": 42.032,
+        "p95": 131,
+        "max": 185
+      },
+      "r3": {
+        "mean": 56.571,
+        "p95": 148,
+        "max": 192
+      }
+    }
+  },
+  "per_question": [
+    {
+      "qid": "REAL-C01-rofr",
+      "half": "all",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "expected": [
+        "9.1.5",
+        "9.1.7",
+        "9.1.2",
+        "9.1.4",
+        "5.3",
+        "9.1.3",
+        "9.1.1",
+        "9.2.7",
+        "9.2.4",
+        "7.5.2",
+        "9.2.5",
+        "9.2.3",
+        "9.3",
+        "7.5.1",
+        "9.2.1",
+        "9.2.2",
+        "9.2.6",
+        "9.1.6"
+      ],
+      "fts_rank": 1,
+      "cited_strict": false,
+      "needles_found_in_policy": true,
+      "neighbours": 25,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 26,
+        "r2": 98,
+        "r3": 128
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 3892,
+          "id_hit": true,
+          "text_hit": false,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 28,
+          "chars": 23605,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 7880,
+          "id_hit": true,
+          "text_hit": false,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 28,
+          "chars": 32854,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 7880,
+          "id_hit": true,
+          "text_hit": false,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-C01-assignment",
+      "half": "all",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "expected": [
+        "11.8"
+      ],
+      "fts_rank": 2,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 17,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 19,
+        "r2": 107,
+        "r3": 137
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 3624,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 2,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 20,
+          "chars": 22082,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 2,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 9107,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 2,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 20,
+          "chars": 21957,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 2,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 6616,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 2,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-C01-change_of_control",
+      "half": "all",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "positive": true,
+      "expected": [
+        "7.3.1"
+      ],
+      "fts_rank": 7,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 25,
+      "sql_equals_cypher": true,
+      "label_hops": 1,
+      "ball": {
+        "r1": 26,
+        "r2": 104,
+        "r3": 139
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 5295,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        },
+        "hop1": {
+          "n": 28,
+          "chars": 32436,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 27,
+          "label_via": "used_by from Article I/p2"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 9679,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 6,
+          "label_via": "used_by from Article I/p2"
+        },
+        "ftsK:hop1": {
+          "n": 28,
+          "chars": 35055,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 7,
+          "label_via": null
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 8792,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        }
+      }
+    },
+    {
+      "qid": "REAL-C02-rofr",
+      "half": "all",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "expected": [
+        "6.2",
+        "2.3",
+        "2.1",
+        "4.1/p3",
+        "4.1",
+        "4.1/p2",
+        "6.1"
+      ],
+      "fts_rank": 2,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 19,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 19,
+        "r2": 40,
+        "r3": 45
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 6224,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 2,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 22,
+          "chars": 33130,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 2,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 10327,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 2,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 22,
+          "chars": 32330,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 2,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 10327,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 2,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-C02-assignment",
+      "half": "all",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "expected": [
+        "12.9"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 20,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 20,
+        "r2": 51,
+        "r3": 54
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 2855,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 23,
+          "chars": 31738,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 8041,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 15,
+          "chars": 21427,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 7139,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-C03-rofr",
+      "half": "all",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "expected": [
+        "Article XII/p2",
+        "Article XII",
+        "12.3"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 9,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 13,
+        "r2": 58,
+        "r3": 61
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 5407,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 12,
+          "chars": 23810,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 12472,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 12,
+          "chars": 22925,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 11304,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-C03-assignment",
+      "half": "all",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "expected": [
+        "Article XV/p2"
+      ],
+      "fts_rank": 15,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 11,
+      "sql_equals_cypher": true,
+      "label_hops": 2,
+      "ball": {
+        "r1": 11,
+        "r2": 58,
+        "r3": 61
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 5343,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        },
+        "hop1": {
+          "n": 14,
+          "chars": 28016,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 10996,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        },
+        "ftsK:hop1": {
+          "n": 14,
+          "chars": 25074,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 10359,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        }
+      }
+    },
+    {
+      "qid": "REAL-C03-change_of_control",
+      "half": "all",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "positive": true,
+      "expected": [
+        "8.2/p4"
+      ],
+      "fts_rank": 39,
+      "cited_strict": false,
+      "needles_found_in_policy": true,
+      "neighbours": 9,
+      "sql_equals_cypher": true,
+      "label_hops": 2,
+      "ball": {
+        "r1": 9,
+        "r2": 52,
+        "r3": 61
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 5904,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        },
+        "hop1": {
+          "n": 12,
+          "chars": 24315,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 12616,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        },
+        "ftsK:hop1": {
+          "n": 12,
+          "chars": 23291,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 12584,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        }
+      }
+    },
+    {
+      "qid": "REAL-C04-rofr",
+      "half": "all",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "expected": [
+        "6.10/p2",
+        "6.10/p3",
+        "6.10/p4",
+        "6.10"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 6,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 6,
+        "r2": 40,
+        "r3": 57
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 6183,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 9,
+          "chars": 19393,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 12397,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 9,
+          "chars": 19400,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 12783,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-C04-assignment",
+      "half": "all",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "expected": [
+        "8.4"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 31,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 31,
+        "r2": 53,
+        "r3": 57
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 6936,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 34,
+          "chars": 68751,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 14094,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 34,
+          "chars": 70235,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 14164,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-C05-rofr",
+      "half": "all",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "expected": [
+        "8/p3",
+        "8/p2",
+        "8",
+        "8/p4"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 2,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 2,
+        "r2": 4,
+        "r3": 4
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 4492,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 5,
+          "chars": 7490,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 5,
+          "chars": 7490,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 5,
+          "chars": 7490,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 5,
+          "chars": 7490,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-C05-assignment",
+      "half": "all",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "expected": [
+        "8/p2"
+      ],
+      "fts_rank": 6,
+      "cited_strict": false,
+      "needles_found_in_policy": true,
+      "neighbours": 4,
+      "sql_equals_cypher": true,
+      "label_hops": 1,
+      "ball": {
+        "r1": 4,
+        "r2": 4,
+        "r3": 4
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 5004,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        },
+        "hop1": {
+          "n": 7,
+          "chars": 10359,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 4,
+          "label_via": "definition from 8/p4"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 8709,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 5,
+          "label_via": "definition from 8/p4"
+        },
+        "ftsK:hop1": {
+          "n": 7,
+          "chars": 9861,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 6,
+          "label_via": null
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 8998,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 6,
+          "label_via": null
+        }
+      }
+    },
+    {
+      "qid": "REAL-C05-change_of_control",
+      "half": "all",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "positive": true,
+      "expected": [
+        "8/p4"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 2,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 2,
+        "r2": 4,
+        "r3": 4
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 4285,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 5,
+          "chars": 7490,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 5,
+          "chars": 7490,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 5,
+          "chars": 6162,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 5,
+          "chars": 6162,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-C06-rofr",
+      "half": "all",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "expected": [
+        "16/p9",
+        "20/p2",
+        "16/p8",
+        "20/p3",
+        "20",
+        "16/p7"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 3,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 3,
+        "r2": 18,
+        "r3": 20
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 5535,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 6,
+          "chars": 11434,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 11434,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 6,
+          "chars": 11415,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 11415,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-C06-assignment",
+      "half": "all",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "expected": [
+        "16/p2"
+      ],
+      "fts_rank": 2,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 2,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 2,
+        "r2": 11,
+        "r3": 17
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 6205,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 2,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 5,
+          "chars": 10684,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 2,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 5,
+          "chars": 10684,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 2,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 5,
+          "chars": 9679,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 2,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 5,
+          "chars": 9679,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 2,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-C06-change_of_control",
+      "half": "all",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "positive": true,
+      "expected": [
+        "16/p6",
+        "3/p3",
+        "1/p5"
+      ],
+      "fts_rank": 5,
+      "cited_strict": false,
+      "needles_found_in_policy": true,
+      "neighbours": 5,
+      "sql_equals_cypher": true,
+      "label_hops": 2,
+      "ball": {
+        "r1": 6,
+        "r2": 15,
+        "r3": 26
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 5503,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        },
+        "hop1": {
+          "n": 8,
+          "chars": 15605,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 11171,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        },
+        "ftsK:hop1": {
+          "n": 8,
+          "chars": 14451,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 5,
+          "label_via": null
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 11321,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 5,
+          "label_via": null
+        }
+      }
+    },
+    {
+      "qid": "REAL-C07-rofr",
+      "half": "all",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "expected": [
+        "15.4.1",
+        "17.5.1",
+        "15.4.3",
+        "15.7",
+        "15.4.4",
+        "15.4.2"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 4,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 4,
+        "r2": 66,
+        "r3": 119
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 3663,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 7,
+          "chars": 5973,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 5960,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 7,
+          "chars": 6490,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 5715,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-C07-assignment",
+      "half": "all",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "expected": [
+        "15.4.3",
+        "15.1",
+        "15.2",
+        "15.4.4"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 4,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 6,
+        "r2": 30,
+        "r3": 105
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 1274,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 7,
+          "chars": 3552,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 3524,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 7,
+          "chars": 4303,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 4012,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-C07-change_of_control",
+      "half": "all",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "positive": true,
+      "expected": [
+        "15.5",
+        "15.4.4"
+      ],
+      "fts_rank": 19,
+      "cited_strict": false,
+      "needles_found_in_policy": true,
+      "neighbours": 5,
+      "sql_equals_cypher": true,
+      "label_hops": 1,
+      "ball": {
+        "r1": 5,
+        "r2": 85,
+        "r3": 125
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 5587,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        },
+        "hop1": {
+          "n": 8,
+          "chars": 9549,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 8,
+          "label_via": "parent from 15.5.1"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 9190,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        },
+        "ftsK:hop1": {
+          "n": 8,
+          "chars": 11226,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 7955,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        }
+      }
+    },
+    {
+      "qid": "REAL-C08-rofr",
+      "half": "all",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "expected": [
+        "3.5",
+        "3.1",
+        "3.5/p2",
+        "8.7",
+        "10.7"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 12,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 16,
+        "r2": 146,
+        "r3": 183
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 4399,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 15,
+          "chars": 26717,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 11288,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 15,
+          "chars": 26269,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 7732,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-C08-assignment",
+      "half": "all",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "expected": [
+        "15.2/p2",
+        "15.2",
+        "3.4"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 13,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 14,
+        "r2": 156,
+        "r3": 191
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 6507,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 16,
+          "chars": 29976,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 12922,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 16,
+          "chars": 29440,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 12693,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-C08-change_of_control",
+      "half": "all",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "positive": true,
+      "expected": [
+        "12.3/p2",
+        "12.2"
+      ],
+      "fts_rank": 6,
+      "cited_strict": false,
+      "needles_found_in_policy": true,
+      "neighbours": 78,
+      "sql_equals_cypher": true,
+      "label_hops": 1,
+      "ball": {
+        "r1": 78,
+        "r2": 185,
+        "r3": 192
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 6593,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        },
+        "hop1": {
+          "n": 81,
+          "chars": 139266,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 17,
+          "label_via": "used_by from Article I/p4"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 12119,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 6,
+          "label_via": "used_by from Article I/p4"
+        },
+        "ftsK:hop1": {
+          "n": 81,
+          "chars": 140485,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 6,
+          "label_via": null
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 12119,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 6,
+          "label_via": null
+        }
+      }
+    },
+    {
+      "qid": "REAL-C09-rofr",
+      "half": "all",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "expected": [
+        "para-19",
+        "para-20"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 1,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 1,
+        "r2": 2,
+        "r3": 15
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 3420,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 4,
+          "chars": 4890,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 4,
+          "chars": 4890,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 4,
+          "chars": 4596,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 4,
+          "chars": 4596,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-C10-rofr",
+      "half": "all",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "expected": [
+        "14.6",
+        "14.6/p2",
+        "16.5"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 5,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 5,
+        "r2": 41,
+        "r3": 75
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 4528,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 8,
+          "chars": 14955,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 10455,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 8,
+          "chars": 14899,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 10083,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-C10-assignment",
+      "half": "all",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "expected": [
+        "14.5",
+        "14.5/p2",
+        "14/p2",
+        "14.5/p3",
+        "19/p6",
+        "14.3"
+      ],
+      "fts_rank": 3,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 26,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 27,
+        "r2": 69,
+        "r3": 84
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 6986,
+          "id_hit": true,
+          "text_hit": false,
+          "label_position": 3,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 29,
+          "chars": 59015,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 3,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 12646,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 3,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 29,
+          "chars": 56749,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 3,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 12758,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 3,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-C10-change_of_control",
+      "half": "all",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "positive": true,
+      "expected": [
+        "14.3"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 12,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 12,
+        "r2": 39,
+        "r3": 75
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 5361,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 15,
+          "chars": 26094,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 11774,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 15,
+          "chars": 29065,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 11774,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-C11-rofr",
+      "half": "all",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "expected": [
+        "16.1.2/p2",
+        "16.2.2",
+        "14.7",
+        "14.7/p2"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 2,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 7,
+        "r2": 26,
+        "r3": 59
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 6132,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 5,
+          "chars": 10540,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 5,
+          "chars": 10540,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 5,
+          "chars": 9692,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 5,
+          "chars": 9692,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-C11-assignment",
+      "half": "all",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "expected": [
+        "13"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 8,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 9,
+        "r2": 31,
+        "r3": 63
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 5740,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 11,
+          "chars": 20242,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 10644,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 11,
+          "chars": 23513,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 12868,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-C11-change_of_control",
+      "half": "all",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "positive": true,
+      "expected": [
+        "6.15.2",
+        "8.2.2/p2"
+      ],
+      "fts_rank": 24,
+      "cited_strict": false,
+      "needles_found_in_policy": true,
+      "neighbours": 5,
+      "sql_equals_cypher": true,
+      "label_hops": 2,
+      "ball": {
+        "r1": 6,
+        "r2": 31,
+        "r3": 63
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 5620,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        },
+        "hop1": {
+          "n": 8,
+          "chars": 16982,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 12907,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        },
+        "ftsK:hop1": {
+          "n": 8,
+          "chars": 15498,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 10739,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        }
+      }
+    },
+    {
+      "qid": "REAL-C12-rofr",
+      "half": "all",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "expected": [
+        "XX",
+        "XVIII/p2",
+        "XIX",
+        "XVIII/p3",
+        "XVII/p3"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 4,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 5,
+        "r2": 9,
+        "r3": 32
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 3989,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 7,
+          "chars": 12308,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 10041,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 7,
+          "chars": 12470,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 10412,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-C12-assignment",
+      "half": "all",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "expected": [
+        "XXVII/p7",
+        "XVIII",
+        "XXVII/p8"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 8,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 10,
+        "r2": 34,
+        "r3": 66
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 6621,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 11,
+          "chars": 17897,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 11816,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 11,
+          "chars": 20290,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 12217,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-C12-change_of_control",
+      "half": "all",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "positive": true,
+      "expected": [
+        "XIX",
+        "XXVII/p8",
+        "XVIII",
+        "XVIII/p2"
+      ],
+      "fts_rank": 2,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 6,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 6,
+        "r2": 48,
+        "r3": 67
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 5632,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 2,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 9,
+          "chars": 15895,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 2,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 10213,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 2,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 9,
+          "chars": 15005,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 2,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 9190,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 2,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-C13-rofr",
+      "half": "all",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "expected": [
+        "12.03",
+        "15.01/p2"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 5,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 5,
+        "r2": 50,
+        "r3": 68
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 3142,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 8,
+          "chars": 9570,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 7710,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 8,
+          "chars": 9203,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 6369,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-C13-assignment",
+      "half": "all",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "expected": [
+        "12.02"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 7,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 8,
+        "r2": 43,
+        "r3": 60
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 7045,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 10,
+          "chars": 15076,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 8718,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 10,
+          "chars": 12741,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 9654,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-C14-rofr",
+      "half": "all",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": false,
+      "expected": [],
+      "fts_rank": null,
+      "cited_strict": null,
+      "needles_found_in_policy": null,
+      "neighbours": 2,
+      "sql_equals_cypher": true,
+      "label_hops": null,
+      "ball": {
+        "r1": 2,
+        "r2": 3,
+        "r3": 3
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 2458,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        },
+        "hop1": {
+          "n": 5,
+          "chars": 4048,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        },
+        "hop1cap3": {
+          "n": 5,
+          "chars": 4048,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        },
+        "ftsK:hop1": {
+          "n": 5,
+          "chars": 3220,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        },
+        "ftsK:cap3": {
+          "n": 5,
+          "chars": 3220,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        }
+      }
+    },
+    {
+      "qid": "REAL-C14-assignment",
+      "half": "all",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "expected": [
+        "12"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 0,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 0,
+        "r2": 0,
+        "r3": 0
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 1752,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 3,
+          "chars": 1752,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 3,
+          "chars": 1752,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 3,
+          "chars": 1752,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 3,
+          "chars": 1752,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-C15-rofr",
+      "half": "all",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": false,
+      "expected": [],
+      "fts_rank": null,
+      "cited_strict": null,
+      "needles_found_in_policy": null,
+      "neighbours": 13,
+      "sql_equals_cypher": true,
+      "label_hops": null,
+      "ball": {
+        "r1": 14,
+        "r2": 21,
+        "r3": 22
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 6914,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        },
+        "hop1": {
+          "n": 16,
+          "chars": 29575,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 12842,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        },
+        "ftsK:hop1": {
+          "n": 16,
+          "chars": 30408,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 12945,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        }
+      }
+    },
+    {
+      "qid": "REAL-C15-assignment",
+      "half": "all",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "expected": [
+        "Article 8/p2"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 10,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 10,
+        "r2": 20,
+        "r3": 22
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 7279,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 13,
+          "chars": 24133,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 12297,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 13,
+          "chars": 26285,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 12226,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-C15-change_of_control",
+      "half": "all",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "positive": true,
+      "expected": [
+        "6.2/p2"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 13,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 13,
+        "r2": 21,
+        "r3": 22
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 6677,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 16,
+          "chars": 30393,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 13527,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 16,
+          "chars": 31589,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 12571,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-C16-rofr",
+      "half": "all",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": false,
+      "expected": [],
+      "fts_rank": null,
+      "cited_strict": null,
+      "needles_found_in_policy": null,
+      "neighbours": 1,
+      "sql_equals_cypher": true,
+      "label_hops": null,
+      "ball": {
+        "r1": 1,
+        "r2": 4,
+        "r3": 6
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 3092,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        },
+        "hop1": {
+          "n": 4,
+          "chars": 4590,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        },
+        "hop1cap3": {
+          "n": 4,
+          "chars": 4590,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        },
+        "ftsK:hop1": {
+          "n": 4,
+          "chars": 4301,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        },
+        "ftsK:cap3": {
+          "n": 4,
+          "chars": 4301,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        }
+      }
+    },
+    {
+      "qid": "REAL-C16-assignment",
+      "half": "all",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "expected": [
+        "para-10"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 2,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 2,
+        "r2": 6,
+        "r3": 7
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 3675,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 5,
+          "chars": 6555,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 5,
+          "chars": 6555,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 5,
+          "chars": 6553,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 5,
+          "chars": 6553,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-C17-rofr",
+      "half": "all",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": false,
+      "expected": [],
+      "fts_rank": null,
+      "cited_strict": null,
+      "needles_found_in_policy": null,
+      "neighbours": 6,
+      "sql_equals_cypher": true,
+      "label_hops": null,
+      "ball": {
+        "r1": 6,
+        "r2": 6,
+        "r3": 6
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 5387,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        },
+        "hop1": {
+          "n": 9,
+          "chars": 16483,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 11035,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        },
+        "ftsK:hop1": {
+          "n": 9,
+          "chars": 16958,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 11035,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        }
+      }
+    },
+    {
+      "qid": "REAL-C17-assignment",
+      "half": "all",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "expected": [
+        "6"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 4,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 4,
+        "r2": 5,
+        "r3": 5
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 5515,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 7,
+          "chars": 13084,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 11559,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 7,
+          "chars": 10584,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 10421,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-C18-rofr",
+      "half": "all",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": false,
+      "expected": [],
+      "fts_rank": null,
+      "cited_strict": null,
+      "needles_found_in_policy": null,
+      "neighbours": 2,
+      "sql_equals_cypher": true,
+      "label_hops": null,
+      "ball": {
+        "r1": 3,
+        "r2": 14,
+        "r3": 16
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 2816,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        },
+        "hop1": {
+          "n": 5,
+          "chars": 4776,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        },
+        "hop1cap3": {
+          "n": 5,
+          "chars": 4776,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        },
+        "ftsK:hop1": {
+          "n": 5,
+          "chars": 4405,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        },
+        "ftsK:cap3": {
+          "n": 5,
+          "chars": 4405,
+          "id_hit": false,
+          "text_hit": false,
+          "label_position": null,
+          "label_via": null
+        }
+      }
+    },
+    {
+      "qid": "REAL-C18-assignment",
+      "half": "all",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "expected": [
+        "3.2"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 1,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 3,
+        "r2": 14,
+        "r3": 16
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 1563,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 4,
+          "chars": 3496,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 4,
+          "chars": 3496,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 4,
+          "chars": 2367,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 4,
+          "chars": 2367,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-E01-rofr",
+      "half": "all",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "expected": [
+        "2.1"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 9,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 11,
+        "r2": 33,
+        "r3": 63
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 6775,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 12,
+          "chars": 19841,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 12083,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 12,
+          "chars": 23726,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 13019,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-E01-cosale",
+      "half": "all",
+      "source": "edgar",
+      "kind": "cosale",
+      "positive": true,
+      "expected": [
+        "2.2",
+        "2.2/p2",
+        "2.2/p3"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 8,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 12,
+        "r2": 32,
+        "r3": 55
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 6386,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 11,
+          "chars": 19330,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 12631,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 11,
+          "chars": 22991,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 12266,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-E02-rofr",
+      "half": "all",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "expected": [
+        "2.1",
+        "2.1/p2"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 11,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 11,
+        "r2": 30,
+        "r3": 35
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 5827,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 14,
+          "chars": 22720,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 12038,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 14,
+          "chars": 24752,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 12038,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-E02-cosale",
+      "half": "all",
+      "source": "edgar",
+      "kind": "cosale",
+      "positive": true,
+      "expected": [
+        "2.1/p4",
+        "2.1/p5",
+        "2.1/p6",
+        "2.1/p7"
+      ],
+      "fts_rank": 2,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 5,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 5,
+        "r2": 29,
+        "r3": 35
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 7073,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 2,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 8,
+          "chars": 16162,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 2,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 13764,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 2,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 8,
+          "chars": 15259,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 2,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 12105,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 2,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-E03-rofr",
+      "half": "all",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "expected": [
+        "5.3/p29",
+        "431/p7"
+      ],
+      "fts_rank": 2,
+      "cited_strict": false,
+      "needles_found_in_policy": true,
+      "neighbours": 39,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 39,
+        "r2": 131,
+        "r3": 148
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 7063,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 2,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 42,
+          "chars": 80676,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 2,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 12300,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 2,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 42,
+          "chars": 85131,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 2,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 11590,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 2,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-E04-rofr",
+      "half": "all",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "expected": [
+        "4.1",
+        "4.1/p2"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 11,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 11,
+        "r2": 45,
+        "r3": 57
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 6214,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 14,
+          "chars": 21838,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 9997,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 14,
+          "chars": 26772,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 11232,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-E04-cosale",
+      "half": "all",
+      "source": "edgar",
+      "kind": "cosale",
+      "positive": true,
+      "expected": [
+        "5.2",
+        "5.2/p2",
+        "5.2/p3"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 11,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 11,
+        "r2": 46,
+        "r3": 57
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 3090,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 14,
+          "chars": 21506,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 9871,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 14,
+          "chars": 26408,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 9871,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-E05-rofr",
+      "half": "all",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "expected": [
+        "2.1",
+        "2.1/p2"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 19,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 19,
+        "r2": 26,
+        "r3": 36
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 5499,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 22,
+          "chars": 33157,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 11316,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 22,
+          "chars": 43454,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 11316,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-E05-cosale",
+      "half": "all",
+      "source": "edgar",
+      "kind": "cosale",
+      "positive": true,
+      "expected": [
+        "2.2",
+        "2.2/p2",
+        "2.2/p3"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 9,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 11,
+        "r2": 23,
+        "r3": 26
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 5552,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 12,
+          "chars": 17758,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 11432,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 12,
+          "chars": 23854,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 10769,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-E06-rofr",
+      "half": "all",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "expected": [
+        "2.1",
+        "2.1/p2"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 10,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 10,
+        "r2": 25,
+        "r3": 28
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 5885,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 13,
+          "chars": 22413,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 12078,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 13,
+          "chars": 25398,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 12078,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-E06-cosale",
+      "half": "all",
+      "source": "edgar",
+      "kind": "cosale",
+      "positive": true,
+      "expected": [
+        "2.2",
+        "2.2/p2",
+        "2.2/p3"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 9,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 9,
+        "r2": 24,
+        "r3": 28
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 5233,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 12,
+          "chars": 20147,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 12333,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 12,
+          "chars": 23806,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 12333,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-E07-rofr",
+      "half": "all",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "expected": [
+        "2.1",
+        "2.1/p2"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 6,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 6,
+        "r2": 25,
+        "r3": 30
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 6273,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 9,
+          "chars": 12936,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 10505,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 9,
+          "chars": 16235,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 10451,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-E07-cosale",
+      "half": "all",
+      "source": "edgar",
+      "kind": "cosale",
+      "positive": true,
+      "expected": [
+        "2.2",
+        "2.2/p2",
+        "2.2/p3",
+        "2.2/p4"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 10,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 10,
+        "r2": 25,
+        "r3": 30
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 5824,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 13,
+          "chars": 20511,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 12361,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 13,
+          "chars": 24376,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 12361,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-E09-rofr",
+      "half": "all",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "expected": [
+        "4.1",
+        "4.1/p2",
+        "5.3"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 19,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 19,
+        "r2": 108,
+        "r3": 139
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 4208,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 22,
+          "chars": 29348,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 9214,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 22,
+          "chars": 39398,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 9221,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-E10-rofr",
+      "half": "all",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "expected": [
+        "9/p4",
+        "9/p5"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 5,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 5,
+        "r2": 60,
+        "r3": 68
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 5878,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 8,
+          "chars": 16644,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 12078,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 8,
+          "chars": 16457,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 11696,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-E11-rofr",
+      "half": "all",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "expected": [
+        "Article VIII/p10",
+        "Article VIII/p11",
+        "Article VIII/p12"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 7,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 7,
+        "r2": 15,
+        "r3": 23
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 6650,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 10,
+          "chars": 19772,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 11276,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 10,
+          "chars": 19566,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 11276,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-E12-rofr",
+      "half": "all",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "expected": [
+        "Article VIII/p5",
+        "Article VIII/p6"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 11,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 11,
+        "r2": 24,
+        "r3": 33
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 7128,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 14,
+          "chars": 30358,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 12290,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 14,
+          "chars": 29898,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 11979,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    },
+    {
+      "qid": "REAL-E13-rofr",
+      "half": "all",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "expected": [
+        "16/p14",
+        "16/p15"
+      ],
+      "fts_rank": 1,
+      "cited_strict": true,
+      "needles_found_in_policy": true,
+      "neighbours": 5,
+      "sql_equals_cypher": true,
+      "label_hops": 0,
+      "ball": {
+        "r1": 5,
+        "r2": 25,
+        "r3": 31
+      },
+      "variants": {
+        "fts3": {
+          "n": 3,
+          "chars": 7048,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1": {
+          "n": 8,
+          "chars": 13000,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "hop1cap3": {
+          "n": 6,
+          "chars": 11802,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:hop1": {
+          "n": 8,
+          "chars": 17182,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        },
+        "ftsK:cap3": {
+          "n": 6,
+          "chars": 13569,
+          "id_hit": true,
+          "text_hit": true,
+          "label_position": 1,
+          "label_via": "fts"
+        }
+      }
+    }
+  ]
+}

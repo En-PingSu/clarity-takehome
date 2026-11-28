@@ -1,0 +1,98 @@
+{
+  "schema": "clarity-graph-scale-probe/v1",
+  "note": "The 31 real agreements' graphs copied under new doc ids. Warm, in-process, one laptop; machine-dependent. 10 repetitions of 31 probes per size.",
+  "rows": [
+    {
+      "copies": 1,
+      "documents": 31,
+      "sections": 2156,
+      "edges": 7966,
+      "load_ms": {
+        "link_table": 51.49,
+        "graph_db_copy": 46.27,
+        "graph_db_unwind": 213.488
+      },
+      "one_hop_ms": {
+        "link_table_p50": 0.437,
+        "link_table_p95": 1.473,
+        "graph_db_p50": 7.425,
+        "graph_db_p95": 8.713
+      },
+      "three_hop_ms": {
+        "link_table_p50": 0.149,
+        "link_table_p95": 0.424,
+        "graph_db_p50": 1.586,
+        "graph_db_p95": 1.98
+      }
+    },
+    {
+      "copies": 5,
+      "documents": 155,
+      "sections": 10780,
+      "edges": 39830,
+      "load_ms": {
+        "link_table": 272.968,
+        "graph_db_copy": 151.666,
+        "graph_db_unwind": 6610.953
+      },
+      "one_hop_ms": {
+        "link_table_p50": 0.477,
+        "link_table_p95": 1.561,
+        "graph_db_p50": 7.826,
+        "graph_db_p95": 8.891
+      },
+      "three_hop_ms": {
+        "link_table_p50": 0.162,
+        "link_table_p95": 0.453,
+        "graph_db_p50": 1.654,
+        "graph_db_p95": 2.186
+      }
+    },
+    {
+      "copies": 25,
+      "documents": 775,
+      "sections": 53900,
+      "edges": 199150,
+      "load_ms": {
+        "link_table": 1419.405,
+        "graph_db_copy": 618.639,
+        "graph_db_unwind": "not run"
+      },
+      "one_hop_ms": {
+        "link_table_p50": 0.443,
+        "link_table_p95": 1.534,
+        "graph_db_p50": 7.498,
+        "graph_db_p95": 8.18
+      },
+      "three_hop_ms": {
+        "link_table_p50": 0.141,
+        "link_table_p95": 0.434,
+        "graph_db_p50": 1.615,
+        "graph_db_p95": 1.949
+      }
+    },
+    {
+      "copies": 100,
+      "documents": 3100,
+      "sections": 215600,
+      "edges": 796600,
+      "load_ms": {
+        "link_table": 6695.319,
+        "graph_db_copy": 1746.839,
+        "graph_db_unwind": "not run"
+      },
+      "one_hop_ms": {
+        "link_table_p50": 0.531,
+        "link_table_p95": 1.709,
+        "graph_db_p50": 8.185,
+        "graph_db_p95": 14.975
+      },
+      "three_hop_ms": {
+        "link_table_p50": 0.179,
+        "link_table_p95": 0.496,
+        "graph_db_p50": 1.797,
+        "graph_db_p95": 3.914
+      }
+    }
+  ]
+}
