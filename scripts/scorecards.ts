@@ -17,7 +17,7 @@ import { REPO_ROOT } from "../src/world/load-node.js";
 
 interface Manifest {
   scorecards: { out: string; task: string; split: string; runs: string[] }[];
-  b_reports: { split: string; runs: string[] }[];
+  b_reports: { split: string; runs: string[]; system?: string; out?: string }[];
   runs: { run_id: string; files: Record<string, string> }[];
 }
 const runsDir = join(REPO_ROOT, "eval/runs");
@@ -40,5 +40,5 @@ for (const s of m.scorecards) {
   tsx(["scripts/score.ts", "--task", s.task, "--split", s.split, "--runs-dir", "eval/runs", "--out", s.out, ...s.runs.map((id) => `eval/runs/${id}`)]);
 }
 for (const b of m.b_reports) {
-  tsx(["scripts/proto-b-report.ts", "--split", b.split, ...b.runs.map((id) => `eval/runs/${id}`)]);
+  tsx(["scripts/proto-b-report.ts", "--split", b.split, ...(b.system ? ["--system", b.system] : []), ...(b.out ? ["--out", b.out] : []), ...b.runs.map((id) => `eval/runs/${id}`)]);
 }

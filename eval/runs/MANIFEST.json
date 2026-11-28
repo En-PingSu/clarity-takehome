@@ -1,6 +1,6 @@
 {
   "schema": "clarity-runs-manifest/v1",
-  "note": "Every run bundle behind the committed scorecards and iteration logs (A, B, C, the baseline and their mock and tuning runs), with sha256 per file. Runs of the unmerged MeMo branch and holdout runs are not here. `npm run scorecards` checks these hashes and regenerates eval/scorecards/ from these bundles. commit_map: run commits that are on no branch after rebasing, mapped to the commit on main with the same subject.",
+  "note": "Every run bundle behind the committed scorecards and iteration logs (A, B, C, the baseline, their mock and tuning runs, the no-hints ablation and the MeMo configurations of B), with sha256 per file. Holdout runs are not here. `npm run scorecards` checks these hashes and regenerates eval/scorecards/ from these bundles. commit_map: run commits that are on no branch after rebasing, mapped to the commit on main with the same subject.",
   "scorecards": [
     {
       "out": "eval/scorecards/ts-visible-test",
@@ -55,6 +55,28 @@
         "run-20261128T054430-4b27f1",
         "run-20261128T053751-149e66"
       ]
+    },
+    {
+      "out": "eval/scorecards/memo/ts-dev",
+      "task": "ts",
+      "split": "dev",
+      "runs": [
+        "run-20261128T045650-46db72",
+        "run-20261128T070028-17fb42",
+        "run-20261128T070338-10954b",
+        "run-20261128T070631-0b8e84"
+      ]
+    },
+    {
+      "out": "eval/scorecards/memo/ts-visible-test",
+      "task": "ts",
+      "split": "visible-test",
+      "runs": [
+        "run-20261128T045649-4724f1",
+        "run-20261128T072031-514d56",
+        "run-20261128T072921-07ed96",
+        "run-20261128T073807-1e4fe4"
+      ]
     }
   ],
   "b_reports": [
@@ -70,6 +92,54 @@
       "split": "dev",
       "runs": [
         "run-20261128T054323-407436"
+      ]
+    },
+    {
+      "split": "dev",
+      "system": "B-refl",
+      "out": "eval/scorecards/memo/ts-dev-B-refl-b",
+      "runs": [
+        "run-20261128T070028-17fb42"
+      ]
+    },
+    {
+      "split": "dev",
+      "system": "B-noise4",
+      "out": "eval/scorecards/memo/ts-dev-B-noise4-b",
+      "runs": [
+        "run-20261128T070338-10954b"
+      ]
+    },
+    {
+      "split": "dev",
+      "system": "B-refl-noise4",
+      "out": "eval/scorecards/memo/ts-dev-B-refl-noise4-b",
+      "runs": [
+        "run-20261128T070631-0b8e84"
+      ]
+    },
+    {
+      "split": "visible-test",
+      "system": "B-refl",
+      "out": "eval/scorecards/memo/ts-visible-test-B-refl-b",
+      "runs": [
+        "run-20261128T072031-514d56"
+      ]
+    },
+    {
+      "split": "visible-test",
+      "system": "B-noise4",
+      "out": "eval/scorecards/memo/ts-visible-test-B-noise4-b",
+      "runs": [
+        "run-20261128T072921-07ed96"
+      ]
+    },
+    {
+      "split": "visible-test",
+      "system": "B-refl-noise4",
+      "out": "eval/scorecards/memo/ts-visible-test-B-refl-noise4-b",
+      "runs": [
+        "run-20261128T073807-1e4fe4"
       ]
     }
   ],
@@ -95,6 +165,10 @@
       "subject": "proto-a: fix observation test evidence",
       "equivalent_on_main": "6f63755500c415379d8ffb4e8454551161428919"
     },
+    "4b682453dbd298adc6fffe7825d2179e82a87e07": {
+      "subject": "MeMo experiment: per-run cap $2.60 for the three experiment configurations (visible-test runs cost up to ~$2.25); B's budget unchanged",
+      "equivalent_on_main": null
+    },
     "4dccf1479232c1b3add5e2bd4aac3c9a08aab5b3": {
       "subject": "Sandbox Claude Code workers: deny holdout reads, limit Bash writes and network",
       "equivalent_on_main": "af5f4643409ec67a8f02e6b990042f6ab3d3a85b"
@@ -119,6 +193,10 @@
       "subject": "Ablation proto-b-nohints (finding 6): B with every policy section number removed from prompt and plan; a test pins B's own prompt, plans and prompt hash as unchanged",
       "equivalent_on_main": null,
       "note": "made on fm/clarity-review-fixes (the independent-review fixes branch), before it merged"
+    },
+    "dfcdac4a003a5b05ce240a8a0d778807bf4c900f": {
+      "subject": "MeMo experiment: policy reflections (five-step build), B-reflections and retrieval-noise configurations",
+      "equivalent_on_main": null
     },
     "ee6a54bd9241d6c76cf515f7d7256d27e0c67552": {
       "subject": "Add prototype C: compliance reviewer with append-only decision log, review queue, latency budget",
@@ -1070,6 +1148,78 @@
       }
     },
     {
+      "run_id": "run-20261128T070028-17fb42",
+      "system": "B-refl",
+      "prototype": "proto-b-refl",
+      "split": "dev",
+      "model": "claude-sonnet-5-5",
+      "prompt_version": "b-v3",
+      "git_sha": "dfcdac4a003a5b05ce240a8a0d778807bf4c900f",
+      "status": "ok",
+      "config_hash": "5ff4934e2787922f743e78b0e177efc6b8d5e4e43b03d0b950a3aaa4dc8dff06",
+      "files": {
+        "decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "drafts.jsonl": "f9a3ac8b5be70dae389079803ea2ae3a56fafbe7c1df2e2c6904b03c3c4ab499",
+        "events.jsonl": "c1ab546147f806ba4bd33e7338ed0c1e290beb5a38728f4bcabdcc1e41284ae4",
+        "findings.jsonl": "5845be4fc68d96279e392929f5627d3c35bf9f8895385928612ae8e6f286626f",
+        "run.json": "884c46ac8861cff14ab337eece281efa088a029b113ceee8257aba66061eaa8d"
+      }
+    },
+    {
+      "run_id": "run-20261128T070338-10954b",
+      "system": "B-noise4",
+      "prototype": "proto-b-noise4",
+      "split": "dev",
+      "model": "claude-sonnet-5-5",
+      "prompt_version": "b-v3",
+      "git_sha": "dfcdac4a003a5b05ce240a8a0d778807bf4c900f-dirty",
+      "status": "ok",
+      "config_hash": "86d723200814aab948b0e161a36a8fa81c9c6b180437c1e281f87ec30d9f916b",
+      "files": {
+        "decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "drafts.jsonl": "f14714fcd8c9c50bb024e0594772ad1ddf6c327672680d793445b1cacf64fd87",
+        "events.jsonl": "1acbe5f9be4b9c90c56cba8b2ad2d85bcef336bbed740dbf96148515c635dd44",
+        "findings.jsonl": "d51de574259bcbc0d69e852e513fb0dde6f17c963ad09498450a3bd9f9b2b96c",
+        "run.json": "fbc86f599d94ccb1425d52f290439e1efc0539deb55f3a4844b59c8764865966"
+      }
+    },
+    {
+      "run_id": "run-20261128T070631-0b8e84",
+      "system": "B-refl-noise4",
+      "prototype": "proto-b-refl-noise4",
+      "split": "dev",
+      "model": "claude-sonnet-5-5",
+      "prompt_version": "b-v3",
+      "git_sha": "dfcdac4a003a5b05ce240a8a0d778807bf4c900f-dirty",
+      "status": "ok",
+      "config_hash": "a0499cbabd32c81bc68cc672c36bbb71a5efea9d6bb0e5a9b93dc73d68e80252",
+      "files": {
+        "decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "drafts.jsonl": "da73c423657462c6e3e927b5bdd5dba15f50fba0d487451f7ede4df0fc3ba533",
+        "events.jsonl": "b4d6e84467b9b6a12f0fd5a92be310d8cae98f0fd8fa983e17d1d3adaefc70d7",
+        "findings.jsonl": "d232eb847f39c00c08cd04470de69dae9626ceacb84b1474381400b5b8e145c2",
+        "run.json": "5d79d4c1653ea1967d8bc44598a70f3a2eac15164cfd6e76f6472b111fa17438"
+      }
+    },
+    {
+      "run_id": "run-20261128T072031-514d56",
+      "system": "B-refl",
+      "prototype": "proto-b-refl",
+      "split": "visible-test",
+      "model": "claude-sonnet-5-5",
+      "prompt_version": "b-v3",
+      "git_sha": "4b682453dbd298adc6fffe7825d2179e82a87e07",
+      "status": "ok",
+      "config_hash": "80558e57dab505e9b3c6046e1dc8d61551068ba4627279e3076c0ec7ad8271a0",
+      "files": {
+        "decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "drafts.jsonl": "33ecac2d57fdcaf96da78f2d9f0ebb0996700520486ea1449172a46441f7684d",
+        "events.jsonl": "1883e0e935451d5d010ec44b49820d5f0e66e05ba9014f0e88a4939d7ac91120",
+        "findings.jsonl": "2a41cc883a1a2c06fb017919a2dbebac60f38ef9df102e53408255379cbfb54a",
+        "run.json": "ba3321e15f96dedc1d6267bd2edf8da27405773aea711653325fde8f4e035cba"
+      }
+    },
+    {
       "run_id": "run-20261128T072737-8649ea",
       "system": "baseline",
       "prototype": "baseline",
@@ -1085,6 +1235,42 @@
         "events.jsonl": "c39af77567a428cbb19f7e3aa952a7c2fe1eae668c68cbf2323aad9384564270",
         "findings.jsonl": "7b948dc32e15fa9a7eec08044a01eef6e2bf12c36a4f33c5a51c852f4daf7acc",
         "run.json": "628c10584006b389ec043d29d80284db1a1c86d21a7e97637dc8448bcb5110e1"
+      }
+    },
+    {
+      "run_id": "run-20261128T072921-07ed96",
+      "system": "B-noise4",
+      "prototype": "proto-b-noise4",
+      "split": "visible-test",
+      "model": "claude-sonnet-5-5",
+      "prompt_version": "b-v3",
+      "git_sha": "4b682453dbd298adc6fffe7825d2179e82a87e07",
+      "status": "ok",
+      "config_hash": "1fc374fef8da434fae50eb17d38c98a1169a99a92d13479976f5fed7949d17ac",
+      "files": {
+        "decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "drafts.jsonl": "2a8721268463d8634a062c706c8ee0922db5811ade4ef1ef8b3772d119296a0d",
+        "events.jsonl": "26619a2434c00de5f29ca2a2c35d98b24cee9c85f4b6d801b8144696fdf2e054",
+        "findings.jsonl": "ef97460793a04198b33967ec0824d2894204a64858baea45825a482ca8878d84",
+        "run.json": "4ee3aef7328096a213dc760485148b8e867329202a3e0a7b5bd499d138614964"
+      }
+    },
+    {
+      "run_id": "run-20261128T073807-1e4fe4",
+      "system": "B-refl-noise4",
+      "prototype": "proto-b-refl-noise4",
+      "split": "visible-test",
+      "model": "claude-sonnet-5-5",
+      "prompt_version": "b-v3",
+      "git_sha": "4b682453dbd298adc6fffe7825d2179e82a87e07",
+      "status": "ok",
+      "config_hash": "f00d166bc04b60301ff305216844a06f32482ab8e97a6ca81dbf215a63810980",
+      "files": {
+        "decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "drafts.jsonl": "277a31f737f4d0e373a5f41e402f5d20983428be9cae2bc6027e68550718e00b",
+        "events.jsonl": "4f6fff91863cef3d4aef08f236d8159c1e1fa3c66f70571b28b57bb9f5bd456a",
+        "findings.jsonl": "9870ddaba634eaac20691335e4178047dda7938724246206dfa6810db378d332",
+        "run.json": "31582e0043c77e272782ad2c060a7085982fe3a9723f484ea5b2708eaceb15a5"
       }
     },
     {
