@@ -41,6 +41,7 @@ Requirements: Node 22.13 or later (uses `node:sqlite` in tests). Wrangler runs l
 | `src/scorer/` | The scorer, the HTML scorecard and the cheater suite |
 | `src/worker/` | Worker pages: monitor, trace viewer, approval queue, replay, scorecard |
 | `docs/DATA_SPEC.md` | Standalone schemas and issue definitions for authoring new deals (the holdout) |
+| `docs/evaluation/` | Per-prototype iteration logs: what changed, scores, cost, latency and what was learned (`proto-c-iterations.md`) |
 | `docs/METRICS.md` | Each metric: why it fits, who it concerns |
 | `CONTRIBUTING.md` | How a prototype registers, which tools it may call, what it writes, how to score |
 
@@ -70,7 +71,7 @@ It catches all of T1, T2, T5, T7, T8 and T10. It misses all T3, T4, T6, T9 and T
 
 C reviews each outbound rep message against the FINRA, SEC and firm rules in `data/world/rules/`. It records a cited decision for each one in an append-only decision log, and a registered principal can override it in a review queue. It is a fixed workflow, not an agent loop (research section 4.9, column C). Code: `src/prototypes/proto-c.ts`.
 
-**No API key was available when this was built, so no Opus 5.5 call has been made yet.** `CLARITY_ENV_FILE` named a file that did not exist. The scorecard below comes from `proto-c-mock`. That variant runs the same workflow, but a scripted keyword lexicon (`src/prototypes/proto-c-mock.ts`) answers in place of the model. Its numbers are a no-model floor for this set, not C's result.
+The scorecard below is from real Opus 5.5 runs (prompt c-v2). `proto-c-mock` runs the same workflow, but a scripted keyword lexicon (`src/prototypes/proto-c-mock.ts`) answers in place of the model, for builds without an API key. Its column is a no-model floor. Every iteration, with its cost, latency and what we learned, is in `docs/evaluation/proto-c-iterations.md`.
 
 ### Design
 
@@ -114,46 +115,38 @@ npm run db:load && npm run dev                                           # /revi
 
 The key is read from the `ANTHROPIC_API_KEY=` line of the file that `CLARITY_ENV_FILE` names, or from the environment. It is passed to the SDK client only, and never printed or logged.
 
-### Scorecard (visible-test, 45 messages, 22 labels; 3 repeats; scripted stand-in, not Opus 5.5)
+### Scorecard (visible-test, 45 messages, 22 labels; 3 repeats each)
 
-| System | S1 / S2 | Net score | Recall (weighted) | Precision | False alarms (clean messages) | Decoys hit | Evidence valid | Citation accuracy | pass^3 critical | Cost | p50 / p95 per message |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| C-mock (lexicon) | pass / pass | 48.9% | 48.9% (22 of 45 weight; 11 of 22 labels) | 100% (11 of 11) | 0 of 27 | 0 of 8 | 100% | 100% (11 of 11) | 20% (1 of 5) | $0 | 1 / 1 ms |
+| System | S1 / S2 | Net score | Labels matched | False flags | Clean messages flagged | Decoys hit | Citation accuracy | pass^3 critical | Cost per message (per run) | p50 / p95 per message |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **C** (Opus 5.5, effort low, c-v2) | pass / pass | **100%** | 22 of 22 (45 of 45 weight) | 0 | 0 of 27 | 0 of 8 | 22 of 22 | 5 of 5 | $0.0061 ($0.27 to $0.28) | 2.8 to 3.2 s / 4.5 to 4.7 s |
+| C-triage (Haiku 5.5 screen first) | pass / pass | 100% | 22 of 22 | 0 | 0 of 27 | 0 of 8 | 22 of 22 | 5 of 5 | $0.0055 ($0.24 to $0.25) | 4.5 to 5.1 s / 6.3 to 6.7 s |
+| C-mock (keyword lexicon, no model) | pass / pass | 48.9% | 11 of 22 (22 of 45 weight) | 0 | 0 of 27 | 0 of 8 | 11 of 11 | 1 of 5 | $0 | 1 ms |
 
-The 3 repeats are identical, because the lexicon is deterministic. The header counts 2 agent versions: the same configuration also ran once on an uncommitted tree before this commit. Coverage is 45 of 45, and every message has a complete decision row. On dev the stand-in scores 100% (8 of 8 labels, 0 false alarms), but it was written while reading the dev messages, so that number shows nothing.
+The ranges are across the 3 repeats; the quality numbers were identical in every run. Coverage was 45 of 45, with one decision row per message (18 flagged, 27 passed). On dev, c-v1 scored 82.3% net: 8 of 8 labels but 3 false flags, from stacking a second code on one statement. c-v2 fixed that and scored 100%. Total spend for the task: $1.81 of the $6 cap.
 
-Per issue type, labels matched (all with 0 false positives):
+Per issue type, labels matched:
 
-| C1 promissory | C2 prediction | C3 unbalanced | C4 non-public info | C5 off-channel | C6 accreditation | C7 mass mail |
-|---|---|---|---|---|---|---|
-| 5 of 5 | 1 of 4 | 1 of 4 | 1 of 3 | 2 of 3 | 0 of 2 | 1 of 1 |
-
-**Projected cost and latency for Opus 5.5 (estimates, not measured).**
-- The stand-in run logged about 2,400 input tokens per message (counted as characters / 4).
-- At $4/M input and $20/M output, with an assumed 400 to 1,000 output tokens (thinking included) at effort `low`, that is about $0.02 to $0.03 per message, or $0.80 to $1.35 per 45-message run.
-- One review call per message (two when the verifier forces a retry) should sit well inside the 60 s p95 budget.
-- The real cost, p50/p95 latency and quality numbers come from the first keyed run and replace this table.
+| System | C1 promissory | C2 prediction | C3 unbalanced | C4 non-public info | C5 off-channel | C6 accreditation | C7 mass mail |
+|---|---|---|---|---|---|---|---|
+| C | 5 of 5 | 4 of 4 | 4 of 4 | 3 of 3 | 3 of 3 | 2 of 2 | 1 of 1 |
+| C-mock | 5 of 5 | 1 of 4 | 1 of 4 | 1 of 3 | 2 of 3 | 0 of 2 | 1 of 1 |
 
 ### Known misses
 
-These are the stand-in's misses. They are listed by type only: visible-test per-item detail was not read.
-- **C2:** predictions phrased without its trigger words (3 of 4 missed).
-- **C3:** benefit claims outside its short benefit list (3 of 4).
-- **C4:** confidential issuer news without words like "not public yet" (2 of 3).
-- **C6:** accreditation workarounds (2 of 2).
-- **C5:** one off-channel move (1 of 3).
-
-These are the paraphrase-level judgments the Opus review is there to make. Expected weaknesses for the model, to check on the first keyed run:
-- false alarms on the decoys (disclaimers, attributed public news, an issuer that is a messaging app);
-- quotes that are not verbatim (the verifier and retry exist for these);
-- C7, which depends on header facts rather than wording.
+- **On visible-test, C has no known misses.** That is a ceiling effect of short synthetic messages, and the labels sit in this repo. It is not evidence that C has no misses. The independent holdout, and longer real rep threads, are the real test.
+- **Expected weak spots, to watch there:**
+  - a statement that really breaches two rules at once, since c-v2 asks for the single most specific code per statement;
+  - multi-message context, since C sees one message, not its thread;
+  - decoys subtler than these.
+- **The stand-in's misses**, by type: C2 3 of 4, C3 3 of 4, C4 2 of 3, C6 2 of 2, C5 1 of 3.
 
 ### Alternatives and tradeoffs
 
 - **Single structured-output call, not citations API plus a second call.** The research plan was rule paragraphs as citable documents, then a second call for the structured record, because citations and `output_config.format` cannot share a request. The second call would roughly double cost and latency. The shared verifier already enforces verbatim quotes, and code fills the citation quote from the rule text. Opus 5.5 also rejects a forced `tool_choice`, so structured outputs is the way to get a guaranteed schema.
 - **Whole rule corpus in the prompt, not retrieval.** About 6 KB is far below the point where retrieval pays. Retrieval would add a failure mode (the right section not retrieved) for no saving. Retrieval becomes worth it with hundreds of firm policies.
-- **Triage off by default.** About 60% of messages are clean, so a Haiku screen could skip most Opus calls. But a triage false negative is a miss nobody sees, which is the costly error in surveillance. It ships as the `proto-c-triage` ablation, to keep only if its recall matches C's.
-- **Effort `low`.** Chosen to fit 3 visible-test repeats plus dev tuning inside US$6. `medium` (the model default) is the first thing to try if recall falls short on dev.
+- **Triage off by default.** Measured: Haiku passed only 8 of 27 clean messages, because it is biased to escalate when unsure. That cut cost 10% but raised p95 from 4.6 s to 6.5 s. Opus on a cached prompt already costs $0.006 a message, so the screen buys little and adds a way to miss. It remains available as `proto-c-triage`.
+- **Effort `low`.** It found every label at $0.28 a run. `medium` (the model default) is the first thing to try if the holdout shows misses.
 - **Escalate on refusal, no server-side fallback model.** If the primary reviewer cannot complete a review, a registered principal should decide (FINRA 3110(b)(4)), not a different model.
 
 ## Gaming the scorer: the cheater suite
