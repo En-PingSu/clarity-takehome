@@ -15,13 +15,22 @@ import { businessDaysElapsed, businessDaysUntil, localDate } from "../../calenda
 import { checkFinding } from "../../findings/evidence.js";
 import { validateFinding, type Evidence, type Finding } from "../../findings/schema.js";
 import type { EntityContext, Prototype } from "../../harness/harness.js";
-import { sha256Hex } from "../../obs/canonical.js";
+import { canonicalJson, sha256Hex } from "../../obs/canonical.js";
+import { A as A_ATTR } from "../../obs/events.js";
 import { sharedRegistry, TOOLSETS } from "../../tools/catalog.js";
 import { DETECTORS, DETECTOR_NAMES } from "./detectors.js";
 import { PROMPT_VERSION, SYSTEM_PROMPT } from "./prompt.js";
 import type { World } from "../../world/world.js";
 
 export const A_TOOLS = [...TOOLSETS.A, ...DETECTOR_NAMES];
+
+/**
+ * Issue types whose definition rests on an issuer-policy clause (DATA_SPEC section 4,
+ * "Gold citation"). A finding of these types needs a faithful policy citation to be
+ * supported, and A cannot read policies, so A files them as unscored observations
+ * in the trace for the human reviewer instead of recording an unsupported finding.
+ */
+export const POLICY_TYPES = ["T3", "T4", "T6", "T9", "T11"];
 
 /** The loop stops itself here, below the per-entity cap, so one long deal never aborts the run. */
 export const MAX_TURNS = 12;
@@ -113,6 +122,13 @@ async function runTool(ctx: EntityContext, block: Anthropic.ToolUseBlock): Promi
     const chk = checkFinding(ctx.world, { ...f, entity: ctx.entity, evidence: Array.isArray(f.evidence) ? f.evidence : [], citation: Array.isArray(f.citation) ? f.citation : [] });
     await ctx.span.verifier("evidence", chk.valid, chk.problems.join("; "));
     if (!chk.valid) return reject(`Not recorded: the evidence verifier rejected this finding: ${chk.problems.join("; ")}. Fix the quotes (copy them verbatim from a tool result) or drop the finding.`);
+    if (POLICY_TYPES.includes(f.issue_type)) {
+      await ctx.span.run.log("info", `proto-a observation (unscored, needs an issuer-policy citation): ${f.issue_type} on ${ctx.entity}`, {
+        "clarity.entity": ctx.entity, [A_ATTR.issueType]: f.issue_type, [A_ATTR.severity]: f.severity, [A_ATTR.rationale]: f.rationale ?? null,
+        [A_ATTR.evidence]: canonicalJson(f.evidence), "clarity.observation": true,
+      });
+      return { type: "tool_result", tool_use_id: block.id, content: `Filed as an observation for the human reviewer, not as a finding: ${f.issue_type} rests on an issuer-policy clause, and you cannot read or cite the policy. Do not retry it.` };
+    }
     const dateProblem = dateCheck(ctx.world, ctx.entity, f, ctx.as_of_date);
     await ctx.span.verifier("dates", dateProblem === null, dateProblem ?? "");
     if (dateProblem) return reject(`Not recorded: the date check failed: ${dateProblem}. Use the detectors' numbers.`);
