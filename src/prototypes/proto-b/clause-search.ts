@@ -7,6 +7,7 @@
  * Each hit is one numbered section, so a citation names exactly one clause.
  */
 import type { Db } from "../../obs/db.js";
+import { aliasesOf } from "./addresses.js";
 import type { World } from "../../world/world.js";
 
 export interface ClauseHit {
@@ -64,10 +65,20 @@ export class ClauseSearch {
   }
 }
 
+/**
+ * When the agreement prints its own clause numbers inside an index section (a flat text, a
+ * long section cut into parts, an attached form), say so above the text, so the model cites
+ * the index id. Empty on the synthetic policies, whose ids are their own numbers.
+ */
+function numbering(h: ClauseHit): string {
+  const a = aliasesOf(h.section, h.text);
+  return a.length ? `(the agreement's own clause numbers printed in this section: ${a.join(", ")}; cite it as section ${h.section})\n` : "";
+}
+
 /** Render hits as citation-ready blocks (the quote must be copied verbatim from the text). `docId` names the deal issuer's policy in the citation hint (default: the first hit's). */
 export function renderHits(hits: ClauseHit[], docId = hits[0]?.doc_id): string {
   if (!hits.length) return "(no matching section)";
-  return `${hits.map((h) => `[${h.doc_id} section ${h.section}] ${h.heading}\n${h.text}`).join("\n\n")}\n\nCite a section as {"doc_id": "${docId}", "section": "<section>", "quote": "<a verbatim sentence of at least 20 characters from that section>"}.`;
+  return `${hits.map((h) => `[${h.doc_id} section ${h.section}] ${h.heading}\n${numbering(h)}${h.text}`).join("\n\n")}\n\nCite a section as {"doc_id": "${docId}", "section": "<section>", "quote": "<a verbatim sentence of at least 20 characters from that section>"}.`;
 }
 
 /** Interleave true hits with noise hits by bm25 score (lower is better); ties keep the true hit first. */

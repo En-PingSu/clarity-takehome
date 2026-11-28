@@ -2,14 +2,16 @@
  * The realism task's spend: model calls logged by the real-rules citation step
  * ($CLARITY_REALISM_DIR/ledger.jsonl) plus every run bundle under
  * $CLARITY_REALISM_DIR/runs (B and A on the noisy split and the mapped deals).
- * The task cap is US$4; scripts refuse to start work that could cross it.
+ * The realism task's cap was US$4; a later task with its own CLARITY_REALISM_DIR sets its own
+ * cap with CLARITY_REALISM_CAP_USD (the retrieval-fixes task: US$8). Scripts refuse to start work
+ * that could cross it.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { listBundles } from "../lib/common.js";
 import { realismDir } from "./lib.js";
 
-export const TASK_CAP_USD = 4;
+export const TASK_CAP_USD = Number(process.env.CLARITY_REALISM_CAP_USD ?? 4);
 
 export function realismSpend(): { ledger: number; runs: number; total: number } {
   const dir = realismDir();

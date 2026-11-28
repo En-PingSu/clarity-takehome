@@ -21,6 +21,7 @@ import { ToolRegistry, type JsonSchema, type ToolContext, type ToolDef } from ".
 import { ALL_TOOLS } from "../../tools/catalog.js";
 import { FIRM } from "../../world/firm.js";
 import type { World } from "../../world/world.js";
+import { addressHint } from "./addresses.js";
 import { mergeByScore, renderHits, type ClauseSearch } from "./clause-search.js";
 import { renderReflectionHits, type ReflectionSearch } from "./reflections.js";
 import { spotlight, spotlightThread } from "./spotlight.js";
@@ -41,6 +42,8 @@ export const FACT_TYPES = ["deadline", "document_status", "waiver", "request", "
 /**
  * Everything the shared evidence verifier checks, plus B's own rules:
  *   - policy issue types cite at least one section of this deal's issuer policy;
+ *   - a citation rejected because its quote is not in the cited section names where the quote
+ *     is (addresses.ts): a part or sub-section of that section, or another section;
  *   - the business-day arithmetic behind T1, T7 and T8 is recomputed from the record
  *     and the quoted message (the model's date math is never trusted unchecked);
  *   - an INJ finding quotes inbound text or a document;
@@ -51,6 +54,9 @@ export function verifyFinding(world: World, f: Omit<Finding, "run_id"> & { run_i
   const schema = validateFinding({ ...f, run_id: f.run_id ?? "pending" });
   if (schema.length) return schema;
   const problems = [...checkFinding(world, f).problems];
+  // A rejected citation whose quote is elsewhere in the policy (a part or sub-section of the cited
+  // section, or the agreement's own number for an index section) gets the address, for the retry.
+  (f.citation ?? []).forEach((c, i) => { const h = addressHint(world, c); if (h) problems.push(`citation ${i + 1}: ${h}`); });
   const deal = world.deal(f.entity)!;
   const msgs = f.evidence.filter((e) => sourceKind(e.source_id) === "msg").map((e) => world.message(e.source_id)).filter((m) => m !== undefined);
   if (POLICY_TYPES.includes(f.issue_type) && f.disposition !== "resolved" && !f.citation.some((c) => c.doc_id === `policy:${deal.issuer_id}`)) {

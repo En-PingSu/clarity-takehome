@@ -7,6 +7,7 @@
       "hit1": 12,
       "hit3": 13,
       "hit5": 13,
+      "label_text_in_top3": 12,
       "mrr": 0.962
     },
     {
@@ -15,6 +16,7 @@
       "hit1": 12,
       "hit3": 15,
       "hit5": 15,
+      "label_text_in_top3": 14,
       "mrr": 0.794
     },
     {
@@ -23,6 +25,7 @@
       "hit1": 3,
       "hit3": 4,
       "hit5": 5,
+      "label_text_in_top3": 4,
       "mrr": 0.401
     },
     {
@@ -31,6 +34,7 @@
       "hit1": 11,
       "hit3": 12,
       "hit5": 12,
+      "label_text_in_top3": 12,
       "mrr": 0.958
     },
     {
@@ -39,6 +43,7 @@
       "hit1": 5,
       "hit3": 6,
       "hit5": 6,
+      "label_text_in_top3": 6,
       "mrr": 0.917
     },
     {
@@ -47,6 +52,7 @@
       "hit1": 43,
       "hit3": 50,
       "hit5": 51,
+      "label_text_in_top3": 48,
       "mrr": 0.811
     }
   ],
@@ -63,7 +69,8 @@
         "7.5.1",
         "7.5.2",
         "7.3.1"
-      ]
+      ],
+      "span_in_top3": false
     },
     {
       "qid": "REAL-C01-assignment",
@@ -77,7 +84,8 @@
         "4.7",
         "9.3.3",
         "7.1"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-C01-change_of_control",
@@ -91,7 +99,8 @@
         "9.3.1",
         "5.10",
         "4.7/p3"
-      ]
+      ],
+      "span_in_top3": false
     },
     {
       "qid": "REAL-C02-rofr",
@@ -105,7 +114,8 @@
         "9.1",
         "4.1/p2",
         "Article 6"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-C02-assignment",
@@ -119,7 +129,8 @@
         "1.1/p3",
         "12.10",
         "7.1"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-C03-rofr",
@@ -133,7 +144,8 @@
         "Article XII/p2",
         "12.6/p12",
         "12.3/p2"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-C03-assignment",
@@ -147,7 +159,8 @@
         "12.3",
         "8.2/p3",
         "preamble/p2"
-      ]
+      ],
+      "span_in_top3": false
     },
     {
       "qid": "REAL-C03-change_of_control",
@@ -161,7 +174,8 @@
         "15.9/p8",
         "15.9/p10",
         "Article XV"
-      ]
+      ],
+      "span_in_top3": false
     },
     {
       "qid": "REAL-C04-rofr",
@@ -175,7 +189,8 @@
         "6.10/p2",
         "6.2",
         "5.2"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-C04-assignment",
@@ -189,7 +204,8 @@
         "preamble/p8",
         "2.2/p4",
         "Article V/p3"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-C05-rofr",
@@ -203,7 +219,8 @@
         "8/p3",
         "9/p2",
         "8/p4"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-C05-assignment",
@@ -217,7 +234,8 @@
         "9/p2",
         "3.2/p2",
         "8"
-      ]
+      ],
+      "span_in_top3": false
     },
     {
       "qid": "REAL-C05-change_of_control",
@@ -231,7 +249,8 @@
         "8/p2",
         "8",
         "7"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-C06-rofr",
@@ -245,7 +264,8 @@
         "preamble/p4",
         "16/p8",
         "5"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-C06-assignment",
@@ -259,7 +279,8 @@
         "3/p3",
         "18/p3",
         "preamble/p4"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-C06-change_of_control",
@@ -273,7 +294,8 @@
         "20/p2",
         "16/p9",
         "1/p5"
-      ]
+      ],
+      "span_in_top3": false
     },
     {
       "qid": "REAL-C07-rofr",
@@ -287,7 +309,8 @@
         "15.7",
         "15.4.4",
         "preamble/p2"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-C07-assignment",
@@ -301,7 +324,8 @@
         "15.4.3",
         "15.4.1",
         "15.4.4"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-C07-change_of_control",
@@ -315,7 +339,8 @@
         "15.5.1",
         "15.1",
         "preamble/p3"
-      ]
+      ],
+      "span_in_top3": false
     },
     {
       "qid": "REAL-C08-rofr",
@@ -329,7 +354,8 @@
         "3.1",
         "9.2",
         "15.15"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-C08-assignment",
@@ -343,7 +369,8 @@
         "13.3",
         "12.3/p4",
         "12.3/p9"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-C08-change_of_control",
@@ -357,7 +384,8 @@
         "Article I/p5",
         "15.2/p2",
         "Article I"
-      ]
+      ],
+      "span_in_top3": false
     },
     {
       "qid": "REAL-C09-rofr",
@@ -371,7 +399,8 @@
         "para-20",
         "para-32",
         "para-42"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-C10-rofr",
@@ -385,7 +414,8 @@
         "14.5/p3",
         "10.10/p3",
         "16.5"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-C10-assignment",
@@ -399,7 +429,8 @@
         "19/p6",
         "14.3",
         "14.7"
-      ]
+      ],
+      "span_in_top3": false
     },
     {
       "qid": "REAL-C10-change_of_control",
@@ -413,7 +444,8 @@
         "14",
         "14.7/p2",
         "14.5"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-C11-rofr",
@@ -427,7 +459,8 @@
         "6.12",
         "19/p2",
         "14.3.3/p2"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-C11-assignment",
@@ -441,7 +474,8 @@
         "14.7/p2",
         "14.3.3/p2",
         "4.1.1/p2"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-C11-change_of_control",
@@ -455,7 +489,8 @@
         "14.7/p2",
         "10.5.3/p2",
         "7.3.10"
-      ]
+      ],
+      "span_in_top3": false
     },
     {
       "qid": "REAL-C12-rofr",
@@ -469,7 +504,8 @@
         "XVIII/p2",
         "XVII/p3",
         "XXVII/p8"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-C12-assignment",
@@ -483,7 +519,8 @@
         "XXVII/p8",
         "XVIII/p2",
         "XVI/p2"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-C12-change_of_control",
@@ -497,7 +534,8 @@
         "preamble/p8",
         "XX",
         "XVIII"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-C13-rofr",
@@ -511,7 +549,8 @@
         "15.01/p2",
         "6.02",
         "16.03"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-C13-assignment",
@@ -525,7 +564,8 @@
         "5.01/p3",
         "14.02",
         "10.01"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-C14-rofr",
@@ -539,7 +579,8 @@
         "13",
         "8",
         "preamble"
-      ]
+      ],
+      "span_in_top3": null
     },
     {
       "qid": "REAL-C14-assignment",
@@ -553,7 +594,8 @@
         "8",
         "3",
         "9"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-C15-rofr",
@@ -567,7 +609,8 @@
         "3.6",
         "8.8/p3",
         "Article 8/p2"
-      ]
+      ],
+      "span_in_top3": null
     },
     {
       "qid": "REAL-C15-assignment",
@@ -581,7 +624,8 @@
         "6.2/p2",
         "3.6/p3",
         "6.2/p3"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-C15-change_of_control",
@@ -595,7 +639,8 @@
         "preamble/p5",
         "Article 8",
         "preamble/p2"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-C16-rofr",
@@ -609,7 +654,8 @@
         "para-10",
         "para-1",
         "para-7"
-      ]
+      ],
+      "span_in_top3": null
     },
     {
       "qid": "REAL-C16-assignment",
@@ -623,7 +669,8 @@
         "para-5",
         "para-15",
         "para-4"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-C17-rofr",
@@ -637,7 +684,8 @@
         "6",
         "1/p3",
         "1/p2"
-      ]
+      ],
+      "span_in_top3": null
     },
     {
       "qid": "REAL-C17-assignment",
@@ -651,7 +699,8 @@
         "4/p2",
         "2",
         "1/p2"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-C18-rofr",
@@ -665,7 +714,8 @@
         "3.5",
         "3.4",
         "3.10"
-      ]
+      ],
+      "span_in_top3": null
     },
     {
       "qid": "REAL-C18-assignment",
@@ -678,7 +728,8 @@
         "3.3",
         "3.11",
         "2.2"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-E01-rofr",
@@ -692,7 +743,8 @@
         "2.1/p3",
         "2.2",
         "1/p2"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-E01-cosale",
@@ -706,7 +758,8 @@
         "2.1",
         "1/p2",
         "2.1/p3"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-E02-rofr",
@@ -720,7 +773,8 @@
         "2.1/p7",
         "2.1/p3",
         "2.1/p4"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-E02-cosale",
@@ -734,7 +788,8 @@
         "2.1/p4",
         "2.1",
         "2.3/p2"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-E03-rofr",
@@ -748,7 +803,8 @@
         "431/p7",
         "7.5/p2",
         "8.5/p2"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-E04-rofr",
@@ -762,7 +818,8 @@
         "4.1/p2",
         "5.3",
         "5.2/p4"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-E04-cosale",
@@ -776,7 +833,8 @@
         "5.1",
         "5.3",
         "5.2/p3"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-E05-rofr",
@@ -790,7 +848,8 @@
         "1/p2",
         "2.2",
         "2.1/p3"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-E05-cosale",
@@ -804,7 +863,8 @@
         "2.1",
         "1/p2",
         "2.1/p2"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-E06-rofr",
@@ -818,7 +878,8 @@
         "2.2",
         "1/p3",
         "2.1/p4"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-E06-cosale",
@@ -832,7 +893,8 @@
         "2.1",
         "1/p2",
         "2.1/p4"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-E07-rofr",
@@ -846,7 +908,8 @@
         "2.1/p3",
         "2.2",
         "1/p3"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-E07-cosale",
@@ -860,7 +923,8 @@
         "2.1",
         "1/p2",
         "2.1/p3"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-E09-rofr",
@@ -874,7 +938,8 @@
         "5.15",
         "6.16/p28",
         "5.3"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-E10-rofr",
@@ -888,7 +953,8 @@
         "9/p5",
         "9/p8",
         "16/p12"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-E11-rofr",
@@ -902,7 +968,8 @@
         "Article VIII/p10",
         "Article VIII/p5",
         "preamble/p2"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-E12-rofr",
@@ -916,7 +983,8 @@
         "Article VIII/p8",
         "preamble/p2",
         "Article II/p6"
-      ]
+      ],
+      "span_in_top3": true
     },
     {
       "qid": "REAL-E13-rofr",
@@ -930,7 +998,8 @@
         "16/p13",
         "16/p11",
         "16/p4"
-      ]
+      ],
+      "span_in_top3": true
     }
   ]
 }
