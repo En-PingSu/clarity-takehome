@@ -254,6 +254,11 @@
     "s2-none-check": {
       "runs": [
         {
+          "file": "s2-none-check-test.json",
+          "run_id": "rr-20261128T201442",
+          "git_sha": "822777e81742d4dfeb99100171e91eadef245368"
+        },
+        {
           "file": "s2-none-check-tune.json",
           "run_id": "rr-20261128T201238",
           "git_sha": "55979536ecbd6e693910e6578d1d8679f70b9c5e"
@@ -289,17 +294,82 @@
         "retrieval_miss_wrong": 3
       },
       "test": {
-        "complete": false,
-        "records": 0,
-        "of": 31
+        "questions": 31,
+        "positives": 28,
+        "found_and_cited": 26,
+        "found_and_cited_any": 26,
+        "negatives": 3,
+        "correct_none": 3,
+        "said_none_on_positive": 0,
+        "citations": 51,
+        "on_label": 45,
+        "off_label": 6,
+        "false_citations": 0,
+        "citation_precision": 0.882,
+        "retried": 1,
+        "none_checks": 3,
+        "mean_searches": 0.2,
+        "mean_turns": 1.3,
+        "p50_s": 2.5,
+        "p95_s": 6.7,
+        "over_60s": 0,
+        "usd": 0.4216,
+        "usd_per_question": 0.0136,
+        "retrieval_label_in_top3": 26,
+        "retrieval_label_text_in_top3": 25,
+        "retrieval_hit_right": 26,
+        "retrieval_hit_wrong": 0,
+        "retrieval_miss_right": 0,
+        "retrieval_miss_wrong": 2
       },
       "all": {
-        "complete": false,
-        "records": 32,
-        "of": 63
+        "questions": 63,
+        "positives": 58,
+        "found_and_cited": 52,
+        "found_and_cited_any": 52,
+        "negatives": 5,
+        "correct_none": 5,
+        "said_none_on_positive": 3,
+        "citations": 104,
+        "on_label": 88,
+        "off_label": 16,
+        "false_citations": 0,
+        "citation_precision": 0.846,
+        "retried": 4,
+        "none_checks": 8,
+        "mean_searches": 0.3,
+        "mean_turns": 1.5,
+        "p50_s": 2.6,
+        "p95_s": 6.7,
+        "over_60s": 0,
+        "usd": 1.0008,
+        "usd_per_question": 0.0159,
+        "retrieval_label_in_top3": 50,
+        "retrieval_label_text_in_top3": 48,
+        "retrieval_hit_right": 49,
+        "retrieval_hit_wrong": 1,
+        "retrieval_miss_right": 3,
+        "retrieval_miss_wrong": 5
       },
       "changes_since": "s1-addresses",
-      "changes": []
+      "changes": [
+        {
+          "qid": "REAL-C10-assignment",
+          "half": "test",
+          "change": "improved",
+          "rank_before": 3,
+          "rank_after": 3,
+          "cited_before": [
+            "14.3/p2",
+            "14.6"
+          ],
+          "cited_after": [
+            "14.3",
+            "14.3",
+            "14.5"
+          ]
+        }
+      ]
     }
   }
 }
