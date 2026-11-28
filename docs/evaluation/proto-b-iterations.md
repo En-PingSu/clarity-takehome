@@ -9,7 +9,7 @@ Prototype B is the Transaction Services pipeline monitor with issuer-rule retrie
 - `visible-test` (30 deals, 32 labels, 8 clean deals of which 4 are decoys, 2 injection deals) is scored at the end, 3 repeats, and its per-item results are not read back into prompts or code.
 - The holdout, written by an independent author, is the headline unseen number. It is out of scope for this task.
 
-**Scorer.** The scorer is the shared, deterministic one, as audited on main (a1c7e5c). Iteration 5 re-scored every B run with `scorer/2.0.0` from the committed bundles in `eval/runs/`; no net score moved, and the citation columns below are updated to the new definition:
+**Scorer.** The scorer is the shared, deterministic one, as audited on main (a1c7e5c). Iteration 6 re-scored every B run with `scorer/2.0.0` from the committed bundles in `eval/runs/`; no net score moved, and the citation columns below are updated to the new definition:
 - A finding matches a label only if its evidence passes the shared verifier and its severity equals the gold severity.
 - When the key names a citation, the finding needs a faithful citation of that section.
 - Record quotes must be whole field lines.
@@ -172,7 +172,7 @@ B's default retrieval is unchanged. `proto-b-refl` searches checked question-and
 
 Full log: `docs/evaluation/memo-experiment.md`.
 
-### 2026-11-28 (5): independent review fixes and the no-hints ablation
+### 2026-11-28 (6): independent review fixes and the no-hints ablation
 
 - **Motivation.** An independent review of the tests and the evaluation found several things that concern B:
   - "Citation accuracy 100% (41 of 41)" was 100% by construction: it counted only labels that had already matched, and matching already required the citation.
