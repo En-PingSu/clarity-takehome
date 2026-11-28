@@ -48,7 +48,8 @@
       ],
       "allowUnixSockets": [
         "/private/tmp/claude-501/tsx-501",
-        "/tmp/claude-501/tsx-501"
+        "/tmp/claude-501/tsx-501",
+        "/Users/eps/.no-mistakes/socket"
       ]
     }
   }
