@@ -401,4 +401,6 @@ npx tsx scripts/graph/graph-eval-r2.ts              # eval/graph/graph-retrieval
 CLARITY_ENV_FILE=/path/anthropic.env npx tsx scripts/graph/graph-cite-r2.ts --max-total-usd 2
 ```
 
+The committed citation run (eval/graph/graph-cite-r2.json) used the earlier, broken guard. The stricter guard now prices each arm at 5 turns × 8,000 output tokens, about $0.47 per arm on Sonnet 5.5 with six 2,500-character sections (the longest section in the 31 agreements is 2,500 characters), so about $0.94 per pair. A rerun with `--max-total-usd 2` therefore stops after about 14 of the 41 pairs, not halfway. A full 41-pair rerun needs about `--max-total-usd 3`. Derivation: the guard's binding check is the last pair, where the spend logged before it is the $0.24 rights build plus $1.72 for the first 40 pairs (the $1.77 total less the last pair's $0.05), $1.96 in all. Add that pair's worst case of up to $0.94 and you get $2.90. Without the rights build on the same ledger, about $2.70 is enough. A run that stops early writes `eval/graph/graph-cite-r2.partial.json` and never overwrites the committed file.
+
 Spend: round 1 $0 (no model calls). Round 2 $2.0133 against a $2 cap (Haiku rights layer $0.24, tune citation run $1.77); entry 4 explains the $0.013 overrun.

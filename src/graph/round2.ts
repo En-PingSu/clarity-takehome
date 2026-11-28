@@ -52,6 +52,11 @@ export function worstCaseUsd(model: string, inputTokens: number, outputTokens: n
   return usd;
 }
 
+/** Where the citation run writes its result: the committed file only for a complete run, a separate partial file when it stopped early. */
+export function citeResultPath(stoppedBefore: string | null): string {
+  return stoppedBefore === null ? "eval/graph/graph-cite-r2.json" : "eval/graph/graph-cite-r2.partial.json";
+}
+
 export type ModelEdgeKind = "right" | "trigger";
 export interface ModelEdge {
   doc_id: string;

@@ -21,13 +21,14 @@
  *   3. the other differing positives, by question id.
  * Variants alternate within each tier, by question id.
  *
- * Writes eval/graph/graph-cite-r2.json (outcomes and cited section ids; no agreement text).
+ * Writes eval/graph/graph-cite-r2.json (outcomes and cited section ids; no agreement text), or
+ * eval/graph/graph-cite-r2.partial.json when the cap stopped the run early.
  */
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
 import { quoteProblems } from "../../src/findings/evidence.js";
-import { worstCaseUsd, type ModelEdge } from "../../src/graph/round2.js";
+import { citeResultPath, worstCaseUsd, type ModelEdge } from "../../src/graph/round2.js";
 import { Round2Retriever, type GraphVariant } from "../../src/graph/round2-retriever.js";
 import { costUsd, normalizeUsage } from "../../src/obs/pricing.js";
 import { B_MODEL } from "../../src/prototypes/proto-b/agent.js";
@@ -202,6 +203,8 @@ const out = {
   tally: Object.fromEntries(passing.map((v) => [v, { variant: tally(v, "variant_arm"), control: tally(v, "control_arm") }])),
   pairs: done,
 };
+const outPath = citeResultPath(stoppedAt);
 mkdirSync(join(REPO_ROOT, "eval/graph"), { recursive: true });
-writeFileSync(join(REPO_ROOT, "eval/graph/graph-cite-r2.json"), `${JSON.stringify(out, null, 2)}\n`);
+writeFileSync(join(REPO_ROOT, outPath), `${JSON.stringify(out, null, 2)}\n`);
+if (stoppedAt !== null) console.error(`run stopped early (${stoppedAt}): partial result written to ${outPath}; the committed eval/graph/graph-cite-r2.json is untouched`);
 console.log(JSON.stringify({ ...out, pairs: undefined }, null, 1));

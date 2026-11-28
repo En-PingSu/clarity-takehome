@@ -9,7 +9,7 @@ import { buildPolicyGraph, numberPath, quoteAround, verifyEdges, type GraphEdge,
 import { capByQuery, fullRanking } from "../src/graph/expand.js";
 import { GraphDb } from "../src/graph/graph-db.js";
 import { loadLinks, oneHop, reachable } from "../src/graph/link-table.js";
-import { modelEdgeProblems, nameMatches, tokens, wholeSection, worstCaseUsd } from "../src/graph/round2.js";
+import { citeResultPath, modelEdgeProblems, nameMatches, tokens, wholeSection, worstCaseUsd } from "../src/graph/round2.js";
 import { ClauseSearch } from "../src/prototypes/proto-b/clause-search.js";
 import type { IssuerPolicy } from "../src/world/types.js";
 import { freshDb, world } from "./helpers.js";
@@ -246,5 +246,14 @@ describe("round 2 spend guard", () => {
     expect(worstCaseUsd("claude-sonnet-5-5", 1_000_000, 100_000)).toBeCloseTo(3, 6);
     expect(Number.isFinite(worstCaseUsd("claude-haiku-5-5", 5_000, 4_000))).toBe(true);
     expect(() => worstCaseUsd("claude-sonnet-5-5", 0, 0)).toThrow(/spend guard/);
+  });
+
+  it("never lets a run that stopped early overwrite the committed citation result", () => {
+    const committed = "eval/graph/graph-cite-r2.json";
+    expect(citeResultPath(null)).toBe(committed);
+    for (const stopped of ["rights-cap3 REAL-C01-coc (tier 1)", "terms-cap3 REAL-E13-rofr (tier 3), ftsK:terms-cap3 turn 2: round spend $1.9", ""]) {
+      expect(citeResultPath(stopped)).not.toBe(committed);
+      expect(citeResultPath(stopped)).toMatch(/partial/);
+    }
   });
 });
