@@ -10,7 +10,7 @@
  *   - plan coverage: checks dispositioned / checks required;
  *   - latency p50 / p95 per deal and per model call against the 60 s budget; cost.
  *
- *   npx tsx scripts/proto-b-report.ts --split visible-test --latest 3 [--system B] [--out eval/scorecards/<prefix>] [--runs-dir eval/runs]
+ *   npx tsx scripts/proto-b-report.ts --split visible-test --latest 3 [--system B] [--out eval/scorecards/<prefix>]
  *   npx tsx scripts/proto-b-report.ts --split dev eval/runs/<run-id>      # explicit bundles
  * Only runs over the whole split count. Writes eval/scorecards/ts-<split>-b.json and .md.
  */
@@ -31,8 +31,7 @@ const keyPath = join(ANSWER_KEY_DIR, split, "labels_ts.json");
 const key = loadAnswerKey(keyPath);
 const world = loadWorld();
 const inKey = new Set(key.entities.map((e) => e.entity));
-const runsDir = typeof flags["runs-dir"] === "string" ? resolve(REPO_ROOT, flags["runs-dir"]) : undefined;
-const bundles = (positional.length ? positional.map((d) => resolve(REPO_ROOT, d)) : listBundles(runsDir)).map(loadBundle)
+const bundles = (positional.length ? positional.map((d) => resolve(REPO_ROOT, d)) : listBundles()).map(loadBundle)
   .filter((b) => b.run.system === system && b.run.split === split && b.run.status !== "running" && new Set(b.events.filter((e) => e.event === "entity.start" && inKey.has(e.entity ?? "")).map((e) => e.entity)).size === inKey.size)
   .sort((a, b) => String(a.run.started_at).localeCompare(String(b.run.started_at))).slice(-latest);
 if (!bundles.length) {

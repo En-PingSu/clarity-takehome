@@ -120,7 +120,8 @@ export async function reviewDeal(ctx: EntityContext, model = B_MODEL, sectionHin
 
   // 2. loop.
   const system = sectionHints ? systemPrompt(ctx.world.data.playbook) : withoutSectionNumbers(systemPrompt(ctx.world.data.playbook));
-  const tools = ctx.registry.definitions(ctx.grant) as Anthropic.Tool[];
+  const defs = ctx.registry.definitions(ctx.grant);
+  const tools = (sectionHints ? defs : JSON.parse(withoutSectionNumbers(JSON.stringify(defs)))) as Anthropic.Tool[];
   const messages: Anthropic.MessageParam[] = [{ role: "user", content: firstMessage(ctx, plan, pre, sectionHints) }];
   const needsHuman: string[] = [];
   let turns = 0;
@@ -176,10 +177,10 @@ function makeB(opts: { id: string; system: string; model: string; prompt_version
   const retrieval = opts.retrieval ?? CLAUSE_RETRIEVAL;
   const registry = () => bRegistry(nodeClauseSearch, retrieval, (w) => nodeReflectionSearch(w));
   const hints = opts.sectionHints ?? true;
-  const prompt = hints ? systemPrompt("<playbook>") : withoutSectionNumbers(systemPrompt("<playbook>"));
+  const text = `${systemPrompt("<playbook>")}\n${toolDescriptions(registry())}`;
   return {
     id: opts.id, system: opts.system, task: "ts", model: opts.model, prompt_version: opts.prompt_version ?? PROMPT_VERSION,
-    prompt_sha256: sha(`${prompt}\n${toolDescriptions(registry())}`),
+    prompt_sha256: sha(hints ? text : withoutSectionNumbers(text)),
     tools: B_TOOLS, memory: true, budget: opts.budget ?? BUDGET, registry,
     config: { pattern: "react+code-plan+verified-retry", retrieval: "fts5-clause", effort: "medium", max_turns: MAX_TURNS, latency_budget_ms: LATENCY_BUDGET_MS, ...(opts.config ?? {}) },
     review: (ctx) => reviewDeal(ctx, opts.model, hints),
@@ -189,11 +190,11 @@ function makeB(opts: { id: string; system: string; model: string; prompt_version
 export const PROTO_B = makeB({ id: "proto-b", system: "B", model: B_MODEL });
 /**
  * Ablation (independent review, finding 6): B with every policy section number removed from its
- * system prompt and plan, so it must find the deciding clause through retrieval. Not the submission.
+ * system prompt, plan and tool definitions, so it must find the deciding clause through retrieval. Not the submission.
  */
 export const PROTO_B_NOHINTS = makeB({
   id: "proto-b-nohints", system: "B-nohints", model: B_MODEL, prompt_version: `${PROMPT_VERSION}-nohints`, sectionHints: false,
-  config: { ablation: "no policy section numbers in prompt or plan" }, budget: { ...BUDGET, max_usd: 1.0 },
+  config: { ablation: "no policy section numbers in prompt, plan or tool definitions" }, budget: { ...BUDGET, max_usd: 1.0 },
 });
 
 /**

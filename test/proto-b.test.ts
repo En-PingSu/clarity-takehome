@@ -11,7 +11,7 @@ import type { MessagesClient } from "../src/obs/model.js";
 import { A, type ObsEvent } from "../src/obs/events.js";
 import { REPO_ROOT, loadSplits } from "../src/world/load-node.js";
 import { ClauseSearch, ftsQuery } from "../src/prototypes/proto-b/clause-search.js";
-import { PROTO_B, PROTO_B_MOCK } from "../src/prototypes/proto-b/agent.js";
+import { PROTO_B, PROTO_B_MOCK, PROTO_B_NOHINTS } from "../src/prototypes/proto-b/agent.js";
 import { MockModelClient } from "../src/prototypes/proto-b/mock-client.js";
 import { buildPlan, renderPlan } from "../src/prototypes/proto-b/plan.js";
 import { systemPrompt, withoutSectionNumbers } from "../src/prototypes/proto-b/prompt.js";
@@ -72,6 +72,30 @@ describe("proto-b is unchanged by the no-hints ablation", () => {
     expect(withoutSectionNumbers(systemPrompt(world.data.playbook))).not.toMatch(sec);
     expect(withoutSectionNumbers(plans({ sectionHints: false }))).not.toMatch(sec);
     expect(systemPrompt(world.data.playbook)).toMatch(sec); // the control: B's own prompt does
+  });
+  it("no policy section number reaches the model in the ablation's system prompt, plan or tool definitions", async () => {
+    const sec = /\b[2-7]\.[1-4]\b/;
+    const firstRequests = async (p: Prototype) => {
+      const client = scripted(() => [text("done")]);
+      await run(p, dev, client);
+      return client.requests.filter((r) => r.messages.length === 1);
+    };
+    const planBlock = (r: Anthropic.MessageCreateParamsNonStreaming) => {
+      const m = String(r.messages[0].content);
+      const start = m.indexOf("## Plan");
+      return m.slice(start, m.indexOf("\n## ", start + 1)).split("\n").filter((l) => !l.includes("retrieved by the plan step (FTS5)")).join("\n");
+    };
+    const ablation = await firstRequests(PROTO_B_NOHINTS);
+    expect(ablation).toHaveLength(dev.length);
+    for (const r of ablation) {
+      expect(JSON.stringify(r.system)).not.toMatch(sec);
+      expect(planBlock(r)).not.toMatch(sec);
+      expect(r.tools!.length).toBeGreaterThan(0);
+      for (const t of r.tools!) expect(JSON.stringify(t), (t as Anthropic.Tool).name).not.toMatch(sec);
+    }
+    const own = await firstRequests(PROTO_B);
+    expect(own.some((r) => (r.tools ?? []).some((t) => sec.test(JSON.stringify(t))))).toBe(true);
+    expect(own.some((r) => sec.test(planBlock(r)))).toBe(true);
   });
 });
 

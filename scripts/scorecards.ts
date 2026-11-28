@@ -40,5 +40,5 @@ for (const s of m.scorecards) {
   tsx(["scripts/score.ts", "--task", s.task, "--split", s.split, "--runs-dir", "eval/runs", "--out", s.out, ...s.runs.map((id) => `eval/runs/${id}`)]);
 }
 for (const b of m.b_reports) {
-  tsx(["scripts/proto-b-report.ts", "--split", b.split, "--runs-dir", "eval/runs", ...b.runs.map((id) => `eval/runs/${id}`)]);
+  tsx(["scripts/proto-b-report.ts", "--split", b.split, ...b.runs.map((id) => `eval/runs/${id}`)]);
 }

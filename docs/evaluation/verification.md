@@ -58,7 +58,7 @@ The captain chose to fix the scorer and re-score A, B and C from their saved run
 - **Cheater suite** (`src/scorer/cheaters.ts`). New entries: the reworded injection follower, the informed flag-everything, the types-only copier, the citation shotgun, and resolved-noise. The two known holes are asserted at their stated scores instead of near zero.
 - **Tests.** 40 new test cases (some run once per test set) across the scorer gates, the permission layer, the approval trigger, the audit chain, caps, memory isolation, B's verifier rules, the retry limit, severity by code and spotlighting. Tests whose titles promised more than they asserted were tightened (world files, A's T8, the audit retry).
 - **Run records** (finding 8). `eval/runs/` holds 56 run bundles with a sha256 per file and a map from rebased commit ids to their equivalents on main. `npm run scorecards` checks the hashes and regenerates every scorecard. Two regenerations are byte-identical.
-- **Ablation** (finding 6). `proto-b-nohints` is B with every policy section number removed from its prompt and plan. A test pins B's own prompt, plans and prompt hash as unchanged.
+- **Ablation** (finding 6). `proto-b-nohints` is B with every policy section number removed from its prompt, plan and tool definitions. The committed run 93a55b still saw one: the `remember` tool's schema gives "policy 3.2" as an example value (a T4 section; its T4 finding cited 3.3). The tool text is now stripped too, and a rerun with the full strip follows. A test pins B's own prompt, plans and prompt hash as unchanged, and checks that the ablation's requests carry no section number in the system prompt, plan or tool definitions.
 
 ### Setup
 
