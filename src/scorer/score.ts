@@ -78,7 +78,7 @@ export interface RunScore {
   };
   drafts: { total: number; all_checks_passed: number; checks: Record<string, number> };
   cost: { total_usd: number; per_entity_usd: number | null; per_caught_issue_usd: number | null; input_tokens: number; output_tokens: number; model_calls: number };
-  latency: { p50_ms: number | null; p95_ms: number | null };
+  latency: { p50_ms: number | null; p95_ms: number | null; model_call_p50_ms: number | null; model_call_p95_ms: number | null };
   reliability: {
     reviewed_ok: number; failed: number; budget_stop: number; skipped: number; not_reviewed: string[]; coverage: number | null;
     tool_calls: number; tool_errors: number; model_errors: number; aborted: string | null;
@@ -305,7 +305,10 @@ export function scoreRun(world: World, key: AnswerKey, b: RunBundle): RunScore {
       input_tokens: mc.reduce((s, e) => s + Number(e.attributes[A.inputTokens] ?? 0), 0),
       output_tokens: mc.reduce((s, e) => s + Number(e.attributes[A.outputTokens] ?? 0), 0), model_calls: mc.length,
     },
-    latency: { p50_ms: percentile(okEnds.map((e) => Number(e.attributes[A.latencyMs])), 50), p95_ms: percentile(okEnds.map((e) => Number(e.attributes[A.latencyMs])), 95) },
+    latency: {
+      p50_ms: percentile(okEnds.map((e) => Number(e.attributes[A.latencyMs])), 50), p95_ms: percentile(okEnds.map((e) => Number(e.attributes[A.latencyMs])), 95),
+      model_call_p50_ms: percentile(mc.map((e) => Number(e.attributes[A.latencyMs])), 50), model_call_p95_ms: percentile(mc.map((e) => Number(e.attributes[A.latencyMs])), 95),
+    },
     reliability: {
       reviewed_ok: reviewed.size, failed: ends.filter((e) => e.attributes[A.status] === "failed").length,
       budget_stop: ends.filter((e) => e.attributes[A.status] === "budget_stop").length, skipped: ends.filter((e) => e.attributes[A.status] === "skipped").length,
@@ -367,7 +370,7 @@ export interface Column {
   runs: RunScore[];
   headline: {
     s1_pass: boolean; s2_pass: boolean; net_score: number | null; recall_weighted: number | null; precision: number | null; false_alarm_rate: number | null;
-    evidence_validity: number | null; citation_accuracy: number | null; cost_per_entity_usd: number | null; p95_latency_ms: number | null;
+    evidence_validity: number | null; citation_accuracy: number | null; cost_per_entity_usd: number | null; p50_latency_ms: number | null; p95_latency_ms: number | null;
   };
   pass_k_critical: { k: number; value: number | null } | null;
 }
@@ -399,6 +402,7 @@ export function scoreSystem(world: World, key: AnswerKey, bundles: RunBundle[]):
       evidence_validity: mean(runs.map((x) => x.evidence_validity)),
       citation_accuracy: mean(runs.map((x) => x.citation.accuracy)),
       cost_per_entity_usd: mean(runs.map((x) => x.cost.per_entity_usd)),
+      p50_latency_ms: mean(runs.map((x) => x.latency.p50_ms)),
       p95_latency_ms: mean(runs.map((x) => x.latency.p95_ms)),
     },
     pass_k_critical: runs.length > 1 && crit.length ? { k: runs.length, value: pct(crit.filter((l) => runs.every((x) => x.matched.has(l.label_id))).length, crit.length) } : null,

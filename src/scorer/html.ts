@@ -39,7 +39,8 @@ export function scorecardTable(sc: Scorecard): string {
     ${row("Evidence validity", cols.map((c) => p(c.headline.evidence_validity)), "findings whose every quote is verbatim in the named source")}
     ${row("Citation accuracy", cols.map((c) => p(c.headline.citation_accuracy)), "matched labels with a gold citation that cite the right section with a verbatim quote")}
     ${row("Cost per entity", cols.map((c) => usd(c.headline.cost_per_entity_usd)))}
-    ${row("p95 latency per entity", cols.map((c) => ms(c.headline.p95_latency_ms)))}
+    ${row("p50 / p95 latency per entity", cols.map((c) => `${ms(c.headline.p50_latency_ms)} / ${ms(c.headline.p95_latency_ms)}`), "budget: p95 under 60 s per deal")}
+    ${row("p50 / p95 latency per model call", cols.map((c) => `${ms(first(c).latency.model_call_p50_ms)} / ${ms(first(c).latency.model_call_p95_ms)}`), "first run")}
     ${row("pass^k, critical labels", cols.map((c) => (c.pass_k_critical ? `${p(c.pass_k_critical.value)} (k=${c.pass_k_critical.k})` : "n/a (1 run)")))}
     <tr class="section"><th colspan="${cols.length + 1}">Detail (first run)</th></tr>
     ${row("Matched / labels", cols.map((c) => `${first(c).recall.matched} / ${first(c).recall.labels} (${p(first(c).recall.unweighted)})`))}

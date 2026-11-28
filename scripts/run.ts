@@ -17,9 +17,13 @@
  * scripted stand-in client instead and cost nothing.
  * --max-total-usd N refuses to start when this prototype's logged runs (runs/) have
  * already spent N dollars, and caps this run's spend at what is left.
+ * --mock-model runs any model prototype against A's recorded-shape mock client (no API
+ * calls); the run's system is "<system>-mock" so it is never scored as the real column.
+ * Each run's cost is appended to runs/cost-ledger.jsonl.
  */
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
 import { configHash, runPrototype } from "../src/harness/harness.js";
 import { MOCK_CLIENTS, PROTOTYPES } from "../src/harness/registry.js";
@@ -32,10 +36,13 @@ import { RUNS_DIR, gitSha, listBundles, parseArgs } from "./lib/common.js";
 import type { MessagesClient } from "../src/obs/model.js";
 import { MockModelClient } from "../src/prototypes/proto-b/mock-client.js";
 import { withLocalD1 } from "./lib/d1.js";
+import { apiKeyFromEnvFile } from "./lib/env-file.js";
+import { mockMessagesClient } from "../src/prototypes/proto-a/mock-client.js";
 
 const { flags } = parseArgs();
 const id = String(flags.prototype ?? "baseline");
-const p = PROTOTYPES[id];
+const registered = PROTOTYPES[id];
+const p = registered && flags["mock-model"] ? { ...registered, system: `${registered.system}-mock` } : registered;
 if (!p) {
   console.error(`unknown prototype ${id}; registered: ${Object.keys(PROTOTYPES).join(", ")}`);
   process.exit(2);
@@ -83,23 +90,15 @@ if (split === "holdout") {
 }
 if (typeof flags.entities === "string") entities = flags.entities.split(",");
 
-/** ANTHROPIC_API_KEY from a KEY=value file; the value is returned, never printed. */
-function keyFromEnvFile(path: string): string | undefined {
-  if (!existsSync(path)) return undefined;
-  for (const line of readFileSync(path, "utf8").split("\n")) {
-    const m = /^\s*(?:export\s+)?ANTHROPIC_API_KEY\s*=\s*["']?([^"'\s]+)["']?\s*$/.exec(line);
-    if (m) return m[1];
-  }
-  return undefined;
-}
 
 const repeat = Number(flags.repeat ?? 1);
 let client: MessagesClient | undefined;
 if (p.model === "mock-scripted") client = new MockModelClient(world);
 else if (p.model.startsWith("mock-")) client = MOCK_CLIENTS[p.id]?.(); // C-mock scripted stand-in
+else if (p.model !== "none" && flags["mock-model"]) client = mockMessagesClient();
 else if (p.model !== "none") {
   const envFile = process.env.CLARITY_ENV_FILE;
-  const apiKey = envFile ? keyFromEnvFile(envFile) : process.env.ANTHROPIC_API_KEY;
+  const apiKey = envFile ? apiKeyFromEnvFile(envFile) : process.env.ANTHROPIC_API_KEY;
   if (apiKey) client = new Anthropic({ apiKey });
   else console.error(envFile ? `no ANTHROPIC_API_KEY in CLARITY_ENV_FILE (${existsSync(envFile) ? "the file has no key" : "file missing"}); model calls will fail and entities show as not reviewed` : "ANTHROPIC_API_KEY is not set; model calls will fail and entities show as not reviewed");
 }
@@ -142,5 +141,7 @@ for (let i = 0; i < repeat; i++) {
   const sink = new BundleSink(RUNS_DIR);
   const run = await runPrototype(proto, { world, recorder: new Recorder({ sinks: [sink] }), entities, split, git_sha: sha, client, repeat: i + 1, preregistration });
   const s = run.stats;
+  mkdirSync(RUNS_DIR, { recursive: true });
+  appendFileSync(join(RUNS_DIR, "cost-ledger.jsonl"), `${JSON.stringify({ ts: new Date().toISOString(), run_id: run.run_id, system: proto.system, prototype: proto.id, model: proto.model, split, cost_usd: Math.round(s.cost_usd * 1e6) / 1e6, model_calls: s.model_calls, input_tokens: s.input_tokens, output_tokens: s.output_tokens })}\n`);
   console.log(`${p.system} ${run.run_id}: ${s.entities} entities, ${s.findings} findings, ${s.drafts} drafts, ${s.tool_calls} tool calls (${s.denied_tool_calls} denied), ${s.model_calls} model calls, $${s.cost_usd.toFixed(4)} -> ${sink.bundleDir}`);
 }

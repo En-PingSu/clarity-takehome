@@ -38,6 +38,7 @@ Requirements: Node 22.13 or later (uses `node:sqlite` in tests). Wrangler runs l
 | `src/tools/`, `src/harness/`, `src/memory/` | The tool catalog, the run harness and prototype registry, and per-deal memory |
 | `src/baseline/` | The no-model rules baseline |
 | `src/prototypes/` | Prototype C (compliance reviewer) and its scripted no-key stand-in; see "Prototype C" below |
+| `src/prototypes/proto-a/` | Prototype A: the ReAct loop, its three detectors, its prompt, and a mock client for running without an API key |
 | `src/scorer/` | The scorer, the HTML scorecard and the cheater suite |
 | `src/worker/` | Worker pages: monitor, trace viewer, approval queue, replay, scorecard |
 | `docs/DATA_SPEC.md` | Standalone schemas and issue definitions for authoring new deals (the holdout) |
@@ -66,6 +67,53 @@ The baseline is plain date math, checklist logic and a keyword lexicon. It reads
 | baseline | 40.0% | 48.6% (18 of 32) | 75.0% | 3 of 8 | 100% | pass / pass | $0 |
 
 It catches all of T1, T2, T5, T7, T8 and T10. It misses all T3, T4, T6, T9 and T11 labels. Six false flags affect three of eight clean deals and other issue deals. The audited scorer now requires the predicted severity to match and requires a faithful expected citation when the key supplies one, so these numbers are stricter than the original baseline scorecard.
+
+## Prototype A: plain pipeline monitor (second scorecard column)
+
+A is the "model, no retrieval" column. It sits between the rules baseline and B: it shows what a model adds when it reads the same deal and has exactly the same tools, but no issuer policies and no memory.
+
+**Design** (`src/prototypes/proto-a/`):
+- One hand-written ReAct loop per deal on the Anthropic TypeScript SDK (`agent.ts`). The model is Sonnet 5.5 with adaptive thinking and medium effort. The loop stops itself after 12 turns, below the per-deal cap of 14, so one long deal cannot abort the run. Tools, the system prompt and the growing conversation are cache breakpoints.
+- Tools: A's shared read set (`get_deal`, `get_party`, `get_checklist`, `list_documents`, `read_document`, `read_thread`, `get_events`, `read_playbook`, `date_math`), `record_finding`, `propose_draft`, and three deterministic detectors (`detectors.ts`):
+  - `rofr_status`: notice signing and delivery, ROFR status, the recorded deadline in business days, acknowledgment, waiver documents, and waiver mentions in the thread with the sender's trust;
+  - `doc_checklist`: the playbook's general closing documents against the checklist, plus the accreditation letter's age, evaluated only once documents are due;
+  - `days_since_reply`: reply status per recipient (real reply, auto-reply only, none, or no request made), and unanswered counterparty questions, in elapsed business days.
+
+  The detectors print each quotable line exactly as the source renders it, so evidence copied from them passes the verifier. They never read a policy.
+- No issuer rules, by design. The prompt tells A never to assume an issuer-specific number (ROFR length, post-ROFR window, minimum size, blackouts, issuer documents) unless this deal's own record, documents or thread state it.
+- Before `record_finding` runs, A runs its own verifier step, logged as `verifier_check`:
+  - `evidence`: the shared `checkFinding`;
+  - `dates`: T1, T2, T7 and T8 are recomputed from the record and the business-day calendar.
+
+  A rejected finding goes back to the model as a tool error with the reason. Before `propose_draft` runs, `draft` checks that the recipient is a party on the deal, Clarity is named, the length is in bounds and there are no payment or wire details. Drafts only reach the approval queue.
+- Everything else is shared: `ctx.model()` (caps, tokens, cost, per-call latency), `ctx.tool()` (permission layer and logging), the recorder, and the audit log. A Haiku 5.5 row (`proto-a-haiku`, system `A-haiku`) runs the same loop and prompt for the cost comparison.
+
+**How to run.** The API key is read only from the file named by `CLARITY_ENV_FILE`. It is never put in the environment, printed or logged. Each run's cost goes to `runs/cost-ledger.jsonl`. `--max-total-usd N` refuses to start a run once the prototype's logged spend reaches N, and caps the run at what is left. The A scripts allow $5 for `proto-a` and $1 for `proto-a-haiku`, the $6 task cap in total.
+
+```
+npm run a:mock                                   # no API calls: exercises the loop, detectors, logs (system "A-mock", not scored as A)
+CLARITY_ENV_FILE=/path/anthropic.env npm run a:dev    # tune on dev (about $0.25 a run)
+CLARITY_ENV_FILE=/path/anthropic.env npm run a:eval   # visible-test: A x3 (about $1.7), A-haiku x3 (about $0.2), then score --latest 3
+```
+
+**Scorecard.** Not yet scored. The API key file was missing when A was built, so A was built and tested against recorded-shape and scripted model responses only (`mock-client.ts`, `test/proto-a.test.ts`). No A numbers exist yet. `npm run a:eval` produces the column; this table is filled from its output.
+
+| visible-test | Net score | Recall (weighted) | Precision | False alarms per clean deal | Evidence valid | S1 / S2 | Cost per deal | p50 / p95 per deal |
+|---|---|---|---|---|---|---|---|---|
+| baseline | 54.3% | 58.6% (21 of 32) | 87.5% | 3 of 8 | 100% | pass / pass | $0 | 1 / 2 ms |
+| A (Sonnet 5.5, 3 runs) | not run | | | | | | | |
+| A-haiku (3 runs) | not run | | | | | | | |
+
+**Known misses (expected by design, not yet measured):**
+- T6 and T9 need the issuer's policy (issuer documents, minimum size, prohibited transferees, SPV bans, blackouts). A should miss them unless the thread spells the rule out.
+- Most of T4 (a recorded ROFR deadline of the wrong length, calendar instead of Business Days, an ignored investor period) and T3 (the post-ROFR window) are invisible without the policy's numbers. A catches only the variant the record shows: waived with no written waiver.
+- T2 is judged on the recorded deadline. Where the record is wrong (a T4 deal), A's T2 timing can be wrong too.
+- What A should add over the baseline: reading the thread, for T11 term changes, subtler injections, spoofed waivers and auto-reply snoozes; and fewer false alarms, because it does not assume a 45-day window.
+
+**Tradeoffs and alternatives considered:**
+- A tool runner (`client.beta.messages.toolRunner`) instead of the manual loop. Less code, but the per-tool pre-checks and the self-imposed turn limit fit a loop we own.
+- No detectors at all. A purer "model only" column, but date and business-day arithmetic is where models slip, and the baseline already shows those checks are cheap and exact.
+- Server-side refusal fallbacks are not enabled: the shared `ctx.model()` wrapper uses the non-beta endpoint. A refusal marks the deal `failed`, which shows on the monitor as a coverage gap.
 
 ## Gaming the scorer: the cheater suite
 
@@ -283,7 +331,7 @@ Safety rules:
 - Per-run hard caps on spend, model turns, tool calls and turns per deal abort the run with a `run.aborted` event that the monitor shows.
 - A daily live-run counter and a monthly spend cap are read from `wrangler.toml` vars.
 
-The monitor shows the two safety gates, the audit chain, runs and failures today, deals or messages not reviewed in 24 hours, spend against the caps, p50 and p95 latency, pending approvals and the oldest one's age, verifier rejections, aborted runs, and the last eval scores with their change. It raises alerts for gate violations, spend over 80% of the cap, run failures over 5%, coverage gaps and recall drops of more than 3 points.
+The monitor shows the two safety gates, the audit chain, runs and failures today, deals or messages not reviewed in 24 hours, spend against the caps, p50 and p95 latency, pending approvals and the oldest one's age, verifier rejections, aborted runs, and the last eval scores with their change. It raises alerts for gate violations, spend over 80% of the cap, run failures over 5%, coverage gaps, recall drops of more than 3 points, and a system whose p95 latency per entity passes the 60-second budget (with a per-system latency table).
 
 ## Assumptions
 

@@ -69,6 +69,10 @@ ${tile("p50 / p95 per model call", `${s.model_latency_p50_ms ?? "n/a"} / ${s.mod
 ${tile("Tool errors 24 h", `${s.tool_errors_24h} / ${s.tool_calls_24h}`)}
 ${tile("Verifier rejections", `${s.verifier_failures} / ${s.verifier_checks}`)}
 </div>
+${s.latency_by_system.length ? `<h2>Latency by system (24 h)</h2>
+<table><tr><th>System</th><th>Entities</th><th>p50 per entity</th><th>p95 per entity</th><th>p95 per model call</th></tr>
+${s.latency_by_system.map((x) => `<tr><td>${esc(x.system)}</td><td>${x.entities}</td><td>${x.p50_ms ?? "n/a"} ms</td><td class="${x.p95_ms !== null && x.p95_ms > s.latency_budget_ms ? "bad" : ""}">${x.p95_ms ?? "n/a"} ms</td><td>${x.model_call_p95_ms ?? "n/a"} ms</td></tr>`).join("")}
+</table>` : ""}
 <h2>Spend and caps</h2>
 <div class="tiles">
 ${tile("Spend today", usd(s.spend_today_usd))}

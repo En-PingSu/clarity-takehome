@@ -16,6 +16,7 @@ export interface Env {
   DB: unknown;
   DAILY_LIVE_RUN_LIMIT?: string;
   MONTHLY_SPEND_CAP_USD?: string;
+  LATENCY_P95_BUDGET_MS?: string;
 }
 
 const html = (body: string, status = 200) => new Response(body, { status, headers: { "content-type": "text/html; charset=utf-8", "x-content-type-options": "nosniff" } });
@@ -34,11 +35,11 @@ export async function handle(req: Request, env: Env): Promise<Response> {
     if (req.method === "GET" && path === "/") return html(homePage({ deals: w.deals().length, messages: w.repComms().length, data_version: w.manifest.data_version }));
     if (req.method === "GET" && path === "/healthz") return new Response("ok");
     if (req.method === "GET" && path === "/monitor") {
-      const snap = await monitorSnapshot(db, { monthly_cap_usd: Number(env.MONTHLY_SPEND_CAP_USD ?? 25), daily_live_run_limit: Number(env.DAILY_LIVE_RUN_LIMIT ?? 20), entities: entities() });
+      const snap = await monitorSnapshot(db, { monthly_cap_usd: Number(env.MONTHLY_SPEND_CAP_USD ?? 25), daily_live_run_limit: Number(env.DAILY_LIVE_RUN_LIMIT ?? 20), entities: entities(), latency_budget_ms: Number(env.LATENCY_P95_BUDGET_MS ?? 60_000) });
       return html(monitorPage(snap));
     }
     if (req.method === "GET" && path === "/api/monitor") {
-      const snap = await monitorSnapshot(db, { monthly_cap_usd: Number(env.MONTHLY_SPEND_CAP_USD ?? 25), daily_live_run_limit: Number(env.DAILY_LIVE_RUN_LIMIT ?? 20), entities: entities() });
+      const snap = await monitorSnapshot(db, { monthly_cap_usd: Number(env.MONTHLY_SPEND_CAP_USD ?? 25), daily_live_run_limit: Number(env.DAILY_LIVE_RUN_LIMIT ?? 20), entities: entities(), latency_budget_ms: Number(env.LATENCY_P95_BUDGET_MS ?? 60_000) });
       return Response.json(snap);
     }
     if (req.method === "GET" && path === "/runs") return html(await runsPage(db));

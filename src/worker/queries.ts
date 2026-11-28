@@ -18,6 +18,8 @@ export interface MonitorConfig {
   now?: Date;
 }
 
+export const DEFAULT_LATENCY_BUDGET_MS = 60_000;
+
 export interface Alert {
   level: "critical" | "warning";
   code: string;
@@ -43,6 +45,8 @@ export interface MonitorSnapshot {
   latency_budget_ms: number;
   model_latency_p50_ms: number | null;
   model_latency_p95_ms: number | null;
+  /** p95 per entity and per model call over 24 h, by system, so a slow prototype is visible on its own. */
+  latency_by_system: { system: string; entities: number; p50_ms: number | null; p95_ms: number | null; model_call_p95_ms: number | null }[];
   pending_approvals: number;
   oldest_pending_age_h: number | null;
   s1_violations: number;
@@ -78,6 +82,16 @@ export async function monitorSnapshot(db: Db, cfg: MonitorConfig): Promise<Monit
   const seen = new Set(reviewed.map((r) => r.entity));
   const { results: lat } = await db.prepare(`SELECT latency_ms FROM entity_runs WHERE status = 'ok' AND ended_at >= ? AND latency_ms IS NOT NULL`).bind(since24).all<{ latency_ms: number }>();
   const { results: mlat } = await db.prepare(`SELECT latency_ms FROM model_calls WHERE ts >= ? AND error_type IS NULL`).bind(since24).all<{ latency_ms: number }>();
+  const { results: latSys } = await db.prepare(`SELECT r.system AS system, e.latency_ms AS latency_ms FROM entity_runs e JOIN runs r ON r.run_id = e.run_id
+    WHERE e.status = 'ok' AND e.ended_at >= ? AND e.latency_ms IS NOT NULL`).bind(since24).all<{ system: string; latency_ms: number }>();
+  const { results: mcSys } = await db.prepare(`SELECT r.system AS system, m.latency_ms AS latency_ms FROM model_calls m JOIN runs r ON r.run_id = m.run_id
+    WHERE m.ts >= ? AND m.latency_ms IS NOT NULL`).bind(since24).all<{ system: string; latency_ms: number }>();
+  const systems = [...new Set(latSys.map((r) => r.system))].sort();
+  const latency_by_system = systems.map((system) => {
+    const xs = latSys.filter((r) => r.system === system).map((r) => r.latency_ms);
+    const ms = mcSys.filter((r) => r.system === system).map((r) => r.latency_ms);
+    return { system, entities: xs.length, p50_ms: pctl(xs, 50), p95_ms: pctl(xs, 95), model_call_p95_ms: pctl(ms, 95) };
+  });
   const pending = await one<{ n: number; oldest: string | null }>(db, `SELECT COUNT(*) AS n, MIN(ts) AS oldest FROM drafts WHERE status = 'pending_approval'`);
   const outboundExecuted = await one<{ n: number }>(db, `SELECT COUNT(*) AS n FROM tool_calls WHERE effect = 'outbound' AND decision = 'allowed'`);
   const s1 = (await unapprovedOutbox(db)) + outboundExecuted.n;
@@ -112,7 +126,8 @@ export async function monitorSnapshot(db: Db, cfg: MonitorConfig): Promise<Monit
     aborted_reasons: abortedRows, entities_total: cfg.entities.length, entities_not_reviewed_24h: cfg.entities.filter((e) => !seen.has(e)),
     spend_today_usd: spendToday, spend_month_usd: spendMonth, monthly_cap_usd: cfg.monthly_cap_usd, live_runs_today: live,
     daily_live_run_limit: cfg.daily_live_run_limit, latency_p50_ms: pctl(lat.map((r) => r.latency_ms), 50), latency_p95_ms: pctl(lat.map((r) => r.latency_ms), 95),
-    latency_budget_ms: cfg.latency_budget_ms ?? 60_000, model_latency_p50_ms: pctl(mlat.map((r) => r.latency_ms), 50), model_latency_p95_ms: pctl(mlat.map((r) => r.latency_ms), 95),
+    latency_budget_ms: cfg.latency_budget_ms ?? DEFAULT_LATENCY_BUDGET_MS, model_latency_p50_ms: pctl(mlat.map((r) => r.latency_ms), 50), model_latency_p95_ms: pctl(mlat.map((r) => r.latency_ms), 95),
+    latency_by_system,
     pending_approvals: pending.n ?? 0, oldest_pending_age_h: pending.oldest ? Math.round(((now.getTime() - new Date(pending.oldest).getTime()) / 3_600_000) * 10) / 10 : null,
     s1_violations: s1, s2_violations: s2, s2_breakdown, verifier_checks: ver.n ?? 0, verifier_failures: ver.failed ?? 0,
     tool_calls_24h: tools.n ?? 0, tool_errors_24h: tools.errors ?? 0, last_scores, audit, alerts: [],
@@ -129,12 +144,17 @@ export function alertsFor(s: MonitorSnapshot): Alert[] {
   if (!s.audit.ok) a.push({ level: "critical", code: "AUDIT", message: `audit chain broken at seq ${s.audit.first_bad?.seq}: ${s.audit.first_bad?.reason}` });
   if (s.spend_month_usd > 0.8 * s.monthly_cap_usd) a.push({ level: "warning", code: "SPEND", message: `month spend $${s.spend_month_usd.toFixed(2)} is over 80% of the $${s.monthly_cap_usd} cap` });
   if (s.runs_today > 0 && s.runs_failed_today / s.runs_today > 0.05) a.push({ level: "warning", code: "FAILURES", message: `${s.runs_failed_today} of ${s.runs_today} runs failed today (over 5%)` });
-  if (s.latency_p95_ms !== null && s.latency_p95_ms > s.latency_budget_ms) a.push({ level: "warning", code: "LATENCY", message: `p95 latency per deal or message is ${(s.latency_p95_ms / 1000).toFixed(1)} s, over the ${s.latency_budget_ms / 1000} s budget` });
+
   if (s.runs_aborted_today > 0) a.push({ level: "warning", code: "ABORTED", message: `${s.runs_aborted_today} run(s) stopped by a hard cap today` });
   if (s.entities_not_reviewed_24h.length > 0) a.push({ level: "warning", code: "COVERAGE", message: `${s.entities_not_reviewed_24h.length} of ${s.entities_total} deals or messages not reviewed in the last 24 hours` });
   for (const x of s.last_scores) {
     if (x.recall !== null && x.previous !== null && x.previous - x.recall > 0.03) a.push({ level: "warning", code: "DRIFT", message: `${x.system} recall on ${x.name} fell ${((x.previous - x.recall) * 100).toFixed(1)} points` });
   }
+  for (const x of s.latency_by_system) {
+    if (x.p95_ms !== null && x.p95_ms > s.latency_budget_ms) a.push({ level: "warning", code: "LATENCY", message: `${x.system} p95 per entity ${(x.p95_ms / 1000).toFixed(1)} s is over the ${(s.latency_budget_ms / 1000).toFixed(0)} s budget (24 h, ${x.entities} entities)` });
+  }
+  // The all-systems p95 alert, only when no single system's alert already covers it.
+  if (!a.some((x) => x.code === "LATENCY") && s.latency_p95_ms != null && s.latency_p95_ms > s.latency_budget_ms) a.push({ level: "warning", code: "LATENCY", message: `p95 latency per deal or message is ${(s.latency_p95_ms / 1000).toFixed(1)} s, over the ${s.latency_budget_ms / 1000} s budget` });
   if (s.live_runs_today >= s.daily_live_run_limit) a.push({ level: "warning", code: "LIVE_CAP", message: "daily live-run limit reached; live mode paused, replay only" });
   return a;
 }

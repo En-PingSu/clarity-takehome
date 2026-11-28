@@ -26,10 +26,10 @@ One scorer (`src/scorer/score.ts`) scores every system: the rules baseline, A, B
    - **Measures:** every quote verbatim in its source (at least 20 characters or a whole line, from the same deal, typed by issue). For rule-based labels, the cited section must be the right one and its quote verbatim. A wrong citation does not earn the label.
    - **Why:** a flag nobody can trace cannot be used as supervisory evidence (FINRA 3110.07 review records).
    - **Who:** compliance officers, examiners, operations.
-7. **Cost per entity and p95 latency.**
-   - **Measures:** tokens times the published rates (`src/obs/pricing.ts`), per reviewed deal or message.
-   - **Why:** affordability at scale and the demo's spend cap.
-   - **Who:** management, the engineer on call.
+7. **Cost per entity and p50 / p95 latency.**
+   - **Measures:** tokens times the published rates (`src/obs/pricing.ts`), per reviewed deal or message. Latency is wall time per deal or message (`entity.end`) and per model call (`model_call`); the scorecard shows p50 and p95 of both.
+   - **Why:** affordability at scale and the demo's spend cap. Latency budget: p95 under 60 s per deal. A morning sweep of the pipeline has to finish before the team starts work, and a live demo run has to come back while someone is watching. The monitor raises `LATENCY` when a system's 24-hour p95 per entity passes the budget (`LATENCY_P95_BUDGET_MS` in `wrangler.toml`).
+   - **Who:** management, the engineer on call, the operations associates waiting on the morning list.
 
 ## Also reported
 

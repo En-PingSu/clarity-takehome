@@ -44,7 +44,7 @@ CLARITY_HOLDOUT_DIR=/outside/repo npm run agent -- --prototype proto-b --split h
 CLARITY_HOLDOUT_DIR=/outside/repo npm run score -- --split holdout
 ```
 
-`npm run agent` needs `ANTHROPIC_API_KEY` for prototypes that call the model. Without the key, `ctx.model()` throws, the entity is marked failed, and the failure shows up as a coverage gap. The groundwork itself makes no model calls.
+`npm run agent` needs `ANTHROPIC_API_KEY` for prototypes that call the model. It reads the key from the file named by `CLARITY_ENV_FILE` (a `KEY=VALUE` file), or else from the environment. `--mock-model` runs the loop against a mock client with no API calls, under the system name `<system>-mock`. `--max-total-usd N` refuses to start a run once the prototype's logged runs in `runs/` have spent N dollars, and caps the run at what is left. Every run's cost is also appended to `runs/cost-ledger.jsonl`. Without the key, `ctx.model()` throws, the entity is marked failed, and the failure shows up as a coverage gap. The groundwork itself makes no model calls.
 
 ## 2. Tools you may call
 

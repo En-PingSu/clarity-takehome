@@ -16,3 +16,5 @@ migrations_dir = "migrations"
 DAILY_LIVE_RUN_LIMIT = "20"
 MONTHLY_SPEND_CAP_USD = "25"
 RUN_SPEND_CAP_USD = "0.50"
+# p95 latency budget per deal or message; the monitor raises LATENCY when a system exceeds it.
+LATENCY_P95_BUDGET_MS = "60000"
