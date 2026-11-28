@@ -195,15 +195,9 @@ describe("none check in B's dispose_check", () => {
 
 // ---- hybrid search (clause-search.ts) ---------------------------------------------------
 
-import { HYBRID, rrfFuse } from "../src/prototypes/proto-b/clause-search.js";
+import { HYBRID } from "../src/prototypes/proto-b/clause-search.js";
 
 describe("hybrid search: BM25 on the query and on the query in other words, fused by rank", () => {
-  const h = (section: string, score = -1): ClauseHit => ({ doc_id: "policy:X", issuer_id: "X", section, heading: section, text: section, score });
-  it("RRF ranks a section both lists hold above one that heads only one list, and ignores raw scores", () => {
-    const fused = rrfFuse([[h("a", -100), h("b"), h("c")], [h("d", -0.1), h("c"), h("b")]]).map((x) => x.section);
-    expect(fused.slice(0, 2).sort()).toEqual(["b", "c"]);
-    expect(fused).toEqual(["b", "c", "a", "d"]);
-  });
   it("finds a clause written in other words that keyword search misses, and leaves keyword-only search as it was", async () => {
     const kw = await ClauseSearch.load(freshDb(), defsWorld, { hybrid: false });
     const hy = await ClauseSearch.load(freshDb(), defsWorld, HYBRID);
@@ -217,9 +211,6 @@ describe("hybrid search: BM25 on the query and on the query in other words, fuse
     expect(u.length - k.length).toBeGreaterThan(0);
     expect(u.length - k.length).toBeLessThanOrEqual(2);
     expect(u.slice(k.length).every((x) => x.score === k.at(-1)!.score)).toBe(true);
-    // RRF is the alternative fusion, kept for the comparison: it may reorder the keyword list.
-    const r = await ClauseSearch.load(freshDb(), defsWorld, { hybrid: true, fusion: "rrf" });
-    expect((await r.search("REAL-T02", "merger acquisition", 3)).map((x) => x.section)).toContain("3");
     // A query that touches no term group is one keyword search either way.
     expect(await hy.search("REAL-T02", "monthly fee", 3)).toEqual(await kw.search("REAL-T02", "monthly fee", 3));
   });

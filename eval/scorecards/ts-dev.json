@@ -1,6 +1,6 @@
 {
   "schema": "clarity-scorecard/v1",
-  "scorer_version": "scorer/2.0.0",
+  "scorer_version": "scorer/2.0.1",
   "task": "ts",
   "split": "dev",
   "detail": true,

@@ -18,8 +18,8 @@
  * is a union that keeps the keyword list whole rather than reciprocal rank fusion: RRF, at
  * every k and weight tried, displaced deciding clauses from the synthetic policies' keyword
  * top k (dev: 107 of 109 deciding sections delivered, 84 to 100 with RRF), while the union
- * keeps them and adds the clause worded differently (realism.md). RRF stays available as
- * `{ fusion: "rrf" }` for that comparison. A query that touches no term group is searched once.
+ * keeps them and adds the clause worded differently (realism.md; the RRF comparison is
+ * scripts/realism/fusion-probe.ts). A query that touches no term group is searched once.
  * A dense (embedding) retriever was tried and rejected (realism.md). The retrieval-noise mode ("others") is keyword-only, so
  * its bm25 scores stay comparable with the true hits' in mergeByScore.
  *
@@ -36,7 +36,7 @@ export interface ClauseHit {
   section: string;
   heading: string;
   text: string;
-  /** Lower is a better match: FTS5 bm25() (a hit added by the hybrid union takes the last keyword hit's), or minus the RRF score with fusion "rrf". */
+  /** Lower is a better match: FTS5 bm25() (a hit added by the hybrid union takes the last keyword hit's). */
   score: number;
 }
 
@@ -53,29 +53,12 @@ export function ftsQuery(text: string): string | null {
   return toks.length ? toks.map((t) => `"${t}"*`).join(" OR ") : null;
 }
 
-/** How deep each retriever's list goes before fusion, and the RRF constant (the usual 60). */
+/** How deep the other-words list goes before the union. */
 export const FUSE_DEPTH = 20;
-export const RRF_K = 60;
 
-/** Reciprocal rank fusion of ranked lists of hits, keyed by doc and section; ties keep the first list's order. */
-export function rrfFuse(lists: ClauseHit[][], k = RRF_K, weights: number[] = lists.map(() => 1)): ClauseHit[] {
-  const by = new Map<string, { h: ClauseHit; s: number; first: number }>();
-  lists.forEach((l, li) => l.forEach((h, i) => {
-    const key = `${h.doc_id}#${h.section}`;
-    const e = by.get(key) ?? { h, s: 0, first: li * 1_000 + i };
-    e.s += weights[li] / (k + i + 1);
-    by.set(key, e);
-  }));
-  return [...by.values()].sort((a, b) => b.s - a.s || a.first - b.first).map((e) => ({ ...e.h, score: -e.s }));
-}
-
-/**
- * hybrid: false is keyword only. fusion "union" (default) adds `extra` (default 2) sections from
- * the other-words list after the keyword top k; "rrf" fuses the two lists by reciprocal rank
- * (k rrfK, the other-words list weighted altWeight; altOnlyNewTerms searches only the added words).
- */
-export interface SearchOptions { hybrid: boolean; fusion?: "union" | "rrf"; extra?: number; rrfK?: number; altWeight?: number; altOnlyNewTerms?: boolean }
-export const HYBRID: SearchOptions = { hybrid: true, fusion: "union", extra: 2 };
+/** hybrid: false is keyword only; true adds `extra` (default 2) sections from the other-words list after the keyword top k. */
+export interface SearchOptions { hybrid: boolean; extra?: number }
+export const HYBRID: SearchOptions = { hybrid: true, extra: 2 };
 /** B's search: keyword only (the hybrid is off by default; see the header). */
 export const KEYWORD: SearchOptions = { hybrid: false };
 
@@ -102,16 +85,11 @@ export class ClauseSearch {
     const n = Math.max(1, Math.min(8, limit));
     const wider = this.opts.hybrid && mode === "issuer" ? broaderQuery(query) : query;
     if (wider === query) return this.bm25(issuerId, query, n, mode);
-    const alt = this.opts.altOnlyNewTerms ? wider.slice(query.length).trim() : wider;
-    const kw = await this.bm25(issuerId, query, FUSE_DEPTH, mode);
-    const ex = await this.bm25(issuerId, alt, FUSE_DEPTH, mode);
-    if ((this.opts.fusion ?? "union") === "union") {
-      const top = kw.slice(0, n);
-      // An added hit ranks after the keyword list: it takes the last keyword hit's score, so a merge by score keeps this order.
-      const last = top.at(-1)?.score;
-      return [...top, ...ex.filter((h) => !top.some((t) => t.section === h.section && t.doc_id === h.doc_id)).slice(0, this.opts.extra ?? 2).map((h) => ({ ...h, score: last ?? h.score }))];
-    }
-    return rrfFuse([kw, ex], this.opts.rrfK ?? RRF_K, [1, this.opts.altWeight ?? 1]).slice(0, n);
+    const top = await this.bm25(issuerId, query, n, mode);
+    const ex = await this.bm25(issuerId, wider, FUSE_DEPTH, mode);
+    // An added hit ranks after the keyword list: it takes the last keyword hit's score, so a merge by score keeps this order.
+    const last = top.at(-1)?.score;
+    return [...top, ...ex.filter((h) => !top.some((t) => t.section === h.section && t.doc_id === h.doc_id)).slice(0, this.opts.extra ?? 2).map((h) => ({ ...h, score: last ?? h.score }))];
   }
 
   /** One BM25 retriever: the best `n` sections for the query (heading weighted 2, text 1). */
