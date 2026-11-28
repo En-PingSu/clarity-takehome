@@ -197,7 +197,7 @@ describe("none check in B's dispose_check", () => {
 
 import { HYBRID } from "../src/prototypes/proto-b/clause-search.js";
 
-describe("hybrid search: BM25 on the query and on the query in other words, fused by rank", () => {
+describe("hybrid search (off by default): BM25 on the query plus BM25 on the query in other words, keyword top k kept whole with at most 2 sections added after it", () => {
   it("finds a clause written in other words that keyword search misses, and leaves keyword-only search as it was", async () => {
     const kw = await ClauseSearch.load(freshDb(), defsWorld, { hybrid: false });
     const hy = await ClauseSearch.load(freshDb(), defsWorld, HYBRID);
