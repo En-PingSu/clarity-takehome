@@ -14,12 +14,13 @@
  * for the whole round (all calls in that ledger); the script refuses a call that could pass it.
  *
  * Writes $CLARITY_GRAPH_DIR/rights-edges.json (the edges with their quotes; outside the repo)
- * and eval/graph/rights-summary.json (counts, names and cost; no agreement text).
+ * and eval/graph/rights-summary.json (counts, names and cost; no agreement text). A --only build
+ * writes $CLARITY_GRAPH_DIR/rights-edges.only.json instead and leaves both full-run files alone.
  */
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve, sep } from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
-import { modelEdgeProblems, worstCaseUsd, type ModelEdge } from "../../src/graph/round2.js";
+import { modelEdgeProblems, rightsEdgesFile, worstCaseUsd, type ModelEdge } from "../../src/graph/round2.js";
 import { costUsd, normalizeUsage } from "../../src/obs/pricing.js";
 import { REPO_ROOT } from "../../src/world/load-node.js";
 import type { IssuerPolicy } from "../../src/world/types.js";
@@ -152,7 +153,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   // De-duplicate (same section, kind, name), keeping the first quote.
   const seen = new Set<string>();
   const edges = kept.filter((e) => { const k = `${e.doc_id}|${e.section}|${e.kind}|${e.name}`; return seen.has(k) ? false : (seen.add(k), true); });
-  writeFileSync(join(dir, "rights-edges.json"), `${JSON.stringify({ run_id: runId, model: RIGHTS_MODEL, prompt_version: RIGHTS_PROMPT_VERSION, edges }, null, 1)}\n`);
+  const partial = typeof flags.only === "string";
+  const edgesFile = rightsEdgesFile(partial);
+  writeFileSync(join(dir, edgesFile), `${JSON.stringify({ run_id: runId, model: RIGHTS_MODEL, prompt_version: RIGHTS_PROMPT_VERSION, edges }, null, 1)}\n`);
   const names = (k: string) => Object.entries(edges.filter((e) => e.kind === k).reduce<Record<string, number>>((m, e) => ((m[e.name] = (m[e.name] ?? 0) + 1), m), {})).sort((a, b) => b[1] - a[1]);
   const summary = {
     schema: "clarity-graph-rights-summary/v1", run_id: runId, model: RIGHTS_MODEL, prompt_version: RIGHTS_PROMPT_VERSION, origin: "model",
@@ -165,6 +168,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     top_rights: names("right").slice(0, 25), top_triggers: names("trigger").slice(0, 25),
   };
   mkdirSync(join(REPO_ROOT, "eval/graph"), { recursive: true });
-  if (typeof flags.only !== "string") writeFileSync(join(REPO_ROOT, "eval/graph/rights-summary.json"), `${JSON.stringify(summary, null, 2)}\n`);
+  if (!partial) writeFileSync(join(REPO_ROOT, "eval/graph/rights-summary.json"), `${JSON.stringify(summary, null, 2)}\n`);
+  else console.error(`--only build: edges written to ${join(dir, edgesFile)}; the full rights-edges.json and eval/graph/rights-summary.json are untouched`);
   console.log(JSON.stringify({ ...summary, per_agreement: undefined, top_rights: summary.top_rights.slice(0, 8), top_triggers: summary.top_triggers.slice(0, 8) }, null, 1));
 }

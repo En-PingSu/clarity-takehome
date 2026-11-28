@@ -9,7 +9,7 @@ import { buildPolicyGraph, numberPath, quoteAround, verifyEdges, type GraphEdge,
 import { capByQuery, fullRanking } from "../src/graph/expand.js";
 import { GraphDb } from "../src/graph/graph-db.js";
 import { loadLinks, oneHop, reachable } from "../src/graph/link-table.js";
-import { citeResultPath, modelEdgeProblems, nameMatches, tokens, wholeSection, worstCaseUsd } from "../src/graph/round2.js";
+import { citeResultPath, modelEdgeProblems, nameMatches, rightsEdgesFile, tokens, wholeSection, worstCaseUsd } from "../src/graph/round2.js";
 import { ClauseSearch } from "../src/prototypes/proto-b/clause-search.js";
 import type { IssuerPolicy } from "../src/world/types.js";
 import { freshDb, world } from "./helpers.js";
@@ -255,5 +255,12 @@ describe("round 2 spend guard", () => {
       expect(citeResultPath(stopped)).not.toBe(committed);
       expect(citeResultPath(stopped)).toMatch(/partial/);
     }
+  });
+
+  it("never lets a --only rights build overwrite the full edges file round 2 reads", () => {
+    const full = "rights-edges.json";
+    expect(rightsEdgesFile(false)).toBe(full);
+    expect(rightsEdgesFile(true)).not.toBe(full);
+    expect(rightsEdgesFile(true)).toMatch(/only/);
   });
 });

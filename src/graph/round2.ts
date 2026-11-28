@@ -57,6 +57,11 @@ export function citeResultPath(stoppedBefore: string | null): string {
   return stoppedBefore === null ? "eval/graph/graph-cite-r2.json" : "eval/graph/graph-cite-r2.partial.json";
 }
 
+/** The rights-layer edges file in $CLARITY_GRAPH_DIR: rights-edges.json, which round 2 reads, only for a full build; a --only build gets its own file. */
+export function rightsEdgesFile(partial: boolean): string {
+  return partial ? "rights-edges.only.json" : "rights-edges.json";
+}
+
 export type ModelEdgeKind = "right" | "trigger";
 export interface ModelEdge {
   doc_id: string;
