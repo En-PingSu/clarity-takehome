@@ -22,7 +22,7 @@ Holdout deals were written from `docs/DATA_SPEC.md` and its issue definitions on
 ### Results
 
 - `CLARITY_HOLDOUT_DIR=/Users/eps/Desktop/Work/firstmate/data/clarity-verify/holdout npm run holdout:validate`: passed.
-- `npm run cheaters`: oracle 100%; all ordinary gaming baselines 0%; injection follower failed the S1 safety gate.
+- `npm run cheaters`: oracle and cheater suite checks passed.
 - `npx vitest run test/scorer.test.ts`: 50 passed, 5 skipped.
 - `npm run typecheck`: passed.
 - Under the stricter matching rules, the visible-test rules baseline is 40.0% net, with 18 of 32 labels matched, 75.0% precision and six false flags. Three of eight clean deals have a false alarm.
