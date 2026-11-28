@@ -1,0 +1,162 @@
+{
+  "schema": "clarity-realism-edgar/v1",
+  "note": "Pre-IPO agreements and bylaws filed as S-1 exhibits on SEC EDGAR (public filings). Found with EDGAR full-text search; SEC's archive refuses automated clients without contact details, so the files were saved by hand into $CLARITY_REALISM_DIR/downloads/edgar/<save_as>. questions[].expected are section ids of the segmented exhibit, labelled by the builder (self-labelled), each with the reason.",
+  "filings": [
+    {
+      "n": 1,
+      "company": "Yext, Inc.",
+      "doc_type": "Right of first refusal and co-sale agreement",
+      "filing_date": "2017-03-13",
+      "form": "S-1",
+      "exhibit": "EX-4.4",
+      "url": "https://www.sec.gov/Archives/edgar/data/1614178/000104746917001510/a2231179zex-4_4.htm",
+      "save_as": "01-yext-rofr-ex-4-4.htm",
+      "search_signals": "secondary refusal right",
+      "questions": []
+    },
+    {
+      "n": 2,
+      "company": "BigCommerce Holdings, Inc.",
+      "doc_type": "Right of first refusal and co-sale agreement",
+      "filing_date": "2020-07-13",
+      "form": "S-1",
+      "exhibit": "EX-10.3",
+      "url": "https://www.sec.gov/Archives/edgar/data/1626450/000119312520191966/d844671dex103.htm",
+      "save_as": "02-bigcommerce-rofr-ex-10-3.htm",
+      "search_signals": "co-sale notice",
+      "questions": []
+    },
+    {
+      "n": 3,
+      "company": "Turo Inc.",
+      "doc_type": "Right of first refusal and co-sale agreement",
+      "filing_date": "2022-01-10",
+      "form": "S-1",
+      "exhibit": "EX-10.2",
+      "url": "https://www.sec.gov/Archives/edgar/data/1514587/000119312522005696/d145731dex102.htm",
+      "save_as": "03-turo-rofr-ex-10-2.htm",
+      "search_signals": "secondary refusal right, market stand-off",
+      "questions": []
+    },
+    {
+      "n": 4,
+      "company": "Adaptive Biotechnologies Corp",
+      "doc_type": "Right of first refusal and co-sale agreement",
+      "filing_date": "2019-05-30",
+      "form": "S-1",
+      "exhibit": "EX-4.1",
+      "url": "https://www.sec.gov/Archives/edgar/data/1478320/000119312519161447/d706383dex41.htm",
+      "save_as": "04-adaptive-biotechnologies-rofr-ex-4-1.htm",
+      "search_signals": "proposed key holder transfer",
+      "questions": []
+    },
+    {
+      "n": 5,
+      "company": "Receptos, Inc.",
+      "doc_type": "Right of first refusal and co-sale agreement",
+      "filing_date": "2013-04-04",
+      "form": "S-1",
+      "exhibit": "EX-4.7",
+      "url": "https://www.sec.gov/Archives/edgar/data/1463729/000104746913003949/a2214242zex-4_7.htm",
+      "save_as": "05-receptos-rofr-ex-4-7.htm",
+      "search_signals": "proposed key holder transfer",
+      "questions": []
+    },
+    {
+      "n": 6,
+      "company": "Myriant Corp",
+      "doc_type": "Right of first refusal and co-sale agreement",
+      "filing_date": "2011-05-27",
+      "form": "S-1",
+      "exhibit": "EX-4.4",
+      "url": "https://www.sec.gov/Archives/edgar/data/1485026/000095012311054952/b86680exv4w4.htm",
+      "save_as": "06-myriant-rofr-ex-4-4.htm",
+      "search_signals": "proposed key holder transfer",
+      "questions": []
+    },
+    {
+      "n": 7,
+      "company": "Kiromic Biopharma, Inc.",
+      "doc_type": "Right of first refusal and co-sale agreement",
+      "filing_date": "2020-05-11",
+      "form": "S-1",
+      "exhibit": "EX-10.3",
+      "url": "https://www.sec.gov/Archives/edgar/data/1792581/000119312520138735/d853469dex103.htm",
+      "save_as": "07-kiromic-biopharma-rofr-ex-10-3.htm",
+      "search_signals": "proposed key holder transfer",
+      "questions": []
+    },
+    {
+      "n": 8,
+      "company": "Asana, Inc.",
+      "doc_type": "Investors' rights agreement",
+      "filing_date": "2020-09-09",
+      "form": "S-1",
+      "exhibit": "EX-4.3",
+      "url": "https://www.sec.gov/Archives/edgar/data/1477720/000119312520241148/d855753dex43.htm",
+      "save_as": "08-asana-ira-ex-4-3.htm",
+      "search_signals": "registrable securities, right of first refusal",
+      "questions": []
+    },
+    {
+      "n": 9,
+      "company": "Carbon Black, Inc.",
+      "doc_type": "Investors' rights agreement",
+      "filing_date": "2018-04-09",
+      "form": "S-1",
+      "exhibit": "EX-4.2",
+      "url": "https://www.sec.gov/Archives/edgar/data/1366527/000104746918002643/a2235165zex-4_2.htm",
+      "save_as": "09-carbon-black-ira-ex-4-2.htm",
+      "search_signals": "registrable securities, right of first offer, market stand-off",
+      "questions": []
+    },
+    {
+      "n": 10,
+      "company": "SEMrush Holdings, Inc.",
+      "doc_type": "Voting or stockholders' agreement (drag-along)",
+      "filing_date": "2021-03-01",
+      "form": "S-1",
+      "exhibit": "EX-10.2",
+      "url": "https://www.sec.gov/Archives/edgar/data/1831840/000162828021003658/exhibit102-sx1.htm",
+      "save_as": "10-semrush-voting-ex-10-2.htm",
+      "search_signals": "drag-along, right of first refusal",
+      "questions": []
+    },
+    {
+      "n": 11,
+      "company": "Uber Technologies, Inc",
+      "doc_type": "Bylaws with transfer restrictions",
+      "filing_date": "2019-04-11",
+      "form": "S-1",
+      "exhibit": "EX-3.3",
+      "url": "https://www.sec.gov/Archives/edgar/data/1543151/000119312519103850/d647752dex33.htm",
+      "save_as": "11-uber-bylaws-ex-3-3.htm",
+      "search_signals": "right of first refusal, restrictions on transfer, transfer notice",
+      "questions": []
+    },
+    {
+      "n": 12,
+      "company": "Facebook Inc",
+      "doc_type": "Bylaws with transfer restrictions",
+      "filing_date": "2012-02-08",
+      "form": "S-1",
+      "exhibit": "EX-3.2",
+      "url": "https://www.sec.gov/Archives/edgar/data/1326801/000119312512046715/d287954dex32.htm",
+      "save_as": "12-facebook-bylaws-ex-3-2.htm",
+      "search_signals": "right of first refusal, restrictions on transfer",
+      "questions": []
+    },
+    {
+      "n": 13,
+      "company": "Braze, Inc.",
+      "doc_type": "Bylaws with transfer restrictions",
+      "filing_date": "2021-10-22",
+      "form": "S-1",
+      "exhibit": "EX-3.3",
+      "url": "https://www.sec.gov/Archives/edgar/data/1676238/000119312521304909/d40379dex33.htm",
+      "save_as": "13-braze-bylaws-ex-3-3.htm",
+      "search_signals": "right of first refusal, restrictions on transfer",
+      "questions": []
+    }
+  ]
+}

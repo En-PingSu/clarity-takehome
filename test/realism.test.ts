@@ -1,0 +1,68 @@
+/**
+ * Realism-test helpers (scripts/realism/): the real-agreement segmenter and the
+ * EDGAR HTML reader. The texts here are written for the test; no CUAD, EDGAR or Enron
+ * text is used.
+ */
+import { describe, expect, it } from "vitest";
+import { MAX_CHARS, htmlToText, overlapping, segment } from "../scripts/realism/segment.js";
+import { rng, seedOf } from "../scripts/realism/lib.js";
+
+const body = (n: number) => `Text of clause ${n}. `.repeat(12);
+
+describe("segment", () => {
+  it("skips a table of contents and keeps the body headings with their subsections", () => {
+    const toc = "TABLE OF CONTENTS\n1. Definitions 1\n2. Transfers 3\n3. Right of First Refusal 5\n4. Notices 7\n";
+    const src = `${toc}\n1. DEFINITIONS\n${body(1)}\n2. TRANSFERS\n${body(2)}\n2.1 Restrictions. ${body(21)}\n2.2 Permitted Transfers. ${body(22)}\n3. RIGHT OF FIRST REFUSAL\n${body(3)}\n3.1 Notice. ${body(31)}\n4. NOTICES\n${body(4)}`;
+    const ids = segment(src).map((s) => s.section);
+    expect(ids).toEqual(["preamble", "1", "2", "2.1", "2.2", "3", "3.1", "4"]);
+    expect(segment(src).find((s) => s.section === "3.1")!.text.startsWith("3.1 Notice.")).toBe(true);
+  });
+
+  it("does not treat a numbered sub-list inside a section as headings", () => {
+    const src = `1. GRANT\n${body(1)}\n2. TERM\n${body(2)}\n3. TRANSFER\n${body(3)}\n1. the buyer must sign a joinder;\n2. the price must be paid in cash.\n4. NOTICES\n${body(4)}\n5. MISC\n${body(5)}`;
+    const ids = segment(src).map((s) => s.section);
+    expect(ids).toEqual(["1", "2", "3", "4", "5"]);
+    expect(segment(src).find((s) => s.section === "3")!.text).toContain("the buyer must sign a joinder");
+  });
+
+  it("reads Article and Roman-numeral headings in order", () => {
+    const src = `ARTICLE I\nDEFINITIONS\n${body(1)}\nARTICLE II\nTRANSFER\n${body(2)}\nARTICLE III\nNOTICE\n${body(3)}\nARTICLE IV\nMISC\n${body(4)}\nARTICLE V\nEND\n${body(5)}`;
+    expect(segment(src).map((s) => s.section)).toEqual(["Article I", "Article II", "Article III", "Article IV", "Article V"]);
+    const roman = `I. APPOINTMENT\n${body(1)}\nII. FEES AND TERMS\n${body(2)}\nIII. TRANSFER RIGHTS\n${body(3)}\nIV. NOTICES\n${body(4)}\nV. GENERAL TERMS\n${body(5)}`;
+    expect(segment(roman).map((s) => s.section)).toEqual(["I", "II", "III", "IV", "V"]);
+  });
+
+  it("splits a long section into parts and maps a labelled span to the parts it overlaps", () => {
+    const long = Array.from({ length: 40 }, (_, i) => `Paragraph ${i} of the transfer clause, which is long.`).join("\n");
+    const src = `1. ONE\n${body(1)}\n2. TWO\n${long}\n${long}\n3. THREE\n${body(3)}\n4. FOUR\n${body(4)}\n5. FIVE\n${body(5)}`;
+    const segs = segment(src);
+    expect(segs.every((s) => s.text.length <= MAX_CHARS)).toBe(true);
+    expect(segs.some((s) => s.section === "2/p2")).toBe(true);
+    const at = src.indexOf("3. THREE");
+    expect(overlapping(segs, at, at + 10)).toEqual(["3"]);
+  });
+
+  it("falls back to paragraph groups when a text has almost no headings", () => {
+    const src = Array.from({ length: 30 }, (_, i) => `Plain paragraph ${i}. ${"word ".repeat(30)}`).join("\n\n");
+    const segs = segment(src);
+    expect(segs[0].section).toBe("para-1");
+    expect(segs.map((s) => s.text).join(" ").replace(/\s+/g, " ").trim()).toBe(src.replace(/\s+/g, " ").trim());
+  });
+});
+
+describe("htmlToText", () => {
+  it("turns block tags into lines, decodes entities and drops scripts", () => {
+    const t = htmlToText('<html><script>alert(1)</script><p>Section&nbsp;2.1 <b>Right</b> of First Refusal&#8212;the Company&rsquo;s right.</p><div>3. Notices</div><table><tr><td>a</td><td>b</td></tr></table></html>');
+    expect(t).toBe("Section 2.1 Right of First Refusal—the Company's right.\n\n3. Notices\n\na b");
+    expect(t).not.toContain("alert");
+  });
+});
+
+describe("noise seed", () => {
+  it("is deterministic per deal id", () => {
+    const a = rng(seedOf("noisy:D-006"));
+    const b = rng(seedOf("noisy:D-006"));
+    expect([a(), a(), a()]).toEqual([b(), b(), b()]);
+    expect(rng(seedOf("noisy:D-007"))()).not.toBe(rng(seedOf("noisy:D-006"))());
+  });
+});

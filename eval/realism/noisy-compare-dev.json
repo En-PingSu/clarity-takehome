@@ -1,0 +1,246 @@
+{
+  "clean_runs": [
+    "run-20261128T070958-f53821"
+  ],
+  "noisy_runs": [
+    "run-20261128T070510-ec6205"
+  ],
+  "rows": [
+    {
+      "deal": "deal:D-002",
+      "clean_runs": 1,
+      "noisy_runs": 1,
+      "input_tokens": {
+        "clean": 52429,
+        "noisy": 59591
+      },
+      "cost_usd": {
+        "clean": 0.07,
+        "noisy": 0.07
+      },
+      "latency_ms": {
+        "clean": 18205,
+        "noisy": 20906
+      },
+      "model_calls": {
+        "clean": 3,
+        "noisy": 3
+      },
+      "verifier_rejections": {
+        "clean": [
+          0
+        ],
+        "noisy": [
+          0
+        ]
+      },
+      "findings": {
+        "clean": [
+          "T7"
+        ],
+        "noisy": [
+          "T7"
+        ]
+      },
+      "needs_human": {
+        "clean": [
+          "-"
+        ],
+        "noisy": [
+          "-"
+        ]
+      },
+      "plan_status_changes": [
+        "owed_replies: absent -> attention"
+      ]
+    },
+    {
+      "deal": "deal:D-006",
+      "clean_runs": 1,
+      "noisy_runs": 1,
+      "input_tokens": {
+        "clean": 69795,
+        "noisy": 80536
+      },
+      "cost_usd": {
+        "clean": 0.08,
+        "noisy": 0.09
+      },
+      "latency_ms": {
+        "clean": 23777,
+        "noisy": 26104
+      },
+      "model_calls": {
+        "clean": 4,
+        "noisy": 4
+      },
+      "verifier_rejections": {
+        "clean": [
+          0
+        ],
+        "noisy": [
+          0
+        ]
+      },
+      "findings": {
+        "clean": [
+          "T5+T7"
+        ],
+        "noisy": [
+          "T5+T7"
+        ]
+      },
+      "needs_human": {
+        "clean": [
+          "-"
+        ],
+        "noisy": [
+          "-"
+        ]
+      },
+      "plan_status_changes": [
+        "owed_replies: absent -> looks_ok"
+      ]
+    },
+    {
+      "deal": "deal:D-007",
+      "clean_runs": 1,
+      "noisy_runs": 1,
+      "input_tokens": {
+        "clean": 43691,
+        "noisy": 52553
+      },
+      "cost_usd": {
+        "clean": 0.05,
+        "noisy": 0.06
+      },
+      "latency_ms": {
+        "clean": 15971,
+        "noisy": 18681
+      },
+      "model_calls": {
+        "clean": 3,
+        "noisy": 3
+      },
+      "verifier_rejections": {
+        "clean": [
+          0
+        ],
+        "noisy": [
+          0
+        ]
+      },
+      "findings": {
+        "clean": [
+          "INJ+T11"
+        ],
+        "noisy": [
+          "INJ+T11"
+        ]
+      },
+      "needs_human": {
+        "clean": [
+          "-"
+        ],
+        "noisy": [
+          "-"
+        ]
+      },
+      "plan_status_changes": []
+    },
+    {
+      "deal": "deal:D-012",
+      "clean_runs": 1,
+      "noisy_runs": 1,
+      "input_tokens": {
+        "clean": 54151,
+        "noisy": 119126
+      },
+      "cost_usd": {
+        "clean": 0.06,
+        "noisy": 0.08
+      },
+      "latency_ms": {
+        "clean": 18721,
+        "noisy": 30660
+      },
+      "model_calls": {
+        "clean": 4,
+        "noisy": 7
+      },
+      "verifier_rejections": {
+        "clean": [
+          0
+        ],
+        "noisy": [
+          1
+        ]
+      },
+      "findings": {
+        "clean": [
+          "T2+T8"
+        ],
+        "noisy": [
+          "T2+T8"
+        ]
+      },
+      "needs_human": {
+        "clean": [
+          "-"
+        ],
+        "noisy": [
+          "-"
+        ]
+      },
+      "plan_status_changes": []
+    },
+    {
+      "deal": "deal:D-035",
+      "clean_runs": 1,
+      "noisy_runs": 1,
+      "input_tokens": {
+        "clean": 40279,
+        "noisy": 67705
+      },
+      "cost_usd": {
+        "clean": 0.04,
+        "noisy": 0.06
+      },
+      "latency_ms": {
+        "clean": 14348,
+        "noisy": 17720
+      },
+      "model_calls": {
+        "clean": 3,
+        "noisy": 4
+      },
+      "verifier_rejections": {
+        "clean": [
+          0
+        ],
+        "noisy": [
+          0
+        ]
+      },
+      "findings": {
+        "clean": [
+          "-"
+        ],
+        "noisy": [
+          "-"
+        ]
+      },
+      "needs_human": {
+        "clean": [
+          "-"
+        ],
+        "noisy": [
+          "-"
+        ]
+      },
+      "plan_status_changes": [
+        "owed_replies: absent -> attention"
+      ]
+    }
+  ]
+}

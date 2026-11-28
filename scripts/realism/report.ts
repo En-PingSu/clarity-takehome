@@ -1,0 +1,49 @@
+/**
+ * Summarize the real-rules citation results for docs/evaluation/realism.md.
+ *
+ *   CLARITY_REALISM_DIR=/outside/repo npx tsx scripts/realism/report.ts [--retry <results-retry-*.json>]
+ *
+ * "First pass" is the full citation run (eval/realism/real-rules-results.json). With
+ * --retry, the questions re-asked with B's verifier retry replace their first-pass
+ * records in the "with retry" columns (the retry only fires on a verifier rejection, so
+ * the other questions would run the same way).
+ */
+import { readFileSync, writeFileSync } from "node:fs";
+import { basename, join } from "node:path";
+import { parseArgs } from "../lib/common.js";
+import { REALISM_REPO_DIR } from "./lib.js";
+
+interface R { qid: string; source: string; kind: string; positive: boolean; outcome: string; first_pass_outcome?: string; citations: number; faithful: number; correct: number; false_citations: number; first_pass_false_citations?: number; off_label: number; retried?: boolean }
+
+const { flags } = parseArgs();
+const full = JSON.parse(readFileSync(join(REALISM_REPO_DIR, "real-rules-results.json"), "utf8")) as { run_id: string; cost_usd_all_attempts_of_these_questions?: number; citation: R[] };
+const retry = typeof flags.retry === "string" ? JSON.parse(readFileSync(flags.retry, "utf8")) as { run_id: string; cost_usd_this_invocation: number; citation: R[] } : null;
+const withRetry = full.citation.map((r) => retry?.citation.find((x) => x.qid === r.qid) ?? r);
+
+function summarize(rs: R[]) {
+  const pos = rs.filter((r) => r.positive);
+  const neg = rs.filter((r) => !r.positive);
+  const sum = (k: keyof R) => rs.reduce((a, r) => a + Number(r[k] ?? 0), 0);
+  return {
+    positives: pos.length, found_and_cited: pos.filter((r) => r.outcome === "found_and_cited").length,
+    cited_wrong_clause: pos.filter((r) => r.outcome === "cited_wrong_clause").length, missed: pos.filter((r) => r.outcome === "missed").length,
+    negatives: neg.length, correct_none: neg.filter((r) => r.outcome === "correct_none").length, false_positive: neg.filter((r) => r.outcome === "false_positive").length,
+    citations: sum("citations"), faithful: sum("faithful"), on_label: sum("correct"), off_label: sum("off_label"), false_citations: sum("false_citations"),
+  };
+}
+const groups = (rs: R[]) => {
+  const keys = [...new Set(rs.map((r) => `${r.source}/${r.kind}`))].sort();
+  return [...keys.map((k) => [k, summarize(rs.filter((r) => `${r.source}/${r.kind}` === k))] as const), ["all", summarize(rs)] as const];
+};
+const out = {
+  schema: "clarity-realism-real-rules-summary/v1", full_run: full.run_id, retry_run: retry?.run_id ?? null, retry_file: typeof flags.retry === "string" ? basename(flags.retry) : null,
+  retried_questions: retry?.citation.map((r) => ({ qid: r.qid, first_pass: full.citation.find((x) => x.qid === r.qid)?.outcome, rerun_first_pass: r.first_pass_outcome, after_retry: r.outcome, retried: r.retried })) ?? [],
+  first_pass: Object.fromEntries(groups(full.citation)), with_retry: Object.fromEntries(groups(withRetry)),
+};
+writeFileSync(join(REALISM_REPO_DIR, "real-rules-summary.json"), `${JSON.stringify(out, null, 2)}\n`);
+const row = (k: string, s: ReturnType<typeof summarize>) => `| ${k} | ${s.positives ? `${s.found_and_cited} of ${s.positives}` : "n/a"} | ${s.cited_wrong_clause} | ${s.missed} | ${s.negatives ? `${s.correct_none} of ${s.negatives}` : "n/a"} | ${s.citations} | ${s.faithful} | ${s.on_label} | ${s.off_label} | ${s.false_citations} |`;
+for (const [name, g] of [["First pass", groups(full.citation)], ["With B's verifier retry", groups(withRetry)]] as const) {
+  console.log(`\n${name}\n\n| Group | Found and cited the labelled clause | Cited only other clauses | Said none (missed) | No clause: correctly said none | Citations | Faithful | On a labelled clause | Off-label (faithful) | False |\n|---|---|---|---|---|---|---|---|---|---|`);
+  for (const [k, s] of g) console.log(row(k, s));
+}
+for (const r of out.retried_questions) console.log(`retried ${r.qid}: first run ${r.first_pass}, rerun first pass ${r.rerun_first_pass}, after retry ${r.after_retry}`);

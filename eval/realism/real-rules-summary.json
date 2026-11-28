@@ -1,0 +1,159 @@
+{
+  "schema": "clarity-realism-real-rules-summary/v1",
+  "full_run": "rr-20261128T070216",
+  "retry_run": "rr-20261128T070404",
+  "retry_file": "results-retry-rr-20261128T070404.json",
+  "retried_questions": [
+    {
+      "qid": "REAL-C04-assignment",
+      "first_pass": "cited_wrong_clause",
+      "rerun_first_pass": "found_and_cited",
+      "after_retry": "found_and_cited",
+      "retried": false
+    },
+    {
+      "qid": "REAL-C06-rofr",
+      "first_pass": "found_and_cited",
+      "rerun_first_pass": "cited_wrong_clause",
+      "after_retry": "found_and_cited",
+      "retried": true
+    },
+    {
+      "qid": "REAL-C10-assignment",
+      "first_pass": "found_and_cited",
+      "rerun_first_pass": "found_and_cited",
+      "after_retry": "found_and_cited",
+      "retried": true
+    },
+    {
+      "qid": "REAL-C11-rofr",
+      "first_pass": "cited_wrong_clause",
+      "rerun_first_pass": "cited_wrong_clause",
+      "after_retry": "found_and_cited",
+      "retried": true
+    },
+    {
+      "qid": "REAL-C11-assignment",
+      "first_pass": "found_and_cited",
+      "rerun_first_pass": "found_and_cited",
+      "after_retry": "found_and_cited",
+      "retried": true
+    }
+  ],
+  "first_pass": {
+    "cuad/assignment": {
+      "positives": 17,
+      "found_and_cited": 15,
+      "cited_wrong_clause": 1,
+      "missed": 1,
+      "negatives": 0,
+      "correct_none": 0,
+      "false_positive": 0,
+      "citations": 26,
+      "faithful": 23,
+      "on_label": 21,
+      "off_label": 2,
+      "false_citations": 3
+    },
+    "cuad/change_of_control": {
+      "positives": 10,
+      "found_and_cited": 6,
+      "cited_wrong_clause": 3,
+      "missed": 1,
+      "negatives": 0,
+      "correct_none": 0,
+      "false_positive": 0,
+      "citations": 19,
+      "faithful": 19,
+      "on_label": 7,
+      "off_label": 12,
+      "false_citations": 0
+    },
+    "cuad/rofr": {
+      "positives": 13,
+      "found_and_cited": 11,
+      "cited_wrong_clause": 1,
+      "missed": 1,
+      "negatives": 5,
+      "correct_none": 5,
+      "false_positive": 0,
+      "citations": 22,
+      "faithful": 20,
+      "on_label": 19,
+      "off_label": 1,
+      "false_citations": 2
+    },
+    "all": {
+      "positives": 40,
+      "found_and_cited": 32,
+      "cited_wrong_clause": 5,
+      "missed": 3,
+      "negatives": 5,
+      "correct_none": 5,
+      "false_positive": 0,
+      "citations": 67,
+      "faithful": 62,
+      "on_label": 47,
+      "off_label": 15,
+      "false_citations": 5
+    }
+  },
+  "with_retry": {
+    "cuad/assignment": {
+      "positives": 17,
+      "found_and_cited": 16,
+      "cited_wrong_clause": 0,
+      "missed": 1,
+      "negatives": 0,
+      "correct_none": 0,
+      "false_positive": 0,
+      "citations": 25,
+      "faithful": 25,
+      "on_label": 24,
+      "off_label": 1,
+      "false_citations": 0
+    },
+    "cuad/change_of_control": {
+      "positives": 10,
+      "found_and_cited": 6,
+      "cited_wrong_clause": 3,
+      "missed": 1,
+      "negatives": 0,
+      "correct_none": 0,
+      "false_positive": 0,
+      "citations": 19,
+      "faithful": 19,
+      "on_label": 7,
+      "off_label": 12,
+      "false_citations": 0
+    },
+    "cuad/rofr": {
+      "positives": 13,
+      "found_and_cited": 12,
+      "cited_wrong_clause": 0,
+      "missed": 1,
+      "negatives": 5,
+      "correct_none": 5,
+      "false_positive": 0,
+      "citations": 22,
+      "faithful": 22,
+      "on_label": 21,
+      "off_label": 1,
+      "false_citations": 0
+    },
+    "all": {
+      "positives": 40,
+      "found_and_cited": 34,
+      "cited_wrong_clause": 3,
+      "missed": 3,
+      "negatives": 5,
+      "correct_none": 5,
+      "false_positive": 0,
+      "citations": 66,
+      "faithful": 66,
+      "on_label": 52,
+      "off_label": 14,
+      "false_citations": 0
+    }
+  }
+}
