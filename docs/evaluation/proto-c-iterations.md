@@ -65,6 +65,17 @@ Reliability for C:
 
 ## Iterations
 
+Commit hashes below are the ones recorded in each run's log, before the branch was rebased onto main. After rebasing onto `6f6ad6c` (prototype B), the same changes are:
+
+| Change | Hash recorded in the run logs | Hash after the rebase |
+|---|---|---|
+| C build | `03a8950` | `0f185ae` |
+| Clean-tree scorecards | `ade75be` | `e7d5069` |
+| c-v2 | `7e6bc9d` | `9b489ec` |
+| Results | `0c126c0` | `c34b88f` |
+
+The rebase changed no code that C uses.
+
 ### Iteration 0: mock-only build (2026-11-28, UTC)
 
 - **Motivation.** No API key was available at build time. We needed the whole workflow and its logging working end to end without one.
