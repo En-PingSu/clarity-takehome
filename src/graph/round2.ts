@@ -1,0 +1,58 @@
+/**
+ * Graph experiment, round 2 (docs/evaluation/graph-experiment.md, entry 3, frozen before
+ * any round-2 result): the pieces the new retriever variants share.
+ *
+ *   nameMatches   a defined term or a right / trigger name against the question's words
+ *   wholeSection  every part of the section a hit belongs to, in document order
+ *   ModelEdge     a rights-and-triggers edge built by a model, kept only if its quote passes
+ *                 the shared verifier's quoteProblems, and always labelled origin "model"
+ */
+import { quoteProblems } from "../findings/evidence.js";
+import { ftsQuery } from "../prototypes/proto-b/clause-search.js";
+import type { IssuerPolicy } from "../world/types.js";
+
+/** Tokens as ClauseSearch's ftsQuery makes them (lowercase, alphanumeric, stop words dropped, light suffix strip). */
+export function tokens(text: string): string[] {
+  const q = ftsQuery(text);
+  return q ? q.split(" OR ").map((t) => t.replace(/^"|"\*$/g, "")) : [];
+}
+
+/** A name matches when at least half of its tokens (and at least one) equal a question token on their first 5 characters. */
+export function nameMatches(name: string, questionTokens: string[]): boolean {
+  const nt = tokens(name);
+  if (!nt.length) return false;
+  const q = new Set(questionTokens.map((t) => t.slice(0, 5)));
+  const hit = nt.filter((t) => q.has(t.slice(0, 5))).length;
+  return hit >= 1 && hit * 2 >= nt.length;
+}
+
+/** The base id of a section ("14.7/p3" -> "14.7"). */
+export const baseOf = (id: string) => id.split("/p")[0];
+
+/** Replace each hit by its whole section (the base and every /pN part), in document order, without repeats. */
+export function wholeSection(sectionIds: string[], hits: string[]): string[] {
+  const bases = [...new Set(hits.map(baseOf))];
+  const out: string[] = [];
+  for (const b of bases) for (const id of sectionIds) if (baseOf(id) === b && (id === b || /^\d+$/.test(id.slice(b.length + 2)))) out.push(id);
+  return [...new Set(out)];
+}
+
+export type ModelEdgeKind = "right" | "trigger";
+export interface ModelEdge {
+  doc_id: string;
+  section: string;
+  kind: ModelEdgeKind;
+  /** The right ("right of first refusal", "termination right") or the trigger ("change of control", "transfer"). */
+  name: string;
+  quote: string;
+  origin: "model";
+  model: string;
+}
+
+/** Why a model edge must be dropped: the section is not in the policy, the name is empty, or the quote fails the shared verifier. */
+export function modelEdgeProblems(policy: IssuerPolicy, e: Pick<ModelEdge, "section" | "name" | "quote">): string[] {
+  const s = policy.sections.find((x) => x.section === e.section);
+  if (!s) return [`no section ${e.section} in ${policy.doc_id}`];
+  if (!e.name?.trim()) return ["empty name"];
+  return quoteProblems(s.text, e.quote ?? "");
+}

@@ -1,0 +1,263 @@
+{
+  "schema": "clarity-graph-rights-summary/v1",
+  "run_id": "rights-20261128T211702",
+  "model": "claude-haiku-5-5",
+  "prompt_version": "rights-v1",
+  "origin": "model",
+  "note": "Every kept edge's quote passed the shared verifier's quoteProblems on the section it names. The edges and quotes stay outside the repo ($CLARITY_GRAPH_DIR/rights-edges.json).",
+  "agreements": 31,
+  "model_calls": 236,
+  "cost_usd_this_build": 0.2375,
+  "round_spend_usd": 0.2393,
+  "cap_usd": 2,
+  "proposed": 2636,
+  "kept_before_dedupe": 2086,
+  "kept": 2079,
+  "dropped": {
+    "no such section": 245,
+    "quote not found verbatim": 291,
+    "kind is neither right nor trigger": 14
+  },
+  "by_kind": {
+    "right": 1148,
+    "trigger": 931
+  },
+  "sections_with_an_edge": 1183,
+  "per_agreement": {
+    "REAL-C01": 87,
+    "REAL-C02": 56,
+    "REAL-C03": 83,
+    "REAL-C04": 75,
+    "REAL-C05": 13,
+    "REAL-C06": 163,
+    "REAL-C07": 121,
+    "REAL-C08": 200,
+    "REAL-C09": 55,
+    "REAL-C10": 134,
+    "REAL-C11": 81,
+    "REAL-C12": 118,
+    "REAL-C13": 89,
+    "REAL-C14": 9,
+    "REAL-C15": 42,
+    "REAL-C16": 21,
+    "REAL-C17": 10,
+    "REAL-C18": 13,
+    "REAL-E01": 31,
+    "REAL-E02": 42,
+    "REAL-E03": 119,
+    "REAL-E04": 66,
+    "REAL-E05": 38,
+    "REAL-E06": 43,
+    "REAL-E07": 37,
+    "REAL-E08": 11,
+    "REAL-E09": 123,
+    "REAL-E10": 94,
+    "REAL-E11": 45,
+    "REAL-E12": 33,
+    "REAL-E13": 27
+  },
+  "top_rights": [
+    [
+      "right of first refusal",
+      33
+    ],
+    [
+      "termination right",
+      24
+    ],
+    [
+      "indemnification right",
+      15
+    ],
+    [
+      "approval right",
+      14
+    ],
+    [
+      "injunctive relief",
+      10
+    ],
+    [
+      "consent to assignment",
+      9
+    ],
+    [
+      "company right of first refusal",
+      8
+    ],
+    [
+      "arbitration right",
+      7
+    ],
+    [
+      "option to purchase",
+      7
+    ],
+    [
+      "right of co-sale",
+      7
+    ],
+    [
+      "inspection right",
+      6
+    ],
+    [
+      "equitable relief",
+      6
+    ],
+    [
+      "specific performance right",
+      6
+    ],
+    [
+      "call option",
+      5
+    ],
+    [
+      "jury trial waiver",
+      5
+    ],
+    [
+      "demand registration right",
+      5
+    ],
+    [
+      "right to assume defense",
+      5
+    ],
+    [
+      "right of first offer",
+      4
+    ],
+    [
+      "injunctive relief right",
+      4
+    ],
+    [
+      "piggyback registration right",
+      4
+    ],
+    [
+      "consent to transfer",
+      4
+    ],
+    [
+      "mutual termination right",
+      3
+    ],
+    [
+      "settlement consent right",
+      3
+    ],
+    [
+      "audit right",
+      3
+    ],
+    [
+      "advertising approval right",
+      3
+    ]
+  ],
+  "top_triggers": [
+    [
+      "change of control",
+      15
+    ],
+    [
+      "proposed key holder transfer",
+      15
+    ],
+    [
+      "breach",
+      11
+    ],
+    [
+      "deemed liquidation event",
+      9
+    ],
+    [
+      "insolvency",
+      8
+    ],
+    [
+      "transfer",
+      8
+    ],
+    [
+      "breach of agreement",
+      7
+    ],
+    [
+      "expiration or termination",
+      7
+    ],
+    [
+      "proposed transfer notice",
+      7
+    ],
+    [
+      "initial public offering",
+      7
+    ],
+    [
+      "material breach",
+      6
+    ],
+    [
+      "prohibited transfer",
+      6
+    ],
+    [
+      "transfer of shares",
+      5
+    ],
+    [
+      "unauthorized use of marks",
+      5
+    ],
+    [
+      "termination or expiration",
+      5
+    ],
+    [
+      "failure to maintain insurance",
+      5
+    ],
+    [
+      "proposed sale or transfer of shares",
+      5
+    ],
+    [
+      "termination of agreement",
+      4
+    ],
+    [
+      "failure to complete training",
+      4
+    ],
+    [
+      "merger",
+      4
+    ],
+    [
+      "public offering",
+      4
+    ],
+    [
+      "termination for cause",
+      4
+    ],
+    [
+      "breach of agreement or commitment",
+      3
+    ],
+    [
+      "breach of representation or covenant",
+      3
+    ],
+    [
+      "assignment",
+      3
+    ]
+  ]
+}

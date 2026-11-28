@@ -23,7 +23,7 @@ import { realismDir } from "../realism/lib.js";
 const { flags } = parseArgs();
 const copies = String(flags.copies ?? "1,5,25,100").split(",").map(Number);
 const policies = JSON.parse(readFileSync(join(realismDir(), "real-rules", "policies.json"), "utf8")) as IssuerPolicy[];
-const base = policies.map(buildPolicyGraph);
+const base = policies.map((p) => buildPolicyGraph(p));
 const pctl = (xs: number[], p: number) => { const s = [...xs].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
 const r3 = (x: number) => Math.round(x * 1000) / 1000;
 

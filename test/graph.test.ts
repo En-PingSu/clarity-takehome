@@ -9,6 +9,7 @@ import { buildPolicyGraph, numberPath, quoteAround, verifyEdges, type GraphEdge,
 import { capByQuery, fullRanking } from "../src/graph/expand.js";
 import { GraphDb } from "../src/graph/graph-db.js";
 import { loadLinks, oneHop, reachable } from "../src/graph/link-table.js";
+import { modelEdgeProblems, nameMatches, tokens, wholeSection } from "../src/graph/round2.js";
 import { ClauseSearch } from "../src/prototypes/proto-b/clause-search.js";
 import type { IssuerPolicy } from "../src/world/types.js";
 import { freshDb, world } from "./helpers.js";
@@ -134,7 +135,7 @@ describe("the two stores", () => {
   let gdb: GraphDb;
   const db = freshDb();
   beforeAll(async () => {
-    graphs = [buildPolicyGraph(policy), ...world.data.policies.map(buildPolicyGraph)];
+    graphs = [buildPolicyGraph(policy), ...world.data.policies.map((p) => buildPolicyGraph(p))];
     await loadLinks(db, graphs);
     gdb = await GraphDb.create(graphs);
   });
@@ -184,5 +185,57 @@ describe("capByQuery", () => {
     const capped = capByQuery(neighbours, ranking, 2);
     expect(capped).toHaveLength(2);
     expect(capped[0].section).toBe("3.1"); // matches "consent"
+  });
+});
+
+describe("round 2 pieces", () => {
+  const long: IssuerPolicy = {
+    doc_id: "policy:TEST-02", issuer_id: "TEST-02", title: "Long agreement", effective_date: "2026-01-01",
+    sections: [
+      { section: "1", heading: "1. Definitions", text: '1. Definitions. "Change of Control" means a merger or a sale of all assets of a party.' },
+      { section: "14.7", heading: "14.7 Transfer", text: "14.7 Transfer. The franchisee may not transfer this agreement without approval." },
+      { section: "14.7/p2", heading: "14.7 (part 2)", text: "A Change of Control of the franchisee is a transfer for this Section." },
+      { section: "14.7/p3", heading: "14.7 (part 3)", text: "The franchisor may terminate on any transfer made without its approval." },
+      { section: "15", heading: "15. Notices", text: "15. Notices. Notices are given in writing to the addresses below." },
+    ],
+  };
+
+  it("links consecutive parts of one section only when asked, so round 1's graph is unchanged", () => {
+    const next = (g: PolicyGraph) => g.edges.filter((e) => e.kind === "next_part").map((e) => `${e.src}>${e.dst}`);
+    expect(next(buildPolicyGraph(long))).toEqual([]);
+    expect(next(buildPolicyGraph(long, { nextParts: true }))).toEqual(["14.7>14.7/p2", "14.7/p2>14.7/p3"]);
+  });
+
+  it("follows next and previous parts in both stores, with the same rows", async () => {
+    const g = buildPolicyGraph(long, { nextParts: true });
+    const db = freshDb();
+    await loadLinks(db, [g]);
+    const gdb = await GraphDb.create([g]);
+    const sql = await oneHop(db, long.doc_id, ["14.7/p2"]);
+    expect(sql).toEqual(await gdb.oneHop(long.doc_id, ["14.7/p2"]));
+    await gdb.close();
+    expect(sql.map((n) => `${n.via}:${n.section}`)).toEqual(expect.arrayContaining(["next_part:14.7/p3", "prev_part:14.7", "parent:14.7", "definition:1"]));
+  });
+
+  it("returns the whole section of a hit, base and parts, in document order", () => {
+    const ids = long.sections.map((s) => s.section);
+    expect(wholeSection(ids, ["14.7/p3", "15"])).toEqual(["14.7", "14.7/p2", "14.7/p3", "15"]);
+    expect(wholeSection(ids, ["1"])).toEqual(["1"]);
+  });
+
+  it("matches a name when at least half of its words are in the question", () => {
+    const q = tokens("What happens if a party has a change of control, merger, or sale of all or substantially all of its assets?");
+    expect(nameMatches("Change of Control", q)).toBe(true);
+    expect(nameMatches("merger", q)).toBe(true);
+    expect(nameMatches("right of first refusal", q)).toBe(false);
+    expect(nameMatches("Confidential Information", q)).toBe(false);
+    expect(nameMatches("", q)).toBe(false);
+  });
+
+  it("drops a model edge unless its quote is verbatim in the section it names", () => {
+    expect(modelEdgeProblems(long, { section: "14.7/p3", name: "termination right", quote: "The franchisor may terminate on any transfer" })).toEqual([]);
+    expect(modelEdgeProblems(long, { section: "14.7/p3", name: "termination right", quote: "The franchisor may terminate at any time for any reason" })).toContain("quote not found verbatim");
+    expect(modelEdgeProblems(long, { section: "14.7", name: "termination right", quote: "The franchisor may terminate on any transfer" })).toContain("quote not found verbatim");
+    expect(modelEdgeProblems(long, { section: "99", name: "x", quote: "anything at all here ok" })[0]).toMatch(/no section 99/);
   });
 });

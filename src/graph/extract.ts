@@ -23,7 +23,8 @@
 import { quoteProblems } from "../findings/evidence.js";
 import type { IssuerPolicy } from "../world/types.js";
 
-export type EdgeKind = "contains" | "defines" | "uses" | "refers" | "amends";
+/** next_part is round 2 (opt-in): consecutive parts of one long section ("14.7" -> "14.7/p2" -> "14.7/p3"), from the numbering. */
+export type EdgeKind = "contains" | "defines" | "uses" | "refers" | "amends" | "next_part";
 
 export interface GraphEdge {
   doc_id: string;
@@ -125,7 +126,8 @@ const EXTERNAL = /^\s*(?:\([a-zA-Z0-9]{1,4}\)\s*)*(?:of|under)\s+(?:the\s+)?(?!t
 /** Amendment language after a reference. */
 const AMEND = /^[^.;]{0,80}?\b(?:is|are|shall\s+be)\s+(?:hereby\s+)?(?:amended|deleted|replaced|restated|superseded|modified)\b/i;
 
-export function buildPolicyGraph(policy: IssuerPolicy): PolicyGraph {
+/** `nextParts` (round 2) adds next_part links; off by default, so round 1's graph and results stay as they were. */
+export function buildPolicyGraph(policy: IssuerPolicy, opts: { nextParts?: boolean } = {}): PolicyGraph {
   const doc = policy.doc_id;
   const ids = policy.sections.map((s) => s.section);
   const idSet = new Set(ids);
@@ -163,6 +165,17 @@ export function buildPolicyGraph(policy: IssuerPolicy): PolicyGraph {
       const parent = byPath.get(key(np.path.slice(0, n)));
       if (parent && parent !== id) { add({ kind: "contains", src: parent, dst: id, quote: null, basis: "numbering" }); break; }
     }
+  }
+
+  // ---- next_part (round 2, opt-in): base -> /p2 -> /p3 ..., in document order ----------------
+  if (opts.nextParts) {
+    const parts = new Map<string, string[]>();
+    for (const id of ids) {
+      const base = id.split("/p")[0];
+      if (id !== base && !/^\d+$/.test(id.slice(base.length + 2))) continue;
+      parts.set(base, [...(parts.get(base) ?? []), id]);
+    }
+    for (const chain of parts.values()) for (let i = 1; i < chain.length; i++) add({ kind: "next_part", src: chain[i - 1], dst: chain[i], quote: null, basis: "numbering" });
   }
 
   // ---- defines ----------------------------------------------------------------------------
@@ -257,7 +270,7 @@ export function buildPolicyGraph(policy: IssuerPolicy): PolicyGraph {
     stats: {
       sections: ids.length,
       terms: terms.length,
-      edges: { contains: count("contains"), defines: count("defines"), uses: count("uses"), refers: count("refers"), amends: count("amends") },
+      edges: { contains: count("contains"), defines: count("defines"), uses: count("uses"), refers: count("refers"), amends: count("amends"), next_part: count("next_part") },
       unresolved_refs: unresolved,
       external_refs: external,
       rejected_quotes: rejected,

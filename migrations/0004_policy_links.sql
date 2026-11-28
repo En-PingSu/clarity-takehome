@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS policy_links (
   rowid            INTEGER PRIMARY KEY,
   doc_id           TEXT NOT NULL,         -- policy:ISS-04
   issuer_id        TEXT NOT NULL,
-  kind             TEXT NOT NULL,         -- contains | defines | uses | refers | amends
+  kind             TEXT NOT NULL,         -- contains | defines | uses | refers | amends | next_part; model layer: right | trigger
   src              TEXT NOT NULL,         -- "3.2"
   dst              TEXT NOT NULL,         -- "3.1", or a term: "Change of Control"
   quote            TEXT,

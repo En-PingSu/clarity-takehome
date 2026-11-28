@@ -4,7 +4,7 @@
  * binaries from npm, no server, no key). Node-only: never import this from the Worker.
  *
  * Schema: Sec(id = "<doc_id>#<section>") and Term(id = "<doc_id>#term:<term>") nodes;
- * CONTAINS, REFERS, AMENDS (Sec to Sec), DEFINES and USES (Sec to Term) relationships.
+ * CONTAINS, NEXT_PART (round 2), REFERS, AMENDS (Sec to Sec), DEFINES and USES (Sec to Term) relationships.
  * The one-hop query returns the same (section, via, from) rows as the link table's SQL
  * (src/graph/link-table.ts); test/graph.test.ts checks that the two agree.
  */
@@ -22,6 +22,7 @@ const SCHEMA = [
   "CREATE NODE TABLE Sec(id STRING, doc STRING, section STRING, PRIMARY KEY(id))",
   "CREATE NODE TABLE Term(id STRING, doc STRING, term STRING, PRIMARY KEY(id))",
   "CREATE REL TABLE CONTAINS(FROM Sec TO Sec)",
+  "CREATE REL TABLE NEXT_PART(FROM Sec TO Sec)",
   "CREATE REL TABLE REFERS(FROM Sec TO Sec)",
   "CREATE REL TABLE AMENDS(FROM Sec TO Sec)",
   "CREATE REL TABLE DEFINES(FROM Sec TO Term)",
@@ -45,6 +46,8 @@ const ONE_HOP: [Via, string][] = [
   ["used_by", "MATCH (s:Sec {id: $id})-[:DEFINES]->(:Term)<-[:USES]-(t:Sec)"],
   ["child", "MATCH (s:Sec {id: $id})-[:CONTAINS]->(t:Sec)"],
   ["parent", "MATCH (t:Sec)-[:CONTAINS]->(s:Sec {id: $id})"],
+  ["next_part", "MATCH (s:Sec {id: $id})-[:NEXT_PART]->(t:Sec)"],
+  ["prev_part", "MATCH (t:Sec)-[:NEXT_PART]->(s:Sec {id: $id})"],
   ["amended_by", "MATCH (t:Sec)-[:AMENDS]->(s:Sec {id: $id})"],
   ["amends", "MATCH (s:Sec {id: $id})-[:AMENDS]->(t:Sec)"],
 ];
@@ -86,7 +89,7 @@ export class GraphDb {
       await copy("Sec", ["id", "doc", "section"], graphs.flatMap((g) => g.sections.map((s) => [secId(g.doc_id, s), g.doc_id, s])));
       await copy("Term", ["id", "doc", "term"], graphs.flatMap((g) => g.terms.map((t) => [termId(g.doc_id, t), g.doc_id, t])));
       const edges = graphs.flatMap((g) => g.edges);
-      for (const [kind, rel, toTerm] of [["contains", "CONTAINS", false], ["refers", "REFERS", false], ["amends", "AMENDS", false], ["defines", "DEFINES", true], ["uses", "USES", true]] as const) {
+      for (const [kind, rel, toTerm] of [["contains", "CONTAINS", false], ["next_part", "NEXT_PART", false], ["refers", "REFERS", false], ["amends", "AMENDS", false], ["defines", "DEFINES", true], ["uses", "USES", true]] as const) {
         await copy(rel, ["from", "to"], edges.filter((e) => e.kind === kind).map((e) => [secId(e.doc_id, e.src), toTerm ? termId(e.doc_id, e.dst) : secId(e.doc_id, e.dst)]));
       }
     } finally {
@@ -108,7 +111,7 @@ export class GraphDb {
     await this.unwind("UNWIND $rows AS r CREATE (:Sec {id: r.id, doc: r.doc, section: r.section})", secs);
     await this.unwind("UNWIND $rows AS r CREATE (:Term {id: r.id, doc: r.doc, term: r.term})", terms);
     const edges = graphs.flatMap((g) => g.edges);
-    for (const [kind, rel, toTerm] of [["contains", "CONTAINS", false], ["refers", "REFERS", false], ["amends", "AMENDS", false], ["defines", "DEFINES", true], ["uses", "USES", true]] as const) {
+    for (const [kind, rel, toTerm] of [["contains", "CONTAINS", false], ["next_part", "NEXT_PART", false], ["refers", "REFERS", false], ["amends", "AMENDS", false], ["defines", "DEFINES", true], ["uses", "USES", true]] as const) {
       const list = edges.filter((e) => e.kind === kind).map((e) => ({ a: secId(e.doc_id, e.src), b: toTerm ? termId(e.doc_id, e.dst) : secId(e.doc_id, e.dst) }));
       await this.unwind(`UNWIND $rows AS r MATCH (a:Sec {id: r.a}), (b:${toTerm ? "Term" : "Sec"} {id: r.b}) CREATE (a)-[:${rel}]->(b)`, list);
     }

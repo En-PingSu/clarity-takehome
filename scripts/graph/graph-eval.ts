@@ -63,7 +63,7 @@ async function timeIt<T>(f: () => Promise<T>): Promise<[T, number]> { const t = 
 function buildAll(ps: IssuerPolicy[]) {
   const times: number[] = [];
   let graphs: PolicyGraph[] = [];
-  for (let i = 0; i < 5; i++) { const t = performance.now(); graphs = ps.map(buildPolicyGraph); times.push(performance.now() - t); }
+  for (let i = 0; i < 5; i++) { const t = performance.now(); graphs = ps.map((p) => buildPolicyGraph(p)); times.push(performance.now() - t); }
   const bad = graphs.flatMap((g, i) => verifyEdges(ps[i], g.edges));
   const sum = (f: (g: PolicyGraph) => number) => graphs.reduce((a, g) => a + f(g), 0);
   const edges = sum((g) => g.edges.length);

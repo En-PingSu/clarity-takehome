@@ -17,8 +17,9 @@
 import type { Db } from "../obs/db.js";
 import type { PolicyGraph } from "./extract.js";
 
-export type Via = "refers" | "definition" | "used_by" | "child" | "parent" | "amended_by" | "amends";
-export const VIA_ORDER: Via[] = ["refers", "definition", "child", "parent", "amended_by", "amends", "used_by"];
+/** next_part / prev_part exist only when the graph was built with round 2's next_part links. */
+export type Via = "refers" | "definition" | "used_by" | "child" | "parent" | "next_part" | "prev_part" | "amended_by" | "amends";
+export const VIA_ORDER: Via[] = ["refers", "definition", "child", "parent", "next_part", "prev_part", "amended_by", "amends", "used_by"];
 
 export interface Neighbour {
   section: string;
@@ -48,6 +49,8 @@ export function oneHopSql(n: number): string {
     UNION SELECT u.src, 'used_by', d.src FROM l d JOIN hits h ON h.section = d.src JOIN l u ON u.kind = 'uses' AND u.dst = d.dst WHERE d.kind = 'defines'
     UNION SELECT l.dst, 'child', l.src FROM l JOIN hits h ON h.section = l.src WHERE l.kind = 'contains'
     UNION SELECT l.src, 'parent', l.dst FROM l JOIN hits h ON h.section = l.dst WHERE l.kind = 'contains'
+    UNION SELECT l.dst, 'next_part', l.src FROM l JOIN hits h ON h.section = l.src WHERE l.kind = 'next_part'
+    UNION SELECT l.src, 'prev_part', l.dst FROM l JOIN hits h ON h.section = l.dst WHERE l.kind = 'next_part'
     UNION SELECT l.src, 'amended_by', l.dst FROM l JOIN hits h ON h.section = l.dst WHERE l.kind = 'amends'
     UNION SELECT l.dst, 'amends', l.src FROM l JOIN hits h ON h.section = l.src WHERE l.kind = 'amends'
   )
