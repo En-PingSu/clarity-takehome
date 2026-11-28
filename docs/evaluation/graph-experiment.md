@@ -201,6 +201,64 @@ The undirected neighbourhood of the 3 hits holds on average 11 sections at radiu
 - **Results.** 30 references resolved this way, and unresolved fell from 345 to 330. Retrieval was unchanged on every question and every variant (v1 is kept outside the repo, in firstmate's `data/clarity-graph-experiment/graph-retrieval-v1.json`).
 - **Analysis.** Most unresolved references point to numbers the segmenter merged without any heading a code rule can find. The section-address work fixes this at the source, not in the graph.
 
+## 2026-11-28 (3): round 2, frozen before any result
+
+The captain approved a second round. This entry was committed before any round-2 code ran, so the variants, controls and gate below could not be chosen from their results. Results follow in a later entry.
+
+### Where the round-2 ideas came from (disclosed)
+
+All three ideas come from reading round 1's misses. Round 1 reported all 63 questions together, so those misses include test-half questions:
+- C07 and C08 are in the test half;
+- C01, C03, C05, C06 and C11 are in the tune half.
+
+The test half is therefore not fully unseen: it shaped which ideas were tried, though not the rules or numbers below. Round 2 reports tune, test and all 63 separately, and reads the test half only once, after the variants are frozen.
+
+### Split
+
+The retrieval worker's tune/test split, committed byte-identical at `eval/realism/real-rules-split.json`, with its seed and method in that file. It splits by agreement:
+- tune: 15 agreements, 32 questions;
+- test: 16 agreements, 31 questions.
+
+### Variants (frozen)
+
+Every variant starts from B's ClauseSearch top 3 for the same fixed query (`fts3`).
+
+| Variant | What is added to the top 3 | Cap |
+|---|---|---|
+| `parts-cap3` | Round 1's one-hop neighbours, plus a new code-built `next_part` link between consecutive parts of one section ("14.7" → "14.7/p2" → "14.7/p3"), followed both ways. Ranked as in round 1's `hop1cap3`: neighbours matching the query first (BM25), then the rest by edge priority, with next and previous parts placed after parent | 3 sections |
+| `whole` | Each top-3 hit is replaced by its whole section: the base section and every one of its `/pN` parts, in document order (a hit with no parts stays as it is) | none; the size is whatever the sections hold |
+| `terms-cap3` | Term-entry seeding: defined-term nodes whose name matches the question are seeds, and the sections that define or use them are candidates. Ranked by BM25 for the query; candidates with no BM25 match come after, definers before users | 3 sections |
+| `rights-cap3` | A model-built rights-and-triggers layer (below): sections holding a right or trigger whose name matches the question. Ranked by BM25; candidates with no BM25 match come after, in document order | 3 sections |
+
+**Name matching** (used by `terms-cap3` and `rights-cap3`, fixed now):
+- The question text and the fixed query are tokenized like ClauseSearch's `ftsQuery`: lowercase, alphanumeric tokens, stop words dropped, the light suffix strip.
+- A name's tokens are tokenized the same way.
+- A name matches when at least half of its tokens, and at least one, equal a question token on their first 5 characters.
+
+**The model-built layer** (`rights-cap3`):
+- A cheap model (Claude Haiku 5.5, effort low) reads every indexed section of the 31 agreements. For each section it lists the rights a party holds and the events that trigger them, each with a verbatim quote from that section.
+- **Every edge is checked by the shared verifier's `quoteProblems` before it is kept.** An edge whose quote fails is dropped and counted.
+- Every kept edge is labelled `origin: model` with the model id.
+- The spend for the whole round is capped at US$2 by `--max-total-usd`.
+
+**Controls:**
+- Every variant gets a same-size BM25 control: FTS5's top 3 + n, where n is the number of sections the variant added for that question (`ftsK:<variant>`).
+- For `whole`, n is the number of sections in the variant's set minus 3.
+
+**Metrics:**
+- id hit and text hit, as in round 1, on positive questions;
+- sections and characters given;
+- for each variant, against `fts3` and against its own control: the questions it improved and regressed, with their ranks.
+
+They are reported for tune, test and all 63.
+
+**Gate for a citation run** (fixed now):
+- A variant earns a citation run only if it has **strictly more id hits than its same-size control on the tune half**.
+- The run uses that variant and its control on the tune half only, within what is left of the $2 cap.
+- If no variant passes, no citation run is made.
+
+**Tuning:** the rules above are final for round 2. If a bug is found during the tune-half run, the fix and its effect will be recorded as their own entry, measured on tune only, before the test half is read.
+
 ## Hypothesis: which store fits which scale and complexity
 
 The options are:
