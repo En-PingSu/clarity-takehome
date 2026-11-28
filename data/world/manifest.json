@@ -1,0 +1,24 @@
+{
+  "data_version": "w1-878918ce99ab",
+  "generator_version": "world-gen/1.0.0",
+  "seed": 20261130,
+  "as_of": "2026-11-30T17:00:00Z",
+  "as_of_date": "2026-11-30",
+  "time_zone": "America/Vancouver",
+  "holiday_calendar": "US federal holidays (observed)",
+  "counts": {
+    "issuers": 12,
+    "deals": 40,
+    "parties": 92,
+    "documents": 253,
+    "deal_emails": 285,
+    "rep_comms": 60,
+    "checklist_items": 166,
+    "events": 194
+  },
+  "firm": {
+    "short_name": "Clarity",
+    "legal_name": "Clarity Capital Limited",
+    "domain": "clarity.example"
+  }
+}

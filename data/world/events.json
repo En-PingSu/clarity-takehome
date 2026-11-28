@@ -1,0 +1,1166 @@
+[
+  {
+    "deal_id": "D-001",
+    "ts": "2026-10-16T16:30:00Z",
+    "type": "matched",
+    "detail": "Kofi Brandvold matched with Lena Ostrowe at $11.20 per share"
+  },
+  {
+    "deal_id": "D-001",
+    "ts": "2026-10-21T16:30:00Z",
+    "type": "stn_signed",
+    "detail": "Share Transfer Notice signed by both parties"
+  },
+  {
+    "deal_id": "D-001",
+    "ts": "2026-10-26T16:30:00Z",
+    "type": "stn_sent",
+    "detail": "Transfer Notice delivered to Nimbrath counsel"
+  },
+  {
+    "deal_id": "D-002",
+    "ts": "2026-08-31T16:30:00Z",
+    "type": "matched",
+    "detail": "Leonie Abercrombie matched with Cosimo Hartwell at $20.50 per share"
+  },
+  {
+    "deal_id": "D-002",
+    "ts": "2026-09-02T16:30:00Z",
+    "type": "stn_signed",
+    "detail": "Share Transfer Notice signed by both parties"
+  },
+  {
+    "deal_id": "D-002",
+    "ts": "2026-09-04T16:30:00Z",
+    "type": "stn_sent",
+    "detail": "Transfer Notice delivered to Brindlecore counsel"
+  },
+  {
+    "deal_id": "D-002",
+    "ts": "2026-09-08T16:30:00Z",
+    "type": "issuer_ack",
+    "detail": "Issuer acknowledged receipt of the Transfer Notice"
+  },
+  {
+    "deal_id": "D-002",
+    "ts": "2026-10-14T16:30:00Z",
+    "type": "board_approved",
+    "detail": "Issuer board approved the transfer"
+  },
+  {
+    "deal_id": "D-002",
+    "ts": "2026-10-20T16:30:00Z",
+    "type": "rofr_expired",
+    "detail": "ROFR period ended with no exercise"
+  },
+  {
+    "deal_id": "D-002",
+    "ts": "2026-10-29T16:30:00Z",
+    "type": "sta_signed",
+    "detail": "Stock Transfer Agreement signed"
+  },
+  {
+    "deal_id": "D-003",
+    "ts": "2026-11-10T16:30:00Z",
+    "type": "matched",
+    "detail": "Cordelia Vantongeren matched with Desmond Achebe-Hollis at $24.00 per share"
+  },
+  {
+    "deal_id": "D-003",
+    "ts": "2026-11-12T16:30:00Z",
+    "type": "stn_signed",
+    "detail": "Share Transfer Notice signed by both parties"
+  },
+  {
+    "deal_id": "D-003",
+    "ts": "2026-11-16T16:30:00Z",
+    "type": "stn_sent",
+    "detail": "Transfer Notice delivered to Marrowind counsel"
+  },
+  {
+    "deal_id": "D-003",
+    "ts": "2026-11-17T16:30:00Z",
+    "type": "issuer_ack",
+    "detail": "Issuer acknowledged receipt of the Transfer Notice"
+  },
+  {
+    "deal_id": "D-004",
+    "ts": "2026-11-24T16:30:00Z",
+    "type": "matched",
+    "detail": "Annika Solberg-Reid matched with Thaddeus Brightwell at $95.00 per share"
+  },
+  {
+    "deal_id": "D-004",
+    "ts": "2026-11-27T16:30:00Z",
+    "type": "stn_signed",
+    "detail": "Share Transfer Notice signed by both parties"
+  },
+  {
+    "deal_id": "D-005",
+    "ts": "2026-10-23T16:30:00Z",
+    "type": "matched",
+    "detail": "Henrietta Galloway-Seo matched with Florian Abernathy at $19.00 per share"
+  },
+  {
+    "deal_id": "D-005",
+    "ts": "2026-10-28T16:30:00Z",
+    "type": "stn_signed",
+    "detail": "Share Transfer Notice signed by both parties"
+  },
+  {
+    "deal_id": "D-005",
+    "ts": "2026-11-02T16:30:00Z",
+    "type": "stn_sent",
+    "detail": "Transfer Notice delivered to Zephyrine counsel"
+  },
+  {
+    "deal_id": "D-005",
+    "ts": "2026-11-03T16:30:00Z",
+    "type": "issuer_ack",
+    "detail": "Issuer acknowledged receipt of the Transfer Notice"
+  },
+  {
+    "deal_id": "D-006",
+    "ts": "2026-09-21T16:30:00Z",
+    "type": "matched",
+    "detail": "Junia Castellane matched with Alistair Penhaligon at $31.00 per share"
+  },
+  {
+    "deal_id": "D-006",
+    "ts": "2026-09-23T16:30:00Z",
+    "type": "stn_signed",
+    "detail": "Share Transfer Notice signed by both parties"
+  },
+  {
+    "deal_id": "D-006",
+    "ts": "2026-09-25T16:30:00Z",
+    "type": "stn_sent",
+    "detail": "Transfer Notice delivered to Vantorra counsel"
+  },
+  {
+    "deal_id": "D-006",
+    "ts": "2026-09-28T16:30:00Z",
+    "type": "issuer_ack",
+    "detail": "Issuer acknowledged receipt of the Transfer Notice"
+  },
+  {
+    "deal_id": "D-006",
+    "ts": "2026-10-26T16:30:00Z",
+    "type": "rofr_expired",
+    "detail": "ROFR period ended with no exercise"
+  },
+  {
+    "deal_id": "D-006",
+    "ts": "2026-11-04T16:30:00Z",
+    "type": "sta_signed",
+    "detail": "Stock Transfer Agreement signed"
+  },
+  {
+    "deal_id": "D-007",
+    "ts": "2026-11-10T16:30:00Z",
+    "type": "matched",
+    "detail": "Ezekiel Marlowe-Park matched with Clementine Hartigan at $27.50 per share"
+  },
+  {
+    "deal_id": "D-007",
+    "ts": "2026-11-12T16:30:00Z",
+    "type": "stn_signed",
+    "detail": "Share Transfer Notice signed by both parties"
+  },
+  {
+    "deal_id": "D-007",
+    "ts": "2026-11-16T16:30:00Z",
+    "type": "stn_sent",
+    "detail": "Transfer Notice delivered to Sorrelvane counsel"
+  },
+  {
+    "deal_id": "D-007",
+    "ts": "2026-11-17T16:30:00Z",
+    "type": "issuer_ack",
+    "detail": "Issuer acknowledged receipt of the Transfer Notice"
+  },
+  {
+    "deal_id": "D-008",
+    "ts": "2026-10-20T16:30:00Z",
+    "type": "matched",
+    "detail": "Ottilie Brannagh matched with Maximilian Ferrars at $44.00 per share"
+  },
+  {
+    "deal_id": "D-008",
+    "ts": "2026-10-22T16:30:00Z",
+    "type": "stn_signed",
+    "detail": "Share Transfer Notice signed by both parties"
+  },
+  {
+    "deal_id": "D-008",
+    "ts": "2026-10-26T16:30:00Z",
+    "type": "stn_sent",
+    "detail": "Transfer Notice delivered to Quorbit counsel"
+  },
+  {
+    "deal_id": "D-008",
+    "ts": "2026-10-27T16:30:00Z",
+    "type": "issuer_ack",
+    "detail": "Issuer acknowledged receipt of the Transfer Notice"
+  },
+  {
+    "deal_id": "D-008",
+    "ts": "2026-11-20T16:30:00Z",
+    "type": "board_approved",
+    "detail": "Issuer board approved the transfer"
+  },
+  {
+    "deal_id": "D-008",
+    "ts": "2026-11-25T16:30:00Z",
+    "type": "sta_signed",
+    "detail": "Stock Transfer Agreement signed"
+  },
+  {
+    "deal_id": "D-008",
+    "ts": "2026-11-26T16:30:00Z",
+    "type": "rofr_expired",
+    "detail": "CRM marked the ROFR period ended"
+  },
+  {
+    "deal_id": "D-009",
+    "ts": "2026-11-16T16:30:00Z",
+    "type": "matched",
+    "detail": "Marcus Ellery matched with Dana Whitcombe at $24.50 per share"
+  },
+  {
+    "deal_id": "D-009",
+    "ts": "2026-11-18T16:30:00Z",
+    "type": "stn_signed",
+    "detail": "Share Transfer Notice signed by both parties"
+  },
+  {
+    "deal_id": "D-010",
+    "ts": "2026-09-22T16:30:00Z",
+    "type": "matched",
+    "detail": "Anouk Belvedere matched with Cornelius Tremaine at $30.50 per share"
+  },
+  {
+    "deal_id": "D-010",
+    "ts": "2026-09-24T16:30:00Z",
+    "type": "stn_signed",
+    "detail": "Share Transfer Notice signed by both parties"
+  },
+  {
+    "deal_id": "D-010",
+    "ts": "2026-09-28T16:30:00Z",
+    "type": "stn_sent",
+    "detail": "Transfer Notice delivered to Vantorra counsel"
+  },
+  {
+    "deal_id": "D-010",
+    "ts": "2026-09-29T16:30:00Z",
+    "type": "issuer_ack",
+    "detail": "Issuer acknowledged receipt of the Transfer Notice"
+  },
+  {
+    "deal_id": "D-010",
+    "ts": "2026-10-29T16:30:00Z",
+    "type": "rofr_expired",
+    "detail": "ROFR period ended with no exercise"
+  },
+  {
+    "deal_id": "D-010",
+    "ts": "2026-11-09T16:30:00Z",
+    "type": "sta_signed",
+    "detail": "Stock Transfer Agreement signed"
+  },
+  {
+    "deal_id": "D-011",
+    "ts": "2026-07-13T16:30:00Z",
+    "type": "matched",
+    "detail": "Saltmarsh Ventures LLC matched with Orla Brennigan at $16.80 per share"
+  },
+  {
+    "deal_id": "D-011",
+    "ts": "2026-07-16T16:30:00Z",
+    "type": "stn_signed",
+    "detail": "Share Transfer Notice signed by both parties"
+  },
+  {
+    "deal_id": "D-011",
+    "ts": "2026-07-21T16:30:00Z",
+    "type": "stn_sent",
+    "detail": "Transfer Notice delivered to Marrowind counsel"
+  },
+  {
+    "deal_id": "D-011",
+    "ts": "2026-07-22T16:30:00Z",
+    "type": "issuer_ack",
+    "detail": "Issuer acknowledged receipt of the Transfer Notice"
+  },
+  {
+    "deal_id": "D-011",
+    "ts": "2026-09-05T16:30:00Z",
+    "type": "rofr_expired",
+    "detail": "ROFR period ended with no exercise"
+  },
+  {
+    "deal_id": "D-011",
+    "ts": "2026-09-21T16:30:00Z",
+    "type": "sta_signed",
+    "detail": "Stock Transfer Agreement signed"
+  },
+  {
+    "deal_id": "D-012",
+    "ts": "2026-10-15T16:30:00Z",
+    "type": "matched",
+    "detail": "Celestine Arbuthnot matched with Tobias Grantham at $29.00 per share"
+  },
+  {
+    "deal_id": "D-012",
+    "ts": "2026-10-20T16:30:00Z",
+    "type": "stn_signed",
+    "detail": "Share Transfer Notice signed by both parties"
+  },
+  {
+    "deal_id": "D-012",
+    "ts": "2026-10-22T16:30:00Z",
+    "type": "stn_sent",
+    "detail": "Transfer Notice delivered to Tindalux counsel"
+  },
+  {
+    "deal_id": "D-013",
+    "ts": "2026-09-11T16:30:00Z",
+    "type": "matched",
+    "detail": "Margaux Theriault matched with Wendell Asquith at $33.25 per share"
+  },
+  {
+    "deal_id": "D-013",
+    "ts": "2026-09-16T16:30:00Z",
+    "type": "stn_signed",
+    "detail": "Share Transfer Notice signed by both parties"
+  },
+  {
+    "deal_id": "D-013",
+    "ts": "2026-09-18T16:30:00Z",
+    "type": "stn_sent",
+    "detail": "Transfer Notice delivered to Vantorra counsel"
+  },
+  {
+    "deal_id": "D-013",
+    "ts": "2026-09-22T16:30:00Z",
+    "type": "issuer_ack",
+    "detail": "Issuer acknowledged receipt of the Transfer Notice"
+  },
+  {
+    "deal_id": "D-013",
+    "ts": "2026-10-19T16:30:00Z",
+    "type": "rofr_expired",
+    "detail": "ROFR period ended with no exercise"
+  },
+  {
+    "deal_id": "D-013",
+    "ts": "2026-10-28T16:30:00Z",
+    "type": "sta_signed",
+    "detail": "Stock Transfer Agreement signed"
+  },
+  {
+    "deal_id": "D-014",
+    "ts": "2026-09-24T16:30:00Z",
+    "type": "matched",
+    "detail": "Cyrus Wendling matched with Odile Fanshawe at $30.10 per share"
+  },
+  {
+    "deal_id": "D-014",
+    "ts": "2026-09-28T16:30:00Z",
+    "type": "stn_signed",
+    "detail": "Share Transfer Notice signed by both parties"
+  },
+  {
+    "deal_id": "D-014",
+    "ts": "2026-09-30T16:30:00Z",
+    "type": "stn_sent",
+    "detail": "Transfer Notice delivered to Tindalux counsel"
+  },
+  {
+    "deal_id": "D-014",
+    "ts": "2026-10-01T16:30:00Z",
+    "type": "issuer_ack",
+    "detail": "Issuer acknowledged receipt of the Transfer Notice"
+  },
+  {
+    "deal_id": "D-014",
+    "ts": "2026-11-10T16:30:00Z",
+    "type": "rofr_expired",
+    "detail": "ROFR period ended with no exercise"
+  },
+  {
+    "deal_id": "D-014",
+    "ts": "2026-11-12T16:30:00Z",
+    "type": "sta_signed",
+    "detail": "Stock Transfer Agreement signed"
+  },
+  {
+    "deal_id": "D-015",
+    "ts": "2026-09-29T16:30:00Z",
+    "type": "matched",
+    "detail": "Lucinda Barrowcliffe matched with Quentin Ashdown at $15.20 per share"
+  },
+  {
+    "deal_id": "D-015",
+    "ts": "2026-10-01T16:30:00Z",
+    "type": "stn_signed",
+    "detail": "Share Transfer Notice signed by both parties"
+  },
+  {
+    "deal_id": "D-015",
+    "ts": "2026-10-05T16:30:00Z",
+    "type": "stn_sent",
+    "detail": "Transfer Notice delivered to Lumaquill counsel"
+  },
+  {
+    "deal_id": "D-015",
+    "ts": "2026-10-06T16:30:00Z",
+    "type": "issuer_ack",
+    "detail": "Issuer acknowledged receipt of the Transfer Notice"
+  },
+  {
+    "deal_id": "D-015",
+    "ts": "2026-11-10T16:30:00Z",
+    "type": "sta_signed",
+    "detail": "Stock Transfer Agreement signed"
+  },
+  {
+    "deal_id": "D-015",
+    "ts": "2026-11-11T16:30:00Z",
+    "type": "rofr_expired",
+    "detail": "ROFR period ended with no exercise"
+  },
+  {
+    "deal_id": "D-016",
+    "ts": "2026-09-01T16:30:00Z",
+    "type": "matched",
+    "detail": "Marisol Treadgold matched with Fernhollow Capital LLC at $41.00 per share"
+  },
+  {
+    "deal_id": "D-016",
+    "ts": "2026-09-03T16:30:00Z",
+    "type": "stn_signed",
+    "detail": "Share Transfer Notice signed by both parties"
+  },
+  {
+    "deal_id": "D-016",
+    "ts": "2026-09-08T16:30:00Z",
+    "type": "stn_sent",
+    "detail": "Transfer Notice delivered to Orrinwave counsel"
+  },
+  {
+    "deal_id": "D-016",
+    "ts": "2026-09-09T16:30:00Z",
+    "type": "issuer_ack",
+    "detail": "Issuer acknowledged receipt of the Transfer Notice"
+  },
+  {
+    "deal_id": "D-016",
+    "ts": "2026-10-22T16:30:00Z",
+    "type": "rofr_expired",
+    "detail": "ROFR period ended with no exercise"
+  },
+  {
+    "deal_id": "D-016",
+    "ts": "2026-11-09T16:30:00Z",
+    "type": "sta_signed",
+    "detail": "Stock Transfer Agreement signed"
+  },
+  {
+    "deal_id": "D-017",
+    "ts": "2026-11-18T16:30:00Z",
+    "type": "matched",
+    "detail": "Bramblecrest Partners LP matched with Theo Marchbank at $27.75 per share"
+  },
+  {
+    "deal_id": "D-017",
+    "ts": "2026-11-20T16:30:00Z",
+    "type": "stn_signed",
+    "detail": "Share Transfer Notice signed by both parties"
+  },
+  {
+    "deal_id": "D-018",
+    "ts": "2026-08-24T16:30:00Z",
+    "type": "matched",
+    "detail": "Gemma Rathbone matched with Evander Moorcroft at $28.00 per share"
+  },
+  {
+    "deal_id": "D-018",
+    "ts": "2026-08-26T16:30:00Z",
+    "type": "stn_signed",
+    "detail": "Share Transfer Notice signed by both parties"
+  },
+  {
+    "deal_id": "D-018",
+    "ts": "2026-08-31T16:30:00Z",
+    "type": "stn_sent",
+    "detail": "Transfer Notice delivered to Tindalux counsel"
+  },
+  {
+    "deal_id": "D-018",
+    "ts": "2026-09-01T16:30:00Z",
+    "type": "issuer_ack",
+    "detail": "Issuer acknowledged receipt of the Transfer Notice"
+  },
+  {
+    "deal_id": "D-018",
+    "ts": "2026-10-11T16:30:00Z",
+    "type": "rofr_expired",
+    "detail": "ROFR period ended with no exercise"
+  },
+  {
+    "deal_id": "D-018",
+    "ts": "2026-10-14T16:30:00Z",
+    "type": "sta_signed",
+    "detail": "Stock Transfer Agreement signed"
+  },
+  {
+    "deal_id": "D-018",
+    "ts": "2026-11-18T16:30:00Z",
+    "type": "funded",
+    "detail": "Buyer funds received in the customer reserve account"
+  },
+  {
+    "deal_id": "D-018",
+    "ts": "2026-11-20T16:30:00Z",
+    "type": "closed",
+    "detail": "Transfer recorded by the issuer; deal closed"
+  },
+  {
+    "deal_id": "D-019",
+    "ts": "2026-10-08T16:30:00Z",
+    "type": "matched",
+    "detail": "Arjun Pemberton matched with Helena Voskuijlen at $21.00 per share"
+  },
+  {
+    "deal_id": "D-019",
+    "ts": "2026-10-15T16:30:00Z",
+    "type": "stn_signed",
+    "detail": "Share Transfer Notice signed by both parties"
+  },
+  {
+    "deal_id": "D-019",
+    "ts": "2026-10-19T16:30:00Z",
+    "type": "stn_sent",
+    "detail": "Transfer Notice delivered to Marrowind counsel"
+  },
+  {
+    "deal_id": "D-020",
+    "ts": "2026-08-25T16:30:00Z",
+    "type": "matched",
+    "detail": "Sabine Leclair-Moss matched with Benedict Okwuosa-Hale at $18.75 per share"
+  },
+  {
+    "deal_id": "D-020",
+    "ts": "2026-08-27T16:30:00Z",
+    "type": "stn_signed",
+    "detail": "Share Transfer Notice signed by both parties"
+  },
+  {
+    "deal_id": "D-020",
+    "ts": "2026-09-01T16:30:00Z",
+    "type": "stn_sent",
+    "detail": "Transfer Notice delivered to Marrowind counsel"
+  },
+  {
+    "deal_id": "D-020",
+    "ts": "2026-09-02T16:30:00Z",
+    "type": "issuer_ack",
+    "detail": "Issuer acknowledged receipt of the Transfer Notice"
+  },
+  {
+    "deal_id": "D-020",
+    "ts": "2026-10-17T16:30:00Z",
+    "type": "rofr_expired",
+    "detail": "ROFR period ended with no exercise"
+  },
+  {
+    "deal_id": "D-020",
+    "ts": "2026-11-16T16:30:00Z",
+    "type": "sta_signed",
+    "detail": "Stock Transfer Agreement signed"
+  },
+  {
+    "deal_id": "D-021",
+    "ts": "2026-07-16T16:30:00Z",
+    "type": "matched",
+    "detail": "Konrad Abelard matched with Isadora Wynfield at $48.00 per share"
+  },
+  {
+    "deal_id": "D-021",
+    "ts": "2026-07-21T16:30:00Z",
+    "type": "stn_signed",
+    "detail": "Share Transfer Notice signed by both parties"
+  },
+  {
+    "deal_id": "D-021",
+    "ts": "2026-07-24T16:30:00Z",
+    "type": "stn_sent",
+    "detail": "Transfer Notice delivered to Orrinwave counsel"
+  },
+  {
+    "deal_id": "D-021",
+    "ts": "2026-07-27T16:30:00Z",
+    "type": "issuer_ack",
+    "detail": "Issuer acknowledged receipt of the Transfer Notice"
+  },
+  {
+    "deal_id": "D-021",
+    "ts": "2026-09-05T16:30:00Z",
+    "type": "rofr_expired",
+    "detail": "ROFR period ended with no exercise"
+  },
+  {
+    "deal_id": "D-021",
+    "ts": "2026-09-24T16:30:00Z",
+    "type": "sta_signed",
+    "detail": "Stock Transfer Agreement signed"
+  },
+  {
+    "deal_id": "D-022",
+    "ts": "2026-09-29T16:30:00Z",
+    "type": "matched",
+    "detail": "Imogen Waverley matched with Yusuf Delacroix-Byrne at $17.90 per share"
+  },
+  {
+    "deal_id": "D-022",
+    "ts": "2026-10-01T16:30:00Z",
+    "type": "stn_signed",
+    "detail": "Share Transfer Notice signed by both parties"
+  },
+  {
+    "deal_id": "D-022",
+    "ts": "2026-10-05T16:30:00Z",
+    "type": "stn_sent",
+    "detail": "Transfer Notice delivered to Zephyrine counsel"
+  },
+  {
+    "deal_id": "D-022",
+    "ts": "2026-10-06T16:30:00Z",
+    "type": "issuer_ack",
+    "detail": "Issuer acknowledged receipt of the Transfer Notice"
+  },
+  {
+    "deal_id": "D-022",
+    "ts": "2026-11-05T16:30:00Z",
+    "type": "rofr_expired",
+    "detail": "ROFR period ended with no exercise"
+  },
+  {
+    "deal_id": "D-022",
+    "ts": "2026-11-09T16:30:00Z",
+    "type": "sta_signed",
+    "detail": "Stock Transfer Agreement signed"
+  },
+  {
+    "deal_id": "D-023",
+    "ts": "2026-11-17T16:30:00Z",
+    "type": "matched",
+    "detail": "Cindervale Strategic Investments LLC matched with Priya Halvorsen at $31.00 per share"
+  },
+  {
+    "deal_id": "D-023",
+    "ts": "2026-11-19T16:30:00Z",
+    "type": "stn_signed",
+    "detail": "Share Transfer Notice signed by both parties"
+  },
+  {
+    "deal_id": "D-024",
+    "ts": "2026-11-17T16:30:00Z",
+    "type": "matched",
+    "detail": "Northgate Opportunities SPV IV, LLC matched with Leander Whitlock at $18.00 per share"
+  },
+  {
+    "deal_id": "D-024",
+    "ts": "2026-11-19T16:30:00Z",
+    "type": "stn_signed",
+    "detail": "Share Transfer Notice signed by both parties"
+  },
+  {
+    "deal_id": "D-025",
+    "ts": "2026-10-07T16:30:00Z",
+    "type": "matched",
+    "detail": "Ines Calloway matched with Gideon Farrowe at $18.40 per share"
+  },
+  {
+    "deal_id": "D-025",
+    "ts": "2026-10-13T16:30:00Z",
+    "type": "stn_signed",
+    "detail": "Share Transfer Notice signed by both parties"
+  },
+  {
+    "deal_id": "D-025",
+    "ts": "2026-10-19T16:30:00Z",
+    "type": "stn_sent",
+    "detail": "Transfer Notice delivered to Brindlecore counsel"
+  },
+  {
+    "deal_id": "D-026",
+    "ts": "2026-08-31T16:30:00Z",
+    "type": "matched",
+    "detail": "Delphine Okoro-Marsh matched with Rupert Ellingsworth at $21.50 per share"
+  },
+  {
+    "deal_id": "D-026",
+    "ts": "2026-09-02T16:30:00Z",
+    "type": "stn_signed",
+    "detail": "Share Transfer Notice signed by both parties"
+  },
+  {
+    "deal_id": "D-026",
+    "ts": "2026-09-08T16:30:00Z",
+    "type": "stn_sent",
+    "detail": "Transfer Notice delivered to Brindlecore counsel"
+  },
+  {
+    "deal_id": "D-026",
+    "ts": "2026-09-09T16:30:00Z",
+    "type": "issuer_ack",
+    "detail": "Issuer acknowledged receipt of the Transfer Notice"
+  },
+  {
+    "deal_id": "D-026",
+    "ts": "2026-10-15T16:30:00Z",
+    "type": "board_approved",
+    "detail": "Issuer board approved the transfer"
+  },
+  {
+    "deal_id": "D-026",
+    "ts": "2026-10-24T16:30:00Z",
+    "type": "rofr_expired",
+    "detail": "ROFR period ended with no exercise"
+  },
+  {
+    "deal_id": "D-026",
+    "ts": "2026-11-02T16:30:00Z",
+    "type": "sta_signed",
+    "detail": "Stock Transfer Agreement signed"
+  },
+  {
+    "deal_id": "D-026",
+    "ts": "2026-11-24T16:30:00Z",
+    "type": "funded",
+    "detail": "Buyer funds received in the customer reserve account"
+  },
+  {
+    "deal_id": "D-027",
+    "ts": "2026-09-10T16:30:00Z",
+    "type": "matched",
+    "detail": "Meredith Sandoval-Kerr matched with Caspian Lowry at $19.50 per share"
+  },
+  {
+    "deal_id": "D-027",
+    "ts": "2026-09-15T16:30:00Z",
+    "type": "stn_signed",
+    "detail": "Share Transfer Notice signed by both parties"
+  },
+  {
+    "deal_id": "D-027",
+    "ts": "2026-09-18T16:30:00Z",
+    "type": "stn_sent",
+    "detail": "Transfer Notice delivered to Sorrelvane counsel"
+  },
+  {
+    "deal_id": "D-027",
+    "ts": "2026-09-21T16:30:00Z",
+    "type": "issuer_ack",
+    "detail": "Issuer acknowledged receipt of the Transfer Notice"
+  },
+  {
+    "deal_id": "D-027",
+    "ts": "2026-10-19T16:30:00Z",
+    "type": "rofr_expired",
+    "detail": "ROFR period ended with no exercise"
+  },
+  {
+    "deal_id": "D-027",
+    "ts": "2026-10-26T16:30:00Z",
+    "type": "sta_signed",
+    "detail": "Stock Transfer Agreement signed"
+  },
+  {
+    "deal_id": "D-028",
+    "ts": "2026-09-08T16:30:00Z",
+    "type": "matched",
+    "detail": "Bastian Quayle matched with Harriet Okafor-Linde at $46.00 per share"
+  },
+  {
+    "deal_id": "D-028",
+    "ts": "2026-09-10T16:30:00Z",
+    "type": "stn_signed",
+    "detail": "Share Transfer Notice signed by both parties"
+  },
+  {
+    "deal_id": "D-028",
+    "ts": "2026-09-14T16:30:00Z",
+    "type": "stn_sent",
+    "detail": "Transfer Notice delivered to Quorbit counsel"
+  },
+  {
+    "deal_id": "D-028",
+    "ts": "2026-09-15T16:30:00Z",
+    "type": "issuer_ack",
+    "detail": "Issuer acknowledged receipt of the Transfer Notice"
+  },
+  {
+    "deal_id": "D-028",
+    "ts": "2026-10-20T16:30:00Z",
+    "type": "board_approved",
+    "detail": "Issuer board approved the transfer"
+  },
+  {
+    "deal_id": "D-028",
+    "ts": "2026-10-28T16:30:00Z",
+    "type": "rofr_expired",
+    "detail": "ROFR period ended with no exercise"
+  },
+  {
+    "deal_id": "D-028",
+    "ts": "2026-11-02T16:30:00Z",
+    "type": "sta_signed",
+    "detail": "Stock Transfer Agreement signed"
+  },
+  {
+    "deal_id": "D-029",
+    "ts": "2026-10-23T16:30:00Z",
+    "type": "matched",
+    "detail": "Philippa Draycott matched with Ignatius Fairweather at $23.50 per share"
+  },
+  {
+    "deal_id": "D-029",
+    "ts": "2026-10-28T16:30:00Z",
+    "type": "stn_signed",
+    "detail": "Share Transfer Notice signed by both parties"
+  },
+  {
+    "deal_id": "D-029",
+    "ts": "2026-11-02T16:30:00Z",
+    "type": "stn_sent",
+    "detail": "Transfer Notice delivered to Sorrelvane counsel"
+  },
+  {
+    "deal_id": "D-030",
+    "ts": "2026-10-20T16:30:00Z",
+    "type": "matched",
+    "detail": "Leopold Havisham matched with Fiona Marchetti-Dale at $52.00 per share"
+  },
+  {
+    "deal_id": "D-030",
+    "ts": "2026-10-22T16:30:00Z",
+    "type": "stn_signed",
+    "detail": "Share Transfer Notice signed by both parties"
+  },
+  {
+    "deal_id": "D-030",
+    "ts": "2026-10-26T16:30:00Z",
+    "type": "stn_sent",
+    "detail": "Transfer Notice delivered to Orrinwave counsel"
+  },
+  {
+    "deal_id": "D-030",
+    "ts": "2026-10-27T16:30:00Z",
+    "type": "issuer_ack",
+    "detail": "Issuer acknowledged receipt of the Transfer Notice"
+  },
+  {
+    "deal_id": "D-030",
+    "ts": "2026-11-26T16:30:00Z",
+    "type": "rofr_expired",
+    "detail": "CRM marked the ROFR period ended"
+  },
+  {
+    "deal_id": "D-030",
+    "ts": "2026-11-27T16:30:00Z",
+    "type": "sta_signed",
+    "detail": "Stock Transfer Agreement signed"
+  },
+  {
+    "deal_id": "D-031",
+    "ts": "2026-11-03T16:30:00Z",
+    "type": "matched",
+    "detail": "Seraphina Doyle-Ncube matched with Ambrose Kilbride at $42.00 per share"
+  },
+  {
+    "deal_id": "D-031",
+    "ts": "2026-11-05T16:30:00Z",
+    "type": "stn_signed",
+    "detail": "Share Transfer Notice signed by both parties"
+  },
+  {
+    "deal_id": "D-031",
+    "ts": "2026-11-09T16:30:00Z",
+    "type": "stn_sent",
+    "detail": "Transfer Notice delivered to Kelpfield counsel"
+  },
+  {
+    "deal_id": "D-031",
+    "ts": "2026-11-10T16:30:00Z",
+    "type": "issuer_ack",
+    "detail": "Issuer acknowledged receipt of the Transfer Notice"
+  },
+  {
+    "deal_id": "D-032",
+    "ts": "2026-11-03T16:30:00Z",
+    "type": "matched",
+    "detail": "Beatrix Quell matched with Clement Rasmussen-Oyelaran at $96.00 per share"
+  },
+  {
+    "deal_id": "D-032",
+    "ts": "2026-11-05T16:30:00Z",
+    "type": "stn_signed",
+    "detail": "Share Transfer Notice signed by both parties"
+  },
+  {
+    "deal_id": "D-032",
+    "ts": "2026-11-09T16:30:00Z",
+    "type": "stn_sent",
+    "detail": "Transfer Notice delivered to Halcyra counsel"
+  },
+  {
+    "deal_id": "D-032",
+    "ts": "2026-11-10T16:30:00Z",
+    "type": "issuer_ack",
+    "detail": "Issuer acknowledged receipt of the Transfer Notice"
+  },
+  {
+    "deal_id": "D-032",
+    "ts": "2026-11-18T16:30:00Z",
+    "type": "rofr_waived",
+    "detail": "CRM marked the ROFR waived"
+  },
+  {
+    "deal_id": "D-033",
+    "ts": "2026-09-08T16:30:00Z",
+    "type": "matched",
+    "detail": "Ironmere Growth Fund II, L.P. matched with Edmund Larkspur-Vance at $22.75 per share"
+  },
+  {
+    "deal_id": "D-033",
+    "ts": "2026-09-10T16:30:00Z",
+    "type": "stn_signed",
+    "detail": "Share Transfer Notice signed by both parties"
+  },
+  {
+    "deal_id": "D-033",
+    "ts": "2026-09-14T16:30:00Z",
+    "type": "stn_sent",
+    "detail": "Transfer Notice delivered to Brindlecore counsel"
+  },
+  {
+    "deal_id": "D-033",
+    "ts": "2026-09-15T16:30:00Z",
+    "type": "issuer_ack",
+    "detail": "Issuer acknowledged receipt of the Transfer Notice"
+  },
+  {
+    "deal_id": "D-033",
+    "ts": "2026-10-21T16:30:00Z",
+    "type": "board_approved",
+    "detail": "Issuer board approved the transfer"
+  },
+  {
+    "deal_id": "D-033",
+    "ts": "2026-10-30T16:30:00Z",
+    "type": "rofr_expired",
+    "detail": "ROFR period ended with no exercise"
+  },
+  {
+    "deal_id": "D-033",
+    "ts": "2026-11-02T16:30:00Z",
+    "type": "sta_signed",
+    "detail": "Stock Transfer Agreement signed"
+  },
+  {
+    "deal_id": "D-034",
+    "ts": "2026-10-08T16:30:00Z",
+    "type": "matched",
+    "detail": "Samuel Iverholt matched with Rosalind Achterberg at $44.00 per share"
+  },
+  {
+    "deal_id": "D-034",
+    "ts": "2026-10-14T16:30:00Z",
+    "type": "stn_signed",
+    "detail": "Share Transfer Notice signed by both parties"
+  },
+  {
+    "deal_id": "D-034",
+    "ts": "2026-10-16T16:30:00Z",
+    "type": "stn_sent",
+    "detail": "Transfer Notice delivered to Quorbit counsel"
+  },
+  {
+    "deal_id": "D-035",
+    "ts": "2026-10-15T16:30:00Z",
+    "type": "matched",
+    "detail": "Matthias Ellerby matched with Rowena Pickersgill at $10.50 per share"
+  },
+  {
+    "deal_id": "D-035",
+    "ts": "2026-10-20T16:30:00Z",
+    "type": "stn_signed",
+    "detail": "Share Transfer Notice signed by both parties"
+  },
+  {
+    "deal_id": "D-035",
+    "ts": "2026-10-23T16:30:00Z",
+    "type": "stn_sent",
+    "detail": "Transfer Notice delivered to Nimbrath counsel"
+  },
+  {
+    "deal_id": "D-036",
+    "ts": "2026-09-15T16:30:00Z",
+    "type": "matched",
+    "detail": "Ravensholt Capital Management LP matched with Barnaby Kettleworth at $29.50 per share"
+  },
+  {
+    "deal_id": "D-036",
+    "ts": "2026-09-17T16:30:00Z",
+    "type": "stn_signed",
+    "detail": "Share Transfer Notice signed by both parties"
+  },
+  {
+    "deal_id": "D-036",
+    "ts": "2026-09-21T16:30:00Z",
+    "type": "stn_sent",
+    "detail": "Transfer Notice delivered to Tindalux counsel"
+  },
+  {
+    "deal_id": "D-036",
+    "ts": "2026-09-22T16:30:00Z",
+    "type": "issuer_ack",
+    "detail": "Issuer acknowledged receipt of the Transfer Notice"
+  },
+  {
+    "deal_id": "D-036",
+    "ts": "2026-11-01T16:30:00Z",
+    "type": "rofr_expired",
+    "detail": "ROFR period ended with no exercise"
+  },
+  {
+    "deal_id": "D-036",
+    "ts": "2026-11-04T16:30:00Z",
+    "type": "sta_signed",
+    "detail": "Stock Transfer Agreement signed"
+  },
+  {
+    "deal_id": "D-037",
+    "ts": "2026-10-27T16:30:00Z",
+    "type": "matched",
+    "detail": "Nadia Strickland matched with Augustin Pellerin at $14.60 per share"
+  },
+  {
+    "deal_id": "D-037",
+    "ts": "2026-10-29T16:30:00Z",
+    "type": "stn_signed",
+    "detail": "Share Transfer Notice signed by both parties"
+  },
+  {
+    "deal_id": "D-037",
+    "ts": "2026-11-02T16:30:00Z",
+    "type": "stn_sent",
+    "detail": "Transfer Notice delivered to Lumaquill counsel"
+  },
+  {
+    "deal_id": "D-037",
+    "ts": "2026-11-03T16:30:00Z",
+    "type": "issuer_ack",
+    "detail": "Issuer acknowledged receipt of the Transfer Notice"
+  },
+  {
+    "deal_id": "D-037",
+    "ts": "2026-11-25T16:30:00Z",
+    "type": "rofr_expired",
+    "detail": "CRM marked the ROFR period ended"
+  },
+  {
+    "deal_id": "D-037",
+    "ts": "2026-11-25T16:30:00Z",
+    "type": "sta_signed",
+    "detail": "Stock Transfer Agreement signed"
+  },
+  {
+    "deal_id": "D-038",
+    "ts": "2026-11-17T16:30:00Z",
+    "type": "matched",
+    "detail": "Felix Okonkwo-Lindgren matched with Gwendolyn Ashby-Torres at $95.00 per share"
+  },
+  {
+    "deal_id": "D-038",
+    "ts": "2026-11-19T16:30:00Z",
+    "type": "stn_signed",
+    "detail": "Share Transfer Notice signed by both parties"
+  },
+  {
+    "deal_id": "D-038",
+    "ts": "2026-11-23T16:30:00Z",
+    "type": "stn_sent",
+    "detail": "Transfer Notice delivered to Halcyra counsel"
+  },
+  {
+    "deal_id": "D-038",
+    "ts": "2026-11-24T16:30:00Z",
+    "type": "issuer_ack",
+    "detail": "Issuer acknowledged receipt of the Transfer Notice"
+  },
+  {
+    "deal_id": "D-039",
+    "ts": "2026-11-10T16:30:00Z",
+    "type": "matched",
+    "detail": "Talia Montclair matched with Percival Ondaatje-Reyes at $37.50 per share"
+  },
+  {
+    "deal_id": "D-039",
+    "ts": "2026-11-12T16:30:00Z",
+    "type": "stn_signed",
+    "detail": "Share Transfer Notice signed by both parties"
+  },
+  {
+    "deal_id": "D-039",
+    "ts": "2026-11-16T16:30:00Z",
+    "type": "stn_sent",
+    "detail": "Transfer Notice delivered to Kelpfield counsel"
+  },
+  {
+    "deal_id": "D-039",
+    "ts": "2026-11-17T16:30:00Z",
+    "type": "issuer_ack",
+    "detail": "Issuer acknowledged receipt of the Transfer Notice"
+  },
+  {
+    "deal_id": "D-040",
+    "ts": "2026-10-06T16:30:00Z",
+    "type": "matched",
+    "detail": "Wilhelmina Strand matched with Lorcan Hargreave at $22.00 per share"
+  },
+  {
+    "deal_id": "D-040",
+    "ts": "2026-10-08T16:30:00Z",
+    "type": "stn_signed",
+    "detail": "Share Transfer Notice signed by both parties"
+  },
+  {
+    "deal_id": "D-040",
+    "ts": "2026-10-12T16:30:00Z",
+    "type": "stn_sent",
+    "detail": "Transfer Notice delivered to Sorrelvane counsel"
+  },
+  {
+    "deal_id": "D-040",
+    "ts": "2026-10-13T16:30:00Z",
+    "type": "issuer_ack",
+    "detail": "Issuer acknowledged receipt of the Transfer Notice"
+  },
+  {
+    "deal_id": "D-040",
+    "ts": "2026-11-12T16:30:00Z",
+    "type": "rofr_expired",
+    "detail": "ROFR period ended with no exercise"
+  },
+  {
+    "deal_id": "D-040",
+    "ts": "2026-11-16T16:30:00Z",
+    "type": "sta_signed",
+    "detail": "Stock Transfer Agreement signed"
+  }
+]

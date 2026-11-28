@@ -1,0 +1,11 @@
+{
+  "schema": "clarity-answer-key-manifest/v1",
+  "data_version": "w1-878918ce99ab",
+  "frozen": true,
+  "sha256": {
+    "dev/labels_ts.json": "e11efd8b4120ea416d469b248d9b7ee52b79a67a55b1a972131688de01b750bd",
+    "test/labels_ts.json": "646b20c39c8171c945d85c3090c3970cdaacc5283c78c8520807f614f7ac7aef",
+    "dev/labels_cc.json": "4eed93ba65c319954c21d862c17b862996f00ea672fa4cba9dddd67e392ed261",
+    "test/labels_cc.json": "01910883df29de168a6cc887a4bba4ea1e9e3edaf5cacd28b4a4d4ea81ff616f"
+  }
+}

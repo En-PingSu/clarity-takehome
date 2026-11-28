@@ -1,0 +1,98 @@
+[
+  {
+    "issuer_id": "ISS-01",
+    "name": "Vantorra Robotics, Inc.",
+    "stage": "Series D",
+    "sector": "warehouse robotics",
+    "policy_doc_id": "policy:ISS-01",
+    "counsel_party_id": "P-001"
+  },
+  {
+    "issuer_id": "ISS-02",
+    "name": "Kelpfield Energy, Inc.",
+    "stage": "Series C",
+    "sector": "offshore energy storage",
+    "policy_doc_id": "policy:ISS-02",
+    "counsel_party_id": "P-002"
+  },
+  {
+    "issuer_id": "ISS-03",
+    "name": "Orrinwave Health, Inc.",
+    "stage": "Series E",
+    "sector": "remote patient monitoring",
+    "policy_doc_id": "policy:ISS-03",
+    "counsel_party_id": "P-003"
+  },
+  {
+    "issuer_id": "ISS-04",
+    "name": "Lumaquill Software, Inc.",
+    "stage": "Series C",
+    "sector": "document automation software",
+    "policy_doc_id": "policy:ISS-04",
+    "counsel_party_id": "P-004"
+  },
+  {
+    "issuer_id": "ISS-05",
+    "name": "Brindlecore Materials, Inc.",
+    "stage": "Series D",
+    "sector": "battery materials",
+    "policy_doc_id": "policy:ISS-05",
+    "counsel_party_id": "P-005"
+  },
+  {
+    "issuer_id": "ISS-06",
+    "name": "Halcyra Payments, Inc.",
+    "stage": "Series F",
+    "sector": "cross-border payments",
+    "policy_doc_id": "policy:ISS-06",
+    "counsel_party_id": "P-006"
+  },
+  {
+    "issuer_id": "ISS-07",
+    "name": "Nimbrath Logistics, Inc.",
+    "stage": "Series D",
+    "sector": "freight logistics",
+    "policy_doc_id": "policy:ISS-07",
+    "counsel_party_id": "P-007"
+  },
+  {
+    "issuer_id": "ISS-08",
+    "name": "Sorrelvane Foods, Inc.",
+    "stage": "Series C",
+    "sector": "plant-based food",
+    "policy_doc_id": "policy:ISS-08",
+    "counsel_party_id": "P-008"
+  },
+  {
+    "issuer_id": "ISS-09",
+    "name": "Quorbit Space Systems, Inc.",
+    "stage": "Series E",
+    "sector": "satellite launch services",
+    "policy_doc_id": "policy:ISS-09",
+    "counsel_party_id": "P-009"
+  },
+  {
+    "issuer_id": "ISS-10",
+    "name": "Tindalux Climate, Inc.",
+    "stage": "Series C",
+    "sector": "carbon accounting",
+    "policy_doc_id": "policy:ISS-10",
+    "counsel_party_id": "P-010"
+  },
+  {
+    "issuer_id": "ISS-11",
+    "name": "Zephyrine Bio, Inc.",
+    "stage": "Series D",
+    "sector": "enzyme therapeutics",
+    "policy_doc_id": "policy:ISS-11",
+    "counsel_party_id": "P-011"
+  },
+  {
+    "issuer_id": "ISS-12",
+    "name": "Marrowind Security, Inc.",
+    "stage": "Series E",
+    "sector": "identity security",
+    "policy_doc_id": "policy:ISS-12",
+    "counsel_party_id": "P-012"
+  }
+]

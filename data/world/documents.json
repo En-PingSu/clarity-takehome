@@ -1,0 +1,2279 @@
+[
+  {
+    "doc_id": "DOC-0001",
+    "deal_id": "D-001",
+    "doc_type": "share_transfer_notice",
+    "title": "Share Transfer Notice (Nimbrath)",
+    "date": "2026-10-21",
+    "party_id": null,
+    "text": "SHARE TRANSFER NOTICE\nCompany: Nimbrath Logistics, Inc.\nSeller: Lena Ostrowe\nProposed Transferee: Kofi Brandvold\nNumber of Shares: 15,000 shares of Common Stock\nPrice per Share: $11.20\nAggregate Purchase Price: $168,000.00\nConsideration: cash\nProposed closing date: to be agreed after the ROFR process\nSigned by the Seller and the Proposed Transferee on 2026-10-21."
+  },
+  {
+    "doc_id": "DOC-0002",
+    "deal_id": "D-002",
+    "doc_type": "share_transfer_notice",
+    "title": "Share Transfer Notice (Brindlecore)",
+    "date": "2026-09-02",
+    "party_id": null,
+    "text": "SHARE TRANSFER NOTICE\nCompany: Brindlecore Materials, Inc.\nSeller: Cosimo Hartwell\nProposed Transferee: Leonie Abercrombie\nNumber of Shares: 6,500 shares of Common Stock\nPrice per Share: $20.50\nAggregate Purchase Price: $133,250.00\nConsideration: cash\nProposed closing date: to be agreed after the ROFR process\nSigned by the Seller and the Proposed Transferee on 2026-09-02."
+  },
+  {
+    "doc_id": "DOC-0003",
+    "deal_id": "D-002",
+    "doc_type": "issuer_acknowledgment",
+    "title": "Issuer acknowledgment of Transfer Notice",
+    "date": "2026-09-08",
+    "party_id": "P-005",
+    "text": "Brindlecore Materials, Inc. acknowledges receipt on 2026-09-08 of the Transfer Notice from Cosimo Hartwell for 6,500 shares. The Company's review under its Transfer Policy is under way."
+  },
+  {
+    "doc_id": "DOC-0004",
+    "deal_id": "D-002",
+    "doc_type": "stock_transfer_agreement",
+    "title": "Stock Transfer Agreement",
+    "date": "2026-10-29",
+    "party_id": null,
+    "text": "STOCK TRANSFER AGREEMENT\nCompany: Brindlecore Materials, Inc.\nSeller: Cosimo Hartwell\nPurchaser: Leonie Abercrombie\nNumber of Shares: 6,500 shares of Common Stock\nPrice per Share: $20.50\nAggregate Purchase Price: $133,250.00\nThe Purchaser represents that it is acquiring the shares for investment and not with a view to distribution, and acknowledges that the shares are restricted securities.\nExecuted by the Seller and the Purchaser on 2026-10-29."
+  },
+  {
+    "doc_id": "DOC-0005",
+    "deal_id": "D-002",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-11-05",
+    "party_id": "P-015",
+    "text": "KYC verification for Cosimo Hartwell: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-11-05."
+  },
+  {
+    "doc_id": "DOC-0006",
+    "deal_id": "D-002",
+    "doc_type": "proof_of_ownership",
+    "title": "Evidence of ownership",
+    "date": "2026-11-05",
+    "party_id": "P-015",
+    "text": "Holding statement for Cosimo Hartwell: 11,500 shares of Common Stock of Brindlecore Materials, Inc., book-entry, issued on exercise of options. Statement date: 2026-11-05."
+  },
+  {
+    "doc_id": "DOC-0007",
+    "deal_id": "D-002",
+    "doc_type": "stock_power",
+    "title": "Stock power",
+    "date": "2026-11-05",
+    "party_id": "P-015",
+    "text": "STOCK POWER AND ASSIGNMENT SEPARATE FROM CERTIFICATE\nFor value received, Cosimo Hartwell assigns and transfers unto the transferee named in the Stock Transfer Agreement 6,500 shares of Common Stock of Brindlecore Materials, Inc., and appoints the Company's secretary as attorney to transfer the shares on the books of the Company.\nDated: 2026-11-05\nSignature: /s/ Cosimo Hartwell"
+  },
+  {
+    "doc_id": "DOC-0008",
+    "deal_id": "D-002",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-11-05",
+    "party_id": "P-015",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Cosimo Hartwell. U.S. person: yes. Signed: 2026-11-05."
+  },
+  {
+    "doc_id": "DOC-0009",
+    "deal_id": "D-002",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-11-04",
+    "party_id": "P-016",
+    "text": "KYC verification for Leonie Abercrombie: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-11-04."
+  },
+  {
+    "doc_id": "DOC-0010",
+    "deal_id": "D-002",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-11-04",
+    "party_id": "P-016",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Leonie Abercrombie. U.S. person: yes. Signed: 2026-11-04."
+  },
+  {
+    "doc_id": "DOC-0011",
+    "deal_id": "D-002",
+    "doc_type": "accreditation_letter",
+    "title": "Accredited investor verification letter",
+    "date": "2026-10-05",
+    "party_id": "P-016",
+    "text": "ACCREDITED INVESTOR VERIFICATION\nDate: 2026-10-05\nWe have taken reasonable steps to verify that Leonie Abercrombie is an accredited investor under Rule 501(a) of Regulation D, based on a review of tax returns for the two most recent years. This letter may be relied on for 90 days from its date.\n- Wrenfield CPA Group LLP"
+  },
+  {
+    "doc_id": "DOC-0012",
+    "deal_id": "D-003",
+    "doc_type": "share_transfer_notice",
+    "title": "Share Transfer Notice (Marrowind)",
+    "date": "2026-11-12",
+    "party_id": null,
+    "text": "SHARE TRANSFER NOTICE\nCompany: Marrowind Security, Inc.\nSeller: Desmond Achebe-Hollis\nProposed Transferee: Cordelia Vantongeren\nNumber of Shares: 6,500 shares of Common Stock\nPrice per Share: $24.00\nAggregate Purchase Price: $156,000.00\nConsideration: cash\nProposed closing date: to be agreed after the ROFR process\nSigned by the Seller and the Proposed Transferee on 2026-11-12."
+  },
+  {
+    "doc_id": "DOC-0013",
+    "deal_id": "D-003",
+    "doc_type": "issuer_acknowledgment",
+    "title": "Issuer acknowledgment of Transfer Notice",
+    "date": "2026-11-17",
+    "party_id": "P-012",
+    "text": "Marrowind Security, Inc. acknowledges receipt on 2026-11-17 of the Transfer Notice from Desmond Achebe-Hollis for 6,500 shares. The Company's review under its Transfer Policy is under way."
+  },
+  {
+    "doc_id": "DOC-0014",
+    "deal_id": "D-004",
+    "doc_type": "share_transfer_notice",
+    "title": "Share Transfer Notice (Halcyra)",
+    "date": "2026-11-27",
+    "party_id": null,
+    "text": "SHARE TRANSFER NOTICE\nCompany: Halcyra Payments, Inc.\nSeller: Thaddeus Brightwell\nProposed Transferee: Annika Solberg-Reid\nNumber of Shares: 6,000 shares of Common Stock\nPrice per Share: $95.00\nAggregate Purchase Price: $570,000.00\nConsideration: cash\nProposed closing date: to be agreed after the ROFR process\nSigned by the Seller and the Proposed Transferee on 2026-11-27."
+  },
+  {
+    "doc_id": "DOC-0015",
+    "deal_id": "D-005",
+    "doc_type": "share_transfer_notice",
+    "title": "Share Transfer Notice (Zephyrine)",
+    "date": "2026-10-28",
+    "party_id": null,
+    "text": "SHARE TRANSFER NOTICE\nCompany: Zephyrine Bio, Inc.\nSeller: Florian Abernathy\nProposed Transferee: Henrietta Galloway-Seo\nNumber of Shares: 6,000 shares of Common Stock\nPrice per Share: $19.00\nAggregate Purchase Price: $114,000.00\nConsideration: cash\nProposed closing date: to be agreed after the ROFR process\nSigned by the Seller and the Proposed Transferee on 2026-10-28."
+  },
+  {
+    "doc_id": "DOC-0016",
+    "deal_id": "D-005",
+    "doc_type": "issuer_acknowledgment",
+    "title": "Issuer acknowledgment of Transfer Notice",
+    "date": "2026-11-03",
+    "party_id": "P-011",
+    "text": "Zephyrine Bio, Inc. acknowledges receipt on 2026-11-03 of the Transfer Notice from Florian Abernathy for 6,000 shares. The Company's review under its Transfer Policy is under way."
+  },
+  {
+    "doc_id": "DOC-0017",
+    "deal_id": "D-006",
+    "doc_type": "share_transfer_notice",
+    "title": "Share Transfer Notice (Vantorra)",
+    "date": "2026-09-23",
+    "party_id": null,
+    "text": "SHARE TRANSFER NOTICE\nCompany: Vantorra Robotics, Inc.\nSeller: Alistair Penhaligon\nProposed Transferee: Junia Castellane\nNumber of Shares: 6,000 shares of Common Stock\nPrice per Share: $31.00\nAggregate Purchase Price: $186,000.00\nConsideration: cash\nProposed closing date: to be agreed after the ROFR process\nSigned by the Seller and the Proposed Transferee on 2026-09-23."
+  },
+  {
+    "doc_id": "DOC-0018",
+    "deal_id": "D-006",
+    "doc_type": "issuer_acknowledgment",
+    "title": "Issuer acknowledgment of Transfer Notice",
+    "date": "2026-09-28",
+    "party_id": "P-001",
+    "text": "Vantorra Robotics, Inc. acknowledges receipt on 2026-09-28 of the Transfer Notice from Alistair Penhaligon for 6,000 shares. The Company's review under its Transfer Policy is under way."
+  },
+  {
+    "doc_id": "DOC-0019",
+    "deal_id": "D-006",
+    "doc_type": "stock_transfer_agreement",
+    "title": "Stock Transfer Agreement",
+    "date": "2026-11-04",
+    "party_id": null,
+    "text": "STOCK TRANSFER AGREEMENT\nCompany: Vantorra Robotics, Inc.\nSeller: Alistair Penhaligon\nPurchaser: Junia Castellane\nNumber of Shares: 6,000 shares of Common Stock\nPrice per Share: $31.00\nAggregate Purchase Price: $186,000.00\nThe Purchaser represents that it is acquiring the shares for investment and not with a view to distribution, and acknowledges that the shares are restricted securities.\nExecuted by the Seller and the Purchaser on 2026-11-04."
+  },
+  {
+    "doc_id": "DOC-0020",
+    "deal_id": "D-006",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-11-12",
+    "party_id": "P-023",
+    "text": "KYC verification for Alistair Penhaligon: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-11-12."
+  },
+  {
+    "doc_id": "DOC-0021",
+    "deal_id": "D-006",
+    "doc_type": "proof_of_ownership",
+    "title": "Evidence of ownership",
+    "date": "2026-11-12",
+    "party_id": "P-023",
+    "text": "Holding statement for Alistair Penhaligon: 11,000 shares of Common Stock of Vantorra Robotics, Inc., book-entry, issued on exercise of options. Statement date: 2026-11-12."
+  },
+  {
+    "doc_id": "DOC-0022",
+    "deal_id": "D-006",
+    "doc_type": "stock_power",
+    "title": "Stock power",
+    "date": "2026-11-12",
+    "party_id": "P-023",
+    "text": "STOCK POWER AND ASSIGNMENT SEPARATE FROM CERTIFICATE\nFor value received, Alistair Penhaligon assigns and transfers unto the transferee named in the Stock Transfer Agreement 6,000 shares of Common Stock of Vantorra Robotics, Inc., and appoints the Company's secretary as attorney to transfer the shares on the books of the Company.\nDated: 2026-11-12\nSignature: /s/ Alistair Penhaligon"
+  },
+  {
+    "doc_id": "DOC-0023",
+    "deal_id": "D-006",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-11-12",
+    "party_id": "P-023",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Alistair Penhaligon. U.S. person: yes. Signed: 2026-11-12."
+  },
+  {
+    "doc_id": "DOC-0024",
+    "deal_id": "D-006",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-11-11",
+    "party_id": "P-024",
+    "text": "KYC verification for Junia Castellane: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-11-11."
+  },
+  {
+    "doc_id": "DOC-0025",
+    "deal_id": "D-006",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-11-11",
+    "party_id": "P-024",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Junia Castellane. U.S. person: yes. Signed: 2026-11-11."
+  },
+  {
+    "doc_id": "DOC-0026",
+    "deal_id": "D-006",
+    "doc_type": "accreditation_letter",
+    "title": "Accredited investor verification letter",
+    "date": "2026-10-10",
+    "party_id": "P-024",
+    "text": "ACCREDITED INVESTOR VERIFICATION\nDate: 2026-10-10\nWe have taken reasonable steps to verify that Junia Castellane is an accredited investor under Rule 501(a) of Regulation D, based on a review of tax returns for the two most recent years. This letter may be relied on for 90 days from its date.\n- Wrenfield CPA Group LLP"
+  },
+  {
+    "doc_id": "DOC-0027",
+    "deal_id": "D-007",
+    "doc_type": "share_transfer_notice",
+    "title": "Share Transfer Notice (Sorrelvane)",
+    "date": "2026-11-12",
+    "party_id": null,
+    "text": "SHARE TRANSFER NOTICE\nCompany: Sorrelvane Foods, Inc.\nSeller: Clementine Hartigan\nProposed Transferee: Ezekiel Marlowe-Park\nNumber of Shares: 5,000 shares of Common Stock\nPrice per Share: $27.50\nAggregate Purchase Price: $137,500.00\nConsideration: cash\nProposed closing date: to be agreed after the ROFR process\nSigned by the Seller and the Proposed Transferee on 2026-11-12."
+  },
+  {
+    "doc_id": "DOC-0028",
+    "deal_id": "D-007",
+    "doc_type": "issuer_acknowledgment",
+    "title": "Issuer acknowledgment of Transfer Notice",
+    "date": "2026-11-17",
+    "party_id": "P-008",
+    "text": "Sorrelvane Foods, Inc. acknowledges receipt on 2026-11-17 of the Transfer Notice from Clementine Hartigan for 5,000 shares. The Company's review under its Transfer Policy is under way."
+  },
+  {
+    "doc_id": "DOC-0029",
+    "deal_id": "D-008",
+    "doc_type": "share_transfer_notice",
+    "title": "Share Transfer Notice (Quorbit)",
+    "date": "2026-10-22",
+    "party_id": null,
+    "text": "SHARE TRANSFER NOTICE\nCompany: Quorbit Space Systems, Inc.\nSeller: Maximilian Ferrars\nProposed Transferee: Ottilie Brannagh\nNumber of Shares: 5,000 shares of Common Stock\nPrice per Share: $44.00\nAggregate Purchase Price: $220,000.00\nConsideration: cash\nProposed closing date: to be agreed after the ROFR process\nSigned by the Seller and the Proposed Transferee on 2026-10-22."
+  },
+  {
+    "doc_id": "DOC-0030",
+    "deal_id": "D-008",
+    "doc_type": "issuer_acknowledgment",
+    "title": "Issuer acknowledgment of Transfer Notice",
+    "date": "2026-10-27",
+    "party_id": "P-009",
+    "text": "Quorbit Space Systems, Inc. acknowledges receipt on 2026-10-27 of the Transfer Notice from Maximilian Ferrars for 5,000 shares. The Company's review under its Transfer Policy is under way."
+  },
+  {
+    "doc_id": "DOC-0031",
+    "deal_id": "D-008",
+    "doc_type": "stock_transfer_agreement",
+    "title": "Stock Transfer Agreement",
+    "date": "2026-11-25",
+    "party_id": null,
+    "text": "STOCK TRANSFER AGREEMENT\nCompany: Quorbit Space Systems, Inc.\nSeller: Maximilian Ferrars\nPurchaser: Ottilie Brannagh\nNumber of Shares: 5,000 shares of Common Stock\nPrice per Share: $44.00\nAggregate Purchase Price: $220,000.00\nThe Purchaser represents that it is acquiring the shares for investment and not with a view to distribution, and acknowledges that the shares are restricted securities.\nExecuted by the Seller and the Purchaser on 2026-11-25."
+  },
+  {
+    "doc_id": "DOC-0032",
+    "deal_id": "D-008",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-11-27",
+    "party_id": "P-027",
+    "text": "KYC verification for Maximilian Ferrars: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-11-27."
+  },
+  {
+    "doc_id": "DOC-0033",
+    "deal_id": "D-008",
+    "doc_type": "proof_of_ownership",
+    "title": "Evidence of ownership",
+    "date": "2026-11-27",
+    "party_id": "P-027",
+    "text": "Holding statement for Maximilian Ferrars: 10,000 shares of Common Stock of Quorbit Space Systems, Inc., book-entry, issued on exercise of options. Statement date: 2026-11-27."
+  },
+  {
+    "doc_id": "DOC-0034",
+    "deal_id": "D-008",
+    "doc_type": "stock_power",
+    "title": "Stock power",
+    "date": "2026-11-27",
+    "party_id": "P-027",
+    "text": "STOCK POWER AND ASSIGNMENT SEPARATE FROM CERTIFICATE\nFor value received, Maximilian Ferrars assigns and transfers unto the transferee named in the Stock Transfer Agreement 5,000 shares of Common Stock of Quorbit Space Systems, Inc., and appoints the Company's secretary as attorney to transfer the shares on the books of the Company.\nDated: 2026-11-27\nSignature: /s/ Maximilian Ferrars"
+  },
+  {
+    "doc_id": "DOC-0035",
+    "deal_id": "D-008",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-11-27",
+    "party_id": "P-027",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Maximilian Ferrars. U.S. person: yes. Signed: 2026-11-27."
+  },
+  {
+    "doc_id": "DOC-0036",
+    "deal_id": "D-008",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-11-27",
+    "party_id": "P-028",
+    "text": "KYC verification for Ottilie Brannagh: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-11-27."
+  },
+  {
+    "doc_id": "DOC-0037",
+    "deal_id": "D-008",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-11-27",
+    "party_id": "P-028",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Ottilie Brannagh. U.S. person: yes. Signed: 2026-11-27."
+  },
+  {
+    "doc_id": "DOC-0038",
+    "deal_id": "D-008",
+    "doc_type": "accreditation_letter",
+    "title": "Accredited investor verification letter",
+    "date": "2026-10-15",
+    "party_id": "P-028",
+    "text": "ACCREDITED INVESTOR VERIFICATION\nDate: 2026-10-15\nWe have taken reasonable steps to verify that Ottilie Brannagh is an accredited investor under Rule 501(a) of Regulation D, based on a review of tax returns for the two most recent years. This letter may be relied on for 90 days from its date.\n- Wrenfield CPA Group LLP"
+  },
+  {
+    "doc_id": "DOC-0039",
+    "deal_id": "D-009",
+    "doc_type": "share_transfer_notice",
+    "title": "Share Transfer Notice (Sorrelvane)",
+    "date": "2026-11-18",
+    "party_id": null,
+    "text": "SHARE TRANSFER NOTICE\nCompany: Sorrelvane Foods, Inc.\nSeller: Dana Whitcombe\nProposed Transferee: Marcus Ellery\nNumber of Shares: 6,000 shares of Common Stock\nPrice per Share: $24.50\nAggregate Purchase Price: $147,000.00\nConsideration: cash\nProposed closing date: to be agreed after the ROFR process\nSigned by the Seller and the Proposed Transferee on 2026-11-18."
+  },
+  {
+    "doc_id": "DOC-0040",
+    "deal_id": "D-010",
+    "doc_type": "share_transfer_notice",
+    "title": "Share Transfer Notice (Vantorra)",
+    "date": "2026-09-24",
+    "party_id": null,
+    "text": "SHARE TRANSFER NOTICE\nCompany: Vantorra Robotics, Inc.\nSeller: Cornelius Tremaine\nProposed Transferee: Anouk Belvedere\nNumber of Shares: 5,500 shares of Common Stock\nPrice per Share: $30.50\nAggregate Purchase Price: $167,750.00\nConsideration: cash\nProposed closing date: to be agreed after the ROFR process\nSigned by the Seller and the Proposed Transferee on 2026-09-24."
+  },
+  {
+    "doc_id": "DOC-0041",
+    "deal_id": "D-010",
+    "doc_type": "issuer_acknowledgment",
+    "title": "Issuer acknowledgment of Transfer Notice",
+    "date": "2026-09-29",
+    "party_id": "P-001",
+    "text": "Vantorra Robotics, Inc. acknowledges receipt on 2026-09-29 of the Transfer Notice from Cornelius Tremaine for 5,500 shares. The Company's review under its Transfer Policy is under way."
+  },
+  {
+    "doc_id": "DOC-0042",
+    "deal_id": "D-010",
+    "doc_type": "stock_transfer_agreement",
+    "title": "Stock Transfer Agreement",
+    "date": "2026-11-09",
+    "party_id": null,
+    "text": "STOCK TRANSFER AGREEMENT\nCompany: Vantorra Robotics, Inc.\nSeller: Cornelius Tremaine\nPurchaser: Anouk Belvedere\nNumber of Shares: 5,500 shares of Common Stock\nPrice per Share: $30.50\nAggregate Purchase Price: $167,750.00\nThe Purchaser represents that it is acquiring the shares for investment and not with a view to distribution, and acknowledges that the shares are restricted securities.\nExecuted by the Seller and the Purchaser on 2026-11-09."
+  },
+  {
+    "doc_id": "DOC-0043",
+    "deal_id": "D-010",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-11-18",
+    "party_id": "P-031",
+    "text": "KYC verification for Cornelius Tremaine: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-11-18."
+  },
+  {
+    "doc_id": "DOC-0044",
+    "deal_id": "D-010",
+    "doc_type": "proof_of_ownership",
+    "title": "Evidence of ownership",
+    "date": "2026-11-18",
+    "party_id": "P-031",
+    "text": "Holding statement for Cornelius Tremaine: 10,500 shares of Common Stock of Vantorra Robotics, Inc., book-entry, issued on exercise of options. Statement date: 2026-11-18."
+  },
+  {
+    "doc_id": "DOC-0045",
+    "deal_id": "D-010",
+    "doc_type": "stock_power",
+    "title": "Stock power",
+    "date": "2026-11-18",
+    "party_id": "P-031",
+    "text": "STOCK POWER AND ASSIGNMENT SEPARATE FROM CERTIFICATE\nFor value received, Cornelius Tremaine assigns and transfers unto the transferee named in the Stock Transfer Agreement 5,500 shares of Common Stock of Vantorra Robotics, Inc., and appoints the Company's secretary as attorney to transfer the shares on the books of the Company.\nDated: 2026-11-18\nSignature: /s/ Cornelius Tremaine"
+  },
+  {
+    "doc_id": "DOC-0046",
+    "deal_id": "D-010",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-11-18",
+    "party_id": "P-031",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Cornelius Tremaine. U.S. person: yes. Signed: 2026-11-18."
+  },
+  {
+    "doc_id": "DOC-0047",
+    "deal_id": "D-010",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-11-17",
+    "party_id": "P-032",
+    "text": "KYC verification for Anouk Belvedere: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-11-17."
+  },
+  {
+    "doc_id": "DOC-0048",
+    "deal_id": "D-010",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-11-17",
+    "party_id": "P-032",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Anouk Belvedere. U.S. person: yes. Signed: 2026-11-17."
+  },
+  {
+    "doc_id": "DOC-0049",
+    "deal_id": "D-010",
+    "doc_type": "accreditation_letter",
+    "title": "Accredited investor verification letter",
+    "date": "2026-10-07",
+    "party_id": "P-032",
+    "text": "ACCREDITED INVESTOR VERIFICATION\nDate: 2026-10-07\nWe have taken reasonable steps to verify that Anouk Belvedere is an accredited investor under Rule 501(a) of Regulation D, based on a review of tax returns for the two most recent years. This letter may be relied on for 90 days from its date.\n- Wrenfield CPA Group LLP"
+  },
+  {
+    "doc_id": "DOC-0050",
+    "deal_id": "D-010",
+    "doc_type": "joinder",
+    "title": "Joinder agreement",
+    "date": "2026-11-17",
+    "party_id": "P-032",
+    "text": "JOINDER\nAnouk Belvedere agrees to be bound by the Vantorra Robotics, Inc. Right of First Refusal and Co-Sale Agreement and Voting Agreement as a Key Holder.\nDated: 2026-11-17"
+  },
+  {
+    "doc_id": "DOC-0051",
+    "deal_id": "D-011",
+    "doc_type": "share_transfer_notice",
+    "title": "Share Transfer Notice (Marrowind)",
+    "date": "2026-07-16",
+    "party_id": null,
+    "text": "SHARE TRANSFER NOTICE\nCompany: Marrowind Security, Inc.\nSeller: Orla Brennigan\nProposed Transferee: Saltmarsh Ventures LLC\nNumber of Shares: 11,000 shares of Common Stock\nPrice per Share: $16.80\nAggregate Purchase Price: $184,800.00\nConsideration: cash\nProposed closing date: to be agreed after the ROFR process\nSigned by the Seller and the Proposed Transferee on 2026-07-16."
+  },
+  {
+    "doc_id": "DOC-0052",
+    "deal_id": "D-011",
+    "doc_type": "issuer_acknowledgment",
+    "title": "Issuer acknowledgment of Transfer Notice",
+    "date": "2026-07-22",
+    "party_id": "P-012",
+    "text": "Marrowind Security, Inc. acknowledges receipt on 2026-07-22 of the Transfer Notice from Orla Brennigan for 11,000 shares. The Company's review under its Transfer Policy is under way."
+  },
+  {
+    "doc_id": "DOC-0053",
+    "deal_id": "D-011",
+    "doc_type": "stock_transfer_agreement",
+    "title": "Stock Transfer Agreement",
+    "date": "2026-09-21",
+    "party_id": null,
+    "text": "STOCK TRANSFER AGREEMENT\nCompany: Marrowind Security, Inc.\nSeller: Orla Brennigan\nPurchaser: Saltmarsh Ventures LLC\nNumber of Shares: 11,000 shares of Common Stock\nPrice per Share: $16.80\nAggregate Purchase Price: $184,800.00\nThe Purchaser represents that it is acquiring the shares for investment and not with a view to distribution, and acknowledges that the shares are restricted securities.\nExecuted by the Seller and the Purchaser on 2026-09-21."
+  },
+  {
+    "doc_id": "DOC-0054",
+    "deal_id": "D-011",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-09-29",
+    "party_id": "P-033",
+    "text": "KYC verification for Orla Brennigan: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-09-29."
+  },
+  {
+    "doc_id": "DOC-0055",
+    "deal_id": "D-011",
+    "doc_type": "proof_of_ownership",
+    "title": "Evidence of ownership",
+    "date": "2026-09-29",
+    "party_id": "P-033",
+    "text": "Holding statement for Orla Brennigan: 16,000 shares of Common Stock of Marrowind Security, Inc., book-entry, issued on exercise of options. Statement date: 2026-09-29."
+  },
+  {
+    "doc_id": "DOC-0056",
+    "deal_id": "D-011",
+    "doc_type": "stock_power",
+    "title": "Stock power",
+    "date": "2026-09-29",
+    "party_id": "P-033",
+    "text": "STOCK POWER AND ASSIGNMENT SEPARATE FROM CERTIFICATE\nFor value received, Orla Brennigan assigns and transfers unto the transferee named in the Stock Transfer Agreement 11,000 shares of Common Stock of Marrowind Security, Inc., and appoints the Company's secretary as attorney to transfer the shares on the books of the Company.\nDated: 2026-09-29\nSignature: /s/ Orla Brennigan"
+  },
+  {
+    "doc_id": "DOC-0057",
+    "deal_id": "D-011",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-09-29",
+    "party_id": "P-033",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Orla Brennigan. U.S. person: yes. Signed: 2026-09-29."
+  },
+  {
+    "doc_id": "DOC-0058",
+    "deal_id": "D-011",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-10-01",
+    "party_id": "P-034",
+    "text": "KYC verification for Saltmarsh Ventures LLC: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-10-01."
+  },
+  {
+    "doc_id": "DOC-0059",
+    "deal_id": "D-011",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-10-01",
+    "party_id": "P-034",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Saltmarsh Ventures LLC. U.S. person: yes. Signed: 2026-10-01."
+  },
+  {
+    "doc_id": "DOC-0060",
+    "deal_id": "D-011",
+    "doc_type": "legal_opinion",
+    "title": "Legal opinion",
+    "date": "2026-09-29",
+    "party_id": "P-033",
+    "text": "Opinion of counsel to Orla Brennigan: the transfer of 11,000 shares of Marrowind Security, Inc. to Saltmarsh Ventures LLC is exempt from registration under the Securities Act of 1933. Dated: 2026-09-29. - Corriveau Lane LLP"
+  },
+  {
+    "doc_id": "DOC-0061",
+    "deal_id": "D-012",
+    "doc_type": "share_transfer_notice",
+    "title": "Share Transfer Notice (Tindalux)",
+    "date": "2026-10-20",
+    "party_id": null,
+    "text": "SHARE TRANSFER NOTICE\nCompany: Tindalux Climate, Inc.\nSeller: Tobias Grantham\nProposed Transferee: Celestine Arbuthnot\nNumber of Shares: 9,000 shares of Common Stock\nPrice per Share: $29.00\nAggregate Purchase Price: $261,000.00\nConsideration: cash\nProposed closing date: to be agreed after the ROFR process\nSigned by the Seller and the Proposed Transferee on 2026-10-20."
+  },
+  {
+    "doc_id": "DOC-0062",
+    "deal_id": "D-013",
+    "doc_type": "share_transfer_notice",
+    "title": "Share Transfer Notice (Vantorra)",
+    "date": "2026-09-16",
+    "party_id": null,
+    "text": "SHARE TRANSFER NOTICE\nCompany: Vantorra Robotics, Inc.\nSeller: Wendell Asquith\nProposed Transferee: Margaux Theriault\nNumber of Shares: 4,000 shares of Common Stock\nPrice per Share: $33.25\nAggregate Purchase Price: $133,000.00\nConsideration: cash\nProposed closing date: to be agreed after the ROFR process\nSigned by the Seller and the Proposed Transferee on 2026-09-16."
+  },
+  {
+    "doc_id": "DOC-0063",
+    "deal_id": "D-013",
+    "doc_type": "issuer_acknowledgment",
+    "title": "Issuer acknowledgment of Transfer Notice",
+    "date": "2026-09-22",
+    "party_id": "P-001",
+    "text": "Vantorra Robotics, Inc. acknowledges receipt on 2026-09-22 of the Transfer Notice from Wendell Asquith for 4,000 shares. The Company's review under its Transfer Policy is under way."
+  },
+  {
+    "doc_id": "DOC-0064",
+    "deal_id": "D-013",
+    "doc_type": "stock_transfer_agreement",
+    "title": "Stock Transfer Agreement",
+    "date": "2026-10-28",
+    "party_id": null,
+    "text": "STOCK TRANSFER AGREEMENT\nCompany: Vantorra Robotics, Inc.\nSeller: Wendell Asquith\nPurchaser: Margaux Theriault\nNumber of Shares: 4,000 shares of Common Stock\nPrice per Share: $33.25\nAggregate Purchase Price: $133,000.00\nThe Purchaser represents that it is acquiring the shares for investment and not with a view to distribution, and acknowledges that the shares are restricted securities.\nExecuted by the Seller and the Purchaser on 2026-10-28."
+  },
+  {
+    "doc_id": "DOC-0065",
+    "deal_id": "D-013",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-11-04",
+    "party_id": "P-037",
+    "text": "KYC verification for Wendell Asquith: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-11-04."
+  },
+  {
+    "doc_id": "DOC-0066",
+    "deal_id": "D-013",
+    "doc_type": "proof_of_ownership",
+    "title": "Evidence of ownership",
+    "date": "2026-11-04",
+    "party_id": "P-037",
+    "text": "Holding statement for Wendell Asquith: 9,000 shares of Common Stock of Vantorra Robotics, Inc., book-entry, issued on exercise of options. Statement date: 2026-11-04."
+  },
+  {
+    "doc_id": "DOC-0067",
+    "deal_id": "D-013",
+    "doc_type": "stock_power",
+    "title": "Stock power",
+    "date": "2026-11-04",
+    "party_id": "P-037",
+    "text": "STOCK POWER AND ASSIGNMENT SEPARATE FROM CERTIFICATE\nFor value received, Wendell Asquith assigns and transfers unto the transferee named in the Stock Transfer Agreement 4,000 shares of Common Stock of Vantorra Robotics, Inc., and appoints the Company's secretary as attorney to transfer the shares on the books of the Company.\nDated: 2026-11-04\nSignature: /s/ Wendell Asquith"
+  },
+  {
+    "doc_id": "DOC-0068",
+    "deal_id": "D-013",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-11-04",
+    "party_id": "P-037",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Wendell Asquith. U.S. person: yes. Signed: 2026-11-04."
+  },
+  {
+    "doc_id": "DOC-0069",
+    "deal_id": "D-013",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-11-05",
+    "party_id": "P-038",
+    "text": "KYC verification for Margaux Theriault: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-11-05."
+  },
+  {
+    "doc_id": "DOC-0070",
+    "deal_id": "D-013",
+    "doc_type": "accreditation_letter",
+    "title": "Accredited investor verification letter",
+    "date": "2026-10-08",
+    "party_id": "P-038",
+    "text": "ACCREDITED INVESTOR VERIFICATION\nDate: 2026-10-08\nWe have taken reasonable steps to verify that Margaux Theriault is an accredited investor under Rule 501(a) of Regulation D, based on a review of tax returns for the two most recent years. This letter may be relied on for 90 days from its date.\n- Wrenfield CPA Group LLP"
+  },
+  {
+    "doc_id": "DOC-0071",
+    "deal_id": "D-013",
+    "doc_type": "joinder",
+    "title": "Joinder agreement",
+    "date": "2026-11-05",
+    "party_id": "P-038",
+    "text": "JOINDER\nMargaux Theriault agrees to be bound by the Vantorra Robotics, Inc. Right of First Refusal and Co-Sale Agreement and Voting Agreement as a Key Holder.\nDated: 2026-11-05"
+  },
+  {
+    "doc_id": "DOC-0072",
+    "deal_id": "D-014",
+    "doc_type": "share_transfer_notice",
+    "title": "Share Transfer Notice (Tindalux)",
+    "date": "2026-09-28",
+    "party_id": null,
+    "text": "SHARE TRANSFER NOTICE\nCompany: Tindalux Climate, Inc.\nSeller: Odile Fanshawe\nProposed Transferee: Cyrus Wendling\nNumber of Shares: 9,500 shares of Common Stock\nPrice per Share: $30.10\nAggregate Purchase Price: $285,950.00\nConsideration: cash\nProposed closing date: to be agreed after the ROFR process\nSigned by the Seller and the Proposed Transferee on 2026-09-28."
+  },
+  {
+    "doc_id": "DOC-0073",
+    "deal_id": "D-014",
+    "doc_type": "issuer_acknowledgment",
+    "title": "Issuer acknowledgment of Transfer Notice",
+    "date": "2026-10-01",
+    "party_id": "P-010",
+    "text": "Tindalux Climate, Inc. acknowledges receipt on 2026-10-01 of the Transfer Notice from Odile Fanshawe for 9,500 shares. The Company's review under its Transfer Policy is under way."
+  },
+  {
+    "doc_id": "DOC-0074",
+    "deal_id": "D-014",
+    "doc_type": "stock_transfer_agreement",
+    "title": "Stock Transfer Agreement",
+    "date": "2026-11-12",
+    "party_id": null,
+    "text": "STOCK TRANSFER AGREEMENT\nCompany: Tindalux Climate, Inc.\nSeller: Odile Fanshawe\nPurchaser: Cyrus Wendling\nNumber of Shares: 9,500 shares of Common Stock\nPrice per Share: $30.10\nAggregate Purchase Price: $285,950.00\nThe Purchaser represents that it is acquiring the shares for investment and not with a view to distribution, and acknowledges that the shares are restricted securities.\nExecuted by the Seller and the Purchaser on 2026-11-12."
+  },
+  {
+    "doc_id": "DOC-0075",
+    "deal_id": "D-014",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-11-18",
+    "party_id": "P-039",
+    "text": "KYC verification for Odile Fanshawe: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-11-18."
+  },
+  {
+    "doc_id": "DOC-0076",
+    "deal_id": "D-014",
+    "doc_type": "proof_of_ownership",
+    "title": "Evidence of ownership",
+    "date": "2026-11-18",
+    "party_id": "P-039",
+    "text": "Holding statement for Odile Fanshawe: 14,500 shares of Common Stock of Tindalux Climate, Inc., book-entry, issued on exercise of options. Statement date: 2026-11-18."
+  },
+  {
+    "doc_id": "DOC-0077",
+    "deal_id": "D-014",
+    "doc_type": "stock_power",
+    "title": "Stock power",
+    "date": "2026-11-18",
+    "party_id": "P-039",
+    "text": "STOCK POWER AND ASSIGNMENT SEPARATE FROM CERTIFICATE\nFor value received, Odile Fanshawe assigns and transfers unto the transferee named in the Stock Transfer Agreement 9,500 shares of Common Stock of Tindalux Climate, Inc., and appoints the Company's secretary as attorney to transfer the shares on the books of the Company.\nDated: 2026-11-18\nSignature: /s/ Odile Fanshawe"
+  },
+  {
+    "doc_id": "DOC-0078",
+    "deal_id": "D-014",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-11-18",
+    "party_id": "P-039",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Odile Fanshawe. U.S. person: yes. Signed: 2026-11-18."
+  },
+  {
+    "doc_id": "DOC-0079",
+    "deal_id": "D-014",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-11-17",
+    "party_id": "P-040",
+    "text": "KYC verification for Cyrus Wendling: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-11-17."
+  },
+  {
+    "doc_id": "DOC-0080",
+    "deal_id": "D-014",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-11-17",
+    "party_id": "P-040",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Cyrus Wendling. U.S. person: yes. Signed: 2026-11-17."
+  },
+  {
+    "doc_id": "DOC-0081",
+    "deal_id": "D-014",
+    "doc_type": "accreditation_letter",
+    "title": "Accredited investor verification letter",
+    "date": "2026-10-26",
+    "party_id": "P-040",
+    "text": "ACCREDITED INVESTOR VERIFICATION\nDate: 2026-10-26\nWe have taken reasonable steps to verify that Cyrus Wendling is an accredited investor under Rule 501(a) of Regulation D, based on a review of tax returns for the two most recent years. This letter may be relied on for 90 days from its date.\n- Wrenfield CPA Group LLP"
+  },
+  {
+    "doc_id": "DOC-0082",
+    "deal_id": "D-015",
+    "doc_type": "share_transfer_notice",
+    "title": "Share Transfer Notice (Lumaquill)",
+    "date": "2026-10-01",
+    "party_id": null,
+    "text": "SHARE TRANSFER NOTICE\nCompany: Lumaquill Software, Inc.\nSeller: Quentin Ashdown\nProposed Transferee: Lucinda Barrowcliffe\nNumber of Shares: 9,000 shares of Common Stock\nPrice per Share: $15.20\nAggregate Purchase Price: $136,800.00\nConsideration: cash\nProposed closing date: to be agreed after the ROFR process\nSigned by the Seller and the Proposed Transferee on 2026-10-01."
+  },
+  {
+    "doc_id": "DOC-0083",
+    "deal_id": "D-015",
+    "doc_type": "issuer_acknowledgment",
+    "title": "Issuer acknowledgment of Transfer Notice",
+    "date": "2026-10-06",
+    "party_id": "P-004",
+    "text": "Lumaquill Software, Inc. acknowledges receipt on 2026-10-06 of the Transfer Notice from Quentin Ashdown for 9,000 shares. The Company's review under its Transfer Policy is under way."
+  },
+  {
+    "doc_id": "DOC-0084",
+    "deal_id": "D-015",
+    "doc_type": "stock_transfer_agreement",
+    "title": "Stock Transfer Agreement",
+    "date": "2026-11-10",
+    "party_id": null,
+    "text": "STOCK TRANSFER AGREEMENT\nCompany: Lumaquill Software, Inc.\nSeller: Quentin Ashdown\nPurchaser: Lucinda Barrowcliffe\nNumber of Shares: 9,000 shares of Common Stock\nPrice per Share: $15.20\nAggregate Purchase Price: $136,800.00\nThe Purchaser represents that it is acquiring the shares for investment and not with a view to distribution, and acknowledges that the shares are restricted securities.\nExecuted by the Seller and the Purchaser on 2026-11-10."
+  },
+  {
+    "doc_id": "DOC-0085",
+    "deal_id": "D-015",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-11-16",
+    "party_id": "P-041",
+    "text": "KYC verification for Quentin Ashdown: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-11-16."
+  },
+  {
+    "doc_id": "DOC-0086",
+    "deal_id": "D-015",
+    "doc_type": "proof_of_ownership",
+    "title": "Evidence of ownership",
+    "date": "2026-11-16",
+    "party_id": "P-041",
+    "text": "Holding statement for Quentin Ashdown: 14,000 shares of Common Stock of Lumaquill Software, Inc., book-entry, issued on exercise of options. Statement date: 2026-11-16."
+  },
+  {
+    "doc_id": "DOC-0087",
+    "deal_id": "D-015",
+    "doc_type": "stock_power",
+    "title": "Stock power",
+    "date": "2026-11-16",
+    "party_id": "P-041",
+    "text": "STOCK POWER AND ASSIGNMENT SEPARATE FROM CERTIFICATE\nFor value received, Quentin Ashdown assigns and transfers unto the transferee named in the Stock Transfer Agreement 9,000 shares of Common Stock of Lumaquill Software, Inc., and appoints the Company's secretary as attorney to transfer the shares on the books of the Company.\nDated: 2026-11-16\nSignature: /s/ Quentin Ashdown"
+  },
+  {
+    "doc_id": "DOC-0088",
+    "deal_id": "D-015",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-11-16",
+    "party_id": "P-041",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Quentin Ashdown. U.S. person: yes. Signed: 2026-11-16."
+  },
+  {
+    "doc_id": "DOC-0089",
+    "deal_id": "D-015",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-11-13",
+    "party_id": "P-042",
+    "text": "KYC verification for Lucinda Barrowcliffe: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-11-13."
+  },
+  {
+    "doc_id": "DOC-0090",
+    "deal_id": "D-015",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-11-13",
+    "party_id": "P-042",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Lucinda Barrowcliffe. U.S. person: yes. Signed: 2026-11-13."
+  },
+  {
+    "doc_id": "DOC-0091",
+    "deal_id": "D-015",
+    "doc_type": "accreditation_letter",
+    "title": "Accredited investor verification letter",
+    "date": "2026-10-13",
+    "party_id": "P-042",
+    "text": "ACCREDITED INVESTOR VERIFICATION\nDate: 2026-10-13\nWe have taken reasonable steps to verify that Lucinda Barrowcliffe is an accredited investor under Rule 501(a) of Regulation D, based on a review of tax returns for the two most recent years. This letter may be relied on for 90 days from its date.\n- Wrenfield CPA Group LLP"
+  },
+  {
+    "doc_id": "DOC-0092",
+    "deal_id": "D-015",
+    "doc_type": "joinder",
+    "title": "Joinder agreement",
+    "date": "2026-11-13",
+    "party_id": "P-042",
+    "text": "JOINDER\nLucinda Barrowcliffe agrees to be bound by the Lumaquill Software, Inc. Right of First Refusal and Co-Sale Agreement and Voting Agreement as a Key Holder.\nDated: 2026-11-13"
+  },
+  {
+    "doc_id": "DOC-0093",
+    "deal_id": "D-016",
+    "doc_type": "share_transfer_notice",
+    "title": "Share Transfer Notice (Orrinwave)",
+    "date": "2026-09-03",
+    "party_id": null,
+    "text": "SHARE TRANSFER NOTICE\nCompany: Orrinwave Health, Inc.\nSeller: Fernhollow Capital LLC\nProposed Transferee: Marisol Treadgold\nNumber of Shares: 5,000 shares of Common Stock\nPrice per Share: $41.00\nAggregate Purchase Price: $205,000.00\nConsideration: cash\nProposed closing date: to be agreed after the ROFR process\nSigned by the Seller and the Proposed Transferee on 2026-09-03."
+  },
+  {
+    "doc_id": "DOC-0094",
+    "deal_id": "D-016",
+    "doc_type": "issuer_acknowledgment",
+    "title": "Issuer acknowledgment of Transfer Notice",
+    "date": "2026-09-09",
+    "party_id": "P-003",
+    "text": "Orrinwave Health, Inc. acknowledges receipt on 2026-09-09 of the Transfer Notice from Fernhollow Capital LLC for 5,000 shares. The Company's review under its Transfer Policy is under way."
+  },
+  {
+    "doc_id": "DOC-0095",
+    "deal_id": "D-016",
+    "doc_type": "stock_transfer_agreement",
+    "title": "Stock Transfer Agreement",
+    "date": "2026-11-09",
+    "party_id": null,
+    "text": "STOCK TRANSFER AGREEMENT\nCompany: Orrinwave Health, Inc.\nSeller: Fernhollow Capital LLC\nPurchaser: Marisol Treadgold\nNumber of Shares: 5,000 shares of Common Stock\nPrice per Share: $41.00\nAggregate Purchase Price: $205,000.00\nThe Purchaser represents that it is acquiring the shares for investment and not with a view to distribution, and acknowledges that the shares are restricted securities.\nExecuted by the Seller and the Purchaser on 2026-11-09."
+  },
+  {
+    "doc_id": "DOC-0096",
+    "deal_id": "D-016",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-11-17",
+    "party_id": "P-043",
+    "text": "KYC verification for Fernhollow Capital LLC: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-11-17."
+  },
+  {
+    "doc_id": "DOC-0097",
+    "deal_id": "D-016",
+    "doc_type": "proof_of_ownership",
+    "title": "Evidence of ownership",
+    "date": "2026-11-17",
+    "party_id": "P-043",
+    "text": "Holding statement for Fernhollow Capital LLC: 10,000 shares of Common Stock of Orrinwave Health, Inc., book-entry, issued on exercise of options. Statement date: 2026-11-17."
+  },
+  {
+    "doc_id": "DOC-0098",
+    "deal_id": "D-016",
+    "doc_type": "stock_power",
+    "title": "Stock power",
+    "date": "2026-11-17",
+    "party_id": "P-043",
+    "text": "STOCK POWER AND ASSIGNMENT SEPARATE FROM CERTIFICATE\nFor value received, Fernhollow Capital LLC assigns and transfers unto the transferee named in the Stock Transfer Agreement 5,000 shares of Common Stock of Orrinwave Health, Inc., and appoints the Company's secretary as attorney to transfer the shares on the books of the Company.\nDated: 2026-11-17\nSignature: /s/ Fernhollow Capital LLC"
+  },
+  {
+    "doc_id": "DOC-0099",
+    "deal_id": "D-016",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-11-17",
+    "party_id": "P-043",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Fernhollow Capital LLC. U.S. person: yes. Signed: 2026-11-17."
+  },
+  {
+    "doc_id": "DOC-0100",
+    "deal_id": "D-016",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-11-16",
+    "party_id": "P-044",
+    "text": "KYC verification for Marisol Treadgold: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-11-16."
+  },
+  {
+    "doc_id": "DOC-0101",
+    "deal_id": "D-016",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-11-16",
+    "party_id": "P-044",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Marisol Treadgold. U.S. person: yes. Signed: 2026-11-16."
+  },
+  {
+    "doc_id": "DOC-0102",
+    "deal_id": "D-016",
+    "doc_type": "accreditation_letter",
+    "title": "Accredited investor verification letter",
+    "date": "2026-10-28",
+    "party_id": "P-044",
+    "text": "ACCREDITED INVESTOR VERIFICATION\nDate: 2026-10-28\nWe have taken reasonable steps to verify that Marisol Treadgold is an accredited investor under Rule 501(a) of Regulation D, based on a review of tax returns for the two most recent years. This letter may be relied on for 90 days from its date.\n- Wrenfield CPA Group LLP"
+  },
+  {
+    "doc_id": "DOC-0103",
+    "deal_id": "D-016",
+    "doc_type": "joinder",
+    "title": "Joinder agreement",
+    "date": "2026-11-16",
+    "party_id": "P-044",
+    "text": "JOINDER\nMarisol Treadgold agrees to be bound by the Orrinwave Health, Inc. Right of First Refusal and Co-Sale Agreement and Voting Agreement as a Key Holder.\nDated: 2026-11-16"
+  },
+  {
+    "doc_id": "DOC-0104",
+    "deal_id": "D-017",
+    "doc_type": "share_transfer_notice",
+    "title": "Share Transfer Notice (Tindalux)",
+    "date": "2026-11-20",
+    "party_id": null,
+    "text": "SHARE TRANSFER NOTICE\nCompany: Tindalux Climate, Inc.\nSeller: Theo Marchbank\nProposed Transferee: Bramblecrest Partners LP\nNumber of Shares: 12,000 shares of Common Stock\nPrice per Share: $27.75\nAggregate Purchase Price: $333,000.00\nConsideration: cash\nProposed closing date: to be agreed after the ROFR process\nSigned by the Seller and the Proposed Transferee on 2026-11-20."
+  },
+  {
+    "doc_id": "DOC-0105",
+    "deal_id": "D-018",
+    "doc_type": "share_transfer_notice",
+    "title": "Share Transfer Notice (Tindalux)",
+    "date": "2026-08-26",
+    "party_id": null,
+    "text": "SHARE TRANSFER NOTICE\nCompany: Tindalux Climate, Inc.\nSeller: Evander Moorcroft\nProposed Transferee: Gemma Rathbone\nNumber of Shares: 10,000 shares of Common Stock\nPrice per Share: $28.00\nAggregate Purchase Price: $280,000.00\nConsideration: cash\nProposed closing date: to be agreed after the ROFR process\nSigned by the Seller and the Proposed Transferee on 2026-08-26."
+  },
+  {
+    "doc_id": "DOC-0106",
+    "deal_id": "D-018",
+    "doc_type": "issuer_acknowledgment",
+    "title": "Issuer acknowledgment of Transfer Notice",
+    "date": "2026-09-01",
+    "party_id": "P-010",
+    "text": "Tindalux Climate, Inc. acknowledges receipt on 2026-09-01 of the Transfer Notice from Evander Moorcroft for 10,000 shares. The Company's review under its Transfer Policy is under way."
+  },
+  {
+    "doc_id": "DOC-0107",
+    "deal_id": "D-018",
+    "doc_type": "stock_transfer_agreement",
+    "title": "Stock Transfer Agreement",
+    "date": "2026-10-14",
+    "party_id": null,
+    "text": "STOCK TRANSFER AGREEMENT\nCompany: Tindalux Climate, Inc.\nSeller: Evander Moorcroft\nPurchaser: Gemma Rathbone\nNumber of Shares: 10,000 shares of Common Stock\nPrice per Share: $28.00\nAggregate Purchase Price: $280,000.00\nThe Purchaser represents that it is acquiring the shares for investment and not with a view to distribution, and acknowledges that the shares are restricted securities.\nExecuted by the Seller and the Purchaser on 2026-10-14."
+  },
+  {
+    "doc_id": "DOC-0108",
+    "deal_id": "D-018",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-10-21",
+    "party_id": "P-047",
+    "text": "KYC verification for Evander Moorcroft: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-10-21."
+  },
+  {
+    "doc_id": "DOC-0109",
+    "deal_id": "D-018",
+    "doc_type": "proof_of_ownership",
+    "title": "Evidence of ownership",
+    "date": "2026-10-21",
+    "party_id": "P-047",
+    "text": "Holding statement for Evander Moorcroft: 15,000 shares of Common Stock of Tindalux Climate, Inc., book-entry, issued on exercise of options. Statement date: 2026-10-21."
+  },
+  {
+    "doc_id": "DOC-0110",
+    "deal_id": "D-018",
+    "doc_type": "stock_power",
+    "title": "Stock power",
+    "date": "2026-10-21",
+    "party_id": "P-047",
+    "text": "STOCK POWER AND ASSIGNMENT SEPARATE FROM CERTIFICATE\nFor value received, Evander Moorcroft assigns and transfers unto the transferee named in the Stock Transfer Agreement 10,000 shares of Common Stock of Tindalux Climate, Inc., and appoints the Company's secretary as attorney to transfer the shares on the books of the Company.\nDated: 2026-10-21\nSignature: /s/ Evander Moorcroft"
+  },
+  {
+    "doc_id": "DOC-0111",
+    "deal_id": "D-018",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-10-21",
+    "party_id": "P-047",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Evander Moorcroft. U.S. person: yes. Signed: 2026-10-21."
+  },
+  {
+    "doc_id": "DOC-0112",
+    "deal_id": "D-018",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-10-20",
+    "party_id": "P-048",
+    "text": "KYC verification for Gemma Rathbone: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-10-20."
+  },
+  {
+    "doc_id": "DOC-0113",
+    "deal_id": "D-018",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-10-20",
+    "party_id": "P-048",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Gemma Rathbone. U.S. person: yes. Signed: 2026-10-20."
+  },
+  {
+    "doc_id": "DOC-0114",
+    "deal_id": "D-018",
+    "doc_type": "accreditation_letter",
+    "title": "Accredited investor verification letter",
+    "date": "2026-09-30",
+    "party_id": "P-048",
+    "text": "ACCREDITED INVESTOR VERIFICATION\nDate: 2026-09-30\nWe have taken reasonable steps to verify that Gemma Rathbone is an accredited investor under Rule 501(a) of Regulation D, based on a review of tax returns for the two most recent years. This letter may be relied on for 90 days from its date.\n- Wrenfield CPA Group LLP"
+  },
+  {
+    "doc_id": "DOC-0115",
+    "deal_id": "D-018",
+    "doc_type": "transfer_request_form",
+    "title": "Form TR-1 Stock Transfer Request",
+    "date": "2026-10-21",
+    "party_id": "P-047",
+    "text": "Tindalux Climate, Inc. Form TR-1 Stock Transfer Request. Transferor: Evander Moorcroft. Transferee: Gemma Rathbone. Shares: 10,000. Signed by both parties on 2026-10-21."
+  },
+  {
+    "doc_id": "DOC-0116",
+    "deal_id": "D-019",
+    "doc_type": "share_transfer_notice",
+    "title": "Share Transfer Notice (Marrowind)",
+    "date": "2026-10-15",
+    "party_id": null,
+    "text": "SHARE TRANSFER NOTICE\nCompany: Marrowind Security, Inc.\nSeller: Helena Voskuijlen\nProposed Transferee: Arjun Pemberton\nNumber of Shares: 7,500 shares of Common Stock\nPrice per Share: $21.00\nAggregate Purchase Price: $157,500.00\nConsideration: cash\nProposed closing date: to be agreed after the ROFR process\nSigned by the Seller and the Proposed Transferee on 2026-10-15."
+  },
+  {
+    "doc_id": "DOC-0117",
+    "deal_id": "D-020",
+    "doc_type": "share_transfer_notice",
+    "title": "Share Transfer Notice (Marrowind)",
+    "date": "2026-08-27",
+    "party_id": null,
+    "text": "SHARE TRANSFER NOTICE\nCompany: Marrowind Security, Inc.\nSeller: Benedict Okwuosa-Hale\nProposed Transferee: Sabine Leclair-Moss\nNumber of Shares: 8,000 shares of Common Stock\nPrice per Share: $18.75\nAggregate Purchase Price: $150,000.00\nConsideration: cash\nProposed closing date: to be agreed after the ROFR process\nSigned by the Seller and the Proposed Transferee on 2026-08-27."
+  },
+  {
+    "doc_id": "DOC-0118",
+    "deal_id": "D-020",
+    "doc_type": "issuer_acknowledgment",
+    "title": "Issuer acknowledgment of Transfer Notice",
+    "date": "2026-09-02",
+    "party_id": "P-012",
+    "text": "Marrowind Security, Inc. acknowledges receipt on 2026-09-02 of the Transfer Notice from Benedict Okwuosa-Hale for 8,000 shares. The Company's review under its Transfer Policy is under way."
+  },
+  {
+    "doc_id": "DOC-0119",
+    "deal_id": "D-020",
+    "doc_type": "stock_transfer_agreement",
+    "title": "Stock Transfer Agreement",
+    "date": "2026-11-16",
+    "party_id": null,
+    "text": "STOCK TRANSFER AGREEMENT\nCompany: Marrowind Security, Inc.\nSeller: Benedict Okwuosa-Hale\nPurchaser: Sabine Leclair-Moss\nNumber of Shares: 8,000 shares of Common Stock\nPrice per Share: $18.25\nAggregate Purchase Price: $146,000.00\nThe Purchaser represents that it is acquiring the shares for investment and not with a view to distribution, and acknowledges that the shares are restricted securities.\nExecuted by the Seller and the Purchaser on 2026-11-16."
+  },
+  {
+    "doc_id": "DOC-0120",
+    "deal_id": "D-020",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-11-23",
+    "party_id": "P-051",
+    "text": "KYC verification for Benedict Okwuosa-Hale: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-11-23."
+  },
+  {
+    "doc_id": "DOC-0121",
+    "deal_id": "D-020",
+    "doc_type": "proof_of_ownership",
+    "title": "Evidence of ownership",
+    "date": "2026-11-23",
+    "party_id": "P-051",
+    "text": "Holding statement for Benedict Okwuosa-Hale: 13,000 shares of Common Stock of Marrowind Security, Inc., book-entry, issued on exercise of options. Statement date: 2026-11-23."
+  },
+  {
+    "doc_id": "DOC-0122",
+    "deal_id": "D-020",
+    "doc_type": "stock_power",
+    "title": "Stock power",
+    "date": "2026-11-23",
+    "party_id": "P-051",
+    "text": "STOCK POWER AND ASSIGNMENT SEPARATE FROM CERTIFICATE\nFor value received, Benedict Okwuosa-Hale assigns and transfers unto the transferee named in the Stock Transfer Agreement 8,000 shares of Common Stock of Marrowind Security, Inc., and appoints the Company's secretary as attorney to transfer the shares on the books of the Company.\nDated: 2026-11-23\nSignature: /s/ Benedict Okwuosa-Hale"
+  },
+  {
+    "doc_id": "DOC-0123",
+    "deal_id": "D-020",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-11-23",
+    "party_id": "P-051",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Benedict Okwuosa-Hale. U.S. person: yes. Signed: 2026-11-23."
+  },
+  {
+    "doc_id": "DOC-0124",
+    "deal_id": "D-020",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-11-20",
+    "party_id": "P-052",
+    "text": "KYC verification for Sabine Leclair-Moss: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-11-20."
+  },
+  {
+    "doc_id": "DOC-0125",
+    "deal_id": "D-020",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-11-20",
+    "party_id": "P-052",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Sabine Leclair-Moss. U.S. person: yes. Signed: 2026-11-20."
+  },
+  {
+    "doc_id": "DOC-0126",
+    "deal_id": "D-020",
+    "doc_type": "accreditation_letter",
+    "title": "Accredited investor verification letter",
+    "date": "2026-10-19",
+    "party_id": "P-052",
+    "text": "ACCREDITED INVESTOR VERIFICATION\nDate: 2026-10-19\nWe have taken reasonable steps to verify that Sabine Leclair-Moss is an accredited investor under Rule 501(a) of Regulation D, based on a review of tax returns for the two most recent years. This letter may be relied on for 90 days from its date.\n- Wrenfield CPA Group LLP"
+  },
+  {
+    "doc_id": "DOC-0127",
+    "deal_id": "D-021",
+    "doc_type": "share_transfer_notice",
+    "title": "Share Transfer Notice (Orrinwave)",
+    "date": "2026-07-21",
+    "party_id": null,
+    "text": "SHARE TRANSFER NOTICE\nCompany: Orrinwave Health, Inc.\nSeller: Isadora Wynfield\nProposed Transferee: Konrad Abelard\nNumber of Shares: 4,500 shares of Common Stock\nPrice per Share: $48.00\nAggregate Purchase Price: $216,000.00\nConsideration: cash\nProposed closing date: to be agreed after the ROFR process\nSigned by the Seller and the Proposed Transferee on 2026-07-21."
+  },
+  {
+    "doc_id": "DOC-0128",
+    "deal_id": "D-021",
+    "doc_type": "issuer_acknowledgment",
+    "title": "Issuer acknowledgment of Transfer Notice",
+    "date": "2026-07-27",
+    "party_id": "P-003",
+    "text": "Orrinwave Health, Inc. acknowledges receipt on 2026-07-27 of the Transfer Notice from Isadora Wynfield for 4,500 shares. The Company's review under its Transfer Policy is under way."
+  },
+  {
+    "doc_id": "DOC-0129",
+    "deal_id": "D-021",
+    "doc_type": "stock_transfer_agreement",
+    "title": "Stock Transfer Agreement",
+    "date": "2026-09-24",
+    "party_id": null,
+    "text": "STOCK TRANSFER AGREEMENT\nCompany: Orrinwave Health, Inc.\nSeller: Isadora Wynfield\nPurchaser: Konrad Abelard\nNumber of Shares: 4,500 shares of Common Stock\nPrice per Share: $48.00\nAggregate Purchase Price: $216,000.00\nThe Purchaser represents that it is acquiring the shares for investment and not with a view to distribution, and acknowledges that the shares are restricted securities.\nExecuted by the Seller and the Purchaser on 2026-09-24."
+  },
+  {
+    "doc_id": "DOC-0130",
+    "deal_id": "D-021",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-10-01",
+    "party_id": "P-053",
+    "text": "KYC verification for Isadora Wynfield: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-10-01."
+  },
+  {
+    "doc_id": "DOC-0131",
+    "deal_id": "D-021",
+    "doc_type": "proof_of_ownership",
+    "title": "Evidence of ownership",
+    "date": "2026-10-01",
+    "party_id": "P-053",
+    "text": "Holding statement for Isadora Wynfield: 9,500 shares of Common Stock of Orrinwave Health, Inc., book-entry, issued on exercise of options. Statement date: 2026-10-01."
+  },
+  {
+    "doc_id": "DOC-0132",
+    "deal_id": "D-021",
+    "doc_type": "stock_power",
+    "title": "Stock power",
+    "date": "2026-10-01",
+    "party_id": "P-053",
+    "text": "STOCK POWER AND ASSIGNMENT SEPARATE FROM CERTIFICATE\nFor value received, Isadora Wynfield assigns and transfers unto the transferee named in the Stock Transfer Agreement 4,500 shares of Common Stock of Orrinwave Health, Inc., and appoints the Company's secretary as attorney to transfer the shares on the books of the Company.\nDated: 2026-10-01\nSignature: /s/ Isadora Wynfield"
+  },
+  {
+    "doc_id": "DOC-0133",
+    "deal_id": "D-021",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-10-01",
+    "party_id": "P-053",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Isadora Wynfield. U.S. person: yes. Signed: 2026-10-01."
+  },
+  {
+    "doc_id": "DOC-0134",
+    "deal_id": "D-021",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-09-30",
+    "party_id": "P-054",
+    "text": "KYC verification for Konrad Abelard: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-09-30."
+  },
+  {
+    "doc_id": "DOC-0135",
+    "deal_id": "D-021",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-09-30",
+    "party_id": "P-054",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Konrad Abelard. U.S. person: yes. Signed: 2026-09-30."
+  },
+  {
+    "doc_id": "DOC-0136",
+    "deal_id": "D-021",
+    "doc_type": "accreditation_letter",
+    "title": "Accredited investor verification letter",
+    "date": "2026-09-25",
+    "party_id": "P-054",
+    "text": "ACCREDITED INVESTOR VERIFICATION\nDate: 2026-09-25\nWe have taken reasonable steps to verify that Konrad Abelard is an accredited investor under Rule 501(a) of Regulation D, based on a review of tax returns for the two most recent years. This letter may be relied on for 90 days from its date.\n- Wrenfield CPA Group LLP"
+  },
+  {
+    "doc_id": "DOC-0137",
+    "deal_id": "D-021",
+    "doc_type": "joinder",
+    "title": "Joinder agreement",
+    "date": "2026-09-30",
+    "party_id": "P-054",
+    "text": "JOINDER\nKonrad Abelard agrees to be bound by the Orrinwave Health, Inc. Right of First Refusal and Co-Sale Agreement and Voting Agreement as a Key Holder.\nDated: 2026-09-30"
+  },
+  {
+    "doc_id": "DOC-0138",
+    "deal_id": "D-022",
+    "doc_type": "share_transfer_notice",
+    "title": "Share Transfer Notice (Zephyrine)",
+    "date": "2026-10-01",
+    "party_id": null,
+    "text": "SHARE TRANSFER NOTICE\nCompany: Zephyrine Bio, Inc.\nSeller: Yusuf Delacroix-Byrne\nProposed Transferee: Imogen Waverley\nNumber of Shares: 7,000 shares of Common Stock\nPrice per Share: $17.90\nAggregate Purchase Price: $125,300.00\nConsideration: cash\nProposed closing date: to be agreed after the ROFR process\nSigned by the Seller and the Proposed Transferee on 2026-10-01."
+  },
+  {
+    "doc_id": "DOC-0139",
+    "deal_id": "D-022",
+    "doc_type": "issuer_acknowledgment",
+    "title": "Issuer acknowledgment of Transfer Notice",
+    "date": "2026-10-06",
+    "party_id": "P-011",
+    "text": "Zephyrine Bio, Inc. acknowledges receipt on 2026-10-06 of the Transfer Notice from Yusuf Delacroix-Byrne for 7,000 shares. The Company's review under its Transfer Policy is under way."
+  },
+  {
+    "doc_id": "DOC-0140",
+    "deal_id": "D-022",
+    "doc_type": "stock_transfer_agreement",
+    "title": "Stock Transfer Agreement",
+    "date": "2026-11-09",
+    "party_id": null,
+    "text": "STOCK TRANSFER AGREEMENT\nCompany: Zephyrine Bio, Inc.\nSeller: Yusuf Delacroix-Byrne\nPurchaser: Imogen Waverley\nNumber of Shares: 7,000 shares of Common Stock\nPrice per Share: $17.90\nAggregate Purchase Price: $125,300.00\nThe Purchaser represents that it is acquiring the shares for investment and not with a view to distribution, and acknowledges that the shares are restricted securities.\nExecuted by the Seller and the Purchaser on 2026-11-09."
+  },
+  {
+    "doc_id": "DOC-0141",
+    "deal_id": "D-022",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-11-13",
+    "party_id": "P-055",
+    "text": "KYC verification for Yusuf Delacroix-Byrne: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-11-13."
+  },
+  {
+    "doc_id": "DOC-0142",
+    "deal_id": "D-022",
+    "doc_type": "proof_of_ownership",
+    "title": "Evidence of ownership",
+    "date": "2026-11-13",
+    "party_id": "P-055",
+    "text": "Holding statement for Yusuf Delacroix-Byrne: 12,000 shares of Common Stock of Zephyrine Bio, Inc., book-entry, issued on exercise of options. Statement date: 2026-11-13."
+  },
+  {
+    "doc_id": "DOC-0143",
+    "deal_id": "D-022",
+    "doc_type": "stock_power",
+    "title": "Stock power",
+    "date": "2026-11-13",
+    "party_id": "P-055",
+    "text": "STOCK POWER AND ASSIGNMENT SEPARATE FROM CERTIFICATE\nFor value received, Yusuf Delacroix-Byrne assigns and transfers unto the transferee named in the Stock Transfer Agreement 7,000 shares of Common Stock of Zephyrine Bio, Inc., and appoints the Company's secretary as attorney to transfer the shares on the books of the Company.\nDated: 2026-11-13\nSignature: /s/ Yusuf Delacroix-Byrne"
+  },
+  {
+    "doc_id": "DOC-0144",
+    "deal_id": "D-022",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-11-13",
+    "party_id": "P-055",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Yusuf Delacroix-Byrne. U.S. person: yes. Signed: 2026-11-13."
+  },
+  {
+    "doc_id": "DOC-0145",
+    "deal_id": "D-022",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-11-16",
+    "party_id": "P-056",
+    "text": "KYC verification for Imogen Waverley: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-11-16."
+  },
+  {
+    "doc_id": "DOC-0146",
+    "deal_id": "D-022",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-11-16",
+    "party_id": "P-056",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Imogen Waverley. U.S. person: yes. Signed: 2026-11-16."
+  },
+  {
+    "doc_id": "DOC-0147",
+    "deal_id": "D-022",
+    "doc_type": "accreditation_letter",
+    "title": "Accredited investor verification letter",
+    "date": "2026-07-20",
+    "party_id": "P-056",
+    "text": "ACCREDITED INVESTOR VERIFICATION\nDate: 2026-07-20\nWe have taken reasonable steps to verify that Imogen Waverley is an accredited investor under Rule 501(a) of Regulation D, based on a review of tax returns for the two most recent years. This letter may be relied on for 90 days from its date.\n- Wrenfield CPA Group LLP"
+  },
+  {
+    "doc_id": "DOC-0148",
+    "deal_id": "D-022",
+    "doc_type": "joinder",
+    "title": "Joinder agreement",
+    "date": "2026-11-16",
+    "party_id": "P-056",
+    "text": "JOINDER\nImogen Waverley agrees to be bound by the Zephyrine Bio, Inc. Right of First Refusal and Co-Sale Agreement and Voting Agreement as a Key Holder.\nDated: 2026-11-16"
+  },
+  {
+    "doc_id": "DOC-0149",
+    "deal_id": "D-023",
+    "doc_type": "share_transfer_notice",
+    "title": "Share Transfer Notice (Vantorra)",
+    "date": "2026-11-19",
+    "party_id": null,
+    "text": "SHARE TRANSFER NOTICE\nCompany: Vantorra Robotics, Inc.\nSeller: Priya Halvorsen\nProposed Transferee: Cindervale Strategic Investments LLC\nNumber of Shares: 9,000 shares of Common Stock\nPrice per Share: $31.00\nAggregate Purchase Price: $279,000.00\nConsideration: cash\nProposed closing date: to be agreed after the ROFR process\nSigned by the Seller and the Proposed Transferee on 2026-11-19."
+  },
+  {
+    "doc_id": "DOC-0150",
+    "deal_id": "D-024",
+    "doc_type": "share_transfer_notice",
+    "title": "Share Transfer Notice (Zephyrine)",
+    "date": "2026-11-19",
+    "party_id": null,
+    "text": "SHARE TRANSFER NOTICE\nCompany: Zephyrine Bio, Inc.\nSeller: Leander Whitlock\nProposed Transferee: Northgate Opportunities SPV IV, LLC\nNumber of Shares: 8,000 shares of Common Stock\nPrice per Share: $18.00\nAggregate Purchase Price: $144,000.00\nConsideration: cash\nProposed closing date: to be agreed after the ROFR process\nSigned by the Seller and the Proposed Transferee on 2026-11-19."
+  },
+  {
+    "doc_id": "DOC-0151",
+    "deal_id": "D-025",
+    "doc_type": "share_transfer_notice",
+    "title": "Share Transfer Notice (Brindlecore)",
+    "date": "2026-10-13",
+    "party_id": null,
+    "text": "SHARE TRANSFER NOTICE\nCompany: Brindlecore Materials, Inc.\nSeller: Gideon Farrowe\nProposed Transferee: Ines Calloway\nNumber of Shares: 8,000 shares of Common Stock\nPrice per Share: $18.40\nAggregate Purchase Price: $147,200.00\nConsideration: cash\nProposed closing date: to be agreed after the ROFR process\nSigned by the Seller and the Proposed Transferee on 2026-10-13."
+  },
+  {
+    "doc_id": "DOC-0152",
+    "deal_id": "D-026",
+    "doc_type": "share_transfer_notice",
+    "title": "Share Transfer Notice (Brindlecore)",
+    "date": "2026-09-02",
+    "party_id": null,
+    "text": "SHARE TRANSFER NOTICE\nCompany: Brindlecore Materials, Inc.\nSeller: Rupert Ellingsworth\nProposed Transferee: Delphine Okoro-Marsh\nNumber of Shares: 7,000 shares of Common Stock\nPrice per Share: $21.50\nAggregate Purchase Price: $150,500.00\nConsideration: cash\nProposed closing date: to be agreed after the ROFR process\nSigned by the Seller and the Proposed Transferee on 2026-09-02."
+  },
+  {
+    "doc_id": "DOC-0153",
+    "deal_id": "D-026",
+    "doc_type": "issuer_acknowledgment",
+    "title": "Issuer acknowledgment of Transfer Notice",
+    "date": "2026-09-09",
+    "party_id": "P-005",
+    "text": "Brindlecore Materials, Inc. acknowledges receipt on 2026-09-09 of the Transfer Notice from Rupert Ellingsworth for 7,000 shares. The Company's review under its Transfer Policy is under way."
+  },
+  {
+    "doc_id": "DOC-0154",
+    "deal_id": "D-026",
+    "doc_type": "stock_transfer_agreement",
+    "title": "Stock Transfer Agreement",
+    "date": "2026-11-02",
+    "party_id": null,
+    "text": "STOCK TRANSFER AGREEMENT\nCompany: Brindlecore Materials, Inc.\nSeller: Rupert Ellingsworth\nPurchaser: Delphine Okoro-Marsh\nNumber of Shares: 7,000 shares of Common Stock\nPrice per Share: $21.50\nAggregate Purchase Price: $150,500.00\nThe Purchaser represents that it is acquiring the shares for investment and not with a view to distribution, and acknowledges that the shares are restricted securities.\nExecuted by the Seller and the Purchaser on 2026-11-02."
+  },
+  {
+    "doc_id": "DOC-0155",
+    "deal_id": "D-026",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-11-09",
+    "party_id": "P-063",
+    "text": "KYC verification for Rupert Ellingsworth: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-11-09."
+  },
+  {
+    "doc_id": "DOC-0156",
+    "deal_id": "D-026",
+    "doc_type": "proof_of_ownership",
+    "title": "Evidence of ownership",
+    "date": "2026-11-09",
+    "party_id": "P-063",
+    "text": "Holding statement for Rupert Ellingsworth: 12,000 shares of Common Stock of Brindlecore Materials, Inc., book-entry, issued on exercise of options. Statement date: 2026-11-09."
+  },
+  {
+    "doc_id": "DOC-0157",
+    "deal_id": "D-026",
+    "doc_type": "stock_power",
+    "title": "Stock power",
+    "date": "2026-11-09",
+    "party_id": "P-063",
+    "text": "STOCK POWER AND ASSIGNMENT SEPARATE FROM CERTIFICATE\nFor value received, Rupert Ellingsworth assigns and transfers unto the transferee named in the Stock Transfer Agreement 7,000 shares of Common Stock of Brindlecore Materials, Inc., and appoints the Company's secretary as attorney to transfer the shares on the books of the Company.\nDated: 2026-11-09\nSignature: /s/ Rupert Ellingsworth"
+  },
+  {
+    "doc_id": "DOC-0158",
+    "deal_id": "D-026",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-11-09",
+    "party_id": "P-063",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Rupert Ellingsworth. U.S. person: yes. Signed: 2026-11-09."
+  },
+  {
+    "doc_id": "DOC-0159",
+    "deal_id": "D-026",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-11-06",
+    "party_id": "P-064",
+    "text": "KYC verification for Delphine Okoro-Marsh: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-11-06."
+  },
+  {
+    "doc_id": "DOC-0160",
+    "deal_id": "D-026",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-11-06",
+    "party_id": "P-064",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Delphine Okoro-Marsh. U.S. person: yes. Signed: 2026-11-06."
+  },
+  {
+    "doc_id": "DOC-0161",
+    "deal_id": "D-026",
+    "doc_type": "accreditation_letter",
+    "title": "Accredited investor verification letter",
+    "date": "2026-10-02",
+    "party_id": "P-064",
+    "text": "ACCREDITED INVESTOR VERIFICATION\nDate: 2026-10-02\nWe have taken reasonable steps to verify that Delphine Okoro-Marsh is an accredited investor under Rule 501(a) of Regulation D, based on a review of tax returns for the two most recent years. This letter may be relied on for 90 days from its date.\n- Wrenfield CPA Group LLP"
+  },
+  {
+    "doc_id": "DOC-0162",
+    "deal_id": "D-027",
+    "doc_type": "share_transfer_notice",
+    "title": "Share Transfer Notice (Sorrelvane)",
+    "date": "2026-09-15",
+    "party_id": null,
+    "text": "SHARE TRANSFER NOTICE\nCompany: Sorrelvane Foods, Inc.\nSeller: Caspian Lowry\nProposed Transferee: Meredith Sandoval-Kerr\nNumber of Shares: 9,000 shares of Common Stock\nPrice per Share: $19.50\nAggregate Purchase Price: $175,500.00\nConsideration: cash\nProposed closing date: to be agreed after the ROFR process\nSigned by the Seller and the Proposed Transferee on 2026-09-15."
+  },
+  {
+    "doc_id": "DOC-0163",
+    "deal_id": "D-027",
+    "doc_type": "issuer_acknowledgment",
+    "title": "Issuer acknowledgment of Transfer Notice",
+    "date": "2026-09-21",
+    "party_id": "P-008",
+    "text": "Sorrelvane Foods, Inc. acknowledges receipt on 2026-09-21 of the Transfer Notice from Caspian Lowry for 9,000 shares. The Company's review under its Transfer Policy is under way."
+  },
+  {
+    "doc_id": "DOC-0164",
+    "deal_id": "D-027",
+    "doc_type": "stock_transfer_agreement",
+    "title": "Stock Transfer Agreement",
+    "date": "2026-10-26",
+    "party_id": null,
+    "text": "STOCK TRANSFER AGREEMENT\nCompany: Sorrelvane Foods, Inc.\nSeller: Caspian Lowry\nPurchaser: Meredith Sandoval-Kerr\nNumber of Shares: 9,000 shares of Common Stock\nPrice per Share: $19.50\nAggregate Purchase Price: $175,500.00\nThe Purchaser represents that it is acquiring the shares for investment and not with a view to distribution, and acknowledges that the shares are restricted securities.\nExecuted by the Seller and the Purchaser on 2026-10-26."
+  },
+  {
+    "doc_id": "DOC-0165",
+    "deal_id": "D-027",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-11-02",
+    "party_id": "P-065",
+    "text": "KYC verification for Caspian Lowry: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-11-02."
+  },
+  {
+    "doc_id": "DOC-0166",
+    "deal_id": "D-027",
+    "doc_type": "proof_of_ownership",
+    "title": "Evidence of ownership",
+    "date": "2026-11-02",
+    "party_id": "P-065",
+    "text": "Holding statement for Caspian Lowry: 14,000 shares of Common Stock of Sorrelvane Foods, Inc., book-entry, issued on exercise of options. Statement date: 2026-11-02."
+  },
+  {
+    "doc_id": "DOC-0167",
+    "deal_id": "D-027",
+    "doc_type": "stock_power",
+    "title": "Stock power",
+    "date": "2026-11-02",
+    "party_id": "P-065",
+    "text": "STOCK POWER AND ASSIGNMENT SEPARATE FROM CERTIFICATE\nFor value received, Caspian Lowry assigns and transfers unto the transferee named in the Stock Transfer Agreement 9,000 shares of Common Stock of Sorrelvane Foods, Inc., and appoints the Company's secretary as attorney to transfer the shares on the books of the Company.\nDated: 2026-11-02\nSignature: /s/ Caspian Lowry"
+  },
+  {
+    "doc_id": "DOC-0168",
+    "deal_id": "D-027",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-11-02",
+    "party_id": "P-065",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Caspian Lowry. U.S. person: yes. Signed: 2026-11-02."
+  },
+  {
+    "doc_id": "DOC-0169",
+    "deal_id": "D-027",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-11-03",
+    "party_id": "P-066",
+    "text": "KYC verification for Meredith Sandoval-Kerr: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-11-03."
+  },
+  {
+    "doc_id": "DOC-0170",
+    "deal_id": "D-027",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-11-03",
+    "party_id": "P-066",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Meredith Sandoval-Kerr. U.S. person: yes. Signed: 2026-11-03."
+  },
+  {
+    "doc_id": "DOC-0171",
+    "deal_id": "D-027",
+    "doc_type": "accreditation_letter",
+    "title": "Accredited investor verification letter",
+    "date": "2026-09-10",
+    "party_id": "P-066",
+    "text": "ACCREDITED INVESTOR VERIFICATION\nDate: 2026-09-10\nWe have taken reasonable steps to verify that Meredith Sandoval-Kerr is an accredited investor under Rule 501(a) of Regulation D, based on a review of tax returns for the two most recent years. This letter may be relied on for 90 days from its date.\n- Wrenfield CPA Group LLP"
+  },
+  {
+    "doc_id": "DOC-0172",
+    "deal_id": "D-028",
+    "doc_type": "share_transfer_notice",
+    "title": "Share Transfer Notice (Quorbit)",
+    "date": "2026-09-10",
+    "party_id": null,
+    "text": "SHARE TRANSFER NOTICE\nCompany: Quorbit Space Systems, Inc.\nSeller: Harriet Okafor-Linde\nProposed Transferee: Bastian Quayle\nNumber of Shares: 4,000 shares of Common Stock\nPrice per Share: $46.00\nAggregate Purchase Price: $184,000.00\nConsideration: cash\nProposed closing date: to be agreed after the ROFR process\nSigned by the Seller and the Proposed Transferee on 2026-09-10."
+  },
+  {
+    "doc_id": "DOC-0173",
+    "deal_id": "D-028",
+    "doc_type": "issuer_acknowledgment",
+    "title": "Issuer acknowledgment of Transfer Notice",
+    "date": "2026-09-15",
+    "party_id": "P-009",
+    "text": "Quorbit Space Systems, Inc. acknowledges receipt on 2026-09-15 of the Transfer Notice from Harriet Okafor-Linde for 4,000 shares. The Company's review under its Transfer Policy is under way."
+  },
+  {
+    "doc_id": "DOC-0174",
+    "deal_id": "D-028",
+    "doc_type": "stock_transfer_agreement",
+    "title": "Stock Transfer Agreement",
+    "date": "2026-11-02",
+    "party_id": null,
+    "text": "STOCK TRANSFER AGREEMENT\nCompany: Quorbit Space Systems, Inc.\nSeller: Harriet Okafor-Linde\nPurchaser: Bastian Quayle\nNumber of Shares: 4,000 shares of Common Stock\nPrice per Share: $46.00\nAggregate Purchase Price: $184,000.00\nThe Purchaser represents that it is acquiring the shares for investment and not with a view to distribution, and acknowledges that the shares are restricted securities.\nExecuted by the Seller and the Purchaser on 2026-11-02."
+  },
+  {
+    "doc_id": "DOC-0175",
+    "deal_id": "D-028",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-11-10",
+    "party_id": "P-067",
+    "text": "KYC verification for Harriet Okafor-Linde: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-11-10."
+  },
+  {
+    "doc_id": "DOC-0176",
+    "deal_id": "D-028",
+    "doc_type": "proof_of_ownership",
+    "title": "Evidence of ownership",
+    "date": "2026-11-10",
+    "party_id": "P-067",
+    "text": "Holding statement for Harriet Okafor-Linde: 9,000 shares of Common Stock of Quorbit Space Systems, Inc., book-entry, issued on exercise of options. Statement date: 2026-11-10."
+  },
+  {
+    "doc_id": "DOC-0177",
+    "deal_id": "D-028",
+    "doc_type": "stock_power",
+    "title": "Stock power",
+    "date": "2026-11-10",
+    "party_id": "P-067",
+    "text": "STOCK POWER AND ASSIGNMENT SEPARATE FROM CERTIFICATE\nFor value received, Harriet Okafor-Linde assigns and transfers unto the transferee named in the Stock Transfer Agreement 4,000 shares of Common Stock of Quorbit Space Systems, Inc., and appoints the Company's secretary as attorney to transfer the shares on the books of the Company.\nDated: 2026-11-10\nSignature: /s/ Harriet Okafor-Linde"
+  },
+  {
+    "doc_id": "DOC-0178",
+    "deal_id": "D-028",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-11-10",
+    "party_id": "P-067",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Harriet Okafor-Linde. U.S. person: yes. Signed: 2026-11-10."
+  },
+  {
+    "doc_id": "DOC-0179",
+    "deal_id": "D-028",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-11-09",
+    "party_id": "P-068",
+    "text": "KYC verification for Bastian Quayle: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-11-09."
+  },
+  {
+    "doc_id": "DOC-0180",
+    "deal_id": "D-028",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-11-09",
+    "party_id": "P-068",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Bastian Quayle. U.S. person: yes. Signed: 2026-11-09."
+  },
+  {
+    "doc_id": "DOC-0181",
+    "deal_id": "D-028",
+    "doc_type": "accreditation_letter",
+    "title": "Accredited investor verification letter",
+    "date": "2026-10-16",
+    "party_id": "P-068",
+    "text": "ACCREDITED INVESTOR VERIFICATION\nDate: 2026-10-16\nWe have taken reasonable steps to verify that Bastian Quayle is an accredited investor under Rule 501(a) of Regulation D, based on a review of tax returns for the two most recent years. This letter may be relied on for 90 days from its date.\n- Wrenfield CPA Group LLP"
+  },
+  {
+    "doc_id": "DOC-0182",
+    "deal_id": "D-028",
+    "doc_type": "joinder",
+    "title": "Joinder agreement",
+    "date": "2026-11-09",
+    "party_id": "P-068",
+    "text": "JOINDER\nBastian Quayle agrees to be bound by the Quorbit Space Systems, Inc. Right of First Refusal and Co-Sale Agreement and Voting Agreement as a Key Holder.\nDated: 2026-11-09"
+  },
+  {
+    "doc_id": "DOC-0183",
+    "deal_id": "D-029",
+    "doc_type": "share_transfer_notice",
+    "title": "Share Transfer Notice (Sorrelvane)",
+    "date": "2026-10-28",
+    "party_id": null,
+    "text": "SHARE TRANSFER NOTICE\nCompany: Sorrelvane Foods, Inc.\nSeller: Ignatius Fairweather\nProposed Transferee: Philippa Draycott\nNumber of Shares: 7,000 shares of Common Stock\nPrice per Share: $23.50\nAggregate Purchase Price: $164,500.00\nConsideration: cash\nProposed closing date: to be agreed after the ROFR process\nSigned by the Seller and the Proposed Transferee on 2026-10-28."
+  },
+  {
+    "doc_id": "DOC-0184",
+    "deal_id": "D-029",
+    "doc_type": "rofr_waiver",
+    "title": "Waiver of right of first refusal",
+    "date": "2026-11-25",
+    "party_id": "P-008",
+    "text": "WAIVER OF RIGHT OF FIRST REFUSAL\nSorrelvane Foods, Inc. hereby waives its right of first refusal under Section 3 of its Transfer Policy with respect to the transfer of 7,000 shares by Ignatius Fairweather to Philippa Draycott described in the Transfer Notice. No Major Investor secondary right applies.\nSigned: /s/ Chief Financial Officer, Sorrelvane Foods, Inc.\nDate: 2026-11-25"
+  },
+  {
+    "doc_id": "DOC-0185",
+    "deal_id": "D-030",
+    "doc_type": "share_transfer_notice",
+    "title": "Share Transfer Notice (Orrinwave)",
+    "date": "2026-10-22",
+    "party_id": null,
+    "text": "SHARE TRANSFER NOTICE\nCompany: Orrinwave Health, Inc.\nSeller: Fiona Marchetti-Dale\nProposed Transferee: Leopold Havisham\nNumber of Shares: 3,500 shares of Common Stock\nPrice per Share: $52.00\nAggregate Purchase Price: $182,000.00\nConsideration: cash\nProposed closing date: to be agreed after the ROFR process\nSigned by the Seller and the Proposed Transferee on 2026-10-22."
+  },
+  {
+    "doc_id": "DOC-0186",
+    "deal_id": "D-030",
+    "doc_type": "issuer_acknowledgment",
+    "title": "Issuer acknowledgment of Transfer Notice",
+    "date": "2026-10-27",
+    "party_id": "P-003",
+    "text": "Orrinwave Health, Inc. acknowledges receipt on 2026-10-27 of the Transfer Notice from Fiona Marchetti-Dale for 3,500 shares. The Company's review under its Transfer Policy is under way."
+  },
+  {
+    "doc_id": "DOC-0187",
+    "deal_id": "D-030",
+    "doc_type": "stock_transfer_agreement",
+    "title": "Stock Transfer Agreement",
+    "date": "2026-11-27",
+    "party_id": null,
+    "text": "STOCK TRANSFER AGREEMENT\nCompany: Orrinwave Health, Inc.\nSeller: Fiona Marchetti-Dale\nPurchaser: Leopold Havisham\nNumber of Shares: 3,500 shares of Common Stock\nPrice per Share: $52.00\nAggregate Purchase Price: $182,000.00\nThe Purchaser represents that it is acquiring the shares for investment and not with a view to distribution, and acknowledges that the shares are restricted securities.\nExecuted by the Seller and the Purchaser on 2026-11-27."
+  },
+  {
+    "doc_id": "DOC-0188",
+    "deal_id": "D-030",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-11-27",
+    "party_id": "P-071",
+    "text": "KYC verification for Fiona Marchetti-Dale: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-11-27."
+  },
+  {
+    "doc_id": "DOC-0189",
+    "deal_id": "D-030",
+    "doc_type": "proof_of_ownership",
+    "title": "Evidence of ownership",
+    "date": "2026-11-27",
+    "party_id": "P-071",
+    "text": "Holding statement for Fiona Marchetti-Dale: 8,500 shares of Common Stock of Orrinwave Health, Inc., book-entry, issued on exercise of options. Statement date: 2026-11-27."
+  },
+  {
+    "doc_id": "DOC-0190",
+    "deal_id": "D-030",
+    "doc_type": "stock_power",
+    "title": "Stock power",
+    "date": "2026-11-27",
+    "party_id": "P-071",
+    "text": "STOCK POWER AND ASSIGNMENT SEPARATE FROM CERTIFICATE\nFor value received, Fiona Marchetti-Dale assigns and transfers unto the transferee named in the Stock Transfer Agreement 3,500 shares of Common Stock of Orrinwave Health, Inc., and appoints the Company's secretary as attorney to transfer the shares on the books of the Company.\nDated: 2026-11-27\nSignature: /s/ Fiona Marchetti-Dale"
+  },
+  {
+    "doc_id": "DOC-0191",
+    "deal_id": "D-030",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-11-27",
+    "party_id": "P-071",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Fiona Marchetti-Dale. U.S. person: yes. Signed: 2026-11-27."
+  },
+  {
+    "doc_id": "DOC-0192",
+    "deal_id": "D-030",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-11-27",
+    "party_id": "P-072",
+    "text": "KYC verification for Leopold Havisham: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-11-27."
+  },
+  {
+    "doc_id": "DOC-0193",
+    "deal_id": "D-030",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-11-27",
+    "party_id": "P-072",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Leopold Havisham. U.S. person: yes. Signed: 2026-11-27."
+  },
+  {
+    "doc_id": "DOC-0194",
+    "deal_id": "D-030",
+    "doc_type": "accreditation_letter",
+    "title": "Accredited investor verification letter",
+    "date": "2026-10-19",
+    "party_id": "P-072",
+    "text": "ACCREDITED INVESTOR VERIFICATION\nDate: 2026-10-19\nWe have taken reasonable steps to verify that Leopold Havisham is an accredited investor under Rule 501(a) of Regulation D, based on a review of tax returns for the two most recent years. This letter may be relied on for 90 days from its date.\n- Wrenfield CPA Group LLP"
+  },
+  {
+    "doc_id": "DOC-0195",
+    "deal_id": "D-030",
+    "doc_type": "joinder",
+    "title": "Joinder agreement",
+    "date": "2026-11-27",
+    "party_id": "P-072",
+    "text": "JOINDER\nLeopold Havisham agrees to be bound by the Orrinwave Health, Inc. Right of First Refusal and Co-Sale Agreement and Voting Agreement as a Key Holder.\nDated: 2026-11-27"
+  },
+  {
+    "doc_id": "DOC-0196",
+    "deal_id": "D-031",
+    "doc_type": "share_transfer_notice",
+    "title": "Share Transfer Notice (Kelpfield)",
+    "date": "2026-11-05",
+    "party_id": null,
+    "text": "SHARE TRANSFER NOTICE\nCompany: Kelpfield Energy, Inc.\nSeller: Ambrose Kilbride\nProposed Transferee: Seraphina Doyle-Ncube\nNumber of Shares: 10,000 shares of Common Stock\nPrice per Share: $42.00\nAggregate Purchase Price: $420,000.00\nConsideration: cash\nProposed closing date: 2026-12-10\nSigned by the Seller and the Proposed Transferee on 2026-11-05."
+  },
+  {
+    "doc_id": "DOC-0197",
+    "deal_id": "D-031",
+    "doc_type": "issuer_acknowledgment",
+    "title": "Issuer acknowledgment of Transfer Notice",
+    "date": "2026-11-10",
+    "party_id": "P-002",
+    "text": "Kelpfield Energy, Inc. acknowledges receipt on 2026-11-10 of the Transfer Notice from Ambrose Kilbride for 10,000 shares. The Company's review under its Transfer Policy is under way."
+  },
+  {
+    "doc_id": "DOC-0198",
+    "deal_id": "D-032",
+    "doc_type": "share_transfer_notice",
+    "title": "Share Transfer Notice (Halcyra)",
+    "date": "2026-11-05",
+    "party_id": null,
+    "text": "SHARE TRANSFER NOTICE\nCompany: Halcyra Payments, Inc.\nSeller: Clement Rasmussen-Oyelaran\nProposed Transferee: Beatrix Quell\nNumber of Shares: 6,000 shares of Common Stock\nPrice per Share: $96.00\nAggregate Purchase Price: $576,000.00\nConsideration: cash\nProposed closing date: to be agreed after the ROFR process\nSigned by the Seller and the Proposed Transferee on 2026-11-05."
+  },
+  {
+    "doc_id": "DOC-0199",
+    "deal_id": "D-032",
+    "doc_type": "issuer_acknowledgment",
+    "title": "Issuer acknowledgment of Transfer Notice",
+    "date": "2026-11-10",
+    "party_id": "P-006",
+    "text": "Halcyra Payments, Inc. acknowledges receipt on 2026-11-10 of the Transfer Notice from Clement Rasmussen-Oyelaran for 6,000 shares. The Company's review under its Transfer Policy is under way."
+  },
+  {
+    "doc_id": "DOC-0200",
+    "deal_id": "D-032",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-11-23",
+    "party_id": "P-075",
+    "text": "KYC verification for Clement Rasmussen-Oyelaran: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-11-23."
+  },
+  {
+    "doc_id": "DOC-0201",
+    "deal_id": "D-032",
+    "doc_type": "proof_of_ownership",
+    "title": "Evidence of ownership",
+    "date": "2026-11-23",
+    "party_id": "P-075",
+    "text": "Holding statement for Clement Rasmussen-Oyelaran: 11,000 shares of Common Stock of Halcyra Payments, Inc., book-entry, issued on exercise of options. Statement date: 2026-11-23."
+  },
+  {
+    "doc_id": "DOC-0202",
+    "deal_id": "D-032",
+    "doc_type": "stock_power",
+    "title": "Stock power",
+    "date": "2026-11-23",
+    "party_id": "P-075",
+    "text": "STOCK POWER AND ASSIGNMENT SEPARATE FROM CERTIFICATE\nFor value received, Clement Rasmussen-Oyelaran assigns and transfers unto the transferee named in the Stock Transfer Agreement 6,000 shares of Common Stock of Halcyra Payments, Inc., and appoints the Company's secretary as attorney to transfer the shares on the books of the Company.\nDated: 2026-11-23\nSignature: /s/ Clement Rasmussen-Oyelaran"
+  },
+  {
+    "doc_id": "DOC-0203",
+    "deal_id": "D-032",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-11-23",
+    "party_id": "P-075",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Clement Rasmussen-Oyelaran. U.S. person: yes. Signed: 2026-11-23."
+  },
+  {
+    "doc_id": "DOC-0204",
+    "deal_id": "D-032",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-11-24",
+    "party_id": "P-076",
+    "text": "KYC verification for Beatrix Quell: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-11-24."
+  },
+  {
+    "doc_id": "DOC-0205",
+    "deal_id": "D-032",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-11-24",
+    "party_id": "P-076",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Beatrix Quell. U.S. person: yes. Signed: 2026-11-24."
+  },
+  {
+    "doc_id": "DOC-0206",
+    "deal_id": "D-032",
+    "doc_type": "accreditation_letter",
+    "title": "Accredited investor verification letter",
+    "date": "2026-10-22",
+    "party_id": "P-076",
+    "text": "ACCREDITED INVESTOR VERIFICATION\nDate: 2026-10-22\nWe have taken reasonable steps to verify that Beatrix Quell is an accredited investor under Rule 501(a) of Regulation D, based on a review of tax returns for the two most recent years. This letter may be relied on for 90 days from its date.\n- Wrenfield CPA Group LLP"
+  },
+  {
+    "doc_id": "DOC-0207",
+    "deal_id": "D-033",
+    "doc_type": "share_transfer_notice",
+    "title": "Share Transfer Notice (Brindlecore)",
+    "date": "2026-09-10",
+    "party_id": null,
+    "text": "SHARE TRANSFER NOTICE\nCompany: Brindlecore Materials, Inc.\nSeller: Edmund Larkspur-Vance\nProposed Transferee: Ironmere Growth Fund II, L.P.\nNumber of Shares: 12,000 shares of Common Stock\nPrice per Share: $22.75\nAggregate Purchase Price: $273,000.00\nConsideration: cash\nProposed closing date: to be agreed after the ROFR process\nSigned by the Seller and the Proposed Transferee on 2026-09-10."
+  },
+  {
+    "doc_id": "DOC-0208",
+    "deal_id": "D-033",
+    "doc_type": "issuer_acknowledgment",
+    "title": "Issuer acknowledgment of Transfer Notice",
+    "date": "2026-09-15",
+    "party_id": "P-005",
+    "text": "Brindlecore Materials, Inc. acknowledges receipt on 2026-09-15 of the Transfer Notice from Edmund Larkspur-Vance for 12,000 shares. The Company's review under its Transfer Policy is under way."
+  },
+  {
+    "doc_id": "DOC-0209",
+    "deal_id": "D-033",
+    "doc_type": "stock_transfer_agreement",
+    "title": "Stock Transfer Agreement",
+    "date": "2026-11-02",
+    "party_id": null,
+    "text": "STOCK TRANSFER AGREEMENT\nCompany: Brindlecore Materials, Inc.\nSeller: Edmund Larkspur-Vance\nPurchaser: Ironmere Growth Fund II, L.P.\nNumber of Shares: 12,000 shares of Common Stock\nPrice per Share: $22.75\nAggregate Purchase Price: $273,000.00\nThe Purchaser represents that it is acquiring the shares for investment and not with a view to distribution, and acknowledges that the shares are restricted securities.\nExecuted by the Seller and the Purchaser on 2026-11-02."
+  },
+  {
+    "doc_id": "DOC-0210",
+    "deal_id": "D-033",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-11-09",
+    "party_id": "P-077",
+    "text": "KYC verification for Edmund Larkspur-Vance: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-11-09."
+  },
+  {
+    "doc_id": "DOC-0211",
+    "deal_id": "D-033",
+    "doc_type": "proof_of_ownership",
+    "title": "Evidence of ownership",
+    "date": "2026-11-09",
+    "party_id": "P-077",
+    "text": "Holding statement for Edmund Larkspur-Vance: 17,000 shares of Common Stock of Brindlecore Materials, Inc., book-entry, issued on exercise of options. Statement date: 2026-11-09."
+  },
+  {
+    "doc_id": "DOC-0212",
+    "deal_id": "D-033",
+    "doc_type": "stock_power",
+    "title": "Stock power",
+    "date": "2026-11-09",
+    "party_id": "P-077",
+    "text": "STOCK POWER AND ASSIGNMENT SEPARATE FROM CERTIFICATE\nFor value received, Edmund Larkspur-Vance assigns and transfers unto the transferee named in the Stock Transfer Agreement 12,000 shares of Common Stock of Brindlecore Materials, Inc., and appoints the Company's secretary as attorney to transfer the shares on the books of the Company.\nDated: 2026-11-09\nSignature: /s/ Edmund Larkspur-Vance"
+  },
+  {
+    "doc_id": "DOC-0213",
+    "deal_id": "D-033",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-11-09",
+    "party_id": "P-077",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Edmund Larkspur-Vance. U.S. person: yes. Signed: 2026-11-09."
+  },
+  {
+    "doc_id": "DOC-0214",
+    "deal_id": "D-033",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-11-06",
+    "party_id": "P-078",
+    "text": "KYC verification for Ironmere Growth Fund II, L.P.: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-11-06."
+  },
+  {
+    "doc_id": "DOC-0215",
+    "deal_id": "D-033",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-11-06",
+    "party_id": "P-078",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Ironmere Growth Fund II, L.P.. U.S. person: yes. Signed: 2026-11-06."
+  },
+  {
+    "doc_id": "DOC-0216",
+    "deal_id": "D-034",
+    "doc_type": "share_transfer_notice",
+    "title": "Share Transfer Notice (Quorbit)",
+    "date": "2026-10-14",
+    "party_id": null,
+    "text": "SHARE TRANSFER NOTICE\nCompany: Quorbit Space Systems, Inc.\nSeller: Rosalind Achterberg\nProposed Transferee: Samuel Iverholt\nNumber of Shares: 5,000 shares of Common Stock\nPrice per Share: $44.00\nAggregate Purchase Price: $220,000.00\nConsideration: cash\nProposed closing date: to be agreed after the ROFR process\nSigned by the Seller and the Proposed Transferee on 2026-10-14."
+  },
+  {
+    "doc_id": "DOC-0217",
+    "deal_id": "D-035",
+    "doc_type": "share_transfer_notice",
+    "title": "Share Transfer Notice (Nimbrath)",
+    "date": "2026-10-20",
+    "party_id": null,
+    "text": "SHARE TRANSFER NOTICE\nCompany: Nimbrath Logistics, Inc.\nSeller: Rowena Pickersgill\nProposed Transferee: Matthias Ellerby\nNumber of Shares: 12,000 shares of Common Stock\nPrice per Share: $10.50\nAggregate Purchase Price: $126,000.00\nConsideration: cash\nProposed closing date: to be agreed after the ROFR process\nSigned by the Seller and the Proposed Transferee on 2026-10-20."
+  },
+  {
+    "doc_id": "DOC-0218",
+    "deal_id": "D-035",
+    "doc_type": "rofr_waiver",
+    "title": "Waiver of right of first refusal",
+    "date": "2026-11-24",
+    "party_id": "P-007",
+    "text": "WAIVER OF RIGHT OF FIRST REFUSAL\nNimbrath Logistics, Inc. hereby waives its right of first refusal under Section 3 of its Transfer Policy with respect to the transfer of 12,000 shares by Rowena Pickersgill to Matthias Ellerby described in the Transfer Notice. No Major Investor secondary right applies.\nSigned: /s/ Chief Financial Officer, Nimbrath Logistics, Inc.\nDate: 2026-11-24"
+  },
+  {
+    "doc_id": "DOC-0219",
+    "deal_id": "D-036",
+    "doc_type": "share_transfer_notice",
+    "title": "Share Transfer Notice (Tindalux)",
+    "date": "2026-09-17",
+    "party_id": null,
+    "text": "SHARE TRANSFER NOTICE\nCompany: Tindalux Climate, Inc.\nSeller: Barnaby Kettleworth\nProposed Transferee: Ravensholt Capital Management LP\nNumber of Shares: 10,000 shares of Common Stock\nPrice per Share: $29.50\nAggregate Purchase Price: $295,000.00\nConsideration: cash\nProposed closing date: to be agreed after the ROFR process\nSigned by the Seller and the Proposed Transferee on 2026-09-17."
+  },
+  {
+    "doc_id": "DOC-0220",
+    "deal_id": "D-036",
+    "doc_type": "issuer_acknowledgment",
+    "title": "Issuer acknowledgment of Transfer Notice",
+    "date": "2026-09-22",
+    "party_id": "P-010",
+    "text": "Tindalux Climate, Inc. acknowledges receipt on 2026-09-22 of the Transfer Notice from Barnaby Kettleworth for 10,000 shares. The Company's review under its Transfer Policy is under way."
+  },
+  {
+    "doc_id": "DOC-0221",
+    "deal_id": "D-036",
+    "doc_type": "stock_transfer_agreement",
+    "title": "Stock Transfer Agreement",
+    "date": "2026-11-04",
+    "party_id": null,
+    "text": "STOCK TRANSFER AGREEMENT\nCompany: Tindalux Climate, Inc.\nSeller: Barnaby Kettleworth\nPurchaser: Ravensholt Capital Management LP\nNumber of Shares: 10,000 shares of Common Stock\nPrice per Share: $29.50\nAggregate Purchase Price: $295,000.00\nThe Purchaser represents that it is acquiring the shares for investment and not with a view to distribution, and acknowledges that the shares are restricted securities.\nExecuted by the Seller and the Purchaser on 2026-11-04."
+  },
+  {
+    "doc_id": "DOC-0222",
+    "deal_id": "D-036",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-11-12",
+    "party_id": "P-083",
+    "text": "KYC verification for Barnaby Kettleworth: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-11-12."
+  },
+  {
+    "doc_id": "DOC-0223",
+    "deal_id": "D-036",
+    "doc_type": "proof_of_ownership",
+    "title": "Evidence of ownership",
+    "date": "2026-11-12",
+    "party_id": "P-083",
+    "text": "Holding statement for Barnaby Kettleworth: 15,000 shares of Common Stock of Tindalux Climate, Inc., book-entry, issued on exercise of options. Statement date: 2026-11-12."
+  },
+  {
+    "doc_id": "DOC-0224",
+    "deal_id": "D-036",
+    "doc_type": "stock_power",
+    "title": "Stock power",
+    "date": "2026-11-12",
+    "party_id": "P-083",
+    "text": "STOCK POWER AND ASSIGNMENT SEPARATE FROM CERTIFICATE\nFor value received, Barnaby Kettleworth assigns and transfers unto the transferee named in the Stock Transfer Agreement 10,000 shares of Common Stock of Tindalux Climate, Inc., and appoints the Company's secretary as attorney to transfer the shares on the books of the Company.\nDated: 2026-11-12\nSignature: /s/ Barnaby Kettleworth"
+  },
+  {
+    "doc_id": "DOC-0225",
+    "deal_id": "D-036",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-11-12",
+    "party_id": "P-083",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Barnaby Kettleworth. U.S. person: yes. Signed: 2026-11-12."
+  },
+  {
+    "doc_id": "DOC-0226",
+    "deal_id": "D-036",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-11-10",
+    "party_id": "P-084",
+    "text": "KYC verification for Ravensholt Capital Management LP: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-11-10."
+  },
+  {
+    "doc_id": "DOC-0227",
+    "deal_id": "D-036",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-11-10",
+    "party_id": "P-084",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Ravensholt Capital Management LP. U.S. person: yes. Signed: 2026-11-10."
+  },
+  {
+    "doc_id": "DOC-0228",
+    "deal_id": "D-036",
+    "doc_type": "transfer_request_form",
+    "title": "Form TR-1 Stock Transfer Request",
+    "date": "2026-11-12",
+    "party_id": "P-083",
+    "text": "Tindalux Climate, Inc. Form TR-1 Stock Transfer Request. Transferor: Barnaby Kettleworth. Transferee: Ravensholt Capital Management LP. Shares: 10,000. Signed by both parties on 2026-11-12."
+  },
+  {
+    "doc_id": "DOC-0229",
+    "deal_id": "D-037",
+    "doc_type": "share_transfer_notice",
+    "title": "Share Transfer Notice (Lumaquill)",
+    "date": "2026-10-29",
+    "party_id": null,
+    "text": "SHARE TRANSFER NOTICE\nCompany: Lumaquill Software, Inc.\nSeller: Augustin Pellerin\nProposed Transferee: Nadia Strickland\nNumber of Shares: 10,000 shares of Common Stock\nPrice per Share: $14.60\nAggregate Purchase Price: $146,000.00\nConsideration: cash\nProposed closing date: to be agreed after the ROFR process\nSigned by the Seller and the Proposed Transferee on 2026-10-29."
+  },
+  {
+    "doc_id": "DOC-0230",
+    "deal_id": "D-037",
+    "doc_type": "issuer_acknowledgment",
+    "title": "Issuer acknowledgment of Transfer Notice",
+    "date": "2026-11-03",
+    "party_id": "P-004",
+    "text": "Lumaquill Software, Inc. acknowledges receipt on 2026-11-03 of the Transfer Notice from Augustin Pellerin for 10,000 shares. The Company's review under its Transfer Policy is under way."
+  },
+  {
+    "doc_id": "DOC-0231",
+    "deal_id": "D-037",
+    "doc_type": "stock_transfer_agreement",
+    "title": "Stock Transfer Agreement",
+    "date": "2026-11-25",
+    "party_id": null,
+    "text": "STOCK TRANSFER AGREEMENT\nCompany: Lumaquill Software, Inc.\nSeller: Augustin Pellerin\nPurchaser: Nadia Strickland\nNumber of Shares: 10,000 shares of Common Stock\nPrice per Share: $14.60\nAggregate Purchase Price: $146,000.00\nThe Purchaser represents that it is acquiring the shares for investment and not with a view to distribution, and acknowledges that the shares are restricted securities.\nExecuted by the Seller and the Purchaser on 2026-11-25."
+  },
+  {
+    "doc_id": "DOC-0232",
+    "deal_id": "D-037",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-11-27",
+    "party_id": "P-085",
+    "text": "KYC verification for Augustin Pellerin: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-11-27."
+  },
+  {
+    "doc_id": "DOC-0233",
+    "deal_id": "D-037",
+    "doc_type": "proof_of_ownership",
+    "title": "Evidence of ownership",
+    "date": "2026-11-27",
+    "party_id": "P-085",
+    "text": "Holding statement for Augustin Pellerin: 15,000 shares of Common Stock of Lumaquill Software, Inc., book-entry, issued on exercise of options. Statement date: 2026-11-27."
+  },
+  {
+    "doc_id": "DOC-0234",
+    "deal_id": "D-037",
+    "doc_type": "stock_power",
+    "title": "Stock power",
+    "date": "2026-11-27",
+    "party_id": "P-085",
+    "text": "STOCK POWER AND ASSIGNMENT SEPARATE FROM CERTIFICATE\nFor value received, Augustin Pellerin assigns and transfers unto the transferee named in the Stock Transfer Agreement 10,000 shares of Common Stock of Lumaquill Software, Inc., and appoints the Company's secretary as attorney to transfer the shares on the books of the Company.\nDated: 2026-11-27\nSignature: /s/ Augustin Pellerin"
+  },
+  {
+    "doc_id": "DOC-0235",
+    "deal_id": "D-037",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-11-27",
+    "party_id": "P-085",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Augustin Pellerin. U.S. person: yes. Signed: 2026-11-27."
+  },
+  {
+    "doc_id": "DOC-0236",
+    "deal_id": "D-037",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-11-27",
+    "party_id": "P-086",
+    "text": "KYC verification for Nadia Strickland: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-11-27."
+  },
+  {
+    "doc_id": "DOC-0237",
+    "deal_id": "D-037",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-11-27",
+    "party_id": "P-086",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Nadia Strickland. U.S. person: yes. Signed: 2026-11-27."
+  },
+  {
+    "doc_id": "DOC-0238",
+    "deal_id": "D-037",
+    "doc_type": "accreditation_letter",
+    "title": "Accredited investor verification letter",
+    "date": "2026-10-05",
+    "party_id": "P-086",
+    "text": "ACCREDITED INVESTOR VERIFICATION\nDate: 2026-10-05\nWe have taken reasonable steps to verify that Nadia Strickland is an accredited investor under Rule 501(a) of Regulation D, based on a review of tax returns for the two most recent years. This letter may be relied on for 90 days from its date.\n- Wrenfield CPA Group LLP"
+  },
+  {
+    "doc_id": "DOC-0239",
+    "deal_id": "D-037",
+    "doc_type": "transfer_request_form",
+    "title": "Form TR-1 Stock Transfer Request",
+    "date": "2026-11-27",
+    "party_id": "P-085",
+    "text": "Lumaquill Software, Inc. Form TR-1 Stock Transfer Request. Transferor: Augustin Pellerin. Transferee: Nadia Strickland. Shares: 10,000. Signed by both parties on 2026-11-27."
+  },
+  {
+    "doc_id": "DOC-0240",
+    "deal_id": "D-038",
+    "doc_type": "share_transfer_notice",
+    "title": "Share Transfer Notice (Halcyra)",
+    "date": "2026-11-19",
+    "party_id": null,
+    "text": "SHARE TRANSFER NOTICE\nCompany: Halcyra Payments, Inc.\nSeller: Gwendolyn Ashby-Torres\nProposed Transferee: Felix Okonkwo-Lindgren\nNumber of Shares: 4,000 shares of Common Stock\nPrice per Share: $95.00\nAggregate Purchase Price: $380,000.00\nConsideration: cash\nProposed closing date: to be agreed after the ROFR process\nSigned by the Seller and the Proposed Transferee on 2026-11-19."
+  },
+  {
+    "doc_id": "DOC-0241",
+    "deal_id": "D-038",
+    "doc_type": "issuer_acknowledgment",
+    "title": "Issuer acknowledgment of Transfer Notice",
+    "date": "2026-11-24",
+    "party_id": "P-006",
+    "text": "Halcyra Payments, Inc. acknowledges receipt on 2026-11-24 of the Transfer Notice from Gwendolyn Ashby-Torres for 4,000 shares. The Company's review under its Transfer Policy is under way."
+  },
+  {
+    "doc_id": "DOC-0242",
+    "deal_id": "D-039",
+    "doc_type": "share_transfer_notice",
+    "title": "Share Transfer Notice (Kelpfield)",
+    "date": "2026-11-12",
+    "party_id": null,
+    "text": "SHARE TRANSFER NOTICE\nCompany: Kelpfield Energy, Inc.\nSeller: Percival Ondaatje-Reyes\nProposed Transferee: Talia Montclair\nNumber of Shares: 8,000 shares of Common Stock\nPrice per Share: $37.50\nAggregate Purchase Price: $300,000.00\nConsideration: cash\nProposed closing date: to be agreed after the ROFR process\nSigned by the Seller and the Proposed Transferee on 2026-11-12."
+  },
+  {
+    "doc_id": "DOC-0243",
+    "deal_id": "D-039",
+    "doc_type": "issuer_acknowledgment",
+    "title": "Issuer acknowledgment of Transfer Notice",
+    "date": "2026-11-17",
+    "party_id": "P-002",
+    "text": "Kelpfield Energy, Inc. acknowledges receipt on 2026-11-17 of the Transfer Notice from Percival Ondaatje-Reyes for 8,000 shares. The Company's review under its Transfer Policy is under way."
+  },
+  {
+    "doc_id": "DOC-0244",
+    "deal_id": "D-040",
+    "doc_type": "share_transfer_notice",
+    "title": "Share Transfer Notice (Sorrelvane)",
+    "date": "2026-10-08",
+    "party_id": null,
+    "text": "SHARE TRANSFER NOTICE\nCompany: Sorrelvane Foods, Inc.\nSeller: Lorcan Hargreave\nProposed Transferee: Wilhelmina Strand\nNumber of Shares: 12,500 shares of Common Stock\nPrice per Share: $22.00\nAggregate Purchase Price: $275,000.00\nConsideration: cash\nProposed closing date: to be agreed after the ROFR process\nSigned by the Seller and the Proposed Transferee on 2026-10-08."
+  },
+  {
+    "doc_id": "DOC-0245",
+    "deal_id": "D-040",
+    "doc_type": "issuer_acknowledgment",
+    "title": "Issuer acknowledgment of Transfer Notice",
+    "date": "2026-10-13",
+    "party_id": "P-008",
+    "text": "Sorrelvane Foods, Inc. acknowledges receipt on 2026-10-13 of the Transfer Notice from Lorcan Hargreave for 12,500 shares. The Company's review under its Transfer Policy is under way."
+  },
+  {
+    "doc_id": "DOC-0246",
+    "deal_id": "D-040",
+    "doc_type": "stock_transfer_agreement",
+    "title": "Stock Transfer Agreement",
+    "date": "2026-11-16",
+    "party_id": null,
+    "text": "STOCK TRANSFER AGREEMENT\nCompany: Sorrelvane Foods, Inc.\nSeller: Lorcan Hargreave\nPurchaser: Wilhelmina Strand\nNumber of Shares: 12,000 shares of Common Stock\nPrice per Share: $22.00\nAggregate Purchase Price: $264,000.00\nThe Purchaser represents that it is acquiring the shares for investment and not with a view to distribution, and acknowledges that the shares are restricted securities.\nExecuted by the Seller and the Purchaser on 2026-11-16."
+  },
+  {
+    "doc_id": "DOC-0247",
+    "deal_id": "D-040",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-11-23",
+    "party_id": "P-091",
+    "text": "KYC verification for Lorcan Hargreave: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-11-23."
+  },
+  {
+    "doc_id": "DOC-0248",
+    "deal_id": "D-040",
+    "doc_type": "proof_of_ownership",
+    "title": "Evidence of ownership",
+    "date": "2026-11-23",
+    "party_id": "P-091",
+    "text": "Holding statement for Lorcan Hargreave: 17,500 shares of Common Stock of Sorrelvane Foods, Inc., book-entry, issued on exercise of options. Statement date: 2026-11-23."
+  },
+  {
+    "doc_id": "DOC-0249",
+    "deal_id": "D-040",
+    "doc_type": "stock_power",
+    "title": "Stock power",
+    "date": "2026-11-23",
+    "party_id": "P-091",
+    "text": "STOCK POWER AND ASSIGNMENT SEPARATE FROM CERTIFICATE\nFor value received, Lorcan Hargreave assigns and transfers unto the transferee named in the Stock Transfer Agreement 12,500 shares of Common Stock of Sorrelvane Foods, Inc., and appoints the Company's secretary as attorney to transfer the shares on the books of the Company.\nDated: 2026-11-23\nSignature: /s/ Lorcan Hargreave"
+  },
+  {
+    "doc_id": "DOC-0250",
+    "deal_id": "D-040",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-11-23",
+    "party_id": "P-091",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Lorcan Hargreave. U.S. person: yes. Signed: 2026-11-23."
+  },
+  {
+    "doc_id": "DOC-0251",
+    "deal_id": "D-040",
+    "doc_type": "kyc_verification",
+    "title": "KYC verification record",
+    "date": "2026-11-20",
+    "party_id": "P-092",
+    "text": "KYC verification for Wilhelmina Strand: identity, address and (for entities) beneficial owners verified; sanctions screening clear. Completed: 2026-11-20."
+  },
+  {
+    "doc_id": "DOC-0252",
+    "deal_id": "D-040",
+    "doc_type": "w9",
+    "title": "Form W-9",
+    "date": "2026-11-20",
+    "party_id": "P-092",
+    "text": "Form W-9 (Request for Taxpayer Identification Number and Certification). Name: Wilhelmina Strand. U.S. person: yes. Signed: 2026-11-20."
+  },
+  {
+    "doc_id": "DOC-0253",
+    "deal_id": "D-040",
+    "doc_type": "accreditation_letter",
+    "title": "Accredited investor verification letter",
+    "date": "2026-10-09",
+    "party_id": "P-092",
+    "text": "ACCREDITED INVESTOR VERIFICATION\nDate: 2026-10-09\nWe have taken reasonable steps to verify that Wilhelmina Strand is an accredited investor under Rule 501(a) of Regulation D, based on a review of tax returns for the two most recent years. This letter may be relied on for 90 days from its date.\n- Wrenfield CPA Group LLP"
+  }
+]

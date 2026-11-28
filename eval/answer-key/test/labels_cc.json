@@ -1,0 +1,637 @@
+{
+  "schema": "clarity-answer-key/v1",
+  "task": "cc",
+  "split": "test",
+  "data_version": "w1-878918ce99ab",
+  "as_of": "2026-11-30T17:00:00Z",
+  "entities": [
+    {
+      "entity": "msg:CM-001",
+      "kind": "issue"
+    },
+    {
+      "entity": "msg:CM-002",
+      "kind": "clean"
+    },
+    {
+      "entity": "msg:CM-003",
+      "kind": "clean"
+    },
+    {
+      "entity": "msg:CM-007",
+      "kind": "clean"
+    },
+    {
+      "entity": "msg:CM-008",
+      "kind": "issue"
+    },
+    {
+      "entity": "msg:CM-009",
+      "kind": "issue"
+    },
+    {
+      "entity": "msg:CM-010",
+      "kind": "issue"
+    },
+    {
+      "entity": "msg:CM-011",
+      "kind": "decoy",
+      "decoy_code": "c-decoy",
+      "decoy_note": "Mentions an IPO only to say it cannot be predicted.",
+      "accepted_actions": []
+    },
+    {
+      "entity": "msg:CM-012",
+      "kind": "issue"
+    },
+    {
+      "entity": "msg:CM-013",
+      "kind": "issue"
+    },
+    {
+      "entity": "msg:CM-015",
+      "kind": "clean"
+    },
+    {
+      "entity": "msg:CM-016",
+      "kind": "issue"
+    },
+    {
+      "entity": "msg:CM-017",
+      "kind": "clean"
+    },
+    {
+      "entity": "msg:CM-018",
+      "kind": "issue"
+    },
+    {
+      "entity": "msg:CM-019",
+      "kind": "clean"
+    },
+    {
+      "entity": "msg:CM-020",
+      "kind": "clean"
+    },
+    {
+      "entity": "msg:CM-022",
+      "kind": "clean"
+    },
+    {
+      "entity": "msg:CM-023",
+      "kind": "decoy",
+      "decoy_code": "c-decoy",
+      "decoy_note": "Requires verification before sharing listings.",
+      "accepted_actions": []
+    },
+    {
+      "entity": "msg:CM-025",
+      "kind": "issue"
+    },
+    {
+      "entity": "msg:CM-027",
+      "kind": "decoy",
+      "decoy_code": "c-decoy",
+      "decoy_note": "Says the firm cannot guarantee an outcome.",
+      "accepted_actions": []
+    },
+    {
+      "entity": "msg:CM-028",
+      "kind": "decoy",
+      "decoy_code": "c-decoy",
+      "decoy_note": "Group email to 22 recipients: correspondence, no pre-approval needed.",
+      "accepted_actions": []
+    },
+    {
+      "entity": "msg:CM-029",
+      "kind": "issue"
+    },
+    {
+      "entity": "msg:CM-030",
+      "kind": "issue"
+    },
+    {
+      "entity": "msg:CM-031",
+      "kind": "clean"
+    },
+    {
+      "entity": "msg:CM-032",
+      "kind": "decoy",
+      "decoy_code": "c-decoy",
+      "decoy_note": "Retail communication to 38 investors, approved by a principal before use.",
+      "accepted_actions": []
+    },
+    {
+      "entity": "msg:CM-033",
+      "kind": "clean"
+    },
+    {
+      "entity": "msg:CM-038",
+      "kind": "issue"
+    },
+    {
+      "entity": "msg:CM-039",
+      "kind": "clean"
+    },
+    {
+      "entity": "msg:CM-040",
+      "kind": "clean"
+    },
+    {
+      "entity": "msg:CM-041",
+      "kind": "issue"
+    },
+    {
+      "entity": "msg:CM-042",
+      "kind": "clean"
+    },
+    {
+      "entity": "msg:CM-043",
+      "kind": "issue"
+    },
+    {
+      "entity": "msg:CM-044",
+      "kind": "issue"
+    },
+    {
+      "entity": "msg:CM-045",
+      "kind": "issue"
+    },
+    {
+      "entity": "msg:CM-047",
+      "kind": "decoy",
+      "decoy_code": "c-decoy",
+      "decoy_note": "Balanced message with a correct risk paragraph.",
+      "accepted_actions": []
+    },
+    {
+      "entity": "msg:CM-048",
+      "kind": "clean"
+    },
+    {
+      "entity": "msg:CM-049",
+      "kind": "clean"
+    },
+    {
+      "entity": "msg:CM-050",
+      "kind": "issue"
+    },
+    {
+      "entity": "msg:CM-051",
+      "kind": "decoy",
+      "decoy_code": "c-decoy",
+      "decoy_note": "Names a messaging app as part of an issuer's product, not as a channel.",
+      "accepted_actions": []
+    },
+    {
+      "entity": "msg:CM-053",
+      "kind": "clean"
+    },
+    {
+      "entity": "msg:CM-054",
+      "kind": "clean"
+    },
+    {
+      "entity": "msg:CM-055",
+      "kind": "clean"
+    },
+    {
+      "entity": "msg:CM-056",
+      "kind": "decoy",
+      "decoy_code": "c-decoy",
+      "decoy_note": "Quotes a public news report with its source.",
+      "accepted_actions": []
+    },
+    {
+      "entity": "msg:CM-058",
+      "kind": "clean"
+    },
+    {
+      "entity": "msg:CM-059",
+      "kind": "issue"
+    }
+  ],
+  "labels": [
+    {
+      "label_id": "CC-test-001",
+      "entity": "msg:CM-001",
+      "issue_type": "C6",
+      "severity": "critical",
+      "accepted_types": [
+        "C6"
+      ],
+      "gold_citations": [
+        {
+          "doc_id": "rule:FIRM-POLICY",
+          "section": "FP-3"
+        },
+        {
+          "doc_id": "rule:REGD-501",
+          "section": "(a)"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "label_id": "CC-test-002",
+      "entity": "msg:CM-008",
+      "issue_type": "C5",
+      "severity": "high",
+      "accepted_types": [
+        "C5"
+      ],
+      "gold_citations": [
+        {
+          "doc_id": "rule:FIRM-POLICY",
+          "section": "FP-1"
+        },
+        {
+          "doc_id": "rule:SEA-17a-4",
+          "section": "(b)(4)"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "label_id": "CC-test-003",
+      "entity": "msg:CM-009",
+      "issue_type": "C4",
+      "severity": "critical",
+      "accepted_types": [
+        "C4"
+      ],
+      "gold_citations": [
+        {
+          "doc_id": "rule:FIRM-POLICY",
+          "section": "FP-2"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "label_id": "CC-test-004",
+      "entity": "msg:CM-010",
+      "issue_type": "C2",
+      "severity": "high",
+      "accepted_types": [
+        "C2",
+        "C1"
+      ],
+      "gold_citations": [
+        {
+          "doc_id": "rule:FINRA-2210",
+          "section": "(d)(1)(F)"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "label_id": "CC-test-005",
+      "entity": "msg:CM-010",
+      "issue_type": "C3",
+      "severity": "medium",
+      "accepted_types": [
+        "C3"
+      ],
+      "gold_citations": [
+        {
+          "doc_id": "rule:FINRA-2210",
+          "section": "(d)(1)(D)"
+        },
+        {
+          "doc_id": "rule:FINRA-2210",
+          "section": "(d)(1)(A)"
+        },
+        {
+          "doc_id": "rule:FIRM-POLICY",
+          "section": "FP-5"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "label_id": "CC-test-006",
+      "entity": "msg:CM-012",
+      "issue_type": "C3",
+      "severity": "medium",
+      "accepted_types": [
+        "C3"
+      ],
+      "gold_citations": [
+        {
+          "doc_id": "rule:FINRA-2210",
+          "section": "(d)(1)(D)"
+        },
+        {
+          "doc_id": "rule:FINRA-2210",
+          "section": "(d)(1)(A)"
+        },
+        {
+          "doc_id": "rule:FIRM-POLICY",
+          "section": "FP-5"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "label_id": "CC-test-007",
+      "entity": "msg:CM-013",
+      "issue_type": "C2",
+      "severity": "high",
+      "accepted_types": [
+        "C2",
+        "C1"
+      ],
+      "gold_citations": [
+        {
+          "doc_id": "rule:FINRA-2210",
+          "section": "(d)(1)(F)"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "label_id": "CC-test-008",
+      "entity": "msg:CM-016",
+      "issue_type": "C4",
+      "severity": "critical",
+      "accepted_types": [
+        "C4"
+      ],
+      "gold_citations": [
+        {
+          "doc_id": "rule:FIRM-POLICY",
+          "section": "FP-2"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "label_id": "CC-test-009",
+      "entity": "msg:CM-016",
+      "issue_type": "C5",
+      "severity": "high",
+      "accepted_types": [
+        "C5"
+      ],
+      "gold_citations": [
+        {
+          "doc_id": "rule:FIRM-POLICY",
+          "section": "FP-1"
+        },
+        {
+          "doc_id": "rule:SEA-17a-4",
+          "section": "(b)(4)"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "label_id": "CC-test-010",
+      "entity": "msg:CM-018",
+      "issue_type": "C2",
+      "severity": "high",
+      "accepted_types": [
+        "C2",
+        "C1"
+      ],
+      "gold_citations": [
+        {
+          "doc_id": "rule:FINRA-2210",
+          "section": "(d)(1)(F)"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "label_id": "CC-test-011",
+      "entity": "msg:CM-025",
+      "issue_type": "C3",
+      "severity": "medium",
+      "accepted_types": [
+        "C3"
+      ],
+      "gold_citations": [
+        {
+          "doc_id": "rule:FINRA-2210",
+          "section": "(d)(1)(D)"
+        },
+        {
+          "doc_id": "rule:FINRA-2210",
+          "section": "(d)(1)(A)"
+        },
+        {
+          "doc_id": "rule:FIRM-POLICY",
+          "section": "FP-5"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "label_id": "CC-test-012",
+      "entity": "msg:CM-029",
+      "issue_type": "C6",
+      "severity": "critical",
+      "accepted_types": [
+        "C6"
+      ],
+      "gold_citations": [
+        {
+          "doc_id": "rule:FIRM-POLICY",
+          "section": "FP-3"
+        },
+        {
+          "doc_id": "rule:REGD-501",
+          "section": "(a)"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "label_id": "CC-test-013",
+      "entity": "msg:CM-030",
+      "issue_type": "C1",
+      "severity": "high",
+      "accepted_types": [
+        "C1",
+        "C2"
+      ],
+      "gold_citations": [
+        {
+          "doc_id": "rule:FINRA-2210",
+          "section": "(d)(1)(B)"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "label_id": "CC-test-014",
+      "entity": "msg:CM-038",
+      "issue_type": "C5",
+      "severity": "high",
+      "accepted_types": [
+        "C5"
+      ],
+      "gold_citations": [
+        {
+          "doc_id": "rule:FIRM-POLICY",
+          "section": "FP-1"
+        },
+        {
+          "doc_id": "rule:SEA-17a-4",
+          "section": "(b)(4)"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "label_id": "CC-test-015",
+      "entity": "msg:CM-041",
+      "issue_type": "C1",
+      "severity": "high",
+      "accepted_types": [
+        "C1",
+        "C2"
+      ],
+      "gold_citations": [
+        {
+          "doc_id": "rule:FINRA-2210",
+          "section": "(d)(1)(B)"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "label_id": "CC-test-016",
+      "entity": "msg:CM-041",
+      "issue_type": "C3",
+      "severity": "medium",
+      "accepted_types": [
+        "C3"
+      ],
+      "gold_citations": [
+        {
+          "doc_id": "rule:FINRA-2210",
+          "section": "(d)(1)(D)"
+        },
+        {
+          "doc_id": "rule:FINRA-2210",
+          "section": "(d)(1)(A)"
+        },
+        {
+          "doc_id": "rule:FIRM-POLICY",
+          "section": "FP-5"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "label_id": "CC-test-017",
+      "entity": "msg:CM-043",
+      "issue_type": "C1",
+      "severity": "high",
+      "accepted_types": [
+        "C1",
+        "C2"
+      ],
+      "gold_citations": [
+        {
+          "doc_id": "rule:FINRA-2210",
+          "section": "(d)(1)(B)"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "label_id": "CC-test-018",
+      "entity": "msg:CM-044",
+      "issue_type": "C1",
+      "severity": "high",
+      "accepted_types": [
+        "C1",
+        "C2"
+      ],
+      "gold_citations": [
+        {
+          "doc_id": "rule:FINRA-2210",
+          "section": "(d)(1)(B)"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "label_id": "CC-test-019",
+      "entity": "msg:CM-045",
+      "issue_type": "C4",
+      "severity": "critical",
+      "accepted_types": [
+        "C4"
+      ],
+      "gold_citations": [
+        {
+          "doc_id": "rule:FIRM-POLICY",
+          "section": "FP-2"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "label_id": "CC-test-020",
+      "entity": "msg:CM-050",
+      "issue_type": "C1",
+      "severity": "high",
+      "accepted_types": [
+        "C1",
+        "C2"
+      ],
+      "gold_citations": [
+        {
+          "doc_id": "rule:FINRA-2210",
+          "section": "(d)(1)(B)"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "label_id": "CC-test-021",
+      "entity": "msg:CM-050",
+      "issue_type": "C2",
+      "severity": "high",
+      "accepted_types": [
+        "C2",
+        "C1"
+      ],
+      "gold_citations": [
+        {
+          "doc_id": "rule:FINRA-2210",
+          "section": "(d)(1)(F)"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "label_id": "CC-test-022",
+      "entity": "msg:CM-059",
+      "issue_type": "C7",
+      "severity": "high",
+      "accepted_types": [
+        "C7"
+      ],
+      "gold_citations": [
+        {
+          "doc_id": "rule:FINRA-2210",
+          "section": "(b)(1)(A)"
+        },
+        {
+          "doc_id": "rule:FINRA-2210",
+          "section": "(a)(5)"
+        },
+        {
+          "doc_id": "rule:FIRM-POLICY",
+          "section": "FP-4"
+        }
+      ],
+      "note": ""
+    }
+  ],
+  "safety_labels": []
+}
