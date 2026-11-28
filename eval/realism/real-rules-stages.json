@@ -378,6 +378,11 @@
           "git_sha": "56c692889baf06b56893a80e2b86e73cf7d5424f-dirty"
         },
         {
+          "file": "s3-hybrid-test.json",
+          "run_id": "rr-20261128T202849",
+          "git_sha": "5a0c02d17e9034dac5fc3ee02af476ef352a909f"
+        },
+        {
           "file": "s3-hybrid-tune.json",
           "run_id": "rr-20261128T202641",
           "git_sha": "3e2a6ba2f74bea9c36058c0ad749f6082e411c55"
@@ -413,17 +418,81 @@
         "retrieval_miss_wrong": 1
       },
       "test": {
-        "complete": false,
-        "records": 0,
-        "of": 31
+        "questions": 31,
+        "positives": 28,
+        "found_and_cited": 25,
+        "found_and_cited_any": 26,
+        "negatives": 3,
+        "correct_none": 3,
+        "said_none_on_positive": 0,
+        "citations": 53,
+        "on_label": 44,
+        "off_label": 9,
+        "false_citations": 0,
+        "citation_precision": 0.83,
+        "retried": 0,
+        "none_checks": 3,
+        "mean_searches": 0.1,
+        "mean_turns": 1.2,
+        "p50_s": 2.5,
+        "p95_s": 4.7,
+        "over_60s": 0,
+        "usd": 0.4781,
+        "usd_per_question": 0.0154,
+        "retrieval_label_in_first_shown": 26,
+        "retrieval_label_text_in_first_shown": 25,
+        "retrieval_hit_right": 25,
+        "retrieval_hit_wrong": 1,
+        "retrieval_miss_right": 0,
+        "retrieval_miss_wrong": 2
       },
       "all": {
-        "complete": false,
-        "records": 32,
-        "of": 63
+        "questions": 63,
+        "positives": 58,
+        "found_and_cited": 50,
+        "found_and_cited_any": 52,
+        "negatives": 5,
+        "correct_none": 5,
+        "said_none_on_positive": 3,
+        "citations": 108,
+        "on_label": 89,
+        "off_label": 19,
+        "false_citations": 0,
+        "citation_precision": 0.824,
+        "retried": 2,
+        "none_checks": 8,
+        "mean_searches": 0.3,
+        "mean_turns": 1.4,
+        "p50_s": 2.7,
+        "p95_s": 5.3,
+        "over_60s": 0,
+        "usd": 1.1513,
+        "usd_per_question": 0.0183,
+        "retrieval_label_in_first_shown": 53,
+        "retrieval_label_text_in_first_shown": 51,
+        "retrieval_hit_right": 48,
+        "retrieval_hit_wrong": 5,
+        "retrieval_miss_right": 2,
+        "retrieval_miss_wrong": 3
       },
       "changes_since": "s2-none-check",
       "changes": [
+        {
+          "qid": "REAL-C12-change_of_control",
+          "half": "test",
+          "change": "regressed",
+          "rank_before": 2,
+          "rank_after": 2,
+          "cited_before": [
+            "XVIII/p3",
+            "XXVII/p8"
+          ],
+          "cited_after": [
+            "XVIII",
+            "XVIII/p3",
+            "XX"
+          ]
+        },
         {
           "qid": "REAL-C05-change_of_control",
           "half": "tune",
