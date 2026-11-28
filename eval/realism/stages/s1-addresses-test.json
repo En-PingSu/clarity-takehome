@@ -1,0 +1,1629 @@
+{
+  "schema": "clarity-realism-real-rules-results/v1",
+  "run_id": "rr-20261128T200626",
+  "stage": "s1-addresses",
+  "half": "test",
+  "git_sha": "1bfd4a8c433464ec34e7f3df0ebc8d265602fb01",
+  "resumed_from": null,
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "prompt_version": "rr-v2",
+  "cost_usd_this_invocation": 0.3537,
+  "cost_usd_all_attempts_of_these_questions": 0.3537,
+  "retrieval": [
+    {
+      "group": "cuad/rofr",
+      "questions": 6,
+      "hit1": 6,
+      "hit3": 6,
+      "hit5": 6,
+      "label_text_in_top3": 6,
+      "mrr": 1
+    },
+    {
+      "group": "cuad/assignment",
+      "questions": 8,
+      "hit1": 7,
+      "hit3": 8,
+      "hit5": 8,
+      "label_text_in_top3": 7,
+      "mrr": 0.917
+    },
+    {
+      "group": "cuad/change_of_control",
+      "questions": 5,
+      "hit1": 2,
+      "hit3": 3,
+      "hit5": 3,
+      "label_text_in_top3": 3,
+      "mrr": 0.533
+    },
+    {
+      "group": "edgar/rofr",
+      "questions": 6,
+      "hit1": 6,
+      "hit3": 6,
+      "hit5": 6,
+      "label_text_in_top3": 6,
+      "mrr": 1
+    },
+    {
+      "group": "edgar/cosale",
+      "questions": 3,
+      "hit1": 2,
+      "hit3": 3,
+      "hit5": 3,
+      "label_text_in_top3": 3,
+      "mrr": 0.833
+    },
+    {
+      "group": "all/all",
+      "questions": 28,
+      "hit1": 23,
+      "hit3": 26,
+      "hit5": 26,
+      "label_text_in_top3": 25,
+      "mrr": 0.875
+    }
+  ],
+  "retrieval_detail": [
+    {
+      "qid": "REAL-C07-rofr",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "15.4.1",
+        "15.4.2",
+        "15.7",
+        "15.4.4",
+        "preamble/p2"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C07-assignment",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "15.1",
+        "15.2",
+        "15.4.3",
+        "15.4.1",
+        "15.4.4"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C07-change_of_control",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "positive": true,
+      "rank": null,
+      "top": [
+        "15.4.1",
+        "15.5.1/p2",
+        "15.5.1",
+        "15.1",
+        "preamble/p3"
+      ],
+      "span_in_top3": false
+    },
+    {
+      "qid": "REAL-C08-rofr",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "3.5/p2",
+        "3.5",
+        "3.1",
+        "9.2",
+        "15.15"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C08-assignment",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "15.2/p2",
+        "15.2",
+        "13.3",
+        "12.3/p4",
+        "12.3/p9"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C08-change_of_control",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "positive": true,
+      "rank": 6,
+      "top": [
+        "Article I/p4",
+        "15.2",
+        "Article I/p5",
+        "15.2/p2",
+        "Article I"
+      ],
+      "span_in_top3": false
+    },
+    {
+      "qid": "REAL-C09-rofr",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "para-19",
+        "para-43",
+        "para-20",
+        "para-32",
+        "para-42"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C10-rofr",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "14.6/p2",
+        "14.6",
+        "14.5/p3",
+        "10.10/p3",
+        "16.5"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C10-assignment",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "rank": 3,
+      "top": [
+        "19/p9",
+        "19/p7",
+        "19/p6",
+        "14.3",
+        "14.7"
+      ],
+      "span_in_top3": false
+    },
+    {
+      "qid": "REAL-C10-change_of_control",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "14.3",
+        "14.6/p2",
+        "14",
+        "14.7/p2",
+        "14.5"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C12-rofr",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "XX",
+        "XXV",
+        "XVIII/p2",
+        "XVII/p3",
+        "XXVII/p8"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C12-assignment",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "XVIII",
+        "XXVII/p11",
+        "XXVII/p8",
+        "XVIII/p2",
+        "XVI/p2"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C12-change_of_control",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "positive": true,
+      "rank": 2,
+      "top": [
+        "XVIII/p3",
+        "XXVII/p8",
+        "preamble/p8",
+        "XX",
+        "XVIII"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C13-rofr",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "12.03",
+        "18.01",
+        "15.01/p2",
+        "6.02",
+        "16.03"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C13-assignment",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "12.02",
+        "14.01",
+        "5.01/p3",
+        "14.02",
+        "10.01"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C15-rofr",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": false,
+      "rank": null,
+      "top": [
+        "6.2/p2",
+        "preamble/p4",
+        "3.6",
+        "8.8/p3",
+        "Article 8/p2"
+      ],
+      "span_in_top3": null
+    },
+    {
+      "qid": "REAL-C15-assignment",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "Article 8/p2",
+        "6.2",
+        "6.2/p2",
+        "3.6/p3",
+        "6.2/p3"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C15-change_of_control",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "6.2/p2",
+        "3.6",
+        "preamble/p5",
+        "Article 8",
+        "preamble/p2"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C17-rofr",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": false,
+      "rank": null,
+      "top": [
+        "1",
+        "5",
+        "6",
+        "1/p3",
+        "1/p2"
+      ],
+      "span_in_top3": null
+    },
+    {
+      "qid": "REAL-C17-assignment",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "6",
+        "4/p4",
+        "4/p2",
+        "2",
+        "1/p2"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C18-rofr",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": false,
+      "rank": null,
+      "top": [
+        "3.1",
+        "2.2",
+        "3.5",
+        "3.4",
+        "3.10"
+      ],
+      "span_in_top3": null
+    },
+    {
+      "qid": "REAL-C18-assignment",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "3.2",
+        "3.3",
+        "3.11",
+        "2.2"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-E02-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "2.1",
+        "2.1/p2",
+        "2.1/p7",
+        "2.1/p3",
+        "2.1/p4"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-E02-cosale",
+      "source": "edgar",
+      "kind": "cosale",
+      "positive": true,
+      "rank": 2,
+      "top": [
+        "2.1/p3",
+        "2.1/p7",
+        "2.1/p4",
+        "2.1",
+        "2.3/p2"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-E06-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "2.1",
+        "2.1/p2",
+        "2.2",
+        "1/p3",
+        "2.1/p4"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-E06-cosale",
+      "source": "edgar",
+      "kind": "cosale",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "2.2/p3",
+        "2.2",
+        "2.1",
+        "1/p2",
+        "2.1/p4"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-E07-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "2.1",
+        "2.1/p2",
+        "2.1/p3",
+        "2.2",
+        "1/p3"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-E07-cosale",
+      "source": "edgar",
+      "kind": "cosale",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "2.2",
+        "2.2/p4",
+        "2.1",
+        "1/p2",
+        "2.1/p3"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-E10-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "9/p4",
+        "9/p6",
+        "9/p5",
+        "9/p8",
+        "16/p12"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-E11-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "Article VIII/p11",
+        "Article VIII/p12",
+        "Article VIII/p10",
+        "Article VIII/p5",
+        "preamble/p2"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-E12-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "Article VIII/p6",
+        "Article VIII/p5",
+        "Article VIII/p8",
+        "preamble/p2",
+        "Article II/p6"
+      ],
+      "span_in_top3": true
+    }
+  ],
+  "citation": [
+    {
+      "qid": "REAL-C07-rofr",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "labelled_by": "cuad-lawyers",
+      "answered": true,
+      "found": true,
+      "turns": 1,
+      "searches": 0,
+      "ms": 2644,
+      "usd": 0.006703,
+      "citations": 2,
+      "faithful": 2,
+      "correct": 2,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": false,
+      "first_pass_unfaithful": [],
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "15.4.1",
+        "15.4.1"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "15.4.1",
+        "17.5.1",
+        "15.4.3",
+        "15.7",
+        "15.4.4",
+        "15.4.2"
+      ],
+      "summary": "BKC (franchisor) has a prior option/right of first refusal on a bona fide third-party offer for the restaurant assets or majority voting stock. It has 20 business days after receiving the notice and all requested information; silence is rejection.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-C07-assignment",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "labelled_by": "cuad-lawyers",
+      "answered": true,
+      "found": true,
+      "turns": 1,
+      "searches": 0,
+      "ms": 2354,
+      "usd": 0.006097,
+      "citations": 2,
+      "faithful": 2,
+      "correct": 2,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": false,
+      "first_pass_unfaithful": [],
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "15.1",
+        "15.2"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "15.4.3",
+        "15.1",
+        "15.2",
+        "15.4.4"
+      ],
+      "summary": "No. Franchisee may not assign or transfer its rights or obligations, or equity interests, without BKC's prior written consent. Principals likewise need BKC's prior written consent to transfer equity in Franchisee.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-C07-change_of_control",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "positive": true,
+      "labelled_by": "cuad-lawyers",
+      "answered": true,
+      "found": true,
+      "turns": 1,
+      "searches": 0,
+      "ms": 2690,
+      "usd": 0.009059,
+      "citations": 3,
+      "faithful": 3,
+      "correct": 0,
+      "false_citations": 0,
+      "off_label": 3,
+      "off_label_sections": [
+        "15.4.1",
+        "15.4.1",
+        "15.5.1"
+      ],
+      "retried": false,
+      "first_pass_unfaithful": [],
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "cited_wrong_clause",
+      "malformed_citations": false,
+      "cited_sections": [
+        "15.4.1",
+        "15.4.1",
+        "15.5.1"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "15.5",
+        "15.4.4"
+      ],
+      "summary": "If Franchisee or Principals wish to accept a bona fide offer for substantially all assets or majority voting stock (including merger), BKC gets notice and a 20-business-day prior purchase option; if rejected, 90 days to sell with BKC approval and conditions.",
+      "outcome": "cited_wrong_clause"
+    },
+    {
+      "qid": "REAL-C08-rofr",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "labelled_by": "cuad-lawyers",
+      "answered": true,
+      "found": true,
+      "turns": 1,
+      "searches": 0,
+      "ms": 4253,
+      "usd": 0.009219,
+      "citations": 1,
+      "faithful": 1,
+      "correct": 1,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": false,
+      "first_pass_unfaithful": [],
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "3.5"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "3.5",
+        "3.1",
+        "3.5/p2",
+        "8.7",
+        "10.7"
+      ],
+      "summary": "Sanofi has an exclusive first-negotiation right before RevMed licenses SHP1-SHP2 Dual Inhibitor rights to a Third Party. The Notice of Interest window and the negotiation period are redacted ([***]), so the durations can't be determined. It applies one time only.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-C08-assignment",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "labelled_by": "cuad-lawyers",
+      "answered": true,
+      "found": true,
+      "turns": 1,
+      "searches": 0,
+      "ms": 3798,
+      "usd": 0.010217,
+      "citations": 3,
+      "faithful": 3,
+      "correct": 3,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": false,
+      "first_pass_unfaithful": [],
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "15.2",
+        "15.2",
+        "15.2"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "15.2/p2",
+        "15.2",
+        "3.4"
+      ],
+      "summary": "Generally no: assignment needs the other party's consent. Exceptions: Sanofi may assign to its Affiliates without consent; either party may assign in whole to a successor in a Change of Control, merger or sale of substantially all relevant assets. RevMed needs consent for assignment to its Affiliates.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-C08-change_of_control",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "positive": true,
+      "labelled_by": "cuad-lawyers",
+      "answered": true,
+      "found": true,
+      "turns": 1,
+      "searches": 0,
+      "ms": 1908,
+      "usd": 0.008281,
+      "citations": 1,
+      "faithful": 1,
+      "correct": 0,
+      "false_citations": 0,
+      "off_label": 1,
+      "off_label_sections": [
+        "15.2"
+      ],
+      "retried": false,
+      "first_pass_unfaithful": [],
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "cited_wrong_clause",
+      "malformed_citations": false,
+      "cited_sections": [
+        "15.2"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "12.3/p2",
+        "12.2"
+      ],
+      "summary": "Either party may assign the agreement in whole without consent to its successor or purchaser: RevMed on a Change of Control, Sanofi on a sale of substantially all relevant assets or a merger/acquisition. Sanofi's Acquiror IP is excluded from the IP definitions.",
+      "outcome": "cited_wrong_clause"
+    },
+    {
+      "qid": "REAL-C09-rofr",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "labelled_by": "cuad-lawyers",
+      "answered": true,
+      "found": true,
+      "turns": 1,
+      "searches": 0,
+      "ms": 2299,
+      "usd": 0.007043,
+      "citations": 2,
+      "faithful": 2,
+      "correct": 2,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": false,
+      "first_pass_unfaithful": [],
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "para-19",
+        "para-20"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "para-19",
+        "para-20"
+      ],
+      "summary": "Yes. After the five-year lock-up, a Party selling shares must first offer them to the other Parties pro rata (a right of first offer). Each has three weeks from receipt of the offer to accept. Unaccepted shares may go to a third party on terms no more favourable.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-C10-rofr",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "labelled_by": "cuad-lawyers",
+      "answered": true,
+      "found": true,
+      "turns": 1,
+      "searches": 0,
+      "ms": 2069,
+      "usd": 0.006687,
+      "citations": 1,
+      "faithful": 1,
+      "correct": 1,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": false,
+      "first_pass_unfaithful": [],
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "14.6"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "14.6",
+        "14.6/p2",
+        "16.5"
+      ],
+      "summary": "Yes. The franchisor (\"we\") has a right of first refusal over any proposed Transfer of an Interest. It must exercise it by written notice within 15 days of last delivery of the offer and requested documents. It then has at least 60 days to prepare for closing.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-C10-assignment",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "labelled_by": "cuad-lawyers",
+      "answered": true,
+      "found": true,
+      "turns": 3,
+      "searches": 2,
+      "ms": 11054,
+      "usd": 0.06042,
+      "citations": 2,
+      "faithful": 2,
+      "correct": 0,
+      "false_citations": 0,
+      "off_label": 2,
+      "off_label_sections": [
+        "14.3/p2",
+        "14.6"
+      ],
+      "retried": false,
+      "first_pass_unfaithful": [],
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "cited_wrong_clause",
+      "malformed_citations": false,
+      "cited_sections": [
+        "14.3/p2",
+        "14.6"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "14.5",
+        "14.5/p2",
+        "14/p2",
+        "14.5/p3",
+        "19/p6",
+        "14.3"
+      ],
+      "summary": "The franchisor can freely transfer the agreement. The franchisee generally cannot transfer it or any interest in it without the franchisor's approval and the Section 14 conditions. The one exception is minority owners' interests, which can move without advance consent unless the transferee ends up with more than 25%.",
+      "outcome": "cited_wrong_clause"
+    },
+    {
+      "qid": "REAL-C10-change_of_control",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "positive": true,
+      "labelled_by": "cuad-lawyers",
+      "answered": true,
+      "found": true,
+      "turns": 1,
+      "searches": 0,
+      "ms": 2232,
+      "usd": 0.008205,
+      "citations": 2,
+      "faithful": 2,
+      "correct": 2,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": false,
+      "first_pass_unfaithful": [],
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "14.3",
+        "14.3"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "14.3"
+      ],
+      "summary": "A merger or consolidation by Franchise Owner is a \"Transfer\"; if it leaves Exhibit 4 Principal Owners under 75% interest, it needs the franchisor's advance written approval, otherwise it is a breach conveying no rights. The franchisor may freely transfer the Agreement.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-C12-rofr",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "labelled_by": "cuad-lawyers",
+      "answered": true,
+      "found": true,
+      "turns": 1,
+      "searches": 0,
+      "ms": 2709,
+      "usd": 0.006107,
+      "citations": 1,
+      "faithful": 1,
+      "correct": 1,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": false,
+      "first_pass_unfaithful": [],
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "XX"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "XX",
+        "XVIII/p2",
+        "XIX",
+        "XVIII/p3",
+        "XVII/p3"
+      ],
+      "summary": "Yes. The franchisor (\"we\") has a right of first refusal over a sale of the restaurant, its assets, or a controlling interest. It has 30 days from delivery of the bona fide offer to exercise it. If the offer isn't accepted within 6 months, the right revives.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-C12-assignment",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "labelled_by": "cuad-lawyers",
+      "answered": true,
+      "found": true,
+      "turns": 1,
+      "searches": 0,
+      "ms": 2278,
+      "usd": 0.008663,
+      "citations": 2,
+      "faithful": 2,
+      "correct": 2,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": false,
+      "first_pass_unfaithful": [],
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "XVIII",
+        "XVIII"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "XXVII/p7",
+        "XVIII",
+        "XXVII/p8"
+      ],
+      "summary": "Franchisor (\"we\") may assign freely without consent. The franchisee (\"you\") may not Transfer the agreement or any interest without the franchisor's prior written consent, which won't be withheld if conditions are met.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-C12-change_of_control",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "positive": true,
+      "labelled_by": "cuad-lawyers",
+      "answered": true,
+      "found": true,
+      "turns": 1,
+      "searches": 0,
+      "ms": 3262,
+      "usd": 0.009079,
+      "citations": 2,
+      "faithful": 2,
+      "correct": 1,
+      "false_citations": 0,
+      "off_label": 1,
+      "off_label_sections": [
+        "XVIII/p3"
+      ],
+      "retried": false,
+      "first_pass_unfaithful": [],
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "XVIII/p3",
+        "XXVII/p8"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "XIX",
+        "XXVII/p8",
+        "XVIII",
+        "XVIII/p2"
+      ],
+      "summary": "A transfer of a controlling interest (a change of 49% or more of ownership, including within 3 years) requires the franchisor's consent, right of first refusal and transfer fee. Mergers and consolidations count as a Transfer and need written approval.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-C13-rofr",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "labelled_by": "cuad-lawyers",
+      "answered": true,
+      "found": true,
+      "turns": 1,
+      "searches": 0,
+      "ms": 1931,
+      "usd": 0.005927,
+      "citations": 1,
+      "faithful": 1,
+      "correct": 1,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": false,
+      "first_pass_unfaithful": [],
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "12.03"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "12.03",
+        "15.01/p2"
+      ],
+      "summary": "AIRSOPURE (franchisor) has a right of first refusal over Your sale of the franchise or stock. It has 15 days after written notice to elect; the section also mentions a \"thirty day\" period inconsistently. A new 15-day period applies if closing fails within 30 days.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-C13-assignment",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "labelled_by": "cuad-lawyers",
+      "answered": true,
+      "found": true,
+      "turns": 1,
+      "searches": 0,
+      "ms": 2625,
+      "usd": 0.009679,
+      "citations": 2,
+      "faithful": 2,
+      "correct": 2,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": false,
+      "first_pass_unfaithful": [],
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "12.02",
+        "12.02"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "12.02"
+      ],
+      "summary": "No. The franchisee may not sell, assign, transfer or encumber any interest in the Franchise without AIRSOPURE's prior written consent. Unconsented transfers are void and a material breach. Consent can't be unreasonably withheld if conditions are met.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-C15-rofr",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": false,
+      "labelled_by": "cuad-lawyers",
+      "answered": true,
+      "found": false,
+      "turns": 2,
+      "searches": 1,
+      "ms": 2196,
+      "usd": 0.023262,
+      "citations": 0,
+      "faithful": 0,
+      "correct": 0,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": false,
+      "first_pass_unfaithful": [],
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "correct_none",
+      "malformed_citations": false,
+      "cited_sections": [],
+      "unfaithful": [],
+      "expected_sections": [],
+      "summary": "No right of first refusal, first offer or first negotiation appears in the agreement. Section 8.5 only bars assignment or transfer without the other party's prior written approval.",
+      "outcome": "correct_none"
+    },
+    {
+      "qid": "REAL-C15-assignment",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "labelled_by": "cuad-lawyers",
+      "answered": true,
+      "found": true,
+      "turns": 1,
+      "searches": 0,
+      "ms": 2275,
+      "usd": 0.008289,
+      "citations": 1,
+      "faithful": 1,
+      "correct": 1,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": false,
+      "first_pass_unfaithful": [],
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "Article 8/p2"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "Article 8/p2"
+      ],
+      "summary": "No. Except as expressly provided in the agreement, neither party may assign or transfer its rights or obligations without the other party's prior written approval, and any such assignment or transfer is void.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-C15-change_of_control",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "positive": true,
+      "labelled_by": "cuad-lawyers",
+      "answered": true,
+      "found": true,
+      "turns": 1,
+      "searches": 0,
+      "ms": 2070,
+      "usd": 0.008159,
+      "citations": 1,
+      "faithful": 1,
+      "correct": 1,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": false,
+      "first_pass_unfaithful": [],
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "6.2/p2"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "6.2/p2"
+      ],
+      "summary": "The other party may terminate in writing if the non-terminating party's assets are all or substantially all transferred, sold or liquidated, or if its ownership or operations have materially changed. Mergers and stock sales are not named, but a material ownership change is covered.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-C17-rofr",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": false,
+      "labelled_by": "cuad-lawyers",
+      "answered": true,
+      "found": false,
+      "turns": 3,
+      "searches": 2,
+      "ms": 3805,
+      "usd": 0.038452,
+      "citations": 0,
+      "faithful": 0,
+      "correct": 0,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": false,
+      "first_pass_unfaithful": [],
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "correct_none",
+      "malformed_citations": false,
+      "cited_sections": [],
+      "unfaithful": [],
+      "expected_sections": [],
+      "summary": "No right of first refusal, first offer or first negotiation appears in the agreement. It only restricts assignment without the other party's prior written consent, with no exercise period.",
+      "outcome": "correct_none"
+    },
+    {
+      "qid": "REAL-C17-assignment",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "labelled_by": "cuad-lawyers",
+      "answered": true,
+      "found": true,
+      "turns": 1,
+      "searches": 0,
+      "ms": 1471,
+      "usd": 0.006609,
+      "citations": 1,
+      "faithful": 1,
+      "correct": 1,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": false,
+      "first_pass_unfaithful": [],
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "6"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "6"
+      ],
+      "summary": "No. Neither the agreement nor any rights, interests or obligations under it may be assigned by any party without the other party's prior written consent.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-C18-rofr",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": false,
+      "labelled_by": "cuad-lawyers",
+      "answered": true,
+      "found": false,
+      "turns": 2,
+      "searches": 1,
+      "ms": 3753,
+      "usd": 0.014396,
+      "citations": 0,
+      "faithful": 0,
+      "correct": 0,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": false,
+      "first_pass_unfaithful": [],
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "correct_none",
+      "malformed_citations": false,
+      "cited_sections": [],
+      "unfaithful": [],
+      "expected_sections": [],
+      "summary": "No right of first refusal, first offer or first negotiation over a sale or transfer appears in this Strategic Alliance Agreement, so no exercise period applies.",
+      "outcome": "correct_none"
+    },
+    {
+      "qid": "REAL-C18-assignment",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "labelled_by": "cuad-lawyers",
+      "answered": true,
+      "found": true,
+      "turns": 1,
+      "searches": 0,
+      "ms": 1960,
+      "usd": 0.003733,
+      "citations": 1,
+      "faithful": 1,
+      "correct": 1,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": false,
+      "first_pass_unfaithful": [],
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "3.2"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "3.2"
+      ],
+      "summary": "No. Neither party may assign any rights or obligations under the agreement without the other party's prior written consent.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-E02-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "labelled_by": "builder (self-labelled)",
+      "answered": true,
+      "found": true,
+      "turns": 1,
+      "searches": 0,
+      "ms": 2533,
+      "usd": 0.008471,
+      "citations": 2,
+      "faithful": 2,
+      "correct": 2,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": false,
+      "first_pass_unfaithful": [],
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "2.1",
+        "2.1/p2"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "2.1",
+        "2.1/p2"
+      ],
+      "summary": "Yes. Eligible Stockholders hold a right of first refusal over a Stockholder's Proposed Transfer. They must exercise within 30 days after delivery of the Proposed Transfer Notice. Fully exercising holders then have 10 days for undersubscribed shares.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-E02-cosale",
+      "source": "edgar",
+      "kind": "cosale",
+      "positive": true,
+      "labelled_by": "builder (self-labelled)",
+      "answered": true,
+      "found": true,
+      "turns": 1,
+      "searches": 0,
+      "ms": 2399,
+      "usd": 0.009303,
+      "citations": 2,
+      "faithful": 2,
+      "correct": 2,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": false,
+      "first_pass_unfaithful": [],
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "2.1/p4",
+        "2.1/p4"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "2.1/p4",
+        "2.1/p5",
+        "2.1/p6",
+        "2.1/p7"
+      ],
+      "summary": "Yes. Each Investor not exercising its ROFR may elect co-sale, selling the same proportion of its shares on the same terms, by delivering a Co-Sale Notice to the Company and the transferor within the Offer Period. Notice is deemed effective exercise.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-E06-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "labelled_by": "builder (self-labelled)",
+      "answered": true,
+      "found": true,
+      "turns": 1,
+      "searches": 0,
+      "ms": 3324,
+      "usd": 0.010041,
+      "citations": 3,
+      "faithful": 3,
+      "correct": 3,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": false,
+      "first_pass_unfaithful": [],
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "2.1",
+        "2.1/p2",
+        "2.1/p2"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "2.1",
+        "2.1/p2"
+      ],
+      "summary": "Yes. The Company has a ROFR over Key Holder transfers and must exercise it within 15 days of the Proposed Transfer Notice. The Class A majority holder then has 15 days, and Class B holders have 15 days after that. Investors also have a 10-day co-sale right.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-E06-cosale",
+      "source": "edgar",
+      "kind": "cosale",
+      "positive": true,
+      "labelled_by": "builder (self-labelled)",
+      "answered": true,
+      "found": true,
+      "turns": 1,
+      "searches": 0,
+      "ms": 2464,
+      "usd": 0.008211,
+      "citations": 2,
+      "faithful": 2,
+      "correct": 2,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": false,
+      "first_pass_unfaithful": [],
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "2.2",
+        "2.2"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "2.2",
+        "2.2/p2",
+        "2.2/p3"
+      ],
+      "summary": "Yes. If Transfer Stock isn't bought under the ROFR, each Investor may join pro rata on the same terms by giving the selling Key Holder written notice within 10 days after the Exercising Common B Holder Notice Period expires; notice alone is effective exercise.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-E07-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "labelled_by": "builder (self-labelled)",
+      "answered": true,
+      "found": true,
+      "turns": 1,
+      "searches": 0,
+      "ms": 2681,
+      "usd": 0.009495,
+      "citations": 2,
+      "faithful": 2,
+      "correct": 2,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": false,
+      "first_pass_unfaithful": [],
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "2.1",
+        "2.1/p2"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "2.1",
+        "2.1/p2"
+      ],
+      "summary": "Company has a ROFR over Key Holder transfers, exercisable within 15 days after the Proposed Transfer Notice. Investors have a secondary refusal right, exercisable within 10 days after the Company's Secondary Notice deadline, plus a 10-day undersubscription option.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-E07-cosale",
+      "source": "edgar",
+      "kind": "cosale",
+      "positive": true,
+      "labelled_by": "builder (self-labelled)",
+      "answered": true,
+      "found": true,
+      "turns": 1,
+      "searches": 0,
+      "ms": 2796,
+      "usd": 0.007657,
+      "citations": 1,
+      "faithful": 1,
+      "correct": 1,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": false,
+      "first_pass_unfaithful": [],
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "2.2"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "2.2",
+        "2.2/p2",
+        "2.2/p3",
+        "2.2/p4"
+      ],
+      "summary": "Yes. Each Investor may join a Key Holder's proposed transfer pro rata on the same terms. To exercise, it must give the selling Key Holder written notice within 15 days after the deadline for delivery of the Secondary Notice. Notice alone effects exercise.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-E10-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "labelled_by": "builder (self-labelled)",
+      "answered": true,
+      "found": true,
+      "turns": 1,
+      "searches": 0,
+      "ms": 2865,
+      "usd": 0.008279,
+      "citations": 2,
+      "faithful": 2,
+      "correct": 2,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": false,
+      "first_pass_unfaithful": [],
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "9/p4",
+        "9/p5"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "9/p4",
+        "9/p5"
+      ],
+      "summary": "Yes. Investors and Founders (ROFR Holders) have a pro rata ROFR with 15 Business Days to exercise. Exercising Holders then get 10 Business Days for oversubscription. The Company has a secondary ROFR, exercisable within 30 days after that.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-E11-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "labelled_by": "builder (self-labelled)",
+      "answered": true,
+      "found": true,
+      "turns": 1,
+      "searches": 0,
+      "ms": 2393,
+      "usd": 0.008511,
+      "citations": 2,
+      "faithful": 2,
+      "correct": 2,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": false,
+      "first_pass_unfaithful": [],
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "Article VIII/p10",
+        "Article VIII/p11"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "Article VIII/p10",
+        "Article VIII/p11",
+        "Article VIII/p12"
+      ],
+      "summary": "The corporation or its assignee(s) has a right of first refusal over Security Holder transfers (Section 8.13). They have 30 days after receiving the Notice to elect to purchase all of the offered Securities. Certain transfers are exempt.",
+      "outcome": "found_and_cited"
+    },
+    {
+      "qid": "REAL-E12-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "labelled_by": "builder (self-labelled)",
+      "answered": true,
+      "found": true,
+      "turns": 1,
+      "searches": 0,
+      "ms": 2372,
+      "usd": 0.009479,
+      "citations": 2,
+      "faithful": 2,
+      "correct": 2,
+      "false_citations": 0,
+      "off_label": 0,
+      "off_label_sections": [],
+      "retried": false,
+      "first_pass_unfaithful": [],
+      "first_pass_false_citations": 0,
+      "first_pass_outcome": "found_and_cited",
+      "malformed_citations": false,
+      "cited_sections": [
+        "Article VIII/p6",
+        "Article VIII/p5"
+      ],
+      "unfaithful": [],
+      "expected_sections": [
+        "Article VIII/p5",
+        "Article VIII/p6"
+      ],
+      "summary": "Yes. Under Section 8.15, the corporation and/or its assignee(s) hold a right of first refusal on any Stockholder transfer. They may exercise it within 30 days after receiving the Notice. Certain transfers are exempt, and the corporation may waive the right.",
+      "outcome": "found_and_cited"
+    }
+  ]
+}

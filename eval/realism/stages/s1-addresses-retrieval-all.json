@@ -1,0 +1,1008 @@
+{
+  "schema": "clarity-realism-real-rules-retrieval/v1",
+  "stage": "s1-addresses",
+  "half": "all",
+  "git_sha": "26a652d087b7bc52eae46b3109240dc174043f01-dirty",
+  "retrieval": [
+    {
+      "group": "cuad/rofr",
+      "questions": 13,
+      "hit1": 12,
+      "hit3": 13,
+      "hit5": 13,
+      "label_text_in_top3": 12,
+      "mrr": 0.962
+    },
+    {
+      "group": "cuad/assignment",
+      "questions": 17,
+      "hit1": 12,
+      "hit3": 15,
+      "hit5": 15,
+      "label_text_in_top3": 14,
+      "mrr": 0.794
+    },
+    {
+      "group": "cuad/change_of_control",
+      "questions": 10,
+      "hit1": 3,
+      "hit3": 4,
+      "hit5": 5,
+      "label_text_in_top3": 4,
+      "mrr": 0.401
+    },
+    {
+      "group": "edgar/rofr",
+      "questions": 12,
+      "hit1": 11,
+      "hit3": 12,
+      "hit5": 12,
+      "label_text_in_top3": 12,
+      "mrr": 0.958
+    },
+    {
+      "group": "edgar/cosale",
+      "questions": 6,
+      "hit1": 5,
+      "hit3": 6,
+      "hit5": 6,
+      "label_text_in_top3": 6,
+      "mrr": 0.917
+    },
+    {
+      "group": "all/all",
+      "questions": 58,
+      "hit1": 43,
+      "hit3": 50,
+      "hit5": 51,
+      "label_text_in_top3": 48,
+      "mrr": 0.811
+    }
+  ],
+  "retrieval_detail": [
+    {
+      "qid": "REAL-C01-rofr",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "9.1.6",
+        "9.2.6",
+        "7.5.1",
+        "7.5.2",
+        "7.3.1"
+      ],
+      "span_in_top3": false
+    },
+    {
+      "qid": "REAL-C01-assignment",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "rank": 2,
+      "top": [
+        "8.1",
+        "11.8",
+        "4.7",
+        "9.3.3",
+        "7.1"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C01-change_of_control",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "positive": true,
+      "rank": 7,
+      "top": [
+        "Article I/p2",
+        "4.7",
+        "9.3.1",
+        "5.10",
+        "4.7/p3"
+      ],
+      "span_in_top3": false
+    },
+    {
+      "qid": "REAL-C02-rofr",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 2,
+      "top": [
+        "7.1",
+        "6.2",
+        "9.1",
+        "4.1/p2",
+        "Article 6"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C02-assignment",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "12.9",
+        "12.2",
+        "1.1/p3",
+        "12.10",
+        "7.1"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C03-rofr",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "Article XII",
+        "12.3",
+        "Article XII/p2",
+        "12.6/p12",
+        "12.3/p2"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C03-assignment",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "rank": null,
+      "top": [
+        "8.2/p5",
+        "8.2/p4",
+        "12.3",
+        "8.2/p3",
+        "preamble/p2"
+      ],
+      "span_in_top3": false
+    },
+    {
+      "qid": "REAL-C03-change_of_control",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "positive": true,
+      "rank": null,
+      "top": [
+        "15.9/p3",
+        "12.6/p11",
+        "15.9/p8",
+        "15.9/p10",
+        "Article XV"
+      ],
+      "span_in_top3": false
+    },
+    {
+      "qid": "REAL-C04-rofr",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "6.10/p3",
+        "6.10/p4",
+        "6.10/p2",
+        "6.2",
+        "5.2"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C04-assignment",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "8.4",
+        "preamble/p5",
+        "preamble/p8",
+        "2.2/p4",
+        "Article V/p3"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C05-rofr",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "8",
+        "8/p2",
+        "8/p3",
+        "9/p2",
+        "8/p4"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C05-assignment",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "rank": 6,
+      "top": [
+        "8/p4",
+        "9",
+        "9/p2",
+        "3.2/p2",
+        "8"
+      ],
+      "span_in_top3": false
+    },
+    {
+      "qid": "REAL-C05-change_of_control",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "8/p4",
+        "8/p3",
+        "8/p2",
+        "8",
+        "7"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C06-rofr",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "16/p9",
+        "16/p7",
+        "preamble/p4",
+        "16/p8",
+        "5"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C06-assignment",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "rank": 2,
+      "top": [
+        "16/p6",
+        "16/p2",
+        "3/p3",
+        "18/p3",
+        "preamble/p4"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C06-change_of_control",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "positive": true,
+      "rank": 5,
+      "top": [
+        "20",
+        "16/p8",
+        "20/p2",
+        "16/p9",
+        "1/p5"
+      ],
+      "span_in_top3": false
+    },
+    {
+      "qid": "REAL-C07-rofr",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "15.4.1",
+        "15.4.2",
+        "15.7",
+        "15.4.4",
+        "preamble/p2"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C07-assignment",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "15.1",
+        "15.2",
+        "15.4.3",
+        "15.4.1",
+        "15.4.4"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C07-change_of_control",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "positive": true,
+      "rank": null,
+      "top": [
+        "15.4.1",
+        "15.5.1/p2",
+        "15.5.1",
+        "15.1",
+        "preamble/p3"
+      ],
+      "span_in_top3": false
+    },
+    {
+      "qid": "REAL-C08-rofr",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "3.5/p2",
+        "3.5",
+        "3.1",
+        "9.2",
+        "15.15"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C08-assignment",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "15.2/p2",
+        "15.2",
+        "13.3",
+        "12.3/p4",
+        "12.3/p9"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C08-change_of_control",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "positive": true,
+      "rank": 6,
+      "top": [
+        "Article I/p4",
+        "15.2",
+        "Article I/p5",
+        "15.2/p2",
+        "Article I"
+      ],
+      "span_in_top3": false
+    },
+    {
+      "qid": "REAL-C09-rofr",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "para-19",
+        "para-43",
+        "para-20",
+        "para-32",
+        "para-42"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C10-rofr",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "14.6/p2",
+        "14.6",
+        "14.5/p3",
+        "10.10/p3",
+        "16.5"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C10-assignment",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "rank": 3,
+      "top": [
+        "19/p9",
+        "19/p7",
+        "19/p6",
+        "14.3",
+        "14.7"
+      ],
+      "span_in_top3": false
+    },
+    {
+      "qid": "REAL-C10-change_of_control",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "14.3",
+        "14.6/p2",
+        "14",
+        "14.7/p2",
+        "14.5"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C11-rofr",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "14.7",
+        "14.7/p2",
+        "6.12",
+        "19/p2",
+        "14.3.3/p2"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C11-assignment",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "13",
+        "3.7/p2",
+        "14.7/p2",
+        "14.3.3/p2",
+        "4.1.1/p2"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C11-change_of_control",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "positive": true,
+      "rank": null,
+      "top": [
+        "13",
+        "16.1.2/p2",
+        "14.7/p2",
+        "10.5.3/p2",
+        "7.3.10"
+      ],
+      "span_in_top3": false
+    },
+    {
+      "qid": "REAL-C12-rofr",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "XX",
+        "XXV",
+        "XVIII/p2",
+        "XVII/p3",
+        "XXVII/p8"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C12-assignment",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "XVIII",
+        "XXVII/p11",
+        "XXVII/p8",
+        "XVIII/p2",
+        "XVI/p2"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C12-change_of_control",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "positive": true,
+      "rank": 2,
+      "top": [
+        "XVIII/p3",
+        "XXVII/p8",
+        "preamble/p8",
+        "XX",
+        "XVIII"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C13-rofr",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "12.03",
+        "18.01",
+        "15.01/p2",
+        "6.02",
+        "16.03"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C13-assignment",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "12.02",
+        "14.01",
+        "5.01/p3",
+        "14.02",
+        "10.01"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C14-rofr",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": false,
+      "rank": null,
+      "top": [
+        "12",
+        "16",
+        "13",
+        "8",
+        "preamble"
+      ],
+      "span_in_top3": null
+    },
+    {
+      "qid": "REAL-C14-assignment",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "12",
+        "5",
+        "8",
+        "3",
+        "9"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C15-rofr",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": false,
+      "rank": null,
+      "top": [
+        "6.2/p2",
+        "preamble/p4",
+        "3.6",
+        "8.8/p3",
+        "Article 8/p2"
+      ],
+      "span_in_top3": null
+    },
+    {
+      "qid": "REAL-C15-assignment",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "Article 8/p2",
+        "6.2",
+        "6.2/p2",
+        "3.6/p3",
+        "6.2/p3"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C15-change_of_control",
+      "source": "cuad",
+      "kind": "change_of_control",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "6.2/p2",
+        "3.6",
+        "preamble/p5",
+        "Article 8",
+        "preamble/p2"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C16-rofr",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": false,
+      "rank": null,
+      "top": [
+        "para-16",
+        "para-3",
+        "para-10",
+        "para-1",
+        "para-7"
+      ],
+      "span_in_top3": null
+    },
+    {
+      "qid": "REAL-C16-assignment",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "para-10",
+        "para-12",
+        "para-5",
+        "para-15",
+        "para-4"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C17-rofr",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": false,
+      "rank": null,
+      "top": [
+        "1",
+        "5",
+        "6",
+        "1/p3",
+        "1/p2"
+      ],
+      "span_in_top3": null
+    },
+    {
+      "qid": "REAL-C17-assignment",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "6",
+        "4/p4",
+        "4/p2",
+        "2",
+        "1/p2"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-C18-rofr",
+      "source": "cuad",
+      "kind": "rofr",
+      "positive": false,
+      "rank": null,
+      "top": [
+        "3.1",
+        "2.2",
+        "3.5",
+        "3.4",
+        "3.10"
+      ],
+      "span_in_top3": null
+    },
+    {
+      "qid": "REAL-C18-assignment",
+      "source": "cuad",
+      "kind": "assignment",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "3.2",
+        "3.3",
+        "3.11",
+        "2.2"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-E01-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "2.1",
+        "2.1/p2",
+        "2.1/p3",
+        "2.2",
+        "1/p2"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-E01-cosale",
+      "source": "edgar",
+      "kind": "cosale",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "2.2/p3",
+        "2.2",
+        "2.1",
+        "1/p2",
+        "2.1/p3"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-E02-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "2.1",
+        "2.1/p2",
+        "2.1/p7",
+        "2.1/p3",
+        "2.1/p4"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-E02-cosale",
+      "source": "edgar",
+      "kind": "cosale",
+      "positive": true,
+      "rank": 2,
+      "top": [
+        "2.1/p3",
+        "2.1/p7",
+        "2.1/p4",
+        "2.1",
+        "2.3/p2"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-E03-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 2,
+      "top": [
+        "8.3.3/p16",
+        "5.3/p29",
+        "431/p7",
+        "7.5/p2",
+        "8.5/p2"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-E04-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "4.1",
+        "5.2",
+        "4.1/p2",
+        "5.3",
+        "5.2/p4"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-E04-cosale",
+      "source": "edgar",
+      "kind": "cosale",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "5.2",
+        "5.2/p4",
+        "5.1",
+        "5.3",
+        "5.2/p3"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-E05-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "2.1",
+        "2.1/p2",
+        "1/p2",
+        "2.2",
+        "2.1/p3"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-E05-cosale",
+      "source": "edgar",
+      "kind": "cosale",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "2.2/p3",
+        "2.2",
+        "2.1",
+        "1/p2",
+        "2.1/p2"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-E06-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "2.1",
+        "2.1/p2",
+        "2.2",
+        "1/p3",
+        "2.1/p4"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-E06-cosale",
+      "source": "edgar",
+      "kind": "cosale",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "2.2/p3",
+        "2.2",
+        "2.1",
+        "1/p2",
+        "2.1/p4"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-E07-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "2.1",
+        "2.1/p2",
+        "2.1/p3",
+        "2.2",
+        "1/p3"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-E07-cosale",
+      "source": "edgar",
+      "kind": "cosale",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "2.2",
+        "2.2/p4",
+        "2.1",
+        "1/p2",
+        "2.1/p3"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-E09-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "4.1/p2",
+        "4.1",
+        "5.15",
+        "6.16/p28",
+        "5.3"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-E10-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "9/p4",
+        "9/p6",
+        "9/p5",
+        "9/p8",
+        "16/p12"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-E11-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "Article VIII/p11",
+        "Article VIII/p12",
+        "Article VIII/p10",
+        "Article VIII/p5",
+        "preamble/p2"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-E12-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "Article VIII/p6",
+        "Article VIII/p5",
+        "Article VIII/p8",
+        "preamble/p2",
+        "Article II/p6"
+      ],
+      "span_in_top3": true
+    },
+    {
+      "qid": "REAL-E13-rofr",
+      "source": "edgar",
+      "kind": "rofr",
+      "positive": true,
+      "rank": 1,
+      "top": [
+        "16/p14",
+        "16/p15",
+        "16/p13",
+        "16/p11",
+        "16/p4"
+      ],
+      "span_in_top3": true
+    }
+  ]
+}

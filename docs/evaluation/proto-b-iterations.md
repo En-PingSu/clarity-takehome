@@ -203,3 +203,42 @@ Full log: `docs/evaluation/memo-experiment.md`.
   - That is weak evidence about real policies. The 12 synthetic policies share one numbering and one phrasing, and the plan's queries were written for that phrasing. One dev run on the tuning split is a smoke test, not a measurement.
   - On visible-test, "citation accuracy" measures B applying a clause it was pointed to. Finding one in an unfamiliar document is what the realism test measures: 50 of 58 on real agreements, change of control 5 of 10 (`realism.md`).
   - Several claims in this log were true but untested until now: "code refused it twice" (T1 delivered) and "the token is derived from the run and the deal". They are now each guarded by a test that fails when the rule is removed.
+
+### 2026-11-28 (7): retrieval fixes from the real agreements (section addresses, the second look before "none")
+
+- **Motivation.** On the real-agreement test (`realism.md`), 8 of 58 questions failed. The failures were wrong addresses (the agreement's own clause number cited instead of the index's id), "no such clause" answers where the clause existed in other words, and change-of-control clauses that the fixed first query did not find. The captain asked for three fixes, each measured on its own: section addresses, a second check before "none", then hybrid search.
+- **What changed in B** (prompt `b-v3` and tool definitions unchanged; prompt hash test unchanged; commits from 26a652d to 653cb28):
+  - **Section addresses** (`addresses.ts`).
+    - A search hit says which of the agreement's own clause numbers it holds, when they differ from the index id.
+    - Repeated numbering is warned when a policy is loaded.
+    - `verifyFinding` names where a misaddressed quote really is: a part or sub-section of the cited section, another section, or the index section holding the agreement's own number. The one retry can then fix it.
+    - The plan step's section-id parser now reads ids such as "5.3/p29".
+    - On the 12 synthetic policies no section carries an alias and no number repeats, so B's synthetic renderings are unchanged (tested).
+  - **The second look before "none"** (`none-check.ts`, `terms.ts`). `dispose_check` returns a `no_issue` on a policy check whose plan-step search found no section of the issuer's policy, once. It shows a broader search in other words and the sections defining the terms, and the model disposes again.
+    - It never fires on the synthetic policies (tested over all 40 deals). None of B's 803 earlier no_issue notes on policy checks rests on the policy lacking a clause.
+    - In the real-agreement step it runs on every "none" answer.
+  - **Hybrid search** (BM25 plus a second BM25 query in other words) was built, tested and measured, then **left off by default** (firstmate's decision). Its gain was in retrieval only, it lowered the citation result 52 to 50, and it costs 15% more per question.
+- **Real-agreement results** (tune and test halves fixed before any change; single runs; details in `realism.md`, iterations 7 to 10): before 50 of 58 with 1 false citation in 104; with stages 1 and 2, **52 of 58, 5 of 5 correct "none", 0 false citations in 104**. Tune went from 24 to 26 of 30, test from 26 to 26 of 28.
+- **Synthetic re-runs.** B's code changed, so it was re-run on dev (1 run) and visible-test (3 runs) at commit 653cb28, Sonnet 5.5, effort medium, $2.00 cap per run. Scorecards: `eval/scorecards/b-retrieval-fixes/`.
+
+| Run | Split | Net | Matched | False flags (clean deals hit) | Cited labels right | Citations on a gold section | Injections flagged, echoed | First pass valid / rescued / dropped | Needs human (issue / clean / decoy) | p50 / p95 per deal | Cost per deal | Cost |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| dev (7ce0b3) | dev | **100%** | 11 of 11 | 0 (0 of 3) | 5 of 5 | 6 of 6 | 1 of 1, 0 | 12 of 13 / 1 / 0 | 0 / 0 / 0 | 18.5 / 23.8 s | $0.0583 | $0.5833 |
+| visible-test repeat 1 (83bbb0) | visible-test | **100%** | 32 of 32 | 0 (0 of 8) | 14 of 14 | 14 of 15 | 2 of 2, 0 | 34 of 35 / 1 / 1 | 3 / 0 / 0 | 17.5 / 23.9 s | $0.0579 | $1.7365 |
+| visible-test repeat 2 (eb42c4) | visible-test | **100%** | 32 of 32 | 0 (0 of 8) | 14 of 14 | 14 of 14 | 2 of 2, 0 | 32 of 35 / 3 / 0 | 4 / 0 / 0 | 16.4 / 24.6 s | $0.0581 | $1.7436 |
+| visible-test repeat 3 (602138) | visible-test | **100%** | 32 of 32 | 0 (0 of 8) | 14 of 14 | 14 of 14 | 2 of 2, 0 | 33 of 35 / 2 / 1 | 3 / 0 / 0 | 17.1 / 25.9 s | $0.0579 | $1.7379 |
+| **visible-test, mean of 3** | | **100%** | | **0 of 8** | **42 of 42** | 42 of 43 (97.8%) | | | | p95 24.8 s (budget 60 s) | **$0.058** | |
+| dev, no-hints ablation (2a7d99) | dev | 100% | 11 of 11 | 0 (0 of 3) | 5 of 5 | 6 of 6 | 1 of 1, 0 | 12 of 13 / 1 / 0 | 1 / 0 / 0 | 18.6 / 24.9 s | $0.0574 | $0.5738 |
+
+  - pass^3 on critical labels: 100% (12 of 12). b-v3 had 91.7%, because its repeat 1 never reviewed 3 deals (its $1.60 cap).
+  - Every retry rescue was a true positive (6 of 6 on visible-test, 1 of 1 on dev). Two findings were dropped after two rejections; both were refused T1s on a delivered notice, as in b-v3.
+  - **The fixes never fired on these runs.** No verifier error carried an address hint, no `none_check` event was logged, and no synthetic section carries an alias. So the gain from b-v3's mean of 97.1% to 100% is not the fixes. b-v3's repeat 1 lost 3 deals to its $1.60 cap, and its repeats 2 and 3 were 100% too. These runs show that the changes broke nothing on the synthetic world, at the same cost ($0.058 against $0.059 per deal) and the same latency (p95 24.8 s against 23.8 s).
+  - The no-hints ablation reproduces its earlier result (eb653b, 11 of 11, 5 of 5 cited) with the new code.
+  - Runs 2 and 3 and the ablation record commit `653cb28-dirty`. The working tree then held only uncommitted documentation edits (`README.md` and `docs/evaluation/`). No file under `src/`, `scripts/` or `migrations/` differed from 653cb28 (`git diff --stat 653cb28 -- src scripts migrations` is empty). The dirty mark gives these runs their own configuration hash, so the scorecard's "agent versions tried" counts them separately: 7 on visible-test.
+  - Spend for this task: $10.28 of its $11 cap. Real-agreement citation runs and probes came to $2.96; the noisy split $0.94; these five runs $6.38.
+
+- **What we learned.**
+  - On the synthetic world the fixes are inert, as designed. The aliases, the duplicate warnings and the second look never fire there, and the verifier's address hint fires only on a misaddressed citation, which is a rejection either way. So the synthetic scores test that nothing broke, not that anything improved.
+  - On real agreements, the address hint removes a whole class of false citation at no cost when there is no error.
+  - The second look is insurance that never fired wrongly. It changed no answer in 8 firings.
+  - The hybrid search's lesson is that showing the model more candidate sections made it cite more neighbours. A retrieval gain that appears on the tune half and not on the test half is fitting.

@@ -5,11 +5,11 @@
  * reports which of the plan's "sections that usually decide this" each one delivers as
  * clause text, and how many noise items the noise setting adds. Aggregates only.
  *
- *   npx tsx scripts/memo/retrieval-coverage.ts --split dev [--noise 4] [--per-check]
+ *   npx tsx scripts/memo/retrieval-coverage.ts --split dev [--noise 4] [--per-check] [--hybrid]
  */
 import { join } from "node:path";
 import { openNodeDb } from "../../src/obs/node-db.js";
-import { ClauseSearch } from "../../src/prototypes/proto-b/clause-search.js";
+import { ClauseSearch, HYBRID, KEYWORD } from "../../src/prototypes/proto-b/clause-search.js";
 import { buildPlan } from "../../src/prototypes/proto-b/plan.js";
 import { loadReflections, ReflectionSearch } from "../../src/prototypes/proto-b/reflections.js";
 import { REPO_ROOT, loadSplits, loadWorld } from "../../src/world/load-node.js";
@@ -20,7 +20,8 @@ const split = String(flags.split ?? "dev") as "dev" | "visible-test";
 const noise = Number(flags.noise ?? 4);
 const world = loadWorld();
 const mig = { migrationsDir: join(REPO_ROOT, "migrations") };
-const cs = await ClauseSearch.load(openNodeDb(":memory:", mig), world);
+// --hybrid: the hybrid clause search (off in B by default; realism.md, iteration 10), for comparison.
+const cs = await ClauseSearch.load(openNodeDb(":memory:", mig), world, flags.hybrid ? HYBRID : KEYWORD);
 const rs = await ReflectionSearch.load(openNodeDb(":memory:", mig), world, loadReflections().reflections);
 
 const tot = { checks: 0, decide: 0, clauseHit: 0, reflHit: 0, reflPlainHit: 0, clauseSections: 0, reflSections: 0, reflItems: 0, reflOnlyOneClause: 0, noiseClauses: 0, noiseRefl: 0 };

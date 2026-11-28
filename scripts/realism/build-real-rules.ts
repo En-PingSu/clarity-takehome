@@ -23,6 +23,7 @@ import { join } from "node:path";
 import type { IssuerPolicy } from "../../src/world/types.js";
 import { REALISM_REPO_DIR, sub } from "./lib.js";
 import { clean, htmlToText, overlapping, segment, type Segment } from "./segment.js";
+import { addressWarnings } from "../../src/prototypes/proto-b/addresses.js";
 
 export const CUAD_CITATION = "The Atticus Project, Contract Understanding Atticus Dataset (CUAD) v1, 2021, https://zenodo.org/records/4595826 (doi:10.5281/zenodo.4595826), CC BY 4.0. Hendrycks, Burns, Chen and Ball, \"CUAD: An Expert-Annotated NLP Dataset for Legal Contract Review\", NeurIPS 2021, arXiv:2103.06268.";
 
@@ -155,6 +156,13 @@ for (const f of filings) {
   report.push({ issuer, title: f.company, chars: text.length, sections: segs.length, max_section_chars: Math.max(...segs.map((s) => s.text.length)), para_fallback: segs.some((s) => s.section.startsWith("para-")) });
 }
 
+// Load-time check (addresses.ts): an agreement that prints the same clause number in several index
+// sections makes a citation of that number ambiguous. Warned here, counted in the segments report.
+const warnings = policies.map((p) => ({ issuer: p.issuer_id, warnings: addressWarnings(p) }));
+for (const r of report) (r as Record<string, unknown>).repeated_clause_numbers = warnings.find((w) => w.issuer === r.issuer)?.warnings.length ?? 0;
+const warned = warnings.filter((w) => w.warnings.length);
+if (warned.length) console.warn(`repeated clause numbering in ${warned.length} of ${policies.length} agreements: ${warned.map((w) => `${w.issuer} (${w.warnings.length})`).join(", ")}; details in segments-report.json`);
+writeFileSync(join(out, "address-warnings.json"), `${JSON.stringify(warnings, null, 1)}\n`);
 writeFileSync(join(out, "policies.json"), `${JSON.stringify(policies, null, 1)}\n`);
 writeFileSync(join(out, "issuers.json"), `${JSON.stringify(issuers, null, 1)}\n`);
 writeFileSync(join(out, "questions.json"), `${JSON.stringify(questions, null, 1)}\n`);

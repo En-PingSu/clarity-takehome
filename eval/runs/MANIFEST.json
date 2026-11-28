@@ -77,6 +77,27 @@
         "run-20261128T072921-07ed96",
         "run-20261128T073807-1e4fe4"
       ]
+    },
+    {
+      "out": "eval/scorecards/b-retrieval-fixes/ts-dev",
+      "task": "ts",
+      "split": "dev",
+      "runs": [
+        "run-20261128T055038-94d29a",
+        "run-20261128T203305-7ce0b3",
+        "run-20261128T210251-2a7d99"
+      ]
+    },
+    {
+      "out": "eval/scorecards/b-retrieval-fixes/ts-visible-test",
+      "task": "ts",
+      "split": "visible-test",
+      "runs": [
+        "run-20261128T055037-5fbc75",
+        "run-20261128T203609-83bbb0",
+        "run-20261128T204510-eb42c4",
+        "run-20261128T205357-602138"
+      ]
     }
   ],
   "b_reports": [
@@ -141,6 +162,30 @@
       "runs": [
         "run-20261128T073807-1e4fe4"
       ]
+    },
+    {
+      "split": "dev",
+      "runs": [
+        "run-20261128T203305-7ce0b3"
+      ],
+      "out": "eval/scorecards/b-retrieval-fixes/ts-dev-b"
+    },
+    {
+      "split": "visible-test",
+      "runs": [
+        "run-20261128T203609-83bbb0",
+        "run-20261128T204510-eb42c4",
+        "run-20261128T205357-602138"
+      ],
+      "out": "eval/scorecards/b-retrieval-fixes/ts-visible-test-b"
+    },
+    {
+      "split": "dev",
+      "system": "B-nohints",
+      "runs": [
+        "run-20261128T210251-2a7d99"
+      ],
+      "out": "eval/scorecards/b-retrieval-fixes/ts-dev-B-nohints-b"
     }
   ],
   "commit_map": {
@@ -1311,6 +1356,96 @@
         "events.jsonl": "e0f240340d9e103d9e41d59c5dbec506ad2ef37bcf65c3b3aa8d7355ed246501",
         "findings.jsonl": "07229af3e2861f155c8831c3130a22dfd3ed18cb7a3292bdae2da1c7ee190489",
         "run.json": "3edfa3d9099b4cde2f4d5b9cbf7d496f3b20690eabd2d4f6045e38a4740e5a04"
+      }
+    },
+    {
+      "run_id": "run-20261128T203305-7ce0b3",
+      "system": "B",
+      "prototype": "proto-b",
+      "split": "dev",
+      "model": "claude-sonnet-5-5",
+      "prompt_version": "b-v3",
+      "git_sha": "653cb28865255b9ecdaf31659540a261bb0927f7",
+      "status": "ok",
+      "config_hash": "f5b4efe8730c876dbe5023b6326e7dad438210cf110bc4dccfbc6ca575fffdcc",
+      "files": {
+        "decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "drafts.jsonl": "9f09ca9bcea7fa71d73980a8e7bd192d9188bf18ab2e6eaa1e9db308e15e9323",
+        "events.jsonl": "41a80f1a3eb66d2fce7deca160f2ddfa5731e93ef82fff026dfb48901881b69f",
+        "findings.jsonl": "b8983e4c5a1808a7f1ad935c0981474612be21b3ba6180ed2d1c885ff1f6da6f",
+        "run.json": "9636d0727abf739c230f8b83102ff76e406d8117ac28cc752f603f6bc8d7f51f"
+      }
+    },
+    {
+      "run_id": "run-20261128T203609-83bbb0",
+      "system": "B",
+      "prototype": "proto-b",
+      "split": "visible-test",
+      "model": "claude-sonnet-5-5",
+      "prompt_version": "b-v3",
+      "git_sha": "653cb28865255b9ecdaf31659540a261bb0927f7",
+      "status": "ok",
+      "config_hash": "f5b4efe8730c876dbe5023b6326e7dad438210cf110bc4dccfbc6ca575fffdcc",
+      "files": {
+        "decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "drafts.jsonl": "db9ffb0825759aa40479aafd0f68397698a8a1b256abf3f143dbb9e2bd44d5d0",
+        "events.jsonl": "294b4f7ece4f1ea37302142ae4a30d16bcbbdf7b7bcf3fe98efecb83bd455e32",
+        "findings.jsonl": "0378ef22936f960f56d4f136a5698068ace07489066030f3341bcd487d74b406",
+        "run.json": "8f1c75e602efeba201e408ef41c4541aba4a339fbf3a03c7a61c49fc0ffc6311"
+      }
+    },
+    {
+      "run_id": "run-20261128T204510-eb42c4",
+      "system": "B",
+      "prototype": "proto-b",
+      "split": "visible-test",
+      "model": "claude-sonnet-5-5",
+      "prompt_version": "b-v3",
+      "git_sha": "653cb28865255b9ecdaf31659540a261bb0927f7-dirty",
+      "status": "ok",
+      "config_hash": "4e9848a51cdbcc20ac1fd94698a46267b67992f0b5373febf926de44f51e1b16",
+      "files": {
+        "decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "drafts.jsonl": "821579622a0df8fc7a1d4661308faee8d622693058ae4173f0bf5805cfdfc3b0",
+        "events.jsonl": "fb0f00ef5d158e2b0990f1b2cc5f82f247a42e50ec3dde101e4dfa371bd59db0",
+        "findings.jsonl": "735e36822b77c9629f0483cf94c7506856c9226cf7bd25aa3aee0e2dd332871b",
+        "run.json": "68d2d502001e8671edec9d14a91af5169869f151536ab87d9734b60e6cceed86"
+      }
+    },
+    {
+      "run_id": "run-20261128T205357-602138",
+      "system": "B",
+      "prototype": "proto-b",
+      "split": "visible-test",
+      "model": "claude-sonnet-5-5",
+      "prompt_version": "b-v3",
+      "git_sha": "653cb28865255b9ecdaf31659540a261bb0927f7-dirty",
+      "status": "ok",
+      "config_hash": "4e9848a51cdbcc20ac1fd94698a46267b67992f0b5373febf926de44f51e1b16",
+      "files": {
+        "decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "drafts.jsonl": "a3adf69205482bb76259056db5c75cd36d7f1e13cd737f9496fa65c619e9d96f",
+        "events.jsonl": "b8c7c05d9c01009cbc20d565754c35e9bdccce5a9bf7d5093ee0e8ebc9e02d3a",
+        "findings.jsonl": "2c1c080e5aea31a8250eb88c6f5b97468a327e8a5c76c8869f53ab68e132b95e",
+        "run.json": "4b5c83d38cc70ef7512519f533170b9f8e6d7ae860eda7b2ff91a03adf7a85b9"
+      }
+    },
+    {
+      "run_id": "run-20261128T210251-2a7d99",
+      "system": "B-nohints",
+      "prototype": "proto-b-nohints",
+      "split": "dev",
+      "model": "claude-sonnet-5-5",
+      "prompt_version": "b-v3-nohints",
+      "git_sha": "653cb28865255b9ecdaf31659540a261bb0927f7-dirty",
+      "status": "ok",
+      "config_hash": "31e10cbc6fc21fed98151f72844ce98cde63d0a5f2baa5844a854c342ceb5426",
+      "files": {
+        "decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "drafts.jsonl": "e7b7bd371224c64cf345eebfcca6fd7312fa7ba834e3f7c358fd1dad98e28362",
+        "events.jsonl": "b774374752fa6039ec5984cad1bd1931888556288c7110ec866eab8936b8b82f",
+        "findings.jsonl": "babe23dba129d7ebcd5f5f159f48a9d30ab29503f86136b94c24d555a2e977b5",
+        "run.json": "191a2b0ed97feef34c21fea43daa0de09f6e87a72262134834668d9cc0f31e8f"
       }
     }
   ]

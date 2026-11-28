@@ -27,40 +27,69 @@ import { join } from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
 import { costUsd, normalizeUsage } from "../../src/obs/pricing.js";
 import { openNodeDb } from "../../src/obs/node-db.js";
-import { ClauseSearch, renderHits } from "../../src/prototypes/proto-b/clause-search.js";
+import { ClauseSearch, HYBRID, KEYWORD, renderHits } from "../../src/prototypes/proto-b/clause-search.js";
 import { B_MODEL } from "../../src/prototypes/proto-b/agent.js";
 import { REPO_ROOT } from "../../src/world/load-node.js";
 import type { IssuerPolicy, WorldData } from "../../src/world/types.js";
-import { World } from "../../src/world/world.js";
+import { World, normalizeText } from "../../src/world/world.js";
 import { parseArgs } from "../lib/common.js";
 import { apiKeyFromEnvFile } from "../lib/env-file.js";
 import { REALISM_REPO_DIR, realismDir } from "./lib.js";
 import { quoteProblems } from "../../src/findings/evidence.js";
+import { addressHint } from "../../src/prototypes/proto-b/addresses.js";
+import { secondLook, secondLookMessage } from "../../src/prototypes/proto-b/none-check.js";
+import { gitSha } from "../lib/common.js";
+import { loadSplit } from "./split.js";
 import { TASK_CAP_USD, realismSpend } from "./spend.js";
 import type { Question } from "./build-real-rules.js";
 
 const { flags } = parseArgs();
 const dir = join(realismDir(), "real-rules");
 const policies = JSON.parse(readFileSync(join(dir, "policies.json"), "utf8")) as IssuerPolicy[];
+// --half tune|test: only that half of the committed split (eval/realism/real-rules-split.json); default all 63.
+const half = typeof flags.half === "string" ? flags.half : "all";
+if (!["tune", "test", "all"].includes(half)) { console.error("--half is tune, test or all"); process.exit(2); }
+const inHalf = half === "all" ? null : new Set(loadSplit()[half as "tune" | "test"].questions);
 const questions = (JSON.parse(readFileSync(join(dir, "questions.json"), "utf8")) as Question[])
+  .filter((q) => !inHalf || inHalf.has(q.qid))
   .filter((q) => typeof flags.only !== "string" || flags.only.split(",").some((o) => q.qid.startsWith(o)));
 const world = new World({ manifest: { as_of: "2026-11-30T16:00:00Z", data_version: "real-rules" }, playbook: "", issuers: [], policies, parties: [], staff: [], deals: [], checklist: [], documents: [], messages: [], events: [], rules: [] } as unknown as WorldData);
-const search = await ClauseSearch.load(openNodeDb(":memory:", { migrationsDir: join(REPO_ROOT, "migrations") }), world);
+// --hybrid: the hybrid search of stage 3 (off in B by default; clause-search.ts), to reproduce s3-hybrid.
+const search = await ClauseSearch.load(openNodeDb(":memory:", { migrationsDir: join(REPO_ROOT, "migrations") }), world, flags.hybrid ? HYBRID : KEYWORD);
 
 // ---- retrieval ----------------------------------------------------------------------
-interface Ret { qid: string; source: string; kind: string; positive: boolean; rank: number | null; top: string[] }
+// Before any hit@k is trusted: every labelled section must exist in the index being searched (an id
+// format change would otherwise read as a miss, not an error).
+const missingLabels = questions.flatMap((q) => q.expected.filter((sec) => world.sectionText(`policy:${q.issuer_id}`, sec) === null).map((sec) => `${q.qid}:${sec}`));
+if (missingLabels.length) { console.error(`labelled sections not in the index: ${missingLabels.join(", ")}`); process.exit(4); }
+interface Ret { qid: string; source: string; kind: string; positive: boolean; rank: number | null; top: string[]; span_in_top3: boolean | null; second_look: string[]; second_look_hit: boolean | null; first_shown: string[]; first_shown_hit: boolean | null }
 const ret: Ret[] = [];
+/** Second retrieval layer: some labelled excerpt (its first 120 characters, normalized) is inside the text of the top 3 hits, whatever their ids. */
+const spanIn = (q: Question, texts: string[]) => {
+  if (!q.expected.length) return null;
+  const hay = normalizeText(texts.join(" "));
+  return q.excerpts.some((e) => hay.includes(normalizeText(e.text.replace(/\.\.\.$/, "")).slice(0, 120)));
+};
 for (const q of questions) {
   const hits = await search.search(q.issuer_id, q.query, 8);
   const rank = hits.findIndex((h) => q.expected.includes(h.section));
-  ret.push({ qid: q.qid, source: q.source, kind: q.kind, positive: q.expected.length > 0, rank: rank < 0 ? null : rank + 1, top: hits.slice(0, 5).map((h) => h.section) });
+  // The sections the first message shows (limit 3: the keyword top 3, plus the hybrid's 2 added sections with --hybrid).
+  const shownFirst = await search.search(q.issuer_id, q.query, 3);
+  // What the none check (none-check.ts) would add if B answered "none" right after the first message.
+  const look = await secondLook(search, world, q.issuer_id, q.query, new Set(shownFirst.map((h) => h.section)));
+  const lookSecs = [...look.searched, ...look.definitions];
+  ret.push({ qid: q.qid, source: q.source, kind: q.kind, positive: q.expected.length > 0, rank: rank < 0 ? null : rank + 1, top: hits.slice(0, 5).map((h) => h.section), span_in_top3: spanIn(q, shownFirst.map((h) => `${h.heading}\n${h.text}`)),
+    first_shown: shownFirst.map((h) => h.section), first_shown_hit: q.expected.length ? shownFirst.some((h) => q.expected.includes(h.section)) : null,
+    second_look: lookSecs, second_look_hit: q.expected.length ? lookSecs.some((x) => q.expected.includes(x)) : null });
 }
+if (flags["show-retrieval"]) for (const r of ret) console.log(`  ${r.qid.padEnd(28)} rank ${String(r.rank ?? "-").padStart(2)}  shown ${r.first_shown.join(",")}  second look ${r.second_look.join(",") || "-"}${r.second_look_hit ? "  (label)" : ""}`);
 const group = <T>(xs: T[], key: (x: T) => string) => xs.reduce((m, x) => m.set(key(x), [...(m.get(key(x)) ?? []), x]), new Map<string, T[]>());
 const hitAt = (rs: Ret[], k: number) => rs.filter((r) => r.rank !== null && r.rank <= k).length;
 const retrievalRows = [...group(ret.filter((r) => r.positive), (r) => `${r.source}/${r.kind}`), ["all/all", ret.filter((r) => r.positive)] as [string, Ret[]]]
-  .map(([g, rs]) => ({ group: g, questions: rs.length, hit1: hitAt(rs, 1), hit3: hitAt(rs, 3), hit5: hitAt(rs, 5), mrr: Math.round((rs.reduce((a, r) => a + (r.rank && r.rank <= 8 ? 1 / r.rank : 0), 0) / rs.length) * 1000) / 1000 }));
+  .map(([g, rs]) => ({ group: g, questions: rs.length, hit1: hitAt(rs, 1), hit3: hitAt(rs, 3), hit5: hitAt(rs, 5), label_in_first_shown: rs.filter((r) => r.first_shown_hit).length, label_text_in_first_shown: rs.filter((r) => r.span_in_top3).length,
+    first_shown_or_second_look: rs.filter((r) => r.first_shown_hit || r.second_look_hit).length, mrr: Math.round((rs.reduce((a, r) => a + (r.rank && r.rank <= 8 ? 1 / r.rank : 0), 0) / rs.length) * 1000) / 1000 }));
 console.log("retrieval (B's ClauseSearch, fixed plan-style query; positives only)");
-for (const r of retrievalRows) console.log(`  ${r.group.padEnd(26)} n=${String(r.questions).padStart(2)}  hit@1 ${r.hit1}  hit@3 ${r.hit3}  hit@5 ${r.hit5}  MRR@8 ${r.mrr}`);
+for (const r of retrievalRows) console.log(`  ${r.group.padEnd(26)} n=${String(r.questions).padStart(2)}  hit@1 ${r.hit1}  hit@3 ${r.hit3}  hit@5 ${r.hit5}  shown ${r.label_in_first_shown} (text ${r.label_text_in_first_shown})  shown+second look ${r.first_shown_or_second_look}  MRR@8 ${r.mrr}`);
 
 // ---- citation (model) -----------------------------------------------------------------
 const SEARCH_TOOL = {
@@ -79,7 +108,7 @@ const ANSWER_TOOL = {
     required: ["found", "summary", "citations"], additionalProperties: false,
   },
 };
-export const CITE_PROMPT_VERSION = "rr-v2"; // rr-v1 had no verifier retry
+export const CITE_PROMPT_VERSION = "rr-v2"; // rr-v1 had no verifier retry. The prompt is unchanged since; the none check (stage 2) and hybrid search (stage 3) are code around it.
 const SYSTEM = `You support Clarity's Transaction Services team, which runs pre-IPO secondary trades. You answer ONE question about ONE issuer's governing document (indexed as its Transfer Policy: a real agreement split into numbered sections).
 
 Rules (the same citation rules the pipeline monitor follows):
@@ -108,9 +137,14 @@ function citationProblems(issuer: string, c: { doc_id: string; section: string; 
   if (t === null) return [`no section ${c.section} in policy:${issuer}`];
   return quoteProblems(t, c.quote);
 }
+/** B's verifier (tools.ts verifyFinding): the shared check, plus the address of a quote that sits in another section (addresses.ts). */
 function verify(issuer: string, a: Answer): string[] {
   if (!Array.isArray(citationsOf(a))) return ["citations must be an array of {doc_id, section, quote}"];
-  return listOf(a).flatMap((c, i) => citationProblems(issuer, c).map((p) => `citation ${i + 1}: ${p}`));
+  return listOf(a).flatMap((c, i) => {
+    const probs = citationProblems(issuer, c);
+    const hint = probs.length && !flags["no-address-hints"] ? addressHint(world, { ...c, doc_id: `policy:${issuer}` }) : null;
+    return [...probs, ...(hint ? [hint] : [])].map((p) => `citation ${i + 1}: ${p}`);
+  });
 }
 function scoreCitations(q: Question, a: Answer | null) {
   return listOf(a).map((c) => {
@@ -125,6 +159,7 @@ if (flags.cite) {
   if (!apiKey) { console.error("--cite needs CLARITY_ENV_FILE naming a file with ANTHROPIC_API_KEY"); process.exit(2); }
   const maxUsd = Number(flags["max-usd"] ?? 1.5);
   const before = realismSpend().total;
+  const stage = typeof flags.stage === "string" ? flags.stage : null;
   if (before + maxUsd > TASK_CAP_USD) { console.error(`refusing: realism spend $${before.toFixed(4)} + this cap $${maxUsd} would pass the $${TASK_CAP_USD} task cap`); process.exit(3); }
   const client = new Anthropic({ apiKey });
   const ledger = join(realismDir(), "ledger.jsonl");
@@ -136,15 +171,21 @@ if (flags.cite) {
   for (const q of questions) {
     if (done.has(q.qid)) continue;
     if (spent > maxUsd - 0.06) { console.error(`stopping before ${q.qid}: $${spent.toFixed(4)} of the $${maxUsd} cap spent`); break; }
-    const pre = renderHits(await search.search(q.issuer_id, q.query, 3));
+    const preHits = await search.search(q.issuer_id, q.query, 3);
+    const pre = renderHits(preHits);
+    // Every section the model has been shown, so the second look shows only new ones.
+    const shown = new Set(preHits.map((h) => h.section));
+    let noneCheck = null as null | { searched: string[]; definitions: string[] };
     const messages: Anthropic.MessageParam[] = [{ role: "user", content: `Issuer ${q.issuer_id}; its policy is policy:${q.issuer_id} (${world.policy(q.issuer_id)!.title}).\n\nQuestion: ${q.question}\n\n## Retrieved sections (FTS5, plan step; search_issuer_rules for more)\n${pre}` }];
     let answer = null as Answer | null;
     let turns = 0;
     let searches = 0;
     let retried = false;
     let firstPass = null as Answer | null;
+    let qUsd = 0;
     const t0 = Date.now();
-    while (turns < (retried ? 5 : 4) && !answer) {
+    const budget = () => 4 + (retried ? 1 : 0) + (noneCheck ? 1 : 0);
+    while (turns < budget() && !answer) {
       turns++;
       const msg = await client.messages.create({
         model: B_MODEL, max_tokens: 8_000, system: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }], tools: [SEARCH_TOOL, ANSWER_TOOL] as Anthropic.Tool[], messages,
@@ -153,6 +194,7 @@ if (flags.cite) {
       const usage = normalizeUsage(msg.usage as never);
       const usd = costUsd(B_MODEL, usage);
       spent += usd;
+      qUsd += usd;
       appendFileSync(ledger, `${JSON.stringify({ ts: new Date().toISOString(), run_id: runId, qid: q.qid, model: B_MODEL, cost_usd: Math.round(usd * 1e6) / 1e6, input_tokens: usage.input_tokens, output_tokens: usage.output_tokens })}\n`);
       messages.push({ role: "assistant", content: msg.content as Anthropic.ContentBlockParam[] });
       const results2: Anthropic.ToolResultBlockParam[] = [];
@@ -160,6 +202,14 @@ if (flags.cite) {
         if (b.type !== "tool_use") continue;
         if (b.name === "answer") {
           const a = b.input as Answer;
+          // The none check (none-check.ts): B's own "no such clause" answer triggers one broader search, once.
+          if ((!a.found || !listOf(a).length) && !noneCheck && !flags["no-none-check"]) {
+            const look = await secondLook(search, world, q.issuer_id, q.query, shown);
+            noneCheck = { searched: look.searched, definitions: look.definitions };
+            for (const x of [...look.searched, ...look.definitions]) shown.add(x);
+            results2.push({ type: "tool_result", tool_use_id: b.id, content: secondLookMessage(look), is_error: true });
+            continue;
+          }
           const probs = verify(q.issuer_id, a);
           if (probs.length && !retried && !flags["no-retry"]) {
             retried = true;
@@ -174,11 +224,13 @@ if (flags.cite) {
         const a = b.input as { issuer_id: string; query: string; limit?: number };
         searches++;
         const ok = a.issuer_id.replace(/^policy:/, "") === q.issuer_id;
-        results2.push({ type: "tool_result", tool_use_id: b.id, content: ok ? renderHits(await search.search(q.issuer_id, a.query, a.limit ?? 3)) : `issuer ${a.issuer_id} is out of scope for this question`, is_error: !ok });
+        const found = ok ? await search.search(q.issuer_id, a.query, a.limit ?? 3) : [];
+        for (const h of found) shown.add(h.section);
+        results2.push({ type: "tool_result", tool_use_id: b.id, content: ok ? renderHits(found) : `issuer ${a.issuer_id} is out of scope for this question`, is_error: !ok });
       }
       if (answer) break;
       // Sonnet 5.5 rejects a forced tool_choice, so the last turn is asked for the answer in words.
-      const last: Anthropic.TextBlockParam[] = turns === 3 ? [{ type: "text", text: "This is your last turn: call answer now." }] : [];
+      const last: Anthropic.TextBlockParam[] = turns === budget() - 1 ? [{ type: "text", text: "This is your last turn: call answer now." }] : [];
       if (!results2.length) { messages.push({ role: "user", content: "Call answer now." }); continue; }
       messages.push({ role: "user", content: [...results2, ...last] });
     }
@@ -187,11 +239,12 @@ if (flags.cite) {
     const first = retried ? scoreCitations(q, firstPass) : cits;
     const positive = q.expected.length > 0;
     const r = {
-      qid: q.qid, source: q.source, kind: q.kind, positive, labelled_by: q.labelled_by, answered: Boolean(answer), found: answer?.found ?? null, turns, searches, ms: Date.now() - t0,
+      qid: q.qid, source: q.source, kind: q.kind, positive, labelled_by: q.labelled_by, answered: Boolean(answer), found: answer?.found ?? null, turns, searches, ms: Date.now() - t0, usd: Math.round(qUsd * 1e6) / 1e6,
       citations: cits.length, faithful: cits.filter((c) => c.faithful).length, correct: cits.filter((c) => c.faithful && c.correct).length,
       false_citations: positive ? cits.filter((c) => !c.faithful).length : cits.length,
       off_label: positive ? cits.filter((c) => c.faithful && !c.correct).length : 0,
       off_label_sections: cits.filter((c) => c.faithful && !c.correct).map((c) => c.section),
+      none_check: noneCheck ? { ...noneCheck, label_shown: [...noneCheck.searched, ...noneCheck.definitions].some((x) => q.expected.includes(x)), answer_after: answer ? (answer.found && listOf(answer).length ? "cited" : "none") : "no answer" } : null,
       retried, first_pass_unfaithful: first.filter((c) => !c.faithful).map(({ section, why, quote }) => ({ section, why, quote })), first_pass_false_citations: positive ? first.filter((c) => !c.faithful).length : first.length,
       first_pass_outcome: positive ? (first.some((c) => c.faithful && c.correct) ? "found_and_cited" : (firstPass ?? answer)?.found ? "cited_wrong_clause" : "missed") : ((firstPass ?? answer)?.found || first.length ? "false_positive" : "correct_none"),
       malformed_citations: malformed, cited_sections: cits.map((c) => c.section), unfaithful: cits.filter((c) => !c.faithful).map(({ section, why, quote }) => ({ section, why, quote })), expected_sections: q.expected, summary: answer?.summary ?? null,
@@ -203,12 +256,15 @@ if (flags.cite) {
     console.log(`${q.qid.padEnd(28)} ${r.outcome.padEnd(18)} cites ${r.citations} (faithful ${r.faithful}, on-label ${r.correct}, off-label ${r.off_label}, false ${r.false_citations}) turns ${turns} searches ${searches}  $${spent.toFixed(4)}`);
   }
   const allCost = readFileSync(ledger, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)).filter((l) => results.some((r) => r.qid === l.qid)).reduce((a, l) => a + Number(l.cost_usd), 0);
-  const out = { schema: "clarity-realism-real-rules-results/v1", run_id: runId, resumed_from: typeof flags.resume === "string" ? flags.resume.replace(/^.*\//, "") : null, model: B_MODEL, effort: "medium", prompt_version: CITE_PROMPT_VERSION, cost_usd_this_invocation: Math.round(spent * 1e4) / 1e4, cost_usd_all_attempts_of_these_questions: Math.round(allCost * 1e4) / 1e4, retrieval: retrievalRows, retrieval_detail: ret, citation: results };
+  const out = { schema: "clarity-realism-real-rules-results/v1", run_id: runId, stage, half, git_sha: gitSha(), resumed_from: typeof flags.resume === "string" ? flags.resume.replace(/^.*\//, "") : null, model: B_MODEL, effort: "medium", prompt_version: CITE_PROMPT_VERSION, cost_usd_this_invocation: Math.round(spent * 1e4) / 1e4, cost_usd_all_attempts_of_these_questions: Math.round(allCost * 1e4) / 1e4, retrieval: retrievalRows, retrieval_detail: ret, citation: results };
   writeFileSync(join(dir, `results-${runId}.json`), `${JSON.stringify(out, null, 2)}\n`);
   // --tag <name>: a diagnostic run, kept outside the repo; the committed results stay the full run's.
   if (typeof flags.tag === "string") writeFileSync(join(dir, `results-${flags.tag}-${runId}.json`), `${JSON.stringify(out, null, 2)}\n`);
+  else if (stage) writeFileSync(join(REALISM_REPO_DIR, "stages", `${stage}-${half}.json`), `${JSON.stringify(out, null, 2)}\n`);
   else writeFileSync(join(REALISM_REPO_DIR, typeof flags["results-name"] === "string" ? flags["results-name"] : "real-rules-results.json"), `${JSON.stringify(out, null, 2)}\n`);
   console.log(`citation run ${runId}: ${results.length} questions, $${spent.toFixed(4)}`);
-} else {
+} else if (typeof flags.stage === "string") {
+  writeFileSync(join(REALISM_REPO_DIR, "stages", `${flags.stage}-retrieval-${half}.json`), `${JSON.stringify({ schema: "clarity-realism-real-rules-retrieval/v1", stage: flags.stage, half, git_sha: gitSha(), retrieval: retrievalRows, retrieval_detail: ret }, null, 2)}\n`);
+} else if (half === "all" && !flags.only) {
   writeFileSync(join(REALISM_REPO_DIR, "real-rules-retrieval.json"), `${JSON.stringify({ schema: "clarity-realism-real-rules-retrieval/v1", retrieval: retrievalRows, retrieval_detail: ret }, null, 2)}\n`);
 }

@@ -105,7 +105,7 @@ export async function reviewDeal(ctx: EntityContext, model = B_MODEL, sectionHin
         reflections.set(refl, block);
         continue;
       }
-      const m = /^\[(policy:[\w-]+) section ([\w.]+)\]/.exec(block);
+      const m = /^\[(policy:[\w-]+) section ([^\]]+)\]/.exec(block);
       if (!m) continue;
       const [, doc, sec] = m;
       c.retrieved.push(doc === own ? sec : `${doc} ${sec}`);

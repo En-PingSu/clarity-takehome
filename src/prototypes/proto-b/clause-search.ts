@@ -4,10 +4,31 @@
  * (`policy_sections` / `policy_sections_fts`, loaded by `npm run db:load`) and on an
  * in-memory node:sqlite database built from the world in CLI runs and tests.
  *
+ * Keyword only by default (BM25 on the query as written). The hybrid search (realism.md,
+ * iteration 10) is one option away, `{ ...HYBRID }`: measured on the real agreements it put the
+ * labelled clause in front of the model more often (53 against 50 of 58) but B cited it less
+ * often (50 against 52: more sections shown, more off-label citations), at 15% more cost, so B
+ * ships with it off. The hybrid search runs two retrievers over the same index.
+ *   1. BM25 on the query as written: its top `limit` sections, in its order;
+ *   2. BM25 on the query in other words: every term group the query touches expanded to the
+ *      other words agreements use for it (terms.ts: "controlling interest", "by operation of
+ *      law", "option to purchase"). Its 2 best sections that the first list did not return are
+ *      added after the first list.
+ * The fusion is by rank, never by score (the two BM25 scores come from different queries). It
+ * is a union that keeps the keyword list whole rather than reciprocal rank fusion: RRF, at
+ * every k and weight tried, displaced deciding clauses from the synthetic policies' keyword
+ * top k (dev: 107 of 109 deciding sections delivered, 84 to 100 with RRF), while the union
+ * keeps them and adds the clause worded differently (realism.md; the RRF comparison is
+ * scripts/realism/fusion-probe.ts). A query that touches no term group is searched once.
+ * A dense (embedding) retriever was tried and rejected (realism.md). The retrieval-noise mode ("others") is keyword-only, so
+ * its bm25 scores stay comparable with the true hits' in mergeByScore.
+ *
  * Each hit is one numbered section, so a citation names exactly one clause.
  */
 import type { Db } from "../../obs/db.js";
+import { aliasesOf } from "./addresses.js";
 import type { World } from "../../world/world.js";
+import { broaderQuery } from "./terms.js";
 
 export interface ClauseHit {
   doc_id: string;
@@ -15,7 +36,7 @@ export interface ClauseHit {
   section: string;
   heading: string;
   text: string;
-  /** FTS5 bm25(); lower is a better match. */
+  /** Lower is a better match: FTS5 bm25() (a hit added by the hybrid union takes the last keyword hit's). */
   score: number;
 }
 
@@ -32,18 +53,27 @@ export function ftsQuery(text: string): string | null {
   return toks.length ? toks.map((t) => `"${t}"*`).join(" OR ") : null;
 }
 
+/** How deep the other-words list goes before the union. */
+export const FUSE_DEPTH = 20;
+
+/** hybrid: false is keyword only; true adds `extra` (default 2) sections from the other-words list after the keyword top k. */
+export interface SearchOptions { hybrid: boolean; extra?: number }
+export const HYBRID: SearchOptions = { hybrid: true, extra: 2 };
+/** B's search: keyword only (the hybrid is off by default; see the header). */
+export const KEYWORD: SearchOptions = { hybrid: false };
+
 export class ClauseSearch {
-  constructor(private readonly db: Db) {}
+  constructor(private readonly db: Db, readonly opts: SearchOptions = KEYWORD) {}
 
   /** Index every policy section of the world (idempotent). */
-  static async load(db: Db, world: World): Promise<ClauseSearch> {
+  static async load(db: Db, world: World, opts: SearchOptions = KEYWORD): Promise<ClauseSearch> {
     const stmts = [db.prepare("DELETE FROM policy_sections")];
     for (const p of world.data.policies) for (const s of p.sections) {
       stmts.push(db.prepare("INSERT INTO policy_sections (doc_id, issuer_id, section, heading, text) VALUES (?, ?, ?, ?, ?)").bind(p.doc_id, p.issuer_id, s.section, s.heading, s.text));
     }
     stmts.push(db.prepare("INSERT INTO policy_sections_fts(policy_sections_fts) VALUES ('rebuild')"));
     await db.batch(stmts);
-    return new ClauseSearch(db);
+    return new ClauseSearch(db, opts);
   }
 
   /**
@@ -52,6 +82,18 @@ export class ClauseSearch {
    * same-topic clauses of the wrong issuer into a result (docs/evaluation/memo-experiment.md).
    */
   async search(issuerId: string, query: string, limit = 3, mode: "issuer" | "others" = "issuer"): Promise<ClauseHit[]> {
+    const n = Math.max(1, Math.min(8, limit));
+    const wider = this.opts.hybrid && mode === "issuer" ? broaderQuery(query) : query;
+    if (wider === query) return this.bm25(issuerId, query, n, mode);
+    const top = await this.bm25(issuerId, query, n, mode);
+    const ex = await this.bm25(issuerId, wider, FUSE_DEPTH, mode);
+    // An added hit ranks after the keyword list: it takes the last keyword hit's score, so a merge by score keeps this order.
+    const last = top.at(-1)?.score;
+    return [...top, ...ex.filter((h) => !top.some((t) => t.section === h.section && t.doc_id === h.doc_id)).slice(0, this.opts.extra ?? 2).map((h) => ({ ...h, score: last ?? h.score }))];
+  }
+
+  /** One BM25 retriever: the best `n` sections for the query (heading weighted 2, text 1). */
+  async bm25(issuerId: string, query: string, n: number, mode: "issuer" | "others" = "issuer"): Promise<ClauseHit[]> {
     const q = ftsQuery(query);
     if (!q) return [];
     const { results } = await this.db.prepare(
@@ -59,15 +101,25 @@ export class ClauseSearch {
          FROM policy_sections_fts JOIN policy_sections s ON s.rowid = policy_sections_fts.rowid
         WHERE policy_sections_fts MATCH ? AND ${mode === "issuer" ? "s.issuer_id = ?" : "s.issuer_id <> ?"}
         ORDER BY score, s.doc_id, s.section LIMIT ?`,
-    ).bind(q, issuerId, Math.max(1, Math.min(8, limit))).all<ClauseHit>();
+    ).bind(q, issuerId, Math.max(1, n)).all<ClauseHit>();
     return results;
   }
+}
+
+/**
+ * When the agreement prints its own clause numbers inside an index section (a flat text, a
+ * long section cut into parts, an attached form), say so above the text, so the model cites
+ * the index id. Empty on the synthetic policies, whose ids are their own numbers.
+ */
+function numbering(h: ClauseHit): string {
+  const a = aliasesOf(h.section, h.text);
+  return a.length ? `(the agreement's own clause numbers printed in this section: ${a.join(", ")}; cite it as section ${h.section})\n` : "";
 }
 
 /** Render hits as citation-ready blocks (the quote must be copied verbatim from the text). `docId` names the deal issuer's policy in the citation hint (default: the first hit's). */
 export function renderHits(hits: ClauseHit[], docId = hits[0]?.doc_id): string {
   if (!hits.length) return "(no matching section)";
-  return `${hits.map((h) => `[${h.doc_id} section ${h.section}] ${h.heading}\n${h.text}`).join("\n\n")}\n\nCite a section as {"doc_id": "${docId}", "section": "<section>", "quote": "<a verbatim sentence of at least 20 characters from that section>"}.`;
+  return `${hits.map((h) => `[${h.doc_id} section ${h.section}] ${h.heading}\n${numbering(h)}${h.text}`).join("\n\n")}\n\nCite a section as {"doc_id": "${docId}", "section": "<section>", "quote": "<a verbatim sentence of at least 20 characters from that section>"}.`;
 }
 
 /** Interleave true hits with noise hits by bm25 score (lower is better); ties keep the true hit first. */

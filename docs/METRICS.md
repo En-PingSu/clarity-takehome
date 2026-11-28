@@ -1,6 +1,6 @@
 # Metrics: what the scorecard measures, why, and who it concerns
 
-One scorer (`src/scorer/score.ts`, `scorer/2.0.0`) scores every system: the rules baseline, A, B and C. It trusts nothing a prototype reports about itself. It recomputes everything from the frozen answer key and from the run's own event log. `npm run scorecards` regenerates every committed scorecard from the committed run bundles in `eval/runs/`.
+One scorer (`src/scorer/score.ts`, `scorer/2.0.1`) scores every system: the rules baseline, A, B and C. It trusts nothing a prototype reports about itself. It recomputes everything from the frozen answer key and from the run's own event log. `npm run scorecards` regenerates every committed scorecard from the committed run bundles in `eval/runs/`.
 
 ## Headline, in priority order
 

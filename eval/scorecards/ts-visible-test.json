@@ -1,6 +1,6 @@
 {
   "schema": "clarity-scorecard/v1",
-  "scorer_version": "scorer/2.0.0",
+  "scorer_version": "scorer/2.0.1",
   "task": "ts",
   "split": "visible-test",
   "detail": false,
@@ -996,7 +996,7 @@
           false,
           false
         ],
-        "agent_versions_tried": 5
+        "agent_versions_tried": 7
       },
       "runs": [
         {

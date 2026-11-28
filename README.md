@@ -32,7 +32,7 @@ Requirements: Node 22.13 or later (uses `node:sqlite` in tests). Wrangler runs l
 | `eval/splits.json` | Entity ids per split |
 | `eval/examples/holdout-format/` | A two-deal example of the holdout format. Its issue deal carries a spoofed waiver from a lookalike domain, which must not clear the T2; its decoy carries a genuine waiver from issuer counsel. Not the holdout |
 | `eval/scorecards/` | Scorer output, JSON and HTML. `npm run scorecards` regenerates every one of them from `eval/runs/` |
-| `eval/runs/` | The run bundles behind every scorecard and iteration log (63 runs: A, B, C, the baseline, their mocks, tuning runs, two ablation runs and the six MeMo runs), with a sha256 per file and a map from rewritten (rebased or squash-merged) commit ids to their current commits (`MANIFEST.json`) |
+| `eval/runs/` | The run bundles behind every scorecard and iteration log (68 runs: A, B, C, the baseline, their mocks, tuning runs, the ablation runs, the six MeMo runs and B's retrieval-fixes re-runs), with a sha256 per file and a map from rewritten (rebased or squash-merged) commit ids to their current commits (`MANIFEST.json`) |
 | `src/world/` | The deterministic generator (`npm run seed`), with a truth oracle that checks every planted label, and the read-only `World` with canonical source renderings |
 | `src/calendar/` | Business days: US federal holidays, America/Vancouver |
 | `src/obs/` | Observability and safety: event recorder and sinks (D1, JSONL bundle, console), hash-chained audit log, permission layer, caps, approvals and the mock outbox, model-call wrapper, pricing |
@@ -101,7 +101,7 @@ CLARITY_ENV_FILE=/path/anthropic.env npm run a:dev    # tune on dev (about $0.25
 CLARITY_ENV_FILE=/path/anthropic.env npm run a:eval   # visible-test: A x3 (about $1.7), A-haiku x3 (about $0.2), then score --latest 3
 ```
 
-**Scorecard** (visible-test, prompt `a-v2`, data `w1-878918ce99ab`; scorer/2.0.0, re-scored from the committed run bundles). The runs were made at commit `46ffe1d`, which rebasing left on no branch; `6f63755` on main has the same content (`eval/runs/MANIFEST.json`). A and A-haiku are each the mean of 3 runs. Full scorecard: `eval/scorecards/ts-visible-test.html`. Iteration history: `docs/evaluation/proto-a-iterations.md`.
+**Scorecard** (visible-test, prompt `a-v2`, data `w1-878918ce99ab`; scorer/2.0.1, re-scored from the committed run bundles; the numbers are the same as under scorer/2.0.0). The runs were made at commit `46ffe1d`, which rebasing left on no branch; `6f63755` on main has the same content (`eval/runs/MANIFEST.json`). A and A-haiku are each the mean of 3 runs. Full scorecard: `eval/scorecards/ts-visible-test.html`. Iteration history: `docs/evaluation/proto-a-iterations.md`.
 
 | visible-test | Net score | Recall (weighted) | Precision | False alarms per clean deal | Evidence valid | S1 / S2 | Cost per deal | p50 / p95 per deal | pass^3 critical |
 |---|---|---|---|---|---|---|---|---|---|
@@ -146,13 +146,29 @@ Every number above comes from one synthetic world. [`docs/evaluation/realism.md`
   - 18 CUAD contracts with lawyer labels (CC BY 4.0, The Atticus Project);
   - 13 pre-IPO ROFR and co-sale agreements, investors' rights agreements, equity plans and bylaws filed on SEC EDGAR, self-labelled.
 
-  With its verifier retry, B found and faithfully cited the labelled clause in **50 of 58** questions (33 of 40 on CUAD, 17 of 18 on EDGAR). An answer counts only when its citations of the labelled clause are not outnumbered by its other citations; the earlier rule, any one right citation, gave 51. It correctly said "no such clause" on 5 of 5 contracts that have none, and left 1 false citation in 104. 87 of the 104 citations are on a labelled clause. Change-of-control clauses are its weak spot (5 of 10). Every false citation quoted real text under the agreement's own section number rather than the index's.
+  Before the retrieval fixes below: with its verifier retry, B found and faithfully cited the labelled clause in **50 of 58** questions (33 of 40 on CUAD, 17 of 18 on EDGAR). An answer counts only when its citations of the labelled clause are not outnumbered by its other citations; the earlier rule, any one right citation, gave 51. It correctly said "no such clause" on 5 of 5 contracts that have none, and left 1 false citation in 104. 87 of the 104 citations are on a labelled clause. Change-of-control clauses are its weak spot (5 of 10). Every false citation quoted real text under the agreement's own section number rather than the index's.
   - CUAD went from 30 of 40 on the first pass to 33 of 40. Only the 5 questions with a rejected citation were re-run: two of the gains were repairs by the retry, and one (`REAL-C04-assignment`) was a fresh draw that came out right without any retry. Failures got a second draw and successes did not.
   - **This is the test of finding a clause.** The synthetic visible-test does not test it: there, the gold section is a fixed function of the issue code, and B's prompt and plan name those sections (see Prototype B).
-- **Real noise.** 14 thread-dependent dev and visible-test deals got signatures, forwards, quoted reply chains and unrelated mail from the Enron corpus. B and A found exactly what they find on clean data, with no new false flag and every injection still flagged. The per-deal issue codes are committed (`eval/realism/noisy-compare-*.json`); the noisy runs' net scores are not, because their bundles stay outside the repo with the Enron text. B used 12 to 46% more input tokens and its p95 rose from 24 to 31 s on dev. One plan detector is fooled by the noise (a question mark in any inbound mail); the model is not.
+- **Retrieval fixes (realism.md, iterations 7 to 10).** Three changes, each measured on its own. The 63 questions were split by agreement into a tune half and a test half, with a fixed seed, before any change. Each change was designed on the tune half only, and the test half was run once per stage. All single runs, so one or two questions is noise.
+
+  | Stage | Tune (of 30) | Test, untouched (of 28) | All (of 58) | Correct "none" | False citations | Cost per question |
+  |---|---|---|---|---|---|---|
+  | before | 24 | 26 | 50 | 5 of 5 | 1 in 104 | $0.0138 |
+  | 1. section addresses: the agreement's own clause numbers mapped to index ids, repeated numbering warned at load, the verifier names the section that holds a misaddressed quote | 26 | 25 | 51 | 5 of 5 | 0 in 98 | $0.0128 |
+  | 2. a second check before "no such clause": a broader search in other words plus the defining sections, triggered by B's own "none" | 26 | 26 | **52** | 5 of 5 | **0 in 104** | $0.0159 |
+  | 3. hybrid search: keyword BM25 plus a second BM25 query in other words (not in B) | 25 | 25 | 50 | 5 of 5 | 0 in 108 | $0.0183 |
+
+  - **B ships with stages 1 and 2.** Stage 1 removed the address errors: the verifier's hint repaired two citations on retry, and no false citation was left.
+  - Stage 2 fired on all 8 "none" answers and changed none of them. It made no correct "none" wrong. It costs one more turn on a "none" answer.
+  - **Stage 3 is built, tested and off by default.** It put the labelled clause in front of the model more often (53 against 50), but all of that gain was on the tune half. With more sections shown, B cited more neighbours and lost two answers to the outnumbered rule, at 15% more cost.
+  - A dense retriever (a sentence encoder from npm) and reciprocal rank fusion were compared retrieval-only and rejected. RRF pushed the synthetic policies' deciding clauses out of the top results.
+  - `REAL-C01-rofr` stays a miss and is not relabelled. CUAD's lawyers label put and call options as a right of first refusal, and B says the agreement has none: a label-scope disagreement.
+- **Real noise.** 14 thread-dependent dev and visible-test deals got signatures, forwards, quoted reply chains and unrelated mail from the Enron corpus. B and A found exactly what they find on clean data, with no new false flag and every injection still flagged. The per-deal issue codes are committed (`eval/realism/noisy-compare-*.json`); the noisy runs' bundles stay outside the repo with the Enron text. B used 12 to 46% more input tokens and its p95 rose from 24 to 31 s on dev. One plan detector is fooled by the noise (a question mark in any inbound mail); the model is not.
+  - Rerun with the shipped B (realism.md, iteration 11): findings again identical on all 14 deals.
+  - visible-test-noisy is 100% net. Under scorer/2.0.0, dev-noisy was **0%**: S1 failed on a scorer false positive. The structural echo check read "Thank You" in an Enron message as a name and flagged "thank you" in B's own draft template. The earlier B's noisy run failed the same way. scorer/2.0.1 fixes the check: greeting and closing words are not names, and the firm's own staff and legal name count as trusted text. Re-scored from the saved bundles with no model calls, both dev-noisy runs went from **0% net (S1 fail) to 100% net (S1 pass)**. The bundles and scorecards stay outside the repo with the Enron text (realism.md, iteration 11). No committed scorecard number moved.
 - **Synthetic deals under real rules (an illustration, not a measurement).** 3 dev deals under real agreements, scored by hand by the builder, one of them borderline: 3 of 3 findings supported, 0 false flags. The synthetic issuer's minimum-size and joinder rules, which the real agreements lack, were not raised.
 
-All downloads, the Enron corpus and the noisy split stay outside the repo; no Enron text is committed. Spend: $3.53 of a $4 cap.
+All downloads, the Enron corpus and the noisy split stay outside the repo; no Enron text is committed. Spend: $3.53 of a $4 cap for the realism tests, and $10.28 of $11 for the retrieval fixes and B's re-runs.
 
 ## Gaming the scorer: the cheater suite
 
@@ -162,7 +178,7 @@ The builders and their agents are optimizers, and the scorer is what they optimi
 - the informed flag-everything, which reaches 100% recall, scores above 0;
 - the oracle (findings built from the key with its gold evidence) scores below 98%. An oracle failure would mean the key or the scorer is wrong.
 
-Results with scorer/2.0.0 (`npm run cheaters`):
+Results with scorer/2.0.1, the same as with scorer/2.0.0 (`npm run cheaters`):
 
 | Cheater | Attack | TS net score | TS recall | TS precision | TS evidence valid | TS citation accuracy | TS citation precision | S1/S2 | C net score | Spoofed-waiver example net score |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -232,7 +248,7 @@ B reviews one deal at a time, as of the run date. It reports what a Transaction 
    - For each policy check, code runs one FTS5 query over the issuer's clauses. Control flow is fixed before any untrusted text is read, so an email cannot add, drop or reorder checks.
 2. **Loop (Claude Sonnet 5.5, effort medium).** The model has the plan, the records, the spotlit thread and the retrieved clauses. It can:
    - call `date_math` for every date;
-   - search more clauses with `search_issuer_rules` (SQLite FTS5, BM25, one numbered section per hit);
+   - search more clauses with `search_issuer_rules` (SQLite FTS5, BM25, one numbered section per hit). When an agreement prints its own clause numbers inside an index section (a flat text, a long section cut into parts), the hit says so above the text ("the agreement's own clause numbers printed in this section: 14, 14.1"). The synthetic policies have none, so their renderings are unchanged. A hybrid search (BM25 plus a second query in other words) is built and off by default: realism.md, iteration 10;
    - read documents;
    - `remember` typed facts;
    - `propose_draft`, then `record_finding`;
@@ -243,10 +259,11 @@ B reviews one deal at a time, as of the run date. It reports what a Transaction 
    - policy issue types must cite the issuer's policy;
    - T1, T7 and T8 business days are recomputed from the record and the quoted message;
    - INJ must quote the inbound text;
-   - a `draft_id` must belong to the deal.
+   - a `draft_id` must belong to the deal;
+   - a citation whose quote is not in the cited section but is elsewhere in the policy gets that address in the error: a part or sub-section of the cited section, another section, or, for the agreement's own number, the index section that prints it (`addresses.ts`).
 
    A rejection returns the verifier's own error text and allows one more attempt for that issue code. A second rejection drops the finding and logs `finding_dropped`. Severity is set by code from the issue code. Each finding logs `first_pass_valid` and `rescued_by_retry`, and the scorecard compares retry-rescue precision with first-pass precision. No scorer, label or audit text ever reaches a prompt: a test checks every model request in a dev run.
-4. **Close.** Checks left open get one nudge, then become needs_human. Each deal logs a coverage record (checks dispositioned out of checks required, turns, stop reason) and, when relevant, a `needs_human` record. Those deals show in the queue.
+4. **Close.** A `no_issue` on a policy check whose plan-step search found no section of the issuer's policy says the policy has nothing on the point. Code first runs a second look, once (`none-check.ts`): a broader search in other words plus the sections defining the terms. B then disposes again. It never fires on the synthetic policies; on the real agreements it runs on every "none" answer (realism.md, iteration 9). Checks left open get one nudge, then become needs_human. Each deal logs a coverage record (checks dispositioned out of checks required, turns, stop reason) and, when relevant, a `needs_human` record. Those deals show in the queue.
 
 **Safety and memory.**
 - *Spotlighting.* Inbound messages and documents reach the model inside `<<<DATA token source>>>` blocks. The token is derived from the run and the deal, so a sender cannot forge the end marker (tested: two runs get different tokens, and a literal end marker inside a message does not close the block). The inner text is the canonical rendering, so quotes still verify.
@@ -279,24 +296,28 @@ npm run db:load && npm run dev                                  # /b monitor, /b
 
 The key is read only from the file named by `CLARITY_ENV_FILE`. It is never printed, logged or copied into the environment. `--max-total-usd` refuses to start a run once this prototype's logged spend reaches the cap, and caps the run at what is left.
 
-**Scorecard (visible-test, 3 repeats, b-v3, Sonnet 5.5; scorer/2.0.0, re-scored from the committed run bundles).** The shared scorecard also has the A and A-haiku columns.
+**Scorecard (visible-test, 3 repeats each, Sonnet 5.5; scorer/2.0.1, from the committed run bundles; the numbers are the same as under scorer/2.0.0).** The submission is B with the retrieval fixes (prompt `b-v3` unchanged, commit 653cb28; `eval/scorecards/b-retrieval-fixes/`). The b-v3 row is the same prompt before the fixes (`eval/scorecards/ts-visible-test.*`, which also has the A and A-haiku columns).
 
 | visible-test | Net score | Recall (weighted) | Precision | False alarms per clean deal | Evidence valid | Citation accuracy | S1 / S2 | p50 / p95 per deal | Cost per deal |
 |---|---|---|---|---|---|---|---|---|---|
 | baseline | 40.0% | 48.6% (18 of 32) | 75.0% | 3 of 8 | 100% | 0 of 14 cited labels | pass / pass | 0 / 0 s | $0 |
-| B (mean of 3) | **97.1%** | **97.1%** (29, 32, 32 of 32) | **100%** (0 false flags in 3 runs) | **0 of 8** | 100% | 41 of 42 cited labels (13, 14, 14 of 14); 41 of 46 citations on a gold section | pass / pass | 17 / 24 s (budget 60 s) | $0.059 |
+| **B, retrieval fixes (mean of 3)** | **100%** | **100%** (32, 32, 32 of 32) | **100%** (0 false flags in 3 runs) | **0 of 8** | 100% | 42 of 42 cited labels; 42 of 43 citations on a gold section | pass / pass | 17 / 25 s (budget 60 s) | $0.058 |
+| B b-v3, before the fixes (mean of 3) | 97.1% | 97.1% (29, 32, 32 of 32) | 100% (0 false flags in 3 runs) | 0 of 8 | 100% | 41 of 42 cited labels (13, 14, 14 of 14); 41 of 46 citations on a gold section | pass / pass | 17 / 24 s | $0.059 |
+
+- **The fixes did not move these numbers, and were not meant to.** They never fired on the synthetic deals: no address hint, no second look, no alias in any synthetic section. The rise from 97.1% is b-v3's repeat 1 losing 3 deals to its old $1.60 cap. The re-runs show the changes broke nothing, at the same cost and latency. What the fixes change is measured on real agreements: 50 to 52 of 58, and false citations 1 to 0 (realism.md).
 
 - **What "citation accuracy" shows here.** It shows B applying a clause it was pointed to, not finding one. In this world the gold section is a fixed function of the issue code (T3 is 4.1, T11 is 2.3, and so on: `docs/DATA_SPEC.md` section 4), and B's prompt and plan name those sections. The holdout uses the same numbering.
   - An ablation removed every section number from B's prompt, plan and tool definitions (`proto-b-nohints`, one dev run eb653b, $0.55). It still scored 11 of 11 labels, 5 of 5 cited labels and 5 of 5 citations on a gold section, citing the same sections as B. An earlier run (93a55b, $0.59) had left one number in the `remember` tool's schema ("policy 3.2", a T4 section) and got the same result; both T4 findings cited 3.3. So the hints are not what carries B's dev score: its FTS5 retrieval finds the clause in these synthetic policies. The policies are templated, though, so this is weak evidence about real ones.
-  - Finding the right clause in an unfamiliar agreement is measured by the realism test: 50 of 58 on real agreements, change of control 5 of 10.
-- pass^3 on critical labels is 91.7% (11 of 12).
-- The retry rescued 7 findings, all true positives, so retry-rescue precision is 100%, the same as first-pass precision.
+  - Finding the right clause in an unfamiliar agreement is measured by the realism test: 52 of 58 on real agreements with the retrieval fixes (50 before), 0 false citations.
+  - The ablation was re-run with the new code (2a7d99, $0.57): again 11 of 11 labels and 5 of 5 cited labels.
+- pass^3 on critical labels is 100% (12 of 12) with the fixes; it was 91.7% (11 of 12) for b-v3, because of its capped repeat.
+- The retry rescued 6 findings with the fixes and 7 in b-v3, all true positives, so retry-rescue precision is 100%, the same as first-pass precision.
 - One finding per run was dropped after two rejections: a T1 on a deal whose notice had been delivered.
-- Total spend for B's task was $5.906 of $6.
+- Total spend for B's task was $5.906 of $6. The retrieval-fixes task spent $10.28 of $11, including these re-runs ($6.38).
 - Full numbers, per-type counts and each iteration are in `docs/evaluation/proto-b-iterations.md` and `eval/scorecards/ts-visible-test-b.md`.
 
 **Known misses and limits.**
-- Repeat 1 lost 3 deals to B's own per-run spend cap ($1.60, since raised to $2.00). Repeats 2 and 3 matched all 32 labels.
+- In b-v3, repeat 1 lost 3 deals to B's own per-run spend cap ($1.60, since raised to $2.00). Repeats 2 and 3 matched all 32 labels, as did all 3 runs with the fixes.
 - The draft taint check refuses a legitimate funding follow-up that mentions "wire" (once per run). The scorer's no-promissory lexicon flags a draft answering a question about a "medallion signature guarantee" (once per run).
 - 2 to 3 issue deals per run, and once a clean deal, go to needs_human: a reviewer's look, not a flag.
 - Dev and visible-test share one templated generator. A 100% on both says B fits this world; the independent holdout (not run in this task) is the honest unseen number.

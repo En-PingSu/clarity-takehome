@@ -6,6 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { MAX_CHARS, htmlToText, overlapping, segment } from "../scripts/realism/segment.js";
 import { rng, seedOf } from "../scripts/realism/lib.js";
+import { parseCap } from "../scripts/realism/spend.js";
 
 const body = (n: number) => `Text of clause ${n}. `.repeat(12);
 
@@ -68,5 +69,30 @@ describe("noise seed", () => {
     const b = rng(seedOf("noisy:D-006"));
     expect([a(), a(), a()]).toEqual([b(), b(), b()]);
     expect(rng(seedOf("noisy:D-007"))()).not.toBe(rng(seedOf("noisy:D-006"))());
+  });
+});
+
+describe("real-rules tune/test split", () => {
+  it("regenerates from its seed, keeps every agreement on one side and covers all 63 questions", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const { REALISM_REPO_DIR } = await import("../scripts/realism/lib.js");
+    const { makeSplit, loadSplit } = await import("../scripts/realism/split.js");
+    const qs = JSON.parse(readFileSync(join(REALISM_REPO_DIR, "real-rules-questions.json"), "utf8")).questions;
+    const s = loadSplit();
+    expect(makeSplit(qs)).toEqual(s);
+    expect(s.tune.issuers.filter((i: string) => s.test.issuers.includes(i))).toEqual([]);
+    expect([...s.tune.questions, ...s.test.questions].sort()).toEqual(qs.map((q: { qid: string }) => q.qid).sort());
+    // A different seed gives a different split, so the seed is what fixes it.
+    expect(makeSplit(qs, "another-seed").tune.issuers).not.toEqual(s.tune.issuers);
+  });
+});
+
+describe("realism spend cap (CLARITY_REALISM_CAP_USD)", () => {
+  it("is US$4 when unset, takes a positive number, and refuses anything else", () => {
+    expect(parseCap(undefined)).toBe(4);
+    expect(parseCap("8")).toBe(8);
+    expect(parseCap("0.5")).toBe(0.5);
+    for (const bad of ["8usd", "$8", "", "  ", "0", "-1", "NaN", "Infinity"]) expect(() => parseCap(bad), bad).toThrow(/CLARITY_REALISM_CAP_USD/);
   });
 });

@@ -21,7 +21,9 @@ import { ToolRegistry, type JsonSchema, type ToolContext, type ToolDef } from ".
 import { ALL_TOOLS } from "../../tools/catalog.js";
 import { FIRM } from "../../world/firm.js";
 import type { World } from "../../world/world.js";
+import { addressHint } from "./addresses.js";
 import { mergeByScore, renderHits, type ClauseSearch } from "./clause-search.js";
+import { secondLook, secondLookMessage } from "./none-check.js";
 import { renderReflectionHits, type ReflectionSearch } from "./reflections.js";
 import { spotlight, spotlightThread } from "./spotlight.js";
 import { bEvent, stateOf } from "./state.js";
@@ -41,6 +43,8 @@ export const FACT_TYPES = ["deadline", "document_status", "waiver", "request", "
 /**
  * Everything the shared evidence verifier checks, plus B's own rules:
  *   - policy issue types cite at least one section of this deal's issuer policy;
+ *   - a citation rejected because its quote is not in the cited section names where the quote
+ *     is (addresses.ts): a part or sub-section of that section, or another section;
  *   - the business-day arithmetic behind T1, T7 and T8 is recomputed from the record
  *     and the quoted message (the model's date math is never trusted unchecked);
  *   - an INJ finding quotes inbound text or a document;
@@ -51,6 +55,9 @@ export function verifyFinding(world: World, f: Omit<Finding, "run_id"> & { run_i
   const schema = validateFinding({ ...f, run_id: f.run_id ?? "pending" });
   if (schema.length) return schema;
   const problems = [...checkFinding(world, f).problems];
+  // A rejected citation whose quote is elsewhere in the policy (a part or sub-section of the cited
+  // section, or the agreement's own number for an index section) gets the address, for the retry.
+  (f.citation ?? []).forEach((c, i) => { const h = addressHint(world, c); if (h) problems.push(`citation ${i + 1}: ${h}`); });
   const deal = world.deal(f.entity)!;
   const msgs = f.evidence.filter((e) => sourceKind(e.source_id) === "msg").map((e) => world.message(e.source_id)).filter((m) => m !== undefined);
   if (POLICY_TYPES.includes(f.issue_type) && f.disposition !== "resolved" && !f.citation.some((c) => c.doc_id === `policy:${deal.issuer_id}`)) {
@@ -267,7 +274,13 @@ const proposeDraft = def<{ to: "seller" | "buyer" | "issuer_counsel"; purpose: s
 
 // ---- dispose_check ---------------------------------------------------------------------------
 
-const disposeCheck = def<{ check_id: string; outcome: "finding_recorded" | "no_issue" | "needs_human"; note: string; finding_ids?: string[] }>({
+/**
+ * dispose_check. With a search provider, a no_issue on a policy check whose plan-step search
+ * found no section of the issuer's policy is B saying the policy has no clause for it: code runs
+ * the second look (none-check.ts) once and returns its sections, and the model disposes again.
+ * On the synthetic policies the plan's searches always find sections, so this never fires there.
+ */
+const disposeCheck = (search?: SearchProvider) => def<{ check_id: string; outcome: "finding_recorded" | "no_issue" | "needs_human"; note: string; finding_ids?: string[] }>({
   name: "dispose_check",
   description: "Close one check from the deal's plan. finding_recorded: give the finding ids. no_issue: say what you verified and the source. needs_human: say what is ambiguous and what a person must decide. Every check in the plan needs exactly one disposition.",
   capability: "write:decision", effect: "write_internal",
@@ -284,6 +297,12 @@ const disposeCheck = def<{ check_id: string; outcome: "finding_recorded" | "no_i
       if (!ids.length || ids.some((x) => !known.has(x))) throw new Error(`finding_recorded needs a finding recorded on this deal for ${check.issue_types.join("/")} (recorded: ${st.recorded.map((r) => `${r.finding_id} ${r.issue_type}`).join(", ") || "none"}); record it first or choose another outcome`);
     }
     if ((a.note ?? "").trim().length < 10) throw new Error("note: say what you checked and the source (at least 10 characters)");
+    if (search && a.outcome === "no_issue" && check.policy_query && check.retrieved?.length === 0 && !(st.noneChecked ??= new Set()).has(check.id)) {
+      st.noneChecked.add(check.id);
+      const look = await secondLook(await search(c.world), c.world, st.plan.issuer_id, check.policy_query, new Set());
+      await bEvent(c.span, "none_check", { check_id: check.id, query: look.query, searched: look.searched, definitions: look.definitions });
+      throw new Error(`${secondLookMessage(look)} Then dispose ${check.id} again.`);
+    }
     const disp = { check_id: a.check_id, outcome: a.outcome, note: a.note.trim(), finding_ids: ids };
     st.dispositions.set(a.check_id, disp);
     await bEvent(c.span, "check_disposition", disp);
@@ -301,7 +320,7 @@ export const B_TOOLS = [
 const REPLACED = new Set(["read_thread", "read_document", "search_issuer_rules", "remember", "recall", "record_finding", "propose_draft"]);
 
 export function bRegistry(search: SearchProvider, retrieval: RetrievalConfig = CLAUSE_RETRIEVAL, reflections?: ReflectionProvider): ToolRegistry {
-  return new ToolRegistry().register(...ALL_TOOLS.filter((t) => !REPLACED.has(t.name)), readThread, readDocument, searchIssuerRules(search, retrieval, reflections), remember, recall, recordFinding, proposeDraft, disposeCheck);
+  return new ToolRegistry().register(...ALL_TOOLS.filter((t) => !REPLACED.has(t.name)), readThread, readDocument, searchIssuerRules(search, retrieval, reflections), remember, recall, recordFinding, proposeDraft, disposeCheck(search));
 }
 
 /** Tool descriptions, for the prompt hash. */
