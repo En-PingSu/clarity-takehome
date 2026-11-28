@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import type Anthropic from "@anthropic-ai/sdk";
 import { describe, expect, it } from "vitest";
@@ -12,8 +13,8 @@ import { REPO_ROOT, loadSplits } from "../src/world/load-node.js";
 import { ClauseSearch, ftsQuery } from "../src/prototypes/proto-b/clause-search.js";
 import { PROTO_B, PROTO_B_MOCK } from "../src/prototypes/proto-b/agent.js";
 import { MockModelClient } from "../src/prototypes/proto-b/mock-client.js";
-import { buildPlan } from "../src/prototypes/proto-b/plan.js";
-import { systemPrompt } from "../src/prototypes/proto-b/prompt.js";
+import { buildPlan, renderPlan } from "../src/prototypes/proto-b/plan.js";
+import { systemPrompt, withoutSectionNumbers } from "../src/prototypes/proto-b/prompt.js";
 import { B_JSON, B_KIND } from "../src/prototypes/proto-b/state.js";
 import { untrustedTokens, verifyFinding } from "../src/prototypes/proto-b/tools.js";
 import { boundaryFor, spotlight } from "../src/prototypes/proto-b/spotlight.js";
@@ -57,6 +58,22 @@ const lastResults = (p: Anthropic.MessageCreateParamsNonStreaming) => {
 };
 const disposeAll = (deal: string, override: Record<string, unknown> = {}) =>
   buildPlan(world, deal, AS_OF).checks.map((c) => use("dispose_check", { check_id: c.id, outcome: "no_issue", note: "checked in a test script", ...(override[c.id] as object ?? {}) }));
+
+describe("proto-b is unchanged by the no-hints ablation", () => {
+  const sha = (x: string) => createHash("sha256").update(x).digest("hex");
+  const plans = (opts?: { sectionHints?: boolean }) => world.deals().map((d) => renderPlan(buildPlan(world, `deal:${d.deal_id}`, AS_OF), opts)).join("\n=====\n");
+  it("B's system prompt, plans and prompt hash are byte-identical to before the ablation was added", () => {
+    expect(sha(systemPrompt(world.data.playbook))).toBe("575bbfc947e52d7096e4d955460a8a49f2f69946250dbfbd39556801a4f94faa");
+    expect(sha(plans())).toBe("24b26666551f81c3c84168dadf679483edc9aa5138015fcf98b293d36df8f029");
+    expect(PROTO_B.prompt_sha256).toBe("b582f542dbcc7eb005f66d624a3ac8fcb8005dfb5e36ddee869a5ba631e40f4f");
+  });
+  it("the ablation's prompt and plans name no policy section number", () => {
+    const sec = /\b[2-7]\.[1-4]\b/;
+    expect(withoutSectionNumbers(systemPrompt(world.data.playbook))).not.toMatch(sec);
+    expect(withoutSectionNumbers(plans({ sectionHints: false }))).not.toMatch(sec);
+    expect(systemPrompt(world.data.playbook)).toMatch(sec); // the control: B's own prompt does
+  });
+});
 
 describe("proto-b plan step (code)", () => {
   it("every quotable line the plan offers passes the shared verbatim check, on every deal", () => {
