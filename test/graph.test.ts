@@ -9,7 +9,7 @@ import { buildPolicyGraph, numberPath, quoteAround, verifyEdges, type GraphEdge,
 import { capByQuery, fullRanking } from "../src/graph/expand.js";
 import { GraphDb } from "../src/graph/graph-db.js";
 import { loadLinks, oneHop, reachable } from "../src/graph/link-table.js";
-import { modelEdgeProblems, nameMatches, tokens, wholeSection } from "../src/graph/round2.js";
+import { modelEdgeProblems, nameMatches, tokens, wholeSection, worstCaseUsd } from "../src/graph/round2.js";
 import { ClauseSearch } from "../src/prototypes/proto-b/clause-search.js";
 import type { IssuerPolicy } from "../src/world/types.js";
 import { freshDb, world } from "./helpers.js";
@@ -237,5 +237,14 @@ describe("round 2 pieces", () => {
     expect(modelEdgeProblems(long, { section: "14.7/p3", name: "termination right", quote: "The franchisor may terminate at any time for any reason" })).toContain("quote not found verbatim");
     expect(modelEdgeProblems(long, { section: "14.7", name: "termination right", quote: "The franchisor may terminate on any transfer" })).toContain("quote not found verbatim");
     expect(modelEdgeProblems(long, { section: "99", name: "x", quote: "anything at all here ok" })[0]).toMatch(/no section 99/);
+  });
+});
+
+describe("round 2 spend guard", () => {
+  it("prices a worst-case call from the shared price table, never as NaN", () => {
+    // Sonnet 5.5 is $2 per million input tokens and $10 per million output (src/obs/pricing.ts).
+    expect(worstCaseUsd("claude-sonnet-5-5", 1_000_000, 100_000)).toBeCloseTo(3, 6);
+    expect(Number.isFinite(worstCaseUsd("claude-haiku-5-5", 5_000, 4_000))).toBe(true);
+    expect(() => worstCaseUsd("claude-sonnet-5-5", 0, 0)).toThrow(/spend guard/);
   });
 });

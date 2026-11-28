@@ -14,6 +14,11 @@ B's default retrieval and prompt are unchanged. The graph lives in new modules (
 - The change-of-control mechanism in the proposal (definition section → the sections that use the term) works as described on C08. It does not reach C03, C06 or C11: their labelled text is 2 hops away, and a 2-hop expansion averages 42 sections, close to a whole agreement.
 - Both stores return identical rows on every query. The link table answers a one-hop query in 0.44 ms at the median, LadybugDB in 7.7 ms. Both stay flat from 31 to 3,100 documents (797 thousand edges).
 - The deal-side probe finds the one banned-competitor-affiliate buyer in the synthetic world as a two-hop link, in both stores. A check on the buyer's name alone finds none.
+- **Round 2** (entries 3 and 4) tried four more variants on the retrieval worker's tune/test split: links between the parts of a long section, whole-section return, defined-term seeding, and a model-built rights-and-triggers layer (Haiku, every edge quote-checked). Results:
+  - Two variants beat their same-size BM25 control on tune, by 1 and 2 questions.
+  - Neither did on the test half.
+  - In the citation run the model cited the same clauses either way in 40 of 41 pairs; the graph only saved it a search on 3 questions.
+  - Round 2 spent $2.0133, $0.013 over its $2 cap, because of a broken spend guard (now fixed).
 - **Recommendation:** do not add a graph to B before the freeze. If one is added later, the link table is enough at Clarity's scale, and the graph database is not worth its operational cost until the questions need variable-depth paths across many entities (see the hypothesis).
 
 ## 2026-11-28 (1): graph build, two stores, retrieval-only test
@@ -259,6 +264,85 @@ They are reported for tune, test and all 63.
 
 **Tuning:** the rules above are final for round 2. If a bug is found during the tune-half run, the fix and its effect will be recorded as their own entry, measured on tune only, before the test half is read.
 
+## 2026-11-28 (4): round 2 results
+
+### What was built
+
+The variants are exactly those frozen in entry 3 (`src/graph/round2.ts`, `src/graph/round2-retriever.ts`). The retrieval test (`scripts/graph/graph-eval-r2.ts`) and the citation run (`scripts/graph/graph-cite-r2.ts`) share one builder, so the model saw exactly the sections the retrieval test scored.
+
+- **`next_part` links.** 885 code-built links between consecutive parts of a long section, in both stores. Round 1's graph builds without them, so its results are unchanged. The one-hop rows are equal between SQL and Cypher on 63 of 63 questions.
+- **The model-built rights-and-triggers layer** (`scripts/graph/build-rights.ts`, summary in `eval/graph/rights-summary.json`):
+  - Claude Haiku 5.5 read all 2,156 sections in 236 calls, for **$0.24**.
+  - It proposed 2,636 edges and **2,079 were kept**: 1,148 rights and 931 triggers, on 1,183 sections.
+  - **557 (21%) were dropped by code**:
+    - 291 because the quote was not verbatim in the named section (`quoteProblems`);
+    - 245 because the named section does not exist, mostly the agreement's own clause number instead of the index id, the same address error as the realism test;
+    - 14 because the kind was neither right nor trigger;
+    - 7 duplicates.
+  - Every kept edge is stored in `policy_links` with `origin = 'model'`. The edges and their quotes stay outside the repo.
+  - The pre-registration said "effort low". That setting was not sent, because the rights build copied the MeMo build's call shape (a forced tool call with no effort setting). The model ran at its default.
+
+### Results (retrieval; `eval/graph/graph-retrieval-r2.json`)
+
+id hit on labelled sections, with each variant next to its same-size BM25 control:
+
+| Variant | Tune (30 positives): variant / control | Test (28): variant / control | All 58: variant / control | Sections given (all, mean) |
+|---|---|---|---|---|
+| `fts3` (B today) | 24 | 26 | 50 | 3 |
+| `hop1cap3` (round 1) | 26 / 26 | 27 / 27 | 53 / 53 | 5.8 |
+| `parts-cap3` | 26 / 26 | 27 / 27 | 53 / 53 | 5.8 |
+| `whole` | 26 / **27** | 26 / **27** | 52 / **54** | 9.5 |
+| `terms-cap3` | **25** / 24 | 27 / 27 | 52 / 51 | 5.0 |
+| `rights-cap3` | **27** / 25 | 26 / **27** | 53 / 52 | 5.4 |
+
+- **Gate on tune:** `terms-cap3` (25 against 24) and `rights-cap3` (27 against 25) passed. `parts-cap3` tied its control and `whole` lost to it.
+- **Test half, read once after the variants were frozen:** no variant beats its control.
+  - `terms-cap3` ties it.
+  - `rights-cap3` and `whole` each lose one question, C08 change of control, which BM25 rank 6 reaches and they do not.
+  - No variant regressed against `fts3` on any half.
+
+Where each variant and its control differ (all 63):
+
+| Variant | Only the variant finds | Only the control finds |
+|---|---|---|
+| `parts-cap3` | C01 change of control (FTS rank 7) | C06 change of control (FTS rank 5) |
+| `whole` | none | C01 and C08 change of control (FTS ranks 7 and 6) |
+| `terms-cap3` | C01 change of control | none |
+| `rights-cap3` | C01 change of control; C03 assignment (FTS rank 15, through the model-built "consent to assignment" and "assignment without consent" edges on its labelled section) | C08 change of control |
+
+- **`next_part` links did not reach C06.** The hit is part 8 of section 16 and the label is part 6, two parts away, so one hop over next/previous parts does not get there.
+- **`whole` does reach C06** (and C05), but at 9.5 sections it loses two questions to a BM25 list of the same size.
+
+### Results (citation run on tune; `eval/graph/graph-cite-r2.json`)
+
+The gate allowed a citation run for `terms-cap3` and `rights-cap3`.
+- **Setup:** the realism test's citation step (B's model Sonnet 5.5 at effort medium, prompt rr-v2, the shared verifier with one retry, the strict found-and-cited rule). The only change is the first message, which carries the arm's sections.
+- **Questions:** every tune question where a variant's sections differ from its control's, 41 pairs in all (15 for `terms-cap3`, 26 for `rights-cap3`). All 41 ran.
+- **No negatives:** no tune negative had different sections between the arms, so the false-"found" risk from extra sections was not tested.
+
+| | Questions | Found and cited: variant / control | False citations: variant / control | Searches by the model: variant / control | Cost: variant / control |
+|---|---|---|---|---|---|
+| `terms-cap3` | 15 | 11 / 11 | 1 / 2 | 9 / 11 | $0.43 / $0.44 |
+| `rights-cap3` | 26 | 23 / **24** | 2 / 0 | 5 / 8 | $0.42 / $0.48 |
+
+- **The outcome was the same in 40 of 41 pairs.** The only difference is E03-rofr (Turo, the address-error question). The rights arm's retry still cited "5.3" for text indexed at 5.3/p29; the control arm cited 5.3/p29 correctly. That is the known address failure and sampling, not a retrieval difference: both arms had the labelled section.
+- **Where the graph gave the labelled section and the control did not** (C01 change of control for both variants, C03 assignment for `rights-cap3`), the control's model found it with its own search and cited the same sections. The graph saved it 1 or 2 searches: 1 turn against 2 or 3, and $0.009 to $0.015 against $0.019 to $0.038 per question.
+
+### Spend, and a guard that failed
+
+**Round 2 spent $2.0133 against its $2 cap: $0.0133 over.** The Haiku rights layer cost $0.24 and the citation run $1.77.
+
+The pre-call guard in both scripts priced a worst-case call by passing a raw usage object to `costUsd`, which reads normalized fields. The estimate came out as `NaN`, and "spend + NaN > cap" is never true, so the guard never fired. The rights build stayed far under the cap anyway; the citation run went over on its last pair.
+
+Fixed: `worstCaseUsd` in `src/graph/round2.ts` prices through `normalizeUsage` and throws on a result that is not a positive finite number, so a broken estimate stops the run instead of disarming the guard. `test/graph.test.ts` checks it against the price table. No model call was made after the fix.
+
+### Analysis
+
+- **No round-2 variant adds anything over a same-size BM25 list that holds up.** The two tune passes were 1 and 2 questions. On the test half they turned into a tie and a loss. In the citation run they made no difference to what the model cited: the control's model searched again and found the same clauses.
+- **What the graph does buy is a shorter path.** When it hands the model the clause, the model searches less: 5 searches against 8 for `rights-cap3` and 9 against 11 for `terms-cap3`, and cost per question 12% and 4% lower. That is an efficiency gain on a handful of questions, not an accuracy gain.
+- **The model-built layer works as an auditable store only because of the verifier.** 21% of what Haiku proposed failed the verbatim or section-id check. Without the check, those edges would have pointed the retriever at text that does not say what the edge claims.
+- **The round-1 recommendation stands:** do not add a graph to B before the freeze. The parts-of-a-section problem behind C06 is a segmentation problem. Returning whole sections trades two other questions for it at the same prompt size.
+
 ## Hypothesis: which store fits which scale and complexity
 
 The options are:
@@ -274,27 +358,27 @@ Each cell below says whether it is **measured** here or a **hypothesis**.
 |---|---|---|---|---|---|
 | **Query type** | Local, worded like the clause | Local exact citation that needs one or two structural links (definition, "subject to Section N", parent). *Measured:* the right shape for B | Same, plus variable-length path patterns written in Cypher. *Measured:* same rows as SQL here | Same, plus multi-user path analytics over one shared graph. *Hypothesis* | Global themes ("what do our issuers' ROFR terms have in common"). Not exact citation: a summary is model text, not a section, so B's verifier cannot check it. *Hypothesis, by construction* |
 | **Hop depth** | 0 | 1 to 3 hops with small fan-out, as a recursive CTE. *Measured:* 0.15 to 0.18 ms for 3 hops up to 3,100 documents | Deep or unbounded paths, shortest paths, many relationship types in one pattern. *Measured:* 1.6 to 1.8 ms for 3 hops, flat | Same, at scale, shared. *Hypothesis* | Not path-based |
-| **Documents / sections / edges** | Any | *Measured:* flat query latency to 3,100 documents, 216 thousand sections, 797 thousand edges; load 6.7 s. *Hypothesis:* fine to the low millions of edges per tenant; D1's per-database size cap (10 GB on the paid plan when this was written; check the current limit) is the bound, about 170 thousand agreements for the links alone, at the 257 edges and 58 KB of link rows with their indexes per agreement measured here | *Measured:* the same range, load 1.7 s by bulk copy. *Hypothesis:* tens of millions of edges on one machine | *Hypothesis:* beyond one machine's memory, or many writers | Indexing cost grows with the corpus: every chunk goes through a model. *Hypothesis:* the 31 agreements are 2.9 M characters (about 0.7 M tokens); a few passes of extraction and summarisation is a few million tokens, roughly $5 to $15 on Sonnet 5.5 or under $1 on Haiku 5.5, rerun on every document change |
+| **Documents / sections / edges** | Any | *Measured:* flat query latency to 3,100 documents, 216 thousand sections, 797 thousand edges; load 6.7 s. *Hypothesis:* fine to the low millions of edges per tenant; D1's per-database size cap (10 GB on the paid plan when this was written; check the current limit) is the bound, about 170 thousand agreements for the links alone, at the 257 edges and 58 KB of link rows with their indexes per agreement measured here | *Measured:* the same range, load 1.7 s by bulk copy. *Hypothesis:* tens of millions of edges on one machine | *Hypothesis:* beyond one machine's memory, or many writers | Indexing cost grows with the corpus: every chunk goes through a model. *Hypothesis:* the 31 agreements are 2.9 M characters (about 0.7 M tokens); a few passes of extraction and summarisation is a few million tokens, roughly $5 to $15 on Sonnet 5.5 or under $1 on Haiku 5.5, rerun on every document change. *Measured (round 2):* one Haiku 5.5 extraction pass over the same 2.9 M characters (rights and triggers, no summaries) cost $0.24 |
 | **Where the value is** | Distinctive wording (ROFR, co-sale: 100% hit@3 here) | Structure BM25 cannot see: a parent of a hit, the definition of a term, an amendment. *Measured:* one unique win (C07) in 58, and no gain over the same-size BM25 list overall | Same as the link table for one hop | Cross-document and cross-entity questions: amendment chains across agreements, beneficial-ownership chains (issuer → parent → affiliates → buyer), at the size of a real KYC graph. *Hypothesis* | Corpus-level synthesis, not retrieval of a citable clause |
 | **Update rate** | Reindex FTS | *Measured:* rebuilding one agreement's links is about 7 ms of code, so rebuild on every policy change in the same transaction as its sections | Bulk reload is cheap (1.7 s for 797 thousand edges); incremental Cypher inserts are slow unless tuned. *Measured* | Built for continuous writes. *Hypothesis* | Every change means a model re-extraction and re-summarisation of its community. *Hypothesis* |
 | **Multi-tenancy and permissions** | Filter by issuer_id | The same `WHERE issuer_id` / `doc_id` as B's search, and node ids carry the doc id, so links never cross documents (*measured* in tests). D1 also allows one database per tenant | One file or process per tenant, or an access layer written by hand. *Hypothesis* | Role-based access exists, but must be mapped onto Clarity's issuer and deal scopes. *Hypothesis* | **Risky:** a community summary built over two issuers' documents mixes them, and per-tenant indexes multiply the indexing cost. *Hypothesis* |
 | **Latency** | FTS5 1.4 ms p50. *Measured* | 0.44 ms p50 for one hop, flat to 3,100 documents. *Measured* | 7.7 ms p50 for one hop, flat once queries use primary-key lookups (a naive `IN` filter scans). *Measured* | One network round trip per query on top. *Hypothesis* | A model call at index time; at query time, a search over summaries plus the model. *Hypothesis* |
 | **Runs in B's stack** | Yes | **Yes: the same D1 database, no new service** | **No.** LadybugDB is a native Node addon, and Cloudflare Workers cannot load native addons. Kùzu's WebAssembly build is deprecated. It would run as a separate service | A separate service, a network domain and credentials | A separate indexing pipeline and store |
 | **Operational burden** | None | None new: one table, one migration | A pinned native dependency (22 to 31 MB per platform), an upstream that changed hands (Kùzu archived in 2025, LadybugDB a young fork), and a service to run if used from the Worker | A database to run, back up, secure and upgrade | An indexing pipeline, model spend and summary versioning |
-| **Auditability** | Hits are sections | **Every text edge has a verbatim quote; every edge has its origin (code or model) and how it was resolved; edges are ordinary rows.** *Measured:* 6,286 of 6,286 text-edge quotes verified; the 1,680 contains edges come from the numbering and carry no quote | The same, if quotes are stored as properties (they were not here, but could be) | The same | **Weak:** summaries blur provenance; a claim in a summary cannot be traced to one section verbatim |
+| **Auditability** | Hits are sections | **Every text edge has a verbatim quote; every edge has its origin (code or model) and how it was resolved; edges are ordinary rows.** *Measured:* 6,286 of 6,286 text-edge quotes verified; the 1,680 contains edges come from the numbering and carry no quote | The same, if quotes are stored as properties (they were not here, but could be) | The same | **Weak:** summaries blur provenance; a claim in a summary cannot be traced to one section verbatim. *Measured (round 2):* even for single model-extracted edges, 21% of what Haiku proposed failed the verbatim or section-id check, so model output needs that check before it is stored |
 
 **What would change the recommendation** (hypothesis):
-- **To the link table**, from no graph. Agreements that are long and deeply nested, with labels that sit under a parent heading or behind a defined term the query does not use. This needs a test where the graph beats the *same-size* BM25 list on a held-out half, not just beats B's top 3.
+- **To the link table**, from no graph. Agreements that are long and deeply nested, with labels that sit under a parent heading or behind a defined term the query does not use. This needs a test where the graph beats the *same-size* BM25 list on a held-out half, not just beats B's top 3. *Measured (round 2):* on these 31 agreements, no variant did on the test half.
 - **To an embedded graph database**, from the link table. Path questions of variable depth over many relationship types become routine: amendment chains across several agreements, ownership chains across funds and SPVs, "every agreement where an affiliate of X holds a right". It also needs a corpus where one-hop SQL joins turn into many-way recursive CTEs that are hard to read and to check. On Clarity's stack it would still need its own service, because it cannot run in a Worker.
 - **To a server graph database.** A shared, continuously updated graph used by many teams (KYC, beneficial ownership, conflicts), larger than one machine, with role-based access.
 - **To GraphRAG summaries.** Only for global, exploratory questions where no single clause is the answer, and never as the source of a finding: B's rule is that every finding cites a section verbatim, and a summary cannot pass that check.
 
-**Which parts are measured:** build time, edges per document and per section, extraction coverage, load time, query latency for both stores up to 3,100 documents, store agreement, the hit@k changes with their matched controls, how far each miss is from the hits, and the deal-side path. **Which parts are hypothesis:** every threshold above (document counts, edge counts, when hop depth starts to matter), GraphRAG's cost and behaviour, server graph databases, and anything about agreements unlike these 31.
+**Which parts are measured:** build time, edges per document and per section, extraction coverage, load time, query latency for both stores up to 3,100 documents, store agreement, the hit@k changes with their matched controls (and, in round 2, on a tune/test split with a citation run), how far each miss is from the hits, the cost and drop rate of a model-built edge layer, and the deal-side path. **Which parts are hypothesis:** every threshold above (document counts, edge counts, when hop depth starts to matter), GraphRAG's cost and behaviour, server graph databases, and anything about agreements unlike these 31.
 
 ### Limits
 
-- **58 positive questions, single corpus, no held-out half.** A difference of one or two questions is within the noise of the realism test (`realism.md`). The graph's unique win (C07) is one question.
-- **Retrieval only.** Whether the model cites better with 6 or 14 sections than with 3 was not tested, and neither was whether extra sections on the 5 negatives cause false "found" answers.
+- **58 positive questions, one corpus.** Round 1 had no held-out half. Round 2 used the retrieval worker's split, but its ideas came from round 1's misses on all 63 (entry 3). A difference of one or two questions is within the noise of the realism test (`realism.md`). The graph's unique win in round 1 (C07) is one question.
+- **Retrieval only in round 1.** Round 2's citation run covered 41 tune pairs, single runs at temperature 1. No tune negative had different sections between the arms, so whether extra sections cause false "found" answers is still untested.
 - **The labels are CUAD's lawyers' (40) and the builder's own (18, EDGAR).** The EDGAR questions all hit at rank 1 or 2 in every variant, so they do not separate the variants.
 - **Extraction is regular expressions over one segmentation.** Different segmentation would change both the graph and the misses. The 330 unresolved references are a floor on what the graph cannot see.
 - **Uses match the defined term exactly.** "Affiliate" does not link a section that only says "Affiliates", and "Transfer" does not link "Transfers" or "Transferred". This undercounts definition and used_by links, which biases the experiment slightly against the graph. The rule was fixed before the run and was not changed afterwards.
@@ -310,6 +394,11 @@ npx tsx scripts/graph/graph-eval.ts --out v1.json  # writes eval/graph/v1.json i
 npx tsx scripts/graph/deal-probe.ts              # eval/graph/deal-probe.json (synthetic world only)
 npx tsx scripts/graph/scale-probe.ts             # eval/graph/scale-probe.json
 npx vitest run test/graph.test.ts
+# round 2 (CLARITY_GRAPH_DIR outside the repo holds the model edges, the ledger and the tune-only result)
+CLARITY_ENV_FILE=/path/anthropic.env npx tsx scripts/graph/build-rights.ts --max-total-usd 2
+npx tsx scripts/graph/graph-eval-r2.ts --half tune  # tune only, written to CLARITY_GRAPH_DIR
+npx tsx scripts/graph/graph-eval-r2.ts              # eval/graph/graph-retrieval-r2.json
+CLARITY_ENV_FILE=/path/anthropic.env npx tsx scripts/graph/graph-cite-r2.ts --max-total-usd 2
 ```
 
-Spend: $0 (no model calls).
+Spend: round 1 $0 (no model calls). Round 2 $2.0133 against a $2 cap (Haiku rights layer $0.24, tune citation run $1.77); entry 4 explains the $0.013 overrun.

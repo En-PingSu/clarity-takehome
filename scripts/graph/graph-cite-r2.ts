@@ -27,7 +27,7 @@ import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
 import { quoteProblems } from "../../src/findings/evidence.js";
-import type { ModelEdge } from "../../src/graph/round2.js";
+import { worstCaseUsd, type ModelEdge } from "../../src/graph/round2.js";
 import { Round2Retriever, type GraphVariant } from "../../src/graph/round2-retriever.js";
 import { costUsd, normalizeUsage } from "../../src/obs/pricing.js";
 import { B_MODEL } from "../../src/prototypes/proto-b/agent.js";
@@ -102,7 +102,7 @@ const hitsOf = (issuer: string, sections: string[]): ClauseHit[] => {
 const client = new Anthropic({ apiKey });
 const runId = `gcite-${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}`;
 /** Worst case for one question: up to 5 turns, each re-sending the growing conversation, plus full output. */
-const worstCase = (chars: number) => costUsd(B_MODEL, { input_tokens: 5 * (Math.ceil(chars / 3.5) + 2_500), output_tokens: 5 * 2_000, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 } as never);
+const worstCase = (chars: number) => worstCaseUsd(B_MODEL, 5 * (chars / 3.5 + 2_500), 5 * 2_000);
 
 async function ask(q: Question, sections: string[], arm: string) {
   const messages: Anthropic.MessageParam[] = [{ role: "user", content: `Issuer ${q.issuer_id}; its policy is policy:${q.issuer_id} (${world.policy(q.issuer_id)!.title}).\n\nQuestion: ${q.question}\n\n## Retrieved sections (FTS5, plan step; search_issuer_rules for more)\n${renderHits(hitsOf(q.issuer_id, sections))}` }];

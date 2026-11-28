@@ -19,7 +19,7 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve, sep } from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
-import { modelEdgeProblems, type ModelEdge } from "../../src/graph/round2.js";
+import { modelEdgeProblems, worstCaseUsd, type ModelEdge } from "../../src/graph/round2.js";
 import { costUsd, normalizeUsage } from "../../src/obs/pricing.js";
 import { REPO_ROOT } from "../../src/world/load-node.js";
 import type { IssuerPolicy } from "../../src/world/types.js";
@@ -94,8 +94,8 @@ function batches(p: IssuerPolicy): IssuerPolicy["sections"][] {
   return out;
 }
 
-/** Worst-case cost of one call: its input at about 4 characters per token plus the full output budget. */
-const worstCase = (chars: number) => costUsd(RIGHTS_MODEL, { input_tokens: Math.ceil(chars / 3.5) + 1_500, output_tokens: MAX_TOKENS, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 } as never);
+/** Worst-case cost of one call: its input at 3.5 characters per token plus the system prompt, and the full output budget. */
+const worstCase = (chars: number) => worstCaseUsd(RIGHTS_MODEL, chars / 3.5 + 1_500, MAX_TOKENS);
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const { flags } = parseArgs();

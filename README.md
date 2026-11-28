@@ -160,6 +160,8 @@ All downloads, the Enron corpus and the noisy split stay outside the repo; no En
 - plain BM25 given the same number of extra sections rises just as far;
 - the two stores return identical rows, in 0.44 ms (SQL) and 7.7 ms (Cypher) at the median, flat up to 3,100 documents.
 
+A second round tried four more variants on the retrieval worker's tune/test split: links between parts of a long section, whole-section return, defined-term seeding, and a model-built rights layer with every quote checked. Two beat their same-size BM25 control on tune by one or two questions; none did on the test half. In a citation run the model cited the same clauses either way in 40 of 41 pairs. Round 2 spent $2.0133 against a $2 cap; the doc explains the overrun.
+
 B's retrieval is unchanged. The page ends with a hypothesis on which store fits which scale.
 
 ## Gaming the scorer: the cheater suite

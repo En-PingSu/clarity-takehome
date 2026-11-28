@@ -8,6 +8,7 @@
  *                 the shared verifier's quoteProblems, and always labelled origin "model"
  */
 import { quoteProblems } from "../findings/evidence.js";
+import { costUsd, normalizeUsage } from "../obs/pricing.js";
 import { ftsQuery } from "../prototypes/proto-b/clause-search.js";
 import type { IssuerPolicy } from "../world/types.js";
 
@@ -35,6 +36,18 @@ export function wholeSection(sectionIds: string[], hits: string[]): string[] {
   const out: string[] = [];
   for (const b of bases) for (const id of sectionIds) if (baseOf(id) === b && (id === b || /^\d+$/.test(id.slice(b.length + 2)))) out.push(id);
   return [...new Set(out)];
+}
+
+/**
+ * Worst-case dollars for a call of `inputTokens` in and `outputTokens` out, through the shared
+ * pricing (normalized usage, no cache). The spend guards in scripts/graph/ refuse a call when the
+ * round's logged spend plus this would pass --max-total-usd. Throws rather than return a value
+ * that is not a positive finite number, so a broken estimate can never disarm a guard.
+ */
+export function worstCaseUsd(model: string, inputTokens: number, outputTokens: number): number {
+  const usd = costUsd(model, normalizeUsage({ input_tokens: Math.ceil(inputTokens), output_tokens: Math.ceil(outputTokens) }));
+  if (!Number.isFinite(usd) || usd <= 0) throw new Error(`worst-case cost for ${model} is ${usd}: refusing to run without a working spend guard`);
+  return usd;
 }
 
 export type ModelEdgeKind = "right" | "trigger";
