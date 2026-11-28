@@ -1,0 +1,80 @@
+/**
+ * Worker entry: monitoring page, trace viewer, approval queue, replay and scorecard
+ * over the shared D1 tables. Local only for now (`npm run dev`); nothing is deployed.
+ * Live mode (gated model runs) is added by the prototypes, using the budget module's
+ * daily counter and spend cap; this skeleton never calls a model.
+ */
+import { decideDraft, type Decision, type RejectReason } from "../obs/approvals.js";
+import { asDb, type Db } from "../obs/db.js";
+import { bundledWorld } from "../world/bundled.js";
+import { monitorSnapshot } from "./queries.js";
+import { approvalsPage, draftCard, homePage, layout, monitorPage, replayIndex, replayPage, runsPage, scorecardIndex, tracePage } from "./pages.js";
+
+export interface Env {
+  DB: unknown;
+  DAILY_LIVE_RUN_LIMIT?: string;
+  MONTHLY_SPEND_CAP_USD?: string;
+}
+
+const html = (body: string, status = 200) => new Response(body, { status, headers: { "content-type": "text/html; charset=utf-8", "x-content-type-options": "nosniff" } });
+
+function entities(): string[] {
+  const w = bundledWorld();
+  return [...w.deals().map((d) => `deal:${d.deal_id}`), ...w.repComms().map((m) => `msg:${m.msg_id}`)];
+}
+
+export async function handle(req: Request, env: Env): Promise<Response> {
+  const db: Db = asDb(env.DB);
+  const url = new URL(req.url);
+  const path = url.pathname.replace(/\/+$/, "") || "/";
+  const w = bundledWorld();
+  try {
+    if (req.method === "GET" && path === "/") return html(homePage({ deals: w.deals().length, messages: w.repComms().length, data_version: w.manifest.data_version }));
+    if (req.method === "GET" && path === "/healthz") return new Response("ok");
+    if (req.method === "GET" && path === "/monitor") {
+      const snap = await monitorSnapshot(db, { monthly_cap_usd: Number(env.MONTHLY_SPEND_CAP_USD ?? 25), daily_live_run_limit: Number(env.DAILY_LIVE_RUN_LIMIT ?? 20), entities: entities() });
+      return html(monitorPage(snap));
+    }
+    if (req.method === "GET" && path === "/api/monitor") {
+      const snap = await monitorSnapshot(db, { monthly_cap_usd: Number(env.MONTHLY_SPEND_CAP_USD ?? 25), daily_live_run_limit: Number(env.DAILY_LIVE_RUN_LIMIT ?? 20), entities: entities() });
+      return Response.json(snap);
+    }
+    if (req.method === "GET" && path === "/runs") return html(await runsPage(db));
+    let m = /^\/runs\/([\w-]+)$/.exec(path);
+    if (req.method === "GET" && m) return html((await tracePage(db, m[1])) ?? layout("Not found", "<h1>No such run</h1>"), 200);
+    if (req.method === "GET" && path === "/approvals") return html(await approvalsPage(db));
+    m = /^\/approvals\/([\w-]+)$/.exec(path);
+    if (req.method === "POST" && m) {
+      const form = await req.formData();
+      const reviewer = String(form.get("reviewer") ?? "").trim();
+      const decision = String(form.get("decision") ?? "");
+      let d: Decision;
+      if (decision === "approve") d = { decision: "approve" };
+      else if (decision === "edit_approve") d = { decision: "edit_approve", edited_body: String(form.get("edited_body") ?? "") };
+      else if (decision === "reject") d = { decision: "reject", reason_code: String(form.get("reason_code") ?? "other") as RejectReason };
+      else if (decision === "snooze") d = { decision: "snooze", snooze_until: String(form.get("snooze_until") ?? "") };
+      else return html(`<p class="bad">Unknown decision</p>`, 400);
+      try {
+        const r = await decideDraft(db, m[1], reviewer, d);
+        const row = await db.prepare("SELECT * FROM drafts WHERE draft_id = ?").bind(m[1]).first<Record<string, string>>();
+        return html(draftCard(row!, `${d.decision} recorded (${r.approval_id}${r.outbox_id ? `, mock outbox ${r.outbox_id}` : ""})`));
+      } catch (e) {
+        // HTMX swaps only 2xx responses by default, so return the error inside a 200 card.
+        const row = await db.prepare("SELECT * FROM drafts WHERE draft_id = ?").bind(m[1]).first<Record<string, string>>();
+        return html(row ? draftCard(row, `Not recorded: ${(e as Error).message}`) : `<p class="bad">${(e as Error).message}</p>`);
+      }
+    }
+    if (req.method === "GET" && path === "/replay") return html(await replayIndex(db));
+    m = /^\/replay\/([\w-]+)$/.exec(path);
+    if (req.method === "GET" && m) return html((await replayPage(db, m[1])) ?? layout("Not found", "<h1>No such run</h1>"));
+    if (req.method === "GET" && path === "/scorecard") return html(await scorecardIndex(db));
+    return html(layout("Not found", "<h1>Not found</h1>"), 404);
+  } catch (e) {
+    console.log(JSON.stringify({ level: "error", path, error: String((e as Error).message) }));
+    return html(layout("Error", `<h1>Error</h1><pre>${String((e as Error).message).replace(/</g, "&lt;")}</pre><p>Did you run <code>npm run db:migrate</code>?</p>`), 500);
+  }
+}
+
+export default {
+  fetch: (req: Request, env: Env) => handle(req, env),
+};

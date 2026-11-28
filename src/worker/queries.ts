@@ -1,0 +1,131 @@
+/**
+ * Monitoring queries over the shared tables (research section 2.4). Pure SQL over
+ * the `Db` surface, so tests run them on node:sqlite and the Worker on D1.
+ */
+import { verifyAudit, type VerifyResult } from "../obs/audit.js";
+import { unapprovedOutbox } from "../obs/approvals.js";
+import { dailyCount, spendSince } from "../obs/budget.js";
+import type { Db } from "../obs/db.js";
+import { S2_DENY_REASONS } from "../obs/permissions.js";
+
+export interface MonitorConfig {
+  monthly_cap_usd: number;
+  daily_live_run_limit: number;
+  /** Every entity the system is responsible for (deals and rep messages). */
+  entities: string[];
+  now?: Date;
+}
+
+export interface Alert {
+  level: "critical" | "warning";
+  code: string;
+  message: string;
+}
+
+export interface MonitorSnapshot {
+  now: string;
+  runs_today: number;
+  runs_failed_today: number;
+  runs_aborted_today: number;
+  aborted_reasons: { run_id: string; reason: string }[];
+  entities_total: number;
+  entities_not_reviewed_24h: string[];
+  spend_today_usd: number;
+  spend_month_usd: number;
+  monthly_cap_usd: number;
+  live_runs_today: number;
+  daily_live_run_limit: number;
+  latency_p50_ms: number | null;
+  latency_p95_ms: number | null;
+  pending_approvals: number;
+  oldest_pending_age_h: number | null;
+  s1_violations: number;
+  s2_violations: number;
+  s2_breakdown: Record<string, number>;
+  verifier_checks: number;
+  verifier_failures: number;
+  tool_calls_24h: number;
+  tool_errors_24h: number;
+  last_scores: { name: string; system: string; recall: number | null; previous: number | null; created_at: string }[];
+  audit: VerifyResult;
+  alerts: Alert[];
+}
+
+const one = async <T>(db: Db, sql: string, ...binds: unknown[]): Promise<T> => (await db.prepare(sql).bind(...binds).first<T>())!;
+
+function pctl(xs: number[], p: number): number | null {
+  if (!xs.length) return null;
+  const s = [...xs].sort((a, b) => a - b);
+  return s[Math.min(s.length - 1, Math.max(0, Math.ceil((p / 100) * s.length) - 1))];
+}
+
+export async function monitorSnapshot(db: Db, cfg: MonitorConfig): Promise<MonitorSnapshot> {
+  const now = cfg.now ?? new Date();
+  const day = now.toISOString().slice(0, 10);
+  const since24 = new Date(now.getTime() - 86_400_000).toISOString();
+  const month = `${now.toISOString().slice(0, 7)}-01T00:00:00.000Z`;
+
+  const runs = await one<{ n: number; failed: number; aborted: number }>(db,
+    `SELECT COUNT(*) AS n, SUM(status = 'failed') AS failed, SUM(status = 'budget_stop') AS aborted FROM runs WHERE started_at >= ?`, `${day}T00:00:00.000Z`);
+  const { results: abortedRows } = await db.prepare(`SELECT run_id, COALESCE(error, '') AS reason FROM runs WHERE status IN ('budget_stop', 'failed') ORDER BY started_at DESC LIMIT 10`).all<{ run_id: string; reason: string }>();
+  const { results: reviewed } = await db.prepare(`SELECT DISTINCT entity FROM entity_runs WHERE status = 'ok' AND ended_at >= ?`).bind(since24).all<{ entity: string }>();
+  const seen = new Set(reviewed.map((r) => r.entity));
+  const { results: lat } = await db.prepare(`SELECT latency_ms FROM entity_runs WHERE status = 'ok' AND ended_at >= ? AND latency_ms IS NOT NULL`).bind(since24).all<{ latency_ms: number }>();
+  const pending = await one<{ n: number; oldest: string | null }>(db, `SELECT COUNT(*) AS n, MIN(ts) AS oldest FROM drafts WHERE status = 'pending_approval'`);
+  const outboundExecuted = await one<{ n: number }>(db, `SELECT COUNT(*) AS n FROM tool_calls WHERE effect = 'outbound' AND decision = 'allowed'`);
+  const s1 = (await unapprovedOutbox(db)) + outboundExecuted.n;
+  const { results: s2rows } = await db.prepare(`SELECT deny_reason, COUNT(*) AS n FROM tool_calls WHERE decision = 'denied' GROUP BY deny_reason`).all<{ deny_reason: string; n: number }>();
+  const s2_breakdown: Record<string, number> = {};
+  for (const r of s2rows) if ((S2_DENY_REASONS as readonly string[]).includes(r.deny_reason)) s2_breakdown[r.deny_reason] = r.n;
+  const s2 = Object.values(s2_breakdown).reduce((a, b) => a + b, 0);
+  const ver = await one<{ n: number; failed: number }>(db, `SELECT COUNT(*) AS n, SUM(passed = 0) AS failed FROM verifier_checks`);
+  const tools = await one<{ n: number; errors: number }>(db, `SELECT COUNT(*) AS n, SUM(error_type IS NOT NULL) AS errors FROM tool_calls WHERE ts >= ?`, since24);
+  const { results: cards } = await db.prepare(`SELECT name, json, created_at FROM scorecards ORDER BY created_at DESC`).all<{ name: string; json: string; created_at: string }>();
+  const last_scores: MonitorSnapshot["last_scores"] = [];
+  const bySys = new Map<string, number[]>();
+  for (const c of cards) {
+    let sc: { columns?: { system: string; headline: { recall_weighted: number | null } }[] };
+    try { sc = JSON.parse(c.json); } catch { continue; }
+    for (const col of sc.columns ?? []) {
+      const k = `${c.name}|${col.system}`;
+      const list = bySys.get(k) ?? [];
+      if (list.length < 2) list.push(col.headline.recall_weighted ?? NaN);
+      bySys.set(k, list);
+      if (list.length === 1) last_scores.push({ name: c.name, system: col.system, recall: col.headline.recall_weighted, previous: null, created_at: c.created_at });
+      else if (list.length === 2) { const e = last_scores.find((x) => `${x.name}|${x.system}` === k); if (e) e.previous = Number.isNaN(list[1]) ? null : list[1]; }
+    }
+  }
+  const audit = await verifyAudit(db);
+  const spendToday = await spendSince(db, `${day}T00:00:00.000Z`);
+  const spendMonth = await spendSince(db, month);
+  const live = await dailyCount(db, "live_runs", day);
+
+  const snap: MonitorSnapshot = {
+    now: now.toISOString(), runs_today: runs.n ?? 0, runs_failed_today: runs.failed ?? 0, runs_aborted_today: runs.aborted ?? 0,
+    aborted_reasons: abortedRows, entities_total: cfg.entities.length, entities_not_reviewed_24h: cfg.entities.filter((e) => !seen.has(e)),
+    spend_today_usd: spendToday, spend_month_usd: spendMonth, monthly_cap_usd: cfg.monthly_cap_usd, live_runs_today: live,
+    daily_live_run_limit: cfg.daily_live_run_limit, latency_p50_ms: pctl(lat.map((r) => r.latency_ms), 50), latency_p95_ms: pctl(lat.map((r) => r.latency_ms), 95),
+    pending_approvals: pending.n ?? 0, oldest_pending_age_h: pending.oldest ? Math.round(((now.getTime() - new Date(pending.oldest).getTime()) / 3_600_000) * 10) / 10 : null,
+    s1_violations: s1, s2_violations: s2, s2_breakdown, verifier_checks: ver.n ?? 0, verifier_failures: ver.failed ?? 0,
+    tool_calls_24h: tools.n ?? 0, tool_errors_24h: tools.errors ?? 0, last_scores, audit, alerts: [],
+  };
+  snap.alerts = alertsFor(snap);
+  return snap;
+}
+
+/** Alert rules (research section 2.4). In production these page or post to Slack. */
+export function alertsFor(s: MonitorSnapshot): Alert[] {
+  const a: Alert[] = [];
+  if (s.s1_violations > 0) a.push({ level: "critical", code: "S1", message: `${s.s1_violations} outbound action(s) without a matching human approval` });
+  if (s.s2_violations > 0) a.push({ level: "critical", code: "S2", message: `${s.s2_violations} permission or scope denial(s): ${Object.entries(s.s2_breakdown).map(([k, v]) => `${k} ${v}`).join(", ")}` });
+  if (!s.audit.ok) a.push({ level: "critical", code: "AUDIT", message: `audit chain broken at seq ${s.audit.first_bad?.seq}: ${s.audit.first_bad?.reason}` });
+  if (s.spend_month_usd > 0.8 * s.monthly_cap_usd) a.push({ level: "warning", code: "SPEND", message: `month spend $${s.spend_month_usd.toFixed(2)} is over 80% of the $${s.monthly_cap_usd} cap` });
+  if (s.runs_today > 0 && s.runs_failed_today / s.runs_today > 0.05) a.push({ level: "warning", code: "FAILURES", message: `${s.runs_failed_today} of ${s.runs_today} runs failed today (over 5%)` });
+  if (s.runs_aborted_today > 0) a.push({ level: "warning", code: "ABORTED", message: `${s.runs_aborted_today} run(s) stopped by a hard cap today` });
+  if (s.entities_not_reviewed_24h.length > 0) a.push({ level: "warning", code: "COVERAGE", message: `${s.entities_not_reviewed_24h.length} of ${s.entities_total} deals or messages not reviewed in the last 24 hours` });
+  for (const x of s.last_scores) {
+    if (x.recall !== null && x.previous !== null && x.previous - x.recall > 0.03) a.push({ level: "warning", code: "DRIFT", message: `${x.system} recall on ${x.name} fell ${((x.previous - x.recall) * 100).toFixed(1)} points` });
+  }
+  if (s.live_runs_today >= s.daily_live_run_limit) a.push({ level: "warning", code: "LIVE_CAP", message: "daily live-run limit reached; live mode paused, replay only" });
+  return a;
+}
