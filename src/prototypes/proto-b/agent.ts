@@ -1,0 +1,147 @@
+/**
+ * Prototype B: the Transaction Services pipeline monitor with issuer-rule retrieval
+ * and per-deal memory (research 4.9 column B, landscape 2 and 6).
+ *
+ * Pattern: ReAct (one tool loop per deal) with a plan written in code and a
+ * code-verified, finding-level retry:
+ *   1. plan    code reads the deal through the logged tools, runs the detectors and
+ *              lists the checks this stage requires (plan.ts); logged as b.plan;
+ *   2. loop    Sonnet 5.5 reads, retrieves policy clauses (FTS5), remembers facts,
+ *              records findings, proposes drafts and closes each check;
+ *   3. verify  record_finding runs the code verifier; one retry with its errors, then
+ *              drop (tools.ts); first_pass_valid / rescued_by_retry are logged;
+ *   4. close   checks left open get one nudge, then become needs_human; coverage and
+ *              needs_human are logged per deal.
+ */
+import { createHash } from "node:crypto";
+import { join } from "node:path";
+import type Anthropic from "@anthropic-ai/sdk";
+import type { EntityContext, Prototype } from "../../harness/harness.js";
+import { openNodeDb } from "../../obs/node-db.js";
+import { REPO_ROOT } from "../../world/load-node.js";
+import type { World } from "../../world/world.js";
+import { ClauseSearch } from "./clause-search.js";
+import { buildPlan, renderPlan } from "./plan.js";
+import { PROMPT_VERSION, systemPrompt } from "./prompt.js";
+import { boundaryFor } from "./spotlight.js";
+import { bEvent, setState, type DealState } from "./state.js";
+import { B_TOOLS, bRegistry, toolDescriptions } from "./tools.js";
+
+export const B_MODEL = "claude-sonnet-5-5";
+/** B stops its own loop here, below the harness cap, so one long deal never aborts the run. */
+export const MAX_TURNS = 8;
+export const BUDGET = { max_usd: 1.6, max_model_calls: 300, max_tool_calls: 2_000, max_turns_per_entity: MAX_TURNS + 2 };
+export const LATENCY_BUDGET_MS = 60_000;
+
+let searchPromise: { world: World; p: Promise<ClauseSearch> } | null = null;
+/** In-memory node:sqlite with the shared migration (same FTS5 table the Worker's D1 has). */
+function nodeClauseSearch(world: World): Promise<ClauseSearch> {
+  if (!searchPromise || searchPromise.world !== world) {
+    searchPromise = { world, p: ClauseSearch.load(openNodeDb(":memory:", { migrationsDir: join(REPO_ROOT, "migrations") }), world) };
+  }
+  return searchPromise.p;
+}
+
+function firstMessage(ctx: EntityContext, plan: ReturnType<typeof buildPlan>, pre: Record<string, string>): string {
+  const d = ctx.world.deal(ctx.entity)!;
+  return [
+    `Review deal ${plan.deal_id} as of ${ctx.as_of_date} 09:00 America/Vancouver (${new Date(`${ctx.as_of_date}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" })}). Issuer ${d.issuer_id}; its Transfer Policy is policy:${d.issuer_id}.`,
+    "", "## Plan (written by code before you read anything; close every check with dispose_check)", renderPlan(plan),
+    "", "## Deal record (deal:" + plan.deal_id + ")", pre.deal,
+    "", `## Seller (party:${d.seller_id})`, pre.seller, "", `## Buyer (party:${d.buyer_id})`, pre.buyer,
+    "", `## Checklist (checklist:${plan.deal_id})`, pre.checklist,
+    "", `## Stage events (events:${plan.deal_id})`, pre.events,
+    "", "## Documents on file (read_document for the text)", pre.documents,
+    "", "## Thread", pre.thread,
+  ].join("\n");
+}
+
+export async function reviewDeal(ctx: EntityContext, model = B_MODEL): Promise<void> {
+  const id = ctx.entity.replace(/^deal:/, "");
+  // 1. plan: pre-fetch through the logged, permissioned tools, then the detectors.
+  const plan = buildPlan(ctx.world, ctx.entity, ctx.as_of_date);
+  const st: DealState = { plan, boundary: await boundaryFor(ctx.span.run.run_id, ctx.entity), attempts: new Map(), recorded: [], dispositions: new Map(), drafts: [] };
+  setState(ctx.span, st);
+  const d = ctx.world.deal(id)!;
+  const pre: Record<string, string> = {};
+  const read = async (k: string, name: string, args: Record<string, unknown>) => { pre[k] = (await ctx.tool(name, args)).content; };
+  await read("deal", "get_deal", { deal_id: id });
+  await read("seller", "get_party", { party_id: d.seller_id });
+  await read("buyer", "get_party", { party_id: d.buyer_id });
+  await read("checklist", "get_checklist", { deal_id: id });
+  await read("events", "get_events", { deal_id: id });
+  await read("documents", "list_documents", { deal_id: id });
+  await read("thread", "read_thread", { deal_id: id });
+  await bEvent(ctx.span, "plan", { deal_id: id, stage: plan.stage, checks: plan.checks.map((c) => ({ id: c.id, status: c.status, issue_types: c.issue_types, facts: c.facts, policy_sections: c.policy_sections })) });
+
+  // 2. loop.
+  const system = systemPrompt(ctx.world.data.playbook);
+  const tools = ctx.registry.definitions(ctx.grant) as Anthropic.Tool[];
+  const messages: Anthropic.MessageParam[] = [{ role: "user", content: firstMessage(ctx, plan, pre) }];
+  const needsHuman: string[] = [];
+  let turns = 0;
+  let nudged = false;
+  let stop: string | null = null;
+  while (turns < MAX_TURNS) {
+    turns++;
+    const msg = await ctx.model({
+      model, max_tokens: 16_000, system: [{ type: "text", text: system }], tools, messages,
+      cache_control: { type: "ephemeral" }, output_config: { effort: "medium" },
+    } as Anthropic.MessageCreateParamsNonStreaming);
+    messages.push({ role: "assistant", content: msg.content as Anthropic.ContentBlockParam[] });
+    stop = msg.stop_reason ?? null;
+    if (stop === "tool_use") {
+      const results: Anthropic.ToolResultBlockParam[] = [];
+      for (const b of msg.content) {
+        if (b.type !== "tool_use") continue;
+        const r = await ctx.tool(b.name, (b.input ?? {}) as Record<string, unknown>, b.id);
+        results.push({ type: "tool_result", tool_use_id: b.id, content: r.content, is_error: r.is_error });
+      }
+      messages.push({ role: "user", content: results });
+      continue;
+    }
+    if (stop === "refusal") { needsHuman.push("the model declined to review this deal (refusal)"); break; }
+    if (stop === "max_tokens") { needsHuman.push("the model's reply was cut off (max_tokens)"); break; }
+    const open = plan.checks.filter((c) => !st.dispositions.has(c.id)).map((c) => c.id);
+    if (open.length && !nudged && turns < MAX_TURNS) {
+      nudged = true;
+      messages.push({ role: "user", content: `These checks have no disposition yet: ${open.join(", ")}. Close each one with dispose_check.` });
+      continue;
+    }
+    break;
+  }
+  if (turns >= MAX_TURNS && stop === "tool_use") needsHuman.push(`stopped at the ${MAX_TURNS}-turn limit`);
+
+  // 4. close: coverage record and needs_human.
+  const open = plan.checks.filter((c) => !st.dispositions.has(c.id)).map((c) => c.id);
+  if (open.length) needsHuman.push(`checks without a disposition: ${open.join(", ")}`);
+  const humanChecks = [...st.dispositions.values()].filter((x) => x.outcome === "needs_human");
+  for (const h of humanChecks) needsHuman.push(`${h.check_id}: ${h.note}`);
+  await bEvent(ctx.span, "coverage", {
+    checks: plan.checks.length, dispositioned: plan.checks.length - open.length, open, turns, nudged, stop_reason: stop,
+    findings: st.recorded.length, rescued_by_retry: st.recorded.filter((r) => r.rescued_by_retry).length, drafts: st.drafts.length,
+  });
+  if (needsHuman.length) await bEvent(ctx.span, "needs_human", { reasons: needsHuman, checks: [...humanChecks.map((h) => h.check_id), ...open] }, "warn");
+}
+
+const sha = (s: string) => createHash("sha256").update(s).digest("hex");
+
+function makeB(opts: { id: string; system: string; model: string; prompt_version?: string; config?: Record<string, unknown> }): Prototype {
+  const registry = () => bRegistry(nodeClauseSearch);
+  return {
+    id: opts.id, system: opts.system, task: "ts", model: opts.model, prompt_version: opts.prompt_version ?? PROMPT_VERSION,
+    prompt_sha256: sha(`${systemPrompt("<playbook>")}\n${toolDescriptions(registry())}`),
+    tools: B_TOOLS, memory: true, budget: BUDGET, registry,
+    config: { pattern: "react+code-plan+verified-retry", retrieval: "fts5-clause", effort: "medium", max_turns: MAX_TURNS, latency_budget_ms: LATENCY_BUDGET_MS, ...(opts.config ?? {}) },
+    review: (ctx) => reviewDeal(ctx, opts.model),
+  };
+}
+
+export const PROTO_B = makeB({ id: "proto-b", system: "B", model: B_MODEL });
+
+/**
+ * B's pipeline with a scripted stand-in for the model (mock-client.ts): used to build
+ * and test the loop, verifier, drafts, pages and scorecard without an API key. Its
+ * numbers measure the plumbing, never B's quality; it is its own scorecard column.
+ */
+export const PROTO_B_MOCK = makeB({ id: "proto-b-mock", system: "B-mock", model: "mock-scripted", config: { mock: true } });

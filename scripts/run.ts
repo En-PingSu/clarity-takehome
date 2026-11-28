@@ -10,9 +10,16 @@
  * and refuse to run the same configuration twice unless --rerun is given (every
  * run is still reported). Model calls need ANTHROPIC_API_KEY and a prototype that
  * uses ctx.model(); every call is capped and logged with tokens and cost.
+ *
+ * Key handling: when CLARITY_ENV_FILE is set, the key is read only from that file
+ * (a KEY=value env file) and handed to the SDK client; it is never printed, logged or
+ * copied into process.env. Prototypes with model "mock-scripted" (B-mock) get the
+ * scripted stand-in client instead and cost nothing.
+ * --max-total-usd N refuses to start when this prototype's logged runs (runs/) have
+ * already spent N dollars, and caps this run's spend at what is left.
  */
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import Anthropic from "@anthropic-ai/sdk";
 import { configHash, runPrototype } from "../src/harness/harness.js";
 import { PROTOTYPES } from "../src/harness/registry.js";
@@ -21,7 +28,9 @@ import { BundleSink } from "../src/obs/node-sinks.js";
 import { Recorder } from "../src/obs/recorder.js";
 import { holdoutPaths } from "../src/world/holdout.js";
 import { loadAnswerKey, loadSplits, loadWorld } from "../src/world/load-node.js";
-import { RUNS_DIR, gitSha, parseArgs } from "./lib/common.js";
+import { RUNS_DIR, gitSha, listBundles, parseArgs } from "./lib/common.js";
+import type { MessagesClient } from "../src/obs/model.js";
+import { MockModelClient } from "../src/prototypes/proto-b/mock-client.js";
 import { withLocalD1 } from "./lib/d1.js";
 
 const { flags } = parseArgs();
@@ -74,11 +83,40 @@ if (split === "holdout") {
 }
 if (typeof flags.entities === "string") entities = flags.entities.split(",");
 
+/** ANTHROPIC_API_KEY from a KEY=value file; the value is returned, never printed. */
+function keyFromEnvFile(path: string): string | undefined {
+  if (!existsSync(path)) return undefined;
+  for (const line of readFileSync(path, "utf8").split("\n")) {
+    const m = /^\s*(?:export\s+)?ANTHROPIC_API_KEY\s*=\s*["']?([^"'\s]+)["']?\s*$/.exec(line);
+    if (m) return m[1];
+  }
+  return undefined;
+}
+
 const repeat = Number(flags.repeat ?? 1);
-const client = process.env.ANTHROPIC_API_KEY && p.model !== "none" ? new Anthropic() : undefined;
+let client: MessagesClient | undefined;
+if (p.model === "mock-scripted") client = new MockModelClient(world);
+else if (p.model !== "none") {
+  const envFile = process.env.CLARITY_ENV_FILE;
+  const apiKey = envFile ? keyFromEnvFile(envFile) : process.env.ANTHROPIC_API_KEY;
+  if (apiKey) client = new Anthropic({ apiKey });
+  else console.error(envFile ? `no ANTHROPIC_API_KEY in CLARITY_ENV_FILE (${existsSync(envFile) ? "the file has no key" : "file missing"}); model calls will fail and entities show as not reviewed` : "ANTHROPIC_API_KEY is not set; model calls will fail and entities show as not reviewed");
+}
+const spentSoFar = () => listBundles().map((d) => { try { return JSON.parse(readFileSync(`${d}/run.json`, "utf8")); } catch { return null; } })
+  .filter((r) => r && r.prototype === p.id).reduce((acc, r) => acc + Number(r.totals?.cost_usd ?? 0), 0);
 for (let i = 0; i < repeat; i++) {
+  let proto = p;
+  if (typeof flags["max-total-usd"] === "string") {
+    const spent = spentSoFar();
+    const left = Number(flags["max-total-usd"]) - spent;
+    if (left <= 0.05) {
+      console.error(`${p.id} has already spent $${spent.toFixed(4)} of its --max-total-usd ${flags["max-total-usd"]} allowance; not starting repeat ${i + 1}`);
+      process.exit(3);
+    }
+    if (left < (p.budget?.max_usd ?? Infinity)) proto = { ...p, budget: { ...p.budget, max_usd: left } };
+  }
   const sink = new BundleSink(RUNS_DIR);
-  const run = await runPrototype(p, { world, recorder: new Recorder({ sinks: [sink] }), entities, split, git_sha: sha, client, repeat: i + 1, preregistration });
+  const run = await runPrototype(proto, { world, recorder: new Recorder({ sinks: [sink] }), entities, split, git_sha: sha, client, repeat: i + 1, preregistration });
   const s = run.stats;
   console.log(`${p.system} ${run.run_id}: ${s.entities} entities, ${s.findings} findings, ${s.drafts} drafts, ${s.tool_calls} tool calls (${s.denied_tool_calls} denied), ${s.model_calls} model calls, $${s.cost_usd.toFixed(4)} -> ${sink.bundleDir}`);
 }

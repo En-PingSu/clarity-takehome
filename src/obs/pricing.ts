@@ -21,6 +21,8 @@ export const PRICES: Record<string, ModelPrice> = {
   "claude-sonnet-5-5": { input: 2, output: 10, cache_read: 0.1 },
   "claude-haiku-5-5": { input: 0.1, output: 0.5, cache_read: 0.01, long_context: { threshold: 100_000, input: 0.5, output: 2.5, cache_read: 0.05 } },
   "claude-fable-5-2": { input: 8, output: 40, cache_read: 0.2 },
+  /** Scripted stand-in used to build and test a prototype without an API key (B-mock). Costs nothing. */
+  "mock-scripted": { input: 0, output: 0, cache_read: 0 },
 };
 
 /** Subset of the Messages API `usage` object. */

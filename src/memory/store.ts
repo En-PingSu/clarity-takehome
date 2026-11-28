@@ -14,6 +14,8 @@ import type { World } from "../world/world.js";
 
 export interface MemoryFact {
   entity: string;
+  /** Optional fact type (B: deadline, document_status, waiver, request, term, contact, other). */
+  fact_type?: string;
   key: string;
   value: string;
   source_id: string;

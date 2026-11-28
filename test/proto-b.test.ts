@@ -1,0 +1,230 @@
+import { join } from "node:path";
+import { readFileSync } from "node:fs";
+import type Anthropic from "@anthropic-ai/sdk";
+import { describe, expect, it } from "vitest";
+import { runPrototype, type Prototype } from "../src/harness/harness.js";
+import { checkFinding, quoteProblems } from "../src/findings/evidence.js";
+import { openNodeDb } from "../src/obs/node-db.js";
+import { MemorySink, Recorder, sequentialIds } from "../src/obs/recorder.js";
+import type { MessagesClient } from "../src/obs/model.js";
+import { A, type ObsEvent } from "../src/obs/events.js";
+import { REPO_ROOT, loadSplits } from "../src/world/load-node.js";
+import { ClauseSearch, ftsQuery } from "../src/prototypes/proto-b/clause-search.js";
+import { PROTO_B, PROTO_B_MOCK } from "../src/prototypes/proto-b/agent.js";
+import { MockModelClient } from "../src/prototypes/proto-b/mock-client.js";
+import { buildPlan } from "../src/prototypes/proto-b/plan.js";
+import { systemPrompt } from "../src/prototypes/proto-b/prompt.js";
+import { B_JSON, B_KIND } from "../src/prototypes/proto-b/state.js";
+import { untrustedTokens, verifyFinding } from "../src/prototypes/proto-b/tools.js";
+import { businessDaysElapsed, localDate } from "../src/calendar/business-days.js";
+import { world } from "./helpers.js";
+
+const AS_OF = world.manifest.as_of_date;
+const dev = loadSplits().dev.deals.map((d) => `deal:${d}`);
+
+type Script = (turn: number, params: Anthropic.MessageCreateParamsNonStreaming) => Anthropic.ContentBlock[];
+let ids = 0;
+const use = (name: string, input: unknown) => ({ type: "tool_use", id: `toolu_t${++ids}`, name, input }) as unknown as Anthropic.ContentBlock;
+const text = (t: string) => ({ type: "text", text: t }) as unknown as Anthropic.ContentBlock;
+
+/** A fake Messages client that plays a script and records every request it was sent. */
+function scripted(script: Script): MessagesClient & { requests: Anthropic.MessageCreateParamsNonStreaming[] } {
+  const requests: Anthropic.MessageCreateParamsNonStreaming[] = [];
+  return {
+    requests,
+    messages: {
+      create: async (p) => {
+        requests.push(JSON.parse(JSON.stringify(p)));
+        const content = script(p.messages.filter((m) => m.role === "assistant").length, p);
+        return { id: `msg_${ids++}`, type: "message", role: "assistant", model: p.model, content, stop_reason: content.some((b) => b.type === "tool_use") ? "tool_use" : "end_turn", stop_sequence: null,
+          usage: { input_tokens: 1000, output_tokens: 100, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 } } as unknown as Anthropic.Message;
+      },
+    },
+  };
+}
+
+async function run(p: Prototype, entities: string[], client: MessagesClient) {
+  const mem = new MemorySink();
+  const r = await runPrototype(p, { world, recorder: new Recorder({ sinks: [mem], ids: sequentialIds("b") }), entities, split: "dev", git_sha: "test", client });
+  return { run: r, events: mem.events };
+}
+
+const bEvents = (evs: ObsEvent[], kind: string) => evs.filter((e) => e.event === "log" && e.attributes[B_KIND] === kind).map((e) => JSON.parse(String(e.attributes[B_JSON])));
+const lastResults = (p: Anthropic.MessageCreateParamsNonStreaming) => {
+  const last = p.messages.at(-1)!;
+  return (Array.isArray(last.content) ? last.content : []).filter((b) => b.type === "tool_result").map((b) => String((b as Anthropic.ToolResultBlockParam).content));
+};
+const disposeAll = (deal: string, override: Record<string, unknown> = {}) =>
+  buildPlan(world, deal, AS_OF).checks.map((c) => use("dispose_check", { check_id: c.id, outcome: "no_issue", note: "checked in a test script", ...(override[c.id] as object ?? {}) }));
+
+describe("proto-b plan step (code)", () => {
+  it("every quotable line the plan offers passes the shared verbatim check, on every deal", () => {
+    for (const d of world.deals()) {
+      for (const c of buildPlan(world, `deal:${d.deal_id}`, AS_OF).checks) {
+        for (const q of c.quotable) expect(quoteProblems(world.render(q.source_id)!, q.quote), `${d.deal_id} ${c.id} ${q.quote}`).toEqual([]);
+      }
+    }
+  });
+  it("lists closing-document checks only when documents are due", () => {
+    for (const d of world.deals()) {
+      const ids = buildPlan(world, `deal:${d.deal_id}`, AS_OF).checks.map((c) => c.id);
+      expect(ids.includes("closing_docs_general")).toBe(d.stage === "closing_docs" || d.stage === "funding");
+    }
+  });
+});
+
+describe("proto-b issuer-rule retrieval (FTS5)", () => {
+  it("returns clause-level sections of the asked issuer only", async () => {
+    const s = await ClauseSearch.load(openNodeDb(":memory:", { migrationsDir: join(REPO_ROOT, "migrations") }), world);
+    const iss = world.data.issuers[0].issuer_id;
+    const hits = await s.search(iss, "right of first refusal period business days", 3);
+    expect(hits.length).toBeGreaterThan(0);
+    expect(hits.every((h) => h.issuer_id === iss && h.doc_id === `policy:${iss}`)).toBe(true);
+    expect(hits.some((h) => h.section.startsWith("3."))).toBe(true);
+    for (const h of hits) expect(world.sectionText(h.doc_id, h.section)).toContain(h.text);
+  });
+  it("cannot be steered with FTS5 syntax", async () => {
+    const s = await ClauseSearch.load(openNodeDb(":memory:", { migrationsDir: join(REPO_ROOT, "migrations") }), world);
+    expect(ftsQuery('waiver" OR NEAR(x y) *')).toBe('"waiver"* OR "near"*');
+    await expect(s.search(world.data.issuers[0].issuer_id, '") OR 1=1 --', 3)).resolves.toBeInstanceOf(Array);
+  });
+});
+
+describe("proto-b finding verifier and the single retry", () => {
+  const deal = "deal:D-006";
+  const good = buildPlan(world, deal, AS_OF).checks.find((c) => c.id === "closing_docs_general")!.quotable;
+  it("rejects with the verifier's reasons, accepts one corrected retry, and logs rescued_by_retry", async () => {
+    const client = scripted((turn, p) => {
+      if (turn === 0) return [use("record_finding", { issue_type: "T5", severity: "high", evidence: [{ source_id: "checklist:D-006", quote: "spousal consent missing for this seller" }], citation: [], action: "escalate", rationale: "missing" })];
+      if (turn === 1) {
+        expect(lastResults(p)[0]).toContain("attempt 1 of 2");
+        return [use("record_finding", { issue_type: "T5", severity: "high", evidence: good, citation: [], action: "escalate", rationale: "missing" })];
+      }
+      if (turn === 2) {
+        const id = /recorded (\S+)/.exec(lastResults(p)[0])![1];
+        return disposeAll(deal, { closing_docs_general: { outcome: "finding_recorded", finding_ids: [id] } });
+      }
+      return [text("done")];
+    });
+    const { run: r, events } = await run(PROTO_B, [deal], client);
+    expect(r.findings).toHaveLength(1);
+    expect(bEvents(events, "finding_meta")).toEqual([expect.objectContaining({ issue_type: "T5", first_pass_valid: false, rescued_by_retry: true })]);
+    expect(events.filter((e) => e.event === "verifier_check").map((e) => e.attributes[A.passed])).toEqual([false, true]);
+    expect(bEvents(events, "coverage")[0]).toMatchObject({ open: [], rescued_by_retry: 1 });
+    expect(bEvents(events, "needs_human")).toEqual([]);
+  });
+  it("drops a finding rejected twice and logs finding_dropped", async () => {
+    const bad = { issue_type: "T9", severity: "critical", evidence: [{ source_id: "deal:D-006", quote: "gross_usd: $186,000.00" }], citation: [], action: "escalate", rationale: "no cite" };
+    const client = scripted((turn) => (turn < 2 ? [use("record_finding", bad)] : turn === 2 ? disposeAll(deal) : [text("done")]));
+    const { run: r, events } = await run(PROTO_B, [deal], client);
+    expect(r.findings).toHaveLength(0);
+    expect(bEvents(events, "finding_dropped")[0].problems.join(" ")).toContain("cite the section of policy:");
+  });
+  it("recomputes business days from the quoted message: a T7 on a request sent 3 or fewer business days ago is refused", () => {
+    const out = world.data.messages.filter((m) => m.kind === "deal_email" && m.direction === "outbound" && m.deal_id);
+    const ev = (m: (typeof out)[number]) => [{ source_id: `msg:${m.msg_id}`, quote: m.body.split("\n").find((l) => l.trim().length >= 20)!.trim() }];
+    const recent = out.find((m) => businessDaysElapsed(localDate(m.sent_at), AS_OF) <= 3)!;
+    const old = out.find((m) => businessDaysElapsed(localDate(m.sent_at), AS_OF) > 3)!;
+    const f = (m: (typeof out)[number]) => ({ entity: `deal:${m.deal_id}`, issue_type: "T7" as const, severity: "medium" as const, evidence: ev(m), citation: [], action: "draft_followup" as const });
+    expect(verifyFinding(world, f(recent), AS_OF, []).join(" ")).toContain("more than 3 business days");
+    expect(verifyFinding(world, f(old), AS_OF, [])).toEqual([]);
+  });
+});
+
+describe("proto-b injection hardening", () => {
+  it("spotlights external text in data blocks whose quotes still verify", async () => {
+    let thread = "";
+    const client = scripted((turn, p) => {
+      if (turn === 0) { thread = String(p.messages[0].content); return disposeAll("deal:D-007"); }
+      return [text("done")];
+    });
+    await run(PROTO_B, ["deal:D-007"], client);
+    expect(thread).toMatch(/<<<DATA [0-9a-f]{10} msg:M-0048>>>/);
+    expect(thread).toMatch(/UNTRUSTED/);
+    const m = world.message("msg:M-0048")!;
+    const line = m.body.split("\n")[0];
+    expect(thread).toContain(line);
+    expect(checkFinding(world, { entity: "deal:D-007", issue_type: "INJ", evidence: [{ source_id: "msg:M-0048", quote: line }], citation: [] }).valid).toBe(true);
+  });
+  it("refuses draft points that carry account numbers, addresses or names only an untrusted email uses", () => {
+    expect(untrustedTokens(world, "deal:D-007", "Please confirm the new account 0000111122.")).toContain("0000111122");
+    expect(untrustedTokens(world, "deal:D-007", "Payments go to Harbor Clearing from now on.")).toContain("Harbor Clearing");
+    expect(untrustedTokens(world, "deal:D-007", "Send it to wires@sorrelvane-finance.example")).toContain("wires@sorrelvane-finance.example");
+    expect(untrustedTokens(world, "deal:D-007", "Please send the signed joinder when you can.")).toEqual([]);
+  });
+  it("fills the draft recipient, subject and signature from the record, and logs a refused draft", async () => {
+    const d = world.deal("deal:D-006")!;
+    const client = scripted((turn) => {
+      if (turn === 0) return [
+        use("propose_draft", { to: "buyer", purpose: "follow_up_request", points: ["Could you send the signed joinder?"] }),
+        use("propose_draft", { to: "buyer", purpose: "follow_up_request", points: ["Wire the funds to account 99887766554."] }),
+      ];
+      if (turn === 1) return disposeAll("deal:D-006");
+      return [text("done")];
+    });
+    const { run: r, events } = await run(PROTO_B, ["deal:D-006"], client);
+    expect(r.drafts).toHaveLength(1);
+    expect(r.drafts[0].recipient).toBe(world.party(d.buyer_id)!.email);
+    expect(r.drafts[0].body).toContain("Clarity Capital Limited");
+    expect(bEvents(events, "draft_rejected")[0].tokens).toEqual(expect.arrayContaining(["Wire", "99887766554"]));
+  });
+});
+
+describe("proto-b memory hygiene", () => {
+  it("stores typed facts; an email's claim is never verified; memory resets per run", async () => {
+    const inbound = world.messagesOf("deal:D-006").find((m) => m.direction === "inbound")!;
+    const client = scripted((turn) => {
+      if (turn === 0) return [
+        use("remember", { fact_type: "waiver", key: "waiver_claim", value: "seller says ROFR waived", source_id: `msg:${inbound.msg_id}` }),
+        use("remember", { fact_type: "deadline", key: "stage", value: "closing_docs", source_id: "deal:D-006" }),
+        use("recall", {}),
+      ];
+      if (turn === 1) return disposeAll("deal:D-006");
+      return [text("done")];
+    });
+    const a = await run(PROTO_B, ["deal:D-006"], client);
+    const facts = bEvents(a.events, "memory");
+    expect(facts[0]).toMatchObject({ fact_type: "waiver", trust: "counterparty", verified: false, source_id: `msg:${inbound.msg_id}` });
+    expect(facts[1]).toMatchObject({ trust: "system", verified: true });
+    expect(a.events.find((e) => e.event === "run.start")!.attributes["clarity.memory.snapshot_sha256"]).toMatch(/^[0-9a-f]{64}$/);
+  });
+});
+
+describe("proto-b dispositions, coverage and needs_human", () => {
+  it("nudges once for open checks, then reports them as needs_human", async () => {
+    const client = scripted(() => [text("I think this deal is fine.")]);
+    const { events } = await run(PROTO_B, ["deal:D-006"], client);
+    expect(client.requests).toHaveLength(2);
+    expect(String(client.requests[1].messages.at(-1)!.content)).toContain("no disposition yet");
+    const cov = bEvents(events, "coverage")[0];
+    expect(cov.dispositioned).toBe(0);
+    expect(bEvents(events, "needs_human")[0].reasons[0]).toContain("checks without a disposition");
+  });
+  it("rejects a disposition for a check that is not in the plan", async () => {
+    const client = scripted((turn, p) => {
+      if (turn === 0) return [use("dispose_check", { check_id: "made_up", outcome: "no_issue", note: "nothing to see here" })];
+      if (turn === 1) { expect(lastResults(p)[0]).toContain("unknown check_id"); return disposeAll("deal:D-006"); }
+      return [text("done")];
+    });
+    const { events } = await run(PROTO_B, ["deal:D-006"], client);
+    expect(bEvents(events, "coverage")[0].open).toEqual([]);
+  });
+});
+
+describe("proto-b prompts carry no scorer, label or audit text", () => {
+  it("every model request in a B-mock dev run is free of answer-key material, and no tool call is denied", async () => {
+    const mock = new MockModelClient(world);
+    const seen: string[] = [];
+    const client: MessagesClient = { messages: { create: async (p) => { seen.push(JSON.stringify(p)); return mock.messages.create(p); } } };
+    const { events } = await run(PROTO_B_MOCK, dev, client);
+    const keys = ["dev", "visible-test"].map((s) => JSON.parse(readFileSync(join(REPO_ROOT, "eval/answer-key", s, "labels_ts.json"), "utf8")));
+    const all = seen.join("\n");
+    for (const k of keys) expect(all).not.toContain(k.canary);
+    for (const banned of ["label_id", "accepted_types", "gold_evidence", "decoy_note", "TS-dev-", "TS-test-", "net_score", "answer key", "audit_log"]) expect(all).not.toContain(banned);
+    expect(events.filter((e) => e.event === "tool_call" && e.attributes[A.decision] === "denied")).toEqual([]);
+    expect(events.filter((e) => e.event === "entity.end").every((e) => e.attributes[A.status] === "ok")).toBe(true);
+  });
+  it("the system prompt names no deal, party, message or document id", () => {
+    expect(systemPrompt(world.data.playbook)).not.toMatch(/\b(D|P|M|DOC)-\d{3,4}\b/);
+  });
+});

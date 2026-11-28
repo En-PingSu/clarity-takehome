@@ -1,0 +1,59 @@
+/**
+ * Per-deal state for B (one per entity span) and B's own trace events. B's events
+ * are ordinary `log` events in the shared event log (so every sink, the trace page
+ * and replay carry them) with `clarity.b.kind` naming what they are and
+ * `clarity.b.json` holding the payload:
+ *
+ *   plan               the code plan: checks, status hints, facts
+ *   memory             a remembered fact with its trust and verified flag
+ *   finding_meta       finding_id, issue_type, first_pass_valid, rescued_by_retry
+ *   finding_dropped    a finding the verifier rejected twice (verifier.fail)
+ *   check_disposition  the model's disposition of one plan check
+ *   draft_rejected     a draft refused because a field came from untrusted text
+ *   needs_human        the deal needs a person: reasons and checks
+ *   coverage           checks dispositioned / required, missing ones, turns used
+ */
+import { canonicalJson } from "../../obs/canonical.js";
+import { A } from "../../obs/events.js";
+import type { EntityRecorder } from "../../obs/recorder.js";
+import type { DealPlan } from "./plan.js";
+
+export const B_KIND = "clarity.b.kind";
+export const B_JSON = "clarity.b.json";
+
+export type BEventKind = "plan" | "memory" | "finding_meta" | "finding_dropped" | "check_disposition" | "draft_rejected" | "needs_human" | "coverage";
+
+export async function bEvent(span: EntityRecorder, kind: BEventKind, payload: unknown, level: "info" | "warn" = "info"): Promise<void> {
+  await span.run.emit("log", span.run.recorder.ids.spanId(), span.span_id, span.entity, {
+    [A.level]: level, [A.message]: `b.${kind}`, [B_KIND]: kind, [B_JSON]: canonicalJson(payload),
+  });
+}
+
+export interface Disposition {
+  check_id: string;
+  outcome: "finding_recorded" | "no_issue" | "needs_human";
+  note: string;
+  finding_ids: string[];
+}
+
+export interface DealState {
+  plan: DealPlan;
+  boundary: string;
+  /** Verifier rejections per issue type (after one, the next attempt is the one retry). */
+  attempts: Map<string, number>;
+  recorded: { finding_id: string; issue_type: string; rescued_by_retry: boolean }[];
+  dispositions: Map<string, Disposition>;
+  drafts: string[];
+}
+
+const STATES = new WeakMap<EntityRecorder, DealState>();
+
+export function setState(span: EntityRecorder, s: DealState): void {
+  STATES.set(span, s);
+}
+
+export function stateOf(span: EntityRecorder): DealState {
+  const s = STATES.get(span);
+  if (!s) throw new Error("proto-b: no deal state for this span (the plan step did not run)");
+  return s;
+}

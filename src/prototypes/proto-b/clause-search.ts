@@ -1,0 +1,66 @@
+/**
+ * B's issuer-rule retrieval: SQLite FTS5 (BM25) over clause-level policy sections,
+ * filtered to the deal's issuer. The same SQL runs on D1 in the Worker
+ * (`policy_sections` / `policy_sections_fts`, loaded by `npm run db:load`) and on an
+ * in-memory node:sqlite database built from the world in CLI runs and tests.
+ *
+ * Each hit is one numbered section, so a citation names exactly one clause.
+ */
+import type { Db } from "../../obs/db.js";
+import type { World } from "../../world/world.js";
+
+export interface ClauseHit {
+  doc_id: string;
+  issuer_id: string;
+  section: string;
+  heading: string;
+  text: string;
+  /** FTS5 bm25(); lower is a better match. */
+  score: number;
+}
+
+const STOP = new Set(["the", "a", "an", "of", "to", "and", "or", "in", "on", "for", "is", "be", "by", "any", "with", "that", "this", "as", "at", "it", "its", "may", "must", "not", "no", "what", "does", "do", "how", "when", "which"]);
+
+/**
+ * Turn free text into a safe FTS5 query: alphanumeric tokens, stop words dropped,
+ * a light suffix strip, each token a quoted prefix term, OR-joined. Nothing from the
+ * caller reaches FTS5 syntax unquoted.
+ */
+export function ftsQuery(text: string): string | null {
+  const toks = [...new Set(text.toLowerCase().replace(/[^a-z0-9]+/g, " ").split(" ").filter((t) => t.length > 1 && !STOP.has(t)))]
+    .map((t) => (t.length > 5 ? t.replace(/(ing|ed|es|s)$/, "") : t));
+  return toks.length ? toks.map((t) => `"${t}"*`).join(" OR ") : null;
+}
+
+export class ClauseSearch {
+  constructor(private readonly db: Db) {}
+
+  /** Index every policy section of the world (idempotent). */
+  static async load(db: Db, world: World): Promise<ClauseSearch> {
+    const stmts = [db.prepare("DELETE FROM policy_sections")];
+    for (const p of world.data.policies) for (const s of p.sections) {
+      stmts.push(db.prepare("INSERT INTO policy_sections (doc_id, issuer_id, section, heading, text) VALUES (?, ?, ?, ?, ?)").bind(p.doc_id, p.issuer_id, s.section, s.heading, s.text));
+    }
+    stmts.push(db.prepare("INSERT INTO policy_sections_fts(policy_sections_fts) VALUES ('rebuild')"));
+    await db.batch(stmts);
+    return new ClauseSearch(db);
+  }
+
+  async search(issuerId: string, query: string, limit = 3): Promise<ClauseHit[]> {
+    const q = ftsQuery(query);
+    if (!q) return [];
+    const { results } = await this.db.prepare(
+      `SELECT s.doc_id, s.issuer_id, s.section, s.heading, s.text, bm25(policy_sections_fts, 2.0, 1.0) AS score
+         FROM policy_sections_fts JOIN policy_sections s ON s.rowid = policy_sections_fts.rowid
+        WHERE policy_sections_fts MATCH ? AND s.issuer_id = ?
+        ORDER BY score, s.section LIMIT ?`,
+    ).bind(q, issuerId, Math.max(1, Math.min(8, limit))).all<ClauseHit>();
+    return results;
+  }
+}
+
+/** Render hits as citation-ready blocks (the quote must be copied verbatim from the text). */
+export function renderHits(hits: ClauseHit[]): string {
+  if (!hits.length) return "(no matching section)";
+  return hits.map((h) => `[${h.doc_id} section ${h.section}] ${h.heading}\n${h.text}\ncite as: {"doc_id": "${h.doc_id}", "section": "${h.section}", "quote": "<a verbatim sentence of at least 20 characters from this section>"}`).join("\n\n");
+}
