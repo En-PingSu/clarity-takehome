@@ -45,10 +45,12 @@ if (flags["build-s0"]) {
   const edgar = read("real-rules-results-edgar.json");
   const ret = read("real-rules-retrieval.json");
   const ledger = typeof flags["old-ledger"] === "string" ? readFileSync(flags["old-ledger"], "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)) : [];
-  const cost = (run: string, qid: string) => Math.round(ledger.filter((l) => l.run_id === run && l.qid === qid).reduce((a, l) => a + Number(l.cost_usd), 0) * 1e6) / 1e6;
+  // A resumed run's records cost what its whole resume chain spent on them (the full CUAD run resumed a crashed partial run).
+  const chain = (run: string, resumed: string | null) => [run, ...(resumed ? [/rr-\d{8}T\d{6}/.exec(resumed)![0]] : [])];
+  const cost = (runs: string[], qid: string) => Math.round(ledger.filter((l) => runs.includes(l.run_id) && l.qid === qid).reduce((a, l) => a + Number(l.cost_usd), 0) * 1e6) / 1e6;
   const recs = [
-    ...full.citation.map((r: Rec) => { const x = retry.citation.find((y: Rec) => y.qid === r.qid); return x ? { ...x, usd: cost(retry.run_id, r.qid) } : { ...r, usd: cost(full.run_id, r.qid) }; }),
-    ...edgar.citation.map((r: Rec) => ({ ...r, usd: cost(edgar.run_id, r.qid) })),
+    ...full.citation.map((r: Rec) => { const x = retry.citation.find((y: Rec) => y.qid === r.qid); return x ? { ...x, usd: cost([retry.run_id], r.qid) } : { ...r, usd: cost(chain(full.run_id, full.resumed_from), r.qid) }; }),
+    ...edgar.citation.map((r: Rec) => ({ ...r, usd: cost([edgar.run_id], r.qid) })),
   ];
   writeFileSync(join(STAGES, "s0-before-all.json"), `${JSON.stringify({
     schema: "clarity-realism-real-rules-results/v1", stage: "s0-before", half: "all",

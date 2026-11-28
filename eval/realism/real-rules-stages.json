@@ -28,8 +28,8 @@
         "p50_s": 3,
         "p95_s": 6.8,
         "over_60s": 0,
-        "usd": 0.1679,
-        "usd_per_question": 0.0052,
+        "usd": 0.4579,
+        "usd_per_question": 0.0143,
         "retrieval_label_in_top3": 24,
         "retrieval_label_text_in_top3": 23,
         "retrieval_hit_right": 22,
@@ -57,8 +57,8 @@
         "p50_s": 2.6,
         "p95_s": 6.8,
         "over_60s": 0,
-        "usd": 0.2103,
-        "usd_per_question": 0.0068,
+        "usd": 0.4119,
+        "usd_per_question": 0.0133,
         "retrieval_label_in_top3": 26,
         "retrieval_label_text_in_top3": 25,
         "retrieval_hit_right": 26,
@@ -86,8 +86,8 @@
         "p50_s": 2.8,
         "p95_s": 6.8,
         "over_60s": 0,
-        "usd": 0.3781,
-        "usd_per_question": 0.006,
+        "usd": 0.8698,
+        "usd_per_question": 0.0138,
         "retrieval_label_in_top3": 50,
         "retrieval_label_text_in_top3": 48,
         "retrieval_hit_right": 48,
@@ -103,12 +103,41 @@
         {
           "file": "s1-addresses-retrieval-all.json",
           "git_sha": "26a652d087b7bc52eae46b3109240dc174043f01-dirty"
+        },
+        {
+          "file": "s1-addresses-tune.json",
+          "run_id": "rr-20261128T200523",
+          "git_sha": "e5d2ac6fc7a0ba79c621b370ad31797adfcac868-dirty"
         }
       ],
       "tune": {
-        "complete": false,
-        "records": 0,
-        "of": 32
+        "questions": 32,
+        "positives": 30,
+        "found_and_cited": 26,
+        "found_and_cited_any": 26,
+        "negatives": 2,
+        "correct_none": 2,
+        "said_none_on_positive": 3,
+        "citations": 49,
+        "on_label": 39,
+        "off_label": 10,
+        "false_citations": 0,
+        "citation_precision": 0.796,
+        "retried": 3,
+        "none_checks": 0,
+        "mean_searches": 0.4,
+        "mean_turns": 1.5,
+        "p50_s": 2.6,
+        "p95_s": 5.2,
+        "over_60s": 0,
+        "usd": 0.4557,
+        "usd_per_question": 0.0142,
+        "retrieval_label_in_top3": 24,
+        "retrieval_label_text_in_top3": 23,
+        "retrieval_hit_right": 23,
+        "retrieval_hit_wrong": 1,
+        "retrieval_miss_right": 3,
+        "retrieval_miss_wrong": 3
       },
       "test": {
         "complete": false,
@@ -117,11 +146,42 @@
       },
       "all": {
         "complete": false,
-        "records": 0,
+        "records": 32,
         "of": 63
       },
       "changes_since": "s0-before",
-      "changes": []
+      "changes": [
+        {
+          "qid": "REAL-C06-change_of_control",
+          "half": "tune",
+          "change": "improved",
+          "rank_before": 5,
+          "rank_after": 5,
+          "cited_before": [
+            "1/p5",
+            "16/p8",
+            "16/p9"
+          ],
+          "cited_after": [
+            "1/p5",
+            "16/p9"
+          ]
+        },
+        {
+          "qid": "REAL-E03-rofr",
+          "half": "tune",
+          "change": "improved",
+          "rank_before": 2,
+          "rank_after": 2,
+          "cited_before": [
+            "5.3"
+          ],
+          "cited_after": [
+            "5.3/p29",
+            "5.3/p29"
+          ]
+        }
+      ]
     }
   }
 }
