@@ -5,7 +5,10 @@
  *   npm run scorecards
  *
  * 1. Checks every file in eval/runs/ against the sha256 in eval/runs/MANIFEST.json.
- * 2. Scores exactly the runs each scorecard lists (scripts/score.ts with explicit bundles),
+ * 2. Checks every file in eval/holdout/ against eval/holdout/MANIFEST.json. Those holdout scorecards
+ *    are not regenerated: they were made with the frozen scorer, and re-scoring needs the holdout keys,
+ *    which are not in this repo.
+ * 3. Scores exactly the runs each scorecard lists (scripts/score.ts with explicit bundles),
  *    and rebuilds B's extra rows (scripts/proto-b-report.ts).
  * The output is deterministic: running it twice gives the same files byte for byte.
  */
@@ -35,6 +38,20 @@ if (bad.length) {
   process.exit(1);
 }
 console.log(`${m.runs.length} run bundles match the manifest`);
+const holdoutDir = join(REPO_ROOT, "eval/holdout");
+const hm = JSON.parse(readFileSync(join(holdoutDir, "MANIFEST.json"), "utf8")) as { sets: { dir: string; files: Record<string, string> }[] };
+for (const set of hm.sets) {
+  for (const [f, h] of Object.entries(set.files)) {
+    const p = join(holdoutDir, set.dir, f);
+    if (!existsSync(p)) bad.push(`eval/holdout/${set.dir}/${f}: missing`);
+    else if (createHash("sha256").update(readFileSync(p)).digest("hex") !== h) bad.push(`eval/holdout/${set.dir}/${f}: sha256 differs from the manifest`);
+  }
+}
+if (bad.length) {
+  console.error(`holdout results do not match eval/holdout/MANIFEST.json:\n${bad.join("\n")}`);
+  process.exit(1);
+}
+console.log(`${hm.sets.reduce((n, x) => n + Object.keys(x.files).length, 0)} holdout result files match eval/holdout/MANIFEST.json`);
 const tsx = (args: string[]) => execFileSync("npx", ["tsx", ...args], { cwd: REPO_ROOT, stdio: "inherit" });
 for (const s of m.scorecards) {
   tsx(["scripts/score.ts", "--task", s.task, "--split", s.split, "--runs-dir", "eval/runs", "--out", s.out, ...s.runs.map((id) => `eval/runs/${id}`)]);

@@ -1,0 +1,50 @@
+{
+  "schema": "clarity-run/v1",
+  "run_id": "run-20261129T064356-0dd53a",
+  "trace_id": "aeafcd5bf3db62b112288cab2ac813c9",
+  "started_at": "2026-11-29T06:43:56.922Z",
+  "system": "baseline",
+  "prototype": "baseline",
+  "mode": "eval",
+  "split": "holdout",
+  "trigger": "cli",
+  "as_of": "2026-11-30T16:00:00Z",
+  "git_sha": "feecb31b86764f6bcbe7d52a0517474f161221da",
+  "prompt_version": "rules-v1",
+  "data_version": "w1-878918ce99ab",
+  "model": "none",
+  "budget_usd": 0,
+  "config": {
+    "entities": 9,
+    "issuer_policies": false,
+    "post_rofr_window_default_days": 45,
+    "tools": [
+      "get_deal",
+      "get_party",
+      "get_checklist",
+      "list_documents",
+      "read_thread",
+      "record_finding",
+      "propose_draft"
+    ]
+  },
+  "status": "ok",
+  "config_hash": "d73f1d12ec3e44e896385b9c55fffa22346bac8493807b8ecbf892bbda0370cf",
+  "preregistration": {
+    "audit_hash": "dd7afae80ce160cb47f2459310c4661f747483e44486001488061fd4e92030b1",
+    "audit_seq": 1
+  },
+  "memory_snapshot_sha256": null,
+  "repeat": 1,
+  "ended_at": "2026-11-29T06:43:56.972Z",
+  "error": null,
+  "totals": {
+    "cost_usd": 0,
+    "entities": 9,
+    "model_calls": 0,
+    "tool_calls": 64,
+    "denied_tool_calls": 0,
+    "findings": 7,
+    "drafts": 3
+  }
+}

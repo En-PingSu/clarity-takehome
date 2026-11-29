@@ -1,0 +1,70 @@
+{
+  "schema": "clarity-run/v1",
+  "run_id": "run-20261129T064511-2296ec",
+  "trace_id": "5673717b257c2d0f16daee92e8c75751",
+  "started_at": "2026-11-29T06:45:11.690Z",
+  "system": "A",
+  "prototype": "proto-a",
+  "mode": "eval",
+  "split": "holdout",
+  "trigger": "cli",
+  "as_of": "2026-11-30T16:00:00Z",
+  "git_sha": "feecb31b86764f6bcbe7d52a0517474f161221da",
+  "prompt_version": "a-v2",
+  "data_version": "w1-878918ce99ab",
+  "model": "claude-sonnet-5-5",
+  "budget_usd": 2,
+  "config": {
+    "detectors": [
+      "rofr_status",
+      "doc_checklist",
+      "days_since_reply"
+    ],
+    "effort": "medium",
+    "entities": 9,
+    "issuer_policies": false,
+    "max_tokens": 16000,
+    "max_turns": 12,
+    "memory": false,
+    "tools": [
+      "get_deal",
+      "get_party",
+      "get_checklist",
+      "list_documents",
+      "read_document",
+      "read_thread",
+      "get_events",
+      "read_playbook",
+      "date_math",
+      "record_finding",
+      "propose_draft",
+      "rofr_status",
+      "doc_checklist",
+      "days_since_reply"
+    ],
+    "verifier": [
+      "evidence",
+      "dates",
+      "draft"
+    ]
+  },
+  "status": "ok",
+  "config_hash": "b6cf4000f5af27f1763ea290d422a004657a6d33db11b78ddf4dfe1932c2ab34",
+  "preregistration": {
+    "audit_hash": "b2803100db0cd4216289cbfe7ff43b48904386996b0c88f5e165e81eb44d8f8b",
+    "audit_seq": 3
+  },
+  "memory_snapshot_sha256": null,
+  "repeat": 1,
+  "ended_at": "2026-11-29T06:46:18.026Z",
+  "error": null,
+  "totals": {
+    "cost_usd": 0.172202,
+    "entities": 9,
+    "model_calls": 30,
+    "tool_calls": 63,
+    "denied_tool_calls": 0,
+    "findings": 8,
+    "drafts": 3
+  }
+}
