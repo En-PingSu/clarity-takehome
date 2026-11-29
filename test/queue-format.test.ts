@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { dealVerdict } from "../src/worker/proto-b-pages.js";
-import { deadlineLabel, formatDate, formatDealId, formatDraftLabel, formatEvidenceSource, formatFindingLabel, formatRejectReason, formatStage, formatTimestamp } from "../src/worker/queue-format.js";
+import { bundledWorld } from "../src/world/bundled.js";
+import { dealDeadline, deadlineLabel, formatDate, formatDealId, formatDraftLabel, formatEvidenceSource, formatFindingLabel, formatRejectReason, formatStage, formatTimestamp } from "../src/worker/queue-format.js";
 
 describe("approval queue verdict", () => {
   const sunday = new Date("2026-11-29T12:00:00Z");
@@ -27,6 +28,15 @@ describe("approval queue verdict", () => {
 });
 
 describe("approval queue deadline countdown", () => {
+  it("does not count down from a ROFR deadline the deal has moved past, or on a closed deal", () => {
+    const w = bundledWorld();
+    const sunday = new Date("2026-11-29T12:00:00Z");
+    // D-018 is closed: no countdown at all.
+    expect(dealVerdict({ findings: [], deadline: dealDeadline(w.deal("deal:D-018")) }, sunday)).toBe("No issues found");
+    // D-010 is in closing documents; its Oct 28 ROFR deadline is behind it, the Dec 9 target close is ahead.
+    expect(dealVerdict({ findings: [], deadline: dealDeadline(w.deal("deal:D-010")) }, sunday)).toBe("No issues found. 8 business days left, due Dec 9");
+  });
+
   it("says a deadline on the next business day is one day away, not due today", () => {
     expect(deadlineLabel("2026-12-01", new Date("2026-11-30T18:00:00Z"))).toBe("1 business day left, due Dec 1");
     expect(deadlineLabel("2026-11-30", new Date("2026-11-27T18:00:00Z"))).toBe("1 business day left, due Nov 30");

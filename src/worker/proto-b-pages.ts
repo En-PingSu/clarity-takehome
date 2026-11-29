@@ -24,7 +24,7 @@ import { draftCard } from "./pages.js";
 import { alert, emptyState, fmtS, latencyChart, latencySpark, layout, linkBtn, meter, pageHead, pill, PRODUCT, stat, stats, tone, tourBar } from "./ui.js";
 import { agentName, runIdentities, runName, shortRunName, SOURCE_SET_SQL } from "./run-labels.js";
 import { planCheckLabel, planCheckReason, plural } from "../prototypes/proto-b/check-labels.js";
-import { deadlineLabel, formatDealId, formatEvidenceSource, formatFindingLabel, formatStage } from "./queue-format.js";
+import { dealDeadline, deadlineLabel, formatDealId, formatEvidenceSource, formatFindingLabel, formatStage } from "./queue-format.js";
 
 export const LATENCY_BUDGET_MS = 60_000;
 export const TASK_SPEND_CAP_USD = 6;
@@ -274,7 +274,7 @@ ${findings.length || human?.reasons?.length ? `<ul style="margin:0;padding-left:
     return `<li><div class="row" style="justify-content:space-between"><b title="${esc(c.id)}">${esc(planCheckLabel(c.id))}</b>${pill(outcomeLabel(outcome), t, outcome)}</div><span class="muted small" title="${esc(`${c.status} · ${c.issue_types.join("/")}`)}">${esc(outcomeLabel(c.status))} · ${c.issue_types.map(issueLabel).map(esc).join(" / ")}</span>${d?.note ? `<br><span class="small">${esc(d.note)}</span>` : ""}</li>`;
   }).join("");
 
-  const deadline = deal?.rofr_deadline_recorded ?? deal?.target_close_date ?? null;
+  const deadline = dealDeadline(deal);
   const sub = deal ? `${deal.shares.toLocaleString("en-US")} ${esc(deal.share_class)} shares at $${deal.price_per_share.toFixed(2)} · <span title="${esc(deal.stage)}">${esc(formatStage(deal.stage))}</span> · <span title="${esc(issuer?.policy_doc_id ?? "")}">${esc(formatEvidenceSource(issuer?.policy_doc_id ?? ""))}</span>` : "";
   const verdict = dealVerdict({ findings: findings.map((f) => ({ severity: String(f.severity), issue_type: String(f.issue_type), rationale: f.rationale === null ? null : String(f.rationale) })), needsHuman: Boolean(human?.reasons?.length), deadline });
   return `<section id="center" class="stack" aria-label="Selected deal">
@@ -335,7 +335,7 @@ export async function bQueuePage(db: Db, opts: { run?: string | null; entity?: s
     const id = String(e.entity).replace("deal:", "");
     const deal = w.deal(String(e.entity));
     const issuer = deal ? w.issuer(deal.issuer_id)?.name ?? "" : "";
-    return { entity: String(e.entity), status: String(e.status), draft_statuses: e.draft_statuses ? String(e.draft_statuses).split(",") : [], pending: Number(e.pending), findings: Number(e.findings), critical: Number(e.critical), top_severity: e.top_severity ? String(e.top_severity) : null, top_issue: e.top_issue ? String(e.top_issue) : null, deal: id, issuer, deadline: deal?.rofr_deadline_recorded ?? deal?.target_close_date ?? null, needs_human: human.has(String(e.entity)) };
+    return { entity: String(e.entity), status: String(e.status), draft_statuses: e.draft_statuses ? String(e.draft_statuses).split(",") : [], pending: Number(e.pending), findings: Number(e.findings), critical: Number(e.critical), top_severity: e.top_severity ? String(e.top_severity) : null, top_issue: e.top_issue ? String(e.top_issue) : null, deal: id, issuer, deadline: dealDeadline(deal), needs_human: human.has(String(e.entity)) };
   });
   const shown = filterQueueItems(all, opts);
   const critical = shown.find((e) => e.top_severity === "critical") ?? all.find((e) => e.top_severity === "critical");

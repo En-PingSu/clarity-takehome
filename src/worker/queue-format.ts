@@ -95,3 +95,10 @@ export function deadlineLabel(deadline: string, now = new Date()): string {
   if (days === 0) return `Due today (${date})`;
   return `${days} business day${days === 1 ? "" : "s"} left, due ${date}`;
 }
+
+/** The date the deal is currently working toward: the ROFR deadline until ROFR is over, then the target close; none once closed. */
+export function dealDeadline(deal: { stage: string; rofr_deadline_recorded?: string | null; target_close_date?: string | null } | undefined): string | null {
+  if (!deal || deal.stage === "closed") return null;
+  if (deal.stage === "stn_signed" || deal.stage === "rofr") return deal.rofr_deadline_recorded ?? deal.target_close_date ?? null;
+  return deal.target_close_date ?? null;
+}
