@@ -84,7 +84,7 @@ const DEADLINE_PREFIX: Record<Exclude<DealDeadline["kind"], "closed">, string> =
 
 /**
  * The date the deal is working toward. A corrected ROFR end the agent recorded in memory
- * (rofr_true_deadline, when it differs from the recorded one) wins; else the recorded ROFR deadline while the deal is still in ROFR;
+ * (rofr_true_deadline, when it differs from the recorded one) wins; else the recorded ROFR deadline while the deal is at stn_signed or rofr;
  * else the target close. Closed deals have no deadline.
  */
 export function dealDeadline(
