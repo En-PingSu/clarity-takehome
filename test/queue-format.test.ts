@@ -37,6 +37,11 @@ describe("approval queue verdict", () => {
     }
     const t4 = { severity: "critical", issue_type: "T4", rationale: "Company period ends 2026-11-24 but 10 Business Day investor period runs to 2026-12-09." };
     expect(dealVerdict({ findings: [t4], deadline: { kind: "rofr_true", date: "2026-12-09" }, asOf })).toBe("ROFR really ends Dec 9 (7 business days left); ROFR record wrong");
+    // Without a corrected ROFR end in the verdict, the rationale is the only place the true date appears.
+    expect(dealVerdict({ findings: [t4], deadline: tc("2026-12-04"), asOf }))
+      .toBe("Target close Dec 4 (4 business days left); company period ends 2026-11-24 but 10 Business Day investor period runs to 2026-12-09");
+    expect(dealVerdict({ findings: [t4], deadline: { kind: "rofr", date: "2026-11-25" }, asOf }))
+      .toBe("ROFR ends Nov 25 (overdue); company period ends 2026-11-24 but 10 Business Day investor period runs to 2026-12-09");
   });
 
   it("gives a deal without findings the neutral date, never a countdown or overdue", () => {
