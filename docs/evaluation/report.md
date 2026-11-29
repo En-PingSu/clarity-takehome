@@ -48,6 +48,8 @@ What the table says:
 
 Sources: README "The test sets"; `docs/evaluation/realism.md`; `docs/evaluation/holdout-results.md`.
 
+**How this was built.** The build ran as a supervised fleet: a supervising agent (firstmate) on Claude Opus 5.5 dispatched builder agents on Claude Opus 5.5 in sandboxed worktrees. Independent test reviews were by Claude Fable 5.2. The holdouts and their verification were by OpenAI models in Codex: GPT-6-Luna wrote the first holdout and ran it, and GPT-5.6-Terra at xhigh did the blind relabel, the second holdout and the re-scoring. Every change went through the no-mistakes review pipeline, and the author approved every merge.
+
 ## 3. The metrics, and who they concern
 
 The scorer (`src/scorer/score.ts`) trusts nothing a system reports about itself. It recomputes every number from the answer key and the run's own event log. `docs/METRICS.md` defines each metric. This section says why each one fits a secondary-trade pipeline and gives an example from the runs.

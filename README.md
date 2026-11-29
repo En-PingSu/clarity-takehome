@@ -1,5 +1,7 @@
 # Clarity take-home: shared groundwork
 
+**How this was built.** The build ran as a supervised fleet: a supervising agent (firstmate) on Claude Opus 5.5 dispatched builder agents on Claude Opus 5.5 in sandboxed worktrees. Independent test reviews were by Claude Fable 5.2. The holdouts and their verification were by OpenAI models in Codex: GPT-6-Luna wrote the first holdout and ran it, and GPT-5.6-Terra at xhigh did the blind relabel, the second holdout and the re-scoring. Every change went through the no-mistakes review pipeline, and the author approved every merge.
+
 ## Evaluation at a glance
 
 **The full evaluation report is [`docs/evaluation/report.md`](docs/evaluation/report.md):** the headline numbers, the metrics and who they concern, logs, monitoring and alerts, the defences against gaming the scorer, every iteration and what it taught, the alternatives, the limits and what comes next.
