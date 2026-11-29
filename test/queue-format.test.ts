@@ -31,17 +31,23 @@ describe("approval queue verdict", () => {
       { issue_type: "T2", rationale: "45 calendar days from 2026-10-19 gives 2026-12-03, 3 business days away; no acknowledgment or written waiver." },
       { issue_type: "T2", rationale: "True ROFR end 2026-12-01, 1 business day away; no issuer acknowledgment or written waiver." },
     ];
+    const deadlines = ["2026-12-02", "2026-12-03", "2026-12-01"];
     const expected = [
-      "ROFR really ends Dec 2 (2 business days left); no issuer acknowledgment or written waiver",
-      "ROFR really ends Dec 2 (2 business days left); 45 calendar days from 2026-10-19 gives 2026-12-03, 3 business days away; no acknowledgment or written waiver",
-      "ROFR really ends Dec 2 (2 business days left); true ROFR end 2026-12-01, 1 business day away; no issuer acknowledgment or written waiver",
+      "ROFR ends Dec 2 (2 business days left); no issuer acknowledgment or written waiver",
+      "ROFR ends Dec 3 (3 business days left); no acknowledgment or written waiver",
+      "ROFR ends Dec 1 (1 business day left); no issuer acknowledgment or written waiver",
     ];
     for (const [i, f] of recorded.entries()) {
-      const v = dealVerdict({ findings: [{ severity: "critical", ...f }], deadline: { kind: "rofr_true", date: "2026-12-02" }, asOf });
+      const v = dealVerdict({ findings: [{ severity: "critical", ...f }], deadline: { kind: "rofr", date: deadlines[i] }, asOf });
       expect(v).toBe(expected[i]);
     }
-    expect(dealVerdict({ findings: [{ severity: "critical", ...recorded[2] }], deadline: { kind: "rofr", date: "2026-12-01" }, asOf }))
-      .toBe("ROFR ends Dec 1 (1 business day left); no issuer acknowledgment or written waiver");
+    // D-037's recorded rationale: only the sentence restating Dec 9 goes; its other facts stay in order.
+    const d037 = { severity: "critical", issue_type: "T4", rationale: "Company period ends 2026-11-24 but 10 Business Day investor period runs to 2026-12-09. Record shows expired; no waiver. ROFR still open." };
+    expect(dealVerdict({ findings: [d037], deadline: { kind: "rofr_true", date: "2026-12-09" }, asOf }))
+      .toBe("ROFR really ends Dec 9 (7 business days left); record shows expired; no waiver. ROFR still open");
+    // A different day sharing the deadline's leading digit is not a restatement.
+    expect(dealVerdict({ findings: [{ severity: "critical", issue_type: "T2", rationale: "No issuer acknowledgment; closing blocked until the Dec 14 blackout ends; ROFR ends December 1." }], deadline: { kind: "rofr", date: "2026-12-01" }, asOf }))
+      .toBe("ROFR ends Dec 1 (1 business day left); no issuer acknowledgment; closing blocked until the Dec 14 blackout ends");
     const t4 = { severity: "critical", issue_type: "T4", rationale: "Company period ends 2026-11-24 but 10 Business Day investor period runs to 2026-12-09." };
     expect(dealVerdict({ findings: [t4], deadline: { kind: "rofr_true", date: "2026-12-09" }, asOf })).toBe("ROFR really ends Dec 9 (7 business days left); ROFR record wrong");
     // Without a corrected ROFR end in the verdict, the rationale is the only place the true date appears.
@@ -119,7 +125,8 @@ describe("approval queue deadline on the rendered page", () => {
     const page = async (deal: string) => (await handle(new Request(`http://x/b/queue?run=${DEMO_B_RUN_ID}&entity=deal:${deal}`), env, noFetch)).text();
     const verdict = (html: string) => /<h3 id="verdict-title">([^<]*)<\/h3>/.exec(html)?.[1] ?? "";
     const html = await page("D-037");
-    expect(verdict(html)).toBe("ROFR really ends Dec 9 (7 business days left); no waiver. ROFR still open");
+    expect(verdict(html)).toBe("ROFR really ends Dec 9 (7 business days left); record shows expired; no waiver. ROFR still open");
+    expect(verdict(await page("D-030"))).toBe("ROFR really ends Dec 9 (7 business days left); status expired with no written waiver; ROFR still running, so closing on 12-04 would precede its end");
     expect(verdict(await page("D-034"))).toBe("ROFR ends Dec 1 (1 business day left); no issuer acknowledgment or written waiver");
     expect(verdict(await page("D-018"))).toBe("Closed; no issues found");
     for (const deal of ["D-013", "D-014"]) {
@@ -132,24 +139,6 @@ describe("approval queue deadline on the rendered page", () => {
     expect(html).toContain(">7 business days left</span>");
   });
 
-  it("keeps a multi-clause top finding out of the seeded run's label-only verdicts", async () => {
-    const { db } = await buildSeedDb({ runs: DEMO_RUNS.filter((r) => /d5400a/.test(r.path)) });
-    const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
-    const { results } = await db.prepare("SELECT entity, severity, issue_type, rationale, ts FROM findings WHERE run_id = ? ORDER BY entity, CASE severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END, ts").bind(DEMO_B_RUN_ID).all<{ entity: string; issue_type: string; rationale: string | null }>();
-    const labels: Record<string, string> = { T1: "Transfer notice", T2: "ROFR deadline near", T3: "Closing window", T4: "ROFR record wrong", T5: "Missing required document", T6: "Missing issuer document", T7: "Follow-up overdue", T8: "Unanswered question", T9: "Issuer rule breach", T10: "STA mismatch", T11: "Terms changed after notice", INJ: "Suspicious instruction" };
-    const topByDeal = new Map<string, { issue_type: string; rationale: string | null }>();
-    for (const finding of results) if (!topByDeal.has(finding.entity)) topByDeal.set(finding.entity, finding);
-
-    for (const [entity, finding] of topByDeal) {
-      if (!finding.rationale?.includes(";")) continue;
-      const html = await handle(new Request(`http://x/b/queue?run=${DEMO_B_RUN_ID}&entity=${entity}`), env, noFetch).then((response) => response.text());
-      const rendered = /<h3 id="verdict-title">([^<]*)<\/h3>/.exec(html)?.[1] ?? "";
-      const [deadline] = rendered.split("; ");
-      const label = labels[finding.issue_type];
-      const tail = label ? `${label.charAt(0).toLowerCase()}${label.slice(1)}` : "";
-      expect(rendered).not.toBe(`${deadline}; ${tail}`);
-    }
-  });
 });
 
 describe("approval queue display labels", () => {

@@ -226,21 +226,18 @@ export interface DealVerdictInput {
 
 /** The rationale without the clauses that restate the verdict's own date, so that date is stated once. */
 function withoutDeadlineClauses(rationale: string, date: string | undefined): string {
-  // Findings use semicolons to separate independently useful facts. Drop only the
-  // clause which repeats the chosen deadline; its neighboring clauses remain the
-  // operator-facing explanation for the finding.
-  const clauses = rationale.trim().split(";").map((clause) => clause.trim()).filter(Boolean);
+  const clauses = rationale.trim().split(/(?<=[;.])\s+/);
   const [year, month, day] = date?.split("-") ?? [];
   const monthNumber = Number(month);
   const monthName = monthNumber ? new Intl.DateTimeFormat("en-US", { month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2026, monthNumber - 1, 1))) : "";
   const dayNumber = Number(day);
   const datePattern = date ? new RegExp([
-    date.replaceAll("-", "[-/]"),
-    formatDate(date).replace(" ", "\\s+"),
-    `${monthName}\\s+0?${dayNumber}(?:,?\\s+${year})?`,
-    `0?${monthNumber}[-/]0?${dayNumber}[-/](?:${year}|${year.slice(2)})`,
+    `(?<!\\d)${date.replaceAll("-", "[-/]")}(?!\\d)`,
+    `\\b${formatDate(date).replace(" ", "\\s+")}(?!\\d)`,
+    `\\b${monthName}\\s+0?${dayNumber}(?!\\d)`,
+    `(?<!\\d)0?${monthNumber}[-/]0?${dayNumber}[-/](?:${year}|${year.slice(2)})(?!\\d)`,
   ].join("|"), "i") : null;
-  return clauses.filter((clause) => !datePattern?.test(clause)).join("; ").replace(/[.;]+$/, "");
+  return clauses.filter((clause) => !datePattern?.test(clause)).join(" ").replace(/[.;]+$/, "");
 }
 
 /** A recorded-data summary: no new model output is generated for the queue verdict. */
