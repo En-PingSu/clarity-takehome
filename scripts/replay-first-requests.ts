@@ -14,7 +14,8 @@
  *     max_tokens.
  * Bundles do not hold request bytes, so with --count it also asks the token-counting endpoint (no
  * generation, no charge) for each rebuilt first request's input tokens, beside the recorded first
- * call's. Used for the b-v4 visible-test runs tagged 774d4f0-dirty (docs/evaluation/proto-b-iterations.md, iteration 8).
+ * call's. Exits 1 on any difference (or token count that disagrees), 0 only when everything matches.
+ * Used for the b-v4 visible-test runs tagged 774d4f0-dirty (docs/evaluation/proto-b-iterations.md, iteration 8).
  */
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
@@ -94,3 +95,7 @@ console.log(`run ${runId} git_sha ${b.run.git_sha} split ${b.run.split}: ${entit
 if (count) console.log(`count_tokens equals the recorded first-call input tokens on ${tokenEq} of ${tokenN} deals`);
 for (const l of out) console.log(l);
 console.log(rows.join("\n"));
+// A check that passes on a difference is no check: exit 1 on any difference, or on any token count that disagrees.
+const tokensDiffer = count && tokenEq !== tokenN;
+if (bad || tokensDiffer) console.error(`replay check FAILED: ${bad} differences${tokensDiffer ? `, token counts differ on ${tokenN - tokenEq} of ${tokenN} deals` : ""}`);
+process.exitCode = bad || tokensDiffer ? 1 : 0;

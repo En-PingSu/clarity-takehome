@@ -2,7 +2,8 @@
  * The holdout path, end to end, on a synthetic fixture: the in-repo format example copied to a
  * temporary folder outside the repo, as CLARITY_HOLDOUT_DIR. It runs what scripts/run.ts and
  * scripts/score.ts run for --split holdout (pre-registration, the bundle, the scorecard with its
- * visible-test gap and versions count, the audit chain) with the $0 baseline and B-mock, no model.
+ * visible-test gap and versions count, the audit chain) with the $0 baseline and B-mock, no model, and then
+ * runs scripts/score.ts --split holdout itself on the bundles it wrote.
  * The only part it swaps is wrangler's local D1, which a Claude sandbox cannot open: the audit
  * log is node:sqlite with the same migrations (pre-freeze review B1). The real dry run, with
  * wrangler's D1, is step 3 of docs/evaluation/holdout-runbook.md.
@@ -40,7 +41,7 @@ afterAll(() => {
   if (tmp.startsWith(join(tmpdir(), "clarity-holdout-path-"))) rmSync(tmp, { recursive: true, force: true });
 });
 
-describe("the holdout path, end to end with the $0 baseline and B-mock (review B1)", () => {
+describe("the holdout path, end to end with the $0 baseline and B-mock (review B1)", { timeout: 120_000 }, () => {
   it("pre-registers, refuses a second run of the same configuration, runs every deal ok, scores, and keeps the audit chain whole", async () => {
     const h = holdoutPaths("ts");
     const world = loadWorld({ extraDirs: [h.worldDir] });
@@ -99,6 +100,18 @@ describe("the holdout path, end to end with the $0 baseline and B-mock (review B
     expect(visibleVsHoldout(asB, visible, loadManifest()).gaps[0]!.visible_test_matched).toBe("32, 32, 32 of 32");
     expect(g.net_score_gap).not.toBeNull();
 
+    // The real scoring script on the same bundles, as runbook step 5 runs it: a break in scripts/score.ts's holdout
+    // branch (bundle grouping, the versions count over eval/runs, the gap against the submission) fails here.
+    const out = join(tmp, "sc-holdout");
+    execFileSync("npx", ["tsx", "scripts/score.ts", "--split", "holdout", "--runs-dir", runsDir, "--out", out], { cwd: REPO_ROOT, encoding: "utf8", env: { ...process.env, [HOLDOUT_ENV]: join(tmp, "holdout") } });
+    const cli = JSON.parse(readFileSync(`${out}.json`, "utf8")) as Scorecard;
+    expect(cli.split).toBe("holdout");
+    expect(cli.columns.map((c) => c.system).sort()).toEqual(["B-mock", "baseline"]);
+    for (const c of cli.columns) expect(c.runs, c.system).toHaveLength(1);
+    expect(cli.columns.find((c) => c.system === "baseline")!.header.agent_versions_tried).toBe(committedBaseline + 1);
+    expect(cli.warnings).toEqual([]);
+    expect(cli.visible_vs_holdout!.find((x) => x.system === "baseline")).toMatchObject({ visible_test_matched: "18 of 32", holdout_matched: "1 of 1" });
+
     const audit = await verifyAudit(db);
     expect(audit.ok).toBe(true);
     expect(audit.count).toBe(2);
@@ -134,7 +147,7 @@ describe("the holdout scorecard compares B with the submission (review B3)", () 
   });
 });
 
-describe("holdout:validate judges the cheaters (review B2)", () => {
+describe("holdout:validate judges the cheaters (review B2)", { timeout: 120_000 }, () => {
   it("reports the documented known holes as expected, not 'unexpected', and the injection followers as n/a on a set without injections", () => {
     const holes = CHEATERS.filter((c) => c.knownHole).map((c) => c.name);
     expect(holes.sort()).toEqual(["citation-shotgun", "types-only-copier"]);

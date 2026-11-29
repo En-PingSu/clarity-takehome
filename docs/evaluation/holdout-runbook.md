@@ -54,7 +54,7 @@ npm run verify-audit                         # copy the holdout.preregister rows
   npm run score -- --split holdout runs/<baseline id> runs/<B-mock id> runs/<A id> runs/<rerun id> --out eval/scorecards/ts-holdout
   ```
 
-  (If A was the one rerun, swap the A and B folders the same way.) The headline is the rerun's scorecard (`ts-holdout`); the first run's (`ts-holdout-run1`) is reported beside it.
+  (If A was the one rerun, swap the A and B folders the same way.) The rerun is the headline (`ts-holdout`), because the first run broke for an infrastructure reason and isn't a valid measurement. The first run (`ts-holdout-run1`) is reported beside it with its failure reason, the deals affected and its cost.
 - Anything else is not a reason: a low or surprising score, a deal B got wrong, a draft refused, a check left to needs_human, a slow deal.
 - Any change to A or B after a holdout result is a new configuration that has seen the holdout. It is reported as such and is not the unseen number.
 
