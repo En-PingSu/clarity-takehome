@@ -76,7 +76,7 @@ curl -fsS $BASE/api/monitor | grep -o '"audit":{"ok":true'           # audit cha
 
 In a browser, check that:
 - `/` shows the demo banner;
-- `/b/queue` lists deals, with drafts, findings and citations.
+- `/b/queue` and `/b` show B's submission run, visible-test repeat 1 (`run-20261129T020312-d5400a`), and `/b/queue` lists its deals, with drafts, findings and citations. They always default to that run, even after live runs; any other B run, live or holdout, opens with `?run=<run id>`.
 
 ## 4. Author: secrets (turns live runs on)
 
@@ -94,7 +94,7 @@ Each `secret put` deploys at once, and no redeploy is needed. To check, run `npx
 
 1. Open `$BASE/live`. It shows the passcode form and the Turnstile widget.
 2. Keep the prototype at B, pick a deal, enter the passcode, pass Turnstile and start the run. After up to a minute the browser lands on `/runs/run-...`. That trace shows `mode live`, the model calls and their cost. The same run is in `/b/queue?run=<run id>`.
-   - If the trace shows a `search_issuer_rules` error, B could not read its clause index on D1. Check that the seed ran (step 2.5).
+   - If the run is refused with 503 "The demo database is not seeded", B's clause index is not in D1. Run the seed (step 2.5).
    - To check A, run it once with the prototype set to A.
 3. Check that `/monitor` shows "Live runs today 1 of 20".
 4. Check one refusal: a wrong passcode gives "Wrong passcode." with HTTP 403, and no model call is made.
@@ -177,7 +177,7 @@ The seed reads only `eval/runs/`, `eval/holdout/` and `eval/scorecards/`. `asser
 - the answer keys;
 - any holdout world, key or canary.
 
-The holdout deals are not in the bundled world. On a holdout run's queue page, a deal therefore shows its id without issuer or stage.
+The holdout deals are not in the bundled world. On a holdout run's queue page (`/b/queue?run=<run id>`; the default queue shows the visible-test submission run), a deal therefore shows its id without issuer or stage.
 
 ## Cost and abuse limits
 
@@ -212,7 +212,7 @@ More details:
 **What changed.** Only how B's indexes are opened and loaded:
 - `src/prototypes/proto-b/core.ts` is B's review loop and `makeB`, moved verbatim out of `agent.ts`. `makeB` now takes the index providers as an argument.
 - `agent.ts` passes the same in-memory `node:sqlite` providers as before and registers the same configurations.
-- `src/worker/live-b.ts` passes the Worker's D1 binding instead. That is the `policy_sections` table and its FTS5 index, loaded by the demo seed. If the table is missing the world's clauses, or its index answers nothing, it loads them with the same `ClauseSearch.load` that Node uses.
+- `src/worker/live-b.ts` passes the Worker's D1 binding instead. That is the `policy_sections` table and its FTS5 index, loaded by the demo seed, opened as is and never reloaded at request time. Before a live B run, the gate checks once that `policy_sections` holds the world's clauses; if not, it refuses with 503 "The demo database is not seeded" before any model client is built.
 - The reflection file loader (`loadReflections`, Node-only) moved from `reflections.ts` to `reflections-file.ts`.
 
 The query builder, the ranking SQL, the prompts, the tools, the plan and the budget are untouched. The live B has the same configuration hash as the frozen B for the same commit.

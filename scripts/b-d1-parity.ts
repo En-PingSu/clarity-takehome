@@ -8,7 +8,7 @@
  * D1 here is wrangler's local D1 (the same workerd and SQLite build as the deployed one), in a
  * fresh state folder under .wrangler/parity-<time>/ (gitignored). Steps:
  *   1. apply the migrations and execute the demo seed SQL (scripts/demo-seed.ts), the same file
- *      the deploy runs remotely; then open B's index the way the Worker does (d1ClauseSearch);
+ *      the deploy runs remotely; then check the seeded index holds the world's clauses (bIndexSeeded) and open it as the Worker does;
  *   2. run every search_issuer_rules query in the committed B bundles (plan and model queries,
  *      also at limit 8 and in "others" mode) through both indexes: hits, order and scores must match;
  *   3. build B's first model request for every world deal both ways and compare the JSON bytes;
@@ -26,7 +26,7 @@ import type { Db } from "../src/obs/db.js";
 import { openNodeDb } from "../src/obs/node-db.js";
 import { PROTO_B } from "../src/prototypes/proto-b/agent.js";
 import { ClauseSearch } from "../src/prototypes/proto-b/clause-search.js";
-import { d1ClauseSearch, liveB } from "../src/worker/live-b.js";
+import { bIndexSeeded, liveB } from "../src/worker/live-b.js";
 import { REPO_ROOT, loadWorld } from "../src/world/load-node.js";
 import { bQueries, compareFirstRequests, compareSearch, firstRequests, realCorpus, withPolicies } from "./lib/b-parity.js";
 import { parseArgs } from "./lib/common.js";
@@ -54,7 +54,8 @@ try {
   const d1 = proxy.env.DB as Db;
   const nodeSearch = await ClauseSearch.load(node(), world);
   const sections = (await d1.prepare("SELECT COUNT(*) AS n FROM policy_sections").first<{ n: number }>())!.n;
-  const d1Search = await d1ClauseSearch(d1, world); // seeded: opened as is, not reloaded
+  if (!(await bIndexSeeded(d1, world))) throw new Error(`the seeded policy_sections holds ${sections} rows, not the world's clauses`);
+  const d1Search = new ClauseSearch(d1);
   const { queries, recorded_calls, bundles } = bQueries();
   const synthetic = await compareSearch(nodeSearch, d1Search, queries);
   results.synthetic = { policies: world.data.policies.length, sections, bundles, recorded_calls, ...synthetic, diffs: synthetic.diffs.slice(0, 50) };

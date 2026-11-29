@@ -7,9 +7,9 @@
  * `policy_sections_fts`, which the demo seed loads (scripts/demo-seed.ts). The query builder,
  * ranking, prompts, tools and plan are untouched: the same ClauseSearch class runs the same SQL.
  *
- * If the table does not hold the world's clause count, or its FTS5 index answers nothing (a
- * database migrated but not seeded, or seeded without the rebuild), the index is loaded on D1
- * with ClauseSearch.load, the same loader Node uses.
+ * The index is opened as seeded and never loaded or repaired here. Before a live B run, the gate
+ * (live.ts) checks once that `policy_sections` holds the world's clauses (bIndexSeeded) and
+ * refuses with 503 if the demo database is not seeded.
  * The parity check between the two (hits, order, scores, B's first request) is
  * scripts/b-d1-parity.ts; results in docs/deploy.md.
  */
@@ -19,15 +19,14 @@ import { ClauseSearch } from "../prototypes/proto-b/clause-search.js";
 import { B_MODEL, makeB } from "../prototypes/proto-b/core.js";
 import type { World } from "../world/world.js";
 
-export async function d1ClauseSearch(db: Db, world: World): Promise<ClauseSearch> {
+/** Whether the seeded `policy_sections` table holds every clause of the world's policies. */
+export async function bIndexSeeded(db: Db, world: World): Promise<boolean> {
   const expected = world.data.policies.reduce((n, p) => n + p.sections.length, 0);
   const rows = await db.prepare("SELECT COUNT(*) AS n FROM policy_sections").first<{ n: number }>();
-  // Every policy has a numbered section that says "transfer"; an index that finds none is empty.
-  const indexed = await db.prepare(`SELECT COUNT(*) AS n FROM policy_sections_fts WHERE policy_sections_fts MATCH '"transfer"*'`).first<{ n: number }>();
-  return Number(rows?.n ?? 0) === expected && Number(indexed?.n ?? 0) > 0 ? new ClauseSearch(db) : ClauseSearch.load(db, world);
+  return Number(rows?.n ?? 0) === expected;
 }
 
 /** B (the submission's configuration: same id, system, model, prompt, tools, budget and config) over a D1 clause index. */
 export function liveB(db: Db): Prototype {
-  return makeB({ id: "proto-b", system: "B", model: B_MODEL }, { clauses: (w) => d1ClauseSearch(db, w) });
+  return makeB({ id: "proto-b", system: "B", model: B_MODEL }, { clauses: async () => new ClauseSearch(db) });
 }

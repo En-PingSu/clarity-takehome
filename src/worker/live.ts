@@ -35,7 +35,7 @@ import type { MessagesClient } from "../obs/model.js";
 import { D1Sink, Recorder } from "../obs/recorder.js";
 import { runPrototype, type Prototype } from "../harness/harness.js";
 import { PROTO_A, PROTO_A_HAIKU } from "../prototypes/proto-a/agent.js";
-import { liveB } from "./live-b.js";
+import { bIndexSeeded, liveB } from "./live-b.js";
 import { esc } from "../scorer/html.js";
 import { bundledWorld } from "../world/bundled.js";
 import { layout } from "./pages.js";
@@ -77,6 +77,9 @@ export const AUTH_FAIL_COUNTER = "live_auth_fail";
 export const DEMO_WRITE_COUNTER = "demo_writes";
 
 export const isDemo = (env: DemoEnv) => env.DEMO_MODE === "1";
+
+/** The run the demo's /b/queue and /b show without ?run=: B b-v4 (the submission), visible-test repeat 1. */
+export const DEMO_B_RUN_ID = "run-20261129T020312-d5400a";
 
 function positive(v: string | undefined, fallback: number): number | null {
   const n = v === undefined || v.trim() === "" ? fallback : Number(v);
@@ -172,7 +175,7 @@ export async function livePage(db: Db, env: DemoEnv): Promise<Response> {
   }).join("");
   return page("Live run", `<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <h1>Live run</h1>
-<p>Runs one prototype on one deal with real model calls: B (the submission) by default, or A. It needs the demo passcode. It takes up to a minute; the trace opens when it ends, and B's run also shows in the <a href="/b/queue">B queue</a>.</p>
+<p>Runs one prototype on one deal with real model calls: B (the submission) by default, or A. It needs the demo passcode. It takes up to a minute; the trace opens when it ends, and B's run opens in the B queue at <code>/b/queue?run=&lt;run id&gt;</code>.</p>
 ${limits}
 <form method="post" action="/live/run" class="card">
 <div class="row"><label>Prototype <select name="prototype">${options}</select></label>
@@ -201,6 +204,7 @@ export async function liveRun(req: Request, db: Db, env: DemoEnv, deps: LiveDeps
   const protoId = String(form.get("prototype") ?? "") || cfg.prototype!;
   const make = Object.hasOwn(LIVE_PROTOTYPES, protoId) ? LIVE_PROTOTYPES[protoId] : null;
   if (!make) return refuse(400, "Unknown prototype.");
+  if (make === liveB && !(await bIndexSeeded(db, world))) return refuse(503, "The demo database is not seeded: B's clause index (policy_sections) is missing. Run the seed (docs/deploy.md step 2.5).");
   const spent = await liveSpendSince(db, monthStart(day));
   if (spent + cfg.run_cap_usd > cfg.monthly_cap_usd) return refuse(429, `This month's live spend ($${spent.toFixed(2)}) plus one run's cap would pass the $${cfg.monthly_cap_usd} monthly cap.`);
   if ((await tryConsumeDaily(db, LIVE_COUNTER, cfg.daily_limit, day)) === null) return refuse(429, `Today's ${cfg.daily_limit} live runs are used up. Recorded runs still replay.`);

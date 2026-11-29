@@ -2,8 +2,8 @@
  * B in the Worker (src/worker/live-b.ts, a deployment adapter added after the freeze): the same
  * B over a D1 clause index. Here the "D1" side is the demo seed's database opened the way the
  * Worker opens it (node:sqlite stands in for D1's engine; scripts/b-d1-parity.ts runs the same
- * comparison on wrangler's local D1). Checked: the configuration hash is B's, the seeded index is
- * used as is, every recorded B query gives identical hits, order and scores, B's first request is
+ * comparison on wrangler's local D1). Checked: the configuration hash is B's, an unseeded
+ * database refuses a live B run, every recorded B query gives identical hits, order and scores, B's first request is
  * byte-identical, and the live gate runs B and keeps A available.
  */
 import { describe, expect, it } from "vitest";
@@ -13,11 +13,12 @@ import { PROTO_B } from "../src/prototypes/proto-b/agent.js";
 import { ClauseSearch } from "../src/prototypes/proto-b/clause-search.js";
 import { MockModelClient } from "../src/prototypes/proto-b/mock-client.js";
 import { handle, type Env } from "../src/worker/index.js";
-import { liveConfig, type LiveDeps } from "../src/worker/live.js";
-import { d1ClauseSearch, liveB } from "../src/worker/live-b.js";
+import { DEMO_B_RUN_ID, LIVE_COUNTER, liveConfig, type LiveDeps } from "../src/worker/live.js";
+import { dailyCount } from "../src/obs/budget.js";
+import { bIndexSeeded, liveB } from "../src/worker/live-b.js";
 import { bundledWorld } from "../src/world/bundled.js";
 import { bQueries, compareFirstRequests, compareSearch, firstRequests } from "../scripts/lib/b-parity.js";
-import { buildSeedDb, seedSql } from "../scripts/lib/demo-seed.js";
+import { DEMO_RUNS, buildSeedDb, seedSql } from "../scripts/lib/demo-seed.js";
 import { freshDb, world } from "./helpers.js";
 
 /** What D1 holds after the deploy: the demo seed SQL file applied to a migrated database. */
@@ -38,26 +39,11 @@ describe("B over D1 (deployment adapter)", () => {
       .toEqual({ id: PROTO_B.id, system: PROTO_B.system, model: PROTO_B.model, prompt_version: PROTO_B.prompt_version, budget: PROTO_B.budget, tools: PROTO_B.tools });
   });
 
-  it("opens the seeded index as is, and loads it only when the table does not hold the world's clauses", async () => {
-    const db = await seeded();
-    const before = (await db.prepare("SELECT MAX(rowid) AS m FROM policy_sections").first<{ m: number }>())!.m;
-    await d1ClauseSearch(db, bundledWorld());
-    expect((await db.prepare("SELECT MAX(rowid) AS m FROM policy_sections").first<{ m: number }>())!.m).toBe(before); // a reload would renumber
-    const empty = freshDb();
-    expect(await count(empty)).toBe(0);
-    await d1ClauseSearch(empty, bundledWorld());
-    expect(await count(empty)).toBe(await count(db));
-    // rows present but the FTS5 index never rebuilt: reloaded, so search answers
-    const unindexed = freshDb();
-    await unindexed.batch(bundledWorld().data.policies.flatMap((p) => p.sections.map((x) => unindexed.prepare("INSERT INTO policy_sections (doc_id, issuer_id, section, heading, text) VALUES (?, ?, ?, ?, ?)").bind(p.doc_id, p.issuer_id, x.section, x.heading, x.text))));
-    expect((await (await d1ClauseSearch(unindexed, bundledWorld())).search("ISS-01", "right of first refusal")).length).toBeGreaterThan(0);
-  });
-
   it("gives identical hits, order and scores for every search_issuer_rules query in the committed B bundles", async () => {
     const { queries, recorded_calls, bundles } = bQueries();
     expect(bundles).toBeGreaterThan(20);
     expect(recorded_calls).toBeGreaterThan(1000);
-    const r = await compareSearch(await ClauseSearch.load(freshDb(), world), await d1ClauseSearch(await seeded(), bundledWorld()), queries);
+    const r = await compareSearch(await ClauseSearch.load(freshDb(), world), new ClauseSearch(await seeded()), queries);
     expect(r.diffs).toEqual([]);
     expect(r.hits).toBeGreaterThan(r.queries); // most queries return several sections
   });
@@ -109,5 +95,37 @@ describe("live gate runs B", () => {
     const bad = deps();
     for (const p of ["proto-c", "toString", "__proto__"]) expect((await handle(post({ prototype: p }), env(db), bad.deps)).status, p).toBe(400);
     expect(bad.keys).toEqual([]);
+  });
+
+  it("refuses a live B run with 503 before any model client when the clause index is not seeded, and still runs A", async () => {
+    const db = freshDb();
+    expect(await bIndexSeeded(db, bundledWorld())).toBe(false);
+    expect(await bIndexSeeded(await seeded(), bundledWorld())).toBe(true);
+    const b = deps();
+    const r = await handle(post({}), env(db), b.deps);
+    expect(r.status).toBe(503);
+    expect(await r.text()).toMatch(/not seeded/);
+    expect(b.keys).toEqual([]);
+    expect(await dailyCount(db, LIVE_COUNTER)).toBe(0);
+    const a = deps();
+    expect((await handle(post({ prototype: "proto-a" }), env(db), a.deps)).status).toBe(303);
+    expect(a.keys).toEqual(["sk-test"]);
+  });
+
+  it("keeps the demo's default /b/queue and /b on the seeded submission run after a live B run", async () => {
+    expect(DEMO_RUNS.map((r) => r.path.split("/").pop())).toContain(DEMO_B_RUN_ID);
+    const { db } = await buildSeedDb({ runs: DEMO_RUNS.filter((r) => /d5400a|b73d7f/.test(r.path)) }); // the submission run and the newer holdout B
+    expect(await db.prepare("SELECT system, split, prompt_version FROM runs WHERE run_id = ?").bind(DEMO_B_RUN_ID).first()).toEqual({ system: "B", split: "visible-test", prompt_version: "b-v4" });
+    const r = await handle(post({}), env(db), deps().deps);
+    expect(r.status).toBe(303);
+    const live = r.headers.get("location")!.slice("/runs/".length);
+    const shown = async (e: Env) => {
+      const queue = await (await handle(new Request("http://x/b/queue"), e, deps().deps)).text();
+      const monitor = await (await handle(new Request("http://x/b"), e, deps().deps)).text();
+      return { queue: /\/b\/queue\?run=([\w-]+)&/.exec(queue)?.[1], monitor: /Latest run <a href="\/runs\/([\w-]+)"/.exec(monitor)?.[1] };
+    };
+    expect(await shown(env(db))).toEqual({ queue: DEMO_B_RUN_ID, monitor: DEMO_B_RUN_ID });
+    expect(await (await handle(new Request(`http://x/b/queue?run=${live}`), env(db), deps().deps)).text()).toContain(`?run=${live}&`);
+    expect(await shown(env(db, { DEMO_MODE: undefined }))).toEqual({ queue: live, monitor: live }); // local mode: newest B run, as before
   });
 });
