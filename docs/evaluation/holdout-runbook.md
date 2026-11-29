@@ -47,6 +47,14 @@ npm run verify-audit                         # copy the holdout.preregister rows
 
 - "Aborted" means the run ended with a `run.aborted` event (a spend, model-call, tool-call or turn cap; the remaining deals are `skipped`), or the process died before the run ended (its `run.json` has no `totals`). "Failed with a model or API error" means an `entity.end` with status `failed` whose error comes from the model call: an API error after the SDK's retries, a network error, a missing key. Both are in the run's `events.jsonl`. A deal that failed for any other reason (a bug, a tool error) is reported as it is and is not rerun.
 - The rerun is `--rerun` on the same configuration, at the same commit, once. Its audit row and the first run's row are both reported, with both scorecards.
+- After a rerun, do not use step 5's `npm run score -- --split holdout` alone: on the holdout it scores every run of a system together, so the broken run and its rerun would be averaged into one column, and the `visible_vs_holdout` gap would be taken against that average. Score each run on its own by naming the run folders:
+
+  ```
+  npm run score -- --split holdout runs/<baseline id> runs/<B-mock id> runs/<A id> runs/<first id> --out eval/scorecards/ts-holdout-run1
+  npm run score -- --split holdout runs/<baseline id> runs/<B-mock id> runs/<A id> runs/<rerun id> --out eval/scorecards/ts-holdout
+  ```
+
+  (If A was the one rerun, swap the A and B folders the same way.) The headline is the rerun's scorecard (`ts-holdout`); the first run's (`ts-holdout-run1`) is reported beside it.
 - Anything else is not a reason: a low or surprising score, a deal B got wrong, a draft refused, a check left to needs_human, a slow deal.
 - Any change to A or B after a holdout result is a new configuration that has seen the holdout. It is reported as such and is not the unseen number.
 

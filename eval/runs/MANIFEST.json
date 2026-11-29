@@ -271,8 +271,8 @@
     },
     "774d4f079df79d57d863d560407bfa5c7c24a485": {
       "subject": "fix(proto-b): name the T11 message in the plan instead of quoting it outside a data block (b-v4)",
-      "equivalent_on_main": null,
-      "note": "made on fm/clarity-prefreeze-fixes; the b-v4 runs record it (the visible-test runs as -dirty: uncommitted validator, data-spec and scorer-type edits that scripts/run.ts does not load). Not merged yet: the equivalent on main is that branch's squash commit once merged"
+      "equivalent_on_main": "774d4f079df79d57d863d560407bfa5c7c24a485",
+      "note": "made on fm/clarity-prefreeze-fixes, merged into main by a merge commit (not squashed), so the commit stays reachable from main; the b-v4 runs record it (the visible-test runs as 774d4f0-dirty: uncommitted edits to the holdout validator, the data spec, a scorer type, the new scripts/lib/holdout.ts and the holdout branch of scripts/run.ts; scripts/run.ts and scripts/lib/holdout.ts are loaded by the run, but the run.ts change is confined to holdout pre-registration, which a visible-test run does not execute; scripts/replay-first-requests.ts reproduces each run's configuration hash, plans, pre-model tool calls and first-request token counts at 774d4f0)"
     },
     "7e6bc9d47d3306629bed96ac85efc33af120c93d": {
       "subject": "proto-c c-v2: one issue code per statement (dev iteration 1 over-stacked C1/C2/C3)",
