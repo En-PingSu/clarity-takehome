@@ -10,8 +10,9 @@
  *
  * Limits (stated, not solved): a bare chain does not detect truncation of the tail
  * or a full rewrite by someone with write access who also drops the triggers. The
- * head hash is printed into every run log and scorecard as a checkpoint; production
- * would anchor signed checkpoints in a separate store (17a-4(f) audit-trail option).
+ * head hash is shown on the monitor and by verify-audit; it is not yet written into
+ * run.json or the scorecard. Production would anchor signed checkpoints in a separate
+ * store (17a-4(f) audit-trail option).
  */
 import { canonicalJson, sha256Hex } from "./canonical.js";
 import type { Db, DbStatement } from "./db.js";

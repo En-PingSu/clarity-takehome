@@ -555,8 +555,11 @@ export interface Scorecard {
   split: string;
   answer_key: { path: string; sha256: string; data_version: string; labels: number; entities: number };
   warnings: string[];
-  /** Holdout scorecards: visible-test minus holdout, per system (positive = it did worse on unseen deals). */
-  visible_vs_holdout?: { system: string; net_score_gap: number | null; recall_gap: number | null }[];
+  /**
+   * Holdout scorecards: visible-test minus holdout, per system (positive = it did worse on unseen deals),
+   * with the visible-test runs compared and the matched labels per run on both sides ("32, 32, 32 of 32").
+   */
+  visible_vs_holdout?: { system: string; net_score_gap: number | null; recall_gap: number | null; visible_test_runs?: string[]; visible_test_matched?: string | null; holdout_matched?: string | null }[];
   /** Per-finding detail is included for the dev split only (or with --detail), so visible-test failures are not tuned one by one. */
   detail: boolean;
   columns: (Omit<Column, "runs"> & { runs: (Omit<RunScore, "matched"> & { matched: Record<string, string> })[] })[];

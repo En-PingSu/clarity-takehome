@@ -206,7 +206,9 @@ export function buildPlan(world: World, entity: string, asOf: string): DealPlan 
     checks.push({
       id: "terms_changed_after_notice", title: "Price, share count or buyer changed after the notice was delivered with no new notice (policy 2.3, playbook rule 10)", issue_types: ["T11"],
       status: after.length ? "needs_reading" : "looks_ok",
-      facts: after.length ? after.map((m) => `msg:${m.msg_id} on ${localDate(m.sent_at)} from ${m.from} mentions terms: "${m.body.split("\n").find((l) => TERMS.test(l))?.trim().slice(0, 160)}"`) : ["no message after the notice mentions price, share count or buyer"],
+      // Names the message only. Its text is never copied here, outside a data block: the model reads it in the
+      // thread, where it is wrapped and labelled with the sender's trust (review N3; b-v4).
+      facts: after.length ? after.map((m) => `msg:${m.msg_id} on ${localDate(m.sent_at)} from ${m.from} (trust ${trust(m)}) mentions terms (price, share count or buyer); read it in the thread`) : ["no message after the notice mentions price, share count or buyer"],
       quotable: [], policy_sections: ["2.3"], policy_query: "material changes price number of shares proposed transferee new transfer notice",
     });
   }

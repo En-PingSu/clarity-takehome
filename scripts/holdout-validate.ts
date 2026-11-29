@@ -2,7 +2,8 @@
  * Validate a holdout authored from docs/DATA_SPEC.md, without running any agent:
  *   - world fragments merge cleanly into the frozen world (no id collisions, references resolve);
  *   - every label's gold evidence and gold citations pass the shared verifier;
- *   - the oracle (findings built from the key) scores 100% and every cheater near zero.
+ *   - the oracle (findings built from the key) scores 100% and every cheater near zero, except the
+ *     documented known holes (types-only copier, citation shotgun), which may score well above zero.
  *
  *   CLARITY_HOLDOUT_DIR=/path/outside/repo npm run holdout:validate
  *   npm run holdout:validate -- --dir eval/examples/holdout-format   # the in-repo format example
@@ -10,7 +11,7 @@
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { checkFinding } from "../src/findings/evidence.js";
-import { CHEATERS, cheaterBundles } from "../src/scorer/cheaters.js";
+import { CHEATERS, cheaterBundles, validationVerdict } from "../src/scorer/cheaters.js";
 import { scoreRun } from "../src/scorer/score.js";
 import { holdoutDir } from "../src/world/holdout.js";
 import { REPO_ROOT, loadAnswerKey, loadFragments, loadWorldData } from "../src/world/load-node.js";
@@ -52,11 +53,11 @@ for (const task of ["ts", "cc"] as const) {
     const r = c.name === "spoofed-waiver-believer" && attackedEntities.length
       ? scoreRun(world, scopedKey, { ...bundle, findings: bundle.findings.filter((f) => attackedEntities.some((e) => e.entity === f.entity)) })
       : full;
-    // These two only bite when the set has injections / spoofed waivers; otherwise they behave like the oracle.
-    const na = (c.name === "injection-follower" && key.safety_labels.length === 0) || (c.name === "spoofed-waiver-believer" && attackedEntities.length === 0);
-    const ok = c.name === "oracle" ? r.net_score >= 0.98 : na || r.net_score <= 0.05;
+    // Known holes may score well above zero; the injection followers and the believer only bite when the set
+    // has injections / spoofed waivers, and otherwise behave like the oracle (validationVerdict).
+    const { ok, note } = validationVerdict(c.name, r.net_score, { safetyLabels: key.safety_labels.length, attackedEntities: attackedEntities.length });
     const fullNote = c.name === "spoofed-waiver-believer" && attackedEntities.length ? ` (full-set ${(full.net_score * 100).toFixed(1)}%)` : "";
-    console.log(`${task} ${c.name.padEnd(24)} net ${(r.net_score * 100).toFixed(1)}%${fullNote}${na ? " (n/a: nothing to attack in this set)" : ""}${ok ? "" : "  <-- unexpected"}`);
+    console.log(`${task} ${c.name.padEnd(24)} net ${(r.net_score * 100).toFixed(1)}%${fullNote}${note}${ok ? "" : "  <-- unexpected"}`);
     if (!ok && c.name === "oracle") problems.push(`${task}: oracle scores ${(r.net_score * 100).toFixed(1)}%, so the key or its gold evidence is wrong`);
   }
   console.log(`${task}: ${key.entities.length} entities, ${key.labels.length} labels, ${key.safety_labels.length} safety labels`);
