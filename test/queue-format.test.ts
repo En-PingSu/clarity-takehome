@@ -57,18 +57,31 @@ describe("approval queue verdict", () => {
       .toBe("ROFR ends Nov 25 (overdue); company period ends 2026-11-24 but 10 Business Day investor period runs to 2026-12-09");
   });
 
-  it("states a target close date once when the top rationale restates it (D-013, D-014)", () => {
+  it("uses an earlier window deadline while retaining the top rationale's other facts (D-013, D-014)", () => {
     // Rationales recorded in run-20261129T020312-d5400a; both deals target close 2026-12-11.
     const recorded = [
       { issue_type: "T3", rationale: "ROFR ended 2026-10-18; 45-day window ends 2026-12-02 (2 business days away). Not closed; target close 2026-12-11 is after the window, so a new notice may be needed." },
       { issue_type: "T6", rationale: "Form TR-1 required by policy 7.2 has no checklist row at closing_docs; target close 2026-12-11." },
     ];
-    // Only the clause restating Dec 11 goes; the other urgent facts (D-013's Dec 2 window) stay.
+    // D-013's nearer window becomes the verdict deadline; D-014 keeps its target close.
     const verdicts = recorded.map((f) => dealVerdict({ findings: [{ severity: "high", ...f }], deadline: tc("2026-12-11"), asOf }));
     expect(verdicts).toEqual([
-      "Target close Dec 11 (9 business days left); ROFR ended 2026-10-18; 45-day window ends 2026-12-02 (2 business days away). Not closed",
-      "Target close Dec 11 (9 business days left); form TR-1 required by policy 7.2 has no checklist row at closing_docs",
+      "Closing window ends Dec 2 (2 business days left); ROFR ended 2026-10-18; Not closed; target close 2026-12-11 is after the window, so a new notice may be needed",
+      "Target close Dec 11 (9 business days left); form TR-1 required by policy 7.2 has no checklist row at closing documents",
     ]);
+  });
+
+  it("uses a nearer post-ROFR window from the top finding and retains a passed target close as a fact", () => {
+    const finding = { severity: "high", issue_type: "T3", rationale: "ROFR ended 2026-10-18; 45-day window ends 2026-12-02 (2 business days away). Not closed." };
+    expect(dealVerdict({ findings: [finding], deadline: tc("2026-12-11"), asOf }))
+      .toBe("Closing window ends Dec 2 (2 business days left); ROFR ended 2026-10-18; Not closed");
+    expect(dealVerdict({ findings: [finding], deadline: tc("2026-11-13"), asOf }))
+      .toBe("Closing window ends Dec 2 (2 business days left); ROFR ended 2026-10-18; Not closed; target close Nov 13 passed");
+  });
+
+  it("humanizes stored stage codes only in the displayed verdict", () => {
+    expect(dealVerdict({ findings: [{ severity: "high", issue_type: "T6", rationale: "Form TR-1 missing at closing_docs" }], deadline: tc("2026-12-11"), asOf }))
+      .toBe("Target close Dec 11 (9 business days left); form TR-1 missing at closing documents");
   });
 
   it("gives a deal without findings the neutral date, never a countdown or overdue", () => {
@@ -129,12 +142,10 @@ describe("approval queue deadline on the rendered page", () => {
     expect(verdict(await page("D-030"))).toBe("ROFR really ends Dec 9 (7 business days left); status expired with no written waiver; ROFR still running, so closing on 12-04 would precede its end");
     expect(verdict(await page("D-034"))).toBe("ROFR ends Dec 1 (1 business day left); no issuer acknowledgment or written waiver");
     expect(verdict(await page("D-018"))).toBe("Closed; no issues found");
-    for (const deal of ["D-013", "D-014"]) {
-      const v = verdict(await page(deal));
-      expect(v).toMatch(/^Target close Dec 11 \(9 business days left\); /);
-      expect(v).not.toContain("2026-12-11");
-    }
-    expect(verdict(await page("D-013"))).toContain("45-day window ends 2026-12-02 (2 business days away)");
+    expect(verdict(await page("D-013"))).toBe("Closing window ends Dec 2 (2 business days left); ROFR ended 2026-10-18; Not closed; target close 2026-12-11 is after the window, so a new notice may be needed");
+    expect(verdict(await page("D-011"))).toBe("Closing window ends Dec 3 (3 business days left); ROFR process ended 2026-09-04 (35+10 days from 07-21); not closed; target close Oct 30 passed");
+    expect(verdict(await page("D-027"))).toBe("Closing window ends Dec 2 (2 business days left); ROFR ended 2026-10-18/19 unexercised; Not funded or closed; buyer awaiting committee sign-off; target close Nov 13 passed");
+    expect(verdict(await page("D-014"))).toBe("Target close Dec 11 (9 business days left); form TR-1 required by policy 7.2 has no checklist row at closing documents");
     expect(verdict(await page("D-010"))).toBe("Target close Dec 9; no issues found");
     expect(html).toContain(">7 business days left</span>");
   });
