@@ -6,8 +6,8 @@
  *
  * 1. Checks every file in eval/runs/ against the sha256 in eval/runs/MANIFEST.json.
  * 2. Checks every file in eval/holdout/ against eval/holdout/MANIFEST.json. Those holdout scorecards
- *    are not regenerated: they were made with the frozen scorer, and re-scoring needs the holdout keys,
- *    which are not in this repo.
+ *    are not regenerated: scoring needs the holdout keys, which are not in this repo. Each set's
+ *    scorer_version in that manifest says which scorer made it.
  * 3. Scores exactly the runs each scorecard lists (scripts/score.ts with explicit bundles),
  *    and rebuilds B's extra rows (scripts/proto-b-report.ts).
  * The output is deterministic: running it twice gives the same files byte for byte.

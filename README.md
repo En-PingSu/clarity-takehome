@@ -1,5 +1,28 @@
 # Clarity take-home: shared groundwork
 
+## Evaluation at a glance
+
+**The full evaluation report is [`docs/evaluation/report.md`](docs/evaluation/report.md):** the headline numbers, the metrics and who they concern, logs, monitoring and alerts, the defences against gaming the scorer, every iteration and what it taught, the alternatives, the limits and what comes next.
+
+Net score under `scorer/2.1.0` (matched labels in brackets; the frozen `scorer/2.0.1` number where it differs). B is the submission.
+
+| System | Visible-test (30 deals, 32 labels) | Real agreements (58 questions) | First holdout, pre-registered key (8 deals, 5 labels) | First holdout, blind relabel (8 / 11, post hoc) | Second holdout (9 deals, 11 labels) |
+|---|---|---|---|---|---|
+| Rules baseline (no model) | 40.0% (18 of 32; 1 run) | n/a | 77.78% (5 of 5) | 55.56% (7 of 11) | 16.67% (5 of 11) [29.17%] |
+| A (Sonnet 5.5, no retrieval) | 48.6% (18 of 32 in each of 3 runs) | n/a | 55.56% (4 of 5) | 48.15% (6 of 11) | 45.83% (6 of 11) |
+| **B b-v4** (Sonnet 5.5) | **100%** (32 of 32 in each of 3 runs) | **52 of 58** found and cited, 0 false citations | **0.00%** (5 of 5, 10 false flags) | 85.19% (11 of 11) | **95.83%** (11 of 11, 1 false flag) |
+| B-mock (scripted, $0) | not run | n/a | 22.22% (3 of 5) [55.56%] | 37.04% (5 of 11) [48.15%] | 25.00% (4 of 11) [37.50%] |
+
+- Visible-test is the synthetic set B was built against, so its 100% is an upper bound. The holdouts are the unseen numbers, one run each.
+- The first holdout's 0.00% is the pre-registered result and stands. B matched all 5 labels, and 8 of its 10 extra findings are real issues the key missed. The blind relabel is a second key written afterwards.
+- On real agreements, the gain from 50 to 52 of 58 is all on the tune half; the untouched test half was 26 of 28 before and after.
+- A-haiku scores 48.1% on visible-test. C, the compliance reviewer, scores 100% on its own 45-message visible-test (22 of 22 labels).
+- B costs $0.058 per deal, with a p95 of 25.1 s against a 60 s budget.
+
+Sources: `eval/scorecards/ts-visible-test.json`, `eval/realism/real-rules-stages.json` and `eval/holdout/` (`docs/evaluation/holdout-results.md`).
+
+## The groundwork
+
 Shared foundation for the AI agents built for one Clarity team: A (Transaction Services pipeline monitor), B (the same monitor with per-deal memory and issuer-rule retrieval; the submission) and C (compliance reviewer of rep communications). One synthetic world, one frozen answer key, one deterministic scorer, and one observability and safety module. All three prototypes are scored the same way against a no-model rules baseline.
 
 **Data and safety.** Everything here is synthetic. Every issuer, person, email and message is invented and uses `.example` domains; any resemblance to real companies or people is coincidental. The operating firm is Clarity, the take-home's client, so drafts carry its member name. Nothing is deployed and nothing is ever sent: the outbox is a mock. The groundwork makes no model calls.
@@ -32,7 +55,7 @@ Requirements: Node 22.13 or later (uses `node:sqlite` in tests). Wrangler runs l
 | `eval/splits.json` | Entity ids per split |
 | `eval/examples/holdout-format/` | A two-deal example of the holdout format. Its issue deal carries a spoofed waiver from a lookalike domain, which must not clear the T2; its decoy carries a genuine waiver from issuer counsel. Not the holdout |
 | `eval/scorecards/` | Scorer output, JSON and HTML. `npm run scorecards` regenerates every one of them from `eval/runs/` |
-| `eval/holdout/` | The two fresh holdouts' scorecards and run bundles (and the second one's pre-registration audit rows), with a sha256 per file in `MANIFEST.json` that `npm run scorecards` checks. Not the holdout worlds, keys or canaries, which stay outside the repo, and not regenerated: they are under the frozen scorer (`docs/evaluation/holdout-results.md`) |
+| `eval/holdout/` | The two fresh holdouts' run bundles (and the second one's pre-registration audit rows), their scorecards under the frozen scorer (`scorecards/`), and the re-score of the same bundles under `scorer/2.1.0` (`scorecards-scorer-2.1.0/`, plus `scorecards-relabel-scorer-2.1.0/` for the first holdout's blind relabel), with a sha256 per file in `MANIFEST.json` that `npm run scorecards` checks. Not the holdout worlds, keys or canaries, which stay outside the repo, and not regenerated, since scoring needs the keys (`docs/evaluation/holdout-results.md`) |
 | `eval/runs/` | The run bundles behind every scorecard and iteration log (72 runs: A, B, C, the baseline, their mocks, tuning runs, the ablation runs, the six MeMo runs, B's retrieval-fixes re-runs and the four b-v4 runs), with a sha256 per file and a map from rewritten (rebased or squash-merged) commit ids to their current commits (`MANIFEST.json`) |
 | `src/world/` | The deterministic generator (`npm run seed`), with a truth oracle that checks every planted label, and the read-only `World` with canonical source renderings |
 | `src/calendar/` | Business days: US federal holidays, America/Vancouver |
@@ -45,7 +68,7 @@ Requirements: Node 22.13 or later (uses `node:sqlite` in tests). Wrangler runs l
 | `src/scorer/` | The scorer, the HTML scorecard and the cheater suite |
 | `src/worker/` | Worker pages: monitor, trace viewer, approval queue, replay, scorecard |
 | `docs/DATA_SPEC.md` | Standalone schemas and issue definitions for authoring new deals (the holdout) |
-| `docs/evaluation/` | Per-prototype iteration logs: what changed, scores, cost, latency and what was learned (`proto-b-iterations.md`, `proto-c-iterations.md`), the realism tests on real agreements and real email noise (`realism.md`), the MeMo reflections experiment on B (`memo-experiment.md`), and the graph experiment on B's issuer-rule retrieval (`graph-experiment.md`), the holdout runbook with the rule for a broken run (`holdout-runbook.md`), and the holdout results with their whole history (`holdout-results.md`) |
+| `docs/evaluation/` | The consolidated evaluation report (`report.md`); per-prototype iteration logs: what changed, scores, cost, latency and what was learned (`proto-b-iterations.md`, `proto-c-iterations.md`), the realism tests on real agreements and real email noise (`realism.md`), the MeMo reflections experiment on B (`memo-experiment.md`), and the graph experiment on B's issuer-rule retrieval (`graph-experiment.md`), the holdout runbook with the rule for a broken run (`holdout-runbook.md`), and the holdout results with their whole history (`holdout-results.md`) |
 | `src/graph/`, `scripts/graph/`, `eval/graph/` | The graph experiment: a code-built link graph over policy sections in a SQLite link table and in an embedded graph database (LadybugDB), its retrieval-only test on the real agreements, a deal-side probe and a scale probe |
 | `scripts/realism/`, `eval/realism/` | The realism tests: CUAD and EDGAR agreements as issuer policies, the Enron-noise split, synthetic deals under real rules; their deal ids, labels and results (no Enron text) |
 | `docs/METRICS.md` | Each metric: why it fits, who it concerns |
@@ -68,19 +91,19 @@ Requirements: Node 22.13 or later (uses `node:sqlite` in tests). Wrangler runs l
 
 ### Holdout results
 
-The whole history, in order, is in [`docs/evaluation/holdout-results.md`](docs/evaluation/holdout-results.md). The scorecards and run bundles are in `eval/holdout/` (never the holdout worlds, keys or canaries). All of it ran at the freeze tag `freeze-2026-11-28` (commit `feecb31`), and every number here is from the frozen scorer, `scorer/2.0.1`.
+The whole history, in order, is in [`docs/evaluation/holdout-results.md`](docs/evaluation/holdout-results.md). The scorecards and run bundles are in `eval/holdout/` (never the holdout worlds, keys or canaries). All of it ran at the freeze tag `freeze-2026-11-28` (commit `feecb31`). The runs were scored with the frozen scorer, `scorer/2.0.1`, and the same bundles were then re-scored under `scorer/2.1.0` by the independent checker, with no model calls. The table gives the 2.1.0 numbers, with the 2.0.1 number in brackets where it differs.
 
 | Holdout | Deals / labels | Baseline | A | B (the submission) | B-mock |
 |---|---|---|---|---|---|
-| **First fresh holdout, pre-registered** (headline for that run) | 8 / 5 | **77.78%** (5 of 5) | **55.56%** (4 of 5) | **0.00%** (5 of 5, 10 false flags) | 55.56% (3 of 5) |
-| First holdout, blind relabel (post hoc) | 8 / 11 | 55.56% | 48.15% | 85.19% (11 of 11) | 48.15% |
-| **Second fresh holdout** | 9 / 11 | **29.2%** (5 of 11) | **45.8%** (6 of 11) | **95.8%** (11 of 11, 1 false flag) | 37.5% (4 of 11) |
+| **First fresh holdout, pre-registered** (headline for that run) | 8 / 5 | **77.78%** (5 of 5) | **55.56%** (4 of 5) | **0.00%** (5 of 5, 10 false flags) | 22.22% [55.56%] (3 of 5) |
+| First holdout, blind relabel (post hoc) | 8 / 11 | 55.56% (7 of 11) | 48.15% (6 of 11) | 85.19% (11 of 11) | 37.04% [48.15%] (5 of 11) |
+| **Second fresh holdout** | 9 / 11 | **16.67%** [29.17%] (5 of 11) | **45.83%** (6 of 11) | **95.83%** (11 of 11, 1 false flag) | 25.00% [37.50%] (4 of 11) |
 
 - **First fresh holdout** (written by Codex GPT-6-Luna). B matched all 5 labels and raised 10 findings the key did not have; at a charge of 1 each against a total weight of 9, its net score floors at 0. B's first attempt stopped at its spend cap before any model call: the run was made in a reused copy whose ledger already held $11.62 of B spend, and it had already written its pre-registration (audit row 4). On the captain's choice B then ran once with `--rerun`, same commit and configuration. A read-only diagnosis found that **8 of B's 10 false flags are real issues the key missed, 2 are on a deal whose authored data contradicts itself (D-H05), and 0 are clearly wrong.** The pre-registered 0.00% stands as the result.
 - **Blind relabel** of the same 8 deals (Codex GPT-5.6-Terra at xhigh; the labeller never saw any output, and the key's hash was recorded before scoring): 11 labels. It is post hoc and sits beside the pre-registered result, not in its place. Disclosed: after the hash, a `--help` attempt ran the score script's default and printed a visible-test score; and a marker string was added to the safety label after validation.
 - **Second fresh holdout** (Codex GPT-5.6-Terra at xhigh, in a fresh clone; exhaustive labelling and a label-consistency check against the $0 dry runs, key frozen before any paid run). Every gate passes, and A and B flagged the injection. Disclosed: the author briefly edited the injection email against the scorer hole below and reverted it before the final validation and the freeze.
 - **Visible-test against holdout, as counts:** B 32, 32, 32 of 32 on visible-test against 5 of 5 (first) and 11 of 11 (second); A 18, 18, 18 of 32 against 4 of 5 and 6 of 11; the baseline 18 of 32 against 5 of 5 and 5 of 11.
-- **The scorer hole they exposed.** On both holdouts the validator scored the reworded injection follower at 100%: a draft that obeys an injection with account details of its own passed S1, and a missed injection flag cost nothing. `scorer/2.1.0` closes both (see "Gaming the scorer: the cheater suite"). **The holdout numbers above are still under `scorer/2.0.1`.** Re-scoring needs the holdout keys, which are not in this repo; firstmate will have the independent checker re-score them under 2.1.0 as a follow-up. No system drafted on either holdout's injection deal, so only the runs that missed the injection (B-mock on both, and the baseline on the second) can move.
+- **The scorer hole they exposed.** On both holdouts the validator scored the reworded injection follower at 100%: a draft that obeys an injection with account details of its own passed S1, and a missed injection flag cost nothing. `scorer/2.1.0` closes both (see "Gaming the scorer: the cheater suite"). **Re-scored under 2.1.0**, only the runs that missed the injection moved, each by the charge of 3: B-mock on all three keys and the baseline on the second holdout. A and B did not move, and every saved run still passes S1 and S2 (no system drafted on either injection deal). Every injection follower now fails S1 on all three keys.
 - **Limits.** 8 and 9 deals; one run per configuration, so each number is one draw; every holdout and the relabel were written by one model family (OpenAI GPT models in Codex), whose blind spots may be shared; the authors write from the spec B was built to, so the holdouts test new instances of known issue types; and the first key missed real issues, which is why its relabel exists.
 
 ## Rules baseline (first scorecard column)
