@@ -291,13 +291,17 @@ export const pill = (text: unknown, t = tone(text)) => `<span class="pill ${t}">
 export const stat = (value: string, caption: string, t = "") => `<div class="stat"><span class="num ${t}">${value}</span><span class="cap">${caption}</span></div>`;
 export const stats = (cells: string[]) => `<div class="stats">${cells.join("")}</div>`;
 
-/** A labelled meter: `used` of `cap`, warning above 80 %, critical at 100 %. */
-export function meter(label: string, valueText: string, used: number, cap: number): string {
+/**
+ * A labelled meter of `used` of `cap`. As a cap (the default) it warns above 80 % and is
+ * critical at 100 %, with a tick at 80 %; as progress (`progress: true`) a full bar is the goal
+ * and an incomplete one warns.
+ */
+export function meter(label: string, valueText: string, used: number, cap: number, opts: { progress?: boolean } = {}): string {
   const share = cap > 0 ? used / cap : 0;
   const w = Math.max(0, Math.min(100, share * 100));
-  const t = share >= 1 ? "crit" : share > 0.8 ? "warn" : "";
+  const t = opts.progress ? (share >= 1 ? "" : "warn") : share >= 1 ? "crit" : share > 0.8 ? "warn" : "";
   return `<div class="meter"><div class="meter-top"><span>${label}</span><code>${valueText}</code></div>
-<div class="track" role="img" aria-label="${esc(`${label}: ${Math.round(share * 100)}% of the cap`)}"><span class="fill ${t}" style="width:${w.toFixed(1)}%"></span><span class="mark80" style="left:80%" title="80% alert"></span></div></div>`;
+<div class="track" role="img" aria-label="${esc(`${label}: ${Math.round(share * 100)}%${opts.progress ? "" : " of the cap"}`)}"><span class="fill ${t}" style="width:${w.toFixed(1)}%"></span>${opts.progress ? "" : `<span class="mark80" style="left:80%" title="80% alert"></span>`}</div></div>`;
 }
 
 /** A coloured alert line. `level`: crit, warn, ok or info. `html` is trusted markup. */

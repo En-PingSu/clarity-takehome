@@ -175,7 +175,7 @@ export async function livePage(db: Db, env: DemoEnv): Promise<Response> {
   const spend = await liveSpendSince(db, monthStart(day));
   const deals = bundledWorld().deals().map((d) => d.deal_id);
   const facts = `<ul class="facts">
-<li><span class="label">Cost</span><span>Each run is capped at $${cfg.run_cap_usd}. At most ${cfg.daily_limit} live runs a day (UTC) and $${cfg.monthly_cap_usd} a month; then live runs stop and replay carries on.</span></li>
+<li><span class="label">Cost</span><span>Each run is capped at $${cfg.run_cap_usd.toFixed(2)}. At most ${cfg.daily_limit} live runs a day (UTC) and $${cfg.monthly_cap_usd} a month; then live runs stop and replay carries on.</span></li>
 <li><span class="label">Time</span><span>Up to a minute for one deal. The trace opens when the run ends.</span></li>
 <li><span class="label">Safe</span><span>Synthetic data. Drafts go to the approval queue; nothing is ever sent (the outbox is a mock).</span></li>
 </ul>`;

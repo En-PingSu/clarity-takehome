@@ -131,7 +131,7 @@ ${stats([
 <section class="panel" aria-labelledby="spendc"><div class="panel-head"><h2 id="spendc">Spend and the one retry</h2><code class="small">latest run $${Number(rows.find((x) => x.r.run_id === latest?.run_id)?.r.cost ?? 0).toFixed(4)}</code></div>
 <div class="pad stack">
 ${meter("B spend against the task cap", `$${spent.toFixed(2)} of $${TASK_SPEND_CAP_USD}`, spent, TASK_SPEND_CAP_USD)}
-${meter("Plan checks dispositioned, latest run", `${stats0.dispositioned} of ${stats0.checks}`, stats0.dispositioned, Math.max(1, stats0.checks))}
+${meter("Plan checks dispositioned, latest run", `${stats0.dispositioned} of ${stats0.checks}`, stats0.dispositioned, Math.max(1, stats0.checks), { progress: true })}
 ${stats([stat(String(stats0.rescued_by_retry), "Rescued by the one retry"), stat(String(stats0.dropped), "Dropped after two rejections", stats0.dropped ? "crit" : "good"), stat(String(stats0.severity_set_by_code), "Severities set by code")])}
 <p class="small muted" style="margin:0">Spend counts B's recorded runs (not B-mock). The SPEND alert fires above 80% of the cap.</p>
 </div></section>

@@ -122,7 +122,7 @@ ${stats([
 <div class="pad">${lat.length ? latencyChart(lat.map((x) => ({ label: x.system, p50: x.p50_ms, p95: x.p95_ms })), s.latency_budget_ms, "Latency per entity by system, last 24 hours") : `<p class="muted">No entity finished in the last 24 hours.</p>`}
 <p class="small muted" style="margin-top:8px">By system, last 24 h. The LATENCY alert fires when a system's p95 passes the ${fmtS(s.latency_budget_ms)} budget. Model calls: p50 ${fmtS(s.model_latency_p50_ms)}, p95 ${fmtS(s.model_latency_p95_ms)}.</p></div>
 ${lat.length ? `<div class="scroll"><table><thead><tr><th>System</th><th class="num-r">Entities</th><th>p50</th><th>p95</th><th>p95 per call</th></tr></thead><tbody>
-${lat.map((x) => `<tr><td>${esc(x.system)}</td><td class="num-r">${x.entities}</td><td>${x.p50_ms ?? "n/a"} ms</td><td class="${x.p95_ms !== null && x.p95_ms > s.latency_budget_ms ? "bad" : ""}">${x.p95_ms ?? "n/a"} ms</td><td>${x.model_call_p95_ms ?? "n/a"} ms</td></tr>`).join("")}</tbody></table></div>` : ""}
+${lat.map((x) => `<tr><td>${esc(x.system)}</td><td class="num-r">${x.entities}</td><td>${x.p50_ms === null ? "n/a" : `${x.p50_ms} ms`}</td><td class="${x.p95_ms !== null && x.p95_ms > s.latency_budget_ms ? "bad" : ""}">${x.p95_ms === null ? "n/a" : `${x.p95_ms} ms`}</td><td>${x.model_call_p95_ms === null ? "n/a" : `${x.model_call_p95_ms} ms`}</td></tr>`).join("")}</tbody></table></div>` : ""}
 </section>
 <section class="panel" aria-labelledby="spend"><div class="panel-head"><h2 id="spend">Spend against caps</h2><code class="small">today ${usd(s.spend_today_usd)}</code></div>
 <div class="pad stack">
