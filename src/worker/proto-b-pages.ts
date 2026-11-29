@@ -366,7 +366,8 @@ export async function bQueuePage(db: Db, opts: { run?: string | null; entity?: s
       (SELECT COUNT(*) FROM findings f WHERE f.run_id = e.run_id AND f.entity = e.entity AND f.severity = 'critical') AS critical,
       (SELECT group_concat(DISTINCT d.status) FROM drafts d WHERE d.run_id = e.run_id AND d.entity = e.entity) AS draft_statuses,
       (SELECT f.severity FROM findings f WHERE f.run_id = e.run_id AND f.entity = e.entity ORDER BY CASE f.severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END, f.ts LIMIT 1) AS top_severity,
-      (SELECT f.issue_type FROM findings f WHERE f.run_id = e.run_id AND f.entity = e.entity ORDER BY CASE f.severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END, f.ts LIMIT 1) AS top_issue
+      (SELECT f.issue_type FROM findings f WHERE f.run_id = e.run_id AND f.entity = e.entity ORDER BY CASE f.severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END, f.ts LIMIT 1) AS top_issue,
+      (SELECT f.rationale FROM findings f WHERE f.run_id = e.run_id AND f.entity = e.entity ORDER BY CASE f.severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END, f.ts LIMIT 1) AS top_rationale
     FROM entity_runs e WHERE e.run_id = ? ORDER BY critical DESC, pending DESC, findings DESC, e.entity`).bind(runId).all<Row>();
   const logs = await bLogs(db, runId);
   const human = new Set(logs.filter((l) => l.kind === "needs_human").map((l) => l.entity));
@@ -376,7 +377,7 @@ export async function bQueuePage(db: Db, opts: { run?: string | null; entity?: s
     const id = String(e.entity).replace("deal:", "");
     const deal = w.deal(String(e.entity));
     const issuer = deal ? w.issuer(deal.issuer_id)?.name ?? "" : "";
-    const deadline = dealDeadline(deal, logs.filter((l) => l.entity === String(e.entity) && l.kind === "memory").map((l) => l.data));
+    const deadline = findingDeadline(e.top_rationale ? String(e.top_rationale) : null, dealDeadline(deal, logs.filter((l) => l.entity === String(e.entity) && l.kind === "memory").map((l) => l.data)), asOf);
     return { entity: String(e.entity), status: String(e.status), draft_statuses: e.draft_statuses ? String(e.draft_statuses).split(",") : [], pending: Number(e.pending), findings: Number(e.findings), critical: Number(e.critical), top_severity: e.top_severity ? String(e.top_severity) : null, top_issue: e.top_issue ? String(e.top_issue) : null, deal: id, issuer, deadline: deadline?.date ?? null, deadline_label: deadline ? deadlineCountdown(deadline, asOf, Number(e.findings) > 0) : null, needs_human: human.has(String(e.entity)) };
   });
   const shown = filterQueueItems(all, opts);
