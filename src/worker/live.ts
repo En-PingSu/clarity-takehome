@@ -43,7 +43,7 @@ import { PROTO_A, PROTO_A_HAIKU } from "../prototypes/proto-a/agent.js";
 import { bIndexSeeded, liveB } from "./live-b.js";
 import { esc } from "../scorer/html.js";
 import { bundledWorld } from "../world/bundled.js";
-import { layout } from "./pages.js";
+import { alert, layout, linkBtn, meter, pageHead, pill } from "./ui.js";
 
 export interface DemoEnv {
   DEMO_MODE?: string;
@@ -160,10 +160,13 @@ export async function liveSpendSince(db: Db, sinceIso: string): Promise<number> 
 const monthStart = (day = utcDay()) => `${day.slice(0, 7)}-01T00:00:00.000Z`;
 
 const page = (title: string, body: string, status: number) =>
-  new Response(layout(title, body), { status, headers: { "content-type": "text/html; charset=utf-8", "x-content-type-options": "nosniff", "cache-control": "no-store" } });
+  new Response(layout(title, body, { nav: "live" }), { status, headers: { "content-type": "text/html; charset=utf-8", "x-content-type-options": "nosniff", "cache-control": "no-store" } });
 
 const refuse = (status: number, message: string) =>
-  page("Live run refused", `<h1>Live run refused</h1><p class="bad">${esc(message)}</p><p><a href="/live">Back</a> · Recorded runs replay with no model calls: <a href="/b/queue">B queue</a>, <a href="/runs">runs</a>.</p>`, status);
+  page("Live run refused", `${pageHead({ label: "Live run", title: "Live run refused" })}
+<div style="max-width:720px">${alert("crit", `<p class="bad" style="margin:0">${esc(message)}</p>`, "alert")}
+<p>Recorded runs replay with no model calls: the <a href="/b/queue">B queue</a> and every <a href="/runs">run</a>.</p>
+<div class="row">${linkBtn("/live", "Back to live run")}${linkBtn("/b/queue", "Open the approval queue", "primary")}</div></div>`, status);
 
 export async function livePage(db: Db, env: DemoEnv): Promise<Response> {
   const cfg = liveConfig(env);
@@ -171,28 +174,57 @@ export async function livePage(db: Db, env: DemoEnv): Promise<Response> {
   const runsToday = await dailyCount(db, LIVE_COUNTER, day);
   const spend = await liveSpendSince(db, monthStart(day));
   const deals = bundledWorld().deals().map((d) => d.deal_id);
-  const limits = `<ul>
-<li>Live runs today: ${runsToday} of ${cfg.daily_limit} (UTC day).</li>
-<li>Live spend this month: $${spend.toFixed(4)} of $${cfg.monthly_cap_usd}. Each run is capped at $${cfg.run_cap_usd}.</li>
-<li>One deal per run. Drafts go to the approval queue; nothing is ever sent (the outbox is a mock).</li></ul>`;
+  const facts = `<ul class="facts">
+<li><span class="label">Cost</span><span>Each run is capped at $${cfg.run_cap_usd.toFixed(2)}. At most ${cfg.daily_limit} live runs a day (UTC) and $${cfg.monthly_cap_usd} a month; then live runs stop and replay carries on.</span></li>
+<li><span class="label">Time</span><span>Up to a minute for one deal. The trace opens when the run ends.</span></li>
+<li><span class="label">Safe</span><span>Synthetic data. Drafts go to the approval queue; nothing is ever sent (the outbox is a mock).</span></li>
+</ul>`;
+  const limits = `<div class="stack" style="gap:14px">
+${meter("Live runs today", `${runsToday} of ${cfg.daily_limit}`, runsToday, cfg.daily_limit)}
+${meter("Live spend this month", `$${spend.toFixed(4)} of $${cfg.monthly_cap_usd}`, spend, cfg.monthly_cap_usd)}
+</div>`;
+  const steps = `<ol class="steps-list">
+<li><b>Bot check.</b> The check's token is verified on the server before anything else.</li>
+<li><b>Passcode.</b> Compared in constant time; after ${cfg.auth_fail_limit} wrong passcodes in a day, live runs lock until the next UTC day.</li>
+<li><b>Caps.</b> This month's live spend plus this run's cap must stay within $${cfg.monthly_cap_usd}, and one of today's ${cfg.daily_limit} runs is taken.</li>
+<li><b>The run.</b> The agent reads the deal's record, documents, email thread and issuer policy, and records its findings and drafts, every call logged.</li>
+<li><b>The trace.</b> You land on the run's trace; a B run also opens in the queue at <code>/b/queue?run=&lt;run id&gt;</code>.</li>
+</ol>`;
+  const explain = (lede: string) => `<div class="stack" style="gap:18px">
+<span class="label">Live run</span>
+<h1>Watch the agent review one deal, now.</h1>
+<p class="muted" style="margin:0">${lede}</p>
+${facts}
+<div><h2 style="font-size:22px;margin-bottom:10px">What happens</h2>${steps}</div>
+</div>`;
   if (!cfg.on) {
-    return page("Live run", `<h1>Live run</h1><p>Live runs are <b>off</b>. Everything on this site is a recorded run, replayed from D1 with no model calls.</p>
-<p>Start with the <a href="/b/queue">B approval queue</a>, the <a href="/b">B monitor</a>, the <a href="/monitor">monitor</a> or any <a href="/runs">run trace</a>.</p>${limits}`, 200);
+    return page("Live run", `<div class="live">
+${explain("A live run is one prototype on one deal with real model calls. Everything else on this site is a recorded run, replayed from D1 with no model calls.")}
+<section class="panel" aria-labelledby="off"><div class="panel-head"><h2 id="off">Live runs are off</h2>${pill("off", "")}</div>
+<div class="pad stack"><p style="margin:0">Live runs are <b>off</b> on this deployment. Everything on this site is a recorded run, replayed from D1 with no model calls.</p>
+<p style="margin:0">Start with the <a href="/b/queue">B approval queue</a>, the <a href="/b">B monitor</a>, the <a href="/monitor">monitor</a> or any <a href="/runs">run trace</a>.</p>
+${limits}
+<div class="row">${linkBtn("/b/queue", "Open the approval queue", "primary")}</div></div></section>
+</div>`, 200);
   }
   const options = Object.entries(LIVE_PROTOTYPES).filter(([id]) => cfg.b_enabled || id !== LIVE_B_ID).map(([id, make]) => {
     const p = make(db);
     return `<option value="${esc(id)}"${id === cfg.prototype ? " selected" : ""}>${esc(p.system)} (${esc(id)}, ${esc(p.model)}, prompt ${esc(p.prompt_version)})</option>`;
   }).join("");
   return page("Live run", `<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-<h1>Live run</h1>
-<p>Runs one prototype on one deal with real model calls: ${cfg.b_enabled ? "B (the submission) by default, or A" : "A (live B is switched off on this deployment)"}. It needs the demo passcode. It takes up to a minute; the trace opens when it ends, and B's run opens in the B queue at <code>/b/queue?run=&lt;run id&gt;</code>.</p>
-${limits}
-<form method="post" action="/live/run" class="card">
-<div class="row"><label>Prototype <select name="prototype">${options}</select></label>
-<label>Deal <select name="deal">${deals.map((d) => `<option>${esc(d)}</option>`).join("")}</select></label>
-<label>Passcode <input type="password" name="passcode" autocomplete="off" required></label></div>
+<div class="live">
+${explain(`Runs one prototype on one deal with real model calls: ${cfg.b_enabled ? "B (the submission) by default, or A" : "A (live B is switched off on this deployment)"}. It needs the demo passcode.`)}
+<form method="post" action="/live/run" class="panel" aria-labelledby="start"><div class="panel-head"><h2 id="start">Start a live run</h2>${pill("on", "ok")}</div>
+<div class="pad stack" style="gap:16px">
+<label class="field"><span>Prototype</span><select name="prototype">${options}</select></label>
+<label class="field"><span>Deal</span><select name="deal">${deals.map((d) => `<option>${esc(d)}</option>`).join("")}</select></label>
+<label class="field"><span>Demo passcode</span><input type="password" name="passcode" autocomplete="off" required></label>
 <div class="cf-turnstile" data-sitekey="${esc(env.TURNSTILE_SITE_KEY)}" data-action="${TURNSTILE_ACTION}"></div>
-<button type="submit">Start live run</button></form>`, 200);
+<button type="submit" class="btn teal" style="align-self:flex-start"><span>Start live run</span><i aria-hidden="true">→</i></button>
+${limits}
+<p class="small muted" style="margin:0">Recorded runs need no passcode: <a href="/b/queue">open the approval queue</a>.</p>
+</div></form>
+</div>`, 200);
 }
 
 export async function liveRun(req: Request, db: Db, env: DemoEnv, deps: LiveDeps): Promise<Response> {

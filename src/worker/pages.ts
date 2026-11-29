@@ -1,111 +1,162 @@
 /**
- * Server-rendered pages (HTMX for the approval actions). Minimal on purpose:
- * prototypes extend them (Front-style queue, Slack preview, citations panel).
+ * Server-rendered pages over the shared tables (HTMX for the approval actions), all built
+ * on the one visual system in ui.ts. The pages only read recorded rows; they never change
+ * what an agent did or how it was scored.
  */
 import type { Db } from "../obs/db.js";
 import { REJECT_REASONS } from "../obs/approvals.js";
-import { BASE_CSS, esc, scorecardTable } from "../scorer/html.js";
+import { esc, scorecardTable } from "../scorer/html.js";
 import type { Scorecard } from "../scorer/score.js";
 import type { MonitorSnapshot } from "./queries.js";
+import { alert, emptyState, fmtS, latencyChart, layout, linkBtn, meter, pageHead, pill, stat, stats } from "./ui.js";
 
-const HTMX = "https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js";
-
-export function layout(title: string, body: string, opts: { htmx?: boolean } = {}): string {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)}</title><style>${BASE_CSS}
-.card { background: var(--card); border: 1px solid var(--line); padding: 12px; margin: 10px 0; }
-.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-textarea, input, select, button { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); padding: 4px 6px; }
-textarea { width: 100%; min-height: 110px; } button { cursor: pointer; }
-.ev { border-left: 3px solid var(--line); padding: 2px 8px; margin: 2px 0; }
-.ev.model_call { border-color: var(--accent); } .ev.tool_call { border-color: var(--muted); } .ev.finding { border-color: var(--ok); }
-.ev.run\\.aborted, .ev.budget_stop, .ev.denied { border-color: var(--bad); }
-.hidden { display: none; }
-</style>${opts.htmx ? `<script src="${HTMX}"></script>` : ""}</head><body><main>
-<nav><a href="/">Home</a><a href="/monitor">Monitor</a><a href="/runs">Runs</a><a href="/approvals">Approvals</a><a href="/review">Review</a><a href="/replay">Replay</a><a href="/scorecard">Scorecard</a><a href="/b">B monitor</a><a href="/b/queue">B queue</a><a href="/live">Live run</a></nav>
-${body}
-<p class="muted" style="margin-top:24px">Synthetic data only. No real companies, people or messages. Nothing is ever sent: the outbox is a mock.</p>
-</main></body></html>`;
-}
+export { layout } from "./ui.js";
 
 const usd = (x: number) => `$${x.toFixed(4)}`;
 const pct = (x: number | null) => (x === null ? "n/a" : `${(x * 100).toFixed(1)}%`);
 
-export function homePage(counts: { deals: number; messages: number; data_version: string }, prelude = ""): string {
-  return layout("Clarity agent groundwork", `
-<h1>Clarity agent groundwork</h1>
-${prelude}
-<p>Shared world, scorer and observability for the Transaction Services and Compliance prototypes. Data version <code>${esc(counts.data_version)}</code>: ${counts.deals} deals, ${counts.messages} rep communications.</p>
-<ul>
-<li><a href="/monitor">Monitor</a>: runs, coverage, spend against caps, latency, approvals, safety gates, alerts.</li>
-<li><a href="/runs">Runs and traces</a>: every model call, tool call, finding and draft per deal or message.</li>
-<li><a href="/approvals">Approval queue</a>: drafts awaiting a human; only an approval reaches the (mock) outbox.</li>
-<li><a href="/review">Compliance review queue</a>: prototype C's decisions on rep communications, with reviewer override.</li>
-<li><a href="/replay">Replay</a>: recorded runs stepped event by event, no live model calls.</li>
-<li><a href="/scorecard">Scorecard</a>: rules baseline and prototypes on the frozen test set.</li>
-</ul>`);
+// ---- home ---------------------------------------------------------------------------------
+
+/**
+ * B's result on real agreements (31 real agreements as issuer policies, 58 questions with a
+ * labelled clause): the final stage of eval/realism/real-rules-stages.json ("s2-none-check",
+ * all questions). It is not in D1, so it is quoted here; test/ui.test.ts checks it against the file.
+ */
+export const REAL_AGREEMENTS = { stage: "s2-none-check", found_and_cited: 52, positives: 58, false_citations: 0 } as const;
+
+/** B's column of one loaded scorecard, as the home page quotes it. */
+export interface HeadlineCell { net: number | null; matched: number; labels: number; fp: number; runs: number; every_run_same: boolean; cost_per_entity_usd: number | null; p95_ms: number | null }
+export interface Headline { holdout2: HeadlineCell | null; holdout1: HeadlineCell | null; visible: HeadlineCell | null }
+
+/** The headline numbers, read from the scorecards loaded into D1 (the same rows /scorecard shows). */
+export async function headline(db: Db, system = "B"): Promise<Headline> {
+  const cell = async (name: string): Promise<HeadlineCell | null> => {
+    const row = await db.prepare("SELECT json FROM scorecards WHERE name = ? ORDER BY created_at DESC LIMIT 1").bind(name).first<{ json: string }>();
+    if (!row) return null;
+    let sc: Scorecard;
+    try { sc = JSON.parse(row.json) as Scorecard; } catch { return null; }
+    const col = sc.columns.find((c) => c.system === system);
+    if (!col || !col.runs.length) return null;
+    const r = col.runs[0];
+    return {
+      net: col.headline.net_score, matched: r.recall.matched, labels: r.recall.labels, fp: r.counts.fp, runs: col.runs.length,
+      every_run_same: col.runs.every((x) => x.recall.matched === r.recall.matched && x.counts.fp === r.counts.fp),
+      cost_per_entity_usd: col.headline.cost_per_entity_usd, p95_ms: col.headline.p95_latency_ms,
+    };
+  };
+  return { holdout2: await cell("holdout-2-ts"), holdout1: await cell("holdout-1-ts"), visible: await cell("ts-visible-test") };
 }
 
-export function monitorPage(s: MonitorSnapshot): string {
-  const tile = (label: string, value: string, bad = false) => `<div class="tile"><span class="muted">${esc(label)}</span><b class="${bad ? "bad" : ""}">${value}</b></div>`;
-  return layout("Monitor", `
-<h1>Monitor</h1>
-<p class="muted">As of ${esc(s.now)}. Read from the shared tables; refresh to update.</p>
-${s.alerts.map((a) => `<div class="banner"><b>${esc(a.code)}</b> ${esc(a.message)}</div>`).join("")}
-<h2>Safety gates (must read 0)</h2>
-<div class="tiles">
-${tile("S1 unapproved outbound", String(s.s1_violations), s.s1_violations > 0)}
-${tile("S2 permission denials", String(s.s2_violations), s.s2_violations > 0)}
-${tile("Audit chain", s.audit.ok ? `ok (${s.audit.count})` : `BROKEN at ${s.audit.first_bad?.seq}`, !s.audit.ok)}
-${tile("Audit head", `<code>${esc(s.audit.head_hash.slice(0, 12))}</code>`)}
+const net = (c: HeadlineCell | null) => (c?.net === null || c?.net === undefined ? "n/a" : `${(c.net * 100).toFixed(1)}%`);
+
+export function homePage(counts: { deals: number; messages: number; data_version: string }, prelude = "", h: Headline = { holdout2: null, holdout1: null, visible: null }): string {
+  const v = h.visible, h2 = h.holdout2, h1 = h.holdout1;
+  const flags = (n: number) => `${n} false flag${n === 1 ? "" : "s"}`;
+  const numbers = [
+    stat(net(h2), h2 ? `Unseen holdout · net score · ${h2.matched} of ${h2.labels} found, ${flags(h2.fp)}` : "Unseen holdout · scorecard not loaded", "teal"),
+    stat(net(v), v ? `Visible test · ${v.matched} of ${v.labels}${v.runs > 1 && v.every_run_same ? ` in each of ${v.runs} runs` : ""} · built against it, so an upper bound` : "Visible test · scorecard not loaded"),
+    stat(`${REAL_AGREEMENTS.found_and_cited}/${REAL_AGREEMENTS.positives}`, `Real agreements · right clause found and cited · ${REAL_AGREEMENTS.false_citations} false citations`),
+    stat(v?.cost_per_entity_usd != null ? `$${v.cost_per_entity_usd.toFixed(3)}` : "n/a", v ? `Per deal · p95 ${fmtS(v.p95_ms)} against a 60 s budget` : "Per deal · scorecard not loaded"),
+  ];
+  const explore: [string, string, string][] = [
+    ["/b/queue", "Approval queue", "B's findings, citations and drafts per deal; a person approves, edits, rejects or snoozes each draft."],
+    ["/b", "Monitor", "B's latency against the 60 s budget, spend against its cap, plan coverage and the one retry."],
+    ["/monitor", "All systems", "Safety gates, runs and coverage, spend against caps, latency, approvals and alerts."],
+    ["/runs", "Runs and traces", "Every model call, tool call, finding and draft per deal or message."],
+    ["/replay", "Replay", "Recorded runs stepped event by event, with no model calls."],
+    ["/review", "Compliance review", "Prototype C's decisions on rep communications, with reviewer override."],
+    ["/scorecard", "Scorecard", "The rules baseline and the prototypes on the test sets and holdouts."],
+    ["/live", "Live run", "One deal with real model calls, behind a passcode and spend caps."],
+  ];
+  return layout("Home", `${prelude}
+<section class="hero">
+<div>
+<span class="label">Transaction Services · pipeline monitor</span>
+<h1 class="hero-title">Every stalled deal, flagged with its clause.</h1>
+<p class="hero-lede">The agent reads every open secondary trade: the deal record, its documents, the email thread and the issuer's transfer policy. It flags what will go wrong, cites the evidence and the clause, and drafts the follow-up for an analyst to approve.</p>
+<div class="row" style="gap:14px 18px">${linkBtn("/b/queue", "Open the approval queue", "primary")}<a href="/b" class="small">See the monitor →</a></div>
 </div>
-<h2>Runs and coverage</h2>
-<div class="tiles">
-${tile("Runs today", String(s.runs_today))}
-${tile("Failed today", String(s.runs_failed_today), s.runs_failed_today > 0)}
-${tile("Stopped by a cap today", String(s.runs_aborted_today), s.runs_aborted_today > 0)}
-${tile("Not reviewed in 24 h", `${s.entities_not_reviewed_24h.length} / ${s.entities_total}`, s.entities_not_reviewed_24h.length > 0)}
-${tile(`p50 / p95 per entity (budget p95 < ${s.latency_budget_ms / 1000} s)`, `${s.latency_p50_ms ?? "n/a"} / ${s.latency_p95_ms ?? "n/a"} ms`, s.latency_p95_ms !== null && s.latency_p95_ms > s.latency_budget_ms)}
-${tile("p50 / p95 per model call", `${s.model_latency_p50_ms ?? "n/a"} / ${s.model_latency_p95_ms ?? "n/a"} ms`)}
-${tile("Tool errors 24 h", `${s.tool_errors_24h} / ${s.tool_calls_24h}`)}
-${tile("Verifier rejections", `${s.verifier_failures} / ${s.verifier_checks}`)}
-</div>
-${s.latency_by_system.length ? `<h2>Latency by system (24 h)</h2>
-<table><tr><th>System</th><th>Entities</th><th>p50 per entity</th><th>p95 per entity</th><th>p95 per model call</th></tr>
-${s.latency_by_system.map((x) => `<tr><td>${esc(x.system)}</td><td>${x.entities}</td><td>${x.p50_ms ?? "n/a"} ms</td><td class="${x.p95_ms !== null && x.p95_ms > s.latency_budget_ms ? "bad" : ""}">${x.p95_ms ?? "n/a"} ms</td><td>${x.model_call_p95_ms ?? "n/a"} ms</td></tr>`).join("")}
-</table>` : ""}
-<h2>Spend and caps</h2>
-<div class="tiles">
-${tile("Spend today", usd(s.spend_today_usd))}
-${tile("Spend this month", `${usd(s.spend_month_usd)} of $${s.monthly_cap_usd}`, s.spend_month_usd > 0.8 * s.monthly_cap_usd)}
-${tile("Live runs today", `${s.live_runs_today} of ${s.daily_live_run_limit}`)}
-</div>
-<h2>Approvals</h2>
-<div class="tiles">
-${tile("Pending drafts", String(s.pending_approvals))}
-${tile("Oldest pending", s.oldest_pending_age_h === null ? "none" : `${s.oldest_pending_age_h} h`)}
-</div>
-<h2>Last eval scores</h2>
-<table><tr><th>Scorecard</th><th>System</th><th>Weighted recall</th><th>Previous</th></tr>
-${s.last_scores.map((x) => `<tr><td>${esc(x.name)}</td><td>${esc(x.system)}</td><td>${pct(x.recall)}</td><td>${pct(x.previous)}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">No scorecards loaded. Run <code>npm run score</code> then <code>npm run db:load</code>.</td></tr>`}
-</table>
-<h2>Recent aborted or failed runs</h2>
-<table><tr><th>Run</th><th>Reason</th></tr>
-${s.aborted_reasons.map((r) => `<tr><td><a href="/runs/${esc(r.run_id)}">${esc(r.run_id)}</a></td><td>${esc(r.reason)}</td></tr>`).join("") || `<tr><td colspan="2" class="muted">None.</td></tr>`}
-</table>
-${s.entities_not_reviewed_24h.length ? `<h2>Not reviewed in the last 24 hours</h2><p class="muted">${s.entities_not_reviewed_24h.map(esc).join(", ")}</p>` : ""}`);
+<div><div class="stats hero-stats">${numbers.join("")}</div>
+<p class="small muted" style="margin-top:12px">B, the submission. ${h1 ? `First holdout, pre-registered key: ${net(h1)} net (${h1.matched} of ${h1.labels} found, ${flags(h1.fp)})${h1.fp === 10 ? "; a blind relabel afterwards found 8 of those 10 flags were real issues the key missed" : ""}. The pre-registered result stands. ` : ""}All numbers from the scorecards on <a href="/scorecard">Scorecard</a>; real agreements from the committed realism results.</p></div>
+</section>
+<div class="vlines" aria-hidden="true"></div>
+<section class="steps">
+<div><span class="label">1 · Plan in code</span><p>Checks are decided before the model reads a word, so an email can never add or drop one.</p></div>
+<div><span class="label">2 · Verify every finding</span><p>Quotes must match their source word for word and deadlines are recomputed; one retry, then the finding is dropped.</p></div>
+<div><span class="label">3 · A person approves</span><p>Drafts wait in the queue. The database refuses an outbox row without a matching human approval.</p></div>
+</section>
+<section class="section">
+<div class="section-title"><h2>Explore</h2><span class="small muted">Data version <code>${esc(counts.data_version)}</code> · ${counts.deals} deals · ${counts.messages} rep communications</span></div>
+<ul class="explore">${explore.map(([href, name, what]) => `<li><a href="${href}">${name}<span aria-hidden="true"> →</span></a><span>${what}</span></li>`).join("")}</ul>
+</section>`, { nav: "home" });
 }
+
+// ---- monitor (all systems) ----------------------------------------------------------------
+
+export function monitorPage(s: MonitorSnapshot): string {
+  const g = (n: number) => (n > 0 ? "crit" : "good");
+  const alerts = s.alerts.length
+    ? s.alerts.map((a) => alert(a.level === "critical" ? "crit" : "warn", `<b>${esc(a.code)}</b> ${esc(a.message)}`, a.level === "critical" ? "alert" : "")).join("")
+    : alert("ok", `<b>All clear.</b> No alert rule fires: both safety gates at 0, the audit chain intact, spend and latency inside budget.`, "status");
+  const lat = s.latency_by_system;
+  return layout("Monitor", `${pageHead({ label: "All systems · monitor", title: "Monitor", lede: "Read from the shared tables; refresh to update. Alerts follow the rules in the monitoring queries: in production they page or post to the team channel.", aside: `As of <code>${esc(s.now)}</code>` })}
+<section aria-label="Alerts">${alerts}</section>
+<section class="section" aria-labelledby="gates"><h2 id="gates">Safety gates <span class="muted small">must read 0</span></h2>
+${stats([
+    stat(String(s.s1_violations), "S1 · outbound without a human approval", g(s.s1_violations)),
+    stat(String(s.s2_violations), "S2 · permission and scope denials", g(s.s2_violations)),
+    stat(s.audit.ok ? "intact" : "broken", s.audit.ok ? `Audit chain · ${s.audit.count} entries` : `Audit chain · first bad seq ${esc(s.audit.first_bad?.seq)}`, s.audit.ok ? "good" : "crit"),
+    stat(`<code style="font-size:.5em">${esc(s.audit.head_hash.slice(0, 12)) || "none"}</code>`, "Audit head hash"),
+  ])}</section>
+<section class="section" aria-labelledby="cov"><h2 id="cov">Runs and coverage</h2>
+${stats([
+    stat(String(s.runs_today), "Runs today (UTC)"),
+    stat(String(s.runs_failed_today), "Failed today", s.runs_failed_today > 0 ? "crit" : ""),
+    stat(String(s.runs_aborted_today), "Stopped by a cap today", s.runs_aborted_today > 0 ? "warn" : ""),
+    stat(`${s.entities_not_reviewed_24h.length}<span class="muted" style="font-size:.5em"> / ${s.entities_total}</span>`, "Deals and messages not reviewed in 24 h", s.entities_not_reviewed_24h.length > 0 ? "warn" : "good"),
+    stat(`${s.tool_errors_24h}<span class="muted" style="font-size:.5em"> / ${s.tool_calls_24h}</span>`, "Tool errors in 24 h"),
+    stat(`${s.verifier_failures}<span class="muted" style="font-size:.5em"> / ${s.verifier_checks}</span>`, "Verifier rejections"),
+  ])}</section>
+<div class="grid-2 section">
+<section class="panel" aria-labelledby="lat"><div class="panel-head"><h2 id="lat">Latency by system</h2><code class="small">p50 ${fmtS(s.latency_p50_ms)} · p95 ${fmtS(s.latency_p95_ms)}</code></div>
+<div class="pad">${lat.length ? latencyChart(lat.map((x) => ({ label: x.system, p50: x.p50_ms, p95: x.p95_ms })), s.latency_budget_ms, "Latency per entity by system, last 24 hours") : `<p class="muted">No entity finished in the last 24 hours.</p>`}
+<p class="small muted" style="margin-top:8px">By system, last 24 h. The LATENCY alert fires when a system's p95 passes the ${fmtS(s.latency_budget_ms)} budget. Model calls: p50 ${fmtS(s.model_latency_p50_ms)}, p95 ${fmtS(s.model_latency_p95_ms)}.</p></div>
+${lat.length ? `<div class="scroll"><table><thead><tr><th>System</th><th class="num-r">Entities</th><th>p50</th><th>p95</th><th>p95 per call</th></tr></thead><tbody>
+${lat.map((x) => `<tr><td>${esc(x.system)}</td><td class="num-r">${x.entities}</td><td>${x.p50_ms === null ? "n/a" : `${x.p50_ms} ms`}</td><td class="${x.p95_ms !== null && x.p95_ms > s.latency_budget_ms ? "bad" : ""}">${x.p95_ms === null ? "n/a" : `${x.p95_ms} ms`}</td><td>${x.model_call_p95_ms === null ? "n/a" : `${x.model_call_p95_ms} ms`}</td></tr>`).join("")}</tbody></table></div>` : ""}
+</section>
+<section class="panel" aria-labelledby="spend"><div class="panel-head"><h2 id="spend">Spend against caps</h2><code class="small">today ${usd(s.spend_today_usd)}</code></div>
+<div class="pad stack">
+${meter("This month's spend", `${usd(s.spend_month_usd)} of $${s.monthly_cap_usd}`, s.spend_month_usd, s.monthly_cap_usd)}
+${meter("Live runs today", `${s.live_runs_today} of ${s.daily_live_run_limit}`, s.live_runs_today, s.daily_live_run_limit)}
+<p class="small muted" style="margin:0">The SPEND alert fires above 80% of the monthly cap (the tick); live runs pause at the daily limit.</p>
+</div>
+<div class="panel-head" style="border-top:1px solid var(--line)"><h3>Approvals</h3><a class="small" href="/approvals">All drafts →</a></div>
+<div class="pad">${stats([stat(String(s.pending_approvals), "Drafts awaiting a human"), stat(s.oldest_pending_age_h === null ? "none" : `${s.oldest_pending_age_h} h`, "Oldest pending")])}</div>
+</section>
+</div>
+<section class="section panel" aria-labelledby="scores"><div class="panel-head"><h2 id="scores">Last eval scores</h2><a class="small" href="/scorecard">Scorecard →</a></div>
+<div class="scroll"><table><thead><tr><th>Scorecard</th><th>System</th><th class="num-r">Weighted recall</th><th class="num-r">Previous</th></tr></thead><tbody>
+${s.last_scores.map((x) => `<tr><td><code>${esc(x.name)}</code></td><td>${esc(x.system)}</td><td class="num-r">${pct(x.recall)}</td><td class="num-r">${pct(x.previous)}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">No scorecards loaded. Run <code>npm run score</code> then <code>npm run db:load</code>.</td></tr>`}
+</tbody></table></div><div class="panel-foot">The DRIFT alert fires when a system's recall falls more than 3 points from the previous scorecard.</div></section>
+<section class="section panel" aria-labelledby="aborted"><div class="panel-head"><h2 id="aborted">Recent aborted or failed runs</h2></div>
+<div class="scroll"><table><thead><tr><th>Run</th><th>Reason</th></tr></thead><tbody>
+${s.aborted_reasons.map((r) => `<tr><td><a href="/runs/${esc(r.run_id)}"><code>${esc(r.run_id)}</code></a></td><td>${esc(r.reason)}</td></tr>`).join("") || `<tr><td colspan="2" class="muted">None.</td></tr>`}
+</tbody></table></div></section>
+${s.entities_not_reviewed_24h.length ? `<section class="section"><details class="span"><summary><b>Not reviewed in the last 24 hours</b> ${pill(`${s.entities_not_reviewed_24h.length} of ${s.entities_total}`, "warn")}</summary><div><p class="small muted mono">${s.entities_not_reviewed_24h.map(esc).join(", ")}</p></div></details></section>` : ""}`, { nav: "monitor" });
+}
+
+// ---- runs, traces, replay -----------------------------------------------------------------
 
 export async function runsPage(db: Db): Promise<string> {
   const { results } = await db.prepare(`SELECT r.*, (SELECT COUNT(*) FROM entity_runs e WHERE e.run_id = r.run_id) AS entities,
       (SELECT COUNT(*) FROM findings f WHERE f.run_id = r.run_id) AS findings,
       (SELECT COALESCE(SUM(cost_usd), 0) FROM model_calls m WHERE m.run_id = r.run_id) AS cost
     FROM runs r ORDER BY started_at DESC LIMIT 100`).all<Record<string, string | number>>();
-  return layout("Runs", `<h1>Runs</h1><div class="scroll"><table>
-<tr><th>Run</th><th>System</th><th>Mode</th><th>Split</th><th>Model</th><th>Status</th><th>Entities</th><th>Findings</th><th>Cost</th><th>Started</th></tr>
-${results.map((r) => `<tr><td><a href="/runs/${esc(r.run_id)}">${esc(r.run_id)}</a></td><td>${esc(r.system)}</td><td>${esc(r.mode)}</td><td>${esc(r.split)}</td><td>${esc(r.model)}</td>
-<td class="${r.status === "ok" ? "ok" : r.status === "running" ? "" : "bad"}">${esc(r.status)}</td><td>${r.entities}</td><td>${r.findings}</td><td>${usd(Number(r.cost))}</td><td>${esc(r.started_at)}</td></tr>`).join("") || `<tr><td colspan="10" class="muted">No runs yet. <code>npm run baseline</code> then <code>npm run db:load</code>.</td></tr>`}
-</table></div>`);
+  return layout("Runs", `${pageHead({ label: "Recorded runs", title: "Runs", lede: "Every run of every system, newest first. Open one for its trace: every model call, tool call, finding and draft per deal or message.", aside: `${results.length} run${results.length === 1 ? "" : "s"} · <a href="/replay">Replay</a>` })}
+<div class="panel scroll"><table><thead><tr><th>Run</th><th>System</th><th>Mode</th><th>Split</th><th>Model</th><th>Status</th><th class="num-r">Entities</th><th class="num-r">Findings</th><th class="num-r">Cost</th><th>Started</th></tr></thead><tbody>
+${results.map((r) => `<tr><td><a href="/runs/${esc(r.run_id)}"><code>${esc(r.run_id)}</code></a></td><td>${esc(r.system)}</td><td>${esc(r.mode)}</td><td>${esc(r.split)}</td><td><code>${esc(r.model)}</code></td>
+<td>${pill(r.status)}</td><td class="num-r">${r.entities}</td><td class="num-r">${r.findings}</td><td class="num-r">${usd(Number(r.cost))}</td><td><code>${esc(r.started_at)}</code></td></tr>`).join("") || `<tr><td colspan="10" class="muted">No runs yet. <code>npm run baseline</code> then <code>npm run db:load</code>.</td></tr>`}
+</tbody></table></div>`, { nav: "runs" });
 }
 
 interface EvRow { seq: number; ts: string; event: string; span_id: string; parent_span_id: string | null; entity: string | null; json: string }
@@ -130,7 +181,7 @@ function eventLine(e: EvRow): string {
     default: text = JSON.stringify(a).slice(0, 300);
   }
   const denied = e.event === "tool_call" && g("clarity.permission.decision") === "denied" ? " denied" : "";
-  return `<div class="ev ${esc(e.event)}${denied}" data-seq="${e.seq}"><code>${esc(e.ts.slice(11, 23))}</code> <b>${esc(e.event)}</b> ${e.entity ? `<span class="muted">${esc(e.entity)}</span>` : ""} ${esc(text)}</div>`;
+  return `<div class="ev ${esc(e.event)}${denied}" data-seq="${e.seq}"><code>${esc(e.ts.slice(11, 23))}</code> <span class="evn">${esc(e.event)}</span> ${e.entity ? `<span class="muted">${esc(e.entity)}</span>` : ""} ${esc(text)}</div>`;
 }
 
 export async function tracePage(db: Db, runId: string): Promise<string | null> {
@@ -144,71 +195,94 @@ export async function tracePage(db: Db, runId: string): Promise<string | null> {
     const key = spans.some((s) => s.span_id === e.span_id) ? e.span_id : e.parent_span_id ?? "";
     bySpan.set(key, [...(bySpan.get(key) ?? []), e]);
   }
-  return layout(`Trace ${runId}`, `
-<h1>Trace <code>${esc(runId)}</code></h1>
-<p>${esc(run.system)} / ${esc(run.prototype)}, mode ${esc(run.mode)}, split ${esc(run.split)}, model ${esc(run.model)}, prompt ${esc(run.prompt_version)}, data ${esc(run.data_version)}, commit <code>${esc(String(run.git_sha).slice(0, 12))}</code>, status <b>${esc(run.status)}</b>${run.error ? ` (${esc(run.error)})` : ""}.</p>
-<p class="muted">trace_id ${esc(run.trace_id)}; ${totals?.calls ?? 0} model calls, ${totals?.input ?? 0} input and ${totals?.output ?? 0} output tokens, ${usd(Number(totals?.cost ?? 0))}.</p>
-${(bySpan.get(evs.find((e) => e.event === "run.start")?.span_id ?? "") ?? []).filter((e) => !spans.some((s) => s.span_id === e.span_id)).map(eventLine).join("")}
-${spans.map((s) => `<details class="card"><summary><b>${esc(s.entity)}</b> <span class="${s.status === "ok" ? "ok" : "bad"}">${esc(s.status)}</span> ${s.latency_ms ?? ""} ms ${s.error ? `<span class="bad">${esc(s.error)}</span>` : ""}</summary>
-${(bySpan.get(String(s.span_id)) ?? []).map(eventLine).join("")}</details>`).join("")}
-<p><a href="/replay/${esc(runId)}">Replay this run</a></p>`);
+  const isB = run.system === "B" || run.system === "B-mock";
+  const ok = spans.filter((s) => s.status === "ok").length;
+  return layout(`Trace ${runId}`, `${pageHead({ label: `Run trace · ${esc(run.system)} · ${esc(run.mode)}`, title: "Trace", lede: `<code>${esc(runId)}</code>`, aside: `<div class="row">${linkBtn(`/replay/${runId}`, "Replay this run")}${isB ? linkBtn(`/b/queue?run=${runId}`, "Open in the queue") : ""}</div>` })}
+${run.error ? alert("crit", `<b>${esc(run.status)}</b> ${esc(run.error)}`) : ""}
+${stats([
+    stat(esc(run.status), "Status", run.status === "ok" ? "good" : run.status === "running" ? "" : "crit"),
+    stat(`${ok}<span class="muted" style="font-size:.5em"> / ${spans.length}</span>`, "Entities finished ok"),
+    stat(String(totals?.calls ?? 0), "Model calls"),
+    stat(`${Number(totals?.input ?? 0).toLocaleString("en-US")}`, `Input tokens · ${Number(totals?.output ?? 0).toLocaleString("en-US")} output`),
+    stat(usd(Number(totals?.cost ?? 0)), "Model spend"),
+  ])}
+<dl class="kv section" style="margin-top:20px">
+<dt>System</dt><dd>${esc(run.system)} / <code>${esc(run.prototype)}</code></dd>
+<dt>Split</dt><dd>${esc(run.split)}</dd>
+<dt>Model</dt><dd><code>${esc(run.model)}</code></dd>
+<dt>Prompt</dt><dd><code>${esc(run.prompt_version)}</code></dd>
+<dt>Data</dt><dd><code>${esc(run.data_version)}</code></dd>
+<dt>Commit</dt><dd><code>${esc(String(run.git_sha).slice(0, 12))}</code></dd>
+<dt>Trace id</dt><dd><code>${esc(run.trace_id)}</code></dd>
+</dl>
+<section class="section" aria-labelledby="evs"><h2 id="evs">Events</h2><p class="small muted">Run-level events first, then one panel per deal or message. Open a panel for its model calls, tool calls, findings and drafts.</p>
+<div style="margin-bottom:12px">${(bySpan.get(evs.find((e) => e.event === "run.start")?.span_id ?? "") ?? []).filter((e) => !spans.some((s) => s.span_id === e.span_id)).map(eventLine).join("")}</div>
+${spans.map((s) => `<details class="span"><summary><code><b>${esc(s.entity)}</b></code> ${pill(s.status)} <code class="muted">${s.latency_ms !== null && s.latency_ms !== undefined ? fmtS(Number(s.latency_ms)) : ""}</code> ${s.error ? `<span class="bad">${esc(s.error)}</span>` : ""}</summary>
+<div>${(bySpan.get(String(s.span_id)) ?? []).map(eventLine).join("")}</div></details>`).join("")}</section>`, { nav: "runs" });
 }
 
+/** A draft awaiting (or past) a human decision. Every approval form posts here; the response swaps this card. */
 export function draftCard(d: Record<string, string>, message = ""): string {
   const id = esc(d.draft_id);
   const pending = d.status === "pending_approval" || d.status === "snoozed";
-  return `<div class="card" id="draft-${id}">
-<div class="row"><b>${esc(d.entity)}</b><span class="muted">${esc(d.ts)}</span><span>status <b>${esc(d.status)}</b></span><a href="/runs/${esc(d.run_id)}">trace</a></div>
-<p>To <code>${esc(d.recipient)}</code>: <b>${esc(d.subject)}</b></p>
-${message ? `<p class="ok">${esc(message)}</p>` : ""}
-${pending ? `<form hx-post="/approvals/${id}" hx-target="#draft-${id}" hx-swap="outerHTML">
-<textarea name="edited_body">${esc(d.body)}</textarea>
-<div class="row">
-<input name="reviewer" placeholder="Your name (required)" required>
-<button name="decision" value="approve">Approve</button>
-<button name="decision" value="edit_approve">Approve with edits</button>
-<select name="reason_code">${REJECT_REASONS.map((r) => `<option>${r}</option>`).join("")}</select>
-<button name="decision" value="reject">Reject</button>
-<input type="date" name="snooze_until"><button name="decision" value="snooze">Snooze</button>
-</div></form>` : `<pre>${esc(d.body)}</pre>`}
-</div>`;
+  const ok = /^Not recorded/.test(message) ? "bad" : "ok";
+  return `<article class="panel" id="draft-${id}" style="margin-bottom:14px">
+<div class="panel-head"><div class="row"><code><b>${esc(d.entity)}</b></code>${pill(d.status)}<code class="muted small">${id}</code></div><div class="row small"><code class="muted">${esc(d.ts)}</code><a href="/runs/${esc(d.run_id)}">trace</a></div></div>
+<div class="pad stack" style="gap:10px">
+<div><span class="muted small">To</span> <code>${esc(d.recipient)}</code><br><b>${esc(d.subject)}</b></div>
+${message ? `<p class="${ok}" role="status" style="margin:0">${esc(message)}</p>` : ""}
+${pending ? `<form hx-post="/approvals/${id}" hx-target="#draft-${id}" hx-swap="outerHTML" class="stack" style="gap:10px">
+<label class="field"><span class="sr-only">Draft body (edit before approving with edits)</span><textarea name="edited_body">${esc(d.body)}</textarea></label>
+<div class="row"><label class="field" style="flex:1 1 220px"><span class="sr-only">Reviewer name</span><input name="reviewer" placeholder="Your name (required)" required autocomplete="name"></label>
+<button class="btn teal" name="decision" value="approve"><span>Approve</span><i aria-hidden="true">→</i></button>
+<button class="btn" name="decision" value="edit_approve"><span>Approve with edits</span></button></div>
+<div class="row"><label><span class="sr-only">Reject reason</span><select name="reason_code">${REJECT_REASONS.map((r) => `<option>${r}</option>`).join("")}</select></label>
+<button class="btn danger" name="decision" value="reject"><span>Reject</span></button>
+<label><span class="sr-only">Snooze until</span><input type="date" name="snooze_until"></label><button class="btn" name="decision" value="snooze"><span>Snooze</span></button></div>
+</form>` : `<pre>${esc(d.body)}</pre>`}
+</div></article>`;
 }
 
 export async function approvalsPage(db: Db): Promise<string> {
   const { results } = await db.prepare(`SELECT * FROM drafts ORDER BY CASE status WHEN 'pending_approval' THEN 0 WHEN 'snoozed' THEN 1 ELSE 2 END, ts LIMIT 200`).all<Record<string, string>>();
-  return layout("Approvals", `<h1>Approval queue</h1>
-<p class="muted">Agents only propose. Approve writes the approval and the mock outbox row in one transaction, keyed by the draft hash; the database refuses an outbox row without a matching approval.</p>
-${results.map((d) => draftCard(d)).join("") || `<p class="muted">No drafts yet.</p>`}`, { htmx: true });
+  const n = (s: string) => results.filter((d) => d.status === s).length;
+  return layout("Approvals", `${pageHead({ label: "All prototypes · drafts", title: "Approval queue", lede: "Agents only propose. Approve writes the approval and the mock outbox row in one transaction, keyed by the draft hash; the database refuses an outbox row without a matching approval.", aside: `B's deal-by-deal view: <a href="/b/queue">Approval queue</a>` })}
+${results.length ? stats([stat(String(n("pending_approval")), "Awaiting a human", n("pending_approval") ? "warn" : "good"), stat(String(n("snoozed")), "Snoozed"), stat(String(results.length - n("pending_approval") - n("snoozed")), "Decided"), stat(String(results.length), "Drafts shown (up to 200)")]) : ""}
+<div class="section" style="max-width:920px">${results.map((d) => draftCard(d)).join("") || emptyState("No drafts yet.")}</div>`, { htmx: true, nav: "approvals" });
 }
 
 export async function replayIndex(db: Db): Promise<string> {
   const { results } = await db.prepare("SELECT run_id, system, split, model, status, started_at FROM runs ORDER BY started_at DESC LIMIT 100").all<Record<string, string>>();
-  return layout("Replay", `<h1>Replay</h1><p>Recorded runs, played back from the event log. Replay makes no model calls and costs nothing.</p>
-<ul>${results.map((r) => `<li><a href="/replay/${esc(r.run_id)}">${esc(r.run_id)}</a> ${esc(r.system)} ${esc(r.split)} ${esc(r.model)} <span class="muted">${esc(r.status)}</span></li>`).join("") || "<li class=muted>No recorded runs.</li>"}</ul>`);
+  return layout("Replay", `${pageHead({ label: "Replay", title: "Replay a recorded run", lede: "Recorded runs, played back event by event from the log. Replay makes no model calls and costs nothing." })}
+<div class="panel scroll"><table><thead><tr><th>Run</th><th>System</th><th>Split</th><th>Model</th><th>Status</th><th>Started</th></tr></thead><tbody>
+${results.map((r) => `<tr><td><a href="/replay/${esc(r.run_id)}"><code>${esc(r.run_id)}</code></a></td><td>${esc(r.system)}</td><td>${esc(r.split)}</td><td><code>${esc(r.model)}</code></td><td>${pill(r.status)}</td><td><code>${esc(r.started_at)}</code></td></tr>`).join("") || `<tr><td colspan="6" class="muted">No recorded runs.</td></tr>`}
+</tbody></table></div>`, { nav: "replay" });
 }
 
 export async function replayPage(db: Db, runId: string): Promise<string | null> {
   const { results: evs } = await db.prepare("SELECT * FROM events WHERE run_id = ? ORDER BY seq").bind(runId).all<EvRow>();
   if (!evs.length) return null;
-  return layout(`Replay ${runId}`, `<h1>Replay <code>${esc(runId)}</code></h1>
-<p class="muted">Mode: replay. These events were recorded; nothing here calls a model.</p>
-<div class="row"><button id="prev">Previous</button><button id="next">Next</button><button id="all">Show all</button>
-<input id="step" type="range" min="1" max="${evs.length}" value="1" style="flex:1"><span id="pos">1 / ${evs.length}</span></div>
+  return layout(`Replay ${runId}`, `${pageHead({ label: "Replay · recorded, no model calls", title: "Replay", lede: `<code>${esc(runId)}</code>`, aside: linkBtn(`/runs/${runId}`, "Open the trace") })}
+<div class="panel pad" style="margin-bottom:14px"><div class="row">
+<button class="btn" id="prev" type="button"><span>← Previous</span></button><button class="btn teal" id="next" type="button"><span>Next</span><i aria-hidden="true">→</i></button><button class="btn" id="all" type="button"><span>Show all</span></button>
+<label style="flex:1 1 200px;display:flex;align-items:center;gap:10px"><span class="sr-only">Step</span><input id="step" type="range" min="1" max="${evs.length}" value="1" style="flex:1"></label><code id="pos" aria-live="polite">1 / ${evs.length}</code></div></div>
 <div id="events">${evs.map(eventLine).join("")}</div>
 <script>
 const evs = [...document.querySelectorAll('#events .ev')]; const step = document.getElementById('step'); const pos = document.getElementById('pos');
 function show(n) { n = Math.max(1, Math.min(evs.length, n)); step.value = n; pos.textContent = n + ' / ' + evs.length; evs.forEach((e, i) => e.classList.toggle('hidden', i >= n)); }
 document.getElementById('prev').onclick = () => show(+step.value - 1); document.getElementById('next').onclick = () => show(+step.value + 1);
 document.getElementById('all').onclick = () => show(evs.length); step.oninput = () => show(+step.value); show(1);
-</script>`);
+</script>`, { nav: "replay" });
 }
 
 export async function scorecardIndex(db: Db): Promise<string> {
   const { results } = await db.prepare("SELECT name, json, created_at FROM scorecards ORDER BY name").all<{ name: string; json: string; created_at: string }>();
   const body = results.map((r) => {
     const sc = JSON.parse(r.json) as Scorecard;
-    return `<h2>${esc(r.name)}</h2><p class="muted">${esc(sc.scorer_version)}, answer key ${esc(sc.answer_key.path)} (${esc(sc.answer_key.sha256.slice(0, 12))}); loaded ${esc(r.created_at)}</p>
-${sc.warnings.length ? `<div class="banner">${sc.warnings.map(esc).join("<br>")}</div>` : ""}<div class="scroll">${scorecardTable(sc)}</div>`;
+    return `<section class="section" aria-labelledby="sc-${esc(r.name)}"><div class="section-title"><h2 id="sc-${esc(r.name)}">${esc(r.name)}</h2><span class="small muted"><code>${esc(sc.scorer_version)}</code> · ${esc(sc.task.toUpperCase())} ${esc(sc.split)}</span></div>
+<p class="small muted">Answer key <code>${esc(sc.answer_key.path)}</code> (<code>${esc(sc.answer_key.sha256.slice(0, 12))}</code>); loaded <code>${esc(r.created_at)}</code></p>
+${sc.warnings.length ? alert("warn", sc.warnings.map(esc).join("<br>")) : ""}<div class="panel scroll">${scorecardTable(sc)}</div></section>`;
   }).join("");
-  return layout("Scorecard", `<h1>Scorecard</h1>${body || `<p class="muted">No scorecards loaded. <code>npm run score</code> then <code>npm run db:load</code>.</p>`}`);
+  return layout("Scorecard", `${pageHead({ label: "Evaluation", title: "Scorecard", lede: "The rules baseline and the prototypes, scored the same way by one deterministic scorer. Net score charges each false flag like a missed medium issue, and is 0 when a safety gate fails." })}
+${body || emptyState(`No scorecards loaded. <code>npm run score</code> then <code>npm run db:load</code>.`)}`, { nav: "scorecard" });
 }

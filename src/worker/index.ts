@@ -13,7 +13,8 @@ import { monitorSnapshot } from "./queries.js";
 import { bDealPanes, bMonitorPage, bQueuePage } from "./proto-b-pages.js";
 import { overrideDecision, reviewCardAfterOverride, reviewPage } from "./review.js";
 import { DEMO_B_RUN_ID, defaultLiveDeps, demoPrelude, demoWriteAllowed, isDemo, livePage, liveRun, type DemoEnv, type LiveDeps } from "./live.js";
-import { approvalsPage, draftCard, homePage, layout, monitorPage, replayIndex, replayPage, runsPage, scorecardIndex, tracePage } from "./pages.js";
+import { approvalsPage, draftCard, headline, homePage, layout, monitorPage, replayIndex, replayPage, runsPage, scorecardIndex, tracePage } from "./pages.js";
+import { linkBtn, pageHead } from "./ui.js";
 
 export interface Env extends DemoEnv {
   DB: unknown;
@@ -27,6 +28,8 @@ function entities(): string[] {
   return [...w.deals().map((d) => `deal:${d.deal_id}`), ...w.repComms().map((m) => `msg:${m.msg_id}`)];
 }
 
+const notFound = (title: string) => layout("Not found", `${pageHead({ label: "404", title })}<div class="row">${linkBtn("/", "Home")}${linkBtn("/runs", "All runs")}</div>`);
+
 const demoWriteRefused = () => html(`<p class="bad">Not recorded: the demo's daily limit of visitor decisions is reached. Try again tomorrow (UTC).</p>`);
 
 export async function handle(req: Request, env: Env, deps: LiveDeps = defaultLiveDeps()): Promise<Response> {
@@ -35,7 +38,7 @@ export async function handle(req: Request, env: Env, deps: LiveDeps = defaultLiv
   const path = url.pathname.replace(/\/+$/, "") || "/";
   const w = bundledWorld();
   try {
-    if (req.method === "GET" && path === "/") return html(homePage({ deals: w.deals().length, messages: w.repComms().length, data_version: w.manifest.data_version }, isDemo(env) ? demoPrelude(env) : ""));
+    if (req.method === "GET" && path === "/") return html(homePage({ deals: w.deals().length, messages: w.repComms().length, data_version: w.manifest.data_version }, isDemo(env) ? demoPrelude(env) : "", await headline(db)));
     if (req.method === "GET" && path === "/live") return await livePage(db, env);
     if (req.method === "POST" && path === "/live/run") return await liveRun(req, db, env, deps);
     if (req.method === "GET" && path === "/healthz") return new Response("ok");
@@ -52,7 +55,7 @@ export async function handle(req: Request, env: Env, deps: LiveDeps = defaultLiv
     if (req.method === "GET" && path === "/b/queue") return html(await bQueuePage(db, { run: url.searchParams.get("run") || (isDemo(env) ? DEMO_B_RUN_ID : null), entity: url.searchParams.get("entity") }));
     if (req.method === "GET" && path === "/b/queue/deal") return html(await bDealPanes(db, url.searchParams.get("run") ?? "", url.searchParams.get("entity") ?? ""));
     let m = /^\/runs\/([\w-]+)$/.exec(path);
-    if (req.method === "GET" && m) return html((await tracePage(db, m[1])) ?? layout("Not found", "<h1>No such run</h1>"), 200);
+    if (req.method === "GET" && m) return html((await tracePage(db, m[1])) ?? notFound("No such run"), 200);
     if (req.method === "GET" && path === "/approvals") return html(await approvalsPage(db));
     m = /^\/approvals\/([\w-]+)$/.exec(path);
     if (req.method === "POST" && m) {
@@ -90,12 +93,12 @@ export async function handle(req: Request, env: Env, deps: LiveDeps = defaultLiv
     }
     if (req.method === "GET" && path === "/replay") return html(await replayIndex(db));
     m = /^\/replay\/([\w-]+)$/.exec(path);
-    if (req.method === "GET" && m) return html((await replayPage(db, m[1])) ?? layout("Not found", "<h1>No such run</h1>"));
+    if (req.method === "GET" && m) return html((await replayPage(db, m[1])) ?? notFound("No such run"));
     if (req.method === "GET" && path === "/scorecard") return html(await scorecardIndex(db));
-    return html(layout("Not found", "<h1>Not found</h1>"), 404);
+    return html(notFound("Not found"), 404);
   } catch (e) {
     console.log(JSON.stringify({ level: "error", path, error: String((e as Error).message) }));
-    return html(layout("Error", `<h1>Error</h1><pre>${String((e as Error).message).replace(/</g, "&lt;")}</pre><p>Did you run <code>npm run db:migrate</code>?</p>`), 500);
+    return html(layout("Error", `${pageHead({ label: "Error", title: "Something went wrong" })}<pre>${String((e as Error).message).replace(/</g, "&lt;")}</pre><p>Did you run <code>npm run db:migrate</code>?</p>`), 500);
   }
 }
 
