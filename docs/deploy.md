@@ -1,6 +1,6 @@
 # Deploying the demo to Cloudflare
 
-This runbook puts the demo on `workers.dev`. It is a Worker called `clarity-takehome-demo` with its own remote D1 database, `clarity-demo`. Both are defined in the `[env.demo]` section of `wrangler.toml`. The top-level config stays local-only, so `npm run dev` is not affected.
+This runbook puts the demo on `workers.dev`, at `https://clarity-takehome-demo.enpingsu555.workers.dev`. It is a Worker called `clarity-takehome-demo` with its own remote D1 database, `clarity-demo`. Both are defined in the `[env.demo]` section of `wrangler.toml`, together with the account id. The top-level config stays local-only, so `npm run dev` is not affected.
 
 What a visitor gets:
 - **Replay, for anyone.** These pages read recorded runs seeded into D1 and never call a model:
@@ -8,30 +8,34 @@ What a visitor gets:
   - `/b`: B's monitor;
   - `/runs/<id>`: the trace of a run, and `/replay/<id>` to step through it;
   - `/monitor` and `/scorecard`.
-- **A live run, behind a gate.** `/live` runs one prototype on one deal, with real model calls. Each run needs:
+- **A live run, behind a gate.** `/live` runs one prototype on one deal, with real model calls: B, the submission, by default, or A, picked on the form. Each run needs:
   - the demo passcode;
   - a passed Cloudflare Turnstile check;
   - room under the daily run limit and the spend caps.
 
   The gate is in `src/worker/live.ts`. Drafts that a live run proposes go to the approval queue. Nothing is ever sent, because the outbox is a mock.
 
-The steps are in order. The **captain** steps need the Cloudflare account and the secrets. The **operator** steps need only a shell logged in to that account, a checkout of this repo, and `npm ci`. Secret values are typed only into wrangler's hidden prompts. They never go into this file, the repo, a chat or a command line.
+**B on Cloudflare runs through a deployment adapter changed after the freeze.** The frozen B, at tag `freeze-2026-11-28`, produced every reported number. Those runs used an in-memory `node:sqlite` clause index, which a Worker cannot open. So the Worker opens the same index on its D1 binding instead. Nothing else about B changed. The section "B in the Worker: the deployment adapter" below covers what changed and the parity results.
 
-## 1. Captain: account, subdomain, Turnstile
+The steps are in order. The **author** steps need the Cloudflare account and the secrets. The **operator** steps need only a shell logged in to that account, a checkout of this repo, and `npm ci`. Secret values are typed only into wrangler's hidden prompts. They never go into this file, the repo, a chat or a command line.
+
+## 1. Author: account, subdomain, Turnstile
 
 1. **Log in.** Run `npx wrangler login` and approve in the browser. To use an API token instead:
    - create the token from the "Edit Cloudflare Workers" template and add **D1: Edit**;
    - export `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in your own shell, not in a file in the repo.
 
    Check with `npx wrangler whoami`.
-2. **Pick the workers.dev subdomain.** In the dashboard, go to Workers & Pages and set the account's `workers.dev` subdomain (once per account). The demo URL is then `https://clarity-takehome-demo.<subdomain>.workers.dev`. Set it before the operator's deploy in step 2.6.
-3. **Create the Turnstile widget.** In the dashboard, go to Turnstile, then Add widget:
-   - name: `clarity-demo`;
-   - hostname: `clarity-takehome-demo.<subdomain>.workers.dev`;
-   - widget mode: Managed.
+2. **The workers.dev subdomain.** Done: the account's subdomain is `enpingsu555`. The Worker name is `clarity-takehome-demo`, so the demo URL is `https://clarity-takehome-demo.enpingsu555.workers.dev`.
+3. **The Turnstile widget.** Done:
+   - name `clarity-demo`;
+   - widget mode Managed;
+   - hostname `enpingsu555.workers.dev`.
 
-   Keep both keys it shows:
-   - the **site key** is public. Give it to the operator for step 2.3;
+   Turnstile accepts a widget's hostname and its subdomains. If the widget does not render on `clarity-takehome-demo.enpingsu555.workers.dev`, add that exact hostname to the widget.
+
+   The two keys:
+   - the **site key** is public and is already in `wrangler.toml` (step 2.3);
    - the **secret key** is for step 4 only.
 4. **Optional, recommended: a dedicated Anthropic key with a spend limit.** Create a key in its own Anthropic Console workspace and give that workspace a monthly limit, for example $25. This is the outer limit: it holds even if every limit in this repo failed.
 
@@ -41,7 +45,7 @@ Run these from the repo root on the branch you deploy.
 
 1. Run `npm ci && npm run check`. It must pass.
 2. **Create the database.** Run `npx wrangler d1 create clarity-demo`. Copy the `database_id` it prints into `wrangler.toml`, under `[[env.demo.d1_databases]]`, in place of `FILL-IN-AFTER-wrangler-d1-create`. The id is not a secret.
-3. **Put in the Turnstile site key.** In `wrangler.toml`, under `[env.demo.vars]`, replace `FILL-IN-TURNSTILE-SITE-KEY` with the site key from step 1.3. Until this is a real key, live runs stay off.
+3. **The Turnstile site key.** Done: `TURNSTILE_SITE_KEY` under `[env.demo.vars]` holds the widget's public site key. If it is ever set back to a `FILL-IN` placeholder, live runs stay off.
 4. **Migrate.** Run `npx wrangler d1 migrations apply clarity-demo --env demo --remote`. It applies `migrations/0001` to `0004`.
 5. **Seed.** Run these two commands:
    ```
@@ -61,7 +65,7 @@ Run these from the repo root on the branch you deploy.
 
 ## 3. Smoke test (replay)
 
-Set `BASE=https://clarity-takehome-demo.<subdomain>.workers.dev`, then run:
+Set `BASE=https://clarity-takehome-demo.enpingsu555.workers.dev`, then run:
 
 ```
 curl -fsS $BASE/healthz                                              # ok
@@ -74,7 +78,7 @@ In a browser, check that:
 - `/` shows the demo banner;
 - `/b/queue` lists deals, with drafts, findings and citations.
 
-## 4. Captain: secrets (turns live runs on)
+## 4. Author: secrets (turns live runs on)
 
 Run each command and paste the value into its hidden prompt:
 
@@ -89,7 +93,9 @@ Each `secret put` deploys at once, and no redeploy is needed. To check, run `npx
 ## 5. Smoke test (live)
 
 1. Open `$BASE/live`. It shows the passcode form and the Turnstile widget.
-2. Pick a deal, enter the passcode, pass Turnstile and start the run. After up to a minute the browser lands on `/runs/run-...`. That trace shows `mode live`, the model calls and their cost.
+2. Keep the prototype at B, pick a deal, enter the passcode, pass Turnstile and start the run. After up to a minute the browser lands on `/runs/run-...`. That trace shows `mode live`, the model calls and their cost. The same run is in `/b/queue?run=<run id>`.
+   - If the trace shows a `search_issuer_rules` error, B could not read its clause index on D1. Check that the seed ran (step 2.5).
+   - To check A, run it once with the prototype set to A.
 3. Check that `/monitor` shows "Live runs today 1 of 20".
 4. Check one refusal: a wrong passcode gives "Wrong passcode." with HTTP 403, and no model call is made.
 
@@ -108,7 +114,7 @@ q "SELECT name, day, count FROM daily_counters WHERE day = date('now')"
    curl -s -o /dev/null -w "%{http_code}\n" -X POST -d deal=D-002 -d passcode=x -d cf-turnstile-response=x $BASE/live/run   # 503
    curl -s $BASE/live | grep -o 'Live runs are <b>off</b>'
    ```
-   Put the secret back with `secret put`. Setting `LIVE_RUNS = "off"` and redeploying, or leaving `TURNSTILE_SITE_KEY` at its `FILL-IN` placeholder, also gives 503. In every case no Turnstile siteverify call and no model call is made.
+   Put the secret back with `secret put`. Setting `LIVE_RUNS = "off"` and redeploying, or setting `TURNSTILE_SITE_KEY` back to a `FILL-IN` placeholder, also gives 503. In every case no Turnstile siteverify call and no model call is made.
 3. **Turnstile failures do not lock the gate.** Send 35 token-less posts and 35 posts with a fake token:
    ```
    for i in $(seq 35); do curl -s -o /dev/null -w "%{http_code} " -X POST -d deal=D-002 -d passcode=x $BASE/live/run; done; echo                            # all 403
@@ -119,6 +125,7 @@ q "SELECT name, day, count FROM daily_counters WHERE day = date('now')"
 4. **30 wrong passcodes lock the gate.** This locks live runs until the next UTC day, so run it last or skip it. In the browser, pass Turnstile and enter a wrong passcode 30 times. Each attempt is a 403 "Wrong passcode.", and `live_auth_fail` reaches 30. The right passcode then gets a 429, "Too many failed attempts today", with no siteverify call and no model call. To unlock early, run `q "DELETE FROM daily_counters WHERE name = 'live_auth_fail' AND day = date('now')"`.
 5. **Deal and caps.**
    - **Unknown deal.** In the browser, edit the form's deal to `D-H21` (dev tools) and submit: 400 "Unknown deal.".
+   - **Unknown prototype.** Edit the prototype to `proto-c` the same way: 400 "Unknown prototype.". No model client is built.
    - **Monthly cap.** Set `MONTHLY_SPEND_CAP_USD = "0.40"`, below the $0.50 run cap, and redeploy. A correct run then gets a 429 that names the monthly cap.
    - **Daily limit.** Set `DAILY_LIVE_RUN_LIMIT = "2"` and redeploy. The first two correct runs land on traces (303), and the third gets a 429, "live runs are used up".
    - **Per-run cap.** Check that it is recorded: `q "SELECT run_id, budget_usd FROM runs WHERE mode = 'live'"` shows 0.5.
@@ -141,7 +148,7 @@ Replay keeps working in every case.
   ```
   npx wrangler d1 time-travel restore clarity-demo --env demo --timestamp <RFC3339>
   ```
-  For example, use the moment before the seed or before a bad live run. It overwrites the current data, so it is the captain's call.
+  For example, use the moment before the seed or before a bad live run. It overwrites the current data, so it is the author's call.
 - **Take the demo down:** run `npx wrangler delete --env demo` to delete the Worker. The database is deleted separately, with `npx wrangler d1 delete clarity-demo`. Both cannot be undone.
 
 ## Re-seeding and resetting
@@ -181,12 +188,12 @@ The holdout deals are not in the bundled world. On a holdout run's queue page, a
 | Passcode | `DEMO_PASSCODE`, compared in constant time (SHA-256 of both sides, XOR) | one shared phrase | A wrong passcode is refused (403) |
 | Failed attempts | `LIVE_AUTH_FAIL_LIMIT` | 30 per UTC day | Counts wrong passcodes sent with a valid Turnstile token. At the limit, live runs lock until the next UTC day (429) |
 | Live runs | `DAILY_LIVE_RUN_LIMIT`, an atomic D1 counter | 20 per UTC day | Refused (429); the monitor shows `LIVE_CAP` |
-| Per run | `RUN_SPEND_CAP_USD`, below A's own `max_usd` of 2 | $0.50 | The harness stops the run (`budget_stop`) |
+| Per run | `RUN_SPEND_CAP_USD`, below B's and A's own `max_usd` of 2 | $0.50 | The harness stops the run (`budget_stop`) |
 | Per month | `MONTHLY_SPEND_CAP_USD` | $25 of live spend | Refused when this month's live spend plus one run's cap would pass $25 |
 | Visitor decisions | `DAILY_DEMO_WRITE_LIMIT` | 300 per UTC day | Further approvals and overrides are refused |
 | Outer limit | the Anthropic workspace limit (step 1.4) | your choice | Holds whatever the Worker does |
 
-With these defaults the worst case is 20 runs at $0.50, so $10 a day, and never more than $25 a month. One A run on one deal has cost $0.01 to $0.03 so far: the visible-test runs cost $0.49 to $0.76 for 30 deals.
+With these defaults the worst case is 20 runs at $0.50, so $10 a day, and never more than $25 a month. One deal has cost about $0.06 for B and $0.01 to $0.03 for A so far. The visible-test runs cost $1.73 to $1.76 (B) and $0.49 to $0.76 (A) for 30 deals.
 
 More details:
 - **Recorded runs do not count.** The monthly cap counts only live runs (`runs.mode = 'live'`), so the seeded runs never use it up. The monitor's "Spend this month" tile adds up every model call in the table by its timestamp. In November 2026 it therefore also shows the recorded runs, about $9.
@@ -196,4 +203,31 @@ More details:
   - D1: 5 million rows read and 100,000 rows written a day.
   - The seed writes about 25,000 rows, plus index and FTS writes, once.
   - The largest pages, such as a 1,300-event trace, may pass 10 ms of CPU. If a page returns error 1102, the Workers Paid plan ($5 a month) raises the limit to 30 s.
-- **Why live runs use A.** The live prototype is A (`LIVE_PROTOTYPE`, `proto-a` or `proto-a-haiku`), because A runs inside a Worker unchanged. B's clause search opens an in-memory `node:sqlite` database, which a Worker does not have, so on the demo B is replay-only.
+- **Which prototype runs live.** `LIVE_PROTOTYPE` sets the form's default, `proto-b`. The form also offers `proto-a` and `proto-a-haiku`. Every choice goes through the same gate and caps.
+
+## B in the Worker: the deployment adapter (changed after the freeze)
+
+**Why it was needed.** Every reported number comes from the frozen B, at tag `freeze-2026-11-28`, run in Node. There, B's clause search (`ClauseSearch`) runs FTS5 over an in-memory `node:sqlite` database built from the world. A Worker has no `node:sqlite`, and B's module also read files through the repo root. So B could not be bundled into a Worker.
+
+**What changed.** Only how B's indexes are opened and loaded:
+- `src/prototypes/proto-b/core.ts` is B's review loop and `makeB`, moved verbatim out of `agent.ts`. `makeB` now takes the index providers as an argument.
+- `agent.ts` passes the same in-memory `node:sqlite` providers as before and registers the same configurations.
+- `src/worker/live-b.ts` passes the Worker's D1 binding instead. That is the `policy_sections` table and its FTS5 index, loaded by the demo seed. If the table is missing the world's clauses, or its index answers nothing, it loads them with the same `ClauseSearch.load` that Node uses.
+- The reflection file loader (`loadReflections`, Node-only) moved from `reflections.ts` to `reflections-file.ts`.
+
+The query builder, the ranking SQL, the prompts, the tools, the plan and the budget are untouched. The live B has the same configuration hash as the frozen B for the same commit.
+
+**Parity results.**
+
+| Check | Where | Result |
+|---|---|---|
+| Configuration hash, prompt hash, tools, budget | `test/live-b.test.ts` | identical |
+| Every `search_issuer_rules` query in the 30 committed B bundles (`eval/runs`, `eval/holdout`): 2,230 recorded calls, 620 distinct queries with limit 8 and "others" mode added, over the 12 synthetic policies | `test/live-b.test.ts`; the "D1" side is the seed SQL applied to a migrated database, opened as the Worker opens it, with `node:sqlite` as the engine | 3,046 hits, 0 differences in hits, order or scores |
+| B's first model request (system prompt, tools, first message with the plan-step clauses), all 40 world deals | same | 1.37 MB, byte-identical |
+| Recorded b-v4 runs replayed through the moved code (`scripts/replay-first-requests.ts`): visible-test `d5400a`, `184a84`, `80a548` and dev `809bad` | this checkout | configuration hash, plan and all pre-model tool calls (335, 335, 335, 109): 0 differences |
+| Same query set, plus first requests, on **wrangler's local D1** (workerd's SQLite, as deployed) | `npm run b:parity` | **not run yet.** Local D1 cannot start inside the Claude Code sandbox (`listen EPERM 127.0.0.1`). The operator runs it from their own shell |
+| The 31 real agreements (2,156 sections) in both indexes, with their question queries | `CLARITY_REALISM_DIR=<realism folder> npm run b:parity` | **not run yet.** The agreements are outside the repo and were not available in the build session. The operator runs it where the realism folder exists |
+
+**To finish the parity check,** run `npm run b:parity` (and the `CLARITY_REALISM_DIR` form) from your own shell before turning live runs on. It writes `.wrangler/b-d1-parity.json` and exits 1 on any difference. If it fails, set `LIVE_PROTOTYPE = "proto-a"` and redeploy: B stays replay-only and A serves live runs.
+
+The holdout replay of B (`scripts/replay-first-requests.ts` on a holdout bundle) needs the holdout world, which is not in this repo, so it was not run.

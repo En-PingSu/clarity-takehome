@@ -22,9 +22,11 @@
  * the gate. Drafts the run proposes go to the approval queue like any
  * other; the outbox stays a mock.
  *
- * The live prototype must run inside a Worker. A (proto-a, proto-a-haiku) does. B's
- * clause search opens an in-memory node:sqlite database, which a Worker does not have,
- * so B is replay-only here.
+ * The live prototype is B by default (LIVE_PROTOTYPE = "proto-b"); a visitor who passes the
+ * gate can also pick A (proto-a, proto-a-haiku) on the form. B runs here over the Worker's D1
+ * binding: live-b.ts opens B's clause index on D1 (loaded by the seed) instead of the
+ * in-memory node:sqlite that Node runs use. That adapter came after the freeze; the parity
+ * check is in docs/deploy.md.
  */
 import Anthropic from "@anthropic-ai/sdk";
 import { tryConsumeDaily, dailyCount, utcDay } from "../obs/budget.js";
@@ -33,6 +35,7 @@ import type { MessagesClient } from "../obs/model.js";
 import { D1Sink, Recorder } from "../obs/recorder.js";
 import { runPrototype, type Prototype } from "../harness/harness.js";
 import { PROTO_A, PROTO_A_HAIKU } from "../prototypes/proto-a/agent.js";
+import { liveB } from "./live-b.js";
 import { esc } from "../scorer/html.js";
 import { bundledWorld } from "../world/bundled.js";
 import { layout } from "./pages.js";
@@ -64,9 +67,9 @@ export const defaultLiveDeps = (): LiveDeps => ({
   modelClient: (apiKey) => new Anthropic({ apiKey }),
 });
 
-/** Prototypes that run inside a Worker unchanged. */
-export const LIVE_PROTOTYPES: Record<string, Prototype> = { [PROTO_A.id]: PROTO_A, [PROTO_A_HAIKU.id]: PROTO_A_HAIKU };
-export const DEFAULT_LIVE_PROTOTYPE = PROTO_A.id;
+/** Prototypes a live run may use, each built over this request's D1 binding. B is the default. */
+export const LIVE_PROTOTYPES: Record<string, (db: Db) => Prototype> = { "proto-b": liveB, [PROTO_A.id]: () => PROTO_A, [PROTO_A_HAIKU.id]: () => PROTO_A_HAIKU };
+export const DEFAULT_LIVE_PROTOTYPE = "proto-b";
 export const SITEVERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 export const TURNSTILE_ACTION = "live-run";
 export const LIVE_COUNTER = "live_runs"; // the monitor's "Live runs today" tile reads this counter
@@ -84,7 +87,8 @@ export interface LiveConfig {
   on: boolean;
   /** Why live runs are off, when they are. Names settings, never values. */
   off_reason: string | null;
-  prototype: Prototype | null;
+  /** The default live prototype's id (LIVE_PROTOTYPE). */
+  prototype: string | null;
   daily_limit: number;
   monthly_cap_usd: number;
   run_cap_usd: number;
@@ -96,7 +100,8 @@ export function liveConfig(env: DemoEnv): LiveConfig {
   const monthly = positive(env.MONTHLY_SPEND_CAP_USD, 25);
   const run = positive(env.RUN_SPEND_CAP_USD, 0.5);
   const fails = positive(env.LIVE_AUTH_FAIL_LIMIT, 30);
-  const prototype = LIVE_PROTOTYPES[env.LIVE_PROTOTYPE?.trim() || DEFAULT_LIVE_PROTOTYPE] ?? null;
+  const wanted = env.LIVE_PROTOTYPE?.trim() || DEFAULT_LIVE_PROTOTYPE;
+  const prototype = LIVE_PROTOTYPES[wanted] ? wanted : null;
   const missing = (["DEMO_PASSCODE", "TURNSTILE_SECRET", "TURNSTILE_SITE_KEY", "ANTHROPIC_API_KEY"] as const).filter((k) => !env[k] || env[k]!.startsWith("FILL-IN"));
   let off: string | null = null;
   if (env.LIVE_RUNS !== "on") off = "LIVE_RUNS is not \"on\"";
@@ -161,13 +166,17 @@ export async function livePage(db: Db, env: DemoEnv): Promise<Response> {
     return page("Live run", `<h1>Live run</h1><p>Live runs are <b>off</b>. Everything on this site is a recorded run, replayed from D1 with no model calls.</p>
 <p>Start with the <a href="/b/queue">B approval queue</a>, the <a href="/b">B monitor</a>, the <a href="/monitor">monitor</a> or any <a href="/runs">run trace</a>.</p>${limits}`, 200);
   }
-  const p = cfg.prototype!;
+  const options = Object.entries(LIVE_PROTOTYPES).map(([id, make]) => {
+    const p = make(db);
+    return `<option value="${esc(id)}"${id === cfg.prototype ? " selected" : ""}>${esc(p.system)} (${esc(id)}, ${esc(p.model)}, prompt ${esc(p.prompt_version)})</option>`;
+  }).join("");
   return page("Live run", `<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <h1>Live run</h1>
-<p>Runs prototype <b>${esc(p.system)}</b> (<code>${esc(p.id)}</code>, ${esc(p.model)}, prompt ${esc(p.prompt_version)}) on one deal with real model calls. It needs the demo passcode. It takes up to a minute; the trace opens when it ends.</p>
+<p>Runs one prototype on one deal with real model calls: B (the submission) by default, or A. It needs the demo passcode. It takes up to a minute; the trace opens when it ends, and B's run also shows in the <a href="/b/queue">B queue</a>.</p>
 ${limits}
 <form method="post" action="/live/run" class="card">
-<div class="row"><label>Deal <select name="deal">${deals.map((d) => `<option>${esc(d)}</option>`).join("")}</select></label>
+<div class="row"><label>Prototype <select name="prototype">${options}</select></label>
+<label>Deal <select name="deal">${deals.map((d) => `<option>${esc(d)}</option>`).join("")}</select></label>
 <label>Passcode <input type="password" name="passcode" autocomplete="off" required></label></div>
 <div class="cf-turnstile" data-sitekey="${esc(env.TURNSTILE_SITE_KEY)}" data-action="${TURNSTILE_ACTION}"></div>
 <button type="submit">Start live run</button></form>`, 200);
@@ -189,11 +198,14 @@ export async function liveRun(req: Request, db: Db, env: DemoEnv, deps: LiveDeps
   const world = bundledWorld();
   const dealId = String(form.get("deal") ?? "");
   if (!world.deals().some((d) => d.deal_id === dealId)) return refuse(400, "Unknown deal.");
+  const protoId = String(form.get("prototype") ?? "") || cfg.prototype!;
+  const make = Object.hasOwn(LIVE_PROTOTYPES, protoId) ? LIVE_PROTOTYPES[protoId] : null;
+  if (!make) return refuse(400, "Unknown prototype.");
   const spent = await liveSpendSince(db, monthStart(day));
   if (spent + cfg.run_cap_usd > cfg.monthly_cap_usd) return refuse(429, `This month's live spend ($${spent.toFixed(2)}) plus one run's cap would pass the $${cfg.monthly_cap_usd} monthly cap.`);
   if ((await tryConsumeDaily(db, LIVE_COUNTER, cfg.daily_limit, day)) === null) return refuse(429, `Today's ${cfg.daily_limit} live runs are used up. Recorded runs still replay.`);
 
-  const base = cfg.prototype!;
+  const base = make(db);
   const proto: Prototype = { ...base, budget: { ...base.budget, max_usd: Math.min(base.budget?.max_usd ?? Infinity, cfg.run_cap_usd) } };
   const run = await runPrototype(proto, {
     world, recorder: new Recorder({ sinks: [new D1Sink(db)] }), entities: [`deal:${dealId}`], split: null,

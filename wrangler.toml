@@ -26,6 +26,8 @@ RUN_SPEND_CAP_USD = "0.50"
 LATENCY_P95_BUDGET_MS = "60000"
 
 [env.demo]
+# The Cloudflare account the demo deploys to (an identifier, not a secret).
+account_id = "56f040327d270360d070c9ee8b3c39a1"
 workers_dev = true
 preview_urls = false
 
@@ -44,11 +46,13 @@ DEMO_MODE = "1"
 # Live-run kill switch: "on" or "off". Off (or any secret missing) means replay only,
 # no model client is ever built. docs/deploy.md, "Turn live mode off".
 LIVE_RUNS = "on"
-# The prototype a live run uses: proto-a or proto-a-haiku (B runs only in Node).
-LIVE_PROTOTYPE = "proto-a"
-# FILL IN: the Turnstile widget's site key (public). The secret key goes in
+# The default prototype for a live run: proto-b (B over D1, src/worker/live-b.ts). The form
+# also offers proto-a and proto-a-haiku.
+LIVE_PROTOTYPE = "proto-b"
+# The Turnstile widget's site key (public; widget clarity-demo, Managed, hostname
+# enpingsu555.workers.dev). The secret key goes in
 # `wrangler secret put TURNSTILE_SECRET --env demo`, never here.
-TURNSTILE_SITE_KEY = "FILL-IN-TURNSTILE-SITE-KEY"
+TURNSTILE_SITE_KEY = "0x4AAAAAAGYGkI3rNBDctPji"
 DAILY_LIVE_RUN_LIMIT = "20"
 MONTHLY_SPEND_CAP_USD = "25"
 RUN_SPEND_CAP_USD = "0.50"

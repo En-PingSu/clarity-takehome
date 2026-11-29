@@ -84,6 +84,7 @@ export async function buildSeedDb(opts: { runs?: typeof DEMO_RUNS; scorecards?: 
   for (const p of world.data.policies) for (const s of p.sections) {
     stmts.push(db.prepare("INSERT INTO policy_sections (doc_id, issuer_id, section, heading, text) VALUES (?, ?, ?, ?, ?)").bind(p.doc_id, p.issuer_id, s.section, s.heading, s.text));
   }
+  stmts.push(db.prepare("INSERT INTO policy_sections_fts(policy_sections_fts) VALUES ('rebuild')"));
   await db.batch(stmts);
   await loadLinks(db, world.data.policies.map((p) => buildPolicyGraph(p)));
 

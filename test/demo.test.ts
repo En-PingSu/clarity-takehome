@@ -123,7 +123,7 @@ describe("live-run gate", () => {
   it("is off, with no fetch and no model client, when switched off or any secret is missing", async () => {
     const db = freshDb();
     for (const over of [{ LIVE_RUNS: "off" }, { LIVE_RUNS: undefined }, { DEMO_PASSCODE: undefined }, { TURNSTILE_SECRET: "" }, { ANTHROPIC_API_KEY: undefined },
-      { TURNSTILE_SITE_KEY: "FILL-IN-TURNSTILE-SITE-KEY" }, { DEMO_PASSCODE: "FILL-IN" }, { RUN_SPEND_CAP_USD: "abc" }, { DAILY_LIVE_RUN_LIMIT: "0" }, { LIVE_PROTOTYPE: "proto-b" }] as Partial<Env>[]) {
+      { TURNSTILE_SITE_KEY: "FILL-IN-TURNSTILE-SITE-KEY" }, { DEMO_PASSCODE: "FILL-IN" }, { RUN_SPEND_CAP_USD: "abc" }, { DAILY_LIVE_RUN_LIMIT: "0" }, { LIVE_PROTOTYPE: "proto-c" }] as Partial<Env>[]) {
       const { deps, calls } = spyDeps();
       const r = await handle(post(good), liveEnv(db, over), deps);
       expect(r.status, JSON.stringify(over)).toBe(503);
