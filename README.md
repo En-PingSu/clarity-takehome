@@ -6,11 +6,11 @@
 
 Net score under `scorer/2.1.0` (matched labels in brackets; the frozen `scorer/2.0.1` number where it differs). B is the submission.
 
-| System | Visible-test (30 deals, 32 labels, 3 runs) | Real agreements (58 questions) | First holdout, pre-registered key (8 deals, 5 labels) | First holdout, blind relabel (8 / 11, post hoc) | Second holdout (9 deals, 11 labels) |
+| System | Visible-test (30 deals, 32 labels) | Real agreements (58 questions) | First holdout, pre-registered key (8 deals, 5 labels) | First holdout, blind relabel (8 / 11, post hoc) | Second holdout (9 deals, 11 labels) |
 |---|---|---|---|---|---|
-| Rules baseline (no model) | 40.0% (18 of 32) | n/a | 77.78% (5 of 5) | 55.56% (7 of 11) | 16.67% (5 of 11) [29.17%] |
-| A (Sonnet 5.5, no retrieval) | 48.6% (18 of 32) | n/a | 55.56% (4 of 5) | 48.15% (6 of 11) | 45.83% (6 of 11) |
-| **B b-v4** (Sonnet 5.5) | **100%** (32 of 32 in each run) | **52 of 58** found and cited, 0 false citations | **0.00%** (5 of 5, 10 false flags) | 85.19% (11 of 11) | **95.83%** (11 of 11, 1 false flag) |
+| Rules baseline (no model) | 40.0% (18 of 32; 1 run) | n/a | 77.78% (5 of 5) | 55.56% (7 of 11) | 16.67% (5 of 11) [29.17%] |
+| A (Sonnet 5.5, no retrieval) | 48.6% (18 of 32 in each of 3 runs) | n/a | 55.56% (4 of 5) | 48.15% (6 of 11) | 45.83% (6 of 11) |
+| **B b-v4** (Sonnet 5.5) | **100%** (32 of 32 in each of 3 runs) | **52 of 58** found and cited, 0 false citations | **0.00%** (5 of 5, 10 false flags) | 85.19% (11 of 11) | **95.83%** (11 of 11, 1 false flag) |
 | B-mock (scripted, $0) | not run | n/a | 22.22% (3 of 5) [55.56%] | 37.04% (5 of 11) [48.15%] | 25.00% (4 of 11) [37.50%] |
 
 - Visible-test is the synthetic set B was built against, so its 100% is an upper bound. The holdouts are the unseen numbers, one run each.
