@@ -230,7 +230,7 @@ export function dealVerdict({ findings, needsHuman = false, deadline = null, asO
   const summary = top?.rationale?.trim().replace(/[.]+$/, "") ?? "";
   const issue = summary || (top ? issueLabel(top.issue_type) : needsHuman ? "Needs a person to review" : "No issues found");
   if (!deadline) return issue;
-  const tail = /^[A-Z][a-z]/.test(issue) ? `${issue.charAt(0).toLowerCase()}${issue.slice(1)}` : issue;
+  const tail = /^[A-Z](?![A-Z0-9])/.test(issue) ? `${issue.charAt(0).toLowerCase()}${issue.slice(1)}` : issue;
   return `${deadlinePhrase(deadline, asOf, findings.length > 0)}; ${tail}`;
 }
 

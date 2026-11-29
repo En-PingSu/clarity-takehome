@@ -36,6 +36,8 @@ describe("approval queue verdict", () => {
       .toBe("Closed; STN signed but not delivered to the issuer");
     expect(dealVerdict({ findings: [{ severity: "high", issue_type: "T1", rationale: "ROFR length looks wrong" }], deadline: tc("2026-12-01"), asOf }))
       .toBe("Target close Dec 1 (1 business day left); ROFR length looks wrong");
+    expect(dealVerdict({ findings: [{ severity: "high", issue_type: "T5", rationale: "A joinder is required before closing" }], deadline: tc("2026-12-01"), asOf }))
+      .toBe("Target close Dec 1 (1 business day left); a joinder is required before closing");
   });
 
   it("says overdue only for an open finding whose deadline passed as of the run date", () => {
