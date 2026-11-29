@@ -397,7 +397,8 @@ describe("proto-b pages", () => {
     const env = { DB: db };
     const get = async (p: string) => { const res = await handle(new Request(`http://x${p}`), env); expect(res.status, p).toBe(200); return res.text(); };
     const mon = await get("/b");
-    expect(mon).toContain("p50 / p95 per deal (budget 60 s)");
+    expect(mon).toContain("Typical");
+    expect(mon).toContain("Slowest 5%");
     expect(mon).toContain("Plan checks dispositioned");
     const q = await get(`/b/queue?run=${r.run_id}&entity=deal:D-006`);
     expect(q).toContain("Alert preview");

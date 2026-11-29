@@ -60,7 +60,7 @@ describe("visual system", () => {
   it("renders every page with the one layout, no forbidden words, and the default B views on d5400a", async () => {
     const { db } = await buildSeedDb({ runs: DEMO_RUNS.filter((r) => /d5400a|5bd3dc|5fbc75/.test(r.path)) });
     const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
-    const pages = ["/", "/b/queue", "/b", "/monitor", "/runs", "/approvals", "/review", "/replay", "/scorecard", "/live",
+    const pages = ["/", "/how-to-read", "/b/queue", "/b/queue?severity=critical&sort=deadline", "/b/queue?deal=no-such-deal", "/b/queue?tour=1", "/b/queue?tour=2", "/b", "/monitor", "/runs", "/approvals", "/review", "/replay", "/scorecard", "/scorecard?tour=3", "/live",
       `/runs/${DEMO_B_RUN_ID}`, `/replay/${DEMO_B_RUN_ID}`, `/b/queue?run=${DEMO_B_RUN_ID}&entity=deal:D-005`];
     for (const p of pages) {
       const r = await handle(new Request(`http://x${p}`), env, noFetch);
@@ -77,6 +77,14 @@ describe("visual system", () => {
     const home = await (await handle(new Request("http://x/"), env, noFetch)).text();
     expect(home).toContain("100.0%"); // B on visible-test, read from the seeded scorecard
     expect(home).toContain(`href="/b/queue"`);
+    expect(home).toContain("Start guided path");
+    const filtered = await (await handle(new Request("http://x/b/queue?severity=critical&sort=deadline"), env, noFetch)).text();
+    expect(filtered).toContain("items ·");
+    expect(filtered).toContain("Clear filters");
+    const empty = await (await handle(new Request("http://x/b/queue?deal=no-such-deal"), env, noFetch)).text();
+    expect(empty).toContain("No deals match these filters");
+    const tour = await (await handle(new Request("http://x/b/queue?tour=2"), env, noFetch)).text();
+    expect(tour).toContain("step 2 of 3");
   });
 
   it("shows the cited clause's one-hop links from the seeded link table", async () => {

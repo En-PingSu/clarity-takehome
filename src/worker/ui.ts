@@ -82,7 +82,7 @@ footer.foot p{margin:0}
 .ok{color:var(--ok);font-weight:600}
 .bad{color:var(--crit);font-weight:600}
 .warn-text{color:var(--warn);font-weight:600}
-.num-r{text-align:right;font-variant-numeric:tabular-nums}
+.num-r{text-align:right!important;font-variant-numeric:tabular-nums}
 .row{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
 .stack{display:flex;flex-direction:column;gap:14px}
 .hidden{display:none}
@@ -120,6 +120,7 @@ footer.foot p{margin:0}
 .alert.ok{border-left-color:var(--ok);background:var(--ok-soft)}.alert.ok>.dot{color:var(--ok)}
 .alert.info{border-left-color:var(--teal);background:var(--teal-soft)}.alert.info>.dot{color:var(--teal)}
 .banner{padding:12px 16px;border:1px solid var(--line);border-left:3px solid var(--teal);background:var(--teal-soft);margin:0 0 12px}
+.tour{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;padding:12px 16px;border:1px solid var(--teal);background:var(--teal-soft);margin:0 0 18px}.tour p{margin:0}.tour .row{margin-left:auto}
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 table{border-collapse:collapse;width:100%;font-size:13.5px}
 th,td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
@@ -223,6 +224,7 @@ ol.steps-list li::marker{font-family:var(--mono);color:var(--teal)}
 
 /** Navigation: [key, href, label]. The key is what a page passes as `nav`. */
 export const NAV: [string, string, string][] = [
+  ["how", "/how-to-read", "How to read this demo"],
   ["queue", "/b/queue", "Approval queue"],
   ["b", "/b", "Monitor"],
   ["monitor", "/monitor", "All systems"],
@@ -354,3 +356,8 @@ ${values.map((v, i) => `<rect class="bar${v > budgetMs ? " over" : " soft"}" x="
 
 /** The same row of navigation links every empty state uses. */
 export const emptyState = (html: string) => `<div class="panel pad muted">${html}</div>`;
+
+/** Server-rendered guide controls; all links work without JavaScript. */
+export function tourBar(step: number, caption: string, prev?: string, next?: string): string {
+  return `<aside class="tour" aria-label="Guided path, step ${step} of 3"><div><span class="label">Start here · step ${step} of 3</span><p>${caption}</p></div><div class="row">${prev ? `<a class="btn" href="${esc(prev)}"><span>← Back</span></a>` : ""}${next ? `<a class="btn teal" href="${esc(next)}"><span>Next</span><i aria-hidden="true">→</i></a>` : ""}</div></aside>`;
+}

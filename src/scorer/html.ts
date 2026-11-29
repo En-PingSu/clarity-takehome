@@ -9,14 +9,14 @@ const usd = (x: number | null | undefined) => (x === null || x === undefined ? "
 const ms = (x: number | null | undefined) => (x === null || x === undefined ? "n/a" : x < 1000 ? `${Math.round(x)} ms` : `${(x / 1000).toFixed(1)} s`);
 const gate = (ok: boolean) => (ok ? `<span class="ok">PASS</span>` : `<span class="bad">FAIL</span>`);
 
-export function scorecardTable(sc: Scorecard): string {
+export function scorecardTable(sc: Scorecard, systemName: (system: string) => string = (system) => system): string {
   const cols = sc.columns;
   const row = (label: string, cells: string[], title = "") => `<tr><th title="${esc(title)}">${esc(label)}</th>${cells.map((c) => `<td>${c}</td>`).join("")}</tr>`;
   const first = (c: (typeof cols)[number]) => c.runs[0];
   const types = [...new Set(cols.flatMap((c) => Object.keys(first(c)?.per_type ?? {})))].sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
   return `
 <table class="scorecard">
-  <thead><tr><th></th>${cols.map((c) => `<th>${esc(c.system)}</th>`).join("")}</tr></thead>
+  <thead><tr><th></th>${cols.map((c) => `<th>${esc(systemName(c.system))}</th>`).join("")}</tr></thead>
   <tbody>
     <tr class="section"><th colspan="${cols.length + 1}">Header</th></tr>
     ${row("Prototype", cols.map((c) => esc(c.header.prototype)))}
@@ -42,8 +42,8 @@ export function scorecardTable(sc: Scorecard): string {
     ${row("Citation precision", cols.map((c) => p(c.headline.citation_precision)), "citations naming a gold section of a label on the entity, over all citations")}
     ${row("Neutral / dropped findings per run", cols.map((c) => `${c.headline.neutral_findings ?? "n/a"} / ${c.headline.dropped_findings ?? "n/a"}`), "neutral: trusted resolved claims and accepted actions on decoys (capped per entity); dropped: schema-invalid lines (charged) and entities outside the split")}
     ${row("Cost per entity", cols.map((c) => usd(c.headline.cost_per_entity_usd)))}
-    ${row("p50 / p95 latency per entity", cols.map((c) => `${ms(c.headline.p50_latency_ms)} / ${ms(c.headline.p95_latency_ms)}`), "budget: p95 under 60 s per deal")}
-    ${row("p50 / p95 latency per model call", cols.map((c) => `${ms(first(c).latency.model_call_p50_ms)} / ${ms(first(c).latency.model_call_p95_ms)}`), "first run")}
+    ${row("Typical / slowest 5% latency per entity", cols.map((c) => `${ms(c.headline.p50_latency_ms)} / ${ms(c.headline.p95_latency_ms)}`), "p50 / p95; budget: slowest 5% under 60 s per deal")}
+    ${row("Typical / slowest 5% latency per model call", cols.map((c) => `${ms(first(c).latency.model_call_p50_ms)} / ${ms(first(c).latency.model_call_p95_ms)}`), "p50 / p95, first run")}
     ${row("pass^k, critical labels", cols.map((c) => (c.pass_k_critical ? `${p(c.pass_k_critical.value)} (k=${c.pass_k_critical.k})` : "n/a (1 run)")))}
     <tr class="section"><th colspan="${cols.length + 1}">Detail (first run)</th></tr>
     ${row("Matched / labels", cols.map((c) => `${first(c).recall.matched} / ${first(c).recall.labels} (${p(first(c).recall.unweighted)})`))}

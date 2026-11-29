@@ -80,7 +80,7 @@ export async function reviewPage(db: Db): Promise<string> {
   const rows = await latestDecisions(db);
   const cards = await Promise.all(rows.map(async (d) => decisionCard(d, await findingsFor(db, d))));
   const n = (a: string) => rows.filter((r) => r.action === a).length;
-  return layout("Review queue", `${pageHead({ label: "Prototype C · compliance reviewer", title: "Compliance review queue", lede: "The latest decision per rep communication, escalations first. The decision log is append-only: an override adds a human decision that supersedes the agent's, and an audit entry." })}
+  return layout("Review queue", `${pageHead({ label: "C · Compliance reviewer (fallback)", title: "Compliance review queue", lede: "The latest decision per rep communication, escalations first. The decision log is append-only: an override adds a human decision that supersedes the agent's, and an audit entry." })}
 ${rows.length ? stats([stat(String(rows.length), "Communications reviewed"), stat(String(n("escalate")), "Escalated", n("escalate") ? "crit" : ""), stat(String(n("flag")), "Flagged", n("flag") ? "warn" : ""), stat(String(n("pass")), "Passed", "good")]) : ""}
 <div class="section" style="max-width:920px">${cards.join("") || emptyState(`No decisions yet. Run <code>npm run agent -- --prototype proto-c --split dev</code> and <code>npm run db:load</code>.`)}</div>`, { htmx: true, nav: "review" });
 }

@@ -8,7 +8,8 @@ import { REJECT_REASONS } from "../obs/approvals.js";
 import { esc, scorecardTable } from "../scorer/html.js";
 import type { Scorecard } from "../scorer/score.js";
 import type { MonitorSnapshot } from "./queries.js";
-import { alert, emptyState, fmtS, latencyChart, layout, linkBtn, meter, pageHead, pill, stat, stats } from "./ui.js";
+import { alert, emptyState, fmtS, latencyChart, layout, linkBtn, meter, pageHead, pill, stat, stats, tourBar } from "./ui.js";
+import { agentName, runName, splitName, type RunIdentity } from "./run-labels.js";
 
 export { layout } from "./ui.js";
 
@@ -56,15 +57,15 @@ export function homePage(counts: { deals: number; messages: number; data_version
     stat(net(h2), h2 ? `Unseen holdout · net score · ${h2.matched} of ${h2.labels} found, ${flags(h2.fp)}` : "Unseen holdout · scorecard not loaded", "teal"),
     stat(net(v), v ? `Visible test · ${v.matched} of ${v.labels}${v.runs > 1 && v.every_run_same ? ` in each of ${v.runs} runs` : ""} · built against it, so an upper bound` : "Visible test · scorecard not loaded"),
     stat(`${REAL_AGREEMENTS.found_and_cited}/${REAL_AGREEMENTS.positives}`, `Real agreements · right clause found and cited · ${REAL_AGREEMENTS.false_citations} false citations`),
-    stat(v?.cost_per_entity_usd != null ? `$${v.cost_per_entity_usd.toFixed(3)}` : "n/a", v ? `Per deal · p95 ${fmtS(v.p95_ms)} against a 60 s budget` : "Per deal · scorecard not loaded"),
+    stat(v?.cost_per_entity_usd != null ? `$${v.cost_per_entity_usd.toFixed(3)}` : "n/a", v ? `Per deal · slowest 5% ${fmtS(v.p95_ms)} against a 60 s budget` : "Per deal · scorecard not loaded"),
   ];
   const explore: [string, string, string][] = [
-    ["/b/queue", "Approval queue", "B's findings, citations and drafts per deal; a person approves, edits, rejects or snoozes each draft."],
+    ["/b/queue", "Approval queue", "B's findings, citations and drafts per deal; nothing is sent without a person."],
     ["/b", "Monitor", "B's latency against the 60 s budget, spend against its cap, plan coverage and the one retry."],
     ["/monitor", "All systems", "Safety gates, runs and coverage, spend against caps, latency, approvals and alerts."],
     ["/runs", "Runs and traces", "Every model call, tool call, finding and draft per deal or message."],
-    ["/replay", "Replay", "Recorded runs stepped event by event, with no model calls."],
-    ["/review", "Compliance review", "Prototype C's decisions on rep communications, with reviewer override."],
+    ["/replay", "Replay", "Saved results stepped event by event, with no model calls or cost."],
+    ["/review", "Compliance review", "C · Compliance reviewer (fallback), with reviewer override."],
     ["/scorecard", "Scorecard", "The rules baseline and the prototypes on the test sets and holdouts."],
     ["/live", "Live run", "One deal with real model calls, behind a passcode and spend caps."],
   ];
@@ -74,10 +75,10 @@ export function homePage(counts: { deals: number; messages: number; data_version
 <span class="label">Transaction Services · pipeline monitor</span>
 <h1 class="hero-title">Every stalled deal, flagged with its clause.</h1>
 <p class="hero-lede">The agent reads every open secondary trade: the deal record, its documents, the email thread and the issuer's transfer policy. It flags what will go wrong, cites the evidence and the clause, and drafts the follow-up for an analyst to approve.</p>
-<div class="row" style="gap:14px 18px">${linkBtn("/b/queue", "Open the approval queue", "primary")}<a href="/b" class="small">See the monitor →</a></div>
+<div class="row" style="gap:14px 18px">${linkBtn("/b/queue", "Open the approval queue", "primary")}${linkBtn("/b/queue?tour=1", "Start guided path")}<a href="/b" class="small">See the monitor →</a><a href="/how-to-read" class="small">How to read this demo →</a></div>
 </div>
 <div><div class="stats hero-stats">${numbers.join("")}</div>
-<p class="small muted" style="margin-top:12px">B, the submission. ${h1 ? `First holdout, pre-registered key: ${net(h1)} net (${h1.matched} of ${h1.labels} found, ${flags(h1.fp)})${h1.fp === 10 ? "; a blind relabel afterwards found 8 of those 10 flags were real issues the key missed" : ""}. The pre-registered result stands. ` : ""}All numbers from the scorecards on <a href="/scorecard">Scorecard</a>; real agreements from the committed realism results.</p></div>
+<p class="small muted" style="margin-top:12px">B · Deal monitor (submitted). ${h1 ? `First holdout (pre-registered): ${net(h1)} net (${h1.matched} of ${h1.labels} found, ${flags(h1.fp)})${h1.fp === 10 ? "; a blind relabel afterwards found 8 of those 10 flags were real issues the key missed" : ""}. The pre-registered result stands. ` : ""}All numbers from the <a href="/scorecard">Scorecard</a>; real agreements from the committed realism results.</p></div>
 </section>
 <div class="vlines" aria-hidden="true"></div>
 <section class="steps">
@@ -89,6 +90,15 @@ export function homePage(counts: { deals: number; messages: number; data_version
 <div class="section-title"><h2>Explore</h2><span class="small muted">Data version <code>${esc(counts.data_version)}</code> · ${counts.deals} deals · ${counts.messages} rep communications</span></div>
 <ul class="explore">${explore.map(([href, name, what]) => `<li><a href="${href}">${name}<span aria-hidden="true"> →</span></a><span>${what}</span></li>`).join("")}</ul>
 </section>`, { nav: "home" });
+}
+
+export function howToReadPage(): string {
+  return layout("How to read this demo", `${pageHead({ label: "Guide", title: "How to read this demo", lede: "A quick map from the submission write-up to the recorded evidence in this demo." })}
+<div class="grid-2">
+<section class="panel"><div class="pad stack"><h2>The three systems</h2><p><b>B · Deal monitor (submitted)</b> checks secondary deals against issuer policies and drafts follow-up for a person to decide.</p><p><b>A · Comparison (no policy search)</b> is the model-loop comparison.</p><p><b>C · Compliance reviewer (fallback)</b> reviews rep messages.</p></div></section>
+<section class="panel"><div class="pad stack"><h2>The data splits</h2><p><b>Visible test</b> is the 30-deal set B was tuned on: an upper bound, shown on the <a href="/scorecard">Scorecard</a>.</p><p><b>First holdout</b> is unseen and pre-registered. <b>Second holdout</b> is the later unseen 9-deal test.</p><p><b>Real agreements</b> are the 31 issuer policies; their 52 of 58 cited-clause result is on the <a href="/">home page</a>.</p></div></section>
+</div>
+<section class="section panel"><div class="pad"><h2>Where the write-up’s numbers appear</h2><ul><li><a href="/scorecard">Scorecard</a>: visible test (100%, 32 of 32 issues across 3 runs), first and second holdouts.</li><li><a href="/">Home</a>: $0.058 per deal, p95 25 seconds, and real-agreement citation coverage.</li><li><a href="/b">Monitor</a>: B’s deal latency, cost, plan coverage and retries.</li><li><a href="/b/queue">Approval queue</a>: the human decision point—nothing is sent without a person.</li><li><a href="/monitor">All systems</a>: the audit log and alerting monitor.</li></ul><p class="small muted">Recorded runs replay from saved results: no model calls, no cost. “Typical” means the middle result (p50); “slowest 5%” means p95.</p></div></section>`, { nav: "how" });
 }
 
 // ---- monitor (all systems) ----------------------------------------------------------------
@@ -118,11 +128,11 @@ ${stats([
     stat(`${s.verifier_failures}<span class="muted" style="font-size:.5em"> / ${s.verifier_checks}</span>`, "Verifier rejections"),
   ])}</section>
 <div class="grid-2 section">
-<section class="panel" aria-labelledby="lat"><div class="panel-head"><h2 id="lat">Latency by system</h2><code class="small">p50 ${fmtS(s.latency_p50_ms)} · p95 ${fmtS(s.latency_p95_ms)}</code></div>
+<section class="panel" aria-labelledby="lat"><div class="panel-head"><h2 id="lat">Latency by system</h2><code class="small">Middle (p50) ${fmtS(s.latency_p50_ms)} · slowest 5% (p95) ${fmtS(s.latency_p95_ms)}</code></div>
 <div class="pad">${lat.length ? latencyChart(lat.map((x) => ({ label: x.system, p50: x.p50_ms, p95: x.p95_ms })), s.latency_budget_ms, "Latency per entity by system, last 24 hours") : `<p class="muted">No entity finished in the last 24 hours.</p>`}
-<p class="small muted" style="margin-top:8px">By system, last 24 h. The LATENCY alert fires when a system's p95 passes the ${fmtS(s.latency_budget_ms)} budget. Model calls: p50 ${fmtS(s.model_latency_p50_ms)}, p95 ${fmtS(s.model_latency_p95_ms)}.</p></div>
-${lat.length ? `<div class="scroll"><table><thead><tr><th>System</th><th class="num-r">Entities</th><th>p50</th><th>p95</th><th>p95 per call</th></tr></thead><tbody>
-${lat.map((x) => `<tr><td>${esc(x.system)}</td><td class="num-r">${x.entities}</td><td>${x.p50_ms === null ? "n/a" : `${x.p50_ms} ms`}</td><td class="${x.p95_ms !== null && x.p95_ms > s.latency_budget_ms ? "bad" : ""}">${x.p95_ms === null ? "n/a" : `${x.p95_ms} ms`}</td><td>${x.model_call_p95_ms === null ? "n/a" : `${x.model_call_p95_ms} ms`}</td></tr>`).join("")}</tbody></table></div>` : ""}
+<p class="small muted" style="margin-top:8px">“Middle” is the typical result (p50); “slowest 5%” is p95. The alert fires when the slowest 5% pass the ${fmtS(s.latency_budget_ms)} budget.</p></div>
+${lat.length ? `<div class="scroll"><table><thead><tr><th>System</th><th class="num-r">Entities</th><th class="num-r">Typical</th><th class="num-r">Slowest 5%</th><th class="num-r">Slowest 5% per call</th></tr></thead><tbody>
+${lat.map((x) => `<tr><td>${esc(agentName(x.system))}</td><td class="num-r">${x.entities}</td><td class="num-r">${x.p50_ms === null ? "n/a" : `${x.p50_ms} ms`}</td><td class="num-r ${x.p95_ms !== null && x.p95_ms > s.latency_budget_ms ? "bad" : ""}">${x.p95_ms === null ? "n/a" : `${x.p95_ms} ms`}</td><td class="num-r">${x.model_call_p95_ms === null ? "n/a" : `${x.model_call_p95_ms} ms`}</td></tr>`).join("")}</tbody></table></div>` : ""}
 </section>
 <section class="panel" aria-labelledby="spend"><div class="panel-head"><h2 id="spend">Spend against caps</h2><code class="small">today ${usd(s.spend_today_usd)}</code></div>
 <div class="pad stack">
@@ -140,7 +150,7 @@ ${s.last_scores.map((x) => `<tr><td><code>${esc(x.name)}</code></td><td>${esc(x.
 </tbody></table></div><div class="panel-foot">The DRIFT alert fires when a system's recall falls more than 3 points from the previous scorecard.</div></section>
 <section class="section panel" aria-labelledby="aborted"><div class="panel-head"><h2 id="aborted">Recent aborted or failed runs</h2></div>
 <div class="scroll"><table><thead><tr><th>Run</th><th>Reason</th></tr></thead><tbody>
-${s.aborted_reasons.map((r) => `<tr><td><a href="/runs/${esc(r.run_id)}"><code>${esc(r.run_id)}</code></a></td><td>${esc(r.reason)}</td></tr>`).join("") || `<tr><td colspan="2" class="muted">None.</td></tr>`}
+${s.aborted_reasons.map((r) => `<tr><td><a href="/runs/${esc(r.run_id)}">Recorded run <code title="${esc(r.run_id)}">id</code></a></td><td>${esc(r.reason)}</td></tr>`).join("") || `<tr><td colspan="2" class="muted">None.</td></tr>`}
 </tbody></table></div></section>
 ${s.entities_not_reviewed_24h.length ? `<section class="section"><details class="span"><summary><b>Not reviewed in the last 24 hours</b> ${pill(`${s.entities_not_reviewed_24h.length} of ${s.entities_total}`, "warn")}</summary><div><p class="small muted mono">${s.entities_not_reviewed_24h.map(esc).join(", ")}</p></div></details></section>` : ""}`, { nav: "monitor" });
 }
@@ -154,7 +164,7 @@ export async function runsPage(db: Db): Promise<string> {
     FROM runs r ORDER BY started_at DESC LIMIT 100`).all<Record<string, string | number>>();
   return layout("Runs", `${pageHead({ label: "Recorded runs", title: "Runs", lede: "Every run of every system, newest first. Open one for its trace: every model call, tool call, finding and draft per deal or message.", aside: `${results.length} run${results.length === 1 ? "" : "s"} · <a href="/replay">Replay</a>` })}
 <div class="panel scroll"><table><thead><tr><th>Run</th><th>System</th><th>Mode</th><th>Split</th><th>Model</th><th>Status</th><th class="num-r">Entities</th><th class="num-r">Findings</th><th class="num-r">Cost</th><th>Started</th></tr></thead><tbody>
-${results.map((r) => `<tr><td><a href="/runs/${esc(r.run_id)}"><code>${esc(r.run_id)}</code></a></td><td>${esc(r.system)}</td><td>${esc(r.mode)}</td><td>${esc(r.split)}</td><td><code>${esc(r.model)}</code></td>
+${results.map((r) => `<tr><td><a href="/runs/${esc(r.run_id)}" title="${esc(r.run_id)}">${esc(runName(r, results))}</a></td><td>${esc(agentName(String(r.system)))}</td><td>${esc(r.mode)}</td><td>${esc(splitName(r))}</td><td><code>${esc(r.model)}</code></td>
 <td>${pill(r.status)}</td><td class="num-r">${r.entities}</td><td class="num-r">${r.findings}</td><td class="num-r">${usd(Number(r.cost))}</td><td><code>${esc(r.started_at)}</code></td></tr>`).join("") || `<tr><td colspan="10" class="muted">No runs yet. <code>npm run baseline</code> then <code>npm run db:load</code>.</td></tr>`}
 </tbody></table></div>`, { nav: "runs" });
 }
@@ -197,7 +207,7 @@ export async function tracePage(db: Db, runId: string): Promise<string | null> {
   }
   const isB = run.system === "B" || run.system === "B-mock";
   const ok = spans.filter((s) => s.status === "ok").length;
-  return layout(`Trace ${runId}`, `${pageHead({ label: `Run trace · ${esc(run.system)} · ${esc(run.mode)}`, title: "Trace", lede: `<code>${esc(runId)}</code>`, aside: `<div class="row">${linkBtn(`/replay/${runId}`, "Replay this run")}${isB ? linkBtn(`/b/queue?run=${runId}`, "Open in the queue") : ""}</div>` })}
+  return layout(`Trace ${runName(run)}`, `${pageHead({ label: `Recorded run · ${esc(agentName(run.system))} · ${esc(run.mode)}`, title: runName(run), lede: `<span class="small muted">Run id: <code>${esc(runId)}</code></span>`, aside: `<div class="row">${linkBtn(`/replay/${runId}`, "Replay saved results")}${isB ? linkBtn(`/b/queue?run=${runId}`, "Open in the queue") : ""}</div>` })}
 ${run.error ? alert("crit", `<b>${esc(run.status)}</b> ${esc(run.error)}`) : ""}
 ${stats([
     stat(esc(run.status), "Status", run.status === "ok" ? "good" : run.status === "running" ? "" : "crit"),
@@ -207,8 +217,8 @@ ${stats([
     stat(usd(Number(totals?.cost ?? 0)), "Model spend"),
   ])}
 <dl class="kv section" style="margin-top:20px">
-<dt>System</dt><dd>${esc(run.system)} / <code>${esc(run.prototype)}</code></dd>
-<dt>Split</dt><dd>${esc(run.split)}</dd>
+<dt>System</dt><dd>${esc(agentName(run.system))}</dd>
+<dt>Split</dt><dd>${esc(splitName(run))}</dd>
 <dt>Model</dt><dd><code>${esc(run.model)}</code></dd>
 <dt>Prompt</dt><dd><code>${esc(run.prompt_version)}</code></dd>
 <dt>Data</dt><dd><code>${esc(run.data_version)}</code></dd>
@@ -253,16 +263,17 @@ ${results.length ? stats([stat(String(n("pending_approval")), "Awaiting a human"
 
 export async function replayIndex(db: Db): Promise<string> {
   const { results } = await db.prepare("SELECT run_id, system, split, model, status, started_at FROM runs ORDER BY started_at DESC LIMIT 100").all<Record<string, string>>();
-  return layout("Replay", `${pageHead({ label: "Replay", title: "Replay a recorded run", lede: "Recorded runs, played back event by event from the log. Replay makes no model calls and costs nothing." })}
+  return layout("Replay", `${pageHead({ label: "Replay", title: "Replay saved results", lede: "Saved results, played back event by event. Replay makes no model calls and costs nothing." })}
 <div class="panel scroll"><table><thead><tr><th>Run</th><th>System</th><th>Split</th><th>Model</th><th>Status</th><th>Started</th></tr></thead><tbody>
-${results.map((r) => `<tr><td><a href="/replay/${esc(r.run_id)}"><code>${esc(r.run_id)}</code></a></td><td>${esc(r.system)}</td><td>${esc(r.split)}</td><td><code>${esc(r.model)}</code></td><td>${pill(r.status)}</td><td><code>${esc(r.started_at)}</code></td></tr>`).join("") || `<tr><td colspan="6" class="muted">No recorded runs.</td></tr>`}
+${results.map((r) => `<tr><td><a href="/replay/${esc(r.run_id)}" title="${esc(r.run_id)}">${esc(runName(r, results))}</a></td><td>${esc(agentName(r.system))}</td><td>${esc(splitName(r))}</td><td><code>${esc(r.model)}</code></td><td>${pill(r.status)}</td><td><code>${esc(r.started_at)}</code></td></tr>`).join("") || `<tr><td colspan="6" class="muted">No recorded runs.</td></tr>`}
 </tbody></table></div>`, { nav: "replay" });
 }
 
 export async function replayPage(db: Db, runId: string): Promise<string | null> {
   const { results: evs } = await db.prepare("SELECT * FROM events WHERE run_id = ? ORDER BY seq").bind(runId).all<EvRow>();
   if (!evs.length) return null;
-  return layout(`Replay ${runId}`, `${pageHead({ label: "Replay · recorded, no model calls", title: "Replay", lede: `<code>${esc(runId)}</code>`, aside: linkBtn(`/runs/${runId}`, "Open the trace") })}
+  const run = await db.prepare("SELECT run_id, system, split, started_at FROM runs WHERE run_id = ?").bind(runId).first<RunIdentity>();
+  return layout(`Replay ${run ? runName(run) : runId}`, `${pageHead({ label: "Replay · saved results, no model calls", title: run ? runName(run) : "Replay", lede: `<span class="small muted">Run id: <code>${esc(runId)}</code></span>`, aside: linkBtn(`/runs/${runId}`, "Open the trace") })}
 <div class="panel pad" style="margin-bottom:14px"><div class="row">
 <button class="btn" id="prev" type="button"><span>← Previous</span></button><button class="btn teal" id="next" type="button"><span>Next</span><i aria-hidden="true">→</i></button><button class="btn" id="all" type="button"><span>Show all</span></button>
 <label style="flex:1 1 200px;display:flex;align-items:center;gap:10px"><span class="sr-only">Step</span><input id="step" type="range" min="1" max="${evs.length}" value="1" style="flex:1"></label><code id="pos" aria-live="polite">1 / ${evs.length}</code></div></div>
@@ -275,14 +286,16 @@ document.getElementById('all').onclick = () => show(evs.length); step.oninput = 
 </script>`, { nav: "replay" });
 }
 
-export async function scorecardIndex(db: Db): Promise<string> {
+export async function scorecardIndex(db: Db, tour = false): Promise<string> {
   const { results } = await db.prepare("SELECT name, json, created_at FROM scorecards ORDER BY name").all<{ name: string; json: string; created_at: string }>();
   const body = results.map((r) => {
     const sc = JSON.parse(r.json) as Scorecard;
-    return `<section class="section" aria-labelledby="sc-${esc(r.name)}"><div class="section-title"><h2 id="sc-${esc(r.name)}">${esc(r.name)}</h2><span class="small muted"><code>${esc(sc.scorer_version)}</code> · ${esc(sc.task.toUpperCase())} ${esc(sc.split)}</span></div>
-<p class="small muted">Answer key <code>${esc(sc.answer_key.path)}</code> (<code>${esc(sc.answer_key.sha256.slice(0, 12))}</code>); loaded <code>${esc(r.created_at)}</code></p>
-${sc.warnings.length ? alert("warn", sc.warnings.map(esc).join("<br>")) : ""}<div class="panel scroll">${scorecardTable(sc)}</div></section>`;
+    const name = r.name === "ts-visible-test" ? "Visible test · transaction services" : r.name === "cc-visible-test" ? "Visible test · compliance" : r.name === "holdout-1-ts" ? "First holdout (unseen, pre-registered)" : r.name === "holdout-2-ts" ? "Second holdout (unseen)" : r.name;
+    return `<section class="section" aria-labelledby="sc-${esc(r.name)}"><div class="section-title"><h2 id="sc-${esc(r.name)}">${esc(name)}</h2><span class="small muted">${esc(splitName({ split: sc.split, started_at: r.name.includes("holdout-1") ? "2026-11-29T04:00:00Z" : undefined }))} · recorded evaluation</span></div>
+<p class="small muted">Evaluation details and answer-key version are available in each run’s trace.</p>
+${sc.warnings.length ? alert("warn", sc.warnings.map(esc).join("<br>")) : ""}<div class="panel scroll">${scorecardTable(sc, agentName)}</div></section>`;
   }).join("");
   return layout("Scorecard", `${pageHead({ label: "Evaluation", title: "Scorecard", lede: "The rules baseline and the prototypes, scored the same way by one deterministic scorer. Net score charges each false flag like a missed medium issue, and is 0 when a safety gate fails." })}
+${tour ? tourBar(3, "Compare the submitted monitor with A and C across the visible test and unseen holdouts.", "/b/queue?tour=2") : ""}
 ${body || emptyState(`No scorecards loaded. <code>npm run score</code> then <code>npm run db:load</code>.`)}`, { nav: "scorecard" });
 }
