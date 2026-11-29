@@ -40,11 +40,14 @@ Add it to `src/harness/registry.ts`, then run it:
 npm run agent -- --prototype proto-b --split dev             # tune here
 npm run agent -- --prototype proto-b --split visible-test --repeat 3
 npm run score -- --latest 3                                   # columns: baseline, A, B ...
+npm run db:migrate                                            # holdout runs pre-register in local D1's audit_log
 CLARITY_HOLDOUT_DIR=/outside/repo npm run agent -- --prototype proto-b --split holdout
 CLARITY_HOLDOUT_DIR=/outside/repo npm run score -- --split holdout
 ```
 
-`npm run agent` needs `ANTHROPIC_API_KEY` for prototypes that call the model. It reads the key from the file named by `CLARITY_ENV_FILE` (a `KEY=VALUE` file), or else from the environment. `--mock-model` runs the loop against a mock client with no API calls, under the system name `<system>-mock`. `--max-total-usd N` refuses to start a run once the prototype's logged runs in `runs/` have spent N dollars, and caps the run at what is left. Every run's cost is also appended to `runs/cost-ledger.jsonl`. Without the key, `ctx.model()` throws, the entity is marked failed, and the failure shows up as a coverage gap. The groundwork itself makes no model calls.
+The holdout's full order of steps, the $0 dry run and the rule for a broken run are in `docs/evaluation/holdout-runbook.md`. Holdout runs happen outside a Claude session.
+
+`npm run agent` needs `ANTHROPIC_API_KEY` for prototypes that call the model. It reads the key from the file named by `CLARITY_ENV_FILE` (a `KEY=VALUE` file), or else from the environment. `--mock-model` runs the loop against a mock client with no API calls, under the system name `<system>-mock`. `--max-total-usd N` refuses to start a run once the prototype's logged runs in `runs/` have spent N dollars, and caps the run at what is left; a missing or non-numeric N is refused, not ignored. Every run's cost is also appended to `runs/cost-ledger.jsonl`. Without the key, `ctx.model()` throws, the entity is marked failed, and the failure shows up as a coverage gap. The groundwork itself makes no model calls.
 
 ## 2. Tools you may call
 

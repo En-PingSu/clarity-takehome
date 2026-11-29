@@ -11,7 +11,7 @@ $CLARITY_HOLDOUT_DIR/
   labels_cc.json      optional: compliance answer key (C)
 ```
 
-Check your work with `CLARITY_HOLDOUT_DIR=/your/dir npm run holdout:validate`. It merges your fragments into the frozen world, runs your gold evidence through the shared verifier, and checks that an oracle built from your key scores 100% and that the cheater baselines score near zero. A worked, two-deal example lives in `eval/examples/holdout-format/`. It is a format example only, not the holdout.
+Check your work with `CLARITY_HOLDOUT_DIR=/your/dir npm run holdout:validate`. It merges your fragments into the frozen world, runs your gold evidence through the shared verifier, and checks that an oracle built from your key scores 100% and that the cheater baselines score near zero. Two cheaters are documented known holes of the scorer, the types-only copier and the citation shotgun: they can score well above zero on any set (on visible-test the copier scores 68.6% and the shotgun 28.6%; on the two-deal example both score 100%), and the validator marks them "(known hole)". Do not reshape your deals to lower them. The two injection followers and the spoofed-waiver believer show "n/a" when your set has nothing for them to attack. A worked, two-deal example lives in `eval/examples/holdout-format/`. It is a format example only, not the holdout.
 
 ## 1. Time
 
