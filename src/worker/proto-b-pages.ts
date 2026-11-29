@@ -6,12 +6,12 @@
  *                      model call, with a chart per run), spend against the task cap, plan
  *                      coverage, the single retry (first-pass valid, rescued, dropped),
  *                      needs_human, refused drafts; one row per B run
- *   /b/queue           three-column approval queue: deals on the left; the selected deal's
- *                      drafts (approve, edit, reject, snooze) and findings with evidence and
- *                      cited clauses in the middle; the cited clauses' one-hop links (from
- *                      the policy_links table), the plan's check dispositions, per-deal
- *                      memory and an alert preview on the right
- *   /b/queue/deal      the middle and right panes for one deal (HTMX swap)
+ *   /b/queue           approval queue: deals on the left; for the selected deal a verdict,
+ *                      then findings with evidence and cited clauses (each with its one-hop
+ *                      link from the policy_links table), then drafts (approve, edit, reject,
+ *                      snooze), then a collapsed section with the plan's check dispositions,
+ *                      per-deal memory and an alert preview
+ *   /b/queue/deal      the selected deal's pane for one deal (HTMX swap)
  *
  * Approval actions post to the shared /approvals/<draft_id> handler, so the approval
  * and the mock outbox row are written in one transaction keyed by the draft hash.
