@@ -53,7 +53,7 @@ On the deal side, a buyer that is an affiliate of a banned competitor is a two-h
 - **No model edges.** No edge came from a model, so none needed a model-specific check. The proposal's "right triggered by an event" edges were not built: they would need either a model or a vocabulary of rights and events, and a hand-written vocabulary would be tuned to the four question kinds being tested.
 
 **Store (a), the link table** (`src/graph/link-table.ts`): one `policy_links` row per edge, in the same database as `policy_sections`, with indexes on (doc, src, kind) and (doc, dst, kind).
-- One hop is one SQL statement, a `UNION` of seven joins. It returns rows of (section, via, from), where via is one of: refers, definition, used_by, child, parent, amended_by, amends.
+- One hop is one fixed-shape SQL query per edge kind, run together and merged and ordered in code. It returns rows of (section, via, from), where via is one of: refers, definition, used_by, child, parent, next_part, prev_part, amended_by, amends. The timings on this page were measured with an earlier single statement, a `UNION` of those joins, which D1 rejects as too many compound-select terms on the demo's link table.
 - Multi-hop reachability is a recursive CTE.
 
 **Store (b), the embedded graph database** (`src/graph/graph-db.ts`): **LadybugDB** 0.22.3 (`@ladybugdb/core`), the maintained fork of Kùzu.

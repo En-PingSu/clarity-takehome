@@ -38,31 +38,34 @@ export async function loadLinks(db: Db, graphs: PolicyGraph[]): Promise<number> 
   return stmts.length - 1;
 }
 
-/** The one-hop neighbours of `hits` in `docId`, in one SQL statement. Order: via (VIA_ORDER), then hit order, then section. */
-export function oneHopSql(n: number): string {
-  const ph = Array.from({ length: n }, () => "?").join(", ");
-  return `WITH hits(section, pos) AS (SELECT value, key FROM json_each(?)),
-  l AS (SELECT kind, src, dst FROM policy_links WHERE doc_id = ?),
-  nb(section, via, src) AS (
-    SELECT l.dst, 'refers', l.src FROM l JOIN hits h ON h.section = l.src WHERE l.kind = 'refers'
-    UNION SELECT d.src, 'definition', u.src FROM l u JOIN hits h ON h.section = u.src JOIN l d ON d.kind = 'defines' AND d.dst = u.dst WHERE u.kind = 'uses'
-    UNION SELECT u.src, 'used_by', d.src FROM l d JOIN hits h ON h.section = d.src JOIN l u ON u.kind = 'uses' AND u.dst = d.dst WHERE d.kind = 'defines'
-    UNION SELECT l.dst, 'child', l.src FROM l JOIN hits h ON h.section = l.src WHERE l.kind = 'contains'
-    UNION SELECT l.src, 'parent', l.dst FROM l JOIN hits h ON h.section = l.dst WHERE l.kind = 'contains'
-    UNION SELECT l.dst, 'next_part', l.src FROM l JOIN hits h ON h.section = l.src WHERE l.kind = 'next_part'
-    UNION SELECT l.src, 'prev_part', l.dst FROM l JOIN hits h ON h.section = l.dst WHERE l.kind = 'next_part'
-    UNION SELECT l.src, 'amended_by', l.dst FROM l JOIN hits h ON h.section = l.dst WHERE l.kind = 'amends'
-    UNION SELECT l.dst, 'amends', l.src FROM l JOIN hits h ON h.section = l.src WHERE l.kind = 'amends'
-  )
-  SELECT nb.section AS section, nb.via AS via, nb.src AS "from" FROM nb JOIN hits h ON h.section = nb.src
-   WHERE nb.section NOT IN (${ph})
-   ORDER BY CASE nb.via ${VIA_ORDER.map((v, i) => `WHEN '${v}' THEN ${i}`).join(" ")} END, h.pos, nb.section`;
-}
+/**
+ * One query per edge shape, rather than one compound query. D1 rejects the former UNION
+ * form once its planner expands the CTE against the seeded link table. Each query has a
+ * fixed shape regardless of the number of links or hits.
+ */
+const ONE_HOP_SQL: { via: Via; sql: string }[] = [
+  { via: "refers", sql: "SELECT DISTINCT l.dst AS section, l.src AS \"from\" FROM policy_links l JOIN json_each(?) h ON h.value = l.src WHERE l.doc_id = ? AND l.kind = 'refers' AND NOT EXISTS (SELECT 1 FROM json_each(?) x WHERE x.value = l.dst)" },
+  { via: "definition", sql: "SELECT DISTINCT d.src AS section, u.src AS \"from\" FROM policy_links u JOIN json_each(?) h ON h.value = u.src JOIN policy_links d ON d.doc_id = u.doc_id AND d.kind = 'defines' AND d.dst = u.dst WHERE u.doc_id = ? AND u.kind = 'uses' AND NOT EXISTS (SELECT 1 FROM json_each(?) x WHERE x.value = d.src)" },
+  { via: "used_by", sql: "SELECT DISTINCT u.src AS section, d.src AS \"from\" FROM policy_links d JOIN json_each(?) h ON h.value = d.src JOIN policy_links u ON u.doc_id = d.doc_id AND u.kind = 'uses' AND u.dst = d.dst WHERE d.doc_id = ? AND d.kind = 'defines' AND NOT EXISTS (SELECT 1 FROM json_each(?) x WHERE x.value = u.src)" },
+  { via: "child", sql: "SELECT DISTINCT l.dst AS section, l.src AS \"from\" FROM policy_links l JOIN json_each(?) h ON h.value = l.src WHERE l.doc_id = ? AND l.kind = 'contains' AND NOT EXISTS (SELECT 1 FROM json_each(?) x WHERE x.value = l.dst)" },
+  { via: "parent", sql: "SELECT DISTINCT l.src AS section, l.dst AS \"from\" FROM policy_links l JOIN json_each(?) h ON h.value = l.dst WHERE l.doc_id = ? AND l.kind = 'contains' AND NOT EXISTS (SELECT 1 FROM json_each(?) x WHERE x.value = l.src)" },
+  { via: "next_part", sql: "SELECT DISTINCT l.dst AS section, l.src AS \"from\" FROM policy_links l JOIN json_each(?) h ON h.value = l.src WHERE l.doc_id = ? AND l.kind = 'next_part' AND NOT EXISTS (SELECT 1 FROM json_each(?) x WHERE x.value = l.dst)" },
+  { via: "prev_part", sql: "SELECT DISTINCT l.src AS section, l.dst AS \"from\" FROM policy_links l JOIN json_each(?) h ON h.value = l.dst WHERE l.doc_id = ? AND l.kind = 'next_part' AND NOT EXISTS (SELECT 1 FROM json_each(?) x WHERE x.value = l.src)" },
+  { via: "amended_by", sql: "SELECT DISTINCT l.src AS section, l.dst AS \"from\" FROM policy_links l JOIN json_each(?) h ON h.value = l.dst WHERE l.doc_id = ? AND l.kind = 'amends' AND NOT EXISTS (SELECT 1 FROM json_each(?) x WHERE x.value = l.src)" },
+  { via: "amends", sql: "SELECT DISTINCT l.dst AS section, l.src AS \"from\" FROM policy_links l JOIN json_each(?) h ON h.value = l.src WHERE l.doc_id = ? AND l.kind = 'amends' AND NOT EXISTS (SELECT 1 FROM json_each(?) x WHERE x.value = l.dst)" },
+];
 
+/** The one-hop neighbours of `hits` in `docId`, ordered by via, then hit order, then section. */
 export async function oneHop(db: Db, docId: string, hits: string[]): Promise<Neighbour[]> {
   if (!hits.length) return [];
-  const { results } = await db.prepare(oneHopSql(hits.length)).bind(JSON.stringify(hits), docId, ...hits).all<Neighbour>();
-  return results;
+  const encoded = JSON.stringify(hits);
+  const rows = await Promise.all(ONE_HOP_SQL.map(async ({ via, sql }) => {
+    const { results } = await db.prepare(sql).bind(encoded, docId, encoded).all<Omit<Neighbour, "via">>();
+    return results.map((r) => ({ ...r, via }));
+  }));
+  const pos = new Map(hits.map((hit, i) => [hit, i]));
+  return rows.flat().sort((a, b) => VIA_ORDER.indexOf(a.via) - VIA_ORDER.indexOf(b.via)
+    || pos.get(a.from)! - pos.get(b.from)! || a.section.localeCompare(b.section));
 }
 
 /**

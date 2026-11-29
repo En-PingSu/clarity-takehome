@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { handle, type Env } from "../src/worker/index.js";
+import type { Db } from "../src/obs/db.js";
 import { DEMO_B_RUN_ID } from "../src/worker/live.js";
 import { REAL_AGREEMENTS } from "../src/worker/pages.js";
 import { DARK, FOOTER, LIGHT, PRODUCT, layout } from "../src/worker/ui.js";
@@ -14,6 +15,24 @@ import { DEMO_RUNS, buildSeedDb } from "../scripts/lib/demo-seed.js";
 import { REPO_ROOT } from "../src/world/load-node.js";
 
 const noFetch = { fetch: (async () => new Response(null, { status: 500 })) as typeof fetch, modelClient: () => { throw new Error("no model client on a page view"); } };
+
+/**
+ * D1 expands the queue's former link-table CTE once per UNION arm. With the demo's
+ * 301 link rows that exceeds SQLite's 500-term compound-select limit, though Node's
+ * SQLite accepts the unexpanded statement. Keep that D1 execution constraint in the
+ * page test while still using the generated demo seed.
+ */
+function d1CompoundLimit(db: Db, linkRows: number): Db {
+  return {
+    prepare(sql) {
+      const terms = (sql.match(/\bUNION\b/gi) ?? []).length + 1;
+      if (terms > 1 && terms * linkRows > 500) throw new Error("D1_ERROR: too many terms in compound SELECT: SQLITE_ERROR");
+      return db.prepare(sql);
+    },
+    batch: (statements) => db.batch(statements),
+    exec: (sql) => db.exec(sql),
+  };
+}
 /**
  * Wording that never belongs on a page: the build tooling's own words (base64 here, so the
  * words stay out of the repository's source as well as its pages).
@@ -27,6 +46,17 @@ function luminance(hex: string): number {
 const contrast = (a: string, b: string) => { const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
 describe("visual system", () => {
+  it("serves both B queue routes within D1's 500-term compound-select limit", async () => {
+    const { db } = await buildSeedDb();
+    const linkRows = Number((await db.prepare("SELECT COUNT(*) AS n FROM policy_links").first<{ n: number }>())!.n);
+    const env: Env = { DB: d1CompoundLimit(db, linkRows), DEMO_MODE: "1", LIVE_RUNS: "off" };
+    for (const path of ["/b/queue", "/b/queue?run=run-20261129T064707-b73d7f"]) {
+      const response = await handle(new Request(`http://x${path}`), env, noFetch);
+      expect(response.status, path).toBe(200);
+      expect(await response.text()).toContain("Clause links");
+    }
+  });
+
   it("renders every page with the one layout, no forbidden words, and the default B views on d5400a", async () => {
     const { db } = await buildSeedDb({ runs: DEMO_RUNS.filter((r) => /d5400a|5bd3dc|5fbc75/.test(r.path)) });
     const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
