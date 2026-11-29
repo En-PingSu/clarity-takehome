@@ -13,7 +13,8 @@
  *   2. today's failed attempts are under LIVE_AUTH_FAIL_LIMIT (429);
  *   3. the Turnstile token is verified server side with TURNSTILE_SECRET (403);
  *   4. the passcode matches DEMO_PASSCODE, compared in constant time (403);
- *   5. the deal is one of the bundled world's deals (400);
+ *   5. the deal is one of the bundled world's deals and the prototype is one of
+ *      LIVE_PROTOTYPES (400); for B, the seeded D1 clause index is present (503);
  *   6. this month's live spend plus this run's cap stays within MONTHLY_SPEND_CAP_USD (429);
  *   7. one unit of today's live-run counter is taken, within DAILY_LIVE_RUN_LIMIT (429).
  * Only then is a model client built from ANTHROPIC_API_KEY, and the run's own cap is
