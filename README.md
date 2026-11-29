@@ -394,7 +394,7 @@ The key is read only from the file named by `CLARITY_ENV_FILE`. It is never prin
   - p50 and p95 per model call;
   - plan coverage, first-pass valid, rescued and dropped findings, needs_human, refused drafts;
   - spend against the $6 task cap;
-  - one row per B run.
+  - one row per real B run, with that run's per-deal latency chart, plan coverage, p50 per deal and p95 per call under a Details toggle. B-mock runs are left out; `/b?run=<B-mock run id>` shows the latest real B run with a note linking to the mock run's trace.
 - The shared trace (`/runs/<id>`) and replay pages show B's plan, memory, disposition and coverage events.
 
 ## Prototype C: compliance reviewer of rep communications
