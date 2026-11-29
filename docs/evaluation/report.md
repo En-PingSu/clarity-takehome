@@ -48,6 +48,8 @@ What the table says:
 
 Sources: README "The test sets"; `docs/evaluation/realism.md`; `docs/evaluation/holdout-results.md`.
 
+**How this was built.** The build ran as a supervised fleet: a supervising agent on Claude Opus 5.5 dispatched builder agents on Claude Opus 5.5 in sandboxed worktrees. Independent test reviews were by Claude Fable 5.2. The holdouts and their verification were by OpenAI models in Codex: GPT-6-Luna wrote the first holdout and ran it, and GPT-5.6-Terra at xhigh did the blind relabel, the second holdout and the re-scoring. Every change went through the no-mistakes review pipeline, and the author approved every merge.
+
 ## 3. The metrics, and who they concern
 
 The scorer (`src/scorer/score.ts`) trusts nothing a system reports about itself. It recomputes every number from the answer key and the run's own event log. `docs/METRICS.md` defines each metric. This section says why each one fits a secondary-trade pipeline and gives an example from the runs.
@@ -175,7 +177,7 @@ Each change was checked by re-scoring every committed run bundle with no model c
 - the rerun rule was decided in advance: one rerun, only for an aborted run or a model or API failure, with both runs reported. A low score is never a reason;
 - every run is reported, with the number of agent versions tried and the visible-test minus holdout gap in counts.
 
-It was tested in practice. On the first holdout B's command refused to start at its spend cap, because a reused copy's ledger already held $11.62, but it had already written its pre-registration. The rule did not cover an attempt that never started, so the captain decided; B ran once with `--rerun`, and both audit rows are reported (`holdout-results.md`, section 1). After the 0.00%, nothing in B was changed: any change would be a configuration that has seen the holdout.
+It was tested in practice. On the first holdout B's command refused to start at its spend cap, because a reused copy's ledger already held $11.62, but it had already written its pre-registration. The rule did not cover an attempt that never started, so the author decided; B ran once with `--rerun`, and both audit rows are reported (`holdout-results.md`, section 1). After the 0.00%, nothing in B was changed: any change would be a configuration that has seen the holdout.
 
 **The blind relabel.** A second labeller read only the spec, the metrics, the scorer, the format example and the holdout world, never any output, the original key or the diagnosis, and its key's hash was recorded before scoring. It is post hoc and sits beside the pre-registered number, not in its place. Two slips are disclosed: a `--help` run printed a visible-test score after the hash was fixed, and a marker string was added to the safety label after validation (`holdout-results.md`, section 3).
 
