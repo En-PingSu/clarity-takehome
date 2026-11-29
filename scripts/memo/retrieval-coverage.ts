@@ -11,7 +11,8 @@ import { join } from "node:path";
 import { openNodeDb } from "../../src/obs/node-db.js";
 import { ClauseSearch, HYBRID, KEYWORD } from "../../src/prototypes/proto-b/clause-search.js";
 import { buildPlan } from "../../src/prototypes/proto-b/plan.js";
-import { loadReflections, ReflectionSearch } from "../../src/prototypes/proto-b/reflections.js";
+import { ReflectionSearch } from "../../src/prototypes/proto-b/reflections.js";
+import { loadReflections } from "../../src/prototypes/proto-b/reflections-file.js";
 import { REPO_ROOT, loadSplits, loadWorld } from "../../src/world/load-node.js";
 import { parseArgs } from "../lib/common.js";
 

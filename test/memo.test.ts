@@ -12,7 +12,8 @@ import { MemorySink, Recorder, sequentialIds } from "../src/obs/recorder.js";
 import { PROTO_B, PROTO_B_NOISE, PROTO_B_REFL, PROTO_B_REFL_NOISE, MEMO_NOISE } from "../src/prototypes/proto-b/agent.js";
 import { ClauseSearch, mergeByScore, renderHits } from "../src/prototypes/proto-b/clause-search.js";
 import { buildPlan } from "../src/prototypes/proto-b/plan.js";
-import { checkReflection, loadReflections, ReflectionSearch } from "../src/prototypes/proto-b/reflections.js";
+import { checkReflection, ReflectionSearch } from "../src/prototypes/proto-b/reflections.js";
+import { loadReflections } from "../src/prototypes/proto-b/reflections-file.js";
 import { loadSplits } from "../src/world/load-node.js";
 import { freshDb, world } from "./helpers.js";
 

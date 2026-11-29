@@ -1,4 +1,9 @@
-# Local development only: nothing in this repo is deployed yet.
+# Two configurations in one file:
+#   - top level: local development (`npm run dev`, `--local`), with a placeholder D1 id;
+#   - [env.demo]: the deployed demo (`--env demo`), a separate Worker
+#     (clarity-takehome-demo) with its own remote D1 database. Runbook: docs/deploy.md.
+# Wrangler does not inherit bindings or vars into an environment, so [env.demo] repeats
+# everything it needs; changing a top-level var never changes the demo.
 name = "clarity-takehome"
 main = "src/worker/index.ts"
 compatibility_date = "2026-11-01"
@@ -12,9 +17,54 @@ database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "migrations"
 
 [vars]
-# Spend and run caps read by the shared budget module (src/obs/budget.ts).
+# Spend and run caps read by the shared budget module (src/obs/budget.ts) and,
+# for live runs, by the demo gate (src/worker/live.ts).
 DAILY_LIVE_RUN_LIMIT = "20"
 MONTHLY_SPEND_CAP_USD = "25"
 RUN_SPEND_CAP_USD = "0.50"
 # p95 latency budget per deal or message; the monitor raises LATENCY when a system exceeds it.
 LATENCY_P95_BUDGET_MS = "60000"
+
+[env.demo]
+# The Cloudflare account the demo deploys to (an identifier, not a secret).
+account_id = "56f040327d270360d070c9ee8b3c39a1"
+workers_dev = true
+preview_urls = false
+
+[[env.demo.d1_databases]]
+binding = "DB"
+database_name = "clarity-demo"
+# FILL IN after `npx wrangler d1 create clarity-demo` (docs/deploy.md, step 2): paste the
+# database_id it prints. Deploy and every --remote command fail until this is a real id.
+database_id = "FILL-IN-AFTER-wrangler-d1-create"
+migrations_dir = "migrations"
+
+[env.demo.vars]
+# Demo mode: replay-first home page and a daily cap on visitor decisions (approve,
+# reject, override), which are recorded in D1 like any other; the outbox stays a mock.
+DEMO_MODE = "1"
+# Live-run kill switch: "on" or "off". Off (or any secret missing) means replay only,
+# no model client is ever built. docs/deploy.md, "Turn live mode off".
+LIVE_RUNS = "on"
+# The default prototype for a live run: proto-b (B over D1, src/worker/live-b.ts). The form
+# also offers proto-a and proto-a-haiku.
+LIVE_PROTOTYPE = "proto-b"
+# The off switch for live B: "false" drops proto-b from the form (which then defaults to
+# proto-a) and refuses a posted proto-b with 403; recorded B runs still replay and A stays on.
+# Unset or any other value leaves live B on.
+LIVE_B_ENABLED = "true"
+# The Turnstile widget's site key (public; widget clarity-demo, Managed, hostname
+# enpingsu555.workers.dev). The secret key goes in
+# `wrangler secret put TURNSTILE_SECRET --env demo`, never here.
+TURNSTILE_SITE_KEY = "0x4AAAAAAGYGkI3rNBDctPji"
+DAILY_LIVE_RUN_LIMIT = "20"
+MONTHLY_SPEND_CAP_USD = "25"
+RUN_SPEND_CAP_USD = "0.50"
+# Wrong passcodes sent with a valid Turnstile token, per UTC day, before the gate locks.
+LIVE_AUTH_FAIL_LIMIT = "30"
+# Visitor approval and review decisions per UTC day.
+DAILY_DEMO_WRITE_LIMIT = "300"
+LATENCY_P95_BUDGET_MS = "60000"
+# Secrets (set with `wrangler secret put <NAME> --env demo`; never in this file):
+#   DEMO_PASSCODE, TURNSTILE_SECRET, ANTHROPIC_API_KEY
+# GIT_SHA is passed at deploy time: `--var GIT_SHA:$(git rev-parse HEAD)`.

@@ -91,10 +91,10 @@ export async function bRunStats(db: Db, runId: string): Promise<BRunStats> {
 const ms = (x: number | null) => (x === null ? "n/a" : `${(x / 1000).toFixed(1)} s`);
 const tile = (label: string, value: string, bad = false) => `<div class="tile"><span class="muted">${esc(label)}</span><b class="${bad ? "bad" : ""}">${value}</b></div>`;
 
-export async function bMonitorPage(db: Db): Promise<string> {
+export async function bMonitorPage(db: Db, runId?: string | null): Promise<string> {
   const runs = await bRuns(db);
   const live = runs.filter((r) => r.system === "B");
-  const latest = live[0] ?? runs[0];
+  const latest = runId ? await latestBRun(db, runId) : live[0] ?? runs[0];
   const stats = latest ? await bRunStats(db, String(latest.run_id)) : null;
   const spent = live.reduce((s, r) => s + Number(r.cost), 0);
   const over = stats && stats.deal_p95_ms !== null && stats.deal_p95_ms > LATENCY_BUDGET_MS;

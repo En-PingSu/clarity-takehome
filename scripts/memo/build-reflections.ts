@@ -28,7 +28,8 @@ import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
 import { costUsd, normalizeUsage } from "../../src/obs/pricing.js";
-import { checkReflection, loadReflections, REFLECTIONS_VERSION, reflectionsPath, type Reflection, type ReflectionFile, type ReflectionStep } from "../../src/prototypes/proto-b/reflections.js";
+import { checkReflection, REFLECTIONS_VERSION, type Reflection, type ReflectionFile, type ReflectionStep } from "../../src/prototypes/proto-b/reflections.js";
+import { loadReflections, reflectionsPath } from "../../src/prototypes/proto-b/reflections-file.js";
 import { loadWorld } from "../../src/world/load-node.js";
 import type { IssuerPolicy } from "../../src/world/types.js";
 import { RUNS_DIR, parseArgs } from "../lib/common.js";

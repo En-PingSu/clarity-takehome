@@ -12,14 +12,12 @@
  * Every reflection names the clauses it came from, so a finding still cites the real
  * clause text. This file holds the code checks that every reflection must pass
  * (sources exist, the answer is supported by its source clauses, the question can be
- * read alone) and the FTS5 search over the pairs.
+ * read alone) and the FTS5 search over the pairs. It imports nothing Node-only, so the
+ * Worker can bundle B; the file loader is reflections-file.ts.
  */
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import type { Db } from "../../obs/db.js";
 import type { IssuerPolicy } from "../../world/types.js";
 import type { World } from "../../world/world.js";
-import { REPO_ROOT } from "../../world/load-node.js";
 import { ftsQuery, type ClauseHit } from "./clause-search.js";
 
 export type ReflectionStep = "direct" | "indirect" | "merged" | "entity" | "cross";
@@ -48,11 +46,7 @@ export interface ReflectionFile {
 }
 
 export const REFLECTIONS_VERSION = "v1";
-export const reflectionsPath = (version = REFLECTIONS_VERSION) => join(REPO_ROOT, "data", "reflections", version, "reflections.json");
-
-export function loadReflections(version = REFLECTIONS_VERSION): ReflectionFile {
-  return JSON.parse(readFileSync(reflectionsPath(version), "utf8")) as ReflectionFile;
-}
+// Reading the reflection file from disk is Node-only: reflections-file.ts (reflectionsPath, loadReflections).
 
 // ---- code checks -------------------------------------------------------------------
 
