@@ -224,15 +224,17 @@ export interface DealVerdictInput {
   asOf: string;
 }
 
+/** ROFR deadline issues whose rationale restates the verdict's own deadline; the verdict shows their label instead. */
+const DEADLINE_ISSUES = new Set(["T2", "T4"]);
+
 /** A recorded-data summary: no new model output is generated for the queue verdict. */
 export function dealVerdict({ findings, needsHuman = false, deadline = null, asOf }: DealVerdictInput): string {
   const top = [...findings].sort((a, b) => severityRank(a.severity) - severityRank(b.severity))[0];
-  const summary = top?.rationale?.trim().replace(/[.]+$/, "") ?? "";
+  const summary = deadline?.date && top && DEADLINE_ISSUES.has(top.issue_type) ? "" : top?.rationale?.trim().replace(/[.]+$/, "") ?? "";
   const issue = summary || (top ? issueLabel(top.issue_type) : needsHuman ? "Needs a person to review" : "No issues found");
   if (!deadline) return issue;
   const tail = /^[A-Z](?![A-Z0-9])/.test(issue) ? `${issue.charAt(0).toLowerCase()}${issue.slice(1)}` : issue;
-  const facts = tail.replace(/(?:true )?ROFR end \d{4}-\d{2}-\d{2},? \d+ business days? away;?\s*/i, "").trim().replace(/^;\s*/, "");
-  return facts ? `${deadlinePhrase(deadline, asOf, findings.length > 0)}; ${facts}` : deadlinePhrase(deadline, asOf, findings.length > 0);
+  return `${deadlinePhrase(deadline, asOf, findings.length > 0)}; ${tail}`;
 }
 
 export async function bDealPanes(db: Db, runId: string, entity: string): Promise<string> {

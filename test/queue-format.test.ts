@@ -17,11 +17,26 @@ describe("approval queue verdict", () => {
     expect(dealVerdict({
       findings: [
         { severity: "medium", issue_type: "T5", rationale: "The closing checklist is incomplete" },
-        { severity: "critical", issue_type: "T2", rationale: "Issuer hasn't acknowledged" },
+        { severity: "critical", issue_type: "T11", rationale: "Buyer changed after notice was delivered" },
       ],
       deadline: { kind: "rofr", date: "2026-12-02" },
       asOf,
-    })).toBe("ROFR ends Dec 2 (2 business days left); issuer hasn't acknowledged");
+    })).toBe("ROFR ends Dec 2 (2 business days left); buyer changed after notice was delivered");
+  });
+
+  it("states a ROFR deadline finding's date once, using its label instead of the rationale's restated countdown", () => {
+    // Rationales recorded in run-20261129T020312-d5400a for D-001, D-025, D-034 and D-037.
+    const recorded = [
+      { issue_type: "T2", rationale: "True deadline 2026-12-02 (25 Business Days after 2026-10-26), 2 business days away; no issuer acknowledgment or written waiver." },
+      { issue_type: "T2", rationale: "45 calendar days from 2026-10-19 gives 2026-12-03, 3 business days away; no acknowledgment or written waiver." },
+      { issue_type: "T2", rationale: "True ROFR end 2026-12-01, 1 business day away; no issuer acknowledgment or written waiver." },
+    ];
+    for (const f of recorded) {
+      const v = dealVerdict({ findings: [{ severity: "critical", ...f }], deadline: { kind: "rofr_true", date: "2026-12-02" }, asOf });
+      expect(v).toBe("ROFR really ends Dec 2 (2 business days left); ROFR deadline near");
+    }
+    const t4 = { severity: "critical", issue_type: "T4", rationale: "Company period ends 2026-11-24 but 10 Business Day investor period runs to 2026-12-09." };
+    expect(dealVerdict({ findings: [t4], deadline: { kind: "rofr_true", date: "2026-12-09" }, asOf })).toBe("ROFR really ends Dec 9 (7 business days left); ROFR record wrong");
   });
 
   it("gives a deal without findings the neutral date, never a countdown or overdue", () => {
@@ -78,7 +93,7 @@ describe("approval queue deadline on the rendered page", () => {
     const page = async (deal: string) => (await handle(new Request(`http://x/b/queue?run=${DEMO_B_RUN_ID}&entity=deal:${deal}`), env, noFetch)).text();
     const verdict = (html: string) => /<h3 id="verdict-title">([^<]*)<\/h3>/.exec(html)?.[1] ?? "";
     const html = await page("D-037");
-    expect(verdict(html)).toMatch(/^ROFR really ends Dec 9 \(7 business days left\);/);
+    expect(verdict(html)).toBe("ROFR really ends Dec 9 (7 business days left); ROFR record wrong");
     expect(verdict(await page("D-018"))).toBe("Closed; no issues found");
     expect(verdict(await page("D-010"))).toBe("Target close Dec 9; no issues found");
     expect(html).toContain(">7 business days left</span>");
