@@ -9,7 +9,7 @@ import { esc, scorecardTable } from "../scorer/html.js";
 import type { Scorecard } from "../scorer/score.js";
 import type { MonitorSnapshot } from "./queries.js";
 import { alert, emptyState, fmtS, latencyChart, layout, linkBtn, meter, pageHead, pill, stat, stats, tourBar } from "./ui.js";
-import { agentName, runName, splitName, type RunIdentity } from "./run-labels.js";
+import { agentName, runIdentities, runName, SOURCE_SET_SQL, splitName } from "./run-labels.js";
 
 export { layout } from "./ui.js";
 
@@ -129,7 +129,7 @@ ${stats([
   ])}</section>
 <div class="grid-2 section">
 <section class="panel" aria-labelledby="lat"><div class="panel-head"><h2 id="lat">Latency by system</h2><code class="small">Middle (p50) ${fmtS(s.latency_p50_ms)} · slowest 5% (p95) ${fmtS(s.latency_p95_ms)}</code></div>
-<div class="pad">${lat.length ? latencyChart(lat.map((x) => ({ label: x.system, p50: x.p50_ms, p95: x.p95_ms })), s.latency_budget_ms, "Latency per entity by system, last 24 hours") : `<p class="muted">No entity finished in the last 24 hours.</p>`}
+<div class="pad">${lat.length ? latencyChart(lat.map((x) => ({ label: agentName(x.system), p50: x.p50_ms, p95: x.p95_ms })), s.latency_budget_ms, "Latency per entity by system, last 24 hours") : `<p class="muted">No entity finished in the last 24 hours.</p>`}
 <p class="small muted" style="margin-top:8px">“Middle” is the typical result (p50); “slowest 5%” is p95. The alert fires when the slowest 5% pass the ${fmtS(s.latency_budget_ms)} budget.</p></div>
 ${lat.length ? `<div class="scroll"><table><thead><tr><th>System</th><th class="num-r">Entities</th><th class="num-r">Typical</th><th class="num-r">Slowest 5%</th><th class="num-r">Slowest 5% per call</th></tr></thead><tbody>
 ${lat.map((x) => `<tr><td>${esc(agentName(x.system))}</td><td class="num-r">${x.entities}</td><td class="num-r">${x.p50_ms === null ? "n/a" : `${x.p50_ms} ms`}</td><td class="num-r ${x.p95_ms !== null && x.p95_ms > s.latency_budget_ms ? "bad" : ""}">${x.p95_ms === null ? "n/a" : `${x.p95_ms} ms`}</td><td class="num-r">${x.model_call_p95_ms === null ? "n/a" : `${x.model_call_p95_ms} ms`}</td></tr>`).join("")}</tbody></table></div>` : ""}
@@ -160,7 +160,7 @@ ${s.entities_not_reviewed_24h.length ? `<section class="section"><details class=
 export async function runsPage(db: Db): Promise<string> {
   const { results } = await db.prepare(`SELECT r.*, (SELECT COUNT(*) FROM entity_runs e WHERE e.run_id = r.run_id) AS entities,
       (SELECT COUNT(*) FROM findings f WHERE f.run_id = r.run_id) AS findings,
-      (SELECT COALESCE(SUM(cost_usd), 0) FROM model_calls m WHERE m.run_id = r.run_id) AS cost
+      (SELECT COALESCE(SUM(cost_usd), 0) FROM model_calls m WHERE m.run_id = r.run_id) AS cost, ${SOURCE_SET_SQL}
     FROM runs r ORDER BY started_at DESC LIMIT 100`).all<Record<string, string | number>>();
   return layout("Runs", `${pageHead({ label: "Recorded runs", title: "Runs", lede: "Every run of every system, newest first. Open one for its trace: every model call, tool call, finding and draft per deal or message.", aside: `${results.length} run${results.length === 1 ? "" : "s"} · <a href="/replay">Replay</a>` })}
 <div class="panel scroll"><table><thead><tr><th>Run</th><th>System</th><th>Mode</th><th>Split</th><th>Model</th><th>Status</th><th class="num-r">Entities</th><th class="num-r">Findings</th><th class="num-r">Cost</th><th>Started</th></tr></thead><tbody>
@@ -195,7 +195,7 @@ function eventLine(e: EvRow): string {
 }
 
 export async function tracePage(db: Db, runId: string): Promise<string | null> {
-  const run = await db.prepare("SELECT * FROM runs WHERE run_id = ?").bind(runId).first<Record<string, string>>();
+  const run = await db.prepare(`SELECT r.*, ${SOURCE_SET_SQL} FROM runs r WHERE r.run_id = ?`).bind(runId).first<Record<string, string>>();
   if (!run) return null;
   const { results: spans } = await db.prepare("SELECT * FROM entity_runs WHERE run_id = ? ORDER BY started_at").bind(runId).all<Record<string, string | number>>();
   const { results: evs } = await db.prepare("SELECT * FROM events WHERE run_id = ? ORDER BY seq").bind(runId).all<EvRow>();
@@ -207,7 +207,8 @@ export async function tracePage(db: Db, runId: string): Promise<string | null> {
   }
   const isB = run.system === "B" || run.system === "B-mock";
   const ok = spans.filter((s) => s.status === "ok").length;
-  return layout(`Trace ${runName(run)}`, `${pageHead({ label: `Recorded run · ${esc(agentName(run.system))} · ${esc(run.mode)}`, title: runName(run), lede: `<span class="small muted">Run id: <code>${esc(runId)}</code></span>`, aside: `<div class="row">${linkBtn(`/replay/${runId}`, "Replay saved results")}${isB ? linkBtn(`/b/queue?run=${runId}`, "Open in the queue") : ""}</div>` })}
+  const name = runName(run, await runIdentities(db));
+  return layout(`Trace ${name}`, `${pageHead({ label: `Recorded run · ${esc(agentName(run.system))} · ${esc(run.mode)}`, title: esc(name), lede: `<span class="small muted">Run id: <code>${esc(runId)}</code></span>`, aside: `<div class="row">${linkBtn(`/replay/${runId}`, "Replay saved results")}${isB ? linkBtn(`/b/queue?run=${runId}`, "Open in the queue") : ""}</div>` })}
 ${run.error ? alert("crit", `<b>${esc(run.status)}</b> ${esc(run.error)}`) : ""}
 ${stats([
     stat(esc(run.status), "Status", run.status === "ok" ? "good" : run.status === "running" ? "" : "crit"),
@@ -262,7 +263,7 @@ ${results.length ? stats([stat(String(n("pending_approval")), "Awaiting a human"
 }
 
 export async function replayIndex(db: Db): Promise<string> {
-  const { results } = await db.prepare("SELECT run_id, system, split, model, status, started_at FROM runs ORDER BY started_at DESC LIMIT 100").all<Record<string, string>>();
+  const { results } = await db.prepare(`SELECT r.run_id, r.system, r.split, r.model, r.status, r.started_at, ${SOURCE_SET_SQL} FROM runs r ORDER BY r.started_at DESC LIMIT 100`).all<Record<string, string>>();
   return layout("Replay", `${pageHead({ label: "Replay", title: "Replay saved results", lede: "Saved results, played back event by event. Replay makes no model calls and costs nothing." })}
 <div class="panel scroll"><table><thead><tr><th>Run</th><th>System</th><th>Split</th><th>Model</th><th>Status</th><th>Started</th></tr></thead><tbody>
 ${results.map((r) => `<tr><td><a href="/replay/${esc(r.run_id)}" title="${esc(r.run_id)}">${esc(runName(r, results))}</a></td><td>${esc(agentName(r.system))}</td><td>${esc(splitName(r))}</td><td><code>${esc(r.model)}</code></td><td>${pill(r.status)}</td><td><code>${esc(r.started_at)}</code></td></tr>`).join("") || `<tr><td colspan="6" class="muted">No recorded runs.</td></tr>`}
@@ -272,8 +273,10 @@ ${results.map((r) => `<tr><td><a href="/replay/${esc(r.run_id)}" title="${esc(r.
 export async function replayPage(db: Db, runId: string): Promise<string | null> {
   const { results: evs } = await db.prepare("SELECT * FROM events WHERE run_id = ? ORDER BY seq").bind(runId).all<EvRow>();
   if (!evs.length) return null;
-  const run = await db.prepare("SELECT run_id, system, split, started_at FROM runs WHERE run_id = ?").bind(runId).first<RunIdentity>();
-  return layout(`Replay ${run ? runName(run) : runId}`, `${pageHead({ label: "Replay · saved results, no model calls", title: run ? runName(run) : "Replay", lede: `<span class="small muted">Run id: <code>${esc(runId)}</code></span>`, aside: linkBtn(`/runs/${runId}`, "Open the trace") })}
+  const runs = await runIdentities(db);
+  const run = runs.find((x) => x.run_id === runId);
+  const name = run ? runName(run, runs) : null;
+  return layout(`Replay ${name ?? runId}`, `${pageHead({ label: "Replay · saved results, no model calls", title: name ? esc(name) : "Replay", lede: `<span class="small muted">Run id: <code>${esc(runId)}</code></span>`, aside: linkBtn(`/runs/${runId}`, "Open the trace") })}
 <div class="panel pad" style="margin-bottom:14px"><div class="row">
 <button class="btn" id="prev" type="button"><span>← Previous</span></button><button class="btn teal" id="next" type="button"><span>Next</span><i aria-hidden="true">→</i></button><button class="btn" id="all" type="button"><span>Show all</span></button>
 <label style="flex:1 1 200px;display:flex;align-items:center;gap:10px"><span class="sr-only">Step</span><input id="step" type="range" min="1" max="${evs.length}" value="1" style="flex:1"></label><code id="pos" aria-live="polite">1 / ${evs.length}</code></div></div>
@@ -291,8 +294,8 @@ export async function scorecardIndex(db: Db, tour = false): Promise<string> {
   const body = results.map((r) => {
     const sc = JSON.parse(r.json) as Scorecard;
     const name = r.name === "ts-visible-test" ? "Visible test · transaction services" : r.name === "cc-visible-test" ? "Visible test · compliance" : r.name === "holdout-1-ts" ? "First holdout (unseen, pre-registered)" : r.name === "holdout-2-ts" ? "Second holdout (unseen)" : r.name;
-    return `<section class="section" aria-labelledby="sc-${esc(r.name)}"><div class="section-title"><h2 id="sc-${esc(r.name)}">${esc(name)}</h2><span class="small muted">${esc(splitName({ split: sc.split, started_at: r.name.includes("holdout-1") ? "2026-11-29T04:00:00Z" : undefined }))} · recorded evaluation</span></div>
-<p class="small muted">Evaluation details and answer-key version are available in each run’s trace.</p>
+    return `<section class="section" aria-labelledby="sc-${esc(r.name)}"><div class="section-title"><h2 id="sc-${esc(r.name)}">${esc(name)}</h2><span class="small muted">${esc(splitName({ split: sc.split, source_set: r.name }))} · recorded evaluation</span></div>
+<p class="small muted">Answer key <code>${esc(sc.answer_key.path)}</code> (<code>${esc(sc.answer_key.sha256.slice(0, 12))}</code>) · scorer <code>${esc(sc.scorer_version)}</code> · loaded <code>${esc(r.created_at)}</code></p>
 ${sc.warnings.length ? alert("warn", sc.warnings.map(esc).join("<br>")) : ""}<div class="panel scroll">${scorecardTable(sc, agentName)}</div></section>`;
   }).join("");
   return layout("Scorecard", `${pageHead({ label: "Evaluation", title: "Scorecard", lede: "The rules baseline and the prototypes, scored the same way by one deterministic scorer. Net score charges each false flag like a missed medium issue, and is 0 when a safety gate fails." })}

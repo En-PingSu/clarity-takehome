@@ -22,7 +22,7 @@ import { oneHop, type Via } from "../graph/link-table.js";
 import { bundledWorld } from "../world/bundled.js";
 import { draftCard } from "./pages.js";
 import { alert, emptyState, fmtS, latencyChart, latencySpark, layout, linkBtn, meter, pageHead, pill, PRODUCT, stat, stats, tone, tourBar } from "./ui.js";
-import { agentName, runName, shortRunName, splitName } from "./run-labels.js";
+import { agentName, runIdentities, runName, shortRunName, SOURCE_SET_SQL } from "./run-labels.js";
 
 export const LATENCY_BUDGET_MS = 60_000;
 export const TASK_SPEND_CAP_USD = 6;
@@ -50,7 +50,7 @@ async function bRuns(db: Db, limit = 20): Promise<Row[]> {
   const { results } = await db.prepare(`SELECT r.run_id, r.system, r.split, r.model, r.prompt_version, r.status, r.started_at, r.git_sha,
       (SELECT COALESCE(SUM(cost_usd), 0) FROM model_calls m WHERE m.run_id = r.run_id) AS cost,
       (SELECT COUNT(*) FROM entity_runs e WHERE e.run_id = r.run_id) AS entities,
-      (SELECT COUNT(*) FROM findings f WHERE f.run_id = r.run_id) AS findings
+      (SELECT COUNT(*) FROM findings f WHERE f.run_id = r.run_id) AS findings, ${SOURCE_SET_SQL}
     FROM runs r WHERE r.system IN (${B_SYSTEMS.map(() => "?").join(", ")}) ORDER BY r.started_at DESC LIMIT ?`).bind(...B_SYSTEMS, limit).all<Row>();
   return results;
 }
@@ -136,9 +136,9 @@ ${stats([stat(String(stats0.rescued_by_retry), "Rescued by the one retry"), stat
 <p class="small muted" style="margin:0">Spend counts B's recorded runs (not B-mock). The SPEND alert fires above 80% of the cap.</p>
 </div></section>
 </div>` : emptyState(`No B runs loaded. <code>npm run agent -- --prototype proto-b --split dev</code> then <code>npm run db:load</code>.`)}
-<section class="section panel" aria-labelledby="bruns"><div class="panel-head"><h2 id="bruns">B runs</h2><span class="small muted">Open a run for its per-deal chart, coverage and call details.</span></div>
+<section class="section panel" aria-labelledby="bruns"><div class="panel-head"><h2 id="bruns">B runs</h2><span class="small muted">Expand a run for its per-deal chart, plan coverage and timings.</span></div>
 <div class="scroll"><table><thead><tr><th>Run</th><th>Status</th><th class="num-r">Deals</th><th class="num-r">Findings</th><th class="num-r">First pass</th><th class="num-r">Rescued</th><th class="num-r">Dropped</th><th class="num-r">Slowest 5%</th><th class="num-r">Cost</th></tr></thead><tbody>
-${rows.map(({ r, s }) => `<tr><td><a href="/runs/${esc(r.run_id)}" title="${esc(r.run_id)}">${esc(runName(r, runs))}</a></td><td>${pill(r.status)}</td><td class="num-r">${r.entities}</td><td class="num-r">${r.findings}</td>
+${rows.map(({ r, s, lat }) => `<tr><td><a href="/runs/${esc(r.run_id)}" title="${esc(r.run_id)}">${esc(runName(r, runs))}</a><details class="small"><summary>Details</summary><div class="stack" style="gap:6px;margin-top:6px">${latencySpark(lat, LATENCY_BUDGET_MS, `${runName(r, runs)} latency per deal`)}<span>Plan coverage ${s.dispositioned}/${s.checks} · typical ${fmtS(s.deal_p50_ms)} per deal · slowest 5% per call ${fmtS(s.call_p95_ms)}</span></div></details></td><td>${pill(r.status)}</td><td class="num-r">${r.entities}</td><td class="num-r">${r.findings}</td>
 <td class="num-r">${s.first_pass_valid}</td><td class="num-r">${s.rescued_by_retry}</td><td class="num-r">${s.dropped}</td><td class="num-r ${s.deal_p95_ms !== null && s.deal_p95_ms > LATENCY_BUDGET_MS ? "bad" : ""}">${fmtS(s.deal_p95_ms)}</td><td class="num-r">$${Number(r.cost).toFixed(4)}</td></tr>`).join("") || `<tr><td colspan="9" class="muted">None.</td></tr>`}
 </tbody></table></div></section>`, { nav: "b" });
 }
@@ -151,8 +151,8 @@ function highlight(text: string, quote: string): string {
 }
 
 async function latestBRun(db: Db, runId?: string | null): Promise<Row | null> {
-  if (runId) return db.prepare("SELECT * FROM runs WHERE run_id = ?").bind(runId).first<Row>();
-  return db.prepare(`SELECT * FROM runs WHERE system IN (${B_SYSTEMS.map(() => "?").join(", ")}) ORDER BY CASE system WHEN 'B' THEN 0 ELSE 1 END, started_at DESC LIMIT 1`).bind(...B_SYSTEMS).first<Row>();
+  if (runId) return db.prepare(`SELECT r.*, ${SOURCE_SET_SQL} FROM runs r WHERE r.run_id = ?`).bind(runId).first<Row>();
+  return db.prepare(`SELECT r.*, ${SOURCE_SET_SQL} FROM runs r WHERE r.system IN (${B_SYSTEMS.map(() => "?").join(", ")}) ORDER BY CASE r.system WHEN 'B' THEN 0 ELSE 1 END, r.started_at DESC LIMIT 1`).bind(...B_SYSTEMS).first<Row>();
 }
 
 /** How each one-hop link reads in the panel, in the link table's order. */
@@ -252,8 +252,10 @@ ${human?.reasons?.length ? alert("warn", `<b>Needs a human</b><br>${human.reason
 </aside>`;
 }
 
-export interface QueueItem { entity: string; status: string; draft_status: string | null; pending: number; findings: number; critical: number; top_severity: string | null; top_issue: string | null; deal: string; deadline: string | null; issuer: string; needs_human: boolean }
+export interface QueueItem { entity: string; status: string; draft_statuses: string[]; pending: number; findings: number; critical: number; top_severity: string | null; top_issue: string | null; deal: string; deadline: string | null; issuer: string; needs_human: boolean }
 export interface QueueFilters { sort?: string | null; severity?: string | null; issue?: string | null; status?: string | null; deal?: string | null }
+
+const DRAFT_STATUSES: [string, string][] = [["pending_approval", "awaiting approval"], ["snoozed", "snoozed"], ["sent", "approved / sent"], ["rejected", "rejected"]];
 
 const severityRank = (s: unknown) => {
   const n = ["critical", "high", "medium", "low"].indexOf(String(s));
@@ -265,7 +267,7 @@ export function filterQueueItems(items: QueueItem[], filters: QueueFilters = {})
   const filtered = items.filter((x) =>
     (!filters.severity || x.top_severity === filters.severity) &&
     (!filters.issue || x.top_issue === filters.issue) &&
-    (!filters.status || x.draft_status === filters.status) &&
+    (!filters.status || x.draft_statuses.includes(filters.status)) &&
     (!needle || `${x.deal} ${x.issuer}`.toLowerCase().includes(needle)),
   );
   return filtered.sort((a, b) => {
@@ -283,7 +285,7 @@ export async function bQueuePage(db: Db, opts: { run?: string | null; entity?: s
       (SELECT COUNT(*) FROM drafts d WHERE d.run_id = e.run_id AND d.entity = e.entity AND d.status = 'pending_approval') AS pending,
       (SELECT COUNT(*) FROM findings f WHERE f.run_id = e.run_id AND f.entity = e.entity) AS findings,
       (SELECT COUNT(*) FROM findings f WHERE f.run_id = e.run_id AND f.entity = e.entity AND f.severity = 'critical') AS critical,
-      (SELECT d.status FROM drafts d WHERE d.run_id = e.run_id AND d.entity = e.entity ORDER BY d.ts DESC LIMIT 1) AS draft_status,
+      (SELECT group_concat(DISTINCT d.status) FROM drafts d WHERE d.run_id = e.run_id AND d.entity = e.entity) AS draft_statuses,
       (SELECT f.severity FROM findings f WHERE f.run_id = e.run_id AND f.entity = e.entity ORDER BY CASE f.severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END, f.ts LIMIT 1) AS top_severity,
       (SELECT f.issue_type FROM findings f WHERE f.run_id = e.run_id AND f.entity = e.entity ORDER BY CASE f.severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END, f.ts LIMIT 1) AS top_issue
     FROM entity_runs e WHERE e.run_id = ? ORDER BY critical DESC, pending DESC, findings DESC, e.entity`).bind(runId).all<Row>();
@@ -293,7 +295,7 @@ export async function bQueuePage(db: Db, opts: { run?: string | null; entity?: s
     const id = String(e.entity).replace("deal:", "");
     const deal = w.deal(String(e.entity));
     const issuer = deal ? w.issuer(deal.issuer_id)?.name ?? "" : "";
-    return { entity: String(e.entity), status: String(e.status), draft_status: e.draft_status ? String(e.draft_status) : null, pending: Number(e.pending), findings: Number(e.findings), critical: Number(e.critical), top_severity: e.top_severity ? String(e.top_severity) : null, top_issue: e.top_issue ? String(e.top_issue) : null, deal: id, issuer, deadline: deal?.rofr_deadline_recorded ?? deal?.target_close_date ?? null, needs_human: human.has(String(e.entity)) };
+    return { entity: String(e.entity), status: String(e.status), draft_statuses: e.draft_statuses ? String(e.draft_statuses).split(",") : [], pending: Number(e.pending), findings: Number(e.findings), critical: Number(e.critical), top_severity: e.top_severity ? String(e.top_severity) : null, top_issue: e.top_issue ? String(e.top_issue) : null, deal: id, issuer, deadline: deal?.rofr_deadline_recorded ?? deal?.target_close_date ?? null, needs_human: human.has(String(e.entity)) };
   });
   const shown = filterQueueItems(all, opts);
   const critical = shown.find((e) => e.top_severity === "critical") ?? all.find((e) => e.top_severity === "critical");
@@ -316,9 +318,9 @@ export async function bQueuePage(db: Db, opts: { run?: string | null; entity?: s
     return `<li><a href="${esc(href)}"${e.entity === sel ? ` aria-current="true"` : ""} hx-get="/b/queue/deal?run=${esc(runId)}&entity=${esc(e.entity)}" hx-target="#panes" hx-push-url="${esc(href)}">
 <span class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>${esc(id)}${e.issuer ? ` <span class="iss">${esc(e.issuer)}</span>` : ""}</b>${top}</span><span class="small muted">${bits}</span></a></li>`;
   }).join("");
-  return layout("B approval queue", `${pageHead({ label: "B · Deal monitor (submitted)", title: "Approval queue", lede: `<a href="/runs/${esc(runId)}" title="${esc(runId)}">${esc(runName(run))}</a> · ${esc(agentName(String(run.system)))}. Nothing is sent without a person: approve, edit, reject or snooze each draft.`, aside: linkBtn("/b", "B monitor") })}
+  return layout("B approval queue", `${pageHead({ label: "B · Deal monitor (submitted)", title: "Approval queue", lede: `<a href="/runs/${esc(runId)}" title="${esc(runId)}">${esc(runName(run, await runIdentities(db)))}</a> · ${esc(agentName(String(run.system)))}. Nothing is sent without a person: approve, edit, reject or snooze each draft.`, aside: linkBtn("/b", "B monitor") })}
 ${opts.tour === "1" ? tourBar(1, "Start in the approval queue: urgent deal issues come first, and every draft waits for a human decision.", "/", query({ tour: "2", entity: String(critical?.entity ?? "") })) : opts.tour === "2" ? tourBar(2, "Inspect this representative critical deal: read the evidence and cited policy clause before deciding on its draft.", query({ tour: "1", entity: null }), "/scorecard?tour=3") : ""}
-<form class="panel pad" method="get" action="/b/queue" style="margin-bottom:18px"><input type="hidden" name="run" value="${esc(runId)}"><div class="row" style="align-items:end"><label class="field" style="flex:1 1 180px"><span>Find a deal</span><input name="deal" value="${esc(opts.deal ?? "")}" placeholder="Deal ID or issuer"></label><label class="field"><span>Severity</span><select name="severity"><option value="">All severities</option>${severities.map((x) => `<option${opts.severity === x ? " selected" : ""}>${esc(x)}</option>`).join("")}</select></label><label class="field"><span>Issue type</span><select name="issue"><option value="">All issue types</option>${issues.map((x) => `<option${opts.issue === x ? " selected" : ""}>${esc(x)}</option>`).join("")}</select></label><label class="field"><span>Draft status</span><select name="status"><option value="">All statuses</option>${["pending_approval", "approved", "rejected"].map((x) => `<option${opts.status === x ? " selected" : ""} value="${x}">${x.replace("_", " ")}</option>`).join("")}</select></label><label class="field"><span>Sort</span><select name="sort"><option value="urgency"${!opts.sort || opts.sort === "urgency" ? " selected" : ""}>Urgency / severity</option><option value="deadline"${opts.sort === "deadline" ? " selected" : ""}>Deadline soonest</option><option value="deal"${opts.sort === "deal" ? " selected" : ""}>Deal</option></select></label><button class="btn teal"><span>Apply</span><i aria-hidden="true">→</i></button>${active ? `<a class="btn" href="/b/queue?run=${esc(runId)}"><span>Clear filters</span></a>` : ""}</div></form>
+<form class="panel pad" method="get" action="/b/queue" style="margin-bottom:18px"><input type="hidden" name="run" value="${esc(runId)}"><div class="row" style="align-items:end"><label class="field" style="flex:1 1 180px"><span>Find a deal</span><input name="deal" value="${esc(opts.deal ?? "")}" placeholder="Deal ID or issuer"></label><label class="field"><span>Severity</span><select name="severity"><option value="">All severities</option>${severities.map((x) => `<option${opts.severity === x ? " selected" : ""}>${esc(x)}</option>`).join("")}</select></label><label class="field"><span>Issue type</span><select name="issue"><option value="">All issue types</option>${issues.map((x) => `<option${opts.issue === x ? " selected" : ""}>${esc(x)}</option>`).join("")}</select></label><label class="field"><span>Draft status</span><select name="status"><option value="">All statuses</option>${DRAFT_STATUSES.map(([x, label]) => `<option${opts.status === x ? " selected" : ""} value="${x}">${label}</option>`).join("")}</select></label><label class="field"><span>Sort</span><select name="sort"><option value="urgency"${!opts.sort || opts.sort === "urgency" ? " selected" : ""}>Urgency / severity</option><option value="deadline"${opts.sort === "deadline" ? " selected" : ""}>Deadline soonest</option><option value="deal"${opts.sort === "deal" ? " selected" : ""}>Deal</option></select></label><button class="btn teal"><span>Apply</span><i aria-hidden="true">→</i></button>${active ? `<a class="btn" href="/b/queue?run=${esc(runId)}"><span>Clear filters</span></a>` : ""}</div></form>
 <div class="fq">
 <nav class="panel fq-list" aria-label="Deals"><div class="panel-head"><h2>Deals</h2><span class="small muted">${shown.length} of ${all.length} items · ${action} need action</span></div><ul>${list || `<li class="pad muted">No deals match these filters. <a href="/b/queue?run=${esc(runId)}">Clear filters</a>.</li>`}</ul></nav>
 <div id="panes" style="display:contents">${sel ? await bDealPanes(db, runId, sel) : ""}</div>

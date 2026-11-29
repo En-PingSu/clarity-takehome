@@ -14,8 +14,18 @@ describe("reviewer-facing run names", () => {
   });
 
   it("names the two unseen holdouts and plain agent roles", () => {
-    expect(splitName({ split: "holdout", started_at: "2026-11-29T04:20:00Z" })).toBe("Holdout 1 (unseen, pre-registered)");
-    expect(splitName({ split: "holdout", started_at: "2026-11-29T06:20:00Z" })).toBe("Holdout 2 (unseen)");
+    expect(splitName({ split: "holdout", source_set: "holdout-1-ts" })).toBe("Holdout 1 (unseen, pre-registered)");
+    expect(splitName({ split: "holdout", source_set: "holdout-2-ts" })).toBe("Holdout 2 (unseen)");
+    expect(splitName({ split: "holdout" })).toBe("Holdout (unseen)");
     expect(agentName("B")).toBe("B · Deal monitor (submitted)");
+  });
+
+  it("counts run ordinals within one holdout, not across both", () => {
+    const runs = [
+      { run_id: "h1", system: "B", split: "holdout", source_set: "holdout-1-ts", started_at: "2026-11-29T04:33:59Z" },
+      { run_id: "h2", system: "B", split: "holdout", source_set: "holdout-2-ts", started_at: "2026-11-29T06:47:07Z" },
+    ];
+    expect(runName(runs[1], runs)).toBe("Holdout 2 (unseen) · Nov 29");
+    expect(shortRunName(runs[0], runs)).toBe("Holdout 1");
   });
 });

@@ -87,6 +87,27 @@ describe("visual system", () => {
     expect(tour).toContain("step 2 of 3");
   });
 
+  it("names each holdout by the scorecard that scored it, and shows each scorecard's answer-key provenance", async () => {
+    const { db } = await buildSeedDb();
+    const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
+    const page = async (p: string) => (await handle(new Request(`http://x${p}`), env, noFetch)).text();
+    const scorecard = await page("/scorecard");
+    const second = scorecard.slice(scorecard.indexOf(`id="sc-holdout-2-ts"`));
+    expect(second.slice(0, second.indexOf("</section>"))).toContain("Holdout 2 (unseen) · recorded evaluation");
+    expect(scorecard).toContain("Answer key <code>");
+    expect(scorecard).not.toContain("available in each run’s trace");
+    for (const r of DEMO_RUNS.filter((x) => x.path.includes("/holdout/"))) {
+      const id = r.path.split("/").pop()!;
+      const expected = r.path.includes("holdout-1-") ? "Holdout 1 (unseen, pre-registered)" : "Holdout 2 (unseen)";
+      expect(await page(`/runs/${id}`), id).toContain(`<dt>Split</dt><dd>${expected}</dd>`);
+    }
+    const b = await page("/b");
+    expect(b).toContain("<summary>Details</summary>");
+    expect(b).toContain("Plan coverage ");
+    expect(b).not.toContain("Open a run for");
+    expect(await page("/b/queue")).toContain(`<option value="sent">approved / sent</option>`);
+  });
+
   it("shows the cited clause's one-hop links from the seeded link table", async () => {
     const { db } = await buildSeedDb({ runs: DEMO_RUNS.filter((r) => /d5400a/.test(r.path)) });
     const { results } = await db.prepare(`SELECT entity FROM findings WHERE run_id = ? AND citation_json LIKE '%policy:%'`).bind(DEMO_B_RUN_ID).all<{ entity: string }>();
