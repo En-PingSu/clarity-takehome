@@ -4,7 +4,7 @@ import { DEMO_B_RUN_ID } from "../src/worker/live.js";
 import { DEMO_RUNS, buildSeedDb } from "../scripts/lib/demo-seed.js";
 import { dealVerdict } from "../src/worker/proto-b-pages.js";
 import { bundledWorld } from "../src/world/bundled.js";
-import { dealDeadline, deadlineLabel, formatDate, formatDealId, formatDraftLabel, formatEvidenceSource, formatFindingLabel, formatRejectReason, formatStage, formatTimestamp } from "../src/worker/queue-format.js";
+import { dealDeadline, deadlinePhrase, formatDate, formatDealId, formatDraftLabel, formatEvidenceSource, formatFindingLabel, formatRejectReason, formatStage, formatTimestamp } from "../src/worker/queue-format.js";
 
 const noFetch = { fetch: (async () => new Response(null, { status: 500 })) as typeof fetch, modelClient: () => { throw new Error("no model client on a page view"); } };
 
@@ -29,6 +29,15 @@ describe("approval queue verdict", () => {
     expect(dealVerdict({ findings: [], deadline: tc("2026-11-20"), asOf })).toBe("Target close Nov 20; no issues found");
   });
 
+  it("keeps the main finding on a closed deal and keeps acronyms capitalized", () => {
+    const closed = { kind: "closed" as const, date: null };
+    expect(dealVerdict({ findings: [], deadline: closed, asOf })).toBe("Closed; no issues found");
+    expect(dealVerdict({ findings: [{ severity: "high", issue_type: "T3", rationale: "STN signed but not delivered to the issuer." }], deadline: closed, asOf }))
+      .toBe("Closed; STN signed but not delivered to the issuer");
+    expect(dealVerdict({ findings: [{ severity: "high", issue_type: "T1", rationale: "ROFR length looks wrong" }], deadline: tc("2026-12-01"), asOf }))
+      .toBe("Target close Dec 1 (1 business day left); ROFR length looks wrong");
+  });
+
   it("says overdue only for an open finding whose deadline passed as of the run date", () => {
     const findings = [{ severity: "high", issue_type: "T5", rationale: "Joinder missing" }];
     expect(dealVerdict({ findings, deadline: tc("2026-11-27"), asOf })).toMatch(/Target close Nov 27 \(overdue\); joinder missing$/);
@@ -42,21 +51,21 @@ describe("approval queue deadline choice", () => {
   const w = bundledWorld();
 
   it("shows a closed deal (D-018) as Closed with no countdown", () => {
-    expect(deadlineLabel(dealDeadline(w.deal("deal:D-018"))!, "2026-11-30", false)).toBe("Closed");
+    expect(deadlinePhrase(dealDeadline(w.deal("deal:D-018"))!, "2026-11-30", false)).toBe("Closed");
   });
 
   it("labels a clear deal past ROFR (D-010) with its neutral target close, not its old ROFR date", () => {
-    expect(deadlineLabel(dealDeadline(w.deal("deal:D-010"))!, "2026-11-30", false)).toBe("Target close Dec 9");
+    expect(deadlinePhrase(dealDeadline(w.deal("deal:D-010"))!, "2026-11-30", false)).toBe("Target close Dec 9");
   });
 
   it("prefers the corrected ROFR end from memory (D-037) over the recorded one", () => {
     const memory = [{ key: "rofr_true_deadline", value: "2026-12-09 (15 BD company to 2026-11-24, +10 BD investor, policy 3.2/3.3)" }];
     // Mon Nov 30 -> Wed Dec 9: Dec 1, 2, 3, 4, 7, 8, 9.
-    expect(deadlineLabel(dealDeadline(w.deal("deal:D-037"), memory)!, "2026-11-30", true)).toBe("ROFR really ends Dec 9 (7 business days left)");
+    expect(deadlinePhrase(dealDeadline(w.deal("deal:D-037"), memory)!, "2026-11-30", true)).toBe("ROFR really ends Dec 9 (7 business days left)");
     // A remembered ROFR end equal to the recorded one is not a correction (D-010's Oct 28).
     expect(dealDeadline(w.deal("deal:D-010"), [{ key: "rofr_true_deadline", value: "2026-10-28" }])).toEqual({ kind: "target_close", date: "2026-12-09" });
     // Without the corrected fact, a post-ROFR deal counts down to its target close.
-    expect(deadlineLabel(dealDeadline(w.deal("deal:D-037"))!, "2026-11-30", true)).toBe("Target close Dec 10 (8 business days left)");
+    expect(deadlinePhrase(dealDeadline(w.deal("deal:D-037"))!, "2026-11-30", true)).toBe("Target close Dec 10 (8 business days left)");
   });
 });
 
@@ -68,7 +77,7 @@ describe("approval queue deadline on the rendered page", () => {
     const verdict = (html: string) => /<h3 id="verdict-title">([^<]*)<\/h3>/.exec(html)?.[1] ?? "";
     const html = await page("D-037");
     expect(verdict(html)).toMatch(/^ROFR really ends Dec 9 \(7 business days left\);/);
-    expect(verdict(await page("D-018"))).toBe("Closed");
+    expect(verdict(await page("D-018"))).toBe("Closed; no issues found");
     expect(verdict(await page("D-010"))).toBe("Target close Dec 9; no issues found");
     expect(html).toContain("ROFR really ends Dec 9 (7 business days left)</span>");
   });

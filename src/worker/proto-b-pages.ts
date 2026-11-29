@@ -229,9 +229,9 @@ export function dealVerdict({ findings, needsHuman = false, deadline = null, asO
   const top = [...findings].sort((a, b) => severityRank(a.severity) - severityRank(b.severity))[0];
   const summary = top?.rationale?.trim().replace(/[.]+$/, "") ?? "";
   const issue = summary || (top ? issueLabel(top.issue_type) : needsHuman ? "Needs a person to review" : "No issues found");
-  if (deadline?.kind === "closed") return "Closed";
   if (!deadline) return issue;
-  return `${deadlinePhrase(deadline, asOf, findings.length > 0)}; ${issue.charAt(0).toLowerCase()}${issue.slice(1)}`;
+  const tail = /^[A-Z][a-z]/.test(issue) ? `${issue.charAt(0).toLowerCase()}${issue.slice(1)}` : issue;
+  return `${deadlinePhrase(deadline, asOf, findings.length > 0)}; ${tail}`;
 }
 
 export async function bDealPanes(db: Db, runId: string, entity: string): Promise<string> {
@@ -248,11 +248,7 @@ export async function bDealPanes(db: Db, runId: string, entity: string): Promise
   const human = logs.find((l) => l.kind === "needs_human")?.data as { reasons?: string[] } | undefined;
   const issuer = deal ? w.issuer(deal.issuer_id) : undefined;
   const deadline = dealDeadline(deal, memory);
-  // Findings share their deal's deadline; timestamp makes equal deadlines stable.
-  const sortedFindings = findings.map((finding) => ({ finding, deadline: deadline?.date ?? "" }))
-    .sort((a, b) => severityRank(a.finding.severity) - severityRank(b.finding.severity)
-      || a.deadline.localeCompare(b.deadline) || String(a.finding.ts).localeCompare(String(b.finding.ts)))
-    .map((x) => x.finding);
+  const sortedFindings = [...findings].sort((a, b) => severityRank(a.severity) - severityRank(b.severity) || String(a.ts).localeCompare(String(b.ts)));
 
   const findingCards = (await Promise.all(sortedFindings.map(async (f, n) => {
     const ev = JSON.parse(String(f.evidence_json ?? "[]")) as { source_id: string; quote: string }[];
