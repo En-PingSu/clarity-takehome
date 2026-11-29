@@ -40,7 +40,7 @@ What the table says:
 | Set | Size | Role |
 |---|---|---|
 | dev | 10 deals, 11 labels; 15 rep messages, 8 labels | tuning only |
-| visible-test | 30 deals, 32 labels (12 critical, 14 high, 6 medium), 8 clean deals (4 decoys), 2 injection deals; 45 rep messages, 22 labels | scored at the end, 3 repeats; its key is in the repo |
+| visible-test | 30 deals, 32 labels (12 critical, 14 high, 6 medium), 8 clean deals (4 decoys), 2 injection deals; 45 rep messages, 22 labels | scored at the end, 3 repeats for the model systems (the deterministic baseline ran once); its key is in the repo |
 | real agreements | 18 CUAD contracts (lawyer labels) and 13 EDGAR pre-IPO agreements (self-labelled): 58 questions with a clause, 5 without, split once into tune and test halves | does B find and cite the clause in a real agreement |
 | noisy split | 14 thread-dependent dev and visible-test deals with real Enron mail mixed in | does real inbox noise change B's findings |
 | first fresh holdout | 8 deals, 5 labels and 1 injection (original key); 11 labels (blind relabel) | unseen, written after the freeze by Codex GPT-6-Luna |
@@ -234,7 +234,7 @@ Each entry gives what changed, the result and what it taught. The linked logs ha
 ## 8. Limits, stated plainly
 
 - **Small n.** 32 visible-test labels; holdouts of 8 and 9 deals with 5 to 11 labels; 58 real-agreement questions; 14 noisy deals. One label moves a holdout score by 4 to 20 points.
-- **Single runs where it matters most.** Each configuration ran once per holdout, and every real-agreement stage ran once at temperature 1. There are no confidence intervals. Visible-test has 3 repeats.
+- **Single runs where it matters most.** Each configuration ran once per holdout, and every real-agreement stage ran once at temperature 1. There are no confidence intervals. Visible-test has 3 repeats for the model systems; the deterministic baseline ran once.
 - **A synthetic world.** 12 fictional issuers with templated policies and one generator for dev and visible-test. On these sets the gold section is a fixed function of the issue code, so citation accuracy shows B applying a clause, not finding one. Real secondary-trade deal files are not public.
 - **Self-labelled EDGAR.** The 18 EDGAR questions were labelled by the builder, not a lawyer. CUAD's 40 are lawyers' labels, but with a broader scope than Clarity's question, which counts against B in places (for example `REAL-C01-rofr`, kept as a miss).
 - **One holdout author family.** Both holdouts and the relabel were written by OpenAI GPT models in Codex. Their shared blind spots are not measured. The second holdout's labels were checked by their own author, not by a second labeller.
