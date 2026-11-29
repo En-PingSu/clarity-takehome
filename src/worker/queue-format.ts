@@ -103,12 +103,16 @@ export function dealDeadline(
  * Deadline text shared by the verdict and the worklist, counted from the run's as-of date.
  * Only a deal with open findings gets a countdown (and can read overdue); others get the neutral date.
  */
-export function deadlineLabel(deadline: DealDeadline, asOf: IsoDate, open: boolean): string {
+/** A short deadline phrase for a verdict or compact worklist row. */
+export function deadlinePhrase(deadline: DealDeadline, asOf: IsoDate, open: boolean): string {
   if (deadline.kind === "closed" || !deadline.date) return "Closed";
   const head = `${DEADLINE_PREFIX[deadline.kind]} ${formatDate(deadline.date)}`;
   if (!open) return head;
-  if (deadline.date < asOf) return `${head}: overdue`;
-  if (deadline.date === asOf) return `${head}: due today`;
+  if (deadline.date < asOf) return `${head} (overdue)`;
+  if (deadline.date === asOf) return `${head} (due today)`;
   const days = Math.max(businessDaysUntil(asOf, deadline.date), 1);
-  return `${head}: ${days} business day${days === 1 ? "" : "s"} left`;
+  return `${head} (${days} business day${days === 1 ? "" : "s"} left)`;
 }
+
+/** @deprecated Use deadlinePhrase for consistent queue copy. */
+export const deadlineLabel = deadlinePhrase;

@@ -21,20 +21,20 @@ describe("approval queue verdict", () => {
       ],
       deadline: { kind: "rofr", date: "2026-12-02" },
       asOf,
-    })).toBe("ROFR deadline near; Issuer hasn't acknowledged. ROFR deadline Dec 2: 2 business days left");
+    })).toBe("ROFR deadline Dec 2 (2 business days left); issuer hasn't acknowledged");
   });
 
   it("gives a deal without findings the neutral date, never a countdown or overdue", () => {
-    expect(dealVerdict({ findings: [], needsHuman: true, deadline: tc("2026-12-01"), asOf })).toBe("Needs a person to review. Target close Dec 1");
-    expect(dealVerdict({ findings: [], deadline: tc("2026-11-20"), asOf })).toBe("No issues found. Target close Nov 20");
+    expect(dealVerdict({ findings: [], needsHuman: true, deadline: tc("2026-12-01"), asOf })).toBe("Target close Dec 1; needs a person to review");
+    expect(dealVerdict({ findings: [], deadline: tc("2026-11-20"), asOf })).toBe("Target close Nov 20; no issues found");
   });
 
   it("says overdue only for an open finding whose deadline passed as of the run date", () => {
     const findings = [{ severity: "high", issue_type: "T5", rationale: "Joinder missing" }];
-    expect(dealVerdict({ findings, deadline: tc("2026-11-27"), asOf })).toMatch(/Target close Nov 27: overdue$/);
-    expect(dealVerdict({ findings, deadline: tc("2026-11-30"), asOf })).toMatch(/Target close Nov 30: due today$/);
+    expect(dealVerdict({ findings, deadline: tc("2026-11-27"), asOf })).toMatch(/Target close Nov 27 \(overdue\); joinder missing$/);
+    expect(dealVerdict({ findings, deadline: tc("2026-11-30"), asOf })).toMatch(/Target close Nov 30 \(due today\); joinder missing$/);
     // Mon -> Tue is one business day, not "due today".
-    expect(dealVerdict({ findings, deadline: tc("2026-12-01"), asOf })).toMatch(/Target close Dec 1: 1 business day left$/);
+    expect(dealVerdict({ findings, deadline: tc("2026-12-01"), asOf })).toMatch(/Target close Dec 1 \(1 business day left\); joinder missing$/);
   });
 });
 
@@ -52,11 +52,11 @@ describe("approval queue deadline choice", () => {
   it("prefers the corrected ROFR end from memory (D-037) over the recorded one", () => {
     const memory = [{ key: "rofr_true_deadline", value: "2026-12-09 (15 BD company to 2026-11-24, +10 BD investor, policy 3.2/3.3)" }];
     // Mon Nov 30 -> Wed Dec 9: Dec 1, 2, 3, 4, 7, 8, 9.
-    expect(deadlineLabel(dealDeadline(w.deal("deal:D-037"), memory)!, "2026-11-30", true)).toBe("ROFR really ends Dec 9: 7 business days left");
+    expect(deadlineLabel(dealDeadline(w.deal("deal:D-037"), memory)!, "2026-11-30", true)).toBe("ROFR really ends Dec 9 (7 business days left)");
     // A remembered ROFR end equal to the recorded one is not a correction (D-010's Oct 28).
     expect(dealDeadline(w.deal("deal:D-010"), [{ key: "rofr_true_deadline", value: "2026-10-28" }])).toEqual({ kind: "target_close", date: "2026-12-09" });
     // Without the corrected fact, a post-ROFR deal counts down to its target close.
-    expect(deadlineLabel(dealDeadline(w.deal("deal:D-037"))!, "2026-11-30", true)).toBe("Target close Dec 10: 8 business days left");
+    expect(deadlineLabel(dealDeadline(w.deal("deal:D-037"))!, "2026-11-30", true)).toBe("Target close Dec 10 (8 business days left)");
   });
 });
 
@@ -67,10 +67,10 @@ describe("approval queue deadline on the rendered page", () => {
     const page = async (deal: string) => (await handle(new Request(`http://x/b/queue?run=${DEMO_B_RUN_ID}&entity=deal:${deal}`), env, noFetch)).text();
     const verdict = (html: string) => /<h3 id="verdict-title">([^<]*)<\/h3>/.exec(html)?.[1] ?? "";
     const html = await page("D-037");
-    expect(verdict(html)).toMatch(/ROFR really ends Dec 9: 7 business days left$/);
-    expect(verdict(await page("D-018"))).toBe("No issues found. Closed");
-    expect(verdict(await page("D-010"))).toBe("No issues found. Target close Dec 9");
-    expect(html).toContain("ROFR really ends Dec 9: 7 business days left</span>");
+    expect(verdict(html)).toMatch(/^ROFR really ends Dec 9 \(7 business days left\);/);
+    expect(verdict(await page("D-018"))).toBe("Closed");
+    expect(verdict(await page("D-010"))).toBe("Target close Dec 9; no issues found");
+    expect(html).toContain("ROFR really ends Dec 9 (7 business days left)</span>");
   });
 });
 

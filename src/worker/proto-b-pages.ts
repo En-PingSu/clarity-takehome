@@ -25,7 +25,7 @@ import { alert, emptyState, fmtS, latencyChart, latencySpark, layout, linkBtn, m
 import { agentName, runIdentities, runName, shortRunName, SOURCE_SET_SQL } from "./run-labels.js";
 import { planCheckLabel, planCheckReason, plural } from "../prototypes/proto-b/check-labels.js";
 import { localDate } from "../calendar/business-days.js";
-import { dealDeadline, deadlineLabel, type DealDeadline, formatDealId, formatEvidenceSource, formatFindingLabel, formatStage } from "./queue-format.js";
+import { dealDeadline, deadlinePhrase, type DealDeadline, formatDealId, formatEvidenceSource, formatFindingLabel, formatStage } from "./queue-format.js";
 
 export const LATENCY_BUDGET_MS = 60_000;
 export const TASK_SPEND_CAP_USD = 6;
@@ -228,9 +228,10 @@ export interface DealVerdictInput {
 export function dealVerdict({ findings, needsHuman = false, deadline = null, asOf }: DealVerdictInput): string {
   const top = [...findings].sort((a, b) => severityRank(a.severity) - severityRank(b.severity))[0];
   const summary = top?.rationale?.trim().replace(/[.]+$/, "") ?? "";
-  const issue = top ? `${issueLabel(top.issue_type)}${summary ? `; ${summary}` : ""}` : needsHuman ? "Needs a person to review" : "No issues found";
+  const issue = summary || (top ? issueLabel(top.issue_type) : needsHuman ? "Needs a person to review" : "No issues found");
+  if (deadline?.kind === "closed") return "Closed";
   if (!deadline) return issue;
-  return `${issue}. ${deadlineLabel(deadline, asOf, findings.length > 0)}`;
+  return `${deadlinePhrase(deadline, asOf, findings.length > 0)}; ${issue.charAt(0).toLowerCase()}${issue.slice(1)}`;
 }
 
 export async function bDealPanes(db: Db, runId: string, entity: string): Promise<string> {
@@ -246,13 +247,19 @@ export async function bDealPanes(db: Db, runId: string, entity: string): Promise
   const plan = logs.find((l) => l.kind === "plan")?.data as { checks?: { id: string; status: string; issue_types: string[] }[] } | undefined;
   const human = logs.find((l) => l.kind === "needs_human")?.data as { reasons?: string[] } | undefined;
   const issuer = deal ? w.issuer(deal.issuer_id) : undefined;
+  const deadline = dealDeadline(deal, memory);
+  // Findings share their deal's deadline; timestamp makes equal deadlines stable.
+  const sortedFindings = findings.map((finding) => ({ finding, deadline: deadline?.date ?? "" }))
+    .sort((a, b) => severityRank(a.finding.severity) - severityRank(b.finding.severity)
+      || a.deadline.localeCompare(b.deadline) || String(a.finding.ts).localeCompare(String(b.finding.ts)))
+    .map((x) => x.finding);
 
-  const findingCards = (await Promise.all(findings.map(async (f, n) => {
+  const findingCards = (await Promise.all(sortedFindings.map(async (f, n) => {
     const ev = JSON.parse(String(f.evidence_json ?? "[]")) as { source_id: string; quote: string }[];
     const cites = JSON.parse(String(f.citation_json ?? "[]")) as { doc_id: string; section: string; quote: string }[];
     const related = await Promise.all(cites.map((c) => relatedClauseLink(db, c, w)));
     return `<article class="panel"><div class="pad stack" style="gap:12px">
-<div class="row">${pill(`${f.severity} · ${issueLabel(f.issue_type)}`, tone(f.severity), String(f.issue_type))}${pill(outcomeLabel(f.action), "", String(f.action))}<span class="muted small" title="${esc(String(f.finding_id))}">${esc(formatFindingLabel(n, findings.length))}</span></div>
+<div class="row">${pill(`${f.severity} · ${issueLabel(f.issue_type)}`, tone(f.severity), String(f.issue_type))}${pill(outcomeLabel(f.action), "", String(f.action))}<span class="muted small" title="${esc(String(f.finding_id))}">${esc(formatFindingLabel(n, sortedFindings.length))}</span></div>
 <p style="margin:0">${esc(f.rationale ?? "")}</p>
 ${ev.map((e) => `<div class="evidence"><span class="src" title="${esc(e.source_id)}">${esc(formatEvidenceSource(e.source_id, w.message(e.source_id)))}</span><br>&ldquo;${esc(e.quote)}&rdquo;</div>`).join("")}
 ${cites.map((c, i) => {
@@ -267,7 +274,7 @@ ${cites.map((c, i) => {
   const crit = findings.filter((f) => f.severity === "critical").length;
   const preview = `<div class="small stack" style="gap:6px"><div><b>${esc(PRODUCT)}</b> <span class="pill">app</span></div>
 <div>${findings.length ? (crit ? "🚨" : "⚠️") : "✅"} <b>${esc(deal?.deal_id ?? entity)}</b> · ${esc(issuer?.name ?? "")} · ${findings.length ? `${plural(findings.length, "issue")}${crit ? `, ${plural(crit, "critical issue")}` : ""}` : "no issues"}${human?.reasons?.length ? " · needs a human" : ""}</div>
-${findings.length || human?.reasons?.length ? `<ul style="margin:0;padding-left:18px">${findings.map((f) => `<li><b title="${esc(String(f.issue_type))}">${esc(issueLabel(f.issue_type))}</b> ${esc(String(f.rationale ?? "").slice(0, 120))}</li>`).join("")}${(human?.reasons ?? []).slice(0, 2).map((r) => `<li>✋ ${esc(planCheckReason(r).slice(0, 120))}</li>`).join("")}</ul>` : ""}
+${sortedFindings.length || human?.reasons?.length ? `<ul style="margin:0;padding-left:18px">${sortedFindings.map((f) => `<li><b title="${esc(String(f.issue_type))}">${esc(issueLabel(f.issue_type))}</b> ${esc(String(f.rationale ?? "").slice(0, 120))}</li>`).join("")}${(human?.reasons ?? []).slice(0, 2).map((r) => `<li>✋ ${esc(planCheckReason(r).slice(0, 120))}</li>`).join("")}</ul>` : ""}
 <div class="row">${drafts.length ? `<span class="pill teal">Review ${plural(drafts.length, "draft")}</span>` : ""}<span class="pill teal">Open trace</span></div>
 <p class="muted" style="margin:0">Preview only: nothing is posted.</p></div>`;
 
@@ -279,9 +286,8 @@ ${findings.length || human?.reasons?.length ? `<ul style="margin:0;padding-left:
     return `<li><div class="row" style="justify-content:space-between"><b title="${esc(c.id)}">${esc(planCheckLabel(c.id))}</b>${pill(outcomeLabel(outcome), t, outcome)}</div><span class="muted small" title="${esc(`${c.status} · ${c.issue_types.join("/")}`)}">${esc(outcomeLabel(c.status))} · ${c.issue_types.map(issueLabel).map(esc).join(" / ")}</span>${d?.note ? `<br><span class="small">${esc(d.note)}</span>` : ""}</li>`;
   }).join("");
 
-  const deadline = dealDeadline(deal, memory);
   const sub = deal ? `${deal.shares.toLocaleString("en-US")} ${esc(deal.share_class)} shares at $${deal.price_per_share.toFixed(2)} · <span title="${esc(deal.stage)}">${esc(formatStage(deal.stage))}</span> · <span title="${esc(issuer?.policy_doc_id ?? "")}">${esc(formatEvidenceSource(issuer?.policy_doc_id ?? ""))}</span>` : "";
-  const verdict = dealVerdict({ findings: findings.map((f) => ({ severity: String(f.severity), issue_type: String(f.issue_type), rationale: f.rationale === null ? null : String(f.rationale) })), needsHuman: Boolean(human?.reasons?.length), deadline, asOf: runAsOf });
+  const verdict = dealVerdict({ findings: sortedFindings.map((f) => ({ severity: String(f.severity), issue_type: String(f.issue_type), rationale: f.rationale === null ? null : String(f.rationale) })), needsHuman: Boolean(human?.reasons?.length), deadline, asOf: runAsOf });
   return `<section id="center" class="stack" aria-label="Selected deal">
 <div><h2 style="font-size:clamp(26px,3vw,34px)" title="${esc(entity)}">${esc(formatDealId(deal?.deal_id ?? entity))} · ${esc(issuer?.name ?? "")}</h2><p class="small muted" style="margin:6px 0 0">${sub}</p></div>
 <section id="queue-verdict" class="panel queue-verdict" tabindex="-1" aria-labelledby="verdict-title"><div class="pad"><span class="label">Verdict</span><h3 id="verdict-title">${esc(verdict)}</h3><p class="small muted" style="margin:8px 0 0">Recorded findings and deadline only; review the evidence before deciding.</p></div></section>
@@ -343,7 +349,7 @@ export async function bQueuePage(db: Db, opts: { run?: string | null; entity?: s
     const deal = w.deal(String(e.entity));
     const issuer = deal ? w.issuer(deal.issuer_id)?.name ?? "" : "";
     const deadline = dealDeadline(deal, logs.filter((l) => l.entity === String(e.entity) && l.kind === "memory").map((l) => l.data));
-    return { entity: String(e.entity), status: String(e.status), draft_statuses: e.draft_statuses ? String(e.draft_statuses).split(",") : [], pending: Number(e.pending), findings: Number(e.findings), critical: Number(e.critical), top_severity: e.top_severity ? String(e.top_severity) : null, top_issue: e.top_issue ? String(e.top_issue) : null, deal: id, issuer, deadline: deadline?.date ?? null, deadline_label: deadline ? deadlineLabel(deadline, asOf, Number(e.findings) > 0) : null, needs_human: human.has(String(e.entity)) };
+    return { entity: String(e.entity), status: String(e.status), draft_statuses: e.draft_statuses ? String(e.draft_statuses).split(",") : [], pending: Number(e.pending), findings: Number(e.findings), critical: Number(e.critical), top_severity: e.top_severity ? String(e.top_severity) : null, top_issue: e.top_issue ? String(e.top_issue) : null, deal: id, issuer, deadline: deadline?.date ?? null, deadline_label: deadline ? deadlinePhrase(deadline, asOf, Number(e.findings) > 0) : null, needs_human: human.has(String(e.entity)) };
   });
   const shown = filterQueueItems(all, opts);
   const critical = shown.find((e) => e.top_severity === "critical") ?? all.find((e) => e.top_severity === "critical");
@@ -362,10 +368,10 @@ export async function bQueuePage(db: Db, opts: { run?: string | null; entity?: s
     const id = e.deal;
     const top = e.top_severity ? pill(e.top_severity) : pill("clear", "ok");
     const deadline = e.deadline_label ? `<span title="${esc(e.deadline ?? "")}">${esc(e.deadline_label)}</span>` : "";
-    const bits = [Number(e.findings) ? `${plural(Number(e.findings), "finding")}${e.top_issue ? ` · <span title="${esc(e.top_issue)}">${esc(issueLabel(e.top_issue))}</span>` : ""}` : "No issues found", Number(e.pending) ? plural(Number(e.pending), "draft") : "", e.needs_human ? "needs a person" : "", deadline].filter(Boolean).join(" · ");
+    const issue = e.top_issue ? `<span title="${esc(e.top_issue)}">${esc(issueLabel(e.top_issue))}</span>` : "No issues found";
     const href = query({ entity: String(e.entity) });
     return `<li><a href="${esc(href)}"${e.entity === sel ? ` aria-current="true"` : ""} hx-get="/b/queue/deal?run=${esc(runId)}&entity=${esc(e.entity)}" hx-target="#panes" hx-push-url="${esc(href)}">
-<span class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>${esc(id)}${e.issuer ? ` <span class="iss">${esc(e.issuer)}</span>` : ""}</b>${top}</span><span class="small muted">${bits}</span></a></li>`;
+<span class="queue-item-title"><b>${esc(id)}${e.issuer ? ` <span class="iss">${esc(e.issuer)}</span>` : ""}</b>${top}</span><span class="queue-item-detail">${issue}${deadline ? ` · ${deadline}` : ""}</span></a></li>`;
   };
   const needsAction = (e: QueueItem) => Number(e.pending) > 0 || Number(e.findings) > 0 || e.needs_human;
   const actionItems = shown.filter(needsAction);
@@ -379,7 +385,6 @@ ${opts.tour === "1" ? tourBar(1, "Start in the approval queue: urgent deal issue
 <div id="panes" style="display:contents">${sel ? await bDealPanes(db, runId, sel) : ""}</div>
 </div>
 <script>
-{ const list = document.querySelector('.fq-worklist'); const mobile = matchMedia('(max-width:820px)'); const keepOpen = () => { if (list && !mobile.matches) list.open = true; }; list?.addEventListener('toggle', keepOpen); mobile.addEventListener('change', keepOpen); }
-document.addEventListener('htmx:afterRequest', (e) => { const a = e.detail.elt; if (!a.closest || !a.closest('.fq-list')) return; document.querySelectorAll('.fq-list a[aria-current]').forEach((x) => x.removeAttribute('aria-current')); a.setAttribute('aria-current', 'true'); });
+{ const list = document.querySelector('.fq-worklist'); const mobile = matchMedia('(max-width:820px)'); const keepOpen = () => { if (list && !mobile.matches) list.open = true; }; const revealSelected = () => document.querySelector('.fq-list a[aria-current]')?.scrollIntoView({ block: 'nearest' }); list?.addEventListener('toggle', keepOpen); mobile.addEventListener('change', keepOpen); requestAnimationFrame(revealSelected); document.addEventListener('htmx:afterRequest', (e) => { const a = e.detail.elt; if (!a.closest || !a.closest('.fq-list')) return; document.querySelectorAll('.fq-list a[aria-current]').forEach((x) => x.removeAttribute('aria-current')); a.setAttribute('aria-current', 'true'); revealSelected(); }); }
 </script>`, { htmx: true, nav: "queue" });
 }
