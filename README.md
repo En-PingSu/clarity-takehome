@@ -68,7 +68,7 @@ Requirements: Node 22.13 or later (uses `node:sqlite` in tests). Wrangler runs l
 | `src/prototypes/` | Prototype C (compliance reviewer) and its scripted no-key stand-in; see "Prototype C" below |
 | `src/prototypes/proto-a/` | Prototype A: the ReAct loop, its three detectors, its prompt, and a mock client for running without an API key |
 | `src/scorer/` | The scorer, the HTML scorecard and the cheater suite |
-| `src/worker/` | Worker pages: monitor, trace viewer, approval queue, replay, scorecard |
+| `src/worker/` | Worker pages: monitor, trace viewer, approval queue, replay, scorecard, and the demo's live-run gate (`live.ts`; runbook in `docs/deploy.md`) |
 | `docs/DATA_SPEC.md` | Standalone schemas and issue definitions for authoring new deals (the holdout) |
 | `docs/evaluation/` | The consolidated evaluation report (`report.md`); per-prototype iteration logs: what changed, scores, cost, latency and what was learned (`proto-b-iterations.md`, `proto-c-iterations.md`), the realism tests on real agreements and real email noise (`realism.md`), the MeMo reflections experiment on B (`memo-experiment.md`), and the graph experiment on B's issuer-rule retrieval (`graph-experiment.md`), the holdout runbook with the rule for a broken run (`holdout-runbook.md`), and the holdout results with their whole history (`holdout-results.md`) |
 | `src/graph/`, `scripts/graph/`, `eval/graph/` | The graph experiment: a code-built link graph over policy sections in a SQLite link table and in an embedded graph database (LadybugDB), its retrieval-only test on the real agreements, a deal-side probe and a scale probe |
