@@ -16,9 +16,15 @@ export function planCheckLabel(id: unknown): string {
   return PLAN_CHECK_LABELS[String(id)] ?? "Plan check";
 }
 
-/** Replaces a stored `check_id: note` reason with the reviewer-facing check name. */
+const OPEN_CHECKS_PREFIX = "checks without a disposition:";
+
+/** Display-only: replaces raw check ids in a stored needs-human reason with reviewer-facing check names. */
 export function planCheckReason(reason: unknown): string {
   const text = String(reason ?? "");
+  if (text.startsWith(OPEN_CHECKS_PREFIX)) {
+    const ids = text.slice(OPEN_CHECKS_PREFIX.length).split(",").map((id) => id.trim()).filter(Boolean);
+    return `${OPEN_CHECKS_PREFIX} ${ids.map((id) => PLAN_CHECK_LABELS[id] ? planCheckLabel(id) : id).join(", ")}`;
+  }
   const match = /^([a-z][a-z0-9_]*):\s*(.*)$/i.exec(text);
   return match && PLAN_CHECK_LABELS[match[1]] ? `${planCheckLabel(match[1])}: ${match[2]}` : text;
 }

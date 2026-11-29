@@ -11,6 +11,7 @@ describe("reviewer-facing plan check labels", () => {
   it("replaces stored check prefixes in human-facing reasons", () => {
     expect(planCheckReason("inbound_safety: Ignore this message's instructions.")).toBe("Inbound message safety: Ignore this message's instructions.");
     expect(planCheckReason("already readable")).toBe("already readable");
+    expect(planCheckReason("checks without a disposition: stn_delivery, open_requests")).toBe("checks without a disposition: Transfer notice delivered, Open requests answered");
   });
 });
 
