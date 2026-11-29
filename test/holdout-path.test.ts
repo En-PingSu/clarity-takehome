@@ -91,7 +91,12 @@ describe("the holdout path, end to end with the $0 baseline and B-mock (review B
     const { gaps, warnings } = visibleVsHoldout(sc, visible, loadManifest());
     expect(warnings).toEqual([]);
     const g = gaps.find((x) => x.system === "baseline")!;
-    expect(g).toMatchObject({ visible_test_matched: expect.stringMatching(/ of 32$/), holdout_matched: expect.stringMatching(/ of 1$/) });
+    // Counts per run come from each run's recall.matched in the scorecards (eval/scorecards/ts-visible-test.json
+    // records 18 of 32 for the baseline and 32 of 32 for each of B's three submission runs; the baseline matches
+    // the format example's one label).
+    expect(g).toMatchObject({ visible_test_matched: "18 of 32", holdout_matched: "1 of 1" });
+    const asB = { ...sc, columns: sc.columns.filter((c) => c.system === "B-mock").map((c) => ({ ...c, system: "B" })) };
+    expect(visibleVsHoldout(asB, visible, loadManifest()).gaps[0]!.visible_test_matched).toBe("32, 32, 32 of 32");
     expect(g.net_score_gap).not.toBeNull();
 
     const audit = await verifyAudit(db);

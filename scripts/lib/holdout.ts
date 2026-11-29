@@ -86,7 +86,7 @@ export function visibleVsHoldout(holdout: Scorecard, visible: Scorecard, manifes
     if (have !== sub.visible_test_runs.slice().sort().join(",")) warnings.push(`the visible-test scorecard's ${sub.system} column (${have || "none"}) is not the submission's runs (${sub.visible_test_runs.join(", ")}); its gap is not the submission's`);
   }
   const gap = (a: number | null | undefined, b: number | null | undefined) => (a === null || a === undefined || b === null || b === undefined ? null : Math.round((a - b) * 10_000) / 10_000);
-  const matched = (c: Scorecard["columns"][number] | undefined, of: number) => (c ? `${c.runs.map((r) => Object.keys(r.matched).length).join(", ")} of ${of}` : null);
+  const matched = (c: Scorecard["columns"][number] | undefined, of: number) => (c ? `${c.runs.map((r) => r.recall.matched).join(", ")} of ${of}` : null);
   const gaps = holdout.columns.map((c) => {
     const vc = visible.columns.find((x) => x.system === c.system);
     return {
