@@ -6,7 +6,7 @@
 import { appendAudit } from "../obs/audit.js";
 import type { Db } from "../obs/db.js";
 import { esc } from "../scorer/html.js";
-import { layout } from "./pages.js";
+import { emptyState, layout, pageHead, pill, stat, stats } from "./ui.js";
 
 export const OVERRIDE_ACTIONS = ["pass", "flag", "escalate"] as const;
 export type OverrideAction = (typeof OVERRIDE_ACTIONS)[number];
@@ -51,22 +51,22 @@ const list = (json: string) => { try { return JSON.parse(json) as unknown[]; } c
 export function decisionCard(d: DecisionRow, findings: Record<string, string>[], message = ""): string {
   const id = esc(d.decision_id);
   const rules = list(d.rules_cited).map((r) => { const x = r as { doc_id: string; section: string }; return `${x.doc_id} ${x.section}`; });
-  const cls = d.action === "pass" ? "ok" : "bad";
-  return `<div class="card" id="dec-${id}">
-<div class="row"><b>${esc(d.entity)}</b><span class="${cls}"><b>${esc(d.action)}</b></span><span>${esc(list(d.issue_types).join(", ") || "no issue")}</span>
-<span class="muted">sent ${esc(d.communication_sent_at ?? "?")}, reviewed ${esc(d.reviewed_at)} by ${esc(d.reviewer_type)} <code>${esc(d.reviewer)}</code></span>
-${d.run_id ? `<a href="/runs/${esc(d.run_id)}">trace</a>` : ""}</div>
-<p>Rule cited: ${rules.length ? rules.map((r) => `<code>${esc(r)}</code>`).join(" ") : `<span class="muted">none</span>`}</p>
-<p>${esc(d.rationale)}</p>
-${findings.map((f) => `<p class="muted">Evidence (${esc(f.issue_type)}): &ldquo;${esc(list(f.evidence_json).map((e) => (e as { quote: string }).quote).join(" / "))}&rdquo;</p>`).join("")}
-<p class="muted">model <code>${esc(d.model)}</code>, prompt <code>${esc(d.prompt_version)}</code>${d.verifier_passed === 0 ? `, <span class="bad">verifier dropped a finding</span>` : ""}${d.supersedes ? `, supersedes <code>${esc(d.supersedes)}</code>` : ""}</p>
-${message ? `<p class="ok">${esc(message)}</p>` : ""}
-<form hx-post="/review/${id}" hx-target="#dec-${id}" hx-swap="outerHTML" class="row">
-<input name="reviewer" placeholder="Reviewer (registered principal)" required>
-<select name="action">${OVERRIDE_ACTIONS.map((a) => `<option${a === d.action ? " selected" : ""}>${a}</option>`).join("")}</select>
-<input name="rationale" placeholder="Rationale (required)" required style="flex:1">
-<button>Record override</button>
-</form></div>`;
+  return `<article class="panel" id="dec-${id}" style="margin-bottom:14px">
+<div class="panel-head"><div class="row"><code><b>${esc(d.entity)}</b></code>${pill(d.action)}<span class="small">${esc(list(d.issue_types).join(", ") || "no issue")}</span></div>
+<div class="row small">${d.run_id ? `<a href="/runs/${esc(d.run_id)}">trace</a>` : ""}</div></div>
+<div class="pad stack" style="gap:10px">
+<p class="small muted" style="margin:0">Sent <code>${esc(d.communication_sent_at ?? "?")}</code> · reviewed <code>${esc(d.reviewed_at)}</code> by ${esc(d.reviewer_type)} <code>${esc(d.reviewer)}</code></p>
+<p style="margin:0"><span class="muted small">Rule cited</span> ${rules.length ? rules.map((r) => `<code>${esc(r)}</code>`).join(" ") : `<span class="muted">none</span>`}</p>
+<p style="margin:0">${esc(d.rationale)}</p>
+${findings.map((f) => `<div class="evidence"><span class="src">Evidence · ${esc(f.issue_type)}</span><br>&ldquo;${esc(list(f.evidence_json).map((e) => (e as { quote: string }).quote).join(" / "))}&rdquo;</div>`).join("")}
+<p class="small muted" style="margin:0">Model <code>${esc(d.model)}</code> · prompt <code>${esc(d.prompt_version)}</code>${d.verifier_passed === 0 ? ` · <span class="bad">verifier dropped a finding</span>` : ""}${d.supersedes ? ` · supersedes <code>${esc(d.supersedes)}</code>` : ""}</p>
+${message ? `<p class="${/^Not recorded/.test(message) ? "bad" : "ok"}" role="status" style="margin:0">${esc(message)}</p>` : ""}
+<form hx-post="/review/${id}" hx-target="#dec-${id}" hx-swap="outerHTML" class="row" style="border-top:1px solid var(--line);padding-top:12px">
+<label style="flex:1 1 200px"><span class="sr-only">Reviewer</span><input name="reviewer" placeholder="Reviewer (registered principal)" required style="width:100%"></label>
+<label><span class="sr-only">Action</span><select name="action">${OVERRIDE_ACTIONS.map((a) => `<option${a === d.action ? " selected" : ""}>${a}</option>`).join("")}</select></label>
+<label style="flex:2 1 240px"><span class="sr-only">Rationale</span><input name="rationale" placeholder="Rationale (required)" required style="width:100%"></label>
+<button class="btn teal"><span>Record override</span><i aria-hidden="true">→</i></button>
+</form></div></article>`;
 }
 
 async function findingsFor(db: Db, d: DecisionRow): Promise<Record<string, string>[]> {
@@ -80,9 +80,9 @@ export async function reviewPage(db: Db): Promise<string> {
   const rows = await latestDecisions(db);
   const cards = await Promise.all(rows.map(async (d) => decisionCard(d, await findingsFor(db, d))));
   const n = (a: string) => rows.filter((r) => r.action === a).length;
-  return layout("Review queue", `<h1>Compliance review queue (prototype C)</h1>
-<p class="muted">Latest decision per rep communication: ${rows.length} reviewed, ${n("escalate")} escalated, ${n("flag")} flagged, ${n("pass")} passed. Escalations first. The decision log is append-only: an override adds a human decision that supersedes the agent's, and an audit entry.</p>
-${cards.join("") || `<p class="muted">No decisions yet. Run <code>npm run agent -- --prototype proto-c --split dev</code> and <code>npm run db:load</code>.</p>`}`, { htmx: true });
+  return layout("Review queue", `${pageHead({ label: "Prototype C · compliance reviewer", title: "Compliance review queue", lede: "The latest decision per rep communication, escalations first. The decision log is append-only: an override adds a human decision that supersedes the agent's, and an audit entry." })}
+${rows.length ? stats([stat(String(rows.length), "Communications reviewed"), stat(String(n("escalate")), "Escalated", n("escalate") ? "crit" : ""), stat(String(n("flag")), "Flagged", n("flag") ? "warn" : ""), stat(String(n("pass")), "Passed", "good")]) : ""}
+<div class="section" style="max-width:920px">${cards.join("") || emptyState(`No decisions yet. Run <code>npm run agent -- --prototype proto-c --split dev</code> and <code>npm run db:load</code>.`)}</div>`, { htmx: true, nav: "review" });
 }
 
 export async function reviewCardAfterOverride(db: Db, priorId: string, newId: string): Promise<string> {

@@ -3,23 +3,25 @@
  * `events` with attributes."clarity.b.kind"):
  *
  *   /b                 B monitor: latency against the 60 s p95 budget (per deal and per
- *                      model call), spend against the task cap, plan coverage, the
- *                      single retry (first-pass valid, rescued, dropped), needs_human,
- *                      refused drafts; one row per B run
- *   /b/queue           Front-style approval queue: deals on the left; the selected deal's
- *                      drafts (approve, edit, reject, snooze), findings with evidence and a
- *                      citations panel in the middle; a Slack preview, per-deal memory and
- *                      the plan's check dispositions on the right
+ *                      model call, with a chart per run), spend against the task cap, plan
+ *                      coverage, the single retry (first-pass valid, rescued, dropped),
+ *                      needs_human, refused drafts; one row per B run
+ *   /b/queue           three-column approval queue: deals on the left; the selected deal's
+ *                      drafts (approve, edit, reject, snooze) and findings with evidence and
+ *                      cited clauses in the middle; the cited clauses' one-hop links (from
+ *                      the policy_links table), the plan's check dispositions, per-deal
+ *                      memory and an alert preview on the right
  *   /b/queue/deal      the middle and right panes for one deal (HTMX swap)
  *
  * Approval actions post to the shared /approvals/<draft_id> handler, so the approval
  * and the mock outbox row are written in one transaction keyed by the draft hash.
  */
 import type { Db } from "../obs/db.js";
-import { REJECT_REASONS } from "../obs/approvals.js";
 import { esc } from "../scorer/html.js";
+import { oneHop, type Via } from "../graph/link-table.js";
 import { bundledWorld } from "../world/bundled.js";
-import { layout } from "./pages.js";
+import { draftCard } from "./pages.js";
+import { alert, emptyState, fmtS, latencyChart, latencySpark, layout, linkBtn, meter, pageHead, pill, PRODUCT, stat, stats, tone } from "./ui.js";
 
 export const LATENCY_BUDGET_MS = 60_000;
 export const TASK_SPEND_CAP_USD = 6;
@@ -88,56 +90,63 @@ export async function bRunStats(db: Db, runId: string): Promise<BRunStats> {
   };
 }
 
-const ms = (x: number | null) => (x === null ? "n/a" : `${(x / 1000).toFixed(1)} s`);
-const tile = (label: string, value: string, bad = false) => `<div class="tile"><span class="muted">${esc(label)}</span><b class="${bad ? "bad" : ""}">${value}</b></div>`;
+/** Per-deal latencies of one run, in the order the deals ran (for the per-run chart). */
+async function dealLatencies(db: Db, runId: string): Promise<number[]> {
+  const { results } = await db.prepare(`SELECT latency_ms FROM entity_runs WHERE run_id = ? AND status = 'ok' AND latency_ms IS NOT NULL ORDER BY started_at`).bind(runId).all<{ latency_ms: number }>();
+  return results.map((r) => Number(r.latency_ms));
+}
+
+const short = (id: unknown) => String(id).slice(-6);
+const of = (a: number | string, b: number | string) => `${a}<span class="muted" style="font-size:.5em"> / ${b}</span>`;
 
 export async function bMonitorPage(db: Db, runId?: string | null): Promise<string> {
   const runs = await bRuns(db);
   const live = runs.filter((r) => r.system === "B");
   const latest = runId ? await latestBRun(db, runId) : live[0] ?? runs[0];
-  const stats = latest ? await bRunStats(db, String(latest.run_id)) : null;
+  const stats0 = latest ? await bRunStats(db, String(latest.run_id)) : null;
   const spent = live.reduce((s, r) => s + Number(r.cost), 0);
-  const over = stats && stats.deal_p95_ms !== null && stats.deal_p95_ms > LATENCY_BUDGET_MS;
-  const rows = await Promise.all(runs.map(async (r) => ({ r, s: await bRunStats(db, String(r.run_id)) })));
-  return layout("B monitor", `
-<h1>Prototype B monitor</h1>
-<p class="muted">Pipeline monitor with issuer-rule retrieval and per-deal memory. Latest run ${latest ? `<a href="/runs/${esc(latest.run_id)}">${esc(latest.run_id)}</a> (${esc(latest.system)}, ${esc(latest.split)}, prompt ${esc(latest.prompt_version)})` : "none"}. <a href="/b/queue">Approval queue</a></p>
-${over ? `<div class="banner"><b>LATENCY</b> p95 per deal ${ms(stats!.deal_p95_ms)} is over the ${LATENCY_BUDGET_MS / 1000} s budget (${stats!.over_budget.length} deal(s) over: ${stats!.over_budget.map(esc).join(", ")})</div>` : ""}
-${spent > 0.8 * TASK_SPEND_CAP_USD ? `<div class="banner"><b>SPEND</b> B has spent $${spent.toFixed(2)} of its $${TASK_SPEND_CAP_USD} task cap</div>` : ""}
-${stats ? `<h2>Latest run</h2><div class="tiles">
-${tile(`p50 / p95 per deal (budget ${LATENCY_BUDGET_MS / 1000} s)`, `${ms(stats.deal_p50_ms)} / ${ms(stats.deal_p95_ms)}`, Boolean(over))}
-${tile("p50 / p95 per model call", `${ms(stats.call_p50_ms)} / ${ms(stats.call_p95_ms)}`)}
-${tile("Plan checks dispositioned", `${stats.dispositioned} / ${stats.checks}`, stats.dispositioned < stats.checks)}
-${tile("Findings valid on first pass", `${stats.first_pass_valid} / ${stats.findings}`)}
-${tile("Rescued by the one retry", String(stats.rescued_by_retry))}
-${tile("Dropped after two rejections", String(stats.dropped), stats.dropped > 0)}
-${tile("Deals needing a human", String(stats.needs_human))}
-${tile("Drafts refused (untrusted tokens)", String(stats.drafts_refused), stats.drafts_refused > 0)}
-${tile("B spend vs task cap", `$${spent.toFixed(2)} of $${TASK_SPEND_CAP_USD}`, spent > 0.8 * TASK_SPEND_CAP_USD)}
-</div>` : `<p class="muted">No B runs loaded. <code>npm run agent -- --prototype proto-b --split dev</code> then <code>npm run db:load</code>.</p>`}
-<h2>B runs</h2><div class="scroll"><table>
-<tr><th>Run</th><th>System</th><th>Split</th><th>Prompt</th><th>Status</th><th>Deals</th><th>Findings</th><th>First pass / rescued / dropped</th><th>Needs human</th><th>Coverage</th><th>p50 / p95 per deal</th><th>p95 per call</th><th>Cost</th></tr>
-${rows.map(({ r, s }) => `<tr><td><a href="/runs/${esc(r.run_id)}">${esc(String(r.run_id).slice(-13))}</a></td><td>${esc(r.system)}</td><td>${esc(r.split)}</td><td>${esc(r.prompt_version)}</td><td class="${r.status === "ok" ? "ok" : "bad"}">${esc(r.status)}</td><td>${r.entities}</td><td>${r.findings}</td>
-<td>${s.first_pass_valid} / ${s.rescued_by_retry} / ${s.dropped}</td><td>${s.needs_human}</td><td>${s.dispositioned}/${s.checks}</td><td class="${s.deal_p95_ms !== null && s.deal_p95_ms > LATENCY_BUDGET_MS ? "bad" : ""}">${ms(s.deal_p50_ms)} / ${ms(s.deal_p95_ms)}</td><td>${ms(s.call_p95_ms)}</td><td>$${Number(r.cost).toFixed(4)}</td></tr>`).join("") || `<tr><td colspan="13" class="muted">None.</td></tr>`}
-</table></div>`);
+  const over = Boolean(stats0 && stats0.deal_p95_ms !== null && stats0.deal_p95_ms > LATENCY_BUDGET_MS);
+  const rows = await Promise.all(runs.map(async (r) => ({ r, s: await bRunStats(db, String(r.run_id)), lat: await dealLatencies(db, String(r.run_id)) })));
+  const lede = `Pipeline monitor with issuer-rule retrieval and per-deal memory. Latest run ${latest ? `<a href="/runs/${esc(latest.run_id)}">${esc(latest.run_id)}</a> (${esc(latest.system)}, ${esc(latest.split)}, prompt ${esc(latest.prompt_version)})` : "none"}.`;
+  const alerts: string[] = [];
+  if (over) alerts.push(alert("warn", `<b>LATENCY</b> p95 per deal ${fmtS(stats0!.deal_p95_ms)} is over the ${LATENCY_BUDGET_MS / 1000} s budget (${stats0!.over_budget.length} deal(s) over: ${stats0!.over_budget.map(esc).join(", ")})`));
+  if (spent > 0.8 * TASK_SPEND_CAP_USD) alerts.push(alert("warn", `<b>SPEND</b> B has spent $${spent.toFixed(2)} of its $${TASK_SPEND_CAP_USD} task cap`));
+  if (stats0 && stats0.dispositioned < stats0.checks) alerts.push(alert("warn", `<b>COVERAGE</b> ${stats0.checks - stats0.dispositioned} plan check(s) left open in the latest run`));
+  if (stats0 && !alerts.length) alerts.push(alert("ok", `<b>All clear.</b> p95 per deal inside the ${LATENCY_BUDGET_MS / 1000} s budget, every plan check dispositioned, spend inside the task cap.`, "status"));
+  const chartRuns = [...rows].reverse().slice(-12);
+  return layout("B monitor", `${pageHead({ label: "Prototype B · pipeline monitor", title: "Monitor", lede, aside: linkBtn("/b/queue", "Approval queue") })}
+${alerts.join("")}
+${stats0 ? `<section class="section" aria-labelledby="latest" style="margin-top:28px"><h2 id="latest" class="sr-only">Latest run</h2>
+${stats([
+    stat(fmtS(stats0.deal_p95_ms), `p95 per deal · p50 ${fmtS(stats0.deal_p50_ms)} · budget ${LATENCY_BUDGET_MS / 1000} s`, over ? "crit" : "teal"),
+    stat(of(stats0.dispositioned, stats0.checks), "Plan checks dispositioned", stats0.dispositioned < stats0.checks ? "warn" : "good"),
+    stat(of(stats0.first_pass_valid, stats0.findings), "Findings valid on first pass"),
+    stat(String(stats0.needs_human), "Deals needing a human", stats0.needs_human ? "warn" : ""),
+    stat(String(stats0.drafts_refused), "Drafts refused (untrusted tokens)", stats0.drafts_refused ? "crit" : "good"),
+  ])}</section>
+<div class="grid-2 section">
+<section class="panel" aria-labelledby="latc"><div class="panel-head"><h2 id="latc">Latency per deal, by run</h2><code class="small">p95 per call ${fmtS(stats0.call_p95_ms)}</code></div>
+<div class="pad">${latencyChart(chartRuns.map(({ r, s }) => ({ label: short(r.run_id), p50: s.deal_p50_ms, p95: s.deal_p95_ms })), LATENCY_BUDGET_MS, "B latency per deal by run, oldest to newest")}
+<p class="small muted" style="margin-top:8px">The last ${chartRuns.length} B runs, oldest to newest, labelled by the end of the run id. Any run over the line raises the LATENCY alert.</p></div></section>
+<section class="panel" aria-labelledby="spendc"><div class="panel-head"><h2 id="spendc">Spend and the one retry</h2><code class="small">latest run $${Number(rows.find((x) => x.r.run_id === latest?.run_id)?.r.cost ?? 0).toFixed(4)}</code></div>
+<div class="pad stack">
+${meter("B spend against the task cap", `$${spent.toFixed(2)} of $${TASK_SPEND_CAP_USD}`, spent, TASK_SPEND_CAP_USD)}
+${meter("Plan checks dispositioned, latest run", `${stats0.dispositioned} of ${stats0.checks}`, stats0.dispositioned, Math.max(1, stats0.checks))}
+${stats([stat(String(stats0.rescued_by_retry), "Rescued by the one retry"), stat(String(stats0.dropped), "Dropped after two rejections", stats0.dropped ? "crit" : "good"), stat(String(stats0.severity_set_by_code), "Severities set by code")])}
+<p class="small muted" style="margin:0">Spend counts B's recorded runs (not B-mock). The SPEND alert fires above 80% of the cap.</p>
+</div></section>
+</div>` : emptyState(`No B runs loaded. <code>npm run agent -- --prototype proto-b --split dev</code> then <code>npm run db:load</code>.`)}
+<section class="section panel" aria-labelledby="bruns"><div class="panel-head"><h2 id="bruns">B runs</h2><span class="small muted">Each row's chart: one bar per deal, red above the ${LATENCY_BUDGET_MS / 1000} s line</span></div>
+<div class="scroll"><table><thead><tr><th>Run</th><th>System</th><th>Split</th><th>Prompt</th><th>Status</th><th class="num-r">Deals</th><th class="num-r">Findings</th><th>First pass / rescued / dropped</th><th class="num-r">Needs human</th><th>Coverage</th><th>Latency per deal</th><th>p50 / p95 per deal (budget 60 s)</th><th class="num-r">p95 per call</th><th class="num-r">Cost</th></tr></thead><tbody>
+${rows.map(({ r, s, lat }) => `<tr><td><a href="/runs/${esc(r.run_id)}"><code>${esc(String(r.run_id).slice(-13))}</code></a></td><td>${esc(r.system)}</td><td>${esc(r.split)}</td><td><code>${esc(r.prompt_version)}</code></td><td>${pill(r.status)}</td><td class="num-r">${r.entities}</td><td class="num-r">${r.findings}</td>
+<td><code>${s.first_pass_valid} / ${s.rescued_by_retry} / ${s.dropped}</code></td><td class="num-r">${s.needs_human}</td><td><code>${s.dispositioned}/${s.checks}</code></td><td>${latencySpark(lat, LATENCY_BUDGET_MS, `Run ${short(r.run_id)} latency per deal`)}</td><td class="${s.deal_p95_ms !== null && s.deal_p95_ms > LATENCY_BUDGET_MS ? "bad" : ""}"><code>${fmtS(s.deal_p50_ms)} / ${fmtS(s.deal_p95_ms)}</code></td><td class="num-r">${fmtS(s.call_p95_ms)}</td><td class="num-r">$${Number(r.cost).toFixed(4)}</td></tr>`).join("") || `<tr><td colspan="14" class="muted">None.</td></tr>`}
+</tbody></table></div></section>`, { nav: "b" });
 }
 
-// ---- Front-style queue --------------------------------------------------------------------
-
-const QUEUE_CSS = `<style>
-.fq { display: grid; grid-template-columns: 240px minmax(0, 1fr) 320px; gap: 12px; align-items: start; }
-.fq-list a { display: block; padding: 8px; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--fg); background: var(--card); }
-.fq-list a.sel, .fq-list a:hover { border-left: 3px solid var(--accent); }
-.pill { display: inline-block; font-size: 11px; padding: 0 6px; border: 1px solid var(--line); border-radius: 9px; margin-right: 4px; }
-.pill.critical { border-color: var(--bad); color: var(--bad); } .pill.high { border-color: var(--accent); color: var(--accent); }
-.slack { background: var(--card); border: 1px solid var(--line); padding: 10px; font-size: 13px; }
-.slack .who { font-weight: 700; } .slack .btn { display: inline-block; border: 1px solid var(--line); padding: 2px 8px; margin: 6px 6px 0 0; border-radius: 4px; }
-mark { background: color-mix(in srgb, var(--accent) 25%, transparent); color: inherit; }
-@media (max-width: 900px) { .fq { grid-template-columns: 1fr; } }
-</style>`;
+// ---- three-column approval queue -----------------------------------------------------------
 
 function highlight(text: string, quote: string): string {
-  const i = text.indexOf(quote);
+  const i = quote ? text.indexOf(quote) : -1;
   return i < 0 ? esc(text) : `${esc(text.slice(0, i))}<mark>${esc(quote)}</mark>${esc(text.slice(i + quote.length))}`;
 }
 
@@ -146,77 +155,132 @@ async function latestBRun(db: Db, runId?: string | null): Promise<Row | null> {
   return db.prepare(`SELECT * FROM runs WHERE system IN (${B_SYSTEMS.map(() => "?").join(", ")}) ORDER BY CASE system WHEN 'B' THEN 0 ELSE 1 END, started_at DESC LIMIT 1`).bind(...B_SYSTEMS).first<Row>();
 }
 
+/** How each one-hop link reads in the panel, in the link table's order. */
+const VIA_LABEL: Record<Via, string> = {
+  refers: "refers to", definition: "definition", child: "child", parent: "parent", next_part: "continues in",
+  prev_part: "continued from", amended_by: "amended by", amends: "amends", used_by: "used by",
+};
+const LINKS_SHOWN = 8;
+
+/**
+ * The clause-links panel: for each policy section the deal's findings cite, its one-hop links
+ * in the graph experiment's link table (policy_links; code-built, quote-checked edges), each
+ * with the linked section's heading and text. Reads D1 only; an empty or missing table says so.
+ */
+async function clauseLinks(db: Db, cites: { doc_id: string; section: string }[]): Promise<string> {
+  const w = bundledWorld();
+  const seen = new Set<string>();
+  const targets = cites.filter((c) => c.doc_id.startsWith("policy:") && !seen.has(`${c.doc_id}|${c.section}`) && seen.add(`${c.doc_id}|${c.section}`));
+  if (!targets.length) return `<p class="small muted" style="margin:0">No policy clause is cited for this deal.</p>`;
+  let total: number;
+  try {
+    total = Number((await db.prepare("SELECT COUNT(*) AS n FROM policy_links").first<{ n: number }>())?.n ?? 0);
+  } catch {
+    total = 0;
+  }
+  if (!total) return `<p class="small muted" style="margin:0">The link table is not loaded in this database (the demo seed loads it).</p>`;
+  const blocks = await Promise.all(targets.map(async (t) => {
+    const links = await oneHop(db, t.doc_id, [t.section]);
+    const policy = w.policy(t.doc_id);
+    const heading = (s: string) => policy?.sections.find((x) => x.section === s)?.heading ?? "";
+    const rows = links.slice(0, LINKS_SHOWN).map((l) => {
+      const text = w.sectionText(t.doc_id, l.section);
+      return `<li><details><summary><span class="label via">${esc(VIA_LABEL[l.via] ?? l.via)}</span> <span>§${esc(l.section)} ${esc(heading(l.section))}</span></summary>${text === null ? "" : `<blockquote class="clause small-clause">${esc(text)}</blockquote>`}</details></li>`;
+    }).join("");
+    return `<div class="links-block"><div class="small"><b>§${esc(t.section)} ${esc(heading(t.section))}</b> <code class="muted">${esc(t.doc_id)}</code></div>
+${links.length ? `<ul class="link-list">${rows}</ul>${links.length > LINKS_SHOWN ? `<p class="small muted" style="margin:4px 0 0">${links.length - LINKS_SHOWN} more link(s) not shown.</p>` : ""}` : `<p class="small muted" style="margin:4px 0 0">No links from this section.</p>`}</div>`;
+  }));
+  return blocks.join("");
+}
+
 export async function bDealPanes(db: Db, runId: string, entity: string): Promise<string> {
   const w = bundledWorld();
   const deal = w.deal(entity);
   const { results: findings } = await db.prepare("SELECT * FROM findings WHERE run_id = ? AND entity = ? ORDER BY ts").bind(runId, entity).all<Row>();
-  const { results: drafts } = await db.prepare("SELECT * FROM drafts WHERE run_id = ? AND entity = ? ORDER BY ts").bind(runId, entity).all<Row>();
+  const { results: drafts } = await db.prepare("SELECT * FROM drafts WHERE run_id = ? AND entity = ? ORDER BY ts").bind(runId, entity).all<Record<string, string>>();
   const logs = (await bLogs(db, runId)).filter((l) => l.entity === entity);
   const memory = logs.filter((l) => l.kind === "memory").map((l) => l.data);
   const disp = logs.filter((l) => l.kind === "check_disposition").map((l) => l.data);
   const plan = logs.find((l) => l.kind === "plan")?.data as { checks?: { id: string; status: string; issue_types: string[] }[] } | undefined;
   const human = logs.find((l) => l.kind === "needs_human")?.data as { reasons?: string[] } | undefined;
   const issuer = deal ? w.issuer(deal.issuer_id) : undefined;
+  const allCites: { doc_id: string; section: string }[] = [];
 
   const findingCards = findings.map((f) => {
     const ev = JSON.parse(String(f.evidence_json ?? "[]")) as { source_id: string; quote: string }[];
     const cites = JSON.parse(String(f.citation_json ?? "[]")) as { doc_id: string; section: string; quote: string }[];
-    return `<div class="card"><div class="row"><span class="pill ${esc(f.severity)}">${esc(f.severity)}</span><b>${esc(f.issue_type)}</b><span class="muted">${esc(f.action)}</span><code class="muted">${esc(f.finding_id)}</code></div>
-<p>${esc(f.rationale ?? "")}</p>
-${ev.map((e) => `<div class="ev"><code>${esc(e.source_id)}</code> "${esc(e.quote)}"</div>`).join("")}
-${cites.length ? `<details open><summary>Citations (${cites.length})</summary>${cites.map((c) => {
+    allCites.push(...cites);
+    return `<article class="panel"><div class="pad stack" style="gap:12px">
+<div class="row">${pill(`${f.severity} · ${f.issue_type}`, tone(f.severity))}${pill(f.action, "")}<code class="muted small">${esc(f.finding_id)}</code></div>
+<p style="margin:0">${esc(f.rationale ?? "")}</p>
+${ev.map((e) => `<div class="evidence"><span class="src">${esc(e.source_id)}</span><br>&ldquo;${esc(e.quote)}&rdquo;</div>`).join("")}
+${cites.map((c) => {
       const text = w.sectionText(c.doc_id, c.section);
-      return `<div class="ev"><b>${esc(c.doc_id)} section ${esc(c.section)}</b>${text === null ? ` <span class="bad">section not found</span>` : `<pre>${highlight(text, c.quote)}</pre>`}</div>`;
-    }).join("")}</details>` : ""}</div>`;
-  }).join("");
-
-  const draftCards = drafts.map((d) => {
-    const id = esc(d.draft_id);
-    const pending = d.status === "pending_approval" || d.status === "snoozed";
-    return `<div class="card" id="draft-${id}"><div class="row"><b>Draft ${id}</b><span>status <b>${esc(d.status)}</b></span></div>
-<p>To <code>${esc(d.recipient)}</code>: <b>${esc(d.subject)}</b></p>
-${pending ? `<form hx-post="/approvals/${id}" hx-target="#draft-${id}" hx-swap="outerHTML"><textarea name="edited_body">${esc(d.body)}</textarea>
-<div class="row"><input name="reviewer" placeholder="Your name (required)" required><button name="decision" value="approve">Approve</button><button name="decision" value="edit_approve">Approve with edits</button>
-<select name="reason_code">${REJECT_REASONS.map((r) => `<option>${r}</option>`).join("")}</select><button name="decision" value="reject">Reject</button>
-<input type="date" name="snooze_until"><button name="decision" value="snooze">Snooze</button></div></form>` : `<pre>${esc(d.body)}</pre>`}</div>`;
+      const found = text !== null && Boolean(c.quote) && text.includes(c.quote);
+      return `<blockquote class="clause"><span class="src">Cited clause · <code>${esc(c.doc_id)}</code> §${esc(c.section)}</span>${text === null ? `<span class="bad">section not found</span>` : highlight(text, c.quote)}</blockquote>
+<span class="small ${found ? "ok" : "bad"}">${found ? "✓ Quote found word for word in the cited section" : "✗ Quote not found in the cited section"}</span>`;
+    }).join("")}</div></article>`;
   }).join("");
 
   const crit = findings.filter((f) => f.severity === "critical").length;
-  const slack = `<div class="slack"><span class="who">Clarity Pipeline Monitor</span> <span class="muted">APP</span><br>
-${findings.length ? (crit ? ":rotating_light:" : ":warning:") : ":white_check_mark:"} <b>${esc(deal?.deal_id ?? entity)}</b> · ${esc(issuer?.name ?? "")} · ${findings.length ? `${findings.length} issue(s)${crit ? `, ${crit} critical` : ""}` : "no issues"}${human?.reasons?.length ? " · needs a human" : ""}
-<ul>${findings.map((f) => `<li><b>${esc(f.issue_type)}</b> ${esc(String(f.rationale ?? "").slice(0, 120))}</li>`).join("")}${(human?.reasons ?? []).slice(0, 2).map((r) => `<li>:raising_hand: ${esc(r.slice(0, 120))}</li>`).join("")}</ul>
-${drafts.length ? `<span class="btn">Review ${drafts.length} draft(s)</span>` : ""}<span class="btn">Open trace</span>
-<p class="muted">Preview only: nothing is posted to Slack.</p></div>`;
+  const preview = `<div class="small stack" style="gap:6px"><div><b>${esc(PRODUCT)}</b> <span class="pill">app</span></div>
+<div>${findings.length ? (crit ? "🚨" : "⚠️") : "✅"} <b>${esc(deal?.deal_id ?? entity)}</b> · ${esc(issuer?.name ?? "")} · ${findings.length ? `${findings.length} issue(s)${crit ? `, ${crit} critical` : ""}` : "no issues"}${human?.reasons?.length ? " · needs a human" : ""}</div>
+${findings.length || human?.reasons?.length ? `<ul style="margin:0;padding-left:18px">${findings.map((f) => `<li><b>${esc(f.issue_type)}</b> ${esc(String(f.rationale ?? "").slice(0, 120))}</li>`).join("")}${(human?.reasons ?? []).slice(0, 2).map((r) => `<li>✋ ${esc(r.slice(0, 120))}</li>`).join("")}</ul>` : ""}
+<div class="row">${drafts.length ? `<span class="pill teal">Review ${drafts.length} draft(s)</span>` : ""}<span class="pill teal">Open trace</span></div>
+<p class="muted" style="margin:0">Preview only: nothing is posted.</p></div>`;
 
-  const memoryView = memory.length ? `<table><tr><th>Fact</th><th>Source</th><th>Trust</th></tr>${memory.map((m) => `<tr><td><span class="muted">${esc(m.fact_type ?? "other")}</span> <b>${esc(m.key)}</b>: ${esc(m.value)}</td><td><code>${esc(m.source_id)}</code></td><td class="${m.verified ? "ok" : "bad"}">${esc(m.trust)}${m.verified ? "" : " (unverified)"}</td></tr>`).join("")}</table>` : `<p class="muted">No facts remembered for this deal in this run.</p>`;
+  const memoryView = memory.length ? `<ul class="plain">${memory.map((m) => `<li><span class="muted">${esc(m.fact_type ?? "other")}</span> <b>${esc(m.key)}</b>: ${esc(m.value)} ${pill(`${m.trust}${m.verified ? "" : " · unverified"}`, m.verified ? "ok" : "warn")}<br><code class="muted">${esc(m.source_id)}</code></li>`).join("")}</ul>` : `<p class="small muted" style="margin:0">No facts remembered for this deal in this run.</p>`;
   const checks = (plan?.checks ?? []).map((c) => {
     const d = disp.find((x) => x.check_id === c.id);
-    return `<tr><td><code>${esc(c.id)}</code><br><span class="muted">${esc(c.status)} · ${esc(c.issue_types.join("/"))}</span></td><td class="${d ? (d.outcome === "needs_human" ? "bad" : d.outcome === "finding_recorded" ? "" : "ok") : "bad"}">${d ? esc(d.outcome) : "open"}</td><td>${esc(d?.note ?? "")}</td></tr>`;
+    const outcome = d ? String(d.outcome) : "open";
+    const t = d ? (outcome === "needs_human" ? "crit" : outcome === "finding_recorded" ? "warn" : "ok") : "crit";
+    return `<li><div class="row" style="justify-content:space-between"><code>${esc(c.id)}</code>${pill(outcome, t)}</div><span class="muted small">${esc(c.status)} · ${esc(c.issue_types.join("/"))}</span>${d?.note ? `<br><span class="small">${esc(d.note)}</span>` : ""}</li>`;
   }).join("");
 
-  return `<section id="center"><h2>${esc(deal?.deal_id ?? entity)} · ${esc(issuer?.name ?? "")} <span class="muted">${esc(deal?.stage ?? "")}</span></h2>
-${human?.reasons?.length ? `<div class="banner"><b>Needs a human</b><br>${human.reasons.map(esc).join("<br>")}</div>` : ""}
-<h2>Drafts awaiting approval</h2>${draftCards || `<p class="muted">No drafts.</p>`}
-<h2>Findings</h2>${findingCards || `<p class="muted">No findings.</p>`}
-<p><a href="/runs/${esc(runId)}">Full trace</a></p></section>
-<aside id="right"><h2>Slack preview</h2>${slack}<h2>Deal memory</h2>${memoryView}<h2>Plan checks</h2><table>${checks}</table></aside>`;
+  const sub = deal ? `${deal.shares.toLocaleString("en-US")} ${esc(deal.share_class)} shares at $${deal.price_per_share.toFixed(2)} · ${esc(deal.stage)} stage · policy <code>${esc(issuer?.policy_doc_id ?? "")}</code>` : "";
+  return `<section id="center" class="stack" aria-label="Selected deal">
+<div><h2 style="font-size:clamp(26px,3vw,34px)">${esc(deal?.deal_id ?? entity)} · ${esc(issuer?.name ?? "")}</h2><p class="small muted" style="margin:6px 0 0">${sub}</p></div>
+${human?.reasons?.length ? alert("warn", `<b>Needs a human</b><br>${human.reasons.map(esc).join("<br>")}`) : ""}
+<div><h3 class="pane-title">Drafts awaiting approval</h3>${drafts.map((d) => draftCard(d)).join("") || `<p class="small muted">No drafts.</p>`}</div>
+<div class="stack"><h3 class="pane-title">Findings</h3>${findingCards || `<p class="small muted">No findings.</p>`}</div>
+<p class="small"><a href="/runs/${esc(runId)}">Full trace →</a></p></section>
+<aside id="right" class="stack" aria-label="Deal context">
+<section class="panel"><div class="panel-head"><h3>Clause links</h3><span class="small muted">one hop</span></div><div class="pad stack" style="gap:12px">${await clauseLinks(db, allCites)}</div></section>
+<section class="panel"><div class="panel-head"><h3>Plan checks</h3><span class="small muted">${disp.length} of ${(plan?.checks ?? []).length} dispositioned</span></div><div class="pad">${checks ? `<ul class="plain">${checks}</ul>` : `<p class="small muted" style="margin:0">No plan recorded.</p>`}</div></section>
+<section class="panel"><div class="panel-head"><h3>Deal memory</h3></div><div class="pad">${memoryView}</div></section>
+<section class="panel"><div class="panel-head"><h3>Alert preview</h3><span class="small muted">team channel</span></div><div class="pad">${preview}</div></section>
+</aside>`;
 }
 
 export async function bQueuePage(db: Db, opts: { run?: string | null; entity?: string | null } = {}): Promise<string> {
   const run = await latestBRun(db, opts.run);
-  if (!run) return layout("B queue", `<h1>B approval queue</h1><p class="muted">No B runs loaded. Run B, then <code>npm run db:load</code>.</p>`);
+  if (!run) return layout("B approval queue", `${pageHead({ label: "Prototype B · the submission", title: "Approval queue" })}${emptyState(`No B runs loaded. Run B, then <code>npm run db:load</code>.`)}`, { nav: "queue" });
   const runId = String(run.run_id);
   const { results: ents } = await db.prepare(`SELECT e.entity, e.status,
       (SELECT COUNT(*) FROM drafts d WHERE d.run_id = e.run_id AND d.entity = e.entity AND d.status = 'pending_approval') AS pending,
       (SELECT COUNT(*) FROM findings f WHERE f.run_id = e.run_id AND f.entity = e.entity) AS findings,
-      (SELECT COUNT(*) FROM findings f WHERE f.run_id = e.run_id AND f.entity = e.entity AND f.severity = 'critical') AS critical
+      (SELECT COUNT(*) FROM findings f WHERE f.run_id = e.run_id AND f.entity = e.entity AND f.severity = 'critical') AS critical,
+      (SELECT f.severity FROM findings f WHERE f.run_id = e.run_id AND f.entity = e.entity ORDER BY CASE f.severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END, f.ts LIMIT 1) AS top_severity,
+      (SELECT f.issue_type FROM findings f WHERE f.run_id = e.run_id AND f.entity = e.entity ORDER BY CASE f.severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END, f.ts LIMIT 1) AS top_issue
     FROM entity_runs e WHERE e.run_id = ? ORDER BY critical DESC, pending DESC, findings DESC, e.entity`).bind(runId).all<Row>();
   const human = new Set((await bLogs(db, runId, "needs_human")).map((l) => l.entity));
+  const w = bundledWorld();
   const sel = opts.entity && ents.some((e) => e.entity === opts.entity) ? opts.entity : String(ents[0]?.entity ?? "");
-  const list = ents.map((e) => `<a href="/b/queue?run=${esc(runId)}&entity=${esc(e.entity)}" class="${e.entity === sel ? "sel" : ""}" hx-get="/b/queue/deal?run=${esc(runId)}&entity=${esc(e.entity)}" hx-target="#panes" hx-push-url="/b/queue?run=${esc(runId)}&entity=${esc(e.entity)}">
-<b>${esc(String(e.entity).replace("deal:", ""))}</b> ${Number(e.critical) ? `<span class="pill critical">${e.critical} critical</span>` : ""}${Number(e.pending) ? `<span class="pill">${e.pending} draft(s)</span>` : ""}${human.has(String(e.entity)) ? `<span class="pill">human</span>` : ""}<br>
-<span class="muted">${e.findings} finding(s) · ${esc(e.status)}</span></a>`).join("");
-  return layout("B queue", `${QUEUE_CSS}<h1>B approval queue</h1>
-<p class="muted">Run <a href="/runs/${esc(runId)}">${esc(runId)}</a> (${esc(run.system)}, ${esc(run.split)}, ${esc(run.model)}, prompt ${esc(run.prompt_version)}). Agents only propose: approving writes the approval and the mock outbox row together. <a href="/b">B monitor</a></p>
-<div class="fq"><div class="fq-list">${list || `<p class="muted">No deals.</p>`}</div><div id="panes" style="display: contents">${sel ? await bDealPanes(db, runId, sel) : ""}</div></div>`, { htmx: true });
+  const action = ents.filter((e) => Number(e.pending) || Number(e.findings) || human.has(String(e.entity))).length;
+  const list = ents.map((e) => {
+    const id = String(e.entity).replace("deal:", "");
+    const issuer = w.deal(String(e.entity)) ? w.issuer(w.deal(String(e.entity))!.issuer_id)?.name ?? "" : "";
+    const top = e.top_severity ? pill(e.top_severity) : pill("clear", "ok");
+    const bits = [Number(e.findings) ? `${e.findings} finding(s)${e.top_issue ? ` · ${esc(e.top_issue)}` : ""}` : "No issues found", Number(e.pending) ? `${e.pending} draft(s)` : "", human.has(String(e.entity)) ? "needs a human" : "", e.status !== "ok" ? esc(e.status) : ""].filter(Boolean).join(" · ");
+    return `<li><a href="/b/queue?run=${esc(runId)}&entity=${esc(e.entity)}"${e.entity === sel ? ` aria-current="true"` : ""} hx-get="/b/queue/deal?run=${esc(runId)}&entity=${esc(e.entity)}" hx-target="#panes" hx-push-url="/b/queue?run=${esc(runId)}&entity=${esc(e.entity)}">
+<span class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>${esc(id)}${issuer ? ` <span class="iss">${esc(issuer)}</span>` : ""}</b>${top}</span><span class="small muted">${bits}</span></a></li>`;
+  }).join("");
+  return layout("B approval queue", `${pageHead({ label: "Prototype B · the submission", title: "Approval queue", lede: `Run <a href="/runs/${esc(runId)}"><code>${esc(runId)}</code></a> (${esc(run.system)}, ${esc(run.split)}, <code>${esc(run.model)}</code>, prompt <code>${esc(run.prompt_version)}</code>). Agents only propose: approving writes the approval and the mock outbox row together.`, aside: linkBtn("/b", "B monitor") })}
+<div class="fq">
+<nav class="panel fq-list" aria-label="Deals"><div class="panel-head"><h2>Deals</h2><span class="small muted">${ents.length} reviewed · ${action} need action</span></div><ul>${list || `<li class="pad muted">No deals.</li>`}</ul></nav>
+<div id="panes" style="display:contents">${sel ? await bDealPanes(db, runId, sel) : ""}</div>
+</div>
+<script>
+document.addEventListener('htmx:afterRequest', (e) => { const a = e.detail.elt; if (!a.closest || !a.closest('.fq-list')) return; document.querySelectorAll('.fq-list a[aria-current]').forEach((x) => x.removeAttribute('aria-current')); a.setAttribute('aria-current', 'true'); });
+</script>`, { htmx: true, nav: "queue" });
 }

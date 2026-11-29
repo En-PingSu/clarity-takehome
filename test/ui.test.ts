@@ -1,0 +1,87 @@
+/**
+ * The Worker's visual system (src/worker/ui.ts): every page renders through the one layout
+ * over the demo seed, carries no forbidden wording, keeps the demo's default B views on the
+ * seeded submission run, and every text colour pair meets WCAG AA in both themes.
+ */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { handle, type Env } from "../src/worker/index.js";
+import { DEMO_B_RUN_ID } from "../src/worker/live.js";
+import { REAL_AGREEMENTS } from "../src/worker/pages.js";
+import { DARK, FOOTER, LIGHT, PRODUCT, layout } from "../src/worker/ui.js";
+import { DEMO_RUNS, buildSeedDb } from "../scripts/lib/demo-seed.js";
+import { REPO_ROOT } from "../src/world/load-node.js";
+
+const noFetch = { fetch: (async () => new Response(null, { status: 500 })) as typeof fetch, modelClient: () => { throw new Error("no model client on a page view"); } };
+/** Wording that never belongs on a page: the tooling's words, and the client company's name in the chrome. */
+const FORBIDDEN = /\b(firstmate|captain|crew|crewmate)\b/i;
+
+function luminance(hex: string): number {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+const contrast = (a: string, b: string) => { const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+
+describe("visual system", () => {
+  it("renders every page with the one layout, no forbidden words, and the default B views on d5400a", async () => {
+    const { db } = await buildSeedDb({ runs: DEMO_RUNS.filter((r) => /d5400a|5bd3dc|5fbc75/.test(r.path)) });
+    const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
+    const pages = ["/", "/b/queue", "/b", "/monitor", "/runs", "/approvals", "/review", "/replay", "/scorecard", "/live",
+      `/runs/${DEMO_B_RUN_ID}`, `/replay/${DEMO_B_RUN_ID}`, `/b/queue?run=${DEMO_B_RUN_ID}&entity=deal:D-005`];
+    for (const p of pages) {
+      const r = await handle(new Request(`http://x${p}`), env, noFetch);
+      expect(r.status, p).toBe(200);
+      const html = await r.text();
+      expect(html, p).toContain(`<a class="brand" href="/"`);
+      expect(html, p).toContain(FOOTER);
+      expect(html, p).not.toMatch(FORBIDDEN);
+    }
+    const queue = await (await handle(new Request("http://x/b/queue"), env, noFetch)).text();
+    const monitor = await (await handle(new Request("http://x/b"), env, noFetch)).text();
+    expect(/\/b\/queue\?run=([\w-]+)&/.exec(queue)?.[1]).toBe(DEMO_B_RUN_ID);
+    expect(/Latest run <a href="\/runs\/([\w-]+)"/.exec(monitor)?.[1]).toBe(DEMO_B_RUN_ID);
+    const home = await (await handle(new Request("http://x/"), env, noFetch)).text();
+    expect(home).toContain("100.0%"); // B on visible-test, read from the seeded scorecard
+    expect(home).toContain(`href="/b/queue"`);
+  });
+
+  it("shows the cited clause's one-hop links from the seeded link table", async () => {
+    const { db } = await buildSeedDb({ runs: DEMO_RUNS.filter((r) => /d5400a/.test(r.path)) });
+    const { results } = await db.prepare(`SELECT entity FROM findings WHERE run_id = ? AND citation_json LIKE '%policy:%'`).bind(DEMO_B_RUN_ID).all<{ entity: string }>();
+    expect(results.length).toBeGreaterThan(0);
+    const html = await (await handle(new Request(`http://x/b/queue?run=${DEMO_B_RUN_ID}&entity=${results[0].entity}`), { DB: db }, noFetch)).text();
+    expect(html).toContain("Clause links");
+    expect(html).toMatch(/class="label via">(refers to|definition|parent|child|used by|amends|amended by)</);
+  });
+
+  it("keeps the client company's name and the tooling's words out of the page chrome", () => {
+    const chrome = layout("x", "");
+    expect(chrome).toContain(PRODUCT);
+    expect(chrome).not.toMatch(/clarity/i);
+    expect(chrome).not.toMatch(FORBIDDEN);
+  });
+
+  it("meets WCAG AA contrast for text in both themes", () => {
+    for (const [name, t] of [["light", LIGHT], ["dark", DARK]] as const) {
+      const pairs: [string, string, string][] = [
+        ["ink on paper", t.ink, t.paper], ["ink on card", t.ink, t.card], ["muted on paper", t.muted, t.paper], ["muted on card", t.muted, t.card],
+        ["teal on paper", t.teal, t.paper], ["teal on card", t.teal, t.card], ["on-teal on teal", t["on-teal"], t.teal], ["nav", t["nav-fg"], t["nav-bg"]],
+        ["crit on paper", t.crit, t.paper], ["warn on paper", t.warn, t.paper], ["info on paper", t.info, t.paper], ["ok on paper", t.ok, t.paper],
+        ["crit on card", t.crit, t.card], ["warn on card", t.warn, t.card], ["ok on card", t.ok, t.card],
+        ["ink on crit-soft", t.ink, t["crit-soft"]], ["ink on warn-soft", t.ink, t["warn-soft"]], ["ink on ok-soft", t.ink, t["ok-soft"]], ["ink on teal-soft", t.ink, t["teal-soft"]],
+        ["teal on teal-soft", t.teal, t["teal-soft"]], ["ink on mark", t.ink, t.mark], ["muted on code-bg", t.muted, t["code-bg"]], ["paper on ink (primary button)", t.paper, t.ink],
+      ];
+      for (const [what, fg, bg] of pairs) expect(contrast(fg, bg), `${name}: ${what}`).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(contrast("#fffaf4", "#2f6f73")).toBeGreaterThanOrEqual(4.5); // the top strip's text, at both ends of its gradient
+    expect(contrast("#fffaf4", "#23555a")).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("quotes the real-agreements result exactly as the committed realism file records it", () => {
+    const j = JSON.parse(readFileSync(join(REPO_ROOT, "eval/realism/real-rules-stages.json"), "utf8")) as { stages: Record<string, { all: { positives: number; found_and_cited: number; false_citations: number } }> };
+    const all = j.stages[REAL_AGREEMENTS.stage].all;
+    expect({ found_and_cited: all.found_and_cited, positives: all.positives, false_citations: all.false_citations })
+      .toEqual({ found_and_cited: REAL_AGREEMENTS.found_and_cited, positives: REAL_AGREEMENTS.positives, false_citations: REAL_AGREEMENTS.false_citations });
+  });
+});

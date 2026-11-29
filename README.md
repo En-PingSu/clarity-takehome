@@ -385,12 +385,12 @@ The key is read only from the file named by `CLARITY_ENV_FILE`. It is never prin
 - The whole-policy-in-context ablation and a Haiku column were not run (budget).
 
 **Pages.**
-- `/b/queue` is a Front-style approval queue:
+- `/b/queue` is a three-column approval queue:
   - deals on the left, sorted by critical findings, pending drafts and needs_human;
   - the selected deal in the middle: drafts with approve, edit, reject and snooze (through the shared approval transaction), and findings with evidence and a citations panel that shows the cited section with the quote highlighted;
-  - on the right, a Slack preview of the alert, the deal's memory with trust badges, and the plan's checks with their dispositions.
+  - on the right, the cited clauses' one-hop links from the `policy_links` table, the plan's checks with their dispositions, the deal's memory with trust badges, and a preview of the alert.
 - `/b` is B's monitor:
-  - p50 and p95 per deal against the 60 s budget, highlighted with a LATENCY banner when exceeded;
+  - p50 and p95 per deal against the 60 s budget, with a chart per run and a LATENCY alert when exceeded;
   - p50 and p95 per model call;
   - plan coverage, first-pass valid, rescued and dropped findings, needs_human, refused drafts;
   - spend against the $6 task cap;
