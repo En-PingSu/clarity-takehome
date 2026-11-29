@@ -10,7 +10,7 @@ describe("reviewer-facing run names", () => {
 
   it("turns opaque identifiers into split, ordinal and date", () => {
     expect(runName(visible[1], visible)).toBe("Visible test · run 2 of 3 · Nov 29");
-    expect(shortRunName(visible[1], visible)).toBe("Visible test 2/3");
+    expect(shortRunName(visible[1], visible)).toBe("Visible\n2 of 3");
   });
 
   it("names the two unseen holdouts and plain agent roles", () => {

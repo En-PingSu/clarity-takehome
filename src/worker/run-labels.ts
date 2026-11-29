@@ -62,5 +62,6 @@ export function shortRunName(run: RunIdentity, siblings: RunIdentity[] = []): st
   const same = siblings.filter((x) => x.system === run.system && splitName(x) === splitName(run)).sort((a, b) => String(a.started_at).localeCompare(String(b.started_at)));
   const n = same.findIndex((x) => x.run_id === run.run_id);
   const split = splitName(run).replace(/ \(unseen.*\)$/, "");
-  return same.length > 1 && n >= 0 ? `${split} ${n + 1}/${same.length}` : split;
+  if (split === "Visible test" && same.length > 1 && n >= 0) return `Visible\n${n + 1} of ${same.length}`;
+  return split;
 }

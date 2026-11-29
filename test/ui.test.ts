@@ -73,6 +73,9 @@ describe("visual system", () => {
     const queue = await (await handle(new Request("http://x/b/queue"), env, noFetch)).text();
     const monitor = await (await handle(new Request("http://x/b"), env, noFetch)).text();
     expect(/\/b\/queue\?run=([\w-]+)&/.exec(queue)?.[1]).toBe(DEMO_B_RUN_ID);
+    expect(queue).toMatch(/<summary>\d+ clear deals?<\/summary>/);
+    expect(queue).not.toContain(">T4<");
+    expect(queue).not.toContain(">pending_approval<");
     expect(/Latest run <a href="\/runs\/([\w-]+)"/.exec(monitor)?.[1]).toBe(DEMO_B_RUN_ID);
     const home = await (await handle(new Request("http://x/"), env, noFetch)).text();
     expect(home).toContain("100.0%"); // B on visible-test, read from the seeded scorecard

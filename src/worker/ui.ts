@@ -194,6 +194,8 @@ blockquote.clause .src{display:block;font-family:var(--sans);font-size:12px;colo
 .fq-list li a:hover{background:var(--paper)}
 .fq-list li a[aria-current]{background:var(--teal-soft);border-left-color:var(--teal)}
 .fq-list .iss{font-weight:400;color:var(--muted)}
+.fq-list .queue-clear>details>summary{padding:12px 16px;border-bottom:1px solid var(--line);color:var(--muted);font-size:13px}
+.fq-list .queue-clear>details>ul{border-top:1px solid var(--line)}
 .pane-title{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin:0 0 10px}
 ul.plain,ul.link-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:13px}
 ul.link-list{gap:2px;margin-top:6px}
@@ -291,7 +293,8 @@ export function tone(v: unknown): string {
   }
 }
 
-export const pill = (text: unknown, t = tone(text)) => `<span class="pill ${t}">${esc(text)}</span>`;
+/** A short status chip; `title` can retain a compact internal code without making it the label. */
+export const pill = (text: unknown, t = tone(text), title = "") => `<span class="pill ${t}"${title ? ` title="${esc(title)}"` : ""}>${esc(text)}</span>`;
 
 /** One cell of a ruled stat row. `value` is HTML; `t` tones the number (good, crit, warn, teal). */
 export const stat = (value: string, caption: string, t = "") => `<div class="stat"><span class="num ${t}">${value}</span><span class="cap">${caption}</span></div>`;
@@ -334,7 +337,8 @@ export function latencyChart(points: { label: string; p50: number | null; p95: n
     const p95 = p.p95 ?? 0;
     const over = p.p95 !== null && p.p95 > budgetMs;
     const t = `${p.label}: p50 ${fmtS(p.p50)}, p95 ${fmtS(p.p95)}`;
-    return `<g><title>${esc(t)}</title><rect class="bar soft${over ? " over" : ""}" x="${(cx - bw / 2).toFixed(1)}" y="${y(p95).toFixed(1)}" width="${bw.toFixed(1)}" height="${(y(0) - y(p95)).toFixed(1)}"></rect>${p.p50 !== null ? `<line class="tick" x1="${(cx - bw / 2).toFixed(1)}" x2="${(cx + bw / 2).toFixed(1)}" y1="${y(p.p50).toFixed(1)}" y2="${y(p.p50).toFixed(1)}"></line>` : ""}${showLabels ? `<text x="${cx.toFixed(1)}" y="${H - 10}" text-anchor="middle">${esc(p.label)}</text>` : ""}</g>`;
+    const label = p.label.split("\n").map((line, j) => `<tspan x="${cx.toFixed(1)}" dy="${j ? 10 : 0}">${esc(line)}</tspan>`).join("");
+    return `<g><title>${esc(t)}</title><rect class="bar soft${over ? " over" : ""}" x="${(cx - bw / 2).toFixed(1)}" y="${y(p95).toFixed(1)}" width="${bw.toFixed(1)}" height="${(y(0) - y(p95)).toFixed(1)}"></rect>${p.p50 !== null ? `<line class="tick" x1="${(cx - bw / 2).toFixed(1)}" x2="${(cx + bw / 2).toFixed(1)}" y1="${y(p.p50).toFixed(1)}" y2="${y(p.p50).toFixed(1)}"></line>` : ""}${showLabels ? `<text x="${cx.toFixed(1)}" y="${H - (p.label.includes("\n") ? 18 : 10)}" text-anchor="middle">${label}</text>` : ""}</g>`;
   }).join("");
   const summary = points.map((p) => `${p.label} p95 ${fmtS(p.p95)}`).join("; ");
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`${caption}. Budget ${fmtS(budgetMs)}. ${summary || "No data"}`)}">

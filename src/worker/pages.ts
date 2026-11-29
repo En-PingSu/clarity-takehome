@@ -8,13 +8,19 @@ import { REJECT_REASONS } from "../obs/approvals.js";
 import { esc, scorecardTable } from "../scorer/html.js";
 import type { Scorecard } from "../scorer/score.js";
 import type { MonitorSnapshot } from "./queries.js";
-import { alert, emptyState, fmtS, latencyChart, layout, linkBtn, meter, pageHead, pill, stat, stats, tourBar } from "./ui.js";
+import { alert, emptyState, fmtS, latencyChart, layout, linkBtn, meter, pageHead, pill, stat, stats, tone, tourBar } from "./ui.js";
 import { agentName, runIdentities, runName, SOURCE_SET_SQL, splitName } from "./run-labels.js";
 
 export { layout } from "./ui.js";
 
 const usd = (x: number) => `$${x.toFixed(4)}`;
 const pct = (x: number | null) => (x === null ? "n/a" : `${(x * 100).toFixed(1)}%`);
+const approvalStatus = (status: string) => ({
+  pending_approval: "Awaiting approval",
+  snoozed: "Snoozed",
+  sent: "Approved / sent",
+  rejected: "Rejected",
+}[status] ?? status);
 
 // ---- home ---------------------------------------------------------------------------------
 
@@ -238,7 +244,7 @@ export function draftCard(d: Record<string, string>, message = ""): string {
   const pending = d.status === "pending_approval" || d.status === "snoozed";
   const ok = /^Not recorded/.test(message) ? "bad" : "ok";
   return `<article class="panel" id="draft-${id}" style="margin-bottom:14px">
-<div class="panel-head"><div class="row"><code><b>${esc(d.entity)}</b></code>${pill(d.status)}<code class="muted small">${id}</code></div><div class="row small"><code class="muted">${esc(d.ts)}</code><a href="/runs/${esc(d.run_id)}">trace</a></div></div>
+<div class="panel-head"><div class="row"><code><b>${esc(d.entity)}</b></code>${pill(approvalStatus(d.status), tone(d.status), d.status)}<code class="muted small">${id}</code></div><div class="row small"><code class="muted">${esc(d.ts)}</code><a href="/runs/${esc(d.run_id)}">trace</a></div></div>
 <div class="pad stack" style="gap:10px">
 <div><span class="muted small">To</span> <code>${esc(d.recipient)}</code><br><b>${esc(d.subject)}</b></div>
 ${message ? `<p class="${ok}" role="status" style="margin:0">${esc(message)}</p>` : ""}
