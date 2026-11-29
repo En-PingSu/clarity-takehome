@@ -38,7 +38,7 @@ npm run setup
 This installs dependencies, checks that the frozen data regenerates byte for byte, creates the local D1 database, runs the rules baseline on `visible-test` and `dev`, scores both, and loads the results into D1. Then:
 
 ```
-npm run dev            # http://localhost:8787  monitor, traces, approval queue, compliance review queue, replay, scorecard
+npm run dev            # http://localhost:8787  guided path, monitor, traces, approval queue, compliance review queue, replay, scorecard
 npm run check          # typecheck, tests, frozen-data check, canary leak check
 npm run verify-audit   # recompute the audit hash chain in local D1
 npm run safety-check   # S1 / S2 over local D1, including approvals made in the queue
@@ -386,7 +386,7 @@ The key is read only from the file named by `CLARITY_ENV_FILE`. It is never prin
 
 **Pages.**
 - `/b/queue` is a three-column approval queue:
-  - deals on the left, sorted by critical findings, pending drafts and needs_human;
+  - deals on the left, sorted by top severity, then pending drafts, then deadline; a form above the list filters by deal or issuer, severity, issue type and draft status, and sorts by urgency, deadline or deal (all as URL parameters);
   - the selected deal in the middle: drafts with approve, edit, reject and snooze (through the shared approval transaction), and findings with evidence and a citations panel that shows the cited section with the quote highlighted;
   - on the right, the cited clauses' one-hop links from the `policy_links` table, the plan's checks with their dispositions, the deal's memory with trust badges, and a preview of the alert.
 - `/b` is B's monitor:
