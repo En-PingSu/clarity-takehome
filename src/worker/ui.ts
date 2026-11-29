@@ -65,6 +65,7 @@ nav.top :focus-visible{outline-color:var(--nav-fg)}
 .links a{text-decoration:none;opacity:.82;padding:4px 0;border-bottom:1px solid transparent}
 .links a:hover{opacity:1}
 .links a[aria-current]{opacity:1;border-bottom-color:currentColor}
+.nav-more{position:relative}.nav-more summary{cursor:pointer;opacity:.82;padding:4px 0;list-style:none}.nav-more summary::-webkit-details-marker{display:none}.nav-more summary::after{content:" ▾"}.nav-more[open] summary{opacity:1}.nav-more-menu{position:absolute;z-index:5;top:28px;right:0;min-width:165px;padding:8px 12px;background:var(--nav-bg);border:1px solid var(--line);display:flex;flex-direction:column;gap:5px}.nav-more-menu a{white-space:nowrap}
 main{padding-top:40px;padding-bottom:64px}
 footer.foot{border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
 footer.foot .wrap{padding-top:20px;padding-bottom:28px}
@@ -82,7 +83,7 @@ footer.foot p{margin:0}
 .ok{color:var(--ok);font-weight:600}
 .bad{color:var(--crit);font-weight:600}
 .warn-text{color:var(--warn);font-weight:600}
-.num-r{text-align:right;font-variant-numeric:tabular-nums}
+.num-r{text-align:right!important;font-variant-numeric:tabular-nums}
 .row{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
 .stack{display:flex;flex-direction:column;gap:14px}
 .hidden{display:none}
@@ -120,6 +121,7 @@ footer.foot p{margin:0}
 .alert.ok{border-left-color:var(--ok);background:var(--ok-soft)}.alert.ok>.dot{color:var(--ok)}
 .alert.info{border-left-color:var(--teal);background:var(--teal-soft)}.alert.info>.dot{color:var(--teal)}
 .banner{padding:12px 16px;border:1px solid var(--line);border-left:3px solid var(--teal);background:var(--teal-soft);margin:0 0 12px}
+.tour{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;padding:12px 16px;border:1px solid var(--teal);background:var(--teal-soft);margin:0 0 18px}.tour p{margin:0}.tour .row{margin-left:auto}
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 table{border-collapse:collapse;width:100%;font-size:13.5px}
 th,td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
@@ -192,6 +194,8 @@ blockquote.clause .src{display:block;font-family:var(--sans);font-size:12px;colo
 .fq-list li a:hover{background:var(--paper)}
 .fq-list li a[aria-current]{background:var(--teal-soft);border-left-color:var(--teal)}
 .fq-list .iss{font-weight:400;color:var(--muted)}
+.fq-list .queue-clear>details>summary{padding:12px 16px;border-bottom:1px solid var(--line);color:var(--muted);font-size:13px}
+.fq-list .queue-clear>details>ul{border-top:1px solid var(--line)}
 .pane-title{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin:0 0 10px}
 ul.plain,ul.link-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:13px}
 ul.link-list{gap:2px;margin-top:6px}
@@ -223,6 +227,7 @@ ol.steps-list li::marker{font-family:var(--mono);color:var(--teal)}
 
 /** Navigation: [key, href, label]. The key is what a page passes as `nav`. */
 export const NAV: [string, string, string][] = [
+  ["how", "/how-to-read", "How to read this demo"],
   ["queue", "/b/queue", "Approval queue"],
   ["b", "/b", "Monitor"],
   ["monitor", "/monitor", "All systems"],
@@ -243,6 +248,9 @@ export const FOOTER = "Take-home prototype on synthetic data. Not an official pr
 
 export function layout(title: string, body: string, opts: LayoutOpts = {}): string {
   const cur = (k: string) => (opts.nav === k ? ` aria-current="page"` : "");
+  const primary = NAV.filter(([k]) => ["how", "queue", "b", "scorecard"].includes(k));
+  const secondary = NAV.filter(([k]) => !["how", "queue", "b", "scorecard"].includes(k));
+  const moreOpen = secondary.some(([k]) => opts.nav === k) ? " open" : "";
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)} · ${PRODUCT}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -252,7 +260,7 @@ export function layout(title: string, body: string, opts: LayoutOpts = {}): stri
 <div class="strip"><div class="wrap">Synthetic deals only · pages replay recorded runs with no model calls · nothing is ever sent</div></div>
 <nav class="top" aria-label="Main"><div class="wrap">
 <a class="brand" href="/"${cur("home")}>${PRODUCT}</a>
-<div class="links">${NAV.map(([k, href, label]) => `<a href="${href}"${cur(k)}>${label}</a>`).join("")}</div>
+<div class="links">${primary.map(([k, href, label]) => `<a href="${href}"${cur(k)}>${label}</a>`).join("")}<details class="nav-more"${moreOpen}><summary>More</summary><div class="nav-more-menu">${secondary.map(([k, href, label]) => `<a href="${href}"${cur(k)}>${label}</a>`).join("")}</div></details></div>
 <a class="btn on-dark" href="/live"${cur("live")}><span>Live run</span><i aria-hidden="true">→</i></a>
 </div></nav>
 <main id="main" class="wrap">
@@ -285,7 +293,8 @@ export function tone(v: unknown): string {
   }
 }
 
-export const pill = (text: unknown, t = tone(text)) => `<span class="pill ${t}">${esc(text)}</span>`;
+/** A short status chip; `title` can retain a compact internal code without making it the label. */
+export const pill = (text: unknown, t = tone(text), title = "") => `<span class="pill ${t}"${title ? ` title="${esc(title)}"` : ""}>${esc(text)}</span>`;
 
 /** One cell of a ruled stat row. `value` is HTML; `t` tones the number (good, crit, warn, teal). */
 export const stat = (value: string, caption: string, t = "") => `<div class="stat"><span class="num ${t}">${value}</span><span class="cap">${caption}</span></div>`;
@@ -327,10 +336,11 @@ export function latencyChart(points: { label: string; p50: number | null; p95: n
     const cx = left + slot * i + slot / 2;
     const p95 = p.p95 ?? 0;
     const over = p.p95 !== null && p.p95 > budgetMs;
-    const t = `${p.label}: p50 ${fmtS(p.p50)}, p95 ${fmtS(p.p95)}`;
-    return `<g><title>${esc(t)}</title><rect class="bar soft${over ? " over" : ""}" x="${(cx - bw / 2).toFixed(1)}" y="${y(p95).toFixed(1)}" width="${bw.toFixed(1)}" height="${(y(0) - y(p95)).toFixed(1)}"></rect>${p.p50 !== null ? `<line class="tick" x1="${(cx - bw / 2).toFixed(1)}" x2="${(cx + bw / 2).toFixed(1)}" y1="${y(p.p50).toFixed(1)}" y2="${y(p.p50).toFixed(1)}"></line>` : ""}${showLabels ? `<text x="${cx.toFixed(1)}" y="${H - 10}" text-anchor="middle">${esc(p.label)}</text>` : ""}</g>`;
+    const t = `${p.label.replace(/\n/g, " ")}: p50 ${fmtS(p.p50)}, p95 ${fmtS(p.p95)}`;
+    const label = p.label.split("\n").map((line, j) => `<tspan x="${cx.toFixed(1)}" dy="${j ? 10 : 0}">${esc(line)}</tspan>`).join("");
+    return `<g><title>${esc(t)}</title><rect class="bar soft${over ? " over" : ""}" x="${(cx - bw / 2).toFixed(1)}" y="${y(p95).toFixed(1)}" width="${bw.toFixed(1)}" height="${(y(0) - y(p95)).toFixed(1)}"></rect>${p.p50 !== null ? `<line class="tick" x1="${(cx - bw / 2).toFixed(1)}" x2="${(cx + bw / 2).toFixed(1)}" y1="${y(p.p50).toFixed(1)}" y2="${y(p.p50).toFixed(1)}"></line>` : ""}${showLabels ? `<text x="${cx.toFixed(1)}" y="${H - (p.label.includes("\n") ? 18 : 10)}" text-anchor="middle">${label}</text>` : ""}</g>`;
   }).join("");
-  const summary = points.map((p) => `${p.label} p95 ${fmtS(p.p95)}`).join("; ");
+  const summary = points.map((p) => `${p.label.replace(/\n/g, " ")} p95 ${fmtS(p.p95)}`).join("; ");
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`${caption}. Budget ${fmtS(budgetMs)}. ${summary || "No data"}`)}">
 <line class="ax" x1="${left}" x2="${W - right}" y1="${y(0)}" y2="${y(0)}"></line>${ticks}
 ${bars}
@@ -354,3 +364,8 @@ ${values.map((v, i) => `<rect class="bar${v > budgetMs ? " over" : " soft"}" x="
 
 /** The same row of navigation links every empty state uses. */
 export const emptyState = (html: string) => `<div class="panel pad muted">${html}</div>`;
+
+/** Server-rendered guide controls; all links work without JavaScript. */
+export function tourBar(step: number, caption: string, prev?: string, next?: string): string {
+  return `<aside class="tour" aria-label="Guided path, step ${step} of 3"><div><span class="label">Start here · step ${step} of 3</span><p>${caption}</p></div><div class="row">${prev ? `<a class="btn" href="${esc(prev)}"><span>← Back</span></a>` : ""}${next ? `<a class="btn teal" href="${esc(next)}"><span>Next</span><i aria-hidden="true">→</i></a>` : ""}</div></aside>`;
+}

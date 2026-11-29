@@ -60,7 +60,7 @@ describe("visual system", () => {
   it("renders every page with the one layout, no forbidden words, and the default B views on d5400a", async () => {
     const { db } = await buildSeedDb({ runs: DEMO_RUNS.filter((r) => /d5400a|5bd3dc|5fbc75/.test(r.path)) });
     const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
-    const pages = ["/", "/b/queue", "/b", "/monitor", "/runs", "/approvals", "/review", "/replay", "/scorecard", "/live",
+    const pages = ["/", "/how-to-read", "/b/queue", "/b/queue?severity=critical&sort=deadline", "/b/queue?deal=no-such-deal", "/b/queue?tour=1", "/b/queue?tour=2", "/b", "/monitor", "/runs", "/approvals", "/review", "/replay", "/scorecard", "/scorecard?tour=3", "/live",
       `/runs/${DEMO_B_RUN_ID}`, `/replay/${DEMO_B_RUN_ID}`, `/b/queue?run=${DEMO_B_RUN_ID}&entity=deal:D-005`];
     for (const p of pages) {
       const r = await handle(new Request(`http://x${p}`), env, noFetch);
@@ -73,10 +73,66 @@ describe("visual system", () => {
     const queue = await (await handle(new Request("http://x/b/queue"), env, noFetch)).text();
     const monitor = await (await handle(new Request("http://x/b"), env, noFetch)).text();
     expect(/\/b\/queue\?run=([\w-]+)&/.exec(queue)?.[1]).toBe(DEMO_B_RUN_ID);
+    expect(queue).toMatch(/<summary>\d+ clear deals?<\/summary>/);
+    expect(queue).not.toContain(">T4<");
+    expect(queue).not.toContain(">pending_approval<");
     expect(/Latest run <a href="\/runs\/([\w-]+)"/.exec(monitor)?.[1]).toBe(DEMO_B_RUN_ID);
     const home = await (await handle(new Request("http://x/"), env, noFetch)).text();
     expect(home).toContain("100.0%"); // B on visible-test, read from the seeded scorecard
     expect(home).toContain(`href="/b/queue"`);
+    expect(home).toContain("Start guided path");
+    const filtered = await (await handle(new Request("http://x/b/queue?severity=critical&sort=deadline"), env, noFetch)).text();
+    expect(filtered).toContain("items ·");
+    expect(filtered).toContain("Clear filters");
+    const empty = await (await handle(new Request("http://x/b/queue?deal=no-such-deal"), env, noFetch)).text();
+    expect(empty).toContain("No deals match these filters");
+    const tour = await (await handle(new Request("http://x/b/queue?tour=2"), env, noFetch)).text();
+    expect(tour).toContain("step 2 of 3");
+  });
+
+  it("names each holdout by the scorecard that scored it, and shows each scorecard's answer-key provenance", async () => {
+    const { db } = await buildSeedDb();
+    const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
+    const page = async (p: string) => (await handle(new Request(`http://x${p}`), env, noFetch)).text();
+    const scorecard = await page("/scorecard");
+    const second = scorecard.slice(scorecard.indexOf(`id="sc-holdout-2-ts"`));
+    expect(second.slice(0, second.indexOf("</section>"))).toContain("Holdout 2 (unseen) · recorded evaluation");
+    expect(scorecard).toContain("Answer key <code>");
+    expect(scorecard).not.toContain("available in each run’s trace");
+    for (const r of DEMO_RUNS.filter((x) => x.path.includes("/holdout/"))) {
+      const id = r.path.split("/").pop()!;
+      const expected = r.path.includes("holdout-1-") ? "Holdout 1 (unseen, pre-registered)" : "Holdout 2 (unseen)";
+      expect(await page(`/runs/${id}`), id).toContain(`<dt>Split</dt><dd>${expected}</dd>`);
+    }
+    const b = await page("/b");
+    expect(b).toContain("<summary>Details</summary>");
+    expect(b).toContain("Plan coverage ");
+    expect(b).not.toContain("Open a run for");
+    expect(await page("/b/queue")).toContain(`<option value="sent">approved / sent</option>`);
+  });
+
+  it("keeps a requested B-mock run out of the B monitor and points to its trace instead", async () => {
+    const { db } = await buildSeedDb({ runs: DEMO_RUNS.filter((r) => r.path.includes("/holdout/") && /: B(-mock)?$/.test(r.why)) });
+    const mock = "run-20261129T064359-2e59dd";
+    const html = await (await handle(new Request(`http://x/b?run=${mock}`), { DB: db }, noFetch)).text();
+    expect(html).toContain(`<a href="/runs/${mock}" title="${mock}">Mock check · Holdout 2 (unseen) · Nov 29</a> is a scripted mock check with no model calls`);
+    expect(html).toContain(`title="run-20261129T064707-b73d7f">Holdout 2 (unseen) · Nov 29</a> · B · Deal monitor (submitted)`);
+    const table = html.slice(html.indexOf(`id="bruns"`));
+    expect(table).toContain("run-20261129T043359-5d503a");
+    expect(table).not.toContain(mock);
+    expect(table).not.toContain("run-20261129T042039-3d7df5");
+    expect(await (await handle(new Request("http://x/b"), { DB: db }, noFetch)).text()).not.toContain("scripted mock check");
+  });
+
+  it("names each aborted or failed run on the monitor apart from its siblings", async () => {
+    const { db } = await buildSeedDb({ runs: DEMO_RUNS.filter((r) => /^B b-v4.*visible-test/.test(r.why)) });
+    const { results } = await db.prepare("SELECT run_id FROM runs WHERE system = 'B' AND split = 'visible-test' ORDER BY started_at").all<{ run_id: string }>();
+    expect(results.length).toBe(3);
+    await db.prepare("UPDATE runs SET status = 'failed', error = 'boom' WHERE run_id IN (?, ?)").bind(results[0].run_id, results[2].run_id).run();
+    const html = await (await handle(new Request("http://x/monitor"), { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" }, noFetch)).text();
+    expect(html).toContain(`title="${results[0].run_id}">B · Deal monitor (submitted) · Visible test · run 1 of 3 · Nov 29</a>`);
+    expect(html).toContain(`title="${results[2].run_id}">B · Deal monitor (submitted) · Visible test · run 3 of 3 · Nov 29</a>`);
+    expect((await (await handle(new Request("http://x/b"), { DB: db }, noFetch)).text())).toContain(`<span class="label">B · Deal monitor (submitted)</span>`);
   });
 
   it("shows the cited clause's one-hop links from the seeded link table", async () => {

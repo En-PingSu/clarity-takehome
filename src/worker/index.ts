@@ -13,7 +13,7 @@ import { monitorSnapshot } from "./queries.js";
 import { bDealPanes, bMonitorPage, bQueuePage } from "./proto-b-pages.js";
 import { overrideDecision, reviewCardAfterOverride, reviewPage } from "./review.js";
 import { DEMO_B_RUN_ID, defaultLiveDeps, demoPrelude, demoWriteAllowed, isDemo, livePage, liveRun, type DemoEnv, type LiveDeps } from "./live.js";
-import { approvalsPage, draftCard, headline, homePage, layout, monitorPage, replayIndex, replayPage, runsPage, scorecardIndex, tracePage } from "./pages.js";
+import { approvalsPage, draftCard, headline, homePage, howToReadPage, layout, monitorPage, replayIndex, replayPage, runsPage, scorecardIndex, tracePage } from "./pages.js";
 import { linkBtn, pageHead } from "./ui.js";
 
 export interface Env extends DemoEnv {
@@ -39,6 +39,7 @@ export async function handle(req: Request, env: Env, deps: LiveDeps = defaultLiv
   const w = bundledWorld();
   try {
     if (req.method === "GET" && path === "/") return html(homePage({ deals: w.deals().length, messages: w.repComms().length, data_version: w.manifest.data_version }, isDemo(env) ? demoPrelude(env) : "", await headline(db)));
+    if (req.method === "GET" && path === "/how-to-read") return html(howToReadPage());
     if (req.method === "GET" && path === "/live") return await livePage(db, env);
     if (req.method === "POST" && path === "/live/run") return await liveRun(req, db, env, deps);
     if (req.method === "GET" && path === "/healthz") return new Response("ok");
@@ -51,8 +52,8 @@ export async function handle(req: Request, env: Env, deps: LiveDeps = defaultLiv
       return Response.json(snap);
     }
     if (req.method === "GET" && path === "/runs") return html(await runsPage(db));
-    if (req.method === "GET" && path === "/b") return html(await bMonitorPage(db, isDemo(env) ? DEMO_B_RUN_ID : null));
-    if (req.method === "GET" && path === "/b/queue") return html(await bQueuePage(db, { run: url.searchParams.get("run") || (isDemo(env) ? DEMO_B_RUN_ID : null), entity: url.searchParams.get("entity") }));
+    if (req.method === "GET" && path === "/b") return html(await bMonitorPage(db, url.searchParams.get("run") || (isDemo(env) ? DEMO_B_RUN_ID : null)));
+    if (req.method === "GET" && path === "/b/queue") return html(await bQueuePage(db, { run: url.searchParams.get("run") || (isDemo(env) ? DEMO_B_RUN_ID : null), entity: url.searchParams.get("entity"), tour: url.searchParams.get("tour"), sort: url.searchParams.get("sort"), severity: url.searchParams.get("severity"), issue: url.searchParams.get("issue"), status: url.searchParams.get("status"), deal: url.searchParams.get("deal") }));
     if (req.method === "GET" && path === "/b/queue/deal") return html(await bDealPanes(db, url.searchParams.get("run") ?? "", url.searchParams.get("entity") ?? ""));
     let m = /^\/runs\/([\w-]+)$/.exec(path);
     if (req.method === "GET" && m) return html((await tracePage(db, m[1])) ?? notFound("No such run"), 200);
@@ -94,7 +95,7 @@ export async function handle(req: Request, env: Env, deps: LiveDeps = defaultLiv
     if (req.method === "GET" && path === "/replay") return html(await replayIndex(db));
     m = /^\/replay\/([\w-]+)$/.exec(path);
     if (req.method === "GET" && m) return html((await replayPage(db, m[1])) ?? notFound("No such run"));
-    if (req.method === "GET" && path === "/scorecard") return html(await scorecardIndex(db));
+    if (req.method === "GET" && path === "/scorecard") return html(await scorecardIndex(db, url.searchParams.get("tour") === "3"));
     return html(notFound("Not found"), 404);
   } catch (e) {
     console.log(JSON.stringify({ level: "error", path, error: String((e as Error).message) }));

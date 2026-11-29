@@ -254,6 +254,6 @@ describe("monitor: latency per system from the shared tables", () => {
     expect(snap.alerts.map((x) => x.code)).toContain("LATENCY");
     const page = monitorPage(snap);
     expect(page).toContain("Latency by system");
-    expect(page).toMatch(/class="bad">\d+ ms<\/td>/);
+    expect(page).toMatch(/class="num-r bad">\d+ ms<\/td>/);
   });
 });

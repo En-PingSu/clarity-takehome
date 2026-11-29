@@ -7,6 +7,7 @@ import { unapprovedOutbox } from "../obs/approvals.js";
 import { dailyCount, spendSince } from "../obs/budget.js";
 import type { Db } from "../obs/db.js";
 import { S2_DENY_REASONS } from "../obs/permissions.js";
+import { agentName, runIdentities, runName } from "./run-labels.js";
 
 export interface MonitorConfig {
   monthly_cap_usd: number;
@@ -31,7 +32,7 @@ export interface MonitorSnapshot {
   runs_today: number;
   runs_failed_today: number;
   runs_aborted_today: number;
-  aborted_reasons: { run_id: string; reason: string }[];
+  aborted_reasons: { run_id: string; name: string; reason: string }[];
   entities_total: number;
   entities_not_reviewed_24h: string[];
   spend_today_usd: number;
@@ -77,7 +78,12 @@ export async function monitorSnapshot(db: Db, cfg: MonitorConfig): Promise<Monit
 
   const runs = await one<{ n: number; failed: number; aborted: number }>(db,
     `SELECT COUNT(*) AS n, SUM(status = 'failed') AS failed, SUM(status = 'budget_stop') AS aborted FROM runs WHERE started_at >= ?`, `${day}T00:00:00.000Z`);
-  const { results: abortedRows } = await db.prepare(`SELECT run_id, COALESCE(error, '') AS reason FROM runs WHERE status IN ('budget_stop', 'failed') ORDER BY started_at DESC LIMIT 10`).all<{ run_id: string; reason: string }>();
+  const { results: aborted } = await db.prepare(`SELECT run_id, COALESCE(error, '') AS reason FROM runs WHERE status IN ('budget_stop', 'failed') ORDER BY started_at DESC LIMIT 10`).all<{ run_id: string; reason: string }>();
+  const identities = aborted.length ? await runIdentities(db) : [];
+  const abortedRows = aborted.map((r) => {
+    const id = identities.find((x) => x.run_id === r.run_id)!;
+    return { ...r, name: `${agentName(String(id.system))} · ${runName(id, identities)}` };
+  });
   const { results: reviewed } = await db.prepare(`SELECT DISTINCT entity FROM entity_runs WHERE status = 'ok' AND ended_at >= ?`).bind(since24).all<{ entity: string }>();
   const seen = new Set(reviewed.map((r) => r.entity));
   const { results: lat } = await db.prepare(`SELECT latency_ms FROM entity_runs WHERE status = 'ok' AND ended_at >= ? AND latency_ms IS NOT NULL`).bind(since24).all<{ latency_ms: number }>();

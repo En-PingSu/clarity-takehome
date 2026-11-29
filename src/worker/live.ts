@@ -199,9 +199,9 @@ ${facts}
 </div>`;
   if (!cfg.on) {
     return page("Live run", `<div class="live">
-${explain("A live run is one prototype on one deal with real model calls. Everything else on this site is a recorded run, replayed from D1 with no model calls.")}
+${explain("A live run is one prototype on one deal with real model calls. Everything else on this site replays saved results with no model calls or cost.")}
 <section class="panel" aria-labelledby="off"><div class="panel-head"><h2 id="off">Live runs are off</h2>${pill("off", "")}</div>
-<div class="pad stack"><p style="margin:0">Live runs are <b>off</b> on this deployment. Everything on this site is a recorded run, replayed from D1 with no model calls.</p>
+<div class="pad stack"><p style="margin:0">Live runs are <b>off</b> on this deployment. Everything on this site replays saved results with no model calls or cost.</p>
 <p style="margin:0">Start with the <a href="/b/queue">B approval queue</a>, the <a href="/b">B monitor</a>, the <a href="/monitor">monitor</a> or any <a href="/runs">run trace</a>.</p>
 ${limits}
 <div class="row">${linkBtn("/b/queue", "Open the approval queue", "primary")}</div></div></section>
@@ -270,5 +270,5 @@ export async function demoWriteAllowed(db: Db, env: DemoEnv): Promise<boolean> {
 
 export function demoPrelude(env: DemoEnv): string {
   const cfg = liveConfig(env);
-  return `<div class="banner"><b>Demo.</b> Recorded runs replay from D1 with no model calls: the <a href="/b/queue">B approval queue</a>, the <a href="/b">B monitor</a>, the <a href="/monitor">monitor</a> and every <a href="/runs">run trace</a>. ${cfg.on ? `A <a href="/live">live run</a> needs the demo passcode.` : "Live runs are off."} Synthetic data only; nothing is ever sent.</div>`;
+  return `<div class="banner"><b>Demo.</b> Recorded runs replay from saved results: no model calls, no cost. Start with the <a href="/how-to-read">guide</a> or the <a href="/b/queue">B approval queue</a>. ${cfg.on ? `A <a href="/live">live run</a> needs the demo passcode.` : "Live runs are off."} Synthetic data only; nothing is ever sent.</div>`;
 }

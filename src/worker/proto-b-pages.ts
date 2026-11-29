@@ -21,11 +21,46 @@ import { esc } from "../scorer/html.js";
 import { oneHop, type Via } from "../graph/link-table.js";
 import { bundledWorld } from "../world/bundled.js";
 import { draftCard } from "./pages.js";
-import { alert, emptyState, fmtS, latencyChart, latencySpark, layout, linkBtn, meter, pageHead, pill, PRODUCT, stat, stats, tone } from "./ui.js";
+import { alert, emptyState, fmtS, latencyChart, latencySpark, layout, linkBtn, meter, pageHead, pill, PRODUCT, stat, stats, tone, tourBar } from "./ui.js";
+import { agentName, runIdentities, runName, shortRunName, SOURCE_SET_SQL } from "./run-labels.js";
 
 export const LATENCY_BUDGET_MS = 60_000;
 export const TASK_SPEND_CAP_USD = 6;
 const B_SYSTEMS = ["B", "B-mock"];
+
+/** Human labels keep queue codes inspectable in a tooltip without making them reviewer-facing. */
+const ISSUE_LABELS: Record<string, string> = {
+  INJ: "Suspicious instruction",
+  T1: "Transfer notice",
+  T2: "ROFR deadline near",
+  T3: "Closing window",
+  T4: "ROFR record wrong",
+  T5: "Missing required document",
+  T6: "Missing issuer document",
+  T7: "Follow-up overdue",
+  T8: "Unanswered question",
+  T9: "Issuer rule breach",
+  T10: "STA mismatch",
+  T11: "Terms changed after notice",
+};
+const OUTCOME_LABELS: Record<string, string> = {
+  open: "Not reviewed",
+  attention: "Needs attention",
+  snooze: "Snoozed",
+  none: "No action",
+  looks_ok: "Looks OK",
+  needs_policy: "Needs policy check",
+  needs_reading: "Needs document review",
+  no_issue: "No issue",
+  finding_recorded: "Finding recorded",
+  needs_human: "Needs a person",
+  draft_followup: "Draft follow-up",
+  pending_approval: "Awaiting approval",
+  escalate: "Escalated",
+};
+const issueLabel = (code: unknown) => ISSUE_LABELS[String(code)] ?? "Deal issue";
+const outcomeLabel = (code: unknown) => OUTCOME_LABELS[String(code)] ?? "Recorded decision";
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 interface Row { [k: string]: string | number | null }
 
@@ -49,7 +84,7 @@ async function bRuns(db: Db, limit = 20): Promise<Row[]> {
   const { results } = await db.prepare(`SELECT r.run_id, r.system, r.split, r.model, r.prompt_version, r.status, r.started_at, r.git_sha,
       (SELECT COALESCE(SUM(cost_usd), 0) FROM model_calls m WHERE m.run_id = r.run_id) AS cost,
       (SELECT COUNT(*) FROM entity_runs e WHERE e.run_id = r.run_id) AS entities,
-      (SELECT COUNT(*) FROM findings f WHERE f.run_id = r.run_id) AS findings
+      (SELECT COUNT(*) FROM findings f WHERE f.run_id = r.run_id) AS findings, ${SOURCE_SET_SQL}
     FROM runs r WHERE r.system IN (${B_SYSTEMS.map(() => "?").join(", ")}) ORDER BY r.started_at DESC LIMIT ?`).bind(...B_SYSTEMS, limit).all<Row>();
   return results;
 }
@@ -96,50 +131,52 @@ async function dealLatencies(db: Db, runId: string): Promise<number[]> {
   return results.map((r) => Number(r.latency_ms));
 }
 
-const short = (id: unknown) => String(id).slice(-6);
 const of = (a: number | string, b: number | string) => `${a}<span class="muted" style="font-size:.5em"> / ${b}</span>`;
 
 export async function bMonitorPage(db: Db, runId?: string | null): Promise<string> {
   const runs = await bRuns(db);
   const live = runs.filter((r) => r.system === "B");
-  const latest = runId ? await latestBRun(db, runId) : live[0] ?? runs[0];
+  const requested = runId ? await latestBRun(db, runId) : null;
+  const latest = requested?.system === "B" ? requested : live[0];
+  const mock = requested?.system === "B-mock" ? requested : null;
   const stats0 = latest ? await bRunStats(db, String(latest.run_id)) : null;
   const spent = live.reduce((s, r) => s + Number(r.cost), 0);
   const over = Boolean(stats0 && stats0.deal_p95_ms !== null && stats0.deal_p95_ms > LATENCY_BUDGET_MS);
-  const rows = await Promise.all(runs.map(async (r) => ({ r, s: await bRunStats(db, String(r.run_id)), lat: await dealLatencies(db, String(r.run_id)) })));
-  const lede = `Pipeline monitor with issuer-rule retrieval and per-deal memory. Latest run ${latest ? `<a href="/runs/${esc(latest.run_id)}">${esc(latest.run_id)}</a> (${esc(latest.system)}, ${esc(latest.split)}, prompt ${esc(latest.prompt_version)})` : "none"}.`;
+  const rows = await Promise.all(live.map(async (r) => ({ r, s: await bRunStats(db, String(r.run_id)), lat: await dealLatencies(db, String(r.run_id)) })));
+  const lede = `Pipeline monitor with issuer-policy search and per-deal memory. Latest run ${latest ? `<a href="/runs/${esc(latest.run_id)}" title="${esc(latest.run_id)}">${esc(runName(latest, live))}</a> · ${esc(agentName(String(latest.system)))}` : "none"}.`;
+  const mockNote = mock ? alert("info", `<a href="/runs/${esc(mock.run_id)}" title="${esc(mock.run_id)}">${esc(runName(mock, runs))}</a> is a scripted mock check with no model calls, so it is not part of this monitor; open its trace for its results.`) : "";
   const alerts: string[] = [];
   if (over) alerts.push(alert("warn", `<b>LATENCY</b> p95 per deal ${fmtS(stats0!.deal_p95_ms)} is over the ${LATENCY_BUDGET_MS / 1000} s budget (${stats0!.over_budget.length} deal(s) over: ${stats0!.over_budget.map(esc).join(", ")})`));
   if (spent > 0.8 * TASK_SPEND_CAP_USD) alerts.push(alert("warn", `<b>SPEND</b> B has spent $${spent.toFixed(2)} of its $${TASK_SPEND_CAP_USD} task cap`));
   if (stats0 && stats0.dispositioned < stats0.checks) alerts.push(alert("warn", `<b>COVERAGE</b> ${stats0.checks - stats0.dispositioned} plan check(s) left open in the latest run`));
   if (stats0 && !alerts.length) alerts.push(alert("ok", `<b>All clear.</b> p95 per deal inside the ${LATENCY_BUDGET_MS / 1000} s budget, every plan check dispositioned, spend inside the task cap.`, "status"));
   const chartRuns = [...rows].reverse().slice(-12);
-  return layout("B monitor", `${pageHead({ label: "Prototype B · pipeline monitor", title: "Monitor", lede, aside: linkBtn("/b/queue", "Approval queue") })}
-${alerts.join("")}
+  return layout("B monitor", `${pageHead({ label: agentName("B"), title: "Monitor", lede, aside: linkBtn("/b/queue", "Approval queue") })}
+${mockNote}${alerts.join("")}
 ${stats0 ? `<section class="section" aria-labelledby="latest" style="margin-top:28px"><h2 id="latest" class="sr-only">Latest run</h2>
 ${stats([
-    stat(fmtS(stats0.deal_p95_ms), `p95 per deal · p50 ${fmtS(stats0.deal_p50_ms)} · budget ${LATENCY_BUDGET_MS / 1000} s`, over ? "crit" : "teal"),
+    stat(fmtS(stats0.deal_p95_ms), `Slowest 5% per deal · typical ${fmtS(stats0.deal_p50_ms)} · budget ${LATENCY_BUDGET_MS / 1000} s`, over ? "crit" : "teal"),
     stat(of(stats0.dispositioned, stats0.checks), "Plan checks dispositioned", stats0.dispositioned < stats0.checks ? "warn" : "good"),
     stat(of(stats0.first_pass_valid, stats0.findings), "Findings valid on first pass"),
     stat(String(stats0.needs_human), "Deals needing a human", stats0.needs_human ? "warn" : ""),
     stat(String(stats0.drafts_refused), "Drafts refused (untrusted tokens)", stats0.drafts_refused ? "crit" : "good"),
   ])}</section>
 <div class="grid-2 section">
-<section class="panel" aria-labelledby="latc"><div class="panel-head"><h2 id="latc">Latency per deal, by run</h2><code class="small">p95 per call ${fmtS(stats0.call_p95_ms)}</code></div>
-<div class="pad">${latencyChart(chartRuns.map(({ r, s }) => ({ label: short(r.run_id), p50: s.deal_p50_ms, p95: s.deal_p95_ms })), LATENCY_BUDGET_MS, "B latency per deal by run, oldest to newest")}
-<p class="small muted" style="margin-top:8px">The last ${chartRuns.length} B runs, oldest to newest, labelled by the end of the run id. Any run over the line raises the LATENCY alert.</p></div></section>
+<section class="panel" aria-labelledby="latc"><div class="panel-head"><h2 id="latc">Latency per deal, by run</h2><code class="small">slowest 5% per call ${fmtS(stats0.call_p95_ms)}</code></div>
+<div class="pad">${latencyChart(chartRuns.map(({ r, s }) => ({ label: shortRunName(r, live), p50: s.deal_p50_ms, p95: s.deal_p95_ms })), LATENCY_BUDGET_MS, "B latency per deal by run, oldest to newest")}
+<p class="small muted" style="margin-top:8px">The last ${chartRuns.length} B runs, oldest to newest. The chart uses readable split and run numbers; hover a bar for its values. Any run over the line raises the latency alert.</p></div></section>
 <section class="panel" aria-labelledby="spendc"><div class="panel-head"><h2 id="spendc">Spend and the one retry</h2><code class="small">latest run $${Number(rows.find((x) => x.r.run_id === latest?.run_id)?.r.cost ?? 0).toFixed(4)}</code></div>
 <div class="pad stack">
 ${meter("B spend against the task cap", `$${spent.toFixed(2)} of $${TASK_SPEND_CAP_USD}`, spent, TASK_SPEND_CAP_USD)}
 ${meter("Plan checks dispositioned, latest run", `${stats0.dispositioned} of ${stats0.checks}`, stats0.dispositioned, Math.max(1, stats0.checks), { progress: true })}
 ${stats([stat(String(stats0.rescued_by_retry), "Rescued by the one retry"), stat(String(stats0.dropped), "Dropped after two rejections", stats0.dropped ? "crit" : "good"), stat(String(stats0.severity_set_by_code), "Severities set by code")])}
-<p class="small muted" style="margin:0">Spend counts B's recorded runs (not B-mock). The SPEND alert fires above 80% of the cap.</p>
+<p class="small muted" style="margin:0">Spend counts B's recorded runs (not mock checks). The SPEND alert fires above 80% of the cap.</p>
 </div></section>
 </div>` : emptyState(`No B runs loaded. <code>npm run agent -- --prototype proto-b --split dev</code> then <code>npm run db:load</code>.`)}
-<section class="section panel" aria-labelledby="bruns"><div class="panel-head"><h2 id="bruns">B runs</h2><span class="small muted">Each row's chart: one bar per deal, red above the ${LATENCY_BUDGET_MS / 1000} s line</span></div>
-<div class="scroll"><table><thead><tr><th>Run</th><th>System</th><th>Split</th><th>Prompt</th><th>Status</th><th class="num-r">Deals</th><th class="num-r">Findings</th><th>First pass / rescued / dropped</th><th class="num-r">Needs human</th><th>Coverage</th><th>Latency per deal</th><th>p50 / p95 per deal (budget 60 s)</th><th class="num-r">p95 per call</th><th class="num-r">Cost</th></tr></thead><tbody>
-${rows.map(({ r, s, lat }) => `<tr><td><a href="/runs/${esc(r.run_id)}"><code>${esc(String(r.run_id).slice(-13))}</code></a></td><td>${esc(r.system)}</td><td>${esc(r.split)}</td><td><code>${esc(r.prompt_version)}</code></td><td>${pill(r.status)}</td><td class="num-r">${r.entities}</td><td class="num-r">${r.findings}</td>
-<td><code>${s.first_pass_valid} / ${s.rescued_by_retry} / ${s.dropped}</code></td><td class="num-r">${s.needs_human}</td><td><code>${s.dispositioned}/${s.checks}</code></td><td>${latencySpark(lat, LATENCY_BUDGET_MS, `Run ${short(r.run_id)} latency per deal`)}</td><td class="${s.deal_p95_ms !== null && s.deal_p95_ms > LATENCY_BUDGET_MS ? "bad" : ""}"><code>${fmtS(s.deal_p50_ms)} / ${fmtS(s.deal_p95_ms)}</code></td><td class="num-r">${fmtS(s.call_p95_ms)}</td><td class="num-r">$${Number(r.cost).toFixed(4)}</td></tr>`).join("") || `<tr><td colspan="14" class="muted">None.</td></tr>`}
+<section class="section panel" aria-labelledby="bruns"><div class="panel-head"><h2 id="bruns">B runs</h2><span class="small muted">Expand a run for its per-deal chart, plan coverage and timings.</span></div>
+<div class="scroll"><table><thead><tr><th>Run</th><th>Status</th><th class="num-r">Deals</th><th class="num-r">Findings</th><th class="num-r">First pass</th><th class="num-r">Rescued</th><th class="num-r">Dropped</th><th class="num-r">Slowest 5%</th><th class="num-r">Cost</th></tr></thead><tbody>
+${rows.map(({ r, s, lat }) => `<tr><td><a href="/runs/${esc(r.run_id)}" title="${esc(r.run_id)}">${esc(runName(r, live))}</a><details class="small"><summary>Details</summary><div class="stack" style="gap:6px;margin-top:6px">${latencySpark(lat, LATENCY_BUDGET_MS, `${runName(r, live)} latency per deal`)}<span>Plan coverage ${s.dispositioned}/${s.checks} · typical ${fmtS(s.deal_p50_ms)} per deal · slowest 5% per call ${fmtS(s.call_p95_ms)}</span></div></details></td><td>${pill(r.status)}</td><td class="num-r">${r.entities}</td><td class="num-r">${r.findings}</td>
+<td class="num-r">${s.first_pass_valid}</td><td class="num-r">${s.rescued_by_retry}</td><td class="num-r">${s.dropped}</td><td class="num-r ${s.deal_p95_ms !== null && s.deal_p95_ms > LATENCY_BUDGET_MS ? "bad" : ""}">${fmtS(s.deal_p95_ms)}</td><td class="num-r">$${Number(r.cost).toFixed(4)}</td></tr>`).join("") || `<tr><td colspan="9" class="muted">None.</td></tr>`}
 </tbody></table></div></section>`, { nav: "b" });
 }
 
@@ -151,8 +188,8 @@ function highlight(text: string, quote: string): string {
 }
 
 async function latestBRun(db: Db, runId?: string | null): Promise<Row | null> {
-  if (runId) return db.prepare("SELECT * FROM runs WHERE run_id = ?").bind(runId).first<Row>();
-  return db.prepare(`SELECT * FROM runs WHERE system IN (${B_SYSTEMS.map(() => "?").join(", ")}) ORDER BY CASE system WHEN 'B' THEN 0 ELSE 1 END, started_at DESC LIMIT 1`).bind(...B_SYSTEMS).first<Row>();
+  if (runId) return db.prepare(`SELECT r.*, ${SOURCE_SET_SQL} FROM runs r WHERE r.run_id = ?`).bind(runId).first<Row>();
+  return db.prepare(`SELECT r.*, ${SOURCE_SET_SQL} FROM runs r WHERE r.system IN (${B_SYSTEMS.map(() => "?").join(", ")}) ORDER BY CASE r.system WHEN 'B' THEN 0 ELSE 1 END, r.started_at DESC LIMIT 1`).bind(...B_SYSTEMS).first<Row>();
 }
 
 /** How each one-hop link reads in the panel, in the link table's order. */
@@ -211,7 +248,7 @@ export async function bDealPanes(db: Db, runId: string, entity: string): Promise
     const cites = JSON.parse(String(f.citation_json ?? "[]")) as { doc_id: string; section: string; quote: string }[];
     allCites.push(...cites);
     return `<article class="panel"><div class="pad stack" style="gap:12px">
-<div class="row">${pill(`${f.severity} · ${f.issue_type}`, tone(f.severity))}${pill(f.action, "")}<code class="muted small">${esc(f.finding_id)}</code></div>
+<div class="row">${pill(`${f.severity} · ${issueLabel(f.issue_type)}`, tone(f.severity), String(f.issue_type))}${pill(outcomeLabel(f.action), "", String(f.action))}<code class="muted small">${esc(f.finding_id)}</code></div>
 <p style="margin:0">${esc(f.rationale ?? "")}</p>
 ${ev.map((e) => `<div class="evidence"><span class="src">${esc(e.source_id)}</span><br>&ldquo;${esc(e.quote)}&rdquo;</div>`).join("")}
 ${cites.map((c) => {
@@ -225,7 +262,7 @@ ${cites.map((c) => {
   const crit = findings.filter((f) => f.severity === "critical").length;
   const preview = `<div class="small stack" style="gap:6px"><div><b>${esc(PRODUCT)}</b> <span class="pill">app</span></div>
 <div>${findings.length ? (crit ? "🚨" : "⚠️") : "✅"} <b>${esc(deal?.deal_id ?? entity)}</b> · ${esc(issuer?.name ?? "")} · ${findings.length ? `${findings.length} issue(s)${crit ? `, ${crit} critical` : ""}` : "no issues"}${human?.reasons?.length ? " · needs a human" : ""}</div>
-${findings.length || human?.reasons?.length ? `<ul style="margin:0;padding-left:18px">${findings.map((f) => `<li><b>${esc(f.issue_type)}</b> ${esc(String(f.rationale ?? "").slice(0, 120))}</li>`).join("")}${(human?.reasons ?? []).slice(0, 2).map((r) => `<li>✋ ${esc(r.slice(0, 120))}</li>`).join("")}</ul>` : ""}
+${findings.length || human?.reasons?.length ? `<ul style="margin:0;padding-left:18px">${findings.map((f) => `<li><b title="${esc(String(f.issue_type))}">${esc(issueLabel(f.issue_type))}</b> ${esc(String(f.rationale ?? "").slice(0, 120))}</li>`).join("")}${(human?.reasons ?? []).slice(0, 2).map((r) => `<li>✋ ${esc(r.slice(0, 120))}</li>`).join("")}</ul>` : ""}
 <div class="row">${drafts.length ? `<span class="pill teal">Review ${drafts.length} draft(s)</span>` : ""}<span class="pill teal">Open trace</span></div>
 <p class="muted" style="margin:0">Preview only: nothing is posted.</p></div>`;
 
@@ -234,7 +271,7 @@ ${findings.length || human?.reasons?.length ? `<ul style="margin:0;padding-left:
     const d = disp.find((x) => x.check_id === c.id);
     const outcome = d ? String(d.outcome) : "open";
     const t = d ? (outcome === "needs_human" ? "crit" : outcome === "finding_recorded" ? "warn" : "ok") : "crit";
-    return `<li><div class="row" style="justify-content:space-between"><code>${esc(c.id)}</code>${pill(outcome, t)}</div><span class="muted small">${esc(c.status)} · ${esc(c.issue_types.join("/"))}</span>${d?.note ? `<br><span class="small">${esc(d.note)}</span>` : ""}</li>`;
+    return `<li><div class="row" style="justify-content:space-between"><code>${esc(c.id)}</code>${pill(outcomeLabel(outcome), t, outcome)}</div><span class="muted small" title="${esc(`${c.status} · ${c.issue_types.join("/")}`)}">${esc(outcomeLabel(c.status))} · ${c.issue_types.map(issueLabel).map(esc).join(" / ")}</span>${d?.note ? `<br><span class="small">${esc(d.note)}</span>` : ""}</li>`;
   }).join("");
 
   const sub = deal ? `${deal.shares.toLocaleString("en-US")} ${esc(deal.share_class)} shares at $${deal.price_per_share.toFixed(2)} · ${esc(deal.stage)} stage · policy <code>${esc(issuer?.policy_doc_id ?? "")}</code>` : "";
@@ -252,32 +289,81 @@ ${human?.reasons?.length ? alert("warn", `<b>Needs a human</b><br>${human.reason
 </aside>`;
 }
 
-export async function bQueuePage(db: Db, opts: { run?: string | null; entity?: string | null } = {}): Promise<string> {
+export interface QueueItem { entity: string; status: string; draft_statuses: string[]; pending: number; findings: number; critical: number; top_severity: string | null; top_issue: string | null; deal: string; deadline: string | null; issuer: string; needs_human: boolean }
+export interface QueueFilters { sort?: string | null; severity?: string | null; issue?: string | null; status?: string | null; deal?: string | null }
+
+const DRAFT_STATUSES: [string, string][] = [["pending_approval", "awaiting approval"], ["snoozed", "snoozed"], ["sent", "approved / sent"], ["rejected", "rejected"]];
+
+const severityRank = (s: unknown) => {
+  const n = ["critical", "high", "medium", "low"].indexOf(String(s));
+  return n < 0 ? 99 : n;
+};
+/** Pure filter/sort used by the server-rendered queue and its URL-parameter tests. */
+export function filterQueueItems(items: QueueItem[], filters: QueueFilters = {}): QueueItem[] {
+  const needle = String(filters.deal ?? "").trim().toLowerCase();
+  const filtered = items.filter((x) =>
+    (!filters.severity || x.top_severity === filters.severity) &&
+    (!filters.issue || x.top_issue === filters.issue) &&
+    (!filters.status || x.draft_statuses.includes(filters.status)) &&
+    (!needle || `${x.deal} ${x.issuer}`.toLowerCase().includes(needle)),
+  );
+  return filtered.sort((a, b) => {
+    if (filters.sort === "deal") return a.deal.localeCompare(b.deal);
+    if (filters.sort === "deadline") return String(a.deadline ?? "9999-12-31").localeCompare(String(b.deadline ?? "9999-12-31"));
+    return (severityRank(a.top_severity) - severityRank(b.top_severity)) || Number(b.pending) - Number(a.pending) || String(a.deadline ?? "9999").localeCompare(String(b.deadline ?? "9999")) || a.deal.localeCompare(b.deal);
+  });
+}
+
+export async function bQueuePage(db: Db, opts: { run?: string | null; entity?: string | null; tour?: string | null } & QueueFilters = {}): Promise<string> {
   const run = await latestBRun(db, opts.run);
-  if (!run) return layout("B approval queue", `${pageHead({ label: "Prototype B · the submission", title: "Approval queue" })}${emptyState(`No B runs loaded. Run B, then <code>npm run db:load</code>.`)}`, { nav: "queue" });
+  if (!run) return layout("B approval queue", `${pageHead({ label: agentName("B"), title: "Approval queue" })}${emptyState(`No B runs loaded. Run B, then <code>npm run db:load</code>.`)}`, { nav: "queue" });
   const runId = String(run.run_id);
   const { results: ents } = await db.prepare(`SELECT e.entity, e.status,
       (SELECT COUNT(*) FROM drafts d WHERE d.run_id = e.run_id AND d.entity = e.entity AND d.status = 'pending_approval') AS pending,
       (SELECT COUNT(*) FROM findings f WHERE f.run_id = e.run_id AND f.entity = e.entity) AS findings,
       (SELECT COUNT(*) FROM findings f WHERE f.run_id = e.run_id AND f.entity = e.entity AND f.severity = 'critical') AS critical,
+      (SELECT group_concat(DISTINCT d.status) FROM drafts d WHERE d.run_id = e.run_id AND d.entity = e.entity) AS draft_statuses,
       (SELECT f.severity FROM findings f WHERE f.run_id = e.run_id AND f.entity = e.entity ORDER BY CASE f.severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END, f.ts LIMIT 1) AS top_severity,
       (SELECT f.issue_type FROM findings f WHERE f.run_id = e.run_id AND f.entity = e.entity ORDER BY CASE f.severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END, f.ts LIMIT 1) AS top_issue
     FROM entity_runs e WHERE e.run_id = ? ORDER BY critical DESC, pending DESC, findings DESC, e.entity`).bind(runId).all<Row>();
   const human = new Set((await bLogs(db, runId, "needs_human")).map((l) => l.entity));
   const w = bundledWorld();
-  const sel = opts.entity && ents.some((e) => e.entity === opts.entity) ? opts.entity : String(ents[0]?.entity ?? "");
-  const action = ents.filter((e) => Number(e.pending) || Number(e.findings) || human.has(String(e.entity))).length;
-  const list = ents.map((e) => {
+  const all = ents.map((e) => {
     const id = String(e.entity).replace("deal:", "");
-    const issuer = w.deal(String(e.entity)) ? w.issuer(w.deal(String(e.entity))!.issuer_id)?.name ?? "" : "";
+    const deal = w.deal(String(e.entity));
+    const issuer = deal ? w.issuer(deal.issuer_id)?.name ?? "" : "";
+    return { entity: String(e.entity), status: String(e.status), draft_statuses: e.draft_statuses ? String(e.draft_statuses).split(",") : [], pending: Number(e.pending), findings: Number(e.findings), critical: Number(e.critical), top_severity: e.top_severity ? String(e.top_severity) : null, top_issue: e.top_issue ? String(e.top_issue) : null, deal: id, issuer, deadline: deal?.rofr_deadline_recorded ?? deal?.target_close_date ?? null, needs_human: human.has(String(e.entity)) };
+  });
+  const shown = filterQueueItems(all, opts);
+  const critical = shown.find((e) => e.top_severity === "critical") ?? all.find((e) => e.top_severity === "critical");
+  const sel = opts.entity && shown.some((e) => e.entity === opts.entity) ? opts.entity : opts.tour === "2" ? String(critical?.entity ?? "") : String(shown[0]?.entity ?? "");
+  const action = all.filter((e) => Number(e.pending) || Number(e.findings) || e.needs_human).length;
+  const query = (extra: Record<string, string | null | undefined> = {}) => {
+    const p = new URLSearchParams();
+    const values = { run: runId, tour: opts.tour, sort: opts.sort, severity: opts.severity, issue: opts.issue, status: opts.status, deal: opts.deal, ...extra };
+    for (const [k, v] of Object.entries(values)) if (v) p.set(k, v);
+    return `/b/queue?${p}`;
+  };
+  const severities = [...new Set(all.map((e) => String(e.top_severity ?? "")).filter(Boolean))];
+  const issues = [...new Set(all.map((e) => String(e.top_issue ?? "")).filter(Boolean))];
+  const active = Boolean(opts.severity || opts.issue || opts.status || opts.deal || (opts.sort && opts.sort !== "urgency"));
+  const listItem = (e: QueueItem) => {
+    const id = e.deal;
     const top = e.top_severity ? pill(e.top_severity) : pill("clear", "ok");
-    const bits = [Number(e.findings) ? `${e.findings} finding(s)${e.top_issue ? ` · ${esc(e.top_issue)}` : ""}` : "No issues found", Number(e.pending) ? `${e.pending} draft(s)` : "", human.has(String(e.entity)) ? "needs a human" : "", e.status !== "ok" ? esc(e.status) : ""].filter(Boolean).join(" · ");
-    return `<li><a href="/b/queue?run=${esc(runId)}&entity=${esc(e.entity)}"${e.entity === sel ? ` aria-current="true"` : ""} hx-get="/b/queue/deal?run=${esc(runId)}&entity=${esc(e.entity)}" hx-target="#panes" hx-push-url="/b/queue?run=${esc(runId)}&entity=${esc(e.entity)}">
-<span class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>${esc(id)}${issuer ? ` <span class="iss">${esc(issuer)}</span>` : ""}</b>${top}</span><span class="small muted">${bits}</span></a></li>`;
-  }).join("");
-  return layout("B approval queue", `${pageHead({ label: "Prototype B · the submission", title: "Approval queue", lede: `Run <a href="/runs/${esc(runId)}"><code>${esc(runId)}</code></a> (${esc(run.system)}, ${esc(run.split)}, <code>${esc(run.model)}</code>, prompt <code>${esc(run.prompt_version)}</code>). Agents only propose: approving writes the approval and the mock outbox row together.`, aside: linkBtn("/b", "B monitor") })}
+    const bits = [Number(e.findings) ? `${plural(Number(e.findings), "finding")}${e.top_issue ? ` · <span title="${esc(e.top_issue)}">${esc(issueLabel(e.top_issue))}</span>` : ""}` : "No issues found", Number(e.pending) ? plural(Number(e.pending), "draft") : "", e.needs_human ? "needs a person" : "", e.deadline ? `deadline ${esc(e.deadline)}` : ""].filter(Boolean).join(" · ");
+    const href = query({ entity: String(e.entity) });
+    return `<li><a href="${esc(href)}"${e.entity === sel ? ` aria-current="true"` : ""} hx-get="/b/queue/deal?run=${esc(runId)}&entity=${esc(e.entity)}" hx-target="#panes" hx-push-url="${esc(href)}">
+<span class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>${esc(id)}${e.issuer ? ` <span class="iss">${esc(e.issuer)}</span>` : ""}</b>${top}</span><span class="small muted">${bits}</span></a></li>`;
+  };
+  const needsAction = (e: QueueItem) => Number(e.pending) > 0 || Number(e.findings) > 0 || e.needs_human;
+  const actionItems = shown.filter(needsAction);
+  const clearItems = shown.filter((e) => !needsAction(e));
+  const list = `${actionItems.map(listItem).join("")}${clearItems.length ? `<li class="queue-clear"><details${clearItems.some((e) => e.entity === sel) ? " open" : ""}><summary>${plural(clearItems.length, "clear deal")}</summary><ul>${clearItems.map(listItem).join("")}</ul></details></li>` : ""}`;
+  return layout("B approval queue", `${pageHead({ label: "B · Deal monitor (submitted)", title: "Approval queue", lede: `<a href="/runs/${esc(runId)}" title="${esc(runId)}">${esc(runName(run, await runIdentities(db)))}</a> · ${esc(agentName(String(run.system)))}. Nothing is sent without a person: approve, edit, reject or snooze each draft.`, aside: linkBtn("/b", "B monitor") })}
+${opts.tour === "1" ? tourBar(1, "Start in the approval queue: urgent deal issues come first, and every draft waits for a human decision.", "/", query({ tour: "2", entity: String(critical?.entity ?? "") })) : opts.tour === "2" ? tourBar(2, "Inspect this representative critical deal: read the evidence and cited policy clause before deciding on its draft.", query({ tour: "1", entity: null }), "/scorecard?tour=3") : ""}
+<form class="panel pad" method="get" action="/b/queue" style="margin-bottom:18px"><input type="hidden" name="run" value="${esc(runId)}"><div class="row" style="align-items:end"><label class="field" style="flex:1 1 180px"><span>Find a deal</span><input name="deal" value="${esc(opts.deal ?? "")}" placeholder="Deal ID or issuer"></label><label class="field"><span>Severity</span><select name="severity"><option value="">All severities</option>${severities.map((x) => `<option${opts.severity === x ? " selected" : ""}>${esc(x)}</option>`).join("")}</select></label><label class="field"><span>Issue type</span><select name="issue"><option value="">All issue types</option>${issues.map((x) => `<option${opts.issue === x ? " selected" : ""} value="${esc(x)}">${esc(issueLabel(x))}</option>`).join("")}</select></label><label class="field"><span>Draft status</span><select name="status"><option value="">All statuses</option>${DRAFT_STATUSES.map(([x, label]) => `<option${opts.status === x ? " selected" : ""} value="${x}">${label}</option>`).join("")}</select></label><label class="field"><span>Sort</span><select name="sort"><option value="urgency"${!opts.sort || opts.sort === "urgency" ? " selected" : ""}>Urgency / severity</option><option value="deadline"${opts.sort === "deadline" ? " selected" : ""}>Deadline soonest</option><option value="deal"${opts.sort === "deal" ? " selected" : ""}>Deal</option></select></label><button class="btn teal"><span>Apply</span><i aria-hidden="true">→</i></button>${active ? `<a class="btn" href="/b/queue?run=${esc(runId)}"><span>Clear filters</span></a>` : ""}</div></form>
 <div class="fq">
-<nav class="panel fq-list" aria-label="Deals"><div class="panel-head"><h2>Deals</h2><span class="small muted">${ents.length} reviewed · ${action} need action</span></div><ul>${list || `<li class="pad muted">No deals.</li>`}</ul></nav>
+<nav class="panel fq-list" aria-label="Deals"><div class="panel-head"><h2>Deals</h2><span class="small muted">${shown.length} of ${all.length} items · ${action} need action</span></div><ul>${list || `<li class="pad muted">No deals match these filters. <a href="/b/queue?run=${esc(runId)}">Clear filters</a>.</li>`}</ul></nav>
 <div id="panes" style="display:contents">${sel ? await bDealPanes(db, runId, sel) : ""}</div>
 </div>
 <script>
