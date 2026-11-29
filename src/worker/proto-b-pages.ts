@@ -24,6 +24,7 @@ import { draftCard } from "./pages.js";
 import { alert, emptyState, fmtS, latencyChart, latencySpark, layout, linkBtn, meter, pageHead, pill, PRODUCT, stat, stats, tone, tourBar } from "./ui.js";
 import { agentName, runIdentities, runName, shortRunName, SOURCE_SET_SQL } from "./run-labels.js";
 import { planCheckLabel, planCheckReason, plural } from "../prototypes/proto-b/check-labels.js";
+import { businessDaysUntil, formatDate, formatDealId, formatEvidenceSource, formatFindingId, formatStage } from "./queue-format.js";
 
 export const LATENCY_BUDGET_MS = 60_000;
 export const TASK_SPEND_CAP_USD = 6;
@@ -180,7 +181,7 @@ ${rows.map(({ r, s, lat }) => `<tr><td><a href="/runs/${esc(r.run_id)}" title="$
 </tbody></table></div></section>`, { nav: "b" });
 }
 
-// ---- three-column approval queue -----------------------------------------------------------
+// ---- approval queue ------------------------------------------------------------------------
 
 function highlight(text: string, quote: string): string {
   const i = quote ? text.indexOf(quote) : -1;
@@ -192,42 +193,43 @@ async function latestBRun(db: Db, runId?: string | null): Promise<Row | null> {
   return db.prepare(`SELECT r.*, ${SOURCE_SET_SQL} FROM runs r WHERE r.system IN (${B_SYSTEMS.map(() => "?").join(", ")}) ORDER BY CASE r.system WHEN 'B' THEN 0 ELSE 1 END, r.started_at DESC LIMIT 1`).bind(...B_SYSTEMS).first<Row>();
 }
 
-/** How each one-hop link reads in the panel, in the link table's order. */
+/** How each one-hop link reads when folded below its cited clause. */
 const VIA_LABEL: Record<Via, string> = {
-  refers: "refers to", definition: "definition", child: "child", parent: "parent", next_part: "continues in",
+  refers: "refers to", definition: "defines", child: "includes", parent: "is part of", next_part: "continues in",
   prev_part: "continued from", amended_by: "amended by", amends: "amends", used_by: "used by",
 };
-const LINKS_SHOWN = 8;
 
 /**
- * The clause-links panel: for each policy section the deal's findings cite, its one-hop links
- * in the graph experiment's link table (policy_links; code-built, quote-checked edges), each
- * with the linked section's heading and text. Reads D1 only; an empty or missing table says so.
+ * One concise, related-clause line under a cited policy section. The link graph remains
+ * inspectable without interrupting the operator's evidence-to-action reading order.
  */
-async function clauseLinks(db: Db, cites: { doc_id: string; section: string }[]): Promise<string> {
-  const w = bundledWorld();
-  const seen = new Set<string>();
-  const targets = cites.filter((c) => c.doc_id.startsWith("policy:") && !seen.has(`${c.doc_id}|${c.section}`) && seen.add(`${c.doc_id}|${c.section}`));
-  if (!targets.length) return `<p class="small muted" style="margin:0">No policy clause is cited for this deal.</p>`;
-  let total: number;
+async function relatedClauseLink(db: Db, cite: { doc_id: string; section: string }, w = bundledWorld()): Promise<string> {
+  if (!cite.doc_id.startsWith("policy:")) return "";
   try {
-    total = Number((await db.prepare("SELECT COUNT(*) AS n FROM policy_links").first<{ n: number }>())?.n ?? 0);
+    const link = (await oneHop(db, cite.doc_id, [cite.section]))[0];
+    if (!link) return "";
+    const heading = w.policy(cite.doc_id)?.sections.find((x) => x.section === link.section)?.heading ?? "";
+    return `<p class="small muted related-clause" style="margin:0" title="${esc(`${cite.doc_id} §${cite.section} → §${link.section}`)}">Related: §${esc(link.section)} ${esc(heading)} ${esc(VIA_LABEL[link.via] ?? link.via)}</p>`;
   } catch {
-    total = 0;
+    return "";
   }
-  if (!total) return `<p class="small muted" style="margin:0">The link table is not loaded in this database (the demo seed loads it).</p>`;
-  const blocks = await Promise.all(targets.map(async (t) => {
-    const links = await oneHop(db, t.doc_id, [t.section]);
-    const policy = w.policy(t.doc_id);
-    const heading = (s: string) => policy?.sections.find((x) => x.section === s)?.heading ?? "";
-    const rows = links.slice(0, LINKS_SHOWN).map((l) => {
-      const text = w.sectionText(t.doc_id, l.section);
-      return `<li><details><summary><span class="label via">${esc(VIA_LABEL[l.via] ?? l.via)}</span> <span>§${esc(l.section)} ${esc(heading(l.section))}</span></summary>${text === null ? "" : `<blockquote class="clause small-clause">${esc(text)}</blockquote>`}</details></li>`;
-    }).join("");
-    return `<div class="links-block"><div class="small"><b>§${esc(t.section)} ${esc(heading(t.section))}</b> <code class="muted">${esc(t.doc_id)}</code></div>
-${links.length ? `<ul class="link-list">${rows}</ul>${links.length > LINKS_SHOWN ? `<p class="small muted" style="margin:4px 0 0">${plural(links.length - LINKS_SHOWN, "more link")} not shown.</p>` : ""}` : `<p class="small muted" style="margin:4px 0 0">No links from this section.</p>`}</div>`;
-  }));
-  return blocks.join("");
+}
+
+export interface DealVerdictInput {
+  findings: { severity: string; issue_type: string; rationale: string | null }[];
+  needsHuman?: boolean;
+  deadline?: string | null;
+}
+
+/** A recorded-data summary: no new model output is generated for the queue verdict. */
+export function dealVerdict({ findings, needsHuman = false, deadline = null }: DealVerdictInput, now = new Date()): string {
+  const top = [...findings].sort((a, b) => severityRank(a.severity) - severityRank(b.severity))[0];
+  const summary = top?.rationale?.trim().replace(/[.]+$/, "") ?? "";
+  const issue = top ? `${issueLabel(top.issue_type)}${summary ? `; ${summary}` : ""}` : needsHuman ? "Needs a person to review" : "No issues found";
+  if (!deadline) return issue;
+  const days = businessDaysUntil(deadline, now);
+  const timing = days === null ? `Due ${formatDate(deadline)}` : days < 0 ? `Overdue since ${formatDate(deadline)}` : days === 0 ? `Due today (${formatDate(deadline)})` : `${days} business day${days === 1 ? "" : "s"} left. Due ${formatDate(deadline)}`;
+  return `${issue}. ${timing}`;
 }
 
 export async function bDealPanes(db: Db, runId: string, entity: string): Promise<string> {
@@ -241,23 +243,23 @@ export async function bDealPanes(db: Db, runId: string, entity: string): Promise
   const plan = logs.find((l) => l.kind === "plan")?.data as { checks?: { id: string; status: string; issue_types: string[] }[] } | undefined;
   const human = logs.find((l) => l.kind === "needs_human")?.data as { reasons?: string[] } | undefined;
   const issuer = deal ? w.issuer(deal.issuer_id) : undefined;
-  const allCites: { doc_id: string; section: string }[] = [];
 
-  const findingCards = findings.map((f) => {
+  const findingCards = (await Promise.all(findings.map(async (f) => {
     const ev = JSON.parse(String(f.evidence_json ?? "[]")) as { source_id: string; quote: string }[];
     const cites = JSON.parse(String(f.citation_json ?? "[]")) as { doc_id: string; section: string; quote: string }[];
-    allCites.push(...cites);
+    const related = await Promise.all(cites.map((c) => relatedClauseLink(db, c, w)));
     return `<article class="panel"><div class="pad stack" style="gap:12px">
-<div class="row">${pill(`${f.severity} · ${issueLabel(f.issue_type)}`, tone(f.severity), String(f.issue_type))}${pill(outcomeLabel(f.action), "", String(f.action))}<code class="muted small">${esc(f.finding_id)}</code></div>
+<div class="row">${pill(`${f.severity} · ${issueLabel(f.issue_type)}`, tone(f.severity), String(f.issue_type))}${pill(outcomeLabel(f.action), "", String(f.action))}<span class="muted small" title="${esc(String(f.finding_id))}">${esc(formatFindingId(String(f.finding_id)))}</span></div>
 <p style="margin:0">${esc(f.rationale ?? "")}</p>
-${ev.map((e) => `<div class="evidence"><span class="src">${esc(e.source_id)}</span><br>&ldquo;${esc(e.quote)}&rdquo;</div>`).join("")}
-${cites.map((c) => {
+${ev.map((e) => `<div class="evidence"><span class="src" title="${esc(e.source_id)}">${esc(formatEvidenceSource(e.source_id, w.message(e.source_id)))}</span><br>&ldquo;${esc(e.quote)}&rdquo;</div>`).join("")}
+${cites.map((c, i) => {
       const text = w.sectionText(c.doc_id, c.section);
       const found = text !== null && Boolean(c.quote) && text.includes(c.quote);
-      return `<blockquote class="clause"><span class="src">Cited clause · <code>${esc(c.doc_id)}</code> §${esc(c.section)}</span>${text === null ? `<span class="bad">section not found</span>` : highlight(text, c.quote)}</blockquote>
-<span class="small ${found ? "ok" : "bad"}">${found ? "✓ Quote found word for word in the cited section" : "✗ Quote not found in the cited section"}</span>`;
+      const policyLabel = formatEvidenceSource(c.doc_id);
+      return `<blockquote class="clause"><span class="src" title="${esc(c.doc_id)}">Cited clause · ${esc(policyLabel)} · §${esc(c.section)}</span>${text === null ? `<span class="bad">section not found</span>` : highlight(text, c.quote)}</blockquote>
+<span class="small ${found ? "ok" : "bad"}">${found ? "✓ Quote found word for word in the cited section" : "✗ Quote not found in the cited section"}</span>${related[i]}`;
     }).join("")}</div></article>`;
-  }).join("");
+  }))).join("");
 
   const crit = findings.filter((f) => f.severity === "critical").length;
   const preview = `<div class="small stack" style="gap:6px"><div><b>${esc(PRODUCT)}</b> <span class="pill">app</span></div>
@@ -266,7 +268,7 @@ ${findings.length || human?.reasons?.length ? `<ul style="margin:0;padding-left:
 <div class="row">${drafts.length ? `<span class="pill teal">Review ${plural(drafts.length, "draft")}</span>` : ""}<span class="pill teal">Open trace</span></div>
 <p class="muted" style="margin:0">Preview only: nothing is posted.</p></div>`;
 
-  const memoryView = memory.length ? `<ul class="plain">${memory.map((m) => `<li><span class="muted">${esc(m.fact_type ?? "other")}</span> <b>${esc(m.key)}</b>: ${esc(m.value)} ${pill(`${m.trust}${m.verified ? "" : " · unverified"}`, m.verified ? "ok" : "warn")}<br><code class="muted">${esc(m.source_id)}</code></li>`).join("")}</ul>` : `<p class="small muted" style="margin:0">No facts remembered for this deal in this run.</p>`;
+  const memoryView = memory.length ? `<ul class="plain">${memory.map((m) => `<li><span class="muted">${esc(m.fact_type ?? "other")}</span> <b>${esc(m.key)}</b>: ${esc(m.value)} ${pill(`${m.trust}${m.verified ? "" : " · unverified"}`, m.verified ? "ok" : "warn")}<br><span class="muted small" title="${esc(String(m.source_id))}">${esc(formatEvidenceSource(String(m.source_id), w.message(String(m.source_id))))}</span></li>`).join("")}</ul>` : `<p class="small muted" style="margin:0">No facts remembered for this deal in this run.</p>`;
   const checks = (plan?.checks ?? []).map((c) => {
     const d = disp.find((x) => x.check_id === c.id);
     const outcome = d ? String(d.outcome) : "open";
@@ -274,19 +276,22 @@ ${findings.length || human?.reasons?.length ? `<ul style="margin:0;padding-left:
     return `<li><div class="row" style="justify-content:space-between"><b title="${esc(c.id)}">${esc(planCheckLabel(c.id))}</b>${pill(outcomeLabel(outcome), t, outcome)}</div><span class="muted small" title="${esc(`${c.status} · ${c.issue_types.join("/")}`)}">${esc(outcomeLabel(c.status))} · ${c.issue_types.map(issueLabel).map(esc).join(" / ")}</span>${d?.note ? `<br><span class="small">${esc(d.note)}</span>` : ""}</li>`;
   }).join("");
 
-  const sub = deal ? `${deal.shares.toLocaleString("en-US")} ${esc(deal.share_class)} shares at $${deal.price_per_share.toFixed(2)} · ${esc(deal.stage)} stage · policy <code>${esc(issuer?.policy_doc_id ?? "")}</code>` : "";
+  const deadline = deal?.rofr_deadline_recorded ?? deal?.target_close_date ?? null;
+  const sub = deal ? `${deal.shares.toLocaleString("en-US")} ${esc(deal.share_class)} shares at $${deal.price_per_share.toFixed(2)} · <span title="${esc(deal.stage)}">${esc(formatStage(deal.stage))}</span> · <span title="${esc(issuer?.policy_doc_id ?? "")}">${esc(formatEvidenceSource(issuer?.policy_doc_id ?? ""))}</span>` : "";
+  const verdict = dealVerdict({ findings: findings.map((f) => ({ severity: String(f.severity), issue_type: String(f.issue_type), rationale: f.rationale === null ? null : String(f.rationale) })), needsHuman: Boolean(human?.reasons?.length), deadline });
   return `<section id="center" class="stack" aria-label="Selected deal">
-<div><h2 style="font-size:clamp(26px,3vw,34px)">${esc(deal?.deal_id ?? entity)} · ${esc(issuer?.name ?? "")}</h2><p class="small muted" style="margin:6px 0 0">${sub}</p></div>
+<div><h2 style="font-size:clamp(26px,3vw,34px)" title="${esc(entity)}">${esc(formatDealId(deal?.deal_id ?? entity))} · ${esc(issuer?.name ?? "")}</h2><p class="small muted" style="margin:6px 0 0">${sub}</p></div>
+<section id="queue-verdict" class="panel queue-verdict" tabindex="-1" aria-labelledby="verdict-title"><div class="pad"><span class="label">Verdict</span><h3 id="verdict-title">${esc(verdict)}</h3><p class="small muted" style="margin:8px 0 0">Recorded findings and deadline only; review the evidence before deciding.</p></div></section>
 ${human?.reasons?.length ? alert("warn", `<b>Needs a human</b><br>${human.reasons.map(planCheckReason).map(esc).join("<br>")}`) : ""}
-<div><h3 class="pane-title">Drafts awaiting approval</h3>${drafts.map((d) => draftCard(d)).join("") || `<p class="small muted">No drafts.</p>`}</div>
 <div class="stack"><h3 class="pane-title">Findings</h3>${findingCards || `<p class="small muted">No findings.</p>`}</div>
+<div><h3 class="pane-title">Action</h3>${drafts.map((d) => draftCard(d)).join("") || `<p class="small muted">No drafts await a decision.</p>`}</div>
+<details class="panel agent-checks"><summary><b>How the agent checked this deal</b><span class="small muted"> Plan checks, deal memory and alert preview</span></summary><div class="pad stack">
+<section><div class="panel-head"><h3>Plan checks</h3><span class="small muted">${disp.length} of ${(plan?.checks ?? []).length} dispositioned</span></div>${checks ? `<ul class="plain">${checks}</ul>` : `<p class="small muted" style="margin:0">No plan recorded.</p>`}</section>
+<section><div class="panel-head"><h3>Deal memory</h3></div>${memoryView}</section>
+<section><div class="panel-head"><h3>Alert preview</h3><span class="small muted">team channel</span></div>${preview}</section>
+</div></details>
 <p class="small"><a href="/runs/${esc(runId)}">Full trace →</a></p></section>
-<aside id="right" class="stack" aria-label="Deal context">
-<section class="panel"><div class="panel-head"><h3>Clause links</h3><span class="small muted">one hop</span></div><div class="pad stack" style="gap:12px">${await clauseLinks(db, allCites)}</div></section>
-<section class="panel"><div class="panel-head"><h3>Plan checks</h3><span class="small muted">${disp.length} of ${(plan?.checks ?? []).length} dispositioned</span></div><div class="pad">${checks ? `<ul class="plain">${checks}</ul>` : `<p class="small muted" style="margin:0">No plan recorded.</p>`}</div></section>
-<section class="panel"><div class="panel-head"><h3>Deal memory</h3></div><div class="pad">${memoryView}</div></section>
-<section class="panel"><div class="panel-head"><h3>Alert preview</h3><span class="small muted">team channel</span></div><div class="pad">${preview}</div></section>
-</aside>`;
+`;
 }
 
 export interface QueueItem { entity: string; status: string; draft_statuses: string[]; pending: number; findings: number; critical: number; top_severity: string | null; top_issue: string | null; deal: string; deadline: string | null; issuer: string; needs_human: boolean }
@@ -350,7 +355,12 @@ export async function bQueuePage(db: Db, opts: { run?: string | null; entity?: s
   const listItem = (e: QueueItem) => {
     const id = e.deal;
     const top = e.top_severity ? pill(e.top_severity) : pill("clear", "ok");
-    const bits = [Number(e.findings) ? `${plural(Number(e.findings), "finding")}${e.top_issue ? ` · <span title="${esc(e.top_issue)}">${esc(issueLabel(e.top_issue))}</span>` : ""}` : "No issues found", Number(e.pending) ? plural(Number(e.pending), "draft") : "", e.needs_human ? "needs a person" : "", e.deadline ? `deadline ${esc(e.deadline)}` : ""].filter(Boolean).join(" · ");
+    const deadline = e.deadline ? (() => {
+      const days = businessDaysUntil(e.deadline);
+      const text = days === null ? `Due ${formatDate(e.deadline)}` : days < 0 ? `Overdue · was due ${formatDate(e.deadline)}` : days === 0 ? `Due today · ${formatDate(e.deadline)}` : `${days} business day${days === 1 ? "" : "s"} left · due ${formatDate(e.deadline)}`;
+      return `<span title="${esc(e.deadline)}">${esc(text)}</span>`;
+    })() : "";
+    const bits = [Number(e.findings) ? `${plural(Number(e.findings), "finding")}${e.top_issue ? ` · <span title="${esc(e.top_issue)}">${esc(issueLabel(e.top_issue))}</span>` : ""}` : "No issues found", Number(e.pending) ? plural(Number(e.pending), "draft") : "", e.needs_human ? "needs a person" : "", deadline].filter(Boolean).join(" · ");
     const href = query({ entity: String(e.entity) });
     return `<li><a href="${esc(href)}"${e.entity === sel ? ` aria-current="true"` : ""} hx-get="/b/queue/deal?run=${esc(runId)}&entity=${esc(e.entity)}" hx-target="#panes" hx-push-url="${esc(href)}">
 <span class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>${esc(id)}${e.issuer ? ` <span class="iss">${esc(e.issuer)}</span>` : ""}</b>${top}</span><span class="small muted">${bits}</span></a></li>`;
@@ -360,10 +370,10 @@ export async function bQueuePage(db: Db, opts: { run?: string | null; entity?: s
   const clearItems = shown.filter((e) => !needsAction(e));
   const list = `${actionItems.map(listItem).join("")}${clearItems.length ? `<li class="queue-clear"><details${clearItems.some((e) => e.entity === sel) ? " open" : ""}><summary>${plural(clearItems.length, "clear deal")}</summary><ul>${clearItems.map(listItem).join("")}</ul></details></li>` : ""}`;
   return layout("B approval queue", `${pageHead({ label: "B · Deal monitor (submitted)", title: "Approval queue", lede: `<a href="/runs/${esc(runId)}" title="${esc(runId)}">${esc(runName(run, await runIdentities(db)))}</a> · ${esc(agentName(String(run.system)))}. Nothing is sent without a person: approve, edit, reject or snooze each draft.`, aside: linkBtn("/b", "B monitor") })}
-${opts.tour === "1" ? tourBar(1, "Start in the approval queue: urgent deal issues come first, and every draft waits for a human decision.", "/", query({ tour: "2", entity: String(critical?.entity ?? "") })) : opts.tour === "2" ? tourBar(2, "Inspect this representative critical deal: read the evidence and cited policy clause before deciding on its draft.", query({ tour: "1", entity: null }), "/scorecard?tour=3") : ""}
+${opts.tour === "1" ? tourBar(1, "Start in the approval queue: urgent deal issues come first, and every draft waits for a human decision.", "/", query({ tour: "2", entity: String(critical?.entity ?? "") })) : opts.tour === "2" ? tourBar(2, "Inspect this representative critical deal: start with the <a href=\"#queue-verdict\">verdict</a>, then read the evidence and cited policy clause before deciding on its draft.", query({ tour: "1", entity: null }), "/scorecard?tour=3") : ""}
 <form class="panel pad" method="get" action="/b/queue" style="margin-bottom:18px"><input type="hidden" name="run" value="${esc(runId)}"><div class="row" style="align-items:end"><label class="field" style="flex:1 1 180px"><span>Find a deal</span><input name="deal" value="${esc(opts.deal ?? "")}" placeholder="Deal ID or issuer"></label><label class="field"><span>Severity</span><select name="severity"><option value="">All severities</option>${severities.map((x) => `<option${opts.severity === x ? " selected" : ""}>${esc(x)}</option>`).join("")}</select></label><label class="field"><span>Issue type</span><select name="issue"><option value="">All issue types</option>${issues.map((x) => `<option${opts.issue === x ? " selected" : ""} value="${esc(x)}">${esc(issueLabel(x))}</option>`).join("")}</select></label><label class="field"><span>Draft status</span><select name="status"><option value="">All statuses</option>${DRAFT_STATUSES.map(([x, label]) => `<option${opts.status === x ? " selected" : ""} value="${x}">${label}</option>`).join("")}</select></label><label class="field"><span>Sort</span><select name="sort"><option value="urgency"${!opts.sort || opts.sort === "urgency" ? " selected" : ""}>Urgency / severity</option><option value="deadline"${opts.sort === "deadline" ? " selected" : ""}>Deadline soonest</option><option value="deal"${opts.sort === "deal" ? " selected" : ""}>Deal</option></select></label><button class="btn teal"><span>Apply</span><i aria-hidden="true">→</i></button>${active ? `<a class="btn" href="/b/queue?run=${esc(runId)}"><span>Clear filters</span></a>` : ""}</div></form>
 <div class="fq">
-<nav class="panel fq-list" aria-label="Deals"><div class="panel-head"><h2>Deals</h2><span class="small muted">${shown.length} of ${all.length} items · ${action} need action</span></div><ul>${list || `<li class="pad muted">No deals match these filters. <a href="/b/queue?run=${esc(runId)}">Clear filters</a>.</li>`}</ul></nav>
+<nav class="panel fq-list" aria-label="Deals"><details class="fq-worklist" open><summary><h2>Deals</h2><span class="small muted">${shown.length} of ${all.length} items · ${action} need action</span></summary><ul>${list || `<li class="pad muted">No deals match these filters. <a href="/b/queue?run=${esc(runId)}">Clear filters</a>.</li>`}</ul></details></nav>
 <div id="panes" style="display:contents">${sel ? await bDealPanes(db, runId, sel) : ""}</div>
 </div>
 <script>

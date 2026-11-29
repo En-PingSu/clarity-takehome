@@ -53,7 +53,7 @@ describe("visual system", () => {
     for (const path of ["/b/queue", "/b/queue?run=run-20261129T064707-b73d7f"]) {
       const response = await handle(new Request(`http://x${path}`), env, noFetch);
       expect(response.status, path).toBe(200);
-      expect(await response.text()).toContain("Clause links");
+      expect(await response.text()).toContain("How the agent checked this deal");
     }
   });
 
@@ -180,13 +180,13 @@ describe("visual system", () => {
     expect((await (await handle(new Request("http://x/b"), { DB: db }, noFetch)).text())).toContain(`<span class="label">B · Deal monitor (submitted)</span>`);
   });
 
-  it("shows the cited clause's one-hop links from the seeded link table", async () => {
+  it("folds a cited clause's one-hop link into its evidence card", async () => {
     const { db } = await buildSeedDb({ runs: DEMO_RUNS.filter((r) => /d5400a/.test(r.path)) });
     const { results } = await db.prepare(`SELECT entity FROM findings WHERE run_id = ? AND citation_json LIKE '%policy:%'`).bind(DEMO_B_RUN_ID).all<{ entity: string }>();
     expect(results.length).toBeGreaterThan(0);
     const html = await (await handle(new Request(`http://x/b/queue?run=${DEMO_B_RUN_ID}&entity=${results[0].entity}`), { DB: db }, noFetch)).text();
-    expect(html).toContain("Clause links");
-    expect(html).toMatch(/class="label via">(refers to|definition|parent|child|used by|amends|amended by)</);
+    expect(html).toMatch(/Related: §/);
+    expect(html).toMatch(/class="small muted related-clause"/);
   });
 
   it("keeps the client company's name and the tooling's words out of the page chrome", () => {

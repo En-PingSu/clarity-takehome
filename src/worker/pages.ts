@@ -11,6 +11,7 @@ import type { MonitorSnapshot } from "./queries.js";
 import { alert, emptyState, fmtS, latencyChart, layout, linkBtn, meter, pageHead, pill, stat, stats, tone, tourBar } from "./ui.js";
 import { agentName, runIdentities, runName, SOURCE_SET_SQL, splitName } from "./run-labels.js";
 import { PLAN_CHECK_LABELS, planCheckLabel } from "../prototypes/proto-b/check-labels.js";
+import { formatDealId, formatDraftId, formatRejectReason, formatTimestamp } from "./queue-format.js";
 
 export { layout } from "./ui.js";
 
@@ -259,7 +260,7 @@ export function draftCard(d: Record<string, string>, message = ""): string {
   const pending = d.status === "pending_approval" || d.status === "snoozed";
   const ok = /^Not recorded/.test(message) ? "bad" : "ok";
   return `<article class="panel" id="draft-${id}" style="margin-bottom:14px">
-<div class="panel-head"><div class="row"><code><b>${esc(d.entity)}</b></code>${pill(approvalStatus(d.status), tone(d.status), d.status)}<code class="muted small">${id}</code></div><div class="row small"><code class="muted">${esc(d.ts)}</code><a href="/runs/${esc(d.run_id)}">trace</a></div></div>
+<div class="panel-head"><div class="row"><b title="${esc(d.entity)}">${esc(formatDealId(d.entity))}</b>${pill(approvalStatus(d.status), tone(d.status), d.status)}<span class="muted small" title="${id}">${esc(formatDraftId(d.draft_id))}</span></div><div class="row small"><span class="muted" title="${esc(d.ts)}">${esc(formatTimestamp(d.ts))}</span><a href="/runs/${esc(d.run_id)}">trace</a></div></div>
 <div class="pad stack" style="gap:10px">
 <div><span class="muted small">To</span> <code>${esc(d.recipient)}</code><br><b>${esc(d.subject)}</b></div>
 ${message ? `<p class="${ok}" role="status" style="margin:0">${esc(message)}</p>` : ""}
@@ -268,7 +269,7 @@ ${pending ? `<form hx-post="/approvals/${id}" hx-target="#draft-${id}" hx-swap="
 <div class="row"><label class="field" style="flex:1 1 220px"><span class="sr-only">Reviewer name</span><input name="reviewer" placeholder="Your name (required)" required autocomplete="name"></label>
 <button class="btn teal" name="decision" value="approve"><span>Approve</span><i aria-hidden="true">→</i></button>
 <button class="btn" name="decision" value="edit_approve"><span>Approve with edits</span></button></div>
-<div class="row"><label><span class="sr-only">Reject reason</span><select name="reason_code">${REJECT_REASONS.map((r) => `<option>${r}</option>`).join("")}</select></label>
+<div class="row"><label><span class="sr-only">Reject reason</span><select name="reason_code">${REJECT_REASONS.map((r) => `<option value="${r}" title="${r}">${formatRejectReason(r)}</option>`).join("")}</select></label>
 <button class="btn danger" name="decision" value="reject"><span>Reject</span></button>
 <label><span class="sr-only">Snooze until</span><input type="date" name="snooze_until"></label><button class="btn" name="decision" value="snooze"><span>Snooze</span></button></div>
 </form>` : `<pre>${esc(d.body)}</pre>`}
