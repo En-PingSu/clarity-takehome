@@ -116,16 +116,28 @@ describe("live gate runs B", () => {
     expect(DEMO_RUNS.map((r) => r.path.split("/").pop())).toContain(DEMO_B_RUN_ID);
     const { db } = await buildSeedDb({ runs: DEMO_RUNS.filter((r) => /d5400a|b73d7f/.test(r.path)) }); // the submission run and the newer holdout B
     expect(await db.prepare("SELECT system, split, prompt_version FROM runs WHERE run_id = ?").bind(DEMO_B_RUN_ID).first()).toEqual({ system: "B", split: "visible-test", prompt_version: "b-v4" });
+    const holdout = "run-20261129T064707-b73d7f";
+    const shown = async (e: Env, d: LiveDeps = deps().deps) => {
+      const queue = await handle(new Request("http://x/b/queue"), e, d);
+      const monitor = await handle(new Request("http://x/b"), e, d);
+      expect([queue.status, monitor.status]).toEqual([200, 200]);
+      return { queue: /\/b\/queue\?run=([\w-]+)&/.exec(await queue.text())?.[1], monitor: /Latest run <a href="\/runs\/([\w-]+)"/.exec(await monitor.text())?.[1] };
+    };
+    // A visitor browsing before any live run: the default B views are the seeded submission run, with no outside fetch and no model client.
+    let fetches = 0;
+    const browse = deps();
+    browse.deps.fetch = (async () => { fetches++; return new Response(null, { status: 500 }); }) as typeof fetch;
+    expect(await shown(env(db), browse.deps)).toEqual({ queue: DEMO_B_RUN_ID, monitor: DEMO_B_RUN_ID });
+    expect({ fetches, keys: browse.keys }).toEqual({ fetches: 0, keys: [] });
     const r = await handle(post({}), env(db), deps().deps);
     expect(r.status).toBe(303);
     const live = r.headers.get("location")!.slice("/runs/".length);
-    const shown = async (e: Env) => {
-      const queue = await (await handle(new Request("http://x/b/queue"), e, deps().deps)).text();
-      const monitor = await (await handle(new Request("http://x/b"), e, deps().deps)).text();
-      return { queue: /\/b\/queue\?run=([\w-]+)&/.exec(queue)?.[1], monitor: /Latest run <a href="\/runs\/([\w-]+)"/.exec(monitor)?.[1] };
-    };
     expect(await shown(env(db))).toEqual({ queue: DEMO_B_RUN_ID, monitor: DEMO_B_RUN_ID });
-    expect(await (await handle(new Request(`http://x/b/queue?run=${live}`), env(db), deps().deps)).text()).toContain(`?run=${live}&`);
+    for (const id of [live, holdout]) {
+      const q = await handle(new Request(`http://x/b/queue?run=${id}`), env(db), deps().deps);
+      expect(q.status, id).toBe(200);
+      expect(await q.text(), id).toContain(`?run=${id}&`);
+    }
     expect(await shown(env(db, { DEMO_MODE: undefined }))).toEqual({ queue: live, monitor: live }); // local mode: newest B run, as before
   });
 });

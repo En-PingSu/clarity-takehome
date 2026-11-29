@@ -101,7 +101,7 @@ Each `secret put` deploys at once, and no redeploy is needed. To check, run `npx
 
 ## 6. Post-deploy smoke test (gate)
 
-Run this against the deployed demo, from your own shell or browser, outside the sandbox. The sandbox cannot start `wrangler dev`, so these six checks have been run only as automated tests in `test/demo.test.ts`, never against a live Worker. `$BASE` is set as in step 3. To read the counters, use:
+Run this against the deployed demo, from your own shell or browser, outside the sandbox. The sandbox cannot start `wrangler dev`, so these checks have been run only as automated tests in `test/demo.test.ts` and `test/live-b.test.ts`, never against a live Worker. `$BASE` is set as in step 3. To read the counters, use:
 
 ```
 q() { npx wrangler d1 execute clarity-demo --env demo --remote --command "$1"; }
@@ -132,6 +132,14 @@ q "SELECT name, day, count FROM daily_counters WHERE day = date('now')"
 
    Put the vars back and redeploy (step 2.6) afterwards.
 6. **The local config is unchanged.** Run `npm run dev`. `http://localhost:8787/` shows no demo banner. `curl -s -o /dev/null -w "%{http_code}\n" -X POST http://localhost:8787/live/run` gives 503, because live runs are off.
+7. **B's default views and prototypes.** It needs live runs, so run it before check 4.
+   ```
+   curl -s $BASE/b/queue | grep -o '/b/queue?run=[A-Za-z0-9-]*&' | head -1   # /b/queue?run=run-20261129T020312-d5400a&
+   curl -s $BASE/b | grep -o 'Latest run <a href="/runs/[A-Za-z0-9-]*"'    # .../runs/run-20261129T020312-d5400a"
+   curl -s -o /dev/null -w "%{http_code}\n" "$BASE/b/queue?run=run-20261129T064707-b73d7f"   # 200, the holdout B run
+   curl -s $BASE/live | grep -o '<option value="proto-[a-z-]*"[^>]*>'      # proto-b selected; proto-a offered
+   ```
+   Then start a live B run in the browser (step 5) and note its `run-...` id. Run the first two commands again: both still show `run-20261129T020312-d5400a`, not the live run. `$BASE/b/queue?run=<live run id>` gives 200 and shows that run. Run one live run with the prototype set to A: its trace shows system A. An unknown prototype is a 400 (check 5).
 
 ## Turn live mode off
 
