@@ -114,7 +114,7 @@ export async function bMonitorPage(db: Db, runId?: string | null): Promise<strin
   if (stats0 && stats0.dispositioned < stats0.checks) alerts.push(alert("warn", `<b>COVERAGE</b> ${stats0.checks - stats0.dispositioned} plan check(s) left open in the latest run`));
   if (stats0 && !alerts.length) alerts.push(alert("ok", `<b>All clear.</b> p95 per deal inside the ${LATENCY_BUDGET_MS / 1000} s budget, every plan check dispositioned, spend inside the task cap.`, "status"));
   const chartRuns = [...rows].reverse().slice(-12);
-  return layout("B monitor", `${pageHead({ label: "Prototype B · pipeline monitor", title: "Monitor", lede, aside: linkBtn("/b/queue", "Approval queue") })}
+  return layout("B monitor", `${pageHead({ label: agentName("B"), title: "Monitor", lede, aside: linkBtn("/b/queue", "Approval queue") })}
 ${alerts.join("")}
 ${stats0 ? `<section class="section" aria-labelledby="latest" style="margin-top:28px"><h2 id="latest" class="sr-only">Latest run</h2>
 ${stats([
@@ -279,7 +279,7 @@ export function filterQueueItems(items: QueueItem[], filters: QueueFilters = {})
 
 export async function bQueuePage(db: Db, opts: { run?: string | null; entity?: string | null; tour?: string | null } & QueueFilters = {}): Promise<string> {
   const run = await latestBRun(db, opts.run);
-  if (!run) return layout("B approval queue", `${pageHead({ label: "Prototype B · the submission", title: "Approval queue" })}${emptyState(`No B runs loaded. Run B, then <code>npm run db:load</code>.`)}`, { nav: "queue" });
+  if (!run) return layout("B approval queue", `${pageHead({ label: agentName("B"), title: "Approval queue" })}${emptyState(`No B runs loaded. Run B, then <code>npm run db:load</code>.`)}`, { nav: "queue" });
   const runId = String(run.run_id);
   const { results: ents } = await db.prepare(`SELECT e.entity, e.status,
       (SELECT COUNT(*) FROM drafts d WHERE d.run_id = e.run_id AND d.entity = e.entity AND d.status = 'pending_approval') AS pending,

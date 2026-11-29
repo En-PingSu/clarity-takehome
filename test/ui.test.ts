@@ -108,6 +108,17 @@ describe("visual system", () => {
     expect(await page("/b/queue")).toContain(`<option value="sent">approved / sent</option>`);
   });
 
+  it("names each aborted or failed run on the monitor apart from its siblings", async () => {
+    const { db } = await buildSeedDb({ runs: DEMO_RUNS.filter((r) => /^B b-v4.*visible-test/.test(r.why)) });
+    const { results } = await db.prepare("SELECT run_id FROM runs WHERE system = 'B' AND split = 'visible-test' ORDER BY started_at").all<{ run_id: string }>();
+    expect(results.length).toBe(3);
+    await db.prepare("UPDATE runs SET status = 'failed', error = 'boom' WHERE run_id IN (?, ?)").bind(results[0].run_id, results[2].run_id).run();
+    const html = await (await handle(new Request("http://x/monitor"), { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" }, noFetch)).text();
+    expect(html).toContain(`title="${results[0].run_id}">B · Deal monitor (submitted) · Visible test · run 1 of 3 · Nov 29</a>`);
+    expect(html).toContain(`title="${results[2].run_id}">B · Deal monitor (submitted) · Visible test · run 3 of 3 · Nov 29</a>`);
+    expect((await (await handle(new Request("http://x/b"), { DB: db }, noFetch)).text())).toContain(`<span class="label">B · Deal monitor (submitted)</span>`);
+  });
+
   it("shows the cited clause's one-hop links from the seeded link table", async () => {
     const { db } = await buildSeedDb({ runs: DEMO_RUNS.filter((r) => /d5400a/.test(r.path)) });
     const { results } = await db.prepare(`SELECT entity FROM findings WHERE run_id = ? AND citation_json LIKE '%policy:%'`).bind(DEMO_B_RUN_ID).all<{ entity: string }>();

@@ -150,7 +150,7 @@ ${s.last_scores.map((x) => `<tr><td><code>${esc(x.name)}</code></td><td>${esc(x.
 </tbody></table></div><div class="panel-foot">The DRIFT alert fires when a system's recall falls more than 3 points from the previous scorecard.</div></section>
 <section class="section panel" aria-labelledby="aborted"><div class="panel-head"><h2 id="aborted">Recent aborted or failed runs</h2></div>
 <div class="scroll"><table><thead><tr><th>Run</th><th>Reason</th></tr></thead><tbody>
-${s.aborted_reasons.map((r) => `<tr><td><a href="/runs/${esc(r.run_id)}">Recorded run <code title="${esc(r.run_id)}">id</code></a></td><td>${esc(r.reason)}</td></tr>`).join("") || `<tr><td colspan="2" class="muted">None.</td></tr>`}
+${s.aborted_reasons.map((r) => `<tr><td><a href="/runs/${esc(r.run_id)}" title="${esc(r.run_id)}">${esc(r.name)}</a></td><td>${esc(r.reason)}</td></tr>`).join("") || `<tr><td colspan="2" class="muted">None.</td></tr>`}
 </tbody></table></div></section>
 ${s.entities_not_reviewed_24h.length ? `<section class="section"><details class="span"><summary><b>Not reviewed in the last 24 hours</b> ${pill(`${s.entities_not_reviewed_24h.length} of ${s.entities_total}`, "warn")}</summary><div><p class="small muted mono">${s.entities_not_reviewed_24h.map(esc).join(", ")}</p></div></details></section>` : ""}`, { nav: "monitor" });
 }
