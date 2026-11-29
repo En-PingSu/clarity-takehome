@@ -24,7 +24,8 @@ import { draftCard } from "./pages.js";
 import { alert, emptyState, fmtS, latencyChart, latencySpark, layout, linkBtn, meter, pageHead, pill, PRODUCT, stat, stats, tone, tourBar } from "./ui.js";
 import { agentName, runIdentities, runName, shortRunName, SOURCE_SET_SQL } from "./run-labels.js";
 import { planCheckLabel, planCheckReason, plural } from "../prototypes/proto-b/check-labels.js";
-import { dealDeadline, deadlineLabel, formatDealId, formatEvidenceSource, formatFindingLabel, formatStage } from "./queue-format.js";
+import { localDate } from "../calendar/business-days.js";
+import { dealDeadline, deadlineLabel, type DealDeadline, formatDealId, formatEvidenceSource, formatFindingLabel, formatStage } from "./queue-format.js";
 
 export const LATENCY_BUDGET_MS = 60_000;
 export const TASK_SPEND_CAP_USD = 6;
@@ -218,21 +219,25 @@ async function relatedClauseLink(db: Db, cite: { doc_id: string; section: string
 export interface DealVerdictInput {
   findings: { severity: string; issue_type: string; rationale: string | null }[];
   needsHuman?: boolean;
-  deadline?: string | null;
+  deadline?: DealDeadline | null;
+  /** The run's as-of date (America/Vancouver): countdowns are counted from it, not the wall clock. */
+  asOf: string;
 }
 
 /** A recorded-data summary: no new model output is generated for the queue verdict. */
-export function dealVerdict({ findings, needsHuman = false, deadline = null }: DealVerdictInput, now = new Date()): string {
+export function dealVerdict({ findings, needsHuman = false, deadline = null, asOf }: DealVerdictInput): string {
   const top = [...findings].sort((a, b) => severityRank(a.severity) - severityRank(b.severity))[0];
   const summary = top?.rationale?.trim().replace(/[.]+$/, "") ?? "";
   const issue = top ? `${issueLabel(top.issue_type)}${summary ? `; ${summary}` : ""}` : needsHuman ? "Needs a person to review" : "No issues found";
   if (!deadline) return issue;
-  return `${issue}. ${deadlineLabel(deadline, now)}`;
+  return `${issue}. ${deadlineLabel(deadline, asOf, findings.length > 0)}`;
 }
 
 export async function bDealPanes(db: Db, runId: string, entity: string): Promise<string> {
   const w = bundledWorld();
   const deal = w.deal(entity);
+  const runRow = await db.prepare("SELECT as_of FROM runs WHERE run_id = ?").bind(runId).first<Row>();
+  const runAsOf = localDate(String(runRow?.as_of ?? new Date().toISOString()));
   const { results: findings } = await db.prepare("SELECT * FROM findings WHERE run_id = ? AND entity = ? ORDER BY ts").bind(runId, entity).all<Row>();
   const { results: drafts } = await db.prepare("SELECT * FROM drafts WHERE run_id = ? AND entity = ? ORDER BY ts").bind(runId, entity).all<Record<string, string>>();
   const logs = (await bLogs(db, runId)).filter((l) => l.entity === entity);
@@ -274,9 +279,9 @@ ${findings.length || human?.reasons?.length ? `<ul style="margin:0;padding-left:
     return `<li><div class="row" style="justify-content:space-between"><b title="${esc(c.id)}">${esc(planCheckLabel(c.id))}</b>${pill(outcomeLabel(outcome), t, outcome)}</div><span class="muted small" title="${esc(`${c.status} · ${c.issue_types.join("/")}`)}">${esc(outcomeLabel(c.status))} · ${c.issue_types.map(issueLabel).map(esc).join(" / ")}</span>${d?.note ? `<br><span class="small">${esc(d.note)}</span>` : ""}</li>`;
   }).join("");
 
-  const deadline = dealDeadline(deal);
+  const deadline = dealDeadline(deal, memory);
   const sub = deal ? `${deal.shares.toLocaleString("en-US")} ${esc(deal.share_class)} shares at $${deal.price_per_share.toFixed(2)} · <span title="${esc(deal.stage)}">${esc(formatStage(deal.stage))}</span> · <span title="${esc(issuer?.policy_doc_id ?? "")}">${esc(formatEvidenceSource(issuer?.policy_doc_id ?? ""))}</span>` : "";
-  const verdict = dealVerdict({ findings: findings.map((f) => ({ severity: String(f.severity), issue_type: String(f.issue_type), rationale: f.rationale === null ? null : String(f.rationale) })), needsHuman: Boolean(human?.reasons?.length), deadline });
+  const verdict = dealVerdict({ findings: findings.map((f) => ({ severity: String(f.severity), issue_type: String(f.issue_type), rationale: f.rationale === null ? null : String(f.rationale) })), needsHuman: Boolean(human?.reasons?.length), deadline, asOf: runAsOf });
   return `<section id="center" class="stack" aria-label="Selected deal">
 <div><h2 style="font-size:clamp(26px,3vw,34px)" title="${esc(entity)}">${esc(formatDealId(deal?.deal_id ?? entity))} · ${esc(issuer?.name ?? "")}</h2><p class="small muted" style="margin:6px 0 0">${sub}</p></div>
 <section id="queue-verdict" class="panel queue-verdict" tabindex="-1" aria-labelledby="verdict-title"><div class="pad"><span class="label">Verdict</span><h3 id="verdict-title">${esc(verdict)}</h3><p class="small muted" style="margin:8px 0 0">Recorded findings and deadline only; review the evidence before deciding.</p></div></section>
@@ -292,7 +297,7 @@ ${human?.reasons?.length ? alert("warn", `<b>Needs a human</b><br>${human.reason
 `;
 }
 
-export interface QueueItem { entity: string; status: string; draft_statuses: string[]; pending: number; findings: number; critical: number; top_severity: string | null; top_issue: string | null; deal: string; deadline: string | null; issuer: string; needs_human: boolean }
+export interface QueueItem { entity: string; status: string; draft_statuses: string[]; pending: number; findings: number; critical: number; top_severity: string | null; top_issue: string | null; deal: string; deadline: string | null; deadline_label?: string | null; issuer: string; needs_human: boolean }
 export interface QueueFilters { sort?: string | null; severity?: string | null; issue?: string | null; status?: string | null; deal?: string | null }
 
 const DRAFT_STATUSES: [string, string][] = [["pending_approval", "awaiting approval"], ["snoozed", "snoozed"], ["sent", "approved / sent"], ["rejected", "rejected"]];
@@ -329,13 +334,16 @@ export async function bQueuePage(db: Db, opts: { run?: string | null; entity?: s
       (SELECT f.severity FROM findings f WHERE f.run_id = e.run_id AND f.entity = e.entity ORDER BY CASE f.severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END, f.ts LIMIT 1) AS top_severity,
       (SELECT f.issue_type FROM findings f WHERE f.run_id = e.run_id AND f.entity = e.entity ORDER BY CASE f.severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END, f.ts LIMIT 1) AS top_issue
     FROM entity_runs e WHERE e.run_id = ? ORDER BY critical DESC, pending DESC, findings DESC, e.entity`).bind(runId).all<Row>();
-  const human = new Set((await bLogs(db, runId, "needs_human")).map((l) => l.entity));
+  const logs = await bLogs(db, runId);
+  const human = new Set(logs.filter((l) => l.kind === "needs_human").map((l) => l.entity));
+  const asOf = localDate(String(run.as_of));
   const w = bundledWorld();
   const all = ents.map((e) => {
     const id = String(e.entity).replace("deal:", "");
     const deal = w.deal(String(e.entity));
     const issuer = deal ? w.issuer(deal.issuer_id)?.name ?? "" : "";
-    return { entity: String(e.entity), status: String(e.status), draft_statuses: e.draft_statuses ? String(e.draft_statuses).split(",") : [], pending: Number(e.pending), findings: Number(e.findings), critical: Number(e.critical), top_severity: e.top_severity ? String(e.top_severity) : null, top_issue: e.top_issue ? String(e.top_issue) : null, deal: id, issuer, deadline: dealDeadline(deal), needs_human: human.has(String(e.entity)) };
+    const deadline = dealDeadline(deal, logs.filter((l) => l.entity === String(e.entity) && l.kind === "memory").map((l) => l.data));
+    return { entity: String(e.entity), status: String(e.status), draft_statuses: e.draft_statuses ? String(e.draft_statuses).split(",") : [], pending: Number(e.pending), findings: Number(e.findings), critical: Number(e.critical), top_severity: e.top_severity ? String(e.top_severity) : null, top_issue: e.top_issue ? String(e.top_issue) : null, deal: id, issuer, deadline: deadline?.date ?? null, deadline_label: deadline ? deadlineLabel(deadline, asOf, Number(e.findings) > 0) : null, needs_human: human.has(String(e.entity)) };
   });
   const shown = filterQueueItems(all, opts);
   const critical = shown.find((e) => e.top_severity === "critical") ?? all.find((e) => e.top_severity === "critical");
@@ -353,7 +361,7 @@ export async function bQueuePage(db: Db, opts: { run?: string | null; entity?: s
   const listItem = (e: QueueItem) => {
     const id = e.deal;
     const top = e.top_severity ? pill(e.top_severity) : pill("clear", "ok");
-    const deadline = e.deadline ? `<span title="${esc(e.deadline)}">${esc(deadlineLabel(e.deadline))}</span>` : "";
+    const deadline = e.deadline_label ? `<span title="${esc(e.deadline ?? "")}">${esc(e.deadline_label)}</span>` : "";
     const bits = [Number(e.findings) ? `${plural(Number(e.findings), "finding")}${e.top_issue ? ` · <span title="${esc(e.top_issue)}">${esc(issueLabel(e.top_issue))}</span>` : ""}` : "No issues found", Number(e.pending) ? plural(Number(e.pending), "draft") : "", e.needs_human ? "needs a person" : "", deadline].filter(Boolean).join(" · ");
     const href = query({ entity: String(e.entity) });
     return `<li><a href="${esc(href)}"${e.entity === sel ? ` aria-current="true"` : ""} hx-get="/b/queue/deal?run=${esc(runId)}&entity=${esc(e.entity)}" hx-target="#panes" hx-push-url="${esc(href)}">

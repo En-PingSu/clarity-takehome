@@ -1,5 +1,7 @@
 /** Display-only labels for the approval queue. Stored records remain unchanged. */
 
+import { businessDaysUntil, type IsoDate } from "../calendar/business-days.js";
+
 const DATE = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "America/Vancouver" });
 const TIMESTAMP = new Intl.DateTimeFormat("en-US", {
   month: "short", day: "numeric", hour: "numeric", minute: "2-digit", hour12: true, timeZone: "America/Vancouver",
@@ -69,36 +71,44 @@ export function formatEvidenceSource(value: string, message?: { from_name: strin
   return humanize(value.replace(/^[^:]+:/, ""));
 }
 
-const TODAY = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: "America/Vancouver" });
-
-/** Weekdays after today up to and including the deadline, by the Vancouver calendar: 0 is due today, -1 is overdue. */
-export function businessDaysUntil(deadline: string, now = new Date()): number | null {
-  const end = new Date(`${deadline}T12:00:00Z`);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(deadline) || Number.isNaN(end.getTime())) return null;
-  const today = TODAY.format(now);
-  if (deadline < today) return -1;
-  if (deadline === today) return 0;
-  const day = new Date(`${today}T12:00:00Z`);
-  let days = 0;
-  while (day < end) {
-    day.setUTCDate(day.getUTCDate() + 1);
-    if (day.getUTCDay() !== 0 && day.getUTCDay() !== 6) days++;
-  }
-  return Math.max(days, 1);
+export interface DealDeadline {
+  kind: "closed" | "rofr_true" | "rofr" | "target_close";
+  date: string | null;
 }
 
-export function deadlineLabel(deadline: string, now = new Date()): string {
-  const days = businessDaysUntil(deadline, now);
-  const date = formatDate(deadline);
-  if (days === null) return `Due ${date}`;
-  if (days < 0) return `Overdue since ${date}`;
-  if (days === 0) return `Due today (${date})`;
-  return `${days} business day${days === 1 ? "" : "s"} left, due ${date}`;
+const DEADLINE_PREFIX: Record<Exclude<DealDeadline["kind"], "closed">, string> = {
+  rofr_true: "ROFR really ends",
+  rofr: "ROFR deadline",
+  target_close: "Target close",
+};
+
+/**
+ * The date the deal is working toward. A corrected ROFR end the agent recorded in memory
+ * (rofr_true_deadline, when it differs from the recorded one) wins; else the recorded ROFR deadline while the deal is still in ROFR;
+ * else the target close. Closed deals have no deadline.
+ */
+export function dealDeadline(
+  deal: { stage: string; rofr_deadline_recorded?: string | null; target_close_date?: string | null } | undefined,
+  memory: { key?: unknown; value?: unknown }[] = [],
+): DealDeadline | null {
+  if (!deal) return null;
+  if (deal.stage === "closed") return { kind: "closed", date: null };
+  const corrected = /^\d{4}-\d{2}-\d{2}/.exec(String(memory.find((m) => m.key === "rofr_true_deadline")?.value ?? ""))?.[0];
+  if (corrected && corrected !== deal.rofr_deadline_recorded) return { kind: "rofr_true", date: corrected };
+  if ((deal.stage === "stn_signed" || deal.stage === "rofr") && deal.rofr_deadline_recorded) return { kind: "rofr", date: deal.rofr_deadline_recorded };
+  return deal.target_close_date ? { kind: "target_close", date: deal.target_close_date } : null;
 }
 
-/** The date the deal is currently working toward: the ROFR deadline until ROFR is over, then the target close; none once closed. */
-export function dealDeadline(deal: { stage: string; rofr_deadline_recorded?: string | null; target_close_date?: string | null } | undefined): string | null {
-  if (!deal || deal.stage === "closed") return null;
-  if (deal.stage === "stn_signed" || deal.stage === "rofr") return deal.rofr_deadline_recorded ?? deal.target_close_date ?? null;
-  return deal.target_close_date ?? null;
+/**
+ * Deadline text shared by the verdict and the worklist, counted from the run's as-of date.
+ * Only a deal with open findings gets a countdown (and can read overdue); others get the neutral date.
+ */
+export function deadlineLabel(deadline: DealDeadline, asOf: IsoDate, open: boolean): string {
+  if (deadline.kind === "closed" || !deadline.date) return "Closed";
+  const head = `${DEADLINE_PREFIX[deadline.kind]} ${formatDate(deadline.date)}`;
+  if (!open) return head;
+  if (deadline.date < asOf) return `${head}: overdue`;
+  if (deadline.date === asOf) return `${head}: due today`;
+  const days = Math.max(businessDaysUntil(asOf, deadline.date), 1);
+  return `${head}: ${days} business day${days === 1 ? "" : "s"} left`;
 }
