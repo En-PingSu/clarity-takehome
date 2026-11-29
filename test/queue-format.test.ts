@@ -44,6 +44,19 @@ describe("approval queue verdict", () => {
       .toBe("ROFR ends Nov 25 (overdue); company period ends 2026-11-24 but 10 Business Day investor period runs to 2026-12-09");
   });
 
+  it("states a target close date once when the top rationale restates it (D-013, D-014)", () => {
+    // Rationales recorded in run-20261129T020312-d5400a; both deals target close 2026-12-11.
+    const recorded = [
+      { issue_type: "T3", rationale: "ROFR ended 2026-10-18; 45-day window ends 2026-12-02 (2 business days away). Not closed; target close 2026-12-11 is after the window, so a new notice may be needed." },
+      { issue_type: "T6", rationale: "Form TR-1 required by policy 7.2 has no checklist row at closing_docs; target close 2026-12-11." },
+    ];
+    for (const f of recorded) {
+      const v = dealVerdict({ findings: [{ severity: "high", ...f }], deadline: tc("2026-12-11"), asOf });
+      expect(v).toMatch(/^Target close Dec 11 \(9 business days left\); /);
+      expect(v).not.toContain("2026-12-11");
+    }
+  });
+
   it("gives a deal without findings the neutral date, never a countdown or overdue", () => {
     expect(dealVerdict({ findings: [], needsHuman: true, deadline: tc("2026-12-01"), asOf })).toBe("Target close Dec 1; needs a person to review");
     expect(dealVerdict({ findings: [], deadline: tc("2026-11-20"), asOf })).toBe("Target close Nov 20; no issues found");
@@ -100,6 +113,11 @@ describe("approval queue deadline on the rendered page", () => {
     const html = await page("D-037");
     expect(verdict(html)).toBe("ROFR really ends Dec 9 (7 business days left); ROFR record wrong");
     expect(verdict(await page("D-018"))).toBe("Closed; no issues found");
+    for (const deal of ["D-013", "D-014"]) {
+      const v = verdict(await page(deal));
+      expect(v).toMatch(/^Target close Dec 11 \(9 business days left\); /);
+      expect(v).not.toContain("2026-12-11");
+    }
     expect(verdict(await page("D-010"))).toBe("Target close Dec 9; no issues found");
     expect(html).toContain(">7 business days left</span>");
   });

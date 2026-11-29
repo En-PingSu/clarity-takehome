@@ -224,8 +224,9 @@ export interface DealVerdictInput {
   asOf: string;
 }
 
-/** Whether the top finding's rationale restates the verdict's own ROFR date, so the verdict shows its label instead. */
-function restatesDeadline(issueType: string, deadline: DealDeadline | null): boolean {
+/** Whether the top finding's rationale restates the verdict's own deadline, so the verdict shows its label instead. */
+function restatesDeadline(issueType: string, rationale: string | null, deadline: DealDeadline | null): boolean {
+  if (deadline?.date && rationale?.includes(deadline.date)) return true;
   if (deadline?.kind === "rofr_true") return issueType === "T2" || issueType === "T4";
   return deadline?.kind === "rofr" && issueType === "T2";
 }
@@ -233,7 +234,7 @@ function restatesDeadline(issueType: string, deadline: DealDeadline | null): boo
 /** A recorded-data summary: no new model output is generated for the queue verdict. */
 export function dealVerdict({ findings, needsHuman = false, deadline = null, asOf }: DealVerdictInput): string {
   const top = [...findings].sort((a, b) => severityRank(a.severity) - severityRank(b.severity))[0];
-  const summary = top && restatesDeadline(top.issue_type, deadline) ? "" : top?.rationale?.trim().replace(/[.]+$/, "") ?? "";
+  const summary = top && restatesDeadline(top.issue_type, top.rationale, deadline) ? "" : top?.rationale?.trim().replace(/[.]+$/, "") ?? "";
   const issue = summary || (top ? issueLabel(top.issue_type) : needsHuman ? "Needs a person to review" : "No issues found");
   if (!deadline) return issue;
   const tail = /^[A-Z](?![A-Z0-9])/.test(issue) ? `${issue.charAt(0).toLowerCase()}${issue.slice(1)}` : issue;
