@@ -17,8 +17,9 @@
  *   6. this month's live spend plus this run's cap stays within MONTHLY_SPEND_CAP_USD (429);
  *   7. one unit of today's live-run counter is taken, within DAILY_LIVE_RUN_LIMIT (429).
  * Only then is a model client built from ANTHROPIC_API_KEY, and the run's own cap is
- * RUN_SPEND_CAP_USD (or the prototype's, if lower). Failures at steps 3 and 4 count
- * toward step 2's limit. Drafts the run proposes go to the approval queue like any
+ * RUN_SPEND_CAP_USD (or the prototype's, if lower). Only a wrong passcode after a valid
+ * Turnstile token (step 4) counts toward step 2's limit, so failing Turnstile cannot lock
+ * the gate. Drafts the run proposes go to the approval queue like any
  * other; the outbox stays a mock.
  *
  * The live prototype must run inside a Worker. A (proto-a, proto-a-haiku) does. B's
@@ -125,7 +126,7 @@ export async function verifyTurnstile(f: typeof fetch, secret: string, token: st
     const r = await f(SITEVERIFY_URL, { method: "POST", body, signal: AbortSignal.timeout(10_000) });
     if (!r.ok) return { ok: false, codes: [`siteverify-http-${r.status}`] };
     const j = (await r.json()) as { success?: boolean; action?: string; "error-codes"?: string[] };
-    const actionOk = j.action === undefined || j.action === TURNSTILE_ACTION;
+    const actionOk = j.action === TURNSTILE_ACTION;
     return { ok: j.success === true && actionOk, codes: [...(j["error-codes"] ?? []), ...(actionOk ? [] : ["unexpected-action"])] };
   } catch {
     return { ok: false, codes: ["siteverify-unreachable"] };
@@ -183,7 +184,7 @@ export async function liveRun(req: Request, db: Db, env: DemoEnv, deps: LiveDeps
     return refuse(status, msg);
   };
   const tv = await verifyTurnstile(deps.fetch, env.TURNSTILE_SECRET!, String(form.get("cf-turnstile-response") ?? ""), req.headers.get("CF-Connecting-IP"));
-  if (!tv.ok) return fail(403, "The Turnstile check did not pass. Reload the page and try again.");
+  if (!tv.ok) return refuse(403, "The Turnstile check did not pass. Reload the page and try again.");
   if (!(await passcodeMatches(String(form.get("passcode") ?? ""), env.DEMO_PASSCODE!))) return fail(403, "Wrong passcode.");
   const world = bundledWorld();
   const dealId = String(form.get("deal") ?? "");

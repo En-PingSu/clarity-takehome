@@ -144,9 +144,9 @@ The holdout deals are not in the bundled world. On a holdout run's queue page, a
 | Limit | Where | Value | What happens |
 |---|---|---|---|
 | Kill switch | `LIVE_RUNS` var, or any secret missing | `"on"` | Off means replay only, and no model client is ever built |
-| Turnstile | `TURNSTILE_SECRET`, siteverify on the server | one token per attempt | No token, a failed check or a wrong action is refused (403) before the passcode is checked |
+| Turnstile | `TURNSTILE_SECRET`, siteverify on the server | one token per attempt | No token, a failed check or a missing or wrong action is refused (403) before the passcode is checked; this does not count as a failed attempt |
 | Passcode | `DEMO_PASSCODE`, compared in constant time (SHA-256 of both sides, XOR) | one shared phrase | A wrong passcode is refused (403) |
-| Failed attempts | `LIVE_AUTH_FAIL_LIMIT` | 30 per UTC day | Live runs lock until the next UTC day (429) |
+| Failed attempts | `LIVE_AUTH_FAIL_LIMIT` | 30 per UTC day | Counts wrong passcodes sent with a valid Turnstile token. At the limit, live runs lock until the next UTC day (429) |
 | Live runs | `DAILY_LIVE_RUN_LIMIT`, an atomic D1 counter | 20 per UTC day | Refused (429); the monitor shows `LIVE_CAP` |
 | Per run | `RUN_SPEND_CAP_USD`, below A's own `max_usd` of 2 | $0.50 | The harness stops the run (`budget_stop`) |
 | Per month | `MONTHLY_SPEND_CAP_USD` | $25 of live spend | Refused when this month's live spend plus one run's cap would pass $25 |

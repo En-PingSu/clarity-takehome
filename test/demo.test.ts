@@ -140,6 +140,22 @@ describe("live-run gate", () => {
     ({ deps, calls } = spyDeps({ success: true, action: "something-else" }));
     expect((await handle(post(good), liveEnv(db), deps)).status).toBe(403);
     expect(calls.model).toHaveLength(0);
+    ({ deps, calls } = spyDeps({ success: true }));
+    expect((await handle(post(good), liveEnv(db), deps)).status).toBe(403); // success without an action is refused
+    expect(calls.fetch).toHaveLength(1);
+    expect(calls.model).toHaveLength(0);
+  });
+
+  it("does not count Turnstile refusals toward the failed-attempt lock", async () => {
+    const db = freshDb();
+    for (let i = 0; i < 30; i++) {
+      expect((await handle(post({ ...good, "cf-turnstile-response": "" }), liveEnv(db), spyDeps().deps)).status).toBe(403);
+      expect((await handle(post(good), liveEnv(db), spyDeps({ success: false }).deps)).status).toBe(403);
+    }
+    expect(await dailyCount(db, AUTH_FAIL_COUNTER)).toBe(0);
+    const { deps, calls } = spyDeps();
+    expect((await handle(post(good), liveEnv(db), deps)).status).toBe(303);
+    expect(calls.model).toEqual(["sk-test-key"]);
   });
 
   it("refuses a wrong passcode after a valid Turnstile token, and locks after too many failures", async () => {
