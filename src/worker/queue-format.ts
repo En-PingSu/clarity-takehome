@@ -29,12 +29,13 @@ export function formatDealId(value: string): string {
   return value.replace(/^deal:/, "");
 }
 
-export function formatDraftId(value: string): string {
-  return `Draft ${value}`;
+export function formatDraftLabel(body: string): string {
+  const name = /^Hello ([^,\n]+),/.exec(body)?.[1]?.trim();
+  return name ? `Draft to ${name.split(" ")[0]}` : "Draft follow-up";
 }
 
-export function formatFindingId(value: string): string {
-  return `Finding ${value}`;
+export function formatFindingLabel(index: number, total: number): string {
+  return `Finding ${index + 1} of ${total}`;
 }
 
 export function formatDate(value: string): string {
@@ -60,7 +61,7 @@ export function formatEvidenceSource(value: string, message?: { from_name: strin
     return message ? `Email from ${message.from_name.split(" ")[0]}, ${formatDate(message.sent_at.slice(0, 10))}` : "Email";
   }
   if (value.startsWith("checklist:")) return "Closing checklist";
-  if (/^(policy\s+)?policy:/.test(value)) return `Issuer policy ${value.replace(/^(policy\s+)?policy:/, "")}`;
+  if (value.startsWith("policy:")) return `Issuer policy ${value.slice("policy:".length)}`;
   if (value.startsWith("deal:")) return `Deal ${formatDealId(value)}`;
   if (value.startsWith("doc:")) return "Deal document";
   if (value.startsWith("events:")) return "Deal events";
@@ -68,17 +69,29 @@ export function formatEvidenceSource(value: string, message?: { from_name: strin
   return humanize(value.replace(/^[^:]+:/, ""));
 }
 
-/** Weekdays remaining after today, excluding the deadline itself. */
+const TODAY = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: "America/Vancouver" });
+
+/** Weekdays after today up to and including the deadline, by the Vancouver calendar: 0 is due today, -1 is overdue. */
 export function businessDaysUntil(deadline: string, now = new Date()): number | null {
   const end = new Date(`${deadline}T12:00:00Z`);
-  if (Number.isNaN(end.getTime())) return null;
-  const day = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 12));
-  if (end < day) return -1;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(deadline) || Number.isNaN(end.getTime())) return null;
+  const today = TODAY.format(now);
+  if (deadline < today) return -1;
+  if (deadline === today) return 0;
+  const day = new Date(`${today}T12:00:00Z`);
   let days = 0;
-  while (true) {
+  while (day < end) {
     day.setUTCDate(day.getUTCDate() + 1);
-    if (day >= end) break;
     if (day.getUTCDay() !== 0 && day.getUTCDay() !== 6) days++;
   }
-  return days;
+  return Math.max(days, 1);
+}
+
+export function deadlineLabel(deadline: string, now = new Date()): string {
+  const days = businessDaysUntil(deadline, now);
+  const date = formatDate(deadline);
+  if (days === null) return `Due ${date}`;
+  if (days < 0) return `Overdue since ${date}`;
+  if (days === 0) return `Due today (${date})`;
+  return `${days} business day${days === 1 ? "" : "s"} left, due ${date}`;
 }

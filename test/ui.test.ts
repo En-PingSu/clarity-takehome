@@ -185,7 +185,7 @@ describe("visual system", () => {
     const { results } = await db.prepare(`SELECT entity FROM findings WHERE run_id = ? AND citation_json LIKE '%policy:%'`).bind(DEMO_B_RUN_ID).all<{ entity: string }>();
     expect(results.length).toBeGreaterThan(0);
     const html = await (await handle(new Request(`http://x/b/queue?run=${DEMO_B_RUN_ID}&entity=${results[0].entity}`), { DB: db }, noFetch)).text();
-    expect(html).toMatch(/Related: §/);
+    expect(html).toMatch(/Related: (refers to|uses a term defined in|contains|is part of|continues in|continues from|is amended by|amends|defines a term used in) §/);
     expect(html).toMatch(/class="small muted related-clause"/);
   });
 

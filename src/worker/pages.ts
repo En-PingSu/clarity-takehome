@@ -11,7 +11,7 @@ import type { MonitorSnapshot } from "./queries.js";
 import { alert, emptyState, fmtS, latencyChart, layout, linkBtn, meter, pageHead, pill, stat, stats, tone, tourBar } from "./ui.js";
 import { agentName, runIdentities, runName, SOURCE_SET_SQL, splitName } from "./run-labels.js";
 import { PLAN_CHECK_LABELS, planCheckLabel } from "../prototypes/proto-b/check-labels.js";
-import { formatDealId, formatDraftId, formatRejectReason, formatTimestamp } from "./queue-format.js";
+import { formatDealId, formatDraftLabel, formatRejectReason, formatTimestamp } from "./queue-format.js";
 
 export { layout } from "./ui.js";
 
@@ -260,7 +260,7 @@ export function draftCard(d: Record<string, string>, message = ""): string {
   const pending = d.status === "pending_approval" || d.status === "snoozed";
   const ok = /^Not recorded/.test(message) ? "bad" : "ok";
   return `<article class="panel" id="draft-${id}" style="margin-bottom:14px">
-<div class="panel-head"><div class="row"><b title="${esc(d.entity)}">${esc(formatDealId(d.entity))}</b>${pill(approvalStatus(d.status), tone(d.status), d.status)}<span class="muted small" title="${id}">${esc(formatDraftId(d.draft_id))}</span></div><div class="row small"><span class="muted" title="${esc(d.ts)}">${esc(formatTimestamp(d.ts))}</span><a href="/runs/${esc(d.run_id)}">trace</a></div></div>
+<div class="panel-head"><div class="row"><b title="${esc(d.entity)}">${esc(formatDealId(d.entity))}</b>${pill(approvalStatus(d.status), tone(d.status), d.status)}<span class="muted small" title="${id}">${esc(formatDraftLabel(d.body ?? ""))}</span></div><div class="row small"><span class="muted" title="${esc(d.ts)}">${esc(formatTimestamp(d.ts))}</span><a href="/runs/${esc(d.run_id)}">trace</a></div></div>
 <div class="pad stack" style="gap:10px">
 <div><span class="muted small">To</span> <code>${esc(d.recipient)}</code><br><b>${esc(d.subject)}</b></div>
 ${message ? `<p class="${ok}" role="status" style="margin:0">${esc(message)}</p>` : ""}

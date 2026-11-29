@@ -24,7 +24,7 @@ import { draftCard } from "./pages.js";
 import { alert, emptyState, fmtS, latencyChart, latencySpark, layout, linkBtn, meter, pageHead, pill, PRODUCT, stat, stats, tone, tourBar } from "./ui.js";
 import { agentName, runIdentities, runName, shortRunName, SOURCE_SET_SQL } from "./run-labels.js";
 import { planCheckLabel, planCheckReason, plural } from "../prototypes/proto-b/check-labels.js";
-import { businessDaysUntil, formatDate, formatDealId, formatEvidenceSource, formatFindingId, formatStage } from "./queue-format.js";
+import { deadlineLabel, formatDealId, formatEvidenceSource, formatFindingLabel, formatStage } from "./queue-format.js";
 
 export const LATENCY_BUDGET_MS = 60_000;
 export const TASK_SPEND_CAP_USD = 6;
@@ -193,10 +193,10 @@ async function latestBRun(db: Db, runId?: string | null): Promise<Row | null> {
   return db.prepare(`SELECT r.*, ${SOURCE_SET_SQL} FROM runs r WHERE r.system IN (${B_SYSTEMS.map(() => "?").join(", ")}) ORDER BY CASE r.system WHEN 'B' THEN 0 ELSE 1 END, r.started_at DESC LIMIT 1`).bind(...B_SYSTEMS).first<Row>();
 }
 
-/** How each one-hop link reads when folded below its cited clause. */
+/** How the cited clause relates to its one-hop link, read from the cited clause's side. */
 const VIA_LABEL: Record<Via, string> = {
-  refers: "refers to", definition: "defines", child: "includes", parent: "is part of", next_part: "continues in",
-  prev_part: "continued from", amended_by: "amended by", amends: "amends", used_by: "used by",
+  refers: "refers to", definition: "uses a term defined in", child: "contains", parent: "is part of", next_part: "continues in",
+  prev_part: "continues from", amended_by: "is amended by", amends: "amends", used_by: "defines a term used in",
 };
 
 /**
@@ -209,7 +209,7 @@ async function relatedClauseLink(db: Db, cite: { doc_id: string; section: string
     const link = (await oneHop(db, cite.doc_id, [cite.section]))[0];
     if (!link) return "";
     const heading = w.policy(cite.doc_id)?.sections.find((x) => x.section === link.section)?.heading ?? "";
-    return `<p class="small muted related-clause" style="margin:0" title="${esc(`${cite.doc_id} §${cite.section} → §${link.section}`)}">Related: §${esc(link.section)} ${esc(heading)} ${esc(VIA_LABEL[link.via] ?? link.via)}</p>`;
+    return `<p class="small muted related-clause" style="margin:0" title="${esc(`${cite.doc_id} §${cite.section} → §${link.section}`)}">Related: ${esc(VIA_LABEL[link.via] ?? link.via)} §${esc(link.section)} ${esc(heading)}</p>`;
   } catch {
     return "";
   }
@@ -227,9 +227,7 @@ export function dealVerdict({ findings, needsHuman = false, deadline = null }: D
   const summary = top?.rationale?.trim().replace(/[.]+$/, "") ?? "";
   const issue = top ? `${issueLabel(top.issue_type)}${summary ? `; ${summary}` : ""}` : needsHuman ? "Needs a person to review" : "No issues found";
   if (!deadline) return issue;
-  const days = businessDaysUntil(deadline, now);
-  const timing = days === null ? `Due ${formatDate(deadline)}` : days < 0 ? `Overdue since ${formatDate(deadline)}` : days === 0 ? `Due today (${formatDate(deadline)})` : `${days} business day${days === 1 ? "" : "s"} left. Due ${formatDate(deadline)}`;
-  return `${issue}. ${timing}`;
+  return `${issue}. ${deadlineLabel(deadline, now)}`;
 }
 
 export async function bDealPanes(db: Db, runId: string, entity: string): Promise<string> {
@@ -244,12 +242,12 @@ export async function bDealPanes(db: Db, runId: string, entity: string): Promise
   const human = logs.find((l) => l.kind === "needs_human")?.data as { reasons?: string[] } | undefined;
   const issuer = deal ? w.issuer(deal.issuer_id) : undefined;
 
-  const findingCards = (await Promise.all(findings.map(async (f) => {
+  const findingCards = (await Promise.all(findings.map(async (f, n) => {
     const ev = JSON.parse(String(f.evidence_json ?? "[]")) as { source_id: string; quote: string }[];
     const cites = JSON.parse(String(f.citation_json ?? "[]")) as { doc_id: string; section: string; quote: string }[];
     const related = await Promise.all(cites.map((c) => relatedClauseLink(db, c, w)));
     return `<article class="panel"><div class="pad stack" style="gap:12px">
-<div class="row">${pill(`${f.severity} · ${issueLabel(f.issue_type)}`, tone(f.severity), String(f.issue_type))}${pill(outcomeLabel(f.action), "", String(f.action))}<span class="muted small" title="${esc(String(f.finding_id))}">${esc(formatFindingId(String(f.finding_id)))}</span></div>
+<div class="row">${pill(`${f.severity} · ${issueLabel(f.issue_type)}`, tone(f.severity), String(f.issue_type))}${pill(outcomeLabel(f.action), "", String(f.action))}<span class="muted small" title="${esc(String(f.finding_id))}">${esc(formatFindingLabel(n, findings.length))}</span></div>
 <p style="margin:0">${esc(f.rationale ?? "")}</p>
 ${ev.map((e) => `<div class="evidence"><span class="src" title="${esc(e.source_id)}">${esc(formatEvidenceSource(e.source_id, w.message(e.source_id)))}</span><br>&ldquo;${esc(e.quote)}&rdquo;</div>`).join("")}
 ${cites.map((c, i) => {
@@ -355,11 +353,7 @@ export async function bQueuePage(db: Db, opts: { run?: string | null; entity?: s
   const listItem = (e: QueueItem) => {
     const id = e.deal;
     const top = e.top_severity ? pill(e.top_severity) : pill("clear", "ok");
-    const deadline = e.deadline ? (() => {
-      const days = businessDaysUntil(e.deadline);
-      const text = days === null ? `Due ${formatDate(e.deadline)}` : days < 0 ? `Overdue · was due ${formatDate(e.deadline)}` : days === 0 ? `Due today · ${formatDate(e.deadline)}` : `${days} business day${days === 1 ? "" : "s"} left · due ${formatDate(e.deadline)}`;
-      return `<span title="${esc(e.deadline)}">${esc(text)}</span>`;
-    })() : "";
+    const deadline = e.deadline ? `<span title="${esc(e.deadline)}">${esc(deadlineLabel(e.deadline))}</span>` : "";
     const bits = [Number(e.findings) ? `${plural(Number(e.findings), "finding")}${e.top_issue ? ` · <span title="${esc(e.top_issue)}">${esc(issueLabel(e.top_issue))}</span>` : ""}` : "No issues found", Number(e.pending) ? plural(Number(e.pending), "draft") : "", e.needs_human ? "needs a person" : "", deadline].filter(Boolean).join(" · ");
     const href = query({ entity: String(e.entity) });
     return `<li><a href="${esc(href)}"${e.entity === sel ? ` aria-current="true"` : ""} hx-get="/b/queue/deal?run=${esc(runId)}&entity=${esc(e.entity)}" hx-target="#panes" hx-push-url="${esc(href)}">
@@ -377,6 +371,7 @@ ${opts.tour === "1" ? tourBar(1, "Start in the approval queue: urgent deal issue
 <div id="panes" style="display:contents">${sel ? await bDealPanes(db, runId, sel) : ""}</div>
 </div>
 <script>
+{ const list = document.querySelector('.fq-worklist'); const mobile = matchMedia('(max-width:820px)'); const keepOpen = () => { if (list && !mobile.matches) list.open = true; }; list?.addEventListener('toggle', keepOpen); mobile.addEventListener('change', keepOpen); }
 document.addEventListener('htmx:afterRequest', (e) => { const a = e.detail.elt; if (!a.closest || !a.closest('.fq-list')) return; document.querySelectorAll('.fq-list a[aria-current]').forEach((x) => x.removeAttribute('aria-current')); a.setAttribute('aria-current', 'true'); });
 </script>`, { htmx: true, nav: "queue" });
 }
