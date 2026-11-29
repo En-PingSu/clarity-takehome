@@ -2,6 +2,7 @@
 export const PLAN_CHECK_LABELS: Record<string, string> = {
   stn_delivery: "Transfer notice delivered",
   rofr_deadline_record: "ROFR deadline on record",
+  rofr_watch: "ROFR ending soon",
   post_rofr_window: "After the ROFR window",
   closing_docs_general: "General closing documents",
   closing_docs_issuer: "Issuer closing documents",
@@ -9,6 +10,7 @@ export const PLAN_CHECK_LABELS: Record<string, string> = {
   sta_matches_record: "Transfer agreement matches record",
   terms_changed_after_notice: "Terms changed after notice",
   open_requests: "Open requests answered",
+  owed_replies: "Counterparty questions answered",
   inbound_safety: "Inbound message safety",
 };
 
