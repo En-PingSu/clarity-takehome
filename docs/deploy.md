@@ -93,6 +93,39 @@ Each `secret put` deploys at once, and no redeploy is needed. To check, run `npx
 3. Check that `/monitor` shows "Live runs today 1 of 20".
 4. Check one refusal: a wrong passcode gives "Wrong passcode." with HTTP 403, and no model call is made.
 
+## 6. Post-deploy smoke test (gate)
+
+Run this against the deployed demo, from your own shell or browser, outside the sandbox. The sandbox cannot start `wrangler dev`, so these six checks have been run only as automated tests in `test/demo.test.ts`, never against a live Worker. `$BASE` is set as in step 3. To read the counters, use:
+
+```
+q() { npx wrangler d1 execute clarity-demo --env demo --remote --command "$1"; }
+q "SELECT name, day, count FROM daily_counters WHERE day = date('now')"
+```
+
+1. **Replay makes no model calls.** Run the loop in step 3 (every line 200), then open `/`, `/b/queue`, `/b`, `/monitor`, `/runs`, one `/runs/<id>`, `/scorecard`, `/replay` and `/approvals`. Afterwards the Anthropic Console shows no new requests for the key, and the `live_runs` counter has not moved.
+2. **The kill switch and missing secrets.** Run `npx wrangler secret delete DEMO_PASSCODE --env demo`, then:
+   ```
+   curl -s -o /dev/null -w "%{http_code}\n" -X POST -d deal=D-002 -d passcode=x -d cf-turnstile-response=x $BASE/live/run   # 503
+   curl -s $BASE/live | grep -o 'Live runs are <b>off</b>'
+   ```
+   Put the secret back with `secret put`. Setting `LIVE_RUNS = "off"` and redeploying, or leaving `TURNSTILE_SITE_KEY` at its `FILL-IN` placeholder, also gives 503. In every case no Turnstile siteverify call and no model call is made.
+3. **Turnstile failures do not lock the gate.** Send 35 token-less posts and 35 posts with a fake token:
+   ```
+   for i in $(seq 35); do curl -s -o /dev/null -w "%{http_code} " -X POST -d deal=D-002 -d passcode=x $BASE/live/run; done; echo                            # all 403
+   for i in $(seq 35); do curl -s -o /dev/null -w "%{http_code} " -X POST -d deal=D-002 -d passcode=x -d cf-turnstile-response=fake $BASE/live/run; done; echo  # all 403
+   q "SELECT count FROM daily_counters WHERE name = 'live_auth_fail' AND day = date('now')"   # no row, or 0
+   ```
+   A token whose siteverify response has no action, or a different one, is also a 403. Automated tests cover this case, since curl cannot get a real token. Then run a live run in the browser as in step 5. It still lands (303) on a `/runs/run-...` trace that shows `mode live`.
+4. **30 wrong passcodes lock the gate.** This locks live runs until the next UTC day, so run it last or skip it. In the browser, pass Turnstile and enter a wrong passcode 30 times. Each attempt is a 403 "Wrong passcode.", and `live_auth_fail` reaches 30. The right passcode then gets a 429, "Too many failed attempts today", with no siteverify call and no model call. To unlock early, run `q "DELETE FROM daily_counters WHERE name = 'live_auth_fail' AND day = date('now')"`.
+5. **Deal and caps.**
+   - **Unknown deal.** In the browser, edit the form's deal to `D-H21` (dev tools) and submit: 400 "Unknown deal.".
+   - **Monthly cap.** Set `MONTHLY_SPEND_CAP_USD = "0.40"`, below the $0.50 run cap, and redeploy. A correct run then gets a 429 that names the monthly cap.
+   - **Daily limit.** Set `DAILY_LIVE_RUN_LIMIT = "2"` and redeploy. The first two correct runs land on traces (303), and the third gets a 429, "live runs are used up".
+   - **Per-run cap.** Check that it is recorded: `q "SELECT run_id, budget_usd FROM runs WHERE mode = 'live'"` shows 0.5.
+
+   Put the vars back and redeploy (step 2.6) afterwards.
+6. **The local config is unchanged.** Run `npm run dev`. `http://localhost:8787/` shows no demo banner. `curl -s -o /dev/null -w "%{http_code}\n" -X POST http://localhost:8787/live/run` gives 503, because live runs are off.
+
 ## Turn live mode off
 
 Replay keeps working in every case.

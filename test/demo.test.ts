@@ -5,6 +5,7 @@
  * and draws only on committed results.
  */
 import { describe, expect, it } from "vitest";
+import { unstable_readConfig } from "wrangler";
 import { verifyAudit } from "../src/obs/audit.js";
 import type { Db } from "../src/obs/db.js";
 import type { MessagesClient } from "../src/obs/model.js";
@@ -43,6 +44,9 @@ const liveEnv = (db: Db, over: Partial<Env> = {}): Env => ({
 const post = (fields: Record<string, string>, ip = "203.0.113.7") =>
   new Request("http://x/live/run", { method: "POST", body: new URLSearchParams(fields), headers: { "CF-Connecting-IP": ip, "content-type": "application/x-www-form-urlencoded" } });
 const good = { deal: "D-002", passcode: "correct horse battery", "cf-turnstile-response": "tok-123" };
+
+/** The vars wrangler itself would deploy for an environment (undefined = the top-level, local config). */
+const wranglerVars = (env?: string) => unstable_readConfig({ config: "wrangler.toml", env }).vars as Record<string, string>;
 
 describe("demo seed", () => {
   it("draws only on committed results and refuses anything else", () => {
@@ -119,7 +123,7 @@ describe("live-run gate", () => {
   it("is off, with no fetch and no model client, when switched off or any secret is missing", async () => {
     const db = freshDb();
     for (const over of [{ LIVE_RUNS: "off" }, { LIVE_RUNS: undefined }, { DEMO_PASSCODE: undefined }, { TURNSTILE_SECRET: "" }, { ANTHROPIC_API_KEY: undefined },
-      { TURNSTILE_SITE_KEY: "FILL-IN-TURNSTILE-SITE-KEY" }, { RUN_SPEND_CAP_USD: "abc" }, { DAILY_LIVE_RUN_LIMIT: "0" }, { LIVE_PROTOTYPE: "proto-b" }] as Partial<Env>[]) {
+      { TURNSTILE_SITE_KEY: "FILL-IN-TURNSTILE-SITE-KEY" }, { DEMO_PASSCODE: "FILL-IN" }, { RUN_SPEND_CAP_USD: "abc" }, { DAILY_LIVE_RUN_LIMIT: "0" }, { LIVE_PROTOTYPE: "proto-b" }] as Partial<Env>[]) {
       const { deps, calls } = spyDeps();
       const r = await handle(post(good), liveEnv(db, over), deps);
       expect(r.status, JSON.stringify(over)).toBe(503);
@@ -148,14 +152,25 @@ describe("live-run gate", () => {
 
   it("does not count Turnstile refusals toward the failed-attempt lock", async () => {
     const db = freshDb();
-    for (let i = 0; i < 30; i++) {
-      expect((await handle(post({ ...good, "cf-turnstile-response": "" }), liveEnv(db), spyDeps().deps)).status).toBe(403);
-      expect((await handle(post(good), liveEnv(db), spyDeps({ success: false }).deps)).status).toBe(403);
+    const env = liveEnv(db, { LIVE_AUTH_FAIL_LIMIT: wranglerVars("demo").LIVE_AUTH_FAIL_LIMIT });
+    for (let i = 0; i < 35; i++) {
+      expect((await handle(post({ ...good, "cf-turnstile-response": "" }), env, spyDeps().deps)).status).toBe(403);
+      expect((await handle(post(good), env, spyDeps({ success: false }).deps)).status).toBe(403);
+    }
+    for (let i = 0; i < 5; i++) {
+      const noAction = spyDeps({ success: true });
+      expect((await handle(post(good), env, noAction.deps)).status).toBe(403);
+      const wrongAction = spyDeps({ success: true, action: "other" });
+      expect((await handle(post(good), env, wrongAction.deps)).status).toBe(403);
+      expect([...noAction.calls.model, ...wrongAction.calls.model]).toHaveLength(0);
     }
     expect(await dailyCount(db, AUTH_FAIL_COUNTER)).toBe(0);
     const { deps, calls } = spyDeps();
-    expect((await handle(post(good), liveEnv(db), deps)).status).toBe(303);
+    const ok = await handle(post(good), env, deps);
+    expect(ok.status).toBe(303);
     expect(calls.model).toEqual(["sk-test-key"]);
+    const runId = ok.headers.get("location")!.slice("/runs/".length);
+    expect(await db.prepare("SELECT mode FROM runs WHERE run_id = ?").bind(runId).first()).toEqual({ mode: "live" });
   });
 
   it("refuses a wrong passcode after a valid Turnstile token, and locks after too many failures", async () => {
@@ -166,6 +181,17 @@ describe("live-run gate", () => {
     const locked = await handle(post(good), liveEnv(db), deps); // right passcode, but the day's failures are used up
     expect(locked.status).toBe(429);
     expect(calls.fetch).toHaveLength(5);
+    expect(calls.model).toHaveLength(0);
+  });
+
+  it("locks after the demo config's 30 wrong passcodes, before siteverify or the model", async () => {
+    const db = freshDb();
+    const env = liveEnv(db, { LIVE_AUTH_FAIL_LIMIT: wranglerVars("demo").LIVE_AUTH_FAIL_LIMIT });
+    const { deps, calls } = spyDeps();
+    for (let i = 0; i < 30; i++) expect((await handle(post({ ...good, passcode: `guess-${i}` }), env, deps)).status).toBe(403);
+    expect(await dailyCount(db, AUTH_FAIL_COUNTER)).toBe(30);
+    expect((await handle(post(good), env, deps)).status).toBe(429);
+    expect(calls.fetch).toHaveLength(30); // the locked request never reached siteverify
     expect(calls.model).toHaveLength(0);
   });
 
@@ -216,6 +242,25 @@ describe("live-run gate", () => {
     // recorded (eval) spend never counts toward the live cap
     await db2.prepare("UPDATE model_calls SET run_id = 'run-eval-old'").run();
     expect((await handle(post(good), liveEnv(db2), spyDeps().deps)).status).toBe(303);
+  });
+
+  it("records RUN_SPEND_CAP_USD as the live run's budget", async () => {
+    const db = freshDb();
+    const r = await handle(post(good), liveEnv(db, { RUN_SPEND_CAP_USD: "0.07" }), spyDeps().deps);
+    expect(r.status).toBe(303);
+    const run = await db.prepare("SELECT budget_usd FROM runs WHERE run_id = ?").bind(r.headers.get("location")!.slice("/runs/".length)).first();
+    expect(run).toEqual({ budget_usd: 0.07 });
+  });
+
+  it("leaves the local (top-level) config without a demo banner and with live runs off", async () => {
+    const db = freshDb();
+    const local: Env = { DB: db, ...wranglerVars() };
+    const { deps, calls } = spyDeps();
+    expect(await (await handle(new Request("http://x/"), local, deps)).text()).not.toMatch(/Demo\./);
+    expect(await (await handle(new Request("http://x/"), liveEnv(db), deps)).text()).toMatch(/Demo\./); // the same check sees the demo banner
+    expect((await handle(post(good), { ...local, DEMO_PASSCODE: "correct horse battery", TURNSTILE_SECRET: "ts-secret", ANTHROPIC_API_KEY: "sk-test-key" }, deps)).status).toBe(503);
+    expect(calls.fetch).toHaveLength(0);
+    expect(calls.model).toHaveLength(0);
   });
 
   it("caps visitor decisions per day in demo mode and leaves local mode unlimited", async () => {
