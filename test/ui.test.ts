@@ -76,6 +76,18 @@ describe("visual system", () => {
     expect(queue).toMatch(/<summary>\d+ clear deals?<\/summary>/);
     expect(queue).not.toContain(">T4<");
     expect(queue).not.toContain(">pending_approval<");
+    expect(queue).toContain("Inbound message safety");
+    expect(queue).toContain("Review 1 draft");
+    expect(queue).toContain("2 issues");
+    expect(queue).not.toContain("Review 1 draft(s)");
+    expect(queue).not.toContain("2 issue(s)");
+    expect(queue).not.toContain("inbound_safety:");
+    const trace = await (await handle(new Request(`http://x/runs/${DEMO_B_RUN_ID}`), env, noFetch)).text();
+    const replay = await (await handle(new Request(`http://x/replay/${DEMO_B_RUN_ID}`), env, noFetch)).text();
+    for (const page of [trace, replay]) {
+      expect(page).toContain("Inbound message safety");
+      expect(page).not.toContain('"check_id":"inbound_safety"');
+    }
     expect(/Latest run <a href="\/runs\/([\w-]+)"/.exec(monitor)?.[1]).toBe(DEMO_B_RUN_ID);
     const home = await (await handle(new Request("http://x/"), env, noFetch)).text();
     expect(home).toContain("100.0%"); // B on visible-test, read from the seeded scorecard

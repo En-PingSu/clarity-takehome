@@ -22,6 +22,7 @@ import { createHash } from "node:crypto";
 import type Anthropic from "@anthropic-ai/sdk";
 import type { EntityContext, Prototype } from "../../harness/harness.js";
 import { buildPlan, renderPlan } from "./plan.js";
+import { planCheckLabel } from "./check-labels.js";
 import { PROMPT_VERSION, systemPrompt, withoutSectionNumbers } from "./prompt.js";
 import { boundaryFor } from "./spotlight.js";
 import { bEvent, setState, type DealState } from "./state.js";
@@ -144,7 +145,7 @@ export async function reviewDeal(ctx: EntityContext, model = B_MODEL, sectionHin
   const open = plan.checks.filter((c) => !st.dispositions.has(c.id)).map((c) => c.id);
   if (open.length) needsHuman.push(`checks without a disposition: ${open.join(", ")}`);
   const humanChecks = [...st.dispositions.values()].filter((x) => x.outcome === "needs_human");
-  for (const h of humanChecks) needsHuman.push(`${h.check_id}: ${h.note}`);
+  for (const h of humanChecks) needsHuman.push(`${planCheckLabel(h.check_id)}: ${h.note}`);
   await bEvent(ctx.span, "coverage", {
     checks: plan.checks.length, dispositioned: plan.checks.length - open.length, open, turns, nudged, stop_reason: stop,
     findings: st.recorded.length, rescued_by_retry: st.recorded.filter((r) => r.rescued_by_retry).length, drafts: st.drafts.length,

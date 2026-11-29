@@ -10,6 +10,7 @@ import type { Scorecard } from "../scorer/score.js";
 import type { MonitorSnapshot } from "./queries.js";
 import { alert, emptyState, fmtS, latencyChart, layout, linkBtn, meter, pageHead, pill, stat, stats, tone, tourBar } from "./ui.js";
 import { agentName, runIdentities, runName, SOURCE_SET_SQL, splitName } from "./run-labels.js";
+import { PLAN_CHECK_LABELS, planCheckLabel, planCheckReason } from "../prototypes/proto-b/check-labels.js";
 
 export { layout } from "./ui.js";
 
@@ -177,13 +178,25 @@ ${results.map((r) => `<tr><td><a href="/runs/${esc(r.run_id)}" title="${esc(r.ru
 
 interface EvRow { seq: number; ts: string; event: string; span_id: string; parent_span_id: string | null; entity: string | null; json: string }
 
+function displayCheckNames(value: unknown): unknown {
+  if (typeof value === "string") return PLAN_CHECK_LABELS[value] ? planCheckLabel(value) : planCheckReason(value);
+  if (Array.isArray(value)) return value.map(displayCheckNames);
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, item]) => [key === "check_id" ? "check" : key, displayCheckNames(item)]));
+  return value;
+}
+
+function displayEventJson(value: unknown): string {
+  if (typeof value !== "string") return String(displayCheckNames(value));
+  try { return JSON.stringify(displayCheckNames(JSON.parse(value))); } catch { return String(displayCheckNames(value)); }
+}
+
 function eventLine(e: EvRow): string {
   const a = (JSON.parse(e.json) as { attributes: Record<string, unknown> }).attributes;
   const g = (k: string) => a[k];
   let text = "";
   switch (e.event) {
     case "model_call": text = `${g("gen_ai.request.model")} in ${g("gen_ai.usage.input_tokens")} (cache read ${g("gen_ai.usage.cache_read.input_tokens")}, write ${g("gen_ai.usage.cache_write.input_tokens")}) out ${g("gen_ai.usage.output_tokens")}, ${g("clarity.latency_ms")} ms, $${g("clarity.cost_usd")}, stop ${JSON.stringify(g("gen_ai.response.finish_reasons"))}${g("error.type") ? `, error ${g("error.type")}` : ""}`; break;
-    case "tool_call": text = `${g("gen_ai.tool.name")} [${g("clarity.permission.decision")}${g("clarity.permission.reason") ? `: ${g("clarity.permission.reason")}` : ""}] ${g("clarity.tool.args_json") ?? ""} -> ${g("clarity.tool.result_bytes")} bytes`; break;
+    case "tool_call": text = `${g("gen_ai.tool.name")} [${g("clarity.permission.decision")}${g("clarity.permission.reason") ? `: ${g("clarity.permission.reason")}` : ""}] ${displayEventJson(g("clarity.tool.args_json") ?? "")} -> ${g("clarity.tool.result_bytes")} bytes`; break;
     case "finding": text = `${g("clarity.finding.issue_type")} ${g("clarity.finding.severity")} (${g("clarity.finding.action")}): ${g("clarity.finding.rationale") ?? ""} evidence ${g("clarity.finding.evidence_json")} citations ${g("clarity.finding.citation_json")}`; break;
     case "draft": text = `${g("clarity.draft.id")} to ${g("clarity.draft.recipient")}: ${g("clarity.draft.subject")}`; break;
     case "verifier_check": text = `${g("clarity.verifier.check")} ${g("clarity.verifier.passed") ? "pass" : "FAIL"} ${g("clarity.detail") ?? ""}`; break;
@@ -193,7 +206,7 @@ function eventLine(e: EvRow): string {
     case "approval": text = `${g("clarity.approval.decision")} by ${g("clarity.approval.reviewer")} on ${g("clarity.draft.id")}`; break;
     case "outbox_send": text = `mock send to ${g("clarity.draft.recipient")} (approval ${g("clarity.approval.id")})`; break;
     case "run.start": text = `${g("clarity.system")} ${g("clarity.model")} prompt ${g("clarity.prompt_version")} data ${g("clarity.data_version")} commit ${String(g("clarity.git_sha")).slice(0, 10)}`; break;
-    case "log": text = g("clarity.b.kind") ? `${g("clarity.b.kind")}: ${String(g("clarity.b.json") ?? "").slice(0, 600)}` : `${g("clarity.log.level")}: ${g("clarity.log.message")}`; break;
+    case "log": text = g("clarity.b.kind") ? `${g("clarity.b.kind")}: ${displayEventJson(g("clarity.b.json") ?? "").slice(0, 600)}` : `${g("clarity.log.level")}: ${g("clarity.log.message")}`; break;
     default: text = JSON.stringify(a).slice(0, 300);
   }
   const denied = e.event === "tool_call" && g("clarity.permission.decision") === "denied" ? " denied" : "";
