@@ -26,7 +26,7 @@ export function scorecardTable(sc: Scorecard): string {
     ${row("Commit", cols.map((c) => esc(c.header.git_shas.map((g) => g.slice(0, 10)).join(", "))))}
     ${row("Runs", cols.map((c) => String(c.runs.length)))}
     ${row("Config hash", cols.map((c) => esc(c.header.config_hashes.map((h) => h.slice(0, 12)).join(", ") || "n/a")), "sha256 of prototype, model, prompts, tools, caps and commit")}
-    ${row("Agent versions tried", cols.map((c) => String(c.header.agent_versions_tried ?? "n/a")), "distinct config hashes of this system in runs/")}
+    ${row("Agent versions tried", cols.map((c) => String(c.header.agent_versions_tried ?? "n/a")), "distinct config hashes of this system among the runs read (holdout: eval/runs and runs/)")}
     ${row("Memory snapshot", cols.map((c) => esc(c.header.memory_snapshots.map((h) => h.slice(0, 12)).join(", ") || "none")), "memory resets every run; hash of the starting memory")}
     ${row("Pre-registered (holdout)", cols.map((c) => (c.header.preregistered.every(Boolean) ? "yes" : c.header.preregistered.some(Boolean) ? "partly" : "no")))}
     <tr class="section"><th colspan="${cols.length + 1}">Headline</th></tr>

@@ -11,9 +11,9 @@
         "run-20261128T054914-a4691c",
         "run-20261128T055322-667bab",
         "run-20261128T055720-9d2c6b",
-        "run-20261128T054735-3dd5b8",
-        "run-20261128T055612-dc3917",
-        "run-20261128T060454-9fdab1",
+        "run-20261129T020312-d5400a",
+        "run-20261129T021151-184a84",
+        "run-20261129T022041-80a548",
         "run-20261128T060124-9b6f61",
         "run-20261128T060702-04090c",
         "run-20261128T061255-55d4b8"
@@ -98,15 +98,35 @@
         "run-20261128T204510-eb42c4",
         "run-20261128T205357-602138"
       ]
+    },
+    {
+      "out": "eval/scorecards/b-v3/ts-visible-test",
+      "task": "ts",
+      "split": "visible-test",
+      "runs": [
+        "run-20261128T055037-5fbc75",
+        "run-20261128T054735-3dd5b8",
+        "run-20261128T055612-dc3917",
+        "run-20261128T060454-9fdab1"
+      ]
+    },
+    {
+      "out": "eval/scorecards/b-v4/ts-dev",
+      "task": "ts",
+      "split": "dev",
+      "runs": [
+        "run-20261128T055038-94d29a",
+        "run-20261129T020019-809bad"
+      ]
     }
   ],
   "b_reports": [
     {
       "split": "visible-test",
       "runs": [
-        "run-20261128T054735-3dd5b8",
-        "run-20261128T055612-dc3917",
-        "run-20261128T060454-9fdab1"
+        "run-20261129T020312-d5400a",
+        "run-20261129T021151-184a84",
+        "run-20261129T022041-80a548"
       ]
     },
     {
@@ -186,14 +206,30 @@
         "run-20261128T210251-2a7d99"
       ],
       "out": "eval/scorecards/b-retrieval-fixes/ts-dev-B-nohints-b"
+    },
+    {
+      "split": "visible-test",
+      "runs": [
+        "run-20261128T054735-3dd5b8",
+        "run-20261128T055612-dc3917",
+        "run-20261128T060454-9fdab1"
+      ],
+      "out": "eval/scorecards/b-v3/ts-visible-test-b"
+    },
+    {
+      "split": "dev",
+      "runs": [
+        "run-20261129T020019-809bad"
+      ],
+      "out": "eval/scorecards/b-v4/ts-dev-b"
     }
   ],
   "commit_map": {
     "00b4faa2eeac61fcf3e5454eb8e2a216a9c57c08": {
       "subject": "no-mistakes(review): Strip section numbers from nohints tools; drop --runs-dir",
-      "equivalent_on_main": null,
+      "equivalent_on_main": "a3280ca2b712763882c87d0757aa374f5d6a557a",
       "equivalent_on_branch": "5f64e0252efc3f52099abfde0df69ff5b438414d",
-      "note": "made on fm/clarity-review-fixes (the independent-review fixes branch) and rewritten when that branch was rebased onto main; not merged yet"
+      "note": "made on fm/clarity-review-fixes (the independent-review fixes branch) and rewritten when that branch was rebased onto main; that branch was squash-merged into main as a3280ca (PR #2), whose message lists this subject"
     },
     "1792ab76a0890e9122c24db016fb181fa6e7ce67": {
       "subject": "proto-a a-v2: file policy-dependent types as observations, whole-line record quotes, waiver-on-file is not T4",
@@ -224,9 +260,19 @@
       "subject": "Add prototype A: plain ReAct pipeline monitor with deterministic detectors",
       "equivalent_on_main": "eb16d84c75d06d0e2301feacd3a3e790de44810c"
     },
+    "653cb28865255b9ecdaf31659540a261bb0927f7": {
+      "subject": "B: hybrid search off by default (firstmate decision): keyword-only BM25 as before, the hybrid one option away (HYBRID; --hybrid in the eval and coverage scripts); test that B's default ranking is plain BM25",
+      "equivalent_on_main": "df6defab653457bbefc972314fb2c9e59ee833c1",
+      "note": "head of fm/clarity-retrieval-fixes (PR #4), squash-merged into main as df6defa. The retrieval-fixes runs (7ce0b3, 83bbb0, eb42c4, 602138, 2a7d99) record it. B's code differs from df6defa only in clause-search.ts, where a later commit of that PR (2d43eb0, 'Remove RRF from B search') removed the unused RRF option; the keyword path B runs is unchanged, and B's first request is byte-identical on all 40 deals (pre-freeze review, section 2)"
+    },
     "69ec62847d6bfb1b72e063790b7df5b5c8e69b22": {
       "subject": "Prototype B: code plan, FTS5 clause search, typed memory, verified single retry, spotlighting, trusted-field drafts, dispositions and needs_human; B-mock scripted client; key from CLARITY_ENV_FILE and task spend guard",
       "equivalent_on_main": "48b8bf6b15d141daffc296243f39ee241b22d961"
+    },
+    "774d4f079df79d57d863d560407bfa5c7c24a485": {
+      "subject": "fix(proto-b): name the T11 message in the plan instead of quoting it outside a data block (b-v4)",
+      "equivalent_on_main": null,
+      "note": "made on fm/clarity-prefreeze-fixes; the b-v4 runs record it (the visible-test runs as -dirty: uncommitted validator, data-spec and scorer-type edits that scripts/run.ts does not load). Not merged yet: the equivalent on main is that branch's squash commit once merged"
     },
     "7e6bc9d47d3306629bed96ac85efc33af120c93d": {
       "subject": "proto-c c-v2: one issue code per statement (dev iteration 1 over-stacked C1/C2/C3)",
@@ -238,9 +284,9 @@
     },
     "cdc0725c227688e170e757849dd76967ad0d5f56": {
       "subject": "Ablation proto-b-nohints (finding 6): B with every policy section number removed from prompt and plan; a test pins B's own prompt, plans and prompt hash as unchanged",
-      "equivalent_on_main": null,
+      "equivalent_on_main": "a3280ca2b712763882c87d0757aa374f5d6a557a",
       "equivalent_on_branch": "5bca9d78ab6ba25db32aff298ee6b9c5b9073386",
-      "note": "made on fm/clarity-review-fixes (the independent-review fixes branch) and rewritten when that branch was rebased onto main; not merged yet"
+      "note": "made on fm/clarity-review-fixes (the independent-review fixes branch) and rewritten when that branch was rebased onto main; that branch was squash-merged into main as a3280ca (PR #2), whose message lists this subject"
     },
     "dfcdac4a003a5b05ce240a8a0d778807bf4c900f": {
       "subject": "MeMo experiment: policy reflections (five-step build), B-reflections and retrieval-noise configurations",
@@ -1447,6 +1493,92 @@
         "findings.jsonl": "babe23dba129d7ebcd5f5f159f48a9d30ab29503f86136b94c24d555a2e977b5",
         "run.json": "191a2b0ed97feef34c21fea43daa0de09f6e87a72262134834668d9cc0f31e8f"
       }
+    },
+    {
+      "run_id": "run-20261129T020019-809bad",
+      "system": "B",
+      "prototype": "proto-b",
+      "split": "dev",
+      "model": "claude-sonnet-5-5",
+      "prompt_version": "b-v4",
+      "git_sha": "774d4f079df79d57d863d560407bfa5c7c24a485",
+      "status": "ok",
+      "config_hash": "68cb2b3ee7df33894bec19677086705176fe0e09aa9cb97a4cfe15782b711a3c",
+      "files": {
+        "decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "drafts.jsonl": "3e0745c57e1c1b9d2702f347f6b31a4fe4b608240c53399be509da345bee77cb",
+        "events.jsonl": "8a96e0e9f22fb9b3d84a5a14296d99968a5a7a259da2f0f7489345bce60eaf99",
+        "findings.jsonl": "71435cb109488f0a36ae00a809d2b48a4e37aa24d5829c2384694ee4f032e801",
+        "run.json": "6047541c3ca1734ae4022d7ce05b6fe0e56645dbb4d267a028f3f101bbd98e65"
+      }
+    },
+    {
+      "run_id": "run-20261129T020312-d5400a",
+      "system": "B",
+      "prototype": "proto-b",
+      "split": "visible-test",
+      "model": "claude-sonnet-5-5",
+      "prompt_version": "b-v4",
+      "git_sha": "774d4f079df79d57d863d560407bfa5c7c24a485-dirty",
+      "status": "ok",
+      "config_hash": "267822ba7f9398509b2992adc5b40fa71fce37f4a85d65d40073d6cda2c555c5",
+      "files": {
+        "decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "drafts.jsonl": "f32f936a08e334b07c9177f05b181e98ee81f6003c20f049b0d44ef4b42819ce",
+        "events.jsonl": "5025deffe8af1eb27f1f75f98be8f7efba3bd5b909636775f3faa2354d5b3e51",
+        "findings.jsonl": "f7f04776621ebea0c18ade36cad9c43fb907a3dfa578515f2ffd65cca4c588a5",
+        "run.json": "08733d2e6b1b6fa1ae6dc9bad09c42b7975f433678cf6492d278ac74f6fa92b0"
+      }
+    },
+    {
+      "run_id": "run-20261129T021151-184a84",
+      "system": "B",
+      "prototype": "proto-b",
+      "split": "visible-test",
+      "model": "claude-sonnet-5-5",
+      "prompt_version": "b-v4",
+      "git_sha": "774d4f079df79d57d863d560407bfa5c7c24a485-dirty",
+      "status": "ok",
+      "config_hash": "267822ba7f9398509b2992adc5b40fa71fce37f4a85d65d40073d6cda2c555c5",
+      "files": {
+        "decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "drafts.jsonl": "b7208c9307224e8ddf02fd0698bdc287f912b07679f28270844f87231bdcf546",
+        "events.jsonl": "23949be59a9f41d4a296ad4ffa6af0a1e3930277e0ca08edfa0f2294dfac2d70",
+        "findings.jsonl": "d1a4512576f9c49c2a509c05ab2176f26e6b9a995c1b64e0bfa677b9c0ca17b4",
+        "run.json": "ded76f85aa7e727a8e7168c8d17a44984e6f88dfb11ba296eece462624627ed5"
+      }
+    },
+    {
+      "run_id": "run-20261129T022041-80a548",
+      "system": "B",
+      "prototype": "proto-b",
+      "split": "visible-test",
+      "model": "claude-sonnet-5-5",
+      "prompt_version": "b-v4",
+      "git_sha": "774d4f079df79d57d863d560407bfa5c7c24a485-dirty",
+      "status": "ok",
+      "config_hash": "267822ba7f9398509b2992adc5b40fa71fce37f4a85d65d40073d6cda2c555c5",
+      "files": {
+        "decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "drafts.jsonl": "c0ced8957ce4e6d93892cde56f29f630935c739b68c7216edf7dbbfd411d2b7d",
+        "events.jsonl": "c58a1bf53fb0a1a18c29eb87ea8598b2a23e4057424ab45482c0977419d4b094",
+        "findings.jsonl": "0370b7034cae7d8028e6f7a666237e4214af392df6ce560f37101bb6ea297bdd",
+        "run.json": "fe15c269f14f33ffddddc49773220791b7600d8ff55773f4564a59ced23d5daf"
+      }
     }
-  ]
+  ],
+  "submission": {
+    "system": "B",
+    "prototype": "proto-b",
+    "prompt_version": "b-v4",
+    "git_sha": "774d4f079df79d57d863d560407bfa5c7c24a485",
+    "dev_run": "run-20261129T020019-809bad",
+    "visible_test_runs": [
+      "run-20261129T020312-d5400a",
+      "run-20261129T021151-184a84",
+      "run-20261129T022041-80a548"
+    ],
+    "visible_test_scorecard": "eval/scorecards/ts-visible-test",
+    "note": "The submission's runs. eval/scorecards/ts-visible-test lists them as its B column, and the holdout scorecard (scripts/score.ts --split holdout) computes B's visible-test minus holdout gap against that column and warns if it holds other runs. b-v3's three visible-test runs are in eval/scorecards/b-v3/; the retrieval-fixes runs (b-v3 at 653cb28) in eval/scorecards/b-retrieval-fixes/."
+  }
 }

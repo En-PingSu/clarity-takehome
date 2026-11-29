@@ -27,26 +27,32 @@
  * clean split), and --runs-dir writes the bundle, the cost ledger and the
  * --max-total-usd accounting outside the repo. All three are required together.
  */
-import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join, resolve, sep } from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
-import { configHash, runPrototype } from "../src/harness/harness.js";
+import { runPrototype } from "../src/harness/harness.js";
 import { MOCK_CLIENTS, PROTOTYPES } from "../src/harness/registry.js";
-import { appendAudit } from "../src/obs/audit.js";
 import { BundleSink } from "../src/obs/node-sinks.js";
 import { Recorder } from "../src/obs/recorder.js";
 import { holdoutPaths } from "../src/world/holdout.js";
 import { loadAnswerKey, loadSplits, loadWorld } from "../src/world/load-node.js";
-import { RUNS_DIR as REPO_RUNS_DIR, gitSha, listBundles, parseArgs } from "./lib/common.js";
+import { RUNS_DIR as REPO_RUNS_DIR, gitSha, listBundles, parseArgs, parseMaxTotalUsd } from "./lib/common.js";
 import { REPO_ROOT } from "../src/world/load-node.js";
 import type { MessagesClient } from "../src/obs/model.js";
 import { MockModelClient } from "../src/prototypes/proto-b/mock-client.js";
 import { withLocalD1 } from "./lib/d1.js";
+import { AlreadyRan, preregister } from "./lib/holdout.js";
 import { apiKeyFromEnvFile } from "./lib/env-file.js";
 import { mockMessagesClient } from "../src/prototypes/proto-a/mock-client.js";
 
 const { flags } = parseArgs();
+let maxTotalUsd: number | null;
+try {
+  maxTotalUsd = parseMaxTotalUsd(flags["max-total-usd"]);
+} catch (e) {
+  console.error((e as Error).message);
+  process.exit(2);
+}
 const id = String(flags.prototype ?? "baseline");
 const registered = PROTOTYPES[id];
 const p = registered && flags["mock-model"] ? { ...registered, system: `${registered.system}-mock` } : registered;
@@ -80,20 +86,17 @@ if (split === "holdout") {
   world = loadWorld({ extraDirs: [h.worldDir] });
   const keyText = readFileSync(h.keyPath, "utf8");
   entities = loadAnswerKey(h.keyPath).entities.map((e) => e.entity); // entity ids only; labels never reach the agent
-  const hash = await configHash(p, sha);
-  preregistration = await withLocalD1(async (db) => {
-    const prior = await db.prepare("SELECT seq FROM audit_log WHERE action = 'holdout.preregister' AND object_id = ?").bind(hash).first();
-    if (prior && !flags.rerun) {
-      console.error(`configuration ${hash.slice(0, 12)} already ran on the holdout (audit seq ${(prior as { seq: number }).seq}); pass --rerun to run again (all runs are reported)`);
+  const reg = await withLocalD1(async (db) => {
+    try {
+      return await preregister(db, p, sha, keyText, { rerun: Boolean(flags.rerun) });
+    } catch (e) {
+      if (!(e instanceof AlreadyRan)) throw e;
+      console.error(e.message);
       process.exit(2);
     }
-    const [row] = await appendAudit(db, [{
-      ts: new Date().toISOString(), actor_type: "system", actor_id: "holdout-runner", action: "holdout.preregister", object_type: "config", object_id: hash,
-      payload: { config_hash: hash, prototype: p.id, system: p.system, model: p.model, prompt_version: p.prompt_version, git_sha: sha, holdout_key_sha256: createHash("sha256").update(keyText).digest("hex") },
-    }]);
-    return { audit_seq: row.seq, audit_hash: row.hash };
   });
-  console.log(`pre-registered config ${hash.slice(0, 12)} at audit seq ${preregistration.audit_seq}`);
+  preregistration = { audit_seq: reg.audit_seq, audit_hash: reg.audit_hash };
+  console.log(`pre-registered config ${reg.config_hash.slice(0, 12)} at audit seq ${reg.audit_seq}`);
 } else if (split === "dev" || split === "visible-test") {
   world = loadWorld(worldDir ? { dir: worldDir } : {});
   const s = loadSplits()[split];
@@ -143,11 +146,11 @@ for (let i = 0; i < repeat; i++) {
     }
   }
   let proto = p;
-  if (typeof flags["max-total-usd"] === "string") {
+  if (maxTotalUsd !== null) {
     const spent = spentSoFar();
-    const left = Number(flags["max-total-usd"]) - spent;
+    const left = maxTotalUsd - spent;
     if (left <= 0.05) {
-      console.error(`${p.id} has already spent $${spent.toFixed(4)} of its --max-total-usd ${flags["max-total-usd"]} allowance; not starting repeat ${i + 1}`);
+      console.error(`${p.id} has already spent $${spent.toFixed(4)} of its --max-total-usd ${maxTotalUsd} allowance; not starting repeat ${i + 1}`);
       process.exit(3);
     }
     if (left < (p.budget?.max_usd ?? Infinity)) proto = { ...p, budget: { ...p.budget, max_usd: left } };

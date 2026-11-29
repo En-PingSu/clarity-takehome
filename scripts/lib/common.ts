@@ -19,6 +19,18 @@ export function gitSha(): string {
   }
 }
 
+/**
+ * The --max-total-usd value: absent is no task cap (null); a flag with no value, a non-number,
+ * a non-finite number or one at or below 0 is refused, so a typo can never switch the guard off
+ * (pre-freeze review N4; the realism cap got the same check in parseCap).
+ */
+export function parseMaxTotalUsd(v: string | true | undefined): number | null {
+  if (v === undefined) return null;
+  const n = typeof v === "string" && v.trim() !== "" ? Number(v) : NaN;
+  if (!Number.isFinite(n) || n <= 0) throw new Error(`--max-total-usd must be a number of US dollars above 0, got ${v === true ? "no value" : JSON.stringify(v)}`);
+  return n;
+}
+
 /** Minimal flag parser: --key value, --flag, and positional arguments. */
 export function parseArgs(argv = process.argv.slice(2)): { flags: Record<string, string | true>; multi: Record<string, string[]>; positional: string[] } {
   const flags: Record<string, string | true> = {};
