@@ -44,7 +44,7 @@ The steps are in order. The **author** steps need the Cloudflare account and the
 Run these from the repo root on the branch you deploy.
 
 1. Run `npm ci && npm run check`. It must pass.
-2. **Create the database.** Run `npx wrangler d1 create clarity-demo`. Copy the `database_id` it prints into `wrangler.toml`, under `[[env.demo.d1_databases]]`, in place of `FILL-IN-AFTER-wrangler-d1-create`. The id is not a secret.
+2. **The database.** Done for this deployment: `wrangler.toml` holds the `database_id` of the `clarity-demo` database (`6d6bd372-3162-4960-bb37-0b92337aae07`) under `[[env.demo.d1_databases]]`. For a new deployment on another Cloudflare account, run `npx wrangler d1 create clarity-demo` and replace that `database_id` with the one it prints. The id is not a secret.
 3. **The Turnstile site key.** Done: `TURNSTILE_SITE_KEY` under `[env.demo.vars]` holds the widget's public site key. If it is ever set back to a `FILL-IN` placeholder, live runs stay off.
 4. **Migrate.** Run `npx wrangler d1 migrations apply clarity-demo --env demo --remote`. It applies `migrations/0001` to `0004`.
 5. **Seed.** Run these two commands:
