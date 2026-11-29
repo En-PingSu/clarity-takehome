@@ -6,7 +6,12 @@
  * or anything about the test sets.
  */
 
-export const PROMPT_VERSION = "b-v3";
+/**
+ * b-v4 (2026-11-28): the plan's T11 fact names the message (id, date, sender, trust) instead of
+ * quoting up to 160 characters of it outside any data block (pre-freeze review N3). The system
+ * prompt and tool definitions are unchanged from b-v3; only the plan text differs.
+ */
+export const PROMPT_VERSION = "b-v4";
 
 /**
  * Ablation only (proto-b-nohints, independent review finding 6): the same text with every policy
