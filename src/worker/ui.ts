@@ -65,6 +65,7 @@ nav.top :focus-visible{outline-color:var(--nav-fg)}
 .links a{text-decoration:none;opacity:.82;padding:4px 0;border-bottom:1px solid transparent}
 .links a:hover{opacity:1}
 .links a[aria-current]{opacity:1;border-bottom-color:currentColor}
+.nav-more{position:relative}.nav-more summary{cursor:pointer;opacity:.82;padding:4px 0;list-style:none}.nav-more summary::-webkit-details-marker{display:none}.nav-more summary::after{content:" ▾"}.nav-more[open] summary{opacity:1}.nav-more-menu{position:absolute;z-index:5;top:28px;right:0;min-width:165px;padding:8px 12px;background:var(--nav-bg);border:1px solid var(--line);display:flex;flex-direction:column;gap:5px}.nav-more-menu a{white-space:nowrap}
 main{padding-top:40px;padding-bottom:64px}
 footer.foot{border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
 footer.foot .wrap{padding-top:20px;padding-bottom:28px}
@@ -245,6 +246,9 @@ export const FOOTER = "Take-home prototype on synthetic data. Not an official pr
 
 export function layout(title: string, body: string, opts: LayoutOpts = {}): string {
   const cur = (k: string) => (opts.nav === k ? ` aria-current="page"` : "");
+  const primary = NAV.filter(([k]) => ["how", "queue", "b", "scorecard"].includes(k));
+  const secondary = NAV.filter(([k]) => !["how", "queue", "b", "scorecard"].includes(k));
+  const moreOpen = secondary.some(([k]) => opts.nav === k) ? " open" : "";
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)} · ${PRODUCT}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -254,7 +258,7 @@ export function layout(title: string, body: string, opts: LayoutOpts = {}): stri
 <div class="strip"><div class="wrap">Synthetic deals only · pages replay recorded runs with no model calls · nothing is ever sent</div></div>
 <nav class="top" aria-label="Main"><div class="wrap">
 <a class="brand" href="/"${cur("home")}>${PRODUCT}</a>
-<div class="links">${NAV.map(([k, href, label]) => `<a href="${href}"${cur(k)}>${label}</a>`).join("")}</div>
+<div class="links">${primary.map(([k, href, label]) => `<a href="${href}"${cur(k)}>${label}</a>`).join("")}<details class="nav-more"${moreOpen}><summary>More</summary><div class="nav-more-menu">${secondary.map(([k, href, label]) => `<a href="${href}"${cur(k)}>${label}</a>`).join("")}</div></details></div>
 <a class="btn on-dark" href="/live"${cur("live")}><span>Live run</span><i aria-hidden="true">→</i></a>
 </div></nav>
 <main id="main" class="wrap">
