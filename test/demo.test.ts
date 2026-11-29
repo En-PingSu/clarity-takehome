@@ -1,0 +1,214 @@
+/**
+ * The deployed demo (docs/deploy.md): replay makes zero model calls, the live-run gate
+ * (Turnstile, constant-time passcode, daily run limit, spend caps, failed-attempt lock,
+ * kill switch) refuses before any model client exists, and the D1 seed is idempotent
+ * and draws only on committed results.
+ */
+import { describe, expect, it } from "vitest";
+import { verifyAudit } from "../src/obs/audit.js";
+import type { Db } from "../src/obs/db.js";
+import type { MessagesClient } from "../src/obs/model.js";
+import { handle, type Env } from "../src/worker/index.js";
+import { AUTH_FAIL_COUNTER, LIVE_COUNTER, SITEVERIFY_URL, liveConfig, passcodeMatches, type LiveDeps } from "../src/worker/live.js";
+import { mockMessagesClient } from "../src/prototypes/proto-a/mock-client.js";
+import { DEMO_RUNS, DEMO_SCORECARDS, assertSeedSource, buildSeedDb, guardSql, seedSql } from "../scripts/lib/demo-seed.js";
+import { dailyCount } from "../src/obs/budget.js";
+import { freshDb } from "./helpers.js";
+
+const SMALL = DEMO_RUNS.filter((r) => /5fbc75|80a548|5bd3dc|b73d7f/.test(r.path)); // baseline, B b-v4, C, holdout B
+
+function spyDeps(turnstile: { success: boolean; action?: string } = { success: true, action: "live-run" }) {
+  const calls = { fetch: [] as { url: string; body: FormData | null }[], model: [] as string[], create: 0 };
+  const deps: LiveDeps = {
+    fetch: (async (input: RequestInfo | URL, init?: RequestInit) => {
+      calls.fetch.push({ url: String(input), body: (init?.body as FormData) ?? null });
+      return Response.json(turnstile);
+    }) as typeof fetch,
+    modelClient: (key: string) => {
+      calls.model.push(key);
+      const inner = mockMessagesClient();
+      const c: MessagesClient = { messages: { create: (p) => { calls.create++; return inner.messages.create(p); } } };
+      return c;
+    },
+  };
+  return { deps, calls };
+}
+
+const liveEnv = (db: Db, over: Partial<Env> = {}): Env => ({
+  DB: db, DEMO_MODE: "1", LIVE_RUNS: "on", LIVE_PROTOTYPE: "proto-a", DEMO_PASSCODE: "correct horse battery", TURNSTILE_SECRET: "ts-secret",
+  TURNSTILE_SITE_KEY: "site-key", ANTHROPIC_API_KEY: "sk-test-key", DAILY_LIVE_RUN_LIMIT: "2", MONTHLY_SPEND_CAP_USD: "25", RUN_SPEND_CAP_USD: "0.50",
+  LIVE_AUTH_FAIL_LIMIT: "5", GIT_SHA: "abc123", ...over,
+});
+
+const post = (fields: Record<string, string>, ip = "203.0.113.7") =>
+  new Request("http://x/live/run", { method: "POST", body: new URLSearchParams(fields), headers: { "CF-Connecting-IP": ip, "content-type": "application/x-www-form-urlencoded" } });
+const good = { deal: "D-002", passcode: "correct horse battery", "cf-turnstile-response": "tok-123" };
+
+describe("demo seed", () => {
+  it("draws only on committed results and refuses anything else", () => {
+    for (const r of DEMO_RUNS) expect(() => assertSeedSource(r.path), r.path).not.toThrow();
+    for (const s of DEMO_SCORECARDS) expect(() => assertSeedSource(s.path), s.path).not.toThrow();
+    for (const bad of ["data/clarity-verify/report.md", "eval/answer-key/visible-test/labels_ts.json", "eval/runs/../answer-key/MANIFEST.json", "../outside", "data/world/deals.json"]) {
+      expect(() => assertSeedSource(bad), bad).toThrow(/refuses/);
+    }
+  });
+
+  it("is deterministic and idempotent: the SQL applied twice gives the same rows and an intact audit chain", async () => {
+    const a = await buildSeedDb({ runs: SMALL });
+    const b = await buildSeedDb({ runs: SMALL });
+    const sql = await seedSql(a.db, a.head);
+    expect(await seedSql(b.db, b.head)).toBe(sql);
+    const remote = freshDb();
+    await remote.exec(sql);
+    const count = async () => Object.fromEntries(await Promise.all(["runs", "events", "findings", "drafts", "audit_log", "policy_sections", "policy_links", "scorecards", "decisions"].map(async (t) => [t, (await remote.prepare(`SELECT COUNT(*) AS n FROM ${t}`).first<{ n: number }>())!.n])));
+    const first = await count();
+    await remote.exec(sql); // second application: guard passes (same head), every row is ignored
+    expect(await count()).toEqual(first);
+    expect(first.runs).toBe(SMALL.length);
+    expect(first.policy_links).toBeGreaterThan(0);
+    expect(first.scorecards).toBe(DEMO_SCORECARDS.length);
+    expect((await verifyAudit(remote)).ok).toBe(true);
+    const fts = await remote.prepare("SELECT COUNT(*) AS n FROM policy_sections_fts WHERE policy_sections_fts MATCH 'transfer'").first<{ n: number }>();
+    expect(fts!.n).toBeGreaterThan(0);
+  });
+
+  it("stops at its first statement when audit_log holds a different history", async () => {
+    const { db, head } = await buildSeedDb({ runs: SMALL.slice(0, 1) });
+    const different = await buildSeedDb({ runs: SMALL.slice(1, 2) });
+    const other = freshDb();
+    await other.exec(await seedSql(different.db, different.head));
+    const before = (await other.prepare("SELECT COUNT(*) AS n FROM runs").first<{ n: number }>())!.n;
+    await expect(other.exec(await seedSql(db, head))).rejects.toThrow(/malformed JSON/);
+    expect((await other.prepare("SELECT COUNT(*) AS n FROM runs").first<{ n: number }>())!.n).toBe(before);
+    expect(guardSql(head)).toMatch(new RegExp(`seq = ${head.seq}`));
+  });
+});
+
+describe("demo replay", () => {
+  it("serves the queue, monitors, traces and replay with zero model calls and zero outside fetches", async () => {
+    const { db } = await buildSeedDb({ runs: SMALL });
+    for (const env of [liveEnv(db), liveEnv(db, { LIVE_RUNS: "off" })]) {
+      const { deps, calls } = spyDeps();
+      const { results } = await db.prepare("SELECT run_id FROM runs").all<{ run_id: string }>();
+      const paths = ["/", "/b/queue", "/b", "/monitor", "/api/monitor", "/runs", "/approvals", "/review", "/replay", "/scorecard", "/live", "/healthz",
+        ...results.flatMap((r) => [`/runs/${r.run_id}`, `/replay/${r.run_id}`, `/b/queue?run=${r.run_id}`])];
+      for (const p of paths) {
+        const r = await handle(new Request(`http://x${p}`), env, deps);
+        expect(r.status, p).toBe(200);
+      }
+      expect(calls.fetch).toHaveLength(0);
+      expect(calls.model).toHaveLength(0);
+      expect(calls.create).toBe(0);
+    }
+    const home = await (await handle(new Request("http://x/"), liveEnv(db), spyDeps().deps)).text();
+    expect(home).toMatch(/Demo\./);
+    const queue = await (await handle(new Request("http://x/b/queue?run=run-20261129T022041-80a548"), liveEnv(db), spyDeps().deps)).text();
+    expect(queue).toMatch(/B approval queue/);
+    expect(queue).toMatch(/deal:D-|D-0/);
+  });
+});
+
+describe("live-run gate", () => {
+  it("compares the passcode in constant time over equal-length digests", async () => {
+    expect(await passcodeMatches("correct horse battery", "correct horse battery")).toBe(true);
+    expect(await passcodeMatches("correct horse batterz", "correct horse battery")).toBe(false);
+    expect(await passcodeMatches("short", "correct horse battery")).toBe(false);
+    expect(await passcodeMatches("", "")).toBe(false);
+  });
+
+  it("is off, with no fetch and no model client, when switched off or any secret is missing", async () => {
+    const db = freshDb();
+    for (const over of [{ LIVE_RUNS: "off" }, { LIVE_RUNS: undefined }, { DEMO_PASSCODE: undefined }, { TURNSTILE_SECRET: "" }, { ANTHROPIC_API_KEY: undefined },
+      { TURNSTILE_SITE_KEY: "FILL-IN-TURNSTILE-SITE-KEY" }, { RUN_SPEND_CAP_USD: "abc" }, { DAILY_LIVE_RUN_LIMIT: "0" }, { LIVE_PROTOTYPE: "proto-b" }] as Partial<Env>[]) {
+      const { deps, calls } = spyDeps();
+      const r = await handle(post(good), liveEnv(db, over), deps);
+      expect(r.status, JSON.stringify(over)).toBe(503);
+      expect(calls.fetch).toHaveLength(0);
+      expect(calls.model).toHaveLength(0);
+      expect(liveConfig(liveEnv(db, over)).off_reason).not.toContain("correct horse");
+    }
+  });
+
+  it("refuses a missing or failed Turnstile token before checking the passcode", async () => {
+    const db = freshDb();
+    let { deps, calls } = spyDeps();
+    expect((await handle(post({ ...good, "cf-turnstile-response": "" }), liveEnv(db), deps)).status).toBe(403);
+    expect(calls.fetch).toHaveLength(0); // no token: refused without calling siteverify
+    ({ deps, calls } = spyDeps({ success: false }));
+    expect((await handle(post(good), liveEnv(db), deps)).status).toBe(403);
+    expect(calls.fetch).toHaveLength(1);
+    ({ deps, calls } = spyDeps({ success: true, action: "something-else" }));
+    expect((await handle(post(good), liveEnv(db), deps)).status).toBe(403);
+    expect(calls.model).toHaveLength(0);
+  });
+
+  it("refuses a wrong passcode after a valid Turnstile token, and locks after too many failures", async () => {
+    const db = freshDb();
+    const { deps, calls } = spyDeps();
+    for (let i = 0; i < 5; i++) expect((await handle(post({ ...good, passcode: `guess-${i}` }), liveEnv(db), deps)).status).toBe(403);
+    expect(await dailyCount(db, AUTH_FAIL_COUNTER)).toBe(5);
+    const locked = await handle(post(good), liveEnv(db), deps); // right passcode, but the day's failures are used up
+    expect(locked.status).toBe(429);
+    expect(calls.fetch).toHaveLength(5);
+    expect(calls.model).toHaveLength(0);
+  });
+
+  it("runs one live deal through the gate: Turnstile verified server side, key from the secret, run logged as live, capped", async () => {
+    const db = freshDb();
+    const { deps, calls } = spyDeps();
+    const r = await handle(post(good), liveEnv(db), deps);
+    expect(r.status).toBe(303);
+    const loc = r.headers.get("location")!;
+    expect(loc).toMatch(/^\/runs\/run-/);
+    expect(calls.fetch).toHaveLength(1);
+    expect(calls.fetch[0].url).toBe(SITEVERIFY_URL);
+    expect(calls.fetch[0].body!.get("secret")).toBe("ts-secret");
+    expect(calls.fetch[0].body!.get("response")).toBe("tok-123");
+    expect(calls.fetch[0].body!.get("remoteip")).toBe("203.0.113.7");
+    expect(calls.model).toEqual(["sk-test-key"]);
+    expect(calls.create).toBeGreaterThan(0);
+    const run = await db.prepare("SELECT * FROM runs WHERE run_id = ?").bind(loc.slice("/runs/".length)).first<Record<string, unknown>>();
+    expect(run).toMatchObject({ mode: "live", trigger: "http", system: "A", git_sha: "abc123", budget_usd: 0.5, status: "ok" });
+    expect(await dailyCount(db, LIVE_COUNTER)).toBe(1);
+    expect((await handle(new Request(`http://x${loc}`), liveEnv(db), deps)).status).toBe(200);
+    expect((await db.prepare("SELECT COUNT(*) AS n FROM outbox").first<{ n: number }>())!.n).toBe(0); // drafts are proposed, never sent
+  });
+
+  it("refuses an unknown deal, the daily run limit and the monthly spend cap without calling the model", async () => {
+    const db = freshDb();
+    let { deps, calls } = spyDeps();
+    expect((await handle(post({ ...good, deal: "D-H21" }), liveEnv(db), deps)).status).toBe(400);
+    expect(calls.model).toHaveLength(0);
+    expect((await handle(post(good), liveEnv(db), deps)).status).toBe(303);
+    expect((await handle(post(good), liveEnv(db), deps)).status).toBe(303);
+    ({ deps, calls } = spyDeps());
+    const third = await handle(post(good), liveEnv(db), deps); // DAILY_LIVE_RUN_LIMIT is 2
+    expect(third.status).toBe(429);
+    expect(await third.text()).toMatch(/live runs are used up/);
+    expect(calls.model).toHaveLength(0);
+
+    const db2 = freshDb();
+    const now = new Date().toISOString();
+    await db2.prepare("INSERT INTO runs (run_id, trace_id, system, prototype, mode, trigger, as_of, git_sha, prompt_version, data_version, model, started_at, status) VALUES ('run-live-old', 't', 'A', 'proto-a', 'live', 'http', 'x', 'x', 'x', 'x', 'x', ?, 'ok')").bind(now).run();
+    await db2.prepare("INSERT INTO model_calls (span_id, parent_span_id, run_id, ts, request_model, cost_usd) VALUES ('s1', 'p', 'run-live-old', ?, 'claude-sonnet-5-5', 24.8)").bind(now).run();
+    await db2.prepare("INSERT INTO runs (run_id, trace_id, system, prototype, mode, trigger, as_of, git_sha, prompt_version, data_version, model, started_at, status) VALUES ('run-eval-old', 't', 'B', 'proto-b', 'eval', 'cli', 'x', 'x', 'x', 'x', 'x', ?, 'ok')").bind(now).run();
+    ({ deps, calls } = spyDeps());
+    const capped = await handle(post(good), liveEnv(db2), deps);
+    expect(capped.status).toBe(429);
+    expect(await capped.text()).toMatch(/monthly cap/);
+    expect(calls.model).toHaveLength(0);
+    // recorded (eval) spend never counts toward the live cap
+    await db2.prepare("UPDATE model_calls SET run_id = 'run-eval-old'").run();
+    expect((await handle(post(good), liveEnv(db2), spyDeps().deps)).status).toBe(303);
+  });
+
+  it("caps visitor decisions per day in demo mode and leaves local mode unlimited", async () => {
+    const { db } = await buildSeedDb({ runs: SMALL.slice(0, 1) });
+    const { results } = await db.prepare("SELECT draft_id FROM drafts WHERE status = 'pending_approval' LIMIT 3").all<{ draft_id: string }>();
+    expect(results.length).toBe(3);
+    const decide = (id: string, env: Env) => handle(new Request(`http://x/approvals/${id}`, { method: "POST", body: new URLSearchParams({ decision: "approve", reviewer: "Visitor" }) }), env, spyDeps().deps);
+    expect(await (await decide(results[0].draft_id, liveEnv(db, { DAILY_DEMO_WRITE_LIMIT: "1" }))).text()).toMatch(/approve recorded/);
+    expect(await (await decide(results[1].draft_id, liveEnv(db, { DAILY_DEMO_WRITE_LIMIT: "1" }))).text()).toMatch(/daily limit of visitor decisions/);
+    expect(await (await decide(results[2].draft_id, { DB: db })).text()).toMatch(/approve recorded/);
+  });
+});

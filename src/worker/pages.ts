@@ -22,7 +22,7 @@ textarea { width: 100%; min-height: 110px; } button { cursor: pointer; }
 .ev.run\\.aborted, .ev.budget_stop, .ev.denied { border-color: var(--bad); }
 .hidden { display: none; }
 </style>${opts.htmx ? `<script src="${HTMX}"></script>` : ""}</head><body><main>
-<nav><a href="/">Home</a><a href="/monitor">Monitor</a><a href="/runs">Runs</a><a href="/approvals">Approvals</a><a href="/review">Review</a><a href="/replay">Replay</a><a href="/scorecard">Scorecard</a><a href="/b">B monitor</a><a href="/b/queue">B queue</a></nav>
+<nav><a href="/">Home</a><a href="/monitor">Monitor</a><a href="/runs">Runs</a><a href="/approvals">Approvals</a><a href="/review">Review</a><a href="/replay">Replay</a><a href="/scorecard">Scorecard</a><a href="/b">B monitor</a><a href="/b/queue">B queue</a><a href="/live">Live run</a></nav>
 ${body}
 <p class="muted" style="margin-top:24px">Synthetic data only. No real companies, people or messages. Nothing is ever sent: the outbox is a mock.</p>
 </main></body></html>`;
@@ -31,9 +31,10 @@ ${body}
 const usd = (x: number) => `$${x.toFixed(4)}`;
 const pct = (x: number | null) => (x === null ? "n/a" : `${(x * 100).toFixed(1)}%`);
 
-export function homePage(counts: { deals: number; messages: number; data_version: string }): string {
+export function homePage(counts: { deals: number; messages: number; data_version: string }, prelude = ""): string {
   return layout("Clarity agent groundwork", `
 <h1>Clarity agent groundwork</h1>
+${prelude}
 <p>Shared world, scorer and observability for the Transaction Services and Compliance prototypes. Data version <code>${esc(counts.data_version)}</code>: ${counts.deals} deals, ${counts.messages} rep communications.</p>
 <ul>
 <li><a href="/monitor">Monitor</a>: runs, coverage, spend against caps, latency, approvals, safety gates, alerts.</li>

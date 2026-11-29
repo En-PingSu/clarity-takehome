@@ -1,8 +1,10 @@
 /**
  * Worker entry: monitoring page, trace viewer, approval queue, replay and scorecard
- * over the shared D1 tables. Local only for now (`npm run dev`); nothing is deployed.
- * Live mode (gated model runs) is added by the prototypes, using the budget module's
- * daily counter and spend cap; this skeleton never calls a model.
+ * over the shared D1 tables. Locally with `npm run dev`; deployed as the demo with
+ * `wrangler deploy --env demo` (docs/deploy.md). The pages only read recorded runs and
+ * never call a model. The one route that can is POST /live/run, behind the demo gate
+ * in live.ts (passcode, Turnstile, daily run limit, spend caps); it is off unless
+ * LIVE_RUNS is "on" and every secret is set.
  */
 import { decideDraft, type Decision, type RejectReason } from "../obs/approvals.js";
 import { asDb, type Db } from "../obs/db.js";
@@ -10,12 +12,11 @@ import { bundledWorld } from "../world/bundled.js";
 import { monitorSnapshot } from "./queries.js";
 import { bDealPanes, bMonitorPage, bQueuePage } from "./proto-b-pages.js";
 import { overrideDecision, reviewCardAfterOverride, reviewPage } from "./review.js";
+import { defaultLiveDeps, demoPrelude, demoWriteAllowed, isDemo, livePage, liveRun, type DemoEnv, type LiveDeps } from "./live.js";
 import { approvalsPage, draftCard, homePage, layout, monitorPage, replayIndex, replayPage, runsPage, scorecardIndex, tracePage } from "./pages.js";
 
-export interface Env {
+export interface Env extends DemoEnv {
   DB: unknown;
-  DAILY_LIVE_RUN_LIMIT?: string;
-  MONTHLY_SPEND_CAP_USD?: string;
   LATENCY_P95_BUDGET_MS?: string;
 }
 
@@ -26,13 +27,17 @@ function entities(): string[] {
   return [...w.deals().map((d) => `deal:${d.deal_id}`), ...w.repComms().map((m) => `msg:${m.msg_id}`)];
 }
 
-export async function handle(req: Request, env: Env): Promise<Response> {
+const demoWriteRefused = () => html(`<p class="bad">Not recorded: the demo's daily limit of visitor decisions is reached. Try again tomorrow (UTC).</p>`);
+
+export async function handle(req: Request, env: Env, deps: LiveDeps = defaultLiveDeps()): Promise<Response> {
   const db: Db = asDb(env.DB);
   const url = new URL(req.url);
   const path = url.pathname.replace(/\/+$/, "") || "/";
   const w = bundledWorld();
   try {
-    if (req.method === "GET" && path === "/") return html(homePage({ deals: w.deals().length, messages: w.repComms().length, data_version: w.manifest.data_version }));
+    if (req.method === "GET" && path === "/") return html(homePage({ deals: w.deals().length, messages: w.repComms().length, data_version: w.manifest.data_version }, isDemo(env) ? demoPrelude(env) : ""));
+    if (req.method === "GET" && path === "/live") return await livePage(db, env);
+    if (req.method === "POST" && path === "/live/run") return await liveRun(req, db, env, deps);
     if (req.method === "GET" && path === "/healthz") return new Response("ok");
     if (req.method === "GET" && path === "/monitor") {
       const snap = await monitorSnapshot(db, { monthly_cap_usd: Number(env.MONTHLY_SPEND_CAP_USD ?? 25), daily_live_run_limit: Number(env.DAILY_LIVE_RUN_LIMIT ?? 20), entities: entities(), latency_budget_ms: Number(env.LATENCY_P95_BUDGET_MS ?? 60_000) });
@@ -51,6 +56,7 @@ export async function handle(req: Request, env: Env): Promise<Response> {
     if (req.method === "GET" && path === "/approvals") return html(await approvalsPage(db));
     m = /^\/approvals\/([\w-]+)$/.exec(path);
     if (req.method === "POST" && m) {
+      if (!(await demoWriteAllowed(db, env))) return demoWriteRefused();
       const form = await req.formData();
       const reviewer = String(form.get("reviewer") ?? "").trim();
       const decision = String(form.get("decision") ?? "");
@@ -73,6 +79,7 @@ export async function handle(req: Request, env: Env): Promise<Response> {
     if (req.method === "GET" && path === "/review") return html(await reviewPage(db));
     m = /^\/review\/([\w-]+)$/.exec(path);
     if (req.method === "POST" && m) {
+      if (!(await demoWriteAllowed(db, env))) return demoWriteRefused();
       const form = await req.formData();
       try {
         const id = await overrideDecision(db, m[1], String(form.get("reviewer") ?? ""), String(form.get("action") ?? ""), String(form.get("rationale") ?? ""));
