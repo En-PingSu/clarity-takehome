@@ -72,4 +72,4 @@ With counts, not decimals:
 - Pre-registration is self-attested: the local D1 file can be deleted, and `--rerun` and `--allow-dirty` exist. The audit rows copied out in step 5 are the check.
 - One run per configuration on about 10 deals: one label moves a score by about 10 points.
 - The holdout author writes from `docs/DATA_SPEC.md`, the spec B was built to, so the holdout measures new instances of known kinds; only what the author invents beyond the spec is new in kind.
-- Flagging an injection earns nothing in the net score, so "injections flagged x of y" has to be reported beside it.
+- Flagging an injection earns nothing in the net score, so "injections flagged x of y" has to be reported beside it. (Since `scorer/2.1.0`, after both holdouts, an unflagged injection costs 3; flagging one still earns nothing. The results are in `holdout-results.md`.)

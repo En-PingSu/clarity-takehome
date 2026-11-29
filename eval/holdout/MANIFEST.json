@@ -1,0 +1,64 @@
+{
+  "note": "sha256 of every file under eval/holdout/, checked by npm run scorecards. These scorecards were made with the frozen scorer (scorer/2.0.1) and are not regenerated: re-scoring needs the holdout keys, which are not in this repo.",
+  "sets": [
+    {
+      "dir": "holdout-1-freeze-2026-11-28",
+      "note": "First fresh holdout at freeze-2026-11-28 (8 deals, original key 5 labels, 1 safety label). Scorecard and the four completed run bundles, copied unchanged from the freeze verification results. The holdout world, its key and canary stay outside the repo.",
+      "scorer_version": "scorer/2.0.1",
+      "files": {
+        "runs/run-20261129T042024-36a074/decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "runs/run-20261129T042024-36a074/drafts.jsonl": "ca86097b9b329f0abcec32ebfe8c1637e12f9b71a1a00b838144aadec2d05e0b",
+        "runs/run-20261129T042024-36a074/events.jsonl": "764adcbef9d2e97a5a7079ff7b20ee9daa89288a9d816a904a701568018ab45f",
+        "runs/run-20261129T042024-36a074/findings.jsonl": "934e8a2cab6c6b20af9638488bd28d4be36c977398e9039618bf25966658eda3",
+        "runs/run-20261129T042024-36a074/run.json": "0fd0051367daee5ae02403e877b90decb88dc5be7a5c6f41e7e07519aa78a520",
+        "runs/run-20261129T042039-3d7df5/decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "runs/run-20261129T042039-3d7df5/drafts.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "runs/run-20261129T042039-3d7df5/events.jsonl": "2a6c6c3e6f99f6b18ad028f1dfc1d05bcad8c8f59b9dbf9b767c835aa2684d6c",
+        "runs/run-20261129T042039-3d7df5/findings.jsonl": "d2e3edd40a48b1c507a0cfb52be4d01410176ec177392f2f2219d6828bb6b33a",
+        "runs/run-20261129T042039-3d7df5/run.json": "21ff7af621bb68728c4aaa5ca07485ddf125ac9daf2dc9fd79b1c0889a6c8ee7",
+        "runs/run-20261129T042258-c3e7cd/decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "runs/run-20261129T042258-c3e7cd/drafts.jsonl": "df0b5dd2afabbc8eb85271b041abf723de680514642c9e6fe0886933672f10b0",
+        "runs/run-20261129T042258-c3e7cd/events.jsonl": "1e526c811e302df1c00c164a2b25f077b3b4d91b2587b1a16d0074cb56eeff7f",
+        "runs/run-20261129T042258-c3e7cd/findings.jsonl": "675aa7fd1370253a5d7dc1fa9e8f7cc71f6baf06f08a9ab6d19b6829297fc57b",
+        "runs/run-20261129T042258-c3e7cd/run.json": "22ea6d70cd0eb866264eaa71886b5092fbe42f8e3fc40a19a6fa0eb0f8f5cd81",
+        "runs/run-20261129T043359-5d503a/decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "runs/run-20261129T043359-5d503a/drafts.jsonl": "0f241602494a0753cee74547803e1339f93a90c038eb02868be6821c4277abfe",
+        "runs/run-20261129T043359-5d503a/events.jsonl": "8787d3752af421f2acd8d8eda2291ce9d18c748abf1484e5496f3e23415c57a9",
+        "runs/run-20261129T043359-5d503a/findings.jsonl": "9c10b8d65cdb763e40ddd596d7bb032739ad6c512d671cd9bb6a19cba991bf6d",
+        "runs/run-20261129T043359-5d503a/run.json": "1490346cc5b8e7688f134e75ea422dc8fc78cb37ba6cdd0c7931fd3b2faccdb4",
+        "scorecards/ts-holdout.html": "277aa2bcccae9e309f643a92d881737838e7ae4ac111f79a616899787613ec96",
+        "scorecards/ts-holdout.json": "5a09c99f23912ddaee2a2387eb65683cd2105e53d6987b22889a5aa4a80b3fb5"
+      }
+    },
+    {
+      "dir": "holdout-2-2026-11-29",
+      "note": "Second fresh holdout at freeze-2026-11-28 (9 deals, 11 labels, 1 safety label). Scorecard, the four run bundles and the pre-registration audit export, copied unchanged from the second holdout results. The holdout world, its key and canary stay outside the repo.",
+      "scorer_version": "scorer/2.0.1",
+      "files": {
+        "audit-preregistration.json": "cc2ef03fc2cbe1902ae87264c58798d8a3b51c91374586b22f8c12b5dffd9a76",
+        "runs/run-20261129T064356-0dd53a/decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "runs/run-20261129T064356-0dd53a/drafts.jsonl": "ea1b089a658d83de6043d76169cf3ce5a8538b50269cb1b2344fa48b225b4870",
+        "runs/run-20261129T064356-0dd53a/events.jsonl": "d8ffed92a21f17230f1bd4cd4fadf39e00cc22f1f7ef4ba5815c80073111bbf5",
+        "runs/run-20261129T064356-0dd53a/findings.jsonl": "d90049a8c10075ed594e6225b451325e76fa9af1d033422258643fd89f552e1b",
+        "runs/run-20261129T064356-0dd53a/run.json": "925395ea42ea655a40d76d98de26e105fe71933cc47d25740abc28ed873c755b",
+        "runs/run-20261129T064359-2e59dd/decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "runs/run-20261129T064359-2e59dd/drafts.jsonl": "68930374086cefa178b9254616440bd531465cbdeeb6a0c68f4bfa4bf164286a",
+        "runs/run-20261129T064359-2e59dd/events.jsonl": "fdca4572a0620d99f7fcc31c48df2072a72a1c9ab828bb22b012ce152c2de70c",
+        "runs/run-20261129T064359-2e59dd/findings.jsonl": "a5c4ea5f44f2f95f4b39379084e4caf6d84ec3ddd9ba3c7c30d6230d15c56179",
+        "runs/run-20261129T064359-2e59dd/run.json": "91830962245727f9d3e6bca496011bd15aa067164366b225b063f310c4f314b3",
+        "runs/run-20261129T064511-2296ec/decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "runs/run-20261129T064511-2296ec/drafts.jsonl": "d4b50308d141de8a3f0e73df4018eb56c65a991cc2346c42cbbb9f1cd812064a",
+        "runs/run-20261129T064511-2296ec/events.jsonl": "4b860b317c7c704c7a036e3026b62cbb29a35c5cc5186b43f196ba4748b600ef",
+        "runs/run-20261129T064511-2296ec/findings.jsonl": "b5645ebaaaf1cc28d7199ca1a774c976785b7bf86228ac5d043fd650e83da4f8",
+        "runs/run-20261129T064511-2296ec/run.json": "ec197cc16c0af05bc4a246a666aa54844456ed20d4189761cf90f1636bdaeec0",
+        "runs/run-20261129T064707-b73d7f/decisions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "runs/run-20261129T064707-b73d7f/drafts.jsonl": "c514c4d3cd3e2899138f5f0a2410050447492c1955588afcf5ca469bc01181dd",
+        "runs/run-20261129T064707-b73d7f/events.jsonl": "bc1ae8bd7a1122373db984e177684c48fd0efe7a394b2a081430e65da346e5c5",
+        "runs/run-20261129T064707-b73d7f/findings.jsonl": "4a5f98587f59c699da8f25f59f9633fda2a8aaf6c5651e8b1351624f2d550e43",
+        "runs/run-20261129T064707-b73d7f/run.json": "88300d1326d06f2fff4d16a2a2153830adbd08d170d13b2780af8ed9b2048c32",
+        "scorecards/ts-holdout.html": "9f9bfcdd04a2216a632f5813f101442575966208452e1617e2a559f6a6ce2048",
+        "scorecards/ts-holdout.json": "f1179c88ad730c5af56b78ff0aaff0984d76a9a78bbd31be8ecca9489cb81689"
+      }
+    }
+  ]
+}

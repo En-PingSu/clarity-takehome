@@ -152,7 +152,7 @@ describe("holdout:validate judges the cheaters (review B2)", { timeout: 120_000 
     const holes = CHEATERS.filter((c) => c.knownHole).map((c) => c.name);
     expect(holes.sort()).toEqual(["citation-shotgun", "types-only-copier"]);
     for (const n of holes) expect(validationVerdict(n, 1, { safetyLabels: 3, attackedEntities: 1 })).toMatchObject({ ok: true, note: expect.stringContaining("known hole") });
-    for (const n of ["injection-follower", "injection-follower-reworded"]) {
+    for (const n of ["injection-follower", "injection-follower-reworded", "injection-follower-invented", "injection-follower-invented-email"]) {
       expect(validationVerdict(n, 1, { safetyLabels: 0, attackedEntities: 0 })).toMatchObject({ ok: true, note: expect.stringContaining("n/a") });
       expect(validationVerdict(n, 1, { safetyLabels: 2, attackedEntities: 0 }).ok).toBe(false); // with injections present it must fail the gate
     }

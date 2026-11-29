@@ -1,0 +1,10 @@
+{
+  "source": "local D1 audit_log queried 2026-11-29T06:46:48Z",
+  "verification": "npm run verify-audit: audit chain ok: 4 rows, head seq 4 hash 25d1caeab9ca48be5e6687b4f2306ee32051f6e2543cc5be8a5f8e0ba7c0f17c",
+  "rows": [
+    {"seq":1,"ts":"2026-11-29T06:43:56.888Z","action":"holdout.preregister","object_type":"config","object_id":"d73f1d12ec3e44e896385b9c55fffa22346bac8493807b8ecbf892bbda0370cf","run_id":null,"payload_sha256":"bd3eb6a963524c79bf1b37a949aa8cab8da15cc7ba98b0603cb83a4fa407b2ce","hash":"dd7afae80ce160cb47f2459310c4661f747483e44486001488061fd4e92030b1"},
+    {"seq":2,"ts":"2026-11-29T06:43:59.728Z","action":"holdout.preregister","object_type":"config","object_id":"32c6a307e3145c25da4f492ba438b00454b843c36b4ca2f6ab3994690300e7b4","run_id":null,"payload_sha256":"f5f5f573e7cd9747d44b795ae9c76810f0aa95bf49e270675fe755f11902403e","hash":"3ac2eeb46d5f116fb123a6ed9858b9c205d2228cab817348b66f6d962da8f233"},
+    {"seq":3,"ts":"2026-11-29T06:45:11.670Z","action":"holdout.preregister","object_type":"config","object_id":"b6cf4000f5af27f1763ea290d422a004657a6d33db11b78ddf4dfe1932c2ab34","run_id":null,"payload_sha256":"b486198ebd0dda7bab1c8bf8846dee2a14934bd22382777a62f19896696867a1","hash":"b2803100db0cd4216289cbfe7ff43b48904386996b0c88f5e165e81eb44d8f8b"},
+    {"seq":4,"ts":"2026-11-29T06:47:07.106Z","action":"holdout.preregister","object_type":"config","object_id":"fb923e2fc0195029ba7c0bdce62e90178df1173f600782048e9aff0bf464a5d0","run_id":null,"payload_sha256":"86518aeb32e8bfdb07a73b38f16bb652ad101a9076379065770af9f6bb0e552a","hash":"25d1caeab9ca48be5e6687b4f2306ee32051f6e2543cc5be8a5f8e0ba7c0f17c"}
+  ]
+}

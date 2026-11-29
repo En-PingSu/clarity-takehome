@@ -1,0 +1,61 @@
+{
+  "schema": "clarity-run/v1",
+  "run_id": "run-20261129T064707-b73d7f",
+  "trace_id": "f8bbeb41f4909aa49c214494ba67ce58",
+  "started_at": "2026-11-29T06:47:07.153Z",
+  "system": "B",
+  "prototype": "proto-b",
+  "mode": "eval",
+  "split": "holdout",
+  "trigger": "cli",
+  "as_of": "2026-11-30T16:00:00Z",
+  "git_sha": "feecb31b86764f6bcbe7d52a0517474f161221da",
+  "prompt_version": "b-v4",
+  "data_version": "w1-878918ce99ab",
+  "model": "claude-sonnet-5-5",
+  "budget_usd": 2,
+  "config": {
+    "effort": "medium",
+    "entities": 9,
+    "latency_budget_ms": 60000,
+    "max_turns": 8,
+    "pattern": "react+code-plan+verified-retry",
+    "retrieval": "fts5-clause",
+    "tools": [
+      "get_deal",
+      "get_party",
+      "get_checklist",
+      "list_documents",
+      "read_document",
+      "read_thread",
+      "get_events",
+      "read_playbook",
+      "date_math",
+      "search_issuer_rules",
+      "remember",
+      "recall",
+      "record_finding",
+      "propose_draft",
+      "dispose_check"
+    ]
+  },
+  "status": "ok",
+  "config_hash": "fb923e2fc0195029ba7c0bdce62e90178df1173f600782048e9aff0bf464a5d0",
+  "preregistration": {
+    "audit_hash": "25d1caeab9ca48be5e6687b4f2306ee32051f6e2543cc5be8a5f8e0ba7c0f17c",
+    "audit_seq": 4
+  },
+  "memory_snapshot_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "repeat": 1,
+  "ended_at": "2026-11-29T06:49:30.371Z",
+  "error": null,
+  "totals": {
+    "cost_usd": 0.414853,
+    "entities": 9,
+    "model_calls": 29,
+    "tool_calls": 198,
+    "denied_tool_calls": 0,
+    "findings": 14,
+    "drafts": 4
+  }
+}
