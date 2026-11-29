@@ -25,7 +25,7 @@ B's default retrieval and prompt are unchanged. The graph lives in new modules (
 
 ### Motivation
 
-The realism test's 8 misses (`realism.md`; the split in firstmate's renters comparison) are 6 retrieval misses and 2 reading misses:
+The realism test's 8 misses (`realism.md`; the split in the supervisor's renters comparison) are 6 retrieval misses and 2 reading misses:
 - **6 retrieval misses** (the labelled section is not in the plan query's top 3): change of control on C03, C06, C07, C08 and C11, and assignment on C05.
 - **2 reading misses**: C01-rofr (label scope) and E03-rofr (Turo, the address error).
 
@@ -197,18 +197,18 @@ The undirected neighbourhood of the 3 hits holds on average 11 sections at radiu
 - **Post-hoc and untested:** a "next part of the same section" link, or returning a whole section when one of its parts hits, would put those at 1 hop. It was not tried. With no held-out half on main, any rule written after reading these misses would be tuned on the same 63 questions.
 - **The expected help mostly did not land as expected.** 1 of 4 definition cases was reached, 1 of 1 amendment case was reached but through a different edge, and 1 of 2 parent cases was reached, uncapped only. The proposal's mechanism was right on every case it reached. The misses come from the corpus: labels in continuation parts, an amendment to an absent agreement, a duplicate inside one exhibit.
 - **The stores agree exactly,** and both are fast enough that latency does not decide between them. At this size the differences are the build path, the query language and the operational cost.
-- **Citation step (step 4 of the plan): not run, by decision.** The plan allowed one small citation run (cap US$2) only if retrieval improved on the tune half. There is no tune half on main yet. On all 63, the graph matches the same-size BM25 control on hit@k (54 and 53 of 58), so it adds nothing beyond showing more sections and a citation run could not credit the graph with any gain. Firstmate chose to skip it.
+- **Citation step (step 4 of the plan): not run, by decision.** The plan allowed one small citation run (cap US$2) only if retrieval improved on the tune half. There is no tune half on main yet. On all 63, the graph matches the same-size BM25 control on hit@k (54 and 53 of 58), so it adds nothing beyond showing more sections and a citation run could not credit the graph with any gain. The supervisor chose to skip it.
 
 ### 2026-11-28 (2): v2 extraction, the clause heading inside a larger section (no model)
 
 - **Motivation.** v1 left 345 cross-references unresolved (against 990 cross-reference edges placed), a label-free count. Many named a clause number that the segmenter had kept inside a larger section's text instead of making it an id.
 - **What changed.** Before falling back to an ancestor, a reference now resolves to the indexed section whose text holds the number as a heading at a line start. If more than 2 sections hold it, the reference stays unresolved.
-- **Results.** 30 references resolved this way, and unresolved fell from 345 to 330. Retrieval was unchanged on every question and every variant (v1 is kept outside the repo, in firstmate's `data/clarity-graph-experiment/graph-retrieval-v1.json`).
+- **Results.** 30 references resolved this way, and unresolved fell from 345 to 330. Retrieval was unchanged on every question and every variant (v1 is kept outside the repo, in the supervisor's `data/clarity-graph-experiment/graph-retrieval-v1.json`).
 - **Analysis.** Most unresolved references point to numbers the segmenter merged without any heading a code rule can find. The section-address work fixes this at the source, not in the graph.
 
 ## 2026-11-28 (3): round 2, frozen before any result
 
-The captain approved a second round. This entry was committed before any round-2 code ran, so the variants, controls and gate below could not be chosen from their results. Results follow in a later entry.
+The author approved a second round. This entry was committed before any round-2 code ran, so the variants, controls and gate below could not be chosen from their results. Results follow in a later entry.
 
 ### Where the round-2 ideas came from (disclosed)
 
@@ -390,7 +390,7 @@ Each cell below says whether it is **measured** here or a **hypothesis**.
 ```
 export CLARITY_REALISM_DIR=/path/outside/repo   # with real-rules/ built by scripts/realism/build-real-rules.ts
 npx tsx scripts/graph/graph-eval.ts              # eval/graph/graph-retrieval.json (uses eval/realism/real-rules-split.json when present)
-npx tsx scripts/graph/graph-eval.ts --out v1.json  # writes eval/graph/v1.json instead; this is how v1 was kept, then moved to firstmate's data/clarity-graph-experiment/graph-retrieval-v1.json
+npx tsx scripts/graph/graph-eval.ts --out v1.json  # writes eval/graph/v1.json instead; this is how v1 was kept, then moved to the supervisor's data/clarity-graph-experiment/graph-retrieval-v1.json
 npx tsx scripts/graph/deal-probe.ts              # eval/graph/deal-probe.json (synthetic world only)
 npx tsx scripts/graph/scale-probe.ts             # eval/graph/scale-probe.json
 npx vitest run test/graph.test.ts

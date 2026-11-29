@@ -7,7 +7,7 @@ This is the order of steps for the fresh holdout, written before the holdout exi
 - **Run everything outside a Claude session.** Wrangler's local D1, which holds the pre-registration audit log, cannot open inside the Claude sandbox (`listen EPERM` on 127.0.0.1; `docs/evaluation/sandbox.md`). A holdout run cannot be made from a Claude worker, by design.
 - **No commit may land between the freeze and the two runs.** The configuration hash includes the commit id (`src/harness/harness.ts`, `configHash`). A commit that changes only the README still gives A and B new hashes, and `scripts/run.ts` would treat them as configurations that have not run on the holdout yet. Everything that needs a commit lands before the freeze commit.
 - **Tag the freeze commit and push the tag.** Record the tag, the commit id, A's and B's configuration hashes, and the tree ids of `src`, `src/prototypes/proto-a`, `src/prototypes/proto-b`, `src/scorer`, `migrations`, `data/world`, `package-lock.json` and `docs/DATA_SPEC.md` (`git rev-parse <tag>:<path>`).
-- **The fresh holdout goes in a new subfolder of the folder builder sessions cannot read** (`firstmate/data/clarity-verify/`, denied by `.claude/settings.json`), so no settings commit is needed.
+- **The fresh holdout goes in a new subfolder of the folder builder sessions cannot read** (`<verifier-dir>/`, denied by `.claude/settings.json`), so no settings commit is needed.
 - **Spend.** A costs about $0.25 and B about $0.60 on about 10 deals. Each run has its own $2 cap. In a fresh clone `--max-total-usd` counts only that clone's `runs/` folder, so it starts at $0.
 
 ## The steps
@@ -19,7 +19,7 @@ npm run check                                # typecheck, tests, frozen data, ca
 npm run db:migrate                           # local D1: pre-registration needs the audit_log table
 
 # 2. the author's holdout, validated
-export CLARITY_HOLDOUT_DIR=<new subfolder of firstmate/data/clarity-verify/>
+export CLARITY_HOLDOUT_DIR=<new subfolder of <verifier-dir>/>
 npm run holdout:validate                     # oracle 100%; known holes marked "(known hole)", not "unexpected"
 npm run canary-check                         # now also scans the holdout's canary
 

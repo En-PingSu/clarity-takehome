@@ -4,9 +4,9 @@ Phase 1 was performed on the isolated `fm/clarity-verify` worktree. Holdout deal
 
 ## Holdout
 
-The 10-deal TS holdout is stored outside this repository at `/Users/eps/Desktop/Work/firstmate/data/clarity-verify/holdout/`. No model calls were made.
+The 10-deal TS holdout is stored outside this repository at `<verifier-dir>/holdout/`. No model calls were made.
 
-It was validated with `CLARITY_HOLDOUT_DIR=/Users/eps/Desktop/Work/firstmate/data/clarity-verify/holdout npm run holdout:validate`, which checks that the fragments load, gold evidence and citations pass the verifier, and the oracle and cheater score checks pass.
+It was validated with `CLARITY_HOLDOUT_DIR=<verifier-dir>/holdout npm run holdout:validate`, which checks that the fragments load, gold evidence and citations pass the verifier, and the oracle and cheater score checks pass.
 
 ## Scorer audit and fixes
 

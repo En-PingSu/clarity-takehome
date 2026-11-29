@@ -146,7 +146,7 @@ The reflections lose the most on `issuer_restrictions` (dev 35 of 40 against 40 
 - Build: $0.1885 ($0.0132 probe, $0.1646 build, $0.0106 ISS-01 rebuild).
 - Dev runs: $2.0185.
 
-**Visible-test was not run in this iteration.** One B-reflections run would have cost about $1.92 (30 × $0.064) and $0.29 was left, so I stopped and asked. The captain then raised the cap; see iteration (2).
+**Visible-test was not run in this iteration.** One B-reflections run would have cost about $1.92 (30 × $0.064) and $0.29 was left, so I stopped and asked. The author then raised the cap; see iteration (2).
 
 ### Analysis
 
@@ -180,7 +180,7 @@ On dev alone: **do not replace B's retrieval with B-reflections before the Sunda
 
 ### Motivation
 
-Dev could not separate the configurations: every one scored 100%. The captain chose to run all three on visible-test (option (c)) and raised the task cap to US$8.75, build and dev runs included.
+Dev could not separate the configurations: every one scored 100%. The author chose to run all three on visible-test (option (c)) and raised the task cap to US$8.75, build and dev runs included.
 
 ### What changed
 

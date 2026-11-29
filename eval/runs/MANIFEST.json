@@ -261,8 +261,10 @@
       "equivalent_on_main": "eb16d84c75d06d0e2301feacd3a3e790de44810c"
     },
     "653cb28865255b9ecdaf31659540a261bb0927f7": {
-      "subject": "B: hybrid search off by default (firstmate decision): keyword-only BM25 as before, the hybrid one option away (HYBRID; --hybrid in the eval and coverage scripts); test that B's default ranking is plain BM25",
+      "subject": "B: hybrid search off by default (supervisor decision): keyword-only BM25 as before, the hybrid one option away (HYBRID; --hybrid in the eval and coverage scripts); test that B's default ranking is plain BM25",
       "equivalent_on_main": "df6defab653457bbefc972314fb2c9e59ee833c1",
+      "subject_reworded": true,
+      "subject_note": "subject reworded here for naming; the git commit's own subject differs in one word",
       "note": "head of fm/clarity-retrieval-fixes (PR #4), squash-merged into main as df6defa. The retrieval-fixes runs (7ce0b3, 83bbb0, eb42c4, 602138, 2a7d99) record it. B's code differs from df6defa only in clause-search.ts, where a later commit of that PR (2d43eb0, 'Remove RRF from B search') removed the unused RRF option; the keyword path B runs is unchanged, and B's first request is byte-identical on all 40 deals (pre-freeze review, section 2)"
     },
     "69ec62847d6bfb1b72e063790b7df5b5c8e69b22": {
