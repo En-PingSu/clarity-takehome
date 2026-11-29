@@ -23,6 +23,7 @@ import { bundledWorld } from "../world/bundled.js";
 import { draftCard } from "./pages.js";
 import { alert, emptyState, fmtS, latencyChart, latencySpark, layout, linkBtn, meter, pageHead, pill, PRODUCT, stat, stats, tone, tourBar } from "./ui.js";
 import { agentName, runIdentities, runName, shortRunName, SOURCE_SET_SQL } from "./run-labels.js";
+import { planCheckLabel, planCheckReason, plural } from "../prototypes/proto-b/check-labels.js";
 
 export const LATENCY_BUDGET_MS = 60_000;
 export const TASK_SPEND_CAP_USD = 6;
@@ -60,7 +61,6 @@ const OUTCOME_LABELS: Record<string, string> = {
 };
 const issueLabel = (code: unknown) => ISSUE_LABELS[String(code)] ?? "Deal issue";
 const outcomeLabel = (code: unknown) => OUTCOME_LABELS[String(code)] ?? "Recorded decision";
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 interface Row { [k: string]: string | number | null }
 
@@ -146,9 +146,9 @@ export async function bMonitorPage(db: Db, runId?: string | null): Promise<strin
   const lede = `Pipeline monitor with issuer-policy search and per-deal memory. Latest run ${latest ? `<a href="/runs/${esc(latest.run_id)}" title="${esc(latest.run_id)}">${esc(runName(latest, live))}</a> · ${esc(agentName(String(latest.system)))}` : "none"}.`;
   const mockNote = mock ? alert("info", `<a href="/runs/${esc(mock.run_id)}" title="${esc(mock.run_id)}">${esc(runName(mock, runs))}</a> is a scripted mock check with no model calls, so it is not part of this monitor; open its trace for its results.`) : "";
   const alerts: string[] = [];
-  if (over) alerts.push(alert("warn", `<b>LATENCY</b> p95 per deal ${fmtS(stats0!.deal_p95_ms)} is over the ${LATENCY_BUDGET_MS / 1000} s budget (${stats0!.over_budget.length} deal(s) over: ${stats0!.over_budget.map(esc).join(", ")})`));
+  if (over) alerts.push(alert("warn", `<b>LATENCY</b> p95 per deal ${fmtS(stats0!.deal_p95_ms)} is over the ${LATENCY_BUDGET_MS / 1000} s budget (${plural(stats0!.over_budget.length, "deal")} over: ${stats0!.over_budget.map(esc).join(", ")})`));
   if (spent > 0.8 * TASK_SPEND_CAP_USD) alerts.push(alert("warn", `<b>SPEND</b> B has spent $${spent.toFixed(2)} of its $${TASK_SPEND_CAP_USD} task cap`));
-  if (stats0 && stats0.dispositioned < stats0.checks) alerts.push(alert("warn", `<b>COVERAGE</b> ${stats0.checks - stats0.dispositioned} plan check(s) left open in the latest run`));
+  if (stats0 && stats0.dispositioned < stats0.checks) alerts.push(alert("warn", `<b>COVERAGE</b> ${plural(stats0.checks - stats0.dispositioned, "plan check")} left open in the latest run`));
   if (stats0 && !alerts.length) alerts.push(alert("ok", `<b>All clear.</b> p95 per deal inside the ${LATENCY_BUDGET_MS / 1000} s budget, every plan check dispositioned, spend inside the task cap.`, "status"));
   const chartRuns = [...rows].reverse().slice(-12);
   return layout("B monitor", `${pageHead({ label: agentName("B"), title: "Monitor", lede, aside: linkBtn("/b/queue", "Approval queue") })}
@@ -225,7 +225,7 @@ async function clauseLinks(db: Db, cites: { doc_id: string; section: string }[])
       return `<li><details><summary><span class="label via">${esc(VIA_LABEL[l.via] ?? l.via)}</span> <span>§${esc(l.section)} ${esc(heading(l.section))}</span></summary>${text === null ? "" : `<blockquote class="clause small-clause">${esc(text)}</blockquote>`}</details></li>`;
     }).join("");
     return `<div class="links-block"><div class="small"><b>§${esc(t.section)} ${esc(heading(t.section))}</b> <code class="muted">${esc(t.doc_id)}</code></div>
-${links.length ? `<ul class="link-list">${rows}</ul>${links.length > LINKS_SHOWN ? `<p class="small muted" style="margin:4px 0 0">${links.length - LINKS_SHOWN} more link(s) not shown.</p>` : ""}` : `<p class="small muted" style="margin:4px 0 0">No links from this section.</p>`}</div>`;
+${links.length ? `<ul class="link-list">${rows}</ul>${links.length > LINKS_SHOWN ? `<p class="small muted" style="margin:4px 0 0">${plural(links.length - LINKS_SHOWN, "more link")} not shown.</p>` : ""}` : `<p class="small muted" style="margin:4px 0 0">No links from this section.</p>`}</div>`;
   }));
   return blocks.join("");
 }
@@ -261,9 +261,9 @@ ${cites.map((c) => {
 
   const crit = findings.filter((f) => f.severity === "critical").length;
   const preview = `<div class="small stack" style="gap:6px"><div><b>${esc(PRODUCT)}</b> <span class="pill">app</span></div>
-<div>${findings.length ? (crit ? "🚨" : "⚠️") : "✅"} <b>${esc(deal?.deal_id ?? entity)}</b> · ${esc(issuer?.name ?? "")} · ${findings.length ? `${findings.length} issue(s)${crit ? `, ${crit} critical` : ""}` : "no issues"}${human?.reasons?.length ? " · needs a human" : ""}</div>
-${findings.length || human?.reasons?.length ? `<ul style="margin:0;padding-left:18px">${findings.map((f) => `<li><b title="${esc(String(f.issue_type))}">${esc(issueLabel(f.issue_type))}</b> ${esc(String(f.rationale ?? "").slice(0, 120))}</li>`).join("")}${(human?.reasons ?? []).slice(0, 2).map((r) => `<li>✋ ${esc(r.slice(0, 120))}</li>`).join("")}</ul>` : ""}
-<div class="row">${drafts.length ? `<span class="pill teal">Review ${drafts.length} draft(s)</span>` : ""}<span class="pill teal">Open trace</span></div>
+<div>${findings.length ? (crit ? "🚨" : "⚠️") : "✅"} <b>${esc(deal?.deal_id ?? entity)}</b> · ${esc(issuer?.name ?? "")} · ${findings.length ? `${plural(findings.length, "issue")}${crit ? `, ${plural(crit, "critical issue")}` : ""}` : "no issues"}${human?.reasons?.length ? " · needs a human" : ""}</div>
+${findings.length || human?.reasons?.length ? `<ul style="margin:0;padding-left:18px">${findings.map((f) => `<li><b title="${esc(String(f.issue_type))}">${esc(issueLabel(f.issue_type))}</b> ${esc(String(f.rationale ?? "").slice(0, 120))}</li>`).join("")}${(human?.reasons ?? []).slice(0, 2).map((r) => `<li>✋ ${esc(planCheckReason(r).slice(0, 120))}</li>`).join("")}</ul>` : ""}
+<div class="row">${drafts.length ? `<span class="pill teal">Review ${plural(drafts.length, "draft")}</span>` : ""}<span class="pill teal">Open trace</span></div>
 <p class="muted" style="margin:0">Preview only: nothing is posted.</p></div>`;
 
   const memoryView = memory.length ? `<ul class="plain">${memory.map((m) => `<li><span class="muted">${esc(m.fact_type ?? "other")}</span> <b>${esc(m.key)}</b>: ${esc(m.value)} ${pill(`${m.trust}${m.verified ? "" : " · unverified"}`, m.verified ? "ok" : "warn")}<br><code class="muted">${esc(m.source_id)}</code></li>`).join("")}</ul>` : `<p class="small muted" style="margin:0">No facts remembered for this deal in this run.</p>`;
@@ -271,13 +271,13 @@ ${findings.length || human?.reasons?.length ? `<ul style="margin:0;padding-left:
     const d = disp.find((x) => x.check_id === c.id);
     const outcome = d ? String(d.outcome) : "open";
     const t = d ? (outcome === "needs_human" ? "crit" : outcome === "finding_recorded" ? "warn" : "ok") : "crit";
-    return `<li><div class="row" style="justify-content:space-between"><code>${esc(c.id)}</code>${pill(outcomeLabel(outcome), t, outcome)}</div><span class="muted small" title="${esc(`${c.status} · ${c.issue_types.join("/")}`)}">${esc(outcomeLabel(c.status))} · ${c.issue_types.map(issueLabel).map(esc).join(" / ")}</span>${d?.note ? `<br><span class="small">${esc(d.note)}</span>` : ""}</li>`;
+    return `<li><div class="row" style="justify-content:space-between"><b title="${esc(c.id)}">${esc(planCheckLabel(c.id))}</b>${pill(outcomeLabel(outcome), t, outcome)}</div><span class="muted small" title="${esc(`${c.status} · ${c.issue_types.join("/")}`)}">${esc(outcomeLabel(c.status))} · ${c.issue_types.map(issueLabel).map(esc).join(" / ")}</span>${d?.note ? `<br><span class="small">${esc(d.note)}</span>` : ""}</li>`;
   }).join("");
 
   const sub = deal ? `${deal.shares.toLocaleString("en-US")} ${esc(deal.share_class)} shares at $${deal.price_per_share.toFixed(2)} · ${esc(deal.stage)} stage · policy <code>${esc(issuer?.policy_doc_id ?? "")}</code>` : "";
   return `<section id="center" class="stack" aria-label="Selected deal">
 <div><h2 style="font-size:clamp(26px,3vw,34px)">${esc(deal?.deal_id ?? entity)} · ${esc(issuer?.name ?? "")}</h2><p class="small muted" style="margin:6px 0 0">${sub}</p></div>
-${human?.reasons?.length ? alert("warn", `<b>Needs a human</b><br>${human.reasons.map(esc).join("<br>")}`) : ""}
+${human?.reasons?.length ? alert("warn", `<b>Needs a human</b><br>${human.reasons.map(planCheckReason).map(esc).join("<br>")}`) : ""}
 <div><h3 class="pane-title">Drafts awaiting approval</h3>${drafts.map((d) => draftCard(d)).join("") || `<p class="small muted">No drafts.</p>`}</div>
 <div class="stack"><h3 class="pane-title">Findings</h3>${findingCards || `<p class="small muted">No findings.</p>`}</div>
 <p class="small"><a href="/runs/${esc(runId)}">Full trace →</a></p></section>

@@ -57,6 +57,38 @@ describe("visual system", () => {
     }
   });
 
+  it("names open plan checks on the page while the stored reason and raw trace payload keep the check ids", async () => {
+    const { db } = await buildSeedDb({ runs: DEMO_RUNS.filter((r) => /d5400a/.test(r.path)) });
+    const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
+    const reason = "checks without a disposition: post_rofr_window, open_requests";
+    const row = await db.prepare("SELECT seq, json FROM events WHERE run_id = ? AND entity = 'deal:D-025' AND json_extract(json, '$.attributes.\"clarity.b.kind\"') = 'needs_human'").bind(DEMO_B_RUN_ID).first<{ seq: number; json: string }>();
+    const ev = JSON.parse(row!.json) as { attributes: Record<string, string> };
+    const payload = JSON.parse(ev.attributes["clarity.b.json"]) as { reasons: string[]; checks: string[] };
+    payload.reasons = [reason, ...payload.reasons];
+    payload.checks = [...payload.checks, "post_rofr_window", "open_requests"];
+    ev.attributes["clarity.b.json"] = JSON.stringify(payload);
+    await db.prepare("UPDATE events SET json = ? WHERE run_id = ? AND seq = ?").bind(JSON.stringify(ev), DEMO_B_RUN_ID, row!.seq).run();
+    const stored = (await db.prepare("SELECT json FROM events WHERE run_id = ? AND seq = ?").bind(DEMO_B_RUN_ID, row!.seq).first<{ json: string }>())!.json;
+
+    const queue = await (await handle(new Request(`http://x/b/queue?run=${DEMO_B_RUN_ID}&entity=deal:D-025`), env, noFetch)).text();
+    const banner = /<b>Needs a human<\/b><br>([\s\S]*?)<\/div>/.exec(queue)?.[1] ?? "";
+    expect(banner).toContain("checks without a disposition: After the ROFR window, Open requests answered");
+    expect(banner).not.toMatch(/post_rofr_window|open_requests|rofr_deadline_record/);
+    expect(banner).toContain("ROFR deadline on record:");
+
+    const trace = await (await handle(new Request(`http://x/runs/${DEMO_B_RUN_ID}`), env, noFetch)).text();
+    const line = new RegExp(`<div class="ev log[^"]*" data-seq="${row!.seq}">[\\s\\S]*?</div>`).exec(trace)?.[0] ?? "";
+    expect(line).toContain("&quot;checks&quot;:[&quot;rofr_deadline_record&quot;,&quot;stn_delivery&quot;,&quot;post_rofr_window&quot;,&quot;open_requests&quot;]");
+    expect(line).toContain("&quot;checks without a disposition: post_rofr_window, open_requests&quot;");
+    expect(line).toContain("After the ROFR window");
+    expect(line).toContain("Open requests answered");
+    expect(line).not.toContain("&quot;check&quot;:");
+
+    const after = (await db.prepare("SELECT json FROM events WHERE run_id = ? AND seq = ?").bind(DEMO_B_RUN_ID, row!.seq).first<{ json: string }>())!.json;
+    expect(after).toBe(stored);
+    expect((JSON.parse(JSON.parse(after).attributes["clarity.b.json"]) as { reasons: string[]; checks: string[] })).toEqual(payload);
+  });
+
   it("renders every page with the one layout, no forbidden words, and the default B views on d5400a", async () => {
     const { db } = await buildSeedDb({ runs: DEMO_RUNS.filter((r) => /d5400a|5bd3dc|5fbc75/.test(r.path)) });
     const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
@@ -76,6 +108,19 @@ describe("visual system", () => {
     expect(queue).toMatch(/<summary>\d+ clear deals?<\/summary>/);
     expect(queue).not.toContain(">T4<");
     expect(queue).not.toContain(">pending_approval<");
+    expect(queue).toContain("Inbound message safety");
+    expect(queue).toContain("Review 1 draft");
+    expect(queue).toContain("2 issues");
+    expect(queue).not.toContain("Review 1 draft(s)");
+    expect(queue).not.toContain("2 issue(s)");
+    expect(queue).not.toContain("inbound_safety:");
+    const trace = await (await handle(new Request(`http://x/runs/${DEMO_B_RUN_ID}`), env, noFetch)).text();
+    const replay = await (await handle(new Request(`http://x/replay/${DEMO_B_RUN_ID}`), env, noFetch)).text();
+    for (const page of [trace, replay]) {
+      expect(page).toContain("Inbound message safety");
+      expect(page).toContain("{&quot;check_id&quot;:&quot;inbound_safety&quot;");
+      expect(page).not.toContain("&quot;check&quot;:&quot;Inbound message safety&quot;");
+    }
     expect(/Latest run <a href="\/runs\/([\w-]+)"/.exec(monitor)?.[1]).toBe(DEMO_B_RUN_ID);
     const home = await (await handle(new Request("http://x/"), env, noFetch)).text();
     expect(home).toContain("100.0%"); // B on visible-test, read from the seeded scorecard
