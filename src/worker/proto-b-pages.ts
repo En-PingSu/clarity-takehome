@@ -25,7 +25,7 @@ import { alert, emptyState, fmtS, latencyChart, latencySpark, layout, linkBtn, m
 import { agentName, runIdentities, runName, shortRunName, SOURCE_SET_SQL } from "./run-labels.js";
 import { planCheckLabel, planCheckReason, plural } from "../prototypes/proto-b/check-labels.js";
 import { localDate } from "../calendar/business-days.js";
-import { dealDeadline, deadlineCountdown, deadlinePhrase, type DealDeadline, formatDealId, formatEvidenceSource, formatFindingLabel, formatStage } from "./queue-format.js";
+import { dealDeadline, deadlineCountdown, deadlinePhrase, type DealDeadline, formatDate, formatDealId, formatEvidenceSource, formatFindingLabel, formatStage } from "./queue-format.js";
 
 export const LATENCY_BUDGET_MS = 60_000;
 export const TASK_SPEND_CAP_USD = 6;
@@ -224,22 +224,29 @@ export interface DealVerdictInput {
   asOf: string;
 }
 
-/** Whether the top finding's rationale restates the verdict's own ROFR date, so the verdict shows its label instead. */
-function restatesDeadline(issueType: string, deadline: DealDeadline | null): boolean {
-  if (deadline?.kind === "rofr_true") return issueType === "T2" || issueType === "T4";
-  return deadline?.kind === "rofr" && issueType === "T2";
-}
-
 /** The rationale without the clauses that restate the verdict's own date, so that date is stated once. */
 function withoutDeadlineClauses(rationale: string, date: string | undefined): string {
-  const clauses = rationale.trim().split(/(?<=[;.])\s+/);
-  return (date ? clauses.filter((c) => !c.includes(date)) : clauses).join(" ").replace(/[;.]+$/, "");
+  // Findings use semicolons to separate independently useful facts. Drop only the
+  // clause which repeats the chosen deadline; its neighboring clauses remain the
+  // operator-facing explanation for the finding.
+  const clauses = rationale.trim().split(";").map((clause) => clause.trim()).filter(Boolean);
+  const [year, month, day] = date?.split("-") ?? [];
+  const monthNumber = Number(month);
+  const monthName = monthNumber ? new Intl.DateTimeFormat("en-US", { month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2026, monthNumber - 1, 1))) : "";
+  const dayNumber = Number(day);
+  const datePattern = date ? new RegExp([
+    date.replaceAll("-", "[-/]"),
+    formatDate(date).replace(" ", "\\s+"),
+    `${monthName}\\s+0?${dayNumber}(?:,?\\s+${year})?`,
+    `0?${monthNumber}[-/]0?${dayNumber}[-/](?:${year}|${year.slice(2)})`,
+  ].join("|"), "i") : null;
+  return clauses.filter((clause) => !datePattern?.test(clause)).join("; ").replace(/[.;]+$/, "");
 }
 
 /** A recorded-data summary: no new model output is generated for the queue verdict. */
 export function dealVerdict({ findings, needsHuman = false, deadline = null, asOf }: DealVerdictInput): string {
   const top = [...findings].sort((a, b) => severityRank(a.severity) - severityRank(b.severity))[0];
-  const summary = !top?.rationale || restatesDeadline(top.issue_type, deadline) ? "" : withoutDeadlineClauses(top.rationale, deadline?.date ?? undefined);
+  const summary = !top?.rationale ? "" : withoutDeadlineClauses(top.rationale, deadline?.date ?? undefined);
   const issue = summary || (top ? issueLabel(top.issue_type) : needsHuman ? "Needs a person to review" : "No issues found");
   if (!deadline) return issue;
   const tail = /^[A-Z](?![A-Z0-9])/.test(issue) ? `${issue.charAt(0).toLowerCase()}${issue.slice(1)}` : issue;
