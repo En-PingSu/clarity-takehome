@@ -79,6 +79,27 @@ describe("approval queue verdict", () => {
       .toBe("Closing window ends Dec 2 (2 business days left); ROFR ended 2026-10-18; Not closed; target close Nov 13 passed");
   });
 
+  it("recognizes recorded window phrasings and states a passed target close once", () => {
+    // D-027 in run-20261129T021151-184a84 (target close 2026-11-13).
+    const d027 = { severity: "high", issue_type: "T3", rationale: "ROFR ended 2026-10-18 (30 calendar days from 09-18 delivery); 45-day closing window ends 2026-12-02, 2 business days away. Not funded or closed; buyer awaiting committee sign-off." };
+    expect(dealVerdict({ findings: [d027], deadline: tc("2026-11-13"), asOf }))
+      .toBe("Closing window ends Dec 2 (2 business days left); ROFR ended 2026-10-18 (30 calendar days from 09-18 delivery); Not funded or closed; buyer awaiting committee sign-off; target close Nov 13 passed");
+    // D-H23 in holdout run-20261129T064707-b73d7f.
+    const dh23 = { severity: "high", issue_type: "T3", rationale: "8-calendar-day window ends 2026-12-02, 2 business days away; not closed." };
+    expect(dealVerdict({ findings: [dh23], deadline: tc("2026-12-11"), asOf })).toBe("Closing window ends Dec 2 (2 business days left); not closed");
+    // Recorded D-027 and D-011 rationales that already say their target close passed.
+    const stated = [
+      [{ severity: "high", issue_type: "T3", rationale: "ROFR ended 2026-10-18/19; 45-day window ends 2026-12-02/03, 2-3 business days away. Not funded; buyer awaiting committee sign-off. Target close 11-13 passed." }, "2026-11-13",
+        "Closing window ends Dec 2 (2 business days left); ROFR ended 2026-10-18/19; Not funded; buyer awaiting committee sign-off. Target close 11-13 passed"],
+      [{ severity: "high", issue_type: "T3", rationale: "ROFR ended 2026-09-04 (30 Business Days from 07-24). 90-day window ends 2026-12-03, 3 business days away; deal unclosed, funded_at none. Past target close 10-30." }, "2026-10-30",
+        "Closing window ends Dec 3 (3 business days left); ROFR ended 2026-09-04 (30 Business Days from 07-24). deal unclosed, funded_at none. Past target close 10-30"],
+    ] as const;
+    for (const [finding, close, expected] of stated) expect(dealVerdict({ findings: [finding], deadline: tc(close), asOf })).toBe(expected);
+    // A blackout window is not a closing deadline.
+    expect(dealVerdict({ findings: [{ severity: "high", issue_type: "T7", rationale: "Blackout window ends 2026-12-02; joinder missing." }], deadline: tc("2026-12-11"), asOf }))
+      .toBe("Target close Dec 11 (9 business days left); blackout window ends 2026-12-02; joinder missing");
+  });
+
   it("humanizes stored stage codes only in the displayed verdict", () => {
     expect(dealVerdict({ findings: [{ severity: "high", issue_type: "T6", rationale: "Form TR-1 missing at closing_docs" }], deadline: tc("2026-12-11"), asOf }))
       .toBe("Target close Dec 11 (9 business days left); form TR-1 missing at closing documents");

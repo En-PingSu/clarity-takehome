@@ -224,25 +224,30 @@ export interface DealVerdictInput {
   asOf: string;
 }
 
-/** The rationale without the clauses that restate the verdict's own date, so that date is stated once. */
-function withoutDeadlineClauses(rationale: string, date: string | undefined): string {
-  const clauses = rationale.trim().split(/(?<=[;.])\s+/);
-  const [year, month, day] = date?.split("-") ?? [];
+/** Matches a calendar date written in any of the recorded formats: ISO, "Dec 2", "December 2", "12-02" or "12/02/2026". */
+function datePattern(date: string): RegExp {
+  const [year, month, day] = date.split("-");
   const monthNumber = Number(month);
-  const monthName = monthNumber ? new Intl.DateTimeFormat("en-US", { month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2026, monthNumber - 1, 1))) : "";
+  const monthName = new Intl.DateTimeFormat("en-US", { month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2026, monthNumber - 1, 1)));
   const dayNumber = Number(day);
-  const datePattern = date ? new RegExp([
+  return new RegExp([
     `(?<!\\d)${date.replaceAll("-", "[-/]")}(?!\\d)`,
     `\\b${formatDate(date).replace(" ", "\\s+")}(?!\\d)`,
     `\\b${monthName}\\s+0?${dayNumber}(?!\\d)`,
-    `(?<!\\d)0?${monthNumber}[-/]0?${dayNumber}[-/](?:${year}|${year.slice(2)})(?!\\d)`,
-  ].join("|"), "i") : null;
-  return clauses.filter((clause) => !datePattern?.test(clause)).join(" ").replace(/[.;]+$/, "");
+    `(?<![\\d/-])0?${monthNumber}[-/]0?${dayNumber}(?:[-/](?:${year}|${year.slice(2)}))?(?!\\d|[-/]\\d)`,
+  ].join("|"), "i");
+}
+
+/** The rationale without the clauses that restate the verdict's own date, so that date is stated once. */
+function withoutDeadlineClauses(rationale: string, date: string | undefined): string {
+  const clauses = rationale.trim().split(/(?<=[;.])\s+/);
+  const pattern = date ? datePattern(date) : null;
+  return clauses.filter((clause) => !pattern?.test(clause)).join(" ").replace(/[.;]+$/, "");
 }
 
 /** A post-ROFR closing window named by the top finding outranks a later, or already passed, target close. */
 function findingDeadline(rationale: string | null, deadline: DealDeadline | null, asOf: string): DealDeadline | null {
-  const date = /\b\d+-day window ends(?: about)?\s+(\d{4}-\d{2}-\d{2})\b/i.exec(rationale ?? "")?.[1];
+  const date = /\b(?:(?:\d+-(?:calendar-)?day|post-ROFR)(?:\s+closing)?|closing)\s+window ends(?: about)?\s+~?(\d{4}-\d{2}-\d{2})\b/i.exec(rationale ?? "")?.[1];
   if (!date || date < asOf || (deadline?.date && deadline.date >= asOf && date >= deadline.date)) return deadline;
   return { kind: "closing_window", date };
 }
@@ -257,7 +262,7 @@ export function dealVerdict({ findings, needsHuman = false, deadline = null, asO
   const top = [...findings].sort((a, b) => severityRank(a.severity) - severityRank(b.severity))[0];
   const verdictDeadline = findingDeadline(top?.rationale ?? null, deadline, asOf);
   const summary = !top?.rationale ? "" : withoutDeadlineClauses(top.rationale, verdictDeadline?.date ?? undefined);
-  const passedTargetClose = verdictDeadline?.kind === "closing_window" && deadline?.kind === "target_close" && deadline.date && deadline.date < asOf
+  const passedTargetClose = verdictDeadline?.kind === "closing_window" && deadline?.kind === "target_close" && deadline.date && deadline.date < asOf && !datePattern(deadline.date).test(summary)
     ? `target close ${formatDate(deadline.date)} passed`
     : "";
   const issue = formatVerdictSummary([summary, passedTargetClose].filter(Boolean).join("; ")) || (top ? issueLabel(top.issue_type) : needsHuman ? "Needs a person to review" : "No issues found");
