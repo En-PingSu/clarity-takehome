@@ -336,11 +336,11 @@ export function latencyChart(points: { label: string; p50: number | null; p95: n
     const cx = left + slot * i + slot / 2;
     const p95 = p.p95 ?? 0;
     const over = p.p95 !== null && p.p95 > budgetMs;
-    const t = `${p.label}: p50 ${fmtS(p.p50)}, p95 ${fmtS(p.p95)}`;
+    const t = `${p.label.replace(/\n/g, " ")}: p50 ${fmtS(p.p50)}, p95 ${fmtS(p.p95)}`;
     const label = p.label.split("\n").map((line, j) => `<tspan x="${cx.toFixed(1)}" dy="${j ? 10 : 0}">${esc(line)}</tspan>`).join("");
     return `<g><title>${esc(t)}</title><rect class="bar soft${over ? " over" : ""}" x="${(cx - bw / 2).toFixed(1)}" y="${y(p95).toFixed(1)}" width="${bw.toFixed(1)}" height="${(y(0) - y(p95)).toFixed(1)}"></rect>${p.p50 !== null ? `<line class="tick" x1="${(cx - bw / 2).toFixed(1)}" x2="${(cx + bw / 2).toFixed(1)}" y1="${y(p.p50).toFixed(1)}" y2="${y(p.p50).toFixed(1)}"></line>` : ""}${showLabels ? `<text x="${cx.toFixed(1)}" y="${H - (p.label.includes("\n") ? 18 : 10)}" text-anchor="middle">${label}</text>` : ""}</g>`;
   }).join("");
-  const summary = points.map((p) => `${p.label} p95 ${fmtS(p.p95)}`).join("; ");
+  const summary = points.map((p) => `${p.label.replace(/\n/g, " ")} p95 ${fmtS(p.p95)}`).join("; ");
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`${caption}. Budget ${fmtS(budgetMs)}. ${summary || "No data"}`)}">
 <line class="ax" x1="${left}" x2="${W - right}" y1="${y(0)}" y2="${y(0)}"></line>${ticks}
 ${bars}

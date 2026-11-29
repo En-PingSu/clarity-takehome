@@ -32,19 +32,22 @@ const B_SYSTEMS = ["B", "B-mock"];
 const ISSUE_LABELS: Record<string, string> = {
   INJ: "Suspicious instruction",
   T1: "Transfer notice",
-  T2: "Required document",
-  T3: "Issuer approval",
-  T4: "ROFR deadline",
-  T5: "Accreditation",
-  T6: "Eligible buyer",
+  T2: "ROFR deadline near",
+  T3: "Closing window",
+  T4: "ROFR record wrong",
+  T5: "Missing required document",
+  T6: "Missing issuer document",
   T7: "Follow-up overdue",
-  T8: "Ownership evidence",
-  T9: "Transfer restriction",
-  T10: "Payment terms",
-  T11: "Identity / sanctions",
+  T8: "Unanswered question",
+  T9: "Issuer rule breach",
+  T10: "STA mismatch",
+  T11: "Terms changed after notice",
 };
 const OUTCOME_LABELS: Record<string, string> = {
   open: "Not reviewed",
+  attention: "Needs attention",
+  snooze: "Snoozed",
+  none: "No action",
   looks_ok: "Looks OK",
   needs_policy: "Needs policy check",
   needs_reading: "Needs document review",
@@ -133,12 +136,15 @@ const of = (a: number | string, b: number | string) => `${a}<span class="muted" 
 export async function bMonitorPage(db: Db, runId?: string | null): Promise<string> {
   const runs = await bRuns(db);
   const live = runs.filter((r) => r.system === "B");
-  const latest = runId ? await latestBRun(db, runId) : live[0] ?? runs[0];
+  const requested = runId ? await latestBRun(db, runId) : null;
+  const latest = requested?.system === "B" ? requested : live[0];
+  const mock = requested?.system === "B-mock" ? requested : null;
   const stats0 = latest ? await bRunStats(db, String(latest.run_id)) : null;
   const spent = live.reduce((s, r) => s + Number(r.cost), 0);
   const over = Boolean(stats0 && stats0.deal_p95_ms !== null && stats0.deal_p95_ms > LATENCY_BUDGET_MS);
   const rows = await Promise.all(live.map(async (r) => ({ r, s: await bRunStats(db, String(r.run_id)), lat: await dealLatencies(db, String(r.run_id)) })));
   const lede = `Pipeline monitor with issuer-policy search and per-deal memory. Latest run ${latest ? `<a href="/runs/${esc(latest.run_id)}" title="${esc(latest.run_id)}">${esc(runName(latest, live))}</a> · ${esc(agentName(String(latest.system)))}` : "none"}.`;
+  const mockNote = mock ? alert("info", `<a href="/runs/${esc(mock.run_id)}" title="${esc(mock.run_id)}">${esc(runName(mock, runs))}</a> is a scripted mock check with no model calls, so it is not part of this monitor; open its trace for its results.`) : "";
   const alerts: string[] = [];
   if (over) alerts.push(alert("warn", `<b>LATENCY</b> p95 per deal ${fmtS(stats0!.deal_p95_ms)} is over the ${LATENCY_BUDGET_MS / 1000} s budget (${stats0!.over_budget.length} deal(s) over: ${stats0!.over_budget.map(esc).join(", ")})`));
   if (spent > 0.8 * TASK_SPEND_CAP_USD) alerts.push(alert("warn", `<b>SPEND</b> B has spent $${spent.toFixed(2)} of its $${TASK_SPEND_CAP_USD} task cap`));
@@ -146,7 +152,7 @@ export async function bMonitorPage(db: Db, runId?: string | null): Promise<strin
   if (stats0 && !alerts.length) alerts.push(alert("ok", `<b>All clear.</b> p95 per deal inside the ${LATENCY_BUDGET_MS / 1000} s budget, every plan check dispositioned, spend inside the task cap.`, "status"));
   const chartRuns = [...rows].reverse().slice(-12);
   return layout("B monitor", `${pageHead({ label: agentName("B"), title: "Monitor", lede, aside: linkBtn("/b/queue", "Approval queue") })}
-${alerts.join("")}
+${mockNote}${alerts.join("")}
 ${stats0 ? `<section class="section" aria-labelledby="latest" style="margin-top:28px"><h2 id="latest" class="sr-only">Latest run</h2>
 ${stats([
     stat(fmtS(stats0.deal_p95_ms), `Slowest 5% per deal · typical ${fmtS(stats0.deal_p50_ms)} · budget ${LATENCY_BUDGET_MS / 1000} s`, over ? "crit" : "teal"),
@@ -164,7 +170,7 @@ ${stats([
 ${meter("B spend against the task cap", `$${spent.toFixed(2)} of $${TASK_SPEND_CAP_USD}`, spent, TASK_SPEND_CAP_USD)}
 ${meter("Plan checks dispositioned, latest run", `${stats0.dispositioned} of ${stats0.checks}`, stats0.dispositioned, Math.max(1, stats0.checks), { progress: true })}
 ${stats([stat(String(stats0.rescued_by_retry), "Rescued by the one retry"), stat(String(stats0.dropped), "Dropped after two rejections", stats0.dropped ? "crit" : "good"), stat(String(stats0.severity_set_by_code), "Severities set by code")])}
-<p class="small muted" style="margin:0">Spend counts B's recorded runs (not B-mock). The SPEND alert fires above 80% of the cap.</p>
+<p class="small muted" style="margin:0">Spend counts B's recorded runs (not mock checks). The SPEND alert fires above 80% of the cap.</p>
 </div></section>
 </div>` : emptyState(`No B runs loaded. <code>npm run agent -- --prototype proto-b --split dev</code> then <code>npm run db:load</code>.`)}
 <section class="section panel" aria-labelledby="bruns"><div class="panel-head"><h2 id="bruns">B runs</h2><span class="small muted">Expand a run for its per-deal chart, plan coverage and timings.</span></div>

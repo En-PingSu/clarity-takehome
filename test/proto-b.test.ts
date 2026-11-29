@@ -396,9 +396,9 @@ describe("proto-b pages", () => {
     const r = await runPrototype(PROTO_B_MOCK, { world, recorder: new Recorder({ sinks: [new D1Sink(db)], ids: sequentialIds("p") }), entities: dev, split: "dev", git_sha: "test", client: new MockModelClient(world) });
     const env = { DB: db };
     const get = async (p: string) => { const res = await handle(new Request(`http://x${p}`), env); expect(res.status, p).toBe(200); return res.text(); };
-    const mon = await get("/b");
-    expect(mon).toContain("Slowest 5%");
-    expect(mon).toContain("Plan checks dispositioned");
+    const mon = await get(`/b?run=${r.run_id}`);
+    expect(mon).toContain("is a scripted mock check with no model calls");
+    expect(mon).toContain("No B runs loaded.");
     const q = await get(`/b/queue?run=${r.run_id}&entity=deal:D-006`);
     expect(q).toContain("Alert preview");
     expect(q).toContain("Clause links");

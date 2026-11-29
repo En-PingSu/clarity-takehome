@@ -111,6 +111,19 @@ describe("visual system", () => {
     expect(await page("/b/queue")).toContain(`<option value="sent">approved / sent</option>`);
   });
 
+  it("keeps a requested B-mock run out of the B monitor and points to its trace instead", async () => {
+    const { db } = await buildSeedDb({ runs: DEMO_RUNS.filter((r) => r.path.includes("/holdout/") && /: B(-mock)?$/.test(r.why)) });
+    const mock = "run-20261129T064359-2e59dd";
+    const html = await (await handle(new Request(`http://x/b?run=${mock}`), { DB: db }, noFetch)).text();
+    expect(html).toContain(`<a href="/runs/${mock}" title="${mock}">Mock check · Holdout 2 (unseen) · Nov 29</a> is a scripted mock check with no model calls`);
+    expect(html).toContain(`title="run-20261129T064707-b73d7f">Holdout 2 (unseen) · Nov 29</a> · B · Deal monitor (submitted)`);
+    const table = html.slice(html.indexOf(`id="bruns"`));
+    expect(table).toContain("run-20261129T043359-5d503a");
+    expect(table).not.toContain(mock);
+    expect(table).not.toContain("run-20261129T042039-3d7df5");
+    expect(await (await handle(new Request("http://x/b"), { DB: db }, noFetch)).text()).not.toContain("scripted mock check");
+  });
+
   it("names each aborted or failed run on the monitor apart from its siblings", async () => {
     const { db } = await buildSeedDb({ runs: DEMO_RUNS.filter((r) => /^B b-v4.*visible-test/.test(r.why)) });
     const { results } = await db.prepare("SELECT run_id FROM runs WHERE system = 'B' AND split = 'visible-test' ORDER BY started_at").all<{ run_id: string }>();

@@ -52,7 +52,7 @@ export async function handle(req: Request, env: Env, deps: LiveDeps = defaultLiv
       return Response.json(snap);
     }
     if (req.method === "GET" && path === "/runs") return html(await runsPage(db));
-    if (req.method === "GET" && path === "/b") return html(await bMonitorPage(db, isDemo(env) ? DEMO_B_RUN_ID : null));
+    if (req.method === "GET" && path === "/b") return html(await bMonitorPage(db, url.searchParams.get("run") || (isDemo(env) ? DEMO_B_RUN_ID : null)));
     if (req.method === "GET" && path === "/b/queue") return html(await bQueuePage(db, { run: url.searchParams.get("run") || (isDemo(env) ? DEMO_B_RUN_ID : null), entity: url.searchParams.get("entity"), tour: url.searchParams.get("tour"), sort: url.searchParams.get("sort"), severity: url.searchParams.get("severity"), issue: url.searchParams.get("issue"), status: url.searchParams.get("status"), deal: url.searchParams.get("deal") }));
     if (req.method === "GET" && path === "/b/queue/deal") return html(await bDealPanes(db, url.searchParams.get("run") ?? "", url.searchParams.get("entity") ?? ""));
     let m = /^\/runs\/([\w-]+)$/.exec(path);

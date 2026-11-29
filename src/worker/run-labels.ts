@@ -21,7 +21,7 @@ export const SOURCE_SET_SQL = `(SELECT s.name FROM scorecards s WHERE s.name IN 
 export const agentName = (system: string) => {
   switch (system) {
     case "B": return "B · Deal monitor (submitted)";
-    case "B-mock": return "B · Deal monitor (saved-result comparison)";
+    case "B-mock": return "B · Mock check (scripted, no model calls)";
     case "A": return "A · Comparison (no policy search)";
     case "C": return "C · Compliance reviewer (fallback)";
     case "baseline": return "Rules baseline";
@@ -54,7 +54,7 @@ export function runName(run: RunIdentity, siblings: RunIdentity[] = []): string 
   const same = siblings.filter((x) => x.system === run.system && splitName(x) === splitName(run)).sort((a, b) => String(a.started_at).localeCompare(String(b.started_at)));
   const n = same.findIndex((x) => x.run_id === run.run_id);
   const ordinal = same.length > 1 && n >= 0 ? ` · run ${n + 1} of ${same.length}` : "";
-  return `${splitName(run)}${ordinal} · ${day(run.started_at)}`;
+  return `${run.system === "B-mock" ? "Mock check · " : ""}${splitName(run)}${ordinal} · ${day(run.started_at)}`;
 }
 
 /** Compact, still meaningful label for dense chart axes. */
@@ -62,6 +62,5 @@ export function shortRunName(run: RunIdentity, siblings: RunIdentity[] = []): st
   const same = siblings.filter((x) => x.system === run.system && splitName(x) === splitName(run)).sort((a, b) => String(a.started_at).localeCompare(String(b.started_at)));
   const n = same.findIndex((x) => x.run_id === run.run_id);
   const split = splitName(run).replace(/ \(unseen.*\)$/, "");
-  if (split === "Visible test" && same.length > 1 && n >= 0) return `Visible\n${n + 1} of ${same.length}`;
-  return split;
+  return same.length > 1 && n >= 0 ? `${split.replace(/ test$/, "")}\n${n + 1} of ${same.length}` : split;
 }

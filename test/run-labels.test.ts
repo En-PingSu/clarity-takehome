@@ -28,4 +28,16 @@ describe("reviewer-facing run names", () => {
     expect(runName(runs[1], runs)).toBe("Holdout 2 (unseen) · Nov 29");
     expect(shortRunName(runs[0], runs)).toBe("Holdout 1");
   });
+
+  it("numbers repeated runs on any split and names mock checks apart from real runs", () => {
+    const dev = [
+      { run_id: "d1", system: "B", split: "dev", started_at: "2026-11-28T01:00:00Z" },
+      { run_id: "d2", system: "B", split: "dev", started_at: "2026-11-28T02:00:00Z" },
+    ];
+    expect(shortRunName(dev[0], dev)).toBe("Development set\n1 of 2");
+    const real = { run_id: "h", system: "B", split: "holdout", source_set: "holdout-1-ts", started_at: "2026-11-29T04:33:59Z" };
+    const mock = { ...real, run_id: "m", system: "B-mock" };
+    expect(runName(mock, [real, mock])).toBe("Mock check · Holdout 1 (unseen, pre-registered) · Nov 29");
+    expect(runName(real, [real, mock])).toBe("Holdout 1 (unseen, pre-registered) · Nov 29");
+  });
 });
