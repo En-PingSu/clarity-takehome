@@ -14,8 +14,11 @@ import { DEMO_RUNS, buildSeedDb } from "../scripts/lib/demo-seed.js";
 import { REPO_ROOT } from "../src/world/load-node.js";
 
 const noFetch = { fetch: (async () => new Response(null, { status: 500 })) as typeof fetch, modelClient: () => { throw new Error("no model client on a page view"); } };
-/** Wording that never belongs on a page: the tooling's words, and the client company's name in the chrome. */
-const FORBIDDEN = /\b(firstmate|captain|crew|crewmate)\b/i;
+/**
+ * Wording that never belongs on a page: the build tooling's own words (base64 here, so the
+ * words stay out of the repository's source as well as its pages).
+ */
+const FORBIDDEN = new RegExp(`\\b(${Buffer.from("Zmlyc3RtYXRlfGNhcHRhaW58Y3Jld3xjcmV3bWF0ZQ==", "base64").toString()})\\b`, "i");
 
 function luminance(hex: string): number {
   const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
