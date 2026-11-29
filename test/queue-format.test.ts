@@ -21,7 +21,7 @@ describe("approval queue verdict", () => {
       ],
       deadline: { kind: "rofr", date: "2026-12-02" },
       asOf,
-    })).toBe("ROFR deadline Dec 2 (2 business days left); issuer hasn't acknowledged");
+    })).toBe("ROFR ends Dec 2 (2 business days left); issuer hasn't acknowledged");
   });
 
   it("gives a deal without findings the neutral date, never a countdown or overdue", () => {
@@ -81,7 +81,7 @@ describe("approval queue deadline on the rendered page", () => {
     expect(verdict(html)).toMatch(/^ROFR really ends Dec 9 \(7 business days left\);/);
     expect(verdict(await page("D-018"))).toBe("Closed; no issues found");
     expect(verdict(await page("D-010"))).toBe("Target close Dec 9; no issues found");
-    expect(html).toContain("ROFR really ends Dec 9 (7 business days left)</span>");
+    expect(html).toContain(">7 business days left</span>");
   });
 });
 

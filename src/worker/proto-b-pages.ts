@@ -25,7 +25,7 @@ import { alert, emptyState, fmtS, latencyChart, latencySpark, layout, linkBtn, m
 import { agentName, runIdentities, runName, shortRunName, SOURCE_SET_SQL } from "./run-labels.js";
 import { planCheckLabel, planCheckReason, plural } from "../prototypes/proto-b/check-labels.js";
 import { localDate } from "../calendar/business-days.js";
-import { dealDeadline, deadlinePhrase, type DealDeadline, formatDealId, formatEvidenceSource, formatFindingLabel, formatStage } from "./queue-format.js";
+import { dealDeadline, deadlineCountdown, deadlinePhrase, type DealDeadline, formatDealId, formatEvidenceSource, formatFindingLabel, formatStage } from "./queue-format.js";
 
 export const LATENCY_BUDGET_MS = 60_000;
 export const TASK_SPEND_CAP_USD = 6;
@@ -231,7 +231,8 @@ export function dealVerdict({ findings, needsHuman = false, deadline = null, asO
   const issue = summary || (top ? issueLabel(top.issue_type) : needsHuman ? "Needs a person to review" : "No issues found");
   if (!deadline) return issue;
   const tail = /^[A-Z](?![A-Z0-9])/.test(issue) ? `${issue.charAt(0).toLowerCase()}${issue.slice(1)}` : issue;
-  return `${deadlinePhrase(deadline, asOf, findings.length > 0)}; ${tail}`;
+  const facts = tail.replace(/(?:true )?ROFR end \d{4}-\d{2}-\d{2},? \d+ business days? away;?\s*/i, "").trim().replace(/^;\s*/, "");
+  return facts ? `${deadlinePhrase(deadline, asOf, findings.length > 0)}; ${facts}` : deadlinePhrase(deadline, asOf, findings.length > 0);
 }
 
 export async function bDealPanes(db: Db, runId: string, entity: string): Promise<string> {
@@ -345,7 +346,7 @@ export async function bQueuePage(db: Db, opts: { run?: string | null; entity?: s
     const deal = w.deal(String(e.entity));
     const issuer = deal ? w.issuer(deal.issuer_id)?.name ?? "" : "";
     const deadline = dealDeadline(deal, logs.filter((l) => l.entity === String(e.entity) && l.kind === "memory").map((l) => l.data));
-    return { entity: String(e.entity), status: String(e.status), draft_statuses: e.draft_statuses ? String(e.draft_statuses).split(",") : [], pending: Number(e.pending), findings: Number(e.findings), critical: Number(e.critical), top_severity: e.top_severity ? String(e.top_severity) : null, top_issue: e.top_issue ? String(e.top_issue) : null, deal: id, issuer, deadline: deadline?.date ?? null, deadline_label: deadline ? deadlinePhrase(deadline, asOf, Number(e.findings) > 0) : null, needs_human: human.has(String(e.entity)) };
+    return { entity: String(e.entity), status: String(e.status), draft_statuses: e.draft_statuses ? String(e.draft_statuses).split(",") : [], pending: Number(e.pending), findings: Number(e.findings), critical: Number(e.critical), top_severity: e.top_severity ? String(e.top_severity) : null, top_issue: e.top_issue ? String(e.top_issue) : null, deal: id, issuer, deadline: deadline?.date ?? null, deadline_label: deadline ? deadlineCountdown(deadline, asOf, Number(e.findings) > 0) : null, needs_human: human.has(String(e.entity)) };
   });
   const shown = filterQueueItems(all, opts);
   const critical = shown.find((e) => e.top_severity === "critical") ?? all.find((e) => e.top_severity === "critical");

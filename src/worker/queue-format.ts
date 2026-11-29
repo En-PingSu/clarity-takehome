@@ -78,7 +78,7 @@ export interface DealDeadline {
 
 const DEADLINE_PREFIX: Record<Exclude<DealDeadline["kind"], "closed">, string> = {
   rofr_true: "ROFR really ends",
-  rofr: "ROFR deadline",
+  rofr: "ROFR ends",
   target_close: "Target close",
 };
 
@@ -111,4 +111,14 @@ export function deadlinePhrase(deadline: DealDeadline, asOf: IsoDate, open: bool
   if (deadline.date === asOf) return `${head} (due today)`;
   const days = Math.max(businessDaysUntil(asOf, deadline.date), 1);
   return `${head} (${days} business day${days === 1 ? "" : "s"} left)`;
+}
+
+export function deadlineCountdown(deadline: DealDeadline, asOf: IsoDate, open: boolean): string {
+  if (deadline.kind === "closed" || !deadline.date) return "Closed";
+  const head = `${DEADLINE_PREFIX[deadline.kind]} ${formatDate(deadline.date)}`;
+  if (!open) return head;
+  if (deadline.date < asOf) return deadline.kind === "target_close" ? `${head} · overdue` : "Overdue";
+  if (deadline.date === asOf) return "Due today";
+  const days = Math.max(businessDaysUntil(asOf, deadline.date), 1);
+  return `${days} business day${days === 1 ? "" : "s"} left`;
 }
