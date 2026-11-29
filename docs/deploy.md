@@ -4,7 +4,7 @@ This runbook puts the demo on `workers.dev`, at `https://clarity-takehome-demo.e
 
 What a visitor gets:
 - **Replay, for anyone.** These pages read recorded runs seeded into D1 and never call a model:
-  - `/b/queue`: B's three-column approval queue;
+  - `/b/queue`: B's approval queue;
   - `/b`: B's monitor;
   - `/runs/<id>`: the trace of a run, and `/replay/<id>` to step through it;
   - `/monitor` and `/scorecard`.

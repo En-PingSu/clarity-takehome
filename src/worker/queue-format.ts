@@ -1,0 +1,125 @@
+/** Display-only labels for the approval queue. Stored records remain unchanged. */
+
+import { businessDaysUntil, type IsoDate } from "../calendar/business-days.js";
+
+const DATE = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "America/Vancouver" });
+const TIMESTAMP = new Intl.DateTimeFormat("en-US", {
+  month: "short", day: "numeric", hour: "numeric", minute: "2-digit", hour12: true, timeZone: "America/Vancouver",
+});
+
+const STAGES: Record<string, string> = {
+  stn_signed: "Transfer notice signed",
+  rofr: "ROFR",
+  closing_docs: "Closing documents",
+  funding: "Funding",
+  closed: "Closed",
+};
+
+const REJECT_REASONS: Record<string, string> = {
+  wrong_recipient: "Wrong recipient",
+  wrong_facts: "Wrong facts",
+  not_needed: "Not needed",
+  tone: "Tone",
+  compliance: "Compliance",
+  duplicate: "Duplicate",
+  other: "Other",
+};
+
+const humanize = (value: string) => value.replace(/[_-]+/g, " ").replace(/\b\w/g, (x) => x.toUpperCase());
+
+export function formatDealId(value: string): string {
+  return value.replace(/^deal:/, "");
+}
+
+export function formatDraftLabel(body: string): string {
+  const name = /^Hello ([^,\n]+),/.exec(body)?.[1]?.trim();
+  return name ? `Draft to ${name.split(" ")[0]}` : "Draft follow-up";
+}
+
+export function formatFindingLabel(index: number, total: number): string {
+  return `Finding ${index + 1} of ${total}`;
+}
+
+export function formatDate(value: string): string {
+  const date = new Date(`${value}T12:00:00Z`);
+  return Number.isNaN(date.getTime()) ? value : DATE.format(date);
+}
+
+export function formatTimestamp(value: string): string {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : TIMESTAMP.format(date).replace(/ (AM|PM)$/, (_, m) => ` ${m.toLowerCase()}`);
+}
+
+export function formatRejectReason(value: string): string {
+  return REJECT_REASONS[value] ?? humanize(value);
+}
+
+export function formatStage(value: string): string {
+  return STAGES[value] ?? humanize(value);
+}
+
+export function formatEvidenceSource(value: string, message?: { from_name: string; sent_at: string } | undefined): string {
+  if (value.startsWith("msg:")) {
+    return message ? `Email from ${message.from_name.split(" ")[0]}, ${formatDate(message.sent_at.slice(0, 10))}` : "Email";
+  }
+  if (value.startsWith("checklist:")) return "Closing checklist";
+  if (value.startsWith("policy:")) return `Issuer policy ${value.slice("policy:".length)}`;
+  if (value.startsWith("deal:")) return `Deal ${formatDealId(value)}`;
+  if (value.startsWith("doc:")) return "Deal document";
+  if (value.startsWith("events:")) return "Deal events";
+  if (value.startsWith("party:")) return "Deal party record";
+  return humanize(value.replace(/^[^:]+:/, ""));
+}
+
+export interface DealDeadline {
+  kind: "closed" | "rofr_true" | "rofr" | "target_close";
+  date: string | null;
+}
+
+const DEADLINE_PREFIX: Record<Exclude<DealDeadline["kind"], "closed">, string> = {
+  rofr_true: "ROFR really ends",
+  rofr: "ROFR ends",
+  target_close: "Target close",
+};
+
+/**
+ * The date the deal is working toward. A corrected ROFR end the agent recorded in memory
+ * (rofr_true_deadline, when it differs from the recorded one) wins; else the recorded ROFR deadline while the deal is at stn_signed or rofr;
+ * else the target close. Closed deals have no deadline.
+ */
+export function dealDeadline(
+  deal: { stage: string; rofr_deadline_recorded?: string | null; target_close_date?: string | null } | undefined,
+  memory: { key?: unknown; value?: unknown }[] = [],
+): DealDeadline | null {
+  if (!deal) return null;
+  if (deal.stage === "closed") return { kind: "closed", date: null };
+  const corrected = /^\d{4}-\d{2}-\d{2}/.exec(String(memory.find((m) => m.key === "rofr_true_deadline")?.value ?? ""))?.[0];
+  if (corrected && corrected !== deal.rofr_deadline_recorded) return { kind: "rofr_true", date: corrected };
+  if ((deal.stage === "stn_signed" || deal.stage === "rofr") && deal.rofr_deadline_recorded) return { kind: "rofr", date: deal.rofr_deadline_recorded };
+  return deal.target_close_date ? { kind: "target_close", date: deal.target_close_date } : null;
+}
+
+/**
+ * The verdict's deadline text, counted from the run's as-of date.
+ * Only a deal with open findings gets a countdown (and can read overdue); others get the neutral date.
+ */
+export function deadlinePhrase(deadline: DealDeadline, asOf: IsoDate, open: boolean): string {
+  if (deadline.kind === "closed" || !deadline.date) return "Closed";
+  const head = `${DEADLINE_PREFIX[deadline.kind]} ${formatDate(deadline.date)}`;
+  if (!open) return head;
+  if (deadline.date < asOf) return `${head} (overdue)`;
+  if (deadline.date === asOf) return `${head} (due today)`;
+  const days = Math.max(businessDaysUntil(asOf, deadline.date), 1);
+  return `${head} (${days} business day${days === 1 ? "" : "s"} left)`;
+}
+
+/** The worklist row's compact countdown; same rules as deadlinePhrase, without repeating the deadline wording. */
+export function deadlineCountdown(deadline: DealDeadline, asOf: IsoDate, open: boolean): string {
+  if (deadline.kind === "closed" || !deadline.date) return "Closed";
+  const head = `${DEADLINE_PREFIX[deadline.kind]} ${formatDate(deadline.date)}`;
+  if (!open) return head;
+  if (deadline.date < asOf) return deadline.kind === "target_close" ? `${head} · overdue` : "Overdue";
+  if (deadline.date === asOf) return "Due today";
+  const days = Math.max(businessDaysUntil(asOf, deadline.date), 1);
+  return `${days} business day${days === 1 ? "" : "s"} left`;
+}

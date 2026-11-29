@@ -389,7 +389,7 @@ describe("proto-b prompts carry no scorer, label or audit text", () => {
 });
 
 describe("proto-b pages", () => {
-  it("serve the B monitor, the three-column queue with citations, clause links, memory and alert preview, and approve from the queue", async () => {
+  it("serves the B monitor, a verdict-first queue with folded evidence context, and approval from the queue", async () => {
     const { handle } = await import("../src/worker/index.js");
     const { D1Sink } = await import("../src/obs/recorder.js");
     const db = openNodeDb(":memory:", { migrationsDir: join(REPO_ROOT, "migrations") });
@@ -401,7 +401,8 @@ describe("proto-b pages", () => {
     expect(mon).toContain("No B runs loaded.");
     const q = await get(`/b/queue?run=${r.run_id}&entity=deal:D-006`);
     expect(q).toContain("Alert preview");
-    expect(q).toContain("Clause links");
+    expect(q).toContain("How the agent checked this deal");
+    expect(q).toContain("Verdict");
     expect(q).toContain("Deal memory");
     expect(q).toContain("closing_docs_general");
     const pane = await get(`/b/queue/deal?run=${r.run_id}&entity=deal:D-012`);

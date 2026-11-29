@@ -385,10 +385,11 @@ The key is read only from the file named by `CLARITY_ENV_FILE`. It is never prin
 - The whole-policy-in-context ablation and a Haiku column were not run (budget).
 
 **Pages.**
-- `/b/queue` is a three-column approval queue:
-  - deals on the left, sorted by top severity, then pending drafts, then deadline; a form above the list filters by deal or issuer, severity, issue type and draft status, and sorts by urgency, deadline or deal (all as URL parameters);
-  - the selected deal in the middle: drafts with approve, edit, reject and snooze (through the shared approval transaction), and findings with evidence and a citations panel that shows the cited section with the quote highlighted;
-  - on the right, the cited clauses' one-hop links from the `policy_links` table, the plan's checks with their dispositions, the deal's memory with trust badges, and a preview of the alert.
+- `/b/queue` is the approval queue, read top to bottom one deal at a time:
+  - deals on the left, sorted by top severity, then pending drafts, then deadline, each with its deadline status counted from the run's as-of date; a form above the list filters by deal or issuer, severity, issue type and draft status, and sorts by urgency, deadline or deal (all as URL parameters);
+  - for the selected deal: a one-sentence verdict with its deadline, then the findings, each with its evidence and the cited section with the quote highlighted and one line naming the clause's one-hop link from the `policy_links` table, then the drafts with approve, edit, reject and snooze (through the shared approval transaction);
+  - a collapsed section at the bottom, "How the agent checked this deal", holds the plan's checks with their dispositions, the deal's memory with trust badges, and a preview of the alert;
+  - IDs, source labels, timestamps, reject reasons and stage names are shown in readable form, with the raw value in a tooltip.
 - `/b` is B's monitor:
   - p50 and p95 per deal against the 60 s budget, with a chart per run and a LATENCY alert when exceeded;
   - p50 and p95 per model call;
