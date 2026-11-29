@@ -14,7 +14,8 @@
  *   3. the Turnstile token is verified server side with TURNSTILE_SECRET (403);
  *   4. the passcode matches DEMO_PASSCODE, compared in constant time (403);
  *   5. the deal is one of the bundled world's deals and the prototype is one of
- *      LIVE_PROTOTYPES (400); for B, the seeded D1 clause index is present (503);
+ *      LIVE_PROTOTYPES (400); for B, live B is on (LIVE_B_ENABLED, 403) and the seeded
+ *      D1 clause index is present (503);
  *   6. this month's live spend plus this run's cap stays within MONTHLY_SPEND_CAP_USD (429);
  *   7. one unit of today's live-run counter is taken, within DAILY_LIVE_RUN_LIMIT (429).
  * Only then is a model client built from ANTHROPIC_API_KEY, and the run's own cap is
@@ -23,8 +24,11 @@
  * the gate. Drafts the run proposes go to the approval queue like any
  * other; the outbox stays a mock.
  *
- * The live prototype is B by default (LIVE_PROTOTYPE = "proto-b"); a visitor who passes the
- * gate can also pick A (proto-a, proto-a-haiku) on the form. B runs here over the Worker's D1
+ * The live prototype is B by default (LIVE_PROTOTYPE = "proto-b" sets the form's default); a
+ * visitor who passes the gate can also pick A (proto-a, proto-a-haiku) on the form.
+ * LIVE_B_ENABLED = "false" switches live B off: the form drops proto-b and defaults to
+ * proto-a, and a posted proto-b is refused (403) in step 5, before the spend and daily
+ * checks; A stays on. Unset or any other value leaves B on. B runs here over the Worker's D1
  * binding: live-b.ts opens B's clause index on D1 (loaded by the seed) instead of the
  * in-memory node:sqlite that Node runs use. That adapter came after the freeze; the parity
  * check is in docs/deploy.md.
@@ -45,6 +49,7 @@ export interface DemoEnv {
   DEMO_MODE?: string;
   LIVE_RUNS?: string;
   LIVE_PROTOTYPE?: string;
+  LIVE_B_ENABLED?: string;
   DEMO_PASSCODE?: string;
   TURNSTILE_SECRET?: string;
   TURNSTILE_SITE_KEY?: string;
@@ -68,9 +73,10 @@ export const defaultLiveDeps = (): LiveDeps => ({
   modelClient: (apiKey) => new Anthropic({ apiKey }),
 });
 
+export const LIVE_B_ID = "proto-b";
 /** Prototypes a live run may use, each built over this request's D1 binding. B is the default. */
-export const LIVE_PROTOTYPES: Record<string, (db: Db) => Prototype> = { "proto-b": liveB, [PROTO_A.id]: () => PROTO_A, [PROTO_A_HAIKU.id]: () => PROTO_A_HAIKU };
-export const DEFAULT_LIVE_PROTOTYPE = "proto-b";
+export const LIVE_PROTOTYPES: Record<string, (db: Db) => Prototype> = { [LIVE_B_ID]: liveB, [PROTO_A.id]: () => PROTO_A, [PROTO_A_HAIKU.id]: () => PROTO_A_HAIKU };
+export const DEFAULT_LIVE_PROTOTYPE = LIVE_B_ID;
 export const SITEVERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 export const TURNSTILE_ACTION = "live-run";
 export const LIVE_COUNTER = "live_runs"; // the monitor's "Live runs today" tile reads this counter
@@ -91,8 +97,10 @@ export interface LiveConfig {
   on: boolean;
   /** Why live runs are off, when they are. Names settings, never values. */
   off_reason: string | null;
-  /** The default live prototype's id (LIVE_PROTOTYPE). */
+  /** The default live prototype's id (LIVE_PROTOTYPE; proto-a when it names B and live B is off). */
   prototype: string | null;
+  /** Whether live B runs are allowed (LIVE_B_ENABLED is not "false"). */
+  b_enabled: boolean;
   daily_limit: number;
   monthly_cap_usd: number;
   run_cap_usd: number;
@@ -104,15 +112,16 @@ export function liveConfig(env: DemoEnv): LiveConfig {
   const monthly = positive(env.MONTHLY_SPEND_CAP_USD, 25);
   const run = positive(env.RUN_SPEND_CAP_USD, 0.5);
   const fails = positive(env.LIVE_AUTH_FAIL_LIMIT, 30);
+  const b_enabled = env.LIVE_B_ENABLED !== "false";
   const wanted = env.LIVE_PROTOTYPE?.trim() || DEFAULT_LIVE_PROTOTYPE;
-  const prototype = LIVE_PROTOTYPES[wanted] ? wanted : null;
+  const prototype = !Object.hasOwn(LIVE_PROTOTYPES, wanted) ? null : wanted === LIVE_B_ID && !b_enabled ? PROTO_A.id : wanted;
   const missing = (["DEMO_PASSCODE", "TURNSTILE_SECRET", "TURNSTILE_SITE_KEY", "ANTHROPIC_API_KEY"] as const).filter((k) => !env[k] || env[k]!.startsWith("FILL-IN"));
   let off: string | null = null;
   if (env.LIVE_RUNS !== "on") off = "LIVE_RUNS is not \"on\"";
   else if (missing.length) off = `not set: ${missing.join(", ")}`;
   else if (daily === null || monthly === null || run === null || fails === null) off = "a cap (DAILY_LIVE_RUN_LIMIT, MONTHLY_SPEND_CAP_USD, RUN_SPEND_CAP_USD, LIVE_AUTH_FAIL_LIMIT) is not a number above 0";
   else if (!prototype) off = `LIVE_PROTOTYPE must be one of ${Object.keys(LIVE_PROTOTYPES).join(", ")}`;
-  return { on: off === null, off_reason: off, prototype, daily_limit: daily ?? 0, monthly_cap_usd: monthly ?? 0, run_cap_usd: run ?? 0, auth_fail_limit: fails ?? 0 };
+  return { on: off === null, off_reason: off, prototype, b_enabled, daily_limit: daily ?? 0, monthly_cap_usd: monthly ?? 0, run_cap_usd: run ?? 0, auth_fail_limit: fails ?? 0 };
 }
 
 /** Constant-time comparison: both sides are hashed to 32 bytes first, so neither length nor content leaks through timing. */
@@ -170,13 +179,13 @@ export async function livePage(db: Db, env: DemoEnv): Promise<Response> {
     return page("Live run", `<h1>Live run</h1><p>Live runs are <b>off</b>. Everything on this site is a recorded run, replayed from D1 with no model calls.</p>
 <p>Start with the <a href="/b/queue">B approval queue</a>, the <a href="/b">B monitor</a>, the <a href="/monitor">monitor</a> or any <a href="/runs">run trace</a>.</p>${limits}`, 200);
   }
-  const options = Object.entries(LIVE_PROTOTYPES).map(([id, make]) => {
+  const options = Object.entries(LIVE_PROTOTYPES).filter(([id]) => cfg.b_enabled || id !== LIVE_B_ID).map(([id, make]) => {
     const p = make(db);
     return `<option value="${esc(id)}"${id === cfg.prototype ? " selected" : ""}>${esc(p.system)} (${esc(id)}, ${esc(p.model)}, prompt ${esc(p.prompt_version)})</option>`;
   }).join("");
   return page("Live run", `<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <h1>Live run</h1>
-<p>Runs one prototype on one deal with real model calls: B (the submission) by default, or A. It needs the demo passcode. It takes up to a minute; the trace opens when it ends, and B's run opens in the B queue at <code>/b/queue?run=&lt;run id&gt;</code>.</p>
+<p>Runs one prototype on one deal with real model calls: ${cfg.b_enabled ? "B (the submission) by default, or A" : "A (live B is switched off on this deployment)"}. It needs the demo passcode. It takes up to a minute; the trace opens when it ends, and B's run opens in the B queue at <code>/b/queue?run=&lt;run id&gt;</code>.</p>
 ${limits}
 <form method="post" action="/live/run" class="card">
 <div class="row"><label>Prototype <select name="prototype">${options}</select></label>
@@ -205,6 +214,7 @@ export async function liveRun(req: Request, db: Db, env: DemoEnv, deps: LiveDeps
   const protoId = String(form.get("prototype") ?? "") || cfg.prototype!;
   const make = Object.hasOwn(LIVE_PROTOTYPES, protoId) ? LIVE_PROTOTYPES[protoId] : null;
   if (!make) return refuse(400, "Unknown prototype.");
+  if (protoId === LIVE_B_ID && !cfg.b_enabled) return refuse(403, "Live B is switched off on this deployment; recorded B runs still replay.");
   if (make === liveB && !(await bIndexSeeded(db, world))) return refuse(503, "The demo database is not seeded: B's clause index (policy_sections) is missing. Run the seed (docs/deploy.md step 2.5).");
   const spent = await liveSpendSince(db, monthStart(day));
   if (spent + cfg.run_cap_usd > cfg.monthly_cap_usd) return refuse(429, `This month's live spend ($${spent.toFixed(2)}) plus one run's cap would pass the $${cfg.monthly_cap_usd} monthly cap.`);

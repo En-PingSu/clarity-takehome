@@ -1,5 +1,5 @@
 /**
- * Write the demo's D1 seed as one SQL file (docs/deploy.md, step 5):
+ * Write the demo's D1 seed as one SQL file (docs/deploy.md, step 2.5):
  *
  *   npm run demo:seed -- --out .wrangler/demo-seed.sql
  *   npx wrangler d1 execute clarity-demo --env demo --remote --file .wrangler/demo-seed.sql

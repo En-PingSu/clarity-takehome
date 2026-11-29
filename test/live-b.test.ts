@@ -140,4 +140,28 @@ describe("live gate runs B", () => {
     }
     expect(await shown(env(db, { DEMO_MODE: undefined }))).toEqual({ queue: live, monitor: live }); // local mode: newest B run, as before
   });
+
+  it("switches live B off with LIVE_B_ENABLED=\"false\": no proto-b on the form, a proto-b post refused 403, A still runs", async () => {
+    const db = await seeded();
+    const off = env(db, { LIVE_B_ENABLED: "false" });
+    const page = await (await handle(new Request("http://x/live"), off, deps().deps)).text();
+    expect(page).not.toMatch(/<option value="proto-b"/);
+    expect(page).toMatch(/<option value="proto-a" selected>/);
+    const b = deps();
+    const refused = await handle(post({ prototype: "proto-b" }), off, b.deps);
+    expect(refused.status).toBe(403);
+    expect(await refused.text()).toMatch(/live B is switched off/i);
+    expect(b.keys).toEqual([]);
+    expect(await dailyCount(db, LIVE_COUNTER)).toBe(0);
+    const system = async (r: Response) => (await db.prepare("SELECT system FROM runs WHERE run_id = ?").bind(r.headers.get("location")!.slice("/runs/".length)).first<{ system: string }>())!.system;
+    const dflt = await handle(post({}), off, deps().deps);
+    expect(dflt.status).toBe(303);
+    expect(await system(dflt)).toBe("A");
+    const a = await handle(post({ prototype: "proto-a" }), off, deps().deps);
+    expect(a.status).toBe(303);
+    expect(await system(a)).toBe("A");
+    const on = await handle(post({ prototype: "proto-b" }), env(db), deps().deps);
+    expect(on.status).toBe(303);
+    expect(await system(on)).toBe("B");
+  });
 });

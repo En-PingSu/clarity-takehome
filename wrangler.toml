@@ -49,6 +49,10 @@ LIVE_RUNS = "on"
 # The default prototype for a live run: proto-b (B over D1, src/worker/live-b.ts). The form
 # also offers proto-a and proto-a-haiku.
 LIVE_PROTOTYPE = "proto-b"
+# The off switch for live B: "false" drops proto-b from the form (which then defaults to
+# proto-a) and refuses a posted proto-b with 403; recorded B runs still replay and A stays on.
+# Unset or any other value leaves live B on.
+LIVE_B_ENABLED = "true"
 # The Turnstile widget's site key (public; widget clarity-demo, Managed, hostname
 # enpingsu555.workers.dev). The secret key goes in
 # `wrangler secret put TURNSTILE_SECRET --env demo`, never here.

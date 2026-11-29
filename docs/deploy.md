@@ -147,6 +147,7 @@ Replay keeps working in every case.
 
 - **Fastest, no redeploy:** run `npx wrangler secret delete DEMO_PASSCODE --env demo`. With a secret missing the gate is closed, so no model client is built. Put the secret back to turn live runs on again.
 - **Lasting:** set `LIVE_RUNS = "off"` under `[env.demo.vars]`, then redeploy (step 2.6).
+- **Live B only:** set `LIVE_B_ENABLED = "false"` under `[env.demo.vars]`, then redeploy (step 2.6). The form drops `proto-b` and defaults to `proto-a`, a posted `proto-b` is refused with 403, and A keeps serving live runs. Recorded B runs still replay.
 - **Outer:** revoke the key in the Anthropic Console.
 
 ## Roll back
@@ -192,6 +193,7 @@ The holdout deals are not in the bundled world. On a holdout run's queue page (`
 | Limit | Where | Value | What happens |
 |---|---|---|---|
 | Kill switch | `LIVE_RUNS` var, or any secret missing | `"on"` | Off means replay only, and no model client is ever built |
+| Live B switch | `LIVE_B_ENABLED` var | `"true"` | `"false"` removes `proto-b` from the form and refuses a posted `proto-b` (403) before any spend or daily check; A stays on |
 | Turnstile | `TURNSTILE_SECRET`, siteverify on the server | one token per attempt | No token, a failed check or a missing or wrong action is refused (403) before the passcode is checked; this does not count as a failed attempt |
 | Passcode | `DEMO_PASSCODE`, compared in constant time (SHA-256 of both sides, XOR) | one shared phrase | A wrong passcode is refused (403) |
 | Failed attempts | `LIVE_AUTH_FAIL_LIMIT` | 30 per UTC day | Counts wrong passcodes sent with a valid Turnstile token. At the limit, live runs lock until the next UTC day (429) |
@@ -211,7 +213,7 @@ More details:
   - D1: 5 million rows read and 100,000 rows written a day.
   - The seed writes about 25,000 rows, plus index and FTS writes, once.
   - The largest pages, such as a 1,300-event trace, may pass 10 ms of CPU. If a page returns error 1102, the Workers Paid plan ($5 a month) raises the limit to 30 s.
-- **Which prototype runs live.** `LIVE_PROTOTYPE` sets the form's default, `proto-b`. The form also offers `proto-a` and `proto-a-haiku`. Every choice goes through the same gate and caps.
+- **Which prototype runs live.** `LIVE_PROTOTYPE` sets only the form's default, `proto-b`. The form also offers `proto-a` and `proto-a-haiku`. `LIVE_B_ENABLED = "false"` takes `proto-b` off the form and the gate; the default then falls back to `proto-a`. Every choice goes through the same gate and caps.
 
 ## B in the Worker: the deployment adapter (changed after the freeze)
 
@@ -236,6 +238,6 @@ The query builder, the ranking SQL, the prompts, the tools, the plan and the bud
 | Same query set, plus first requests, on **wrangler's local D1** (workerd's SQLite, as deployed) | `npm run b:parity` | **not run yet.** Local D1 cannot start inside the Claude Code sandbox (`listen EPERM 127.0.0.1`). The operator runs it from their own shell |
 | The 31 real agreements (2,156 sections) in both indexes, with their question queries | `CLARITY_REALISM_DIR=<realism folder> npm run b:parity` | **not run yet.** The agreements are outside the repo and were not available in the build session. The operator runs it where the realism folder exists |
 
-**To finish the parity check,** run `npm run b:parity` (and the `CLARITY_REALISM_DIR` form) from your own shell before turning live runs on. It writes `.wrangler/b-d1-parity.json` and exits 1 on any difference. If it fails, set `LIVE_PROTOTYPE = "proto-a"` and redeploy: B stays replay-only and A serves live runs.
+**To finish the parity check,** run `npm run b:parity` (and the `CLARITY_REALISM_DIR` form) from your own shell before turning live runs on. It writes `.wrangler/b-d1-parity.json` and exits 1 on any difference. If it fails, set `LIVE_B_ENABLED = "false"` and redeploy: B stays replay-only and A serves live runs.
 
 The holdout replay of B (`scripts/replay-first-requests.ts` on a holdout bundle) needs the holdout world, which is not in this repo, so it was not run.
