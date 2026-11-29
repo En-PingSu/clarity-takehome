@@ -100,7 +100,7 @@ export function dealDeadline(
 }
 
 /**
- * Deadline text shared by the verdict and the worklist, counted from the run's as-of date.
+ * The verdict's deadline text, counted from the run's as-of date.
  * Only a deal with open findings gets a countdown (and can read overdue); others get the neutral date.
  */
 export function deadlinePhrase(deadline: DealDeadline, asOf: IsoDate, open: boolean): string {
@@ -113,6 +113,7 @@ export function deadlinePhrase(deadline: DealDeadline, asOf: IsoDate, open: bool
   return `${head} (${days} business day${days === 1 ? "" : "s"} left)`;
 }
 
+/** The worklist row's compact countdown; same rules as deadlinePhrase, without repeating the deadline wording. */
 export function deadlineCountdown(deadline: DealDeadline, asOf: IsoDate, open: boolean): string {
   if (deadline.kind === "closed" || !deadline.date) return "Closed";
   const head = `${DEADLINE_PREFIX[deadline.kind]} ${formatDate(deadline.date)}`;

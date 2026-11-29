@@ -239,7 +239,7 @@ function withoutDeadlineClauses(rationale: string, date: string | undefined): st
 /** A recorded-data summary: no new model output is generated for the queue verdict. */
 export function dealVerdict({ findings, needsHuman = false, deadline = null, asOf }: DealVerdictInput): string {
   const top = [...findings].sort((a, b) => severityRank(a.severity) - severityRank(b.severity))[0];
-  const summary = !top?.rationale || restatesDeadline(top.issue_type, deadline) ? "" : withoutDeadlineClauses(top.rationale, deadline?.date);
+  const summary = !top?.rationale || restatesDeadline(top.issue_type, deadline) ? "" : withoutDeadlineClauses(top.rationale, deadline?.date ?? undefined);
   const issue = summary || (top ? issueLabel(top.issue_type) : needsHuman ? "Needs a person to review" : "No issues found");
   if (!deadline) return issue;
   const tail = /^[A-Z](?![A-Z0-9])/.test(issue) ? `${issue.charAt(0).toLowerCase()}${issue.slice(1)}` : issue;
