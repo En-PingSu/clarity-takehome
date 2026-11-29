@@ -52,7 +52,7 @@ TURNSTILE_SITE_KEY = "FILL-IN-TURNSTILE-SITE-KEY"
 DAILY_LIVE_RUN_LIMIT = "20"
 MONTHLY_SPEND_CAP_USD = "25"
 RUN_SPEND_CAP_USD = "0.50"
-# Failed live attempts (wrong passcode or failed Turnstile) per UTC day before the gate locks.
+# Wrong passcodes sent with a valid Turnstile token, per UTC day, before the gate locks.
 LIVE_AUTH_FAIL_LIMIT = "30"
 # Visitor approval and review decisions per UTC day.
 DAILY_DEMO_WRITE_LIMIT = "300"
