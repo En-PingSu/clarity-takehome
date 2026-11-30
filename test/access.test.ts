@@ -185,6 +185,8 @@ describe("signed sign-in handoff", () => {
   it("disables the live-run form until the visitor signs in", async () => {
     const page = await (await handle(new Request("http://x/live"), { ...env(), LIVE_RUNS: "on", DEMO_PASSCODE: "pass phrase", TURNSTILE_SECRET: "s", TURNSTILE_SITE_KEY: "k", ANTHROPIC_API_KEY: "sk-test" })).text();
     expect(page).toContain("Sign in with your email to start a live run");
+    expect(page).toContain("A live run needs sign-in and the demo passcode.");
+    expect(page).toMatch(/<li><b>Sign in with your email \(Cloudflare Access one-time code\)<\/b>/);
     expect(page).toContain('href="/signin?return=%2Flive"');
     expect(page).toMatch(/<button[^>]*type="submit"[^>]*disabled/);
   });

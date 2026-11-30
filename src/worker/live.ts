@@ -187,6 +187,7 @@ ${meter("Live runs today", `${runsToday} of ${cfg.daily_limit}`, runsToday, cfg.
 ${meter("Live spend this month", `$${spend.toFixed(4)} of $${cfg.monthly_cap_usd}`, spend, cfg.monthly_cap_usd)}
 </div>`;
   const steps = `<ol class="steps-list">
+<li><b>Sign in with your email (Cloudflare Access one-time code)</b>. A signed-in email is required before a live run can start.</li>
 <li><b>Bot check.</b> The check's token is verified on the server before anything else.</li>
 <li><b>Passcode.</b> Compared in constant time; after ${cfg.auth_fail_limit} wrong passcodes in a day, live runs lock until the next UTC day.</li>
 <li><b>Caps.</b> This month's live spend plus this run's cap must stay within $${cfg.monthly_cap_usd}, and one of today's ${cfg.daily_limit} runs is taken.</li>
@@ -217,7 +218,7 @@ ${limits}
   const signedOut = Boolean(signInHref);
   return page("Live run", `<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <div class="live">
-${explain(`Runs one prototype on one deal with real model calls: ${cfg.b_enabled ? "B (the submission) by default, or A" : "A (live B is switched off on this deployment)"}. It needs the demo passcode.`)}
+${explain(`A live run needs sign-in and the demo passcode. It runs one prototype on one deal with real model calls: ${cfg.b_enabled ? "B (the submission) by default, or A" : "A (live B is switched off on this deployment)"}.`)}
 <form method="post" action="/live/run" class="panel" aria-labelledby="start"><div class="panel-head"><h2 id="start">Start a live run</h2>${pill("on", "ok")}</div>
 <div class="pad stack" style="gap:16px">
 <label class="field"><span>Prototype</span><select name="prototype"${signedOut ? " disabled" : ""}>${options}</select></label>
