@@ -9,7 +9,9 @@ What a visitor gets:
   - `/b`: B's monitor;
   - `/runs/<id>`: the trace of a run, and `/replay/<id>` to step through it;
   - `/monitor` and `/scorecard`.
+- **Decisions, after sign-in.** Approve, edit, reject, snooze and override need an email verified by Cloudflare Access (section "Reviewer sign-in"). The verified email is recorded as the reviewer, and each visitor sees only their own decisions.
 - **A live run, behind a gate.** `/live` runs one prototype on one deal, with real model calls: B, the submission, by default, or A, picked on the form. Each run needs:
+  - a signed-in email;
   - the demo passcode;
   - a passed Cloudflare Turnstile check;
   - room under the daily run limit and the spend caps.
@@ -47,7 +49,7 @@ Run these from the repo root on the branch you deploy.
 1. Run `npm ci && npm run check`. It must pass.
 2. **The database.** Done for this deployment: `wrangler.toml` holds the `database_id` of the `clarity-demo` database (`6d6bd372-3162-4960-bb37-0b92337aae07`) under `[[env.demo.d1_databases]]`. For a new deployment on another Cloudflare account, run `npx wrangler d1 create clarity-demo` and replace that `database_id` with the one it prints. The id is not a secret.
 3. **The Turnstile site key.** Done: `TURNSTILE_SITE_KEY` under `[env.demo.vars]` holds the widget's public site key. If it is ever set back to a `FILL-IN` placeholder, live runs stay off.
-4. **Migrate.** Run `npx wrangler d1 migrations apply clarity-demo --env demo --remote`. It applies `migrations/0001` to `0004`.
+4. **Migrate.** Run `npx wrangler d1 migrations apply clarity-demo --env demo --remote`. It applies `migrations/0001` to `0005`, including the visitor-scoped decision tables. This is additive and is applied to the remote demo D1 before deploying.
 5. **Seed.** Run these two commands:
    ```
    npm run demo:seed -- --out .wrangler/demo-seed.sql
@@ -79,6 +81,20 @@ In a browser, check that:
 - `/` shows the demo banner;
 - `/b/queue`, `/b` and `/b/deal-map` show B's submission run, visible-test repeat 1 (`run-20261129T020312-d5400a`), and `/b/queue` lists its deals, with drafts, findings and citations. They always default to that run, even after live runs; any live B run opens with `?run=<run id>` or from the queue's "Viewing" switcher, and after a live run the default queue shows a notice linking to it.
 
+## Reviewer sign-in (Cloudflare Access)
+
+Workers.dev cannot attach Access directly to the main demo hostname, so this repository deploys a small separate sign-in Worker. The decision controls fail closed until it and the shared secret are configured; replay remains public.
+
+1. Deploy it once: `npx wrangler deploy --config wrangler.signin.toml`. Its hostname is `clarity-takehome-signin.enpingsu555.workers.dev`; copy that HTTPS URL into `SIGNIN_URL` under `[env.demo.vars]`.
+2. In **Access controls > Login methods**, enable **One-time PIN**. In **Access controls > Applications**, create a **Workers** application with destination `clarity-takehome-signin`, then add an **Allow > Everyone** policy using One-time PIN.
+3. Copy the application's **Audience (AUD) tag** into `ACCESS_AUD` in `wrangler.signin.toml`. The signer is fixed to the `shy-hill-62fc.cloudflareaccess.com` team domain and validates the RS256 Access assertion, issuer, audience and expiry.
+4. Set the same long random value as a secret on both Workers (never commit it): `npx wrangler secret put SIGNIN_SECRET --config wrangler.signin.toml`, then `npx wrangler secret put SIGNIN_SECRET --env demo`. Redeploy both Workers after setting their vars.
+5. The sign-in Worker permits only the fixed main-demo origin, issues a two-minute HMAC pass, and the main Worker rejects reused passes before setting its twelve-hour `HttpOnly; Secure; SameSite=Lax` session cookie. `/signout` clears the main cookie and sends the browser to Access logout.
+
+## AI Gateway and Worker observability
+
+`[env.demo]` enables Workers Logs and Traces with 100% head sampling. To route live Anthropic calls through AI Gateway, create a gateway in **AI > AI Gateway**, then set `AI_GATEWAY_URL` to `https://gateway.ai.cloudflare.com/v1/<account-id>/<gateway-name>/anthropic`; leaving it empty uses Anthropic directly. The Rate Limiting bindings are listed under "Cost and abuse limits".
+
 ## 4. Author: secrets (turns live runs on)
 
 Run each command and paste the value into its hidden prompt:
@@ -87,13 +103,14 @@ Run each command and paste the value into its hidden prompt:
 npx wrangler secret put DEMO_PASSCODE --env demo       # a passphrase you choose; share it only with the people who should run live
 npx wrangler secret put TURNSTILE_SECRET --env demo    # the widget's secret key from step 1.3
 npx wrangler secret put ANTHROPIC_API_KEY --env demo   # the key from step 1.4
+npx wrangler secret put SIGNIN_SECRET --env demo       # same value as the sign-in Worker
 ```
 
-Each `secret put` deploys at once, and no redeploy is needed. To check, run `npx wrangler secret list --env demo`. It shows the three names and never the values.
+Each `secret put` deploys at once, and no redeploy is needed. To check, run `npx wrangler secret list --env demo`. It shows names and never values.
 
 ## 5. Smoke test (live)
 
-1. Open `$BASE/live`. It shows the passcode form and the Turnstile widget.
+1. Sign in with your email (the queue's sign-in link), then open `$BASE/live`. It shows the passcode form and the Turnstile widget.
 2. Keep the prototype at B, pick a deal, enter the passcode, pass Turnstile and start the run. After up to a minute the browser lands on `/runs/run-...`. That trace shows `mode live`, the model calls and their cost. The same run is in `/b/queue?run=<run id>`.
    - If the run is refused with 503 "The demo database is not seeded", B's clause index is not in D1. Run the seed (step 2.5).
    - To check A, run it once with the prototype set to A.
@@ -109,17 +126,19 @@ q() { npx wrangler d1 execute clarity-demo --env demo --remote --command "$1"; }
 q "SELECT name, day, count FROM daily_counters WHERE day = date('now')"
 ```
 
+Posts to `/live/run` without a session get 401 before any other check. So sign in in the browser, copy the `clarity_session` cookie value from dev tools, and set `C="Cookie: clarity_session=<value>"`; the curl posts below send it with `-H "$C"`.
+
 1. **Replay makes no model calls.** Run the loop in step 3 (every line 200), then open `/`, `/b/queue`, `/b`, `/monitor`, `/runs`, one `/runs/<id>`, `/scorecard`, `/replay` and `/approvals`. Afterwards the Anthropic Console shows no new requests for the key, and the `live_runs` counter has not moved.
 2. **The kill switch and missing secrets.** Run `npx wrangler secret delete DEMO_PASSCODE --env demo`, then:
    ```
-   curl -s -o /dev/null -w "%{http_code}\n" -X POST -d deal=D-002 -d passcode=x -d cf-turnstile-response=x $BASE/live/run   # 503
+   curl -s -o /dev/null -w "%{http_code}\n" -H "$C" -X POST -d deal=D-002 -d passcode=x -d cf-turnstile-response=x $BASE/live/run   # 503
    curl -s $BASE/live | grep -o 'Live runs are <b>off</b>'
    ```
    Put the secret back with `secret put`. Setting `LIVE_RUNS = "off"` and redeploying, or setting `TURNSTILE_SITE_KEY` back to a `FILL-IN` placeholder, also gives 503. In every case no Turnstile siteverify call and no model call is made.
 3. **Turnstile failures do not lock the gate.** Send 35 token-less posts and 35 posts with a fake token:
    ```
-   for i in $(seq 35); do curl -s -o /dev/null -w "%{http_code} " -X POST -d deal=D-002 -d passcode=x $BASE/live/run; done; echo                            # all 403
-   for i in $(seq 35); do curl -s -o /dev/null -w "%{http_code} " -X POST -d deal=D-002 -d passcode=x -d cf-turnstile-response=fake $BASE/live/run; done; echo  # all 403
+   for i in $(seq 35); do curl -s -o /dev/null -w "%{http_code} " -H "$C" -X POST -d deal=D-002 -d passcode=x $BASE/live/run; done; echo                            # all 403
+   for i in $(seq 35); do curl -s -o /dev/null -w "%{http_code} " -H "$C" -X POST -d deal=D-002 -d passcode=x -d cf-turnstile-response=fake $BASE/live/run; done; echo  # all 403
    q "SELECT count FROM daily_counters WHERE name = 'live_auth_fail' AND day = date('now')"   # no row, or 0
    ```
    A token whose siteverify response has no action, or a different one, is also a 403. Automated tests cover this case, since curl cannot get a real token. Then run a live run in the browser as in step 5. It still lands (303) on a `/runs/run-...` trace that shows `mode live`.
@@ -166,7 +185,7 @@ Replay keeps working in every case.
 - **Running the seed file again is safe.** Every row is `INSERT OR IGNORE`, and the same bundles give the same ids, event seqs and audit hashes, so a second run writes nothing. Visitor decisions and live runs made since are kept.
 - **The guard.** The file's first statement checks that the remote `audit_log` is empty, or that it already holds this seed's head (seq 594, same hash). If not, the file stops with `malformed JSON` before it writes a row. This happens, for example, when live runs came before the first seed, or when a different bundle set was seeded.
 - **To reset or change the bundle set,** seed a fresh database: create a new D1 database, put its id in `wrangler.toml`, migrate, seed and redeploy. Visitor approvals and live runs live in the old database.
-- **Visitor decisions persist.** Approvals, rejections and overrides are real rows in the hash-chained audit log, so the first visitor to approve a draft approves it for everyone.
+- **Visitor decisions persist, per visitor.** Approvals, rejections and overrides are real rows in the hash-chained audit log, stored under the visitor's verified email. The seeded draft status is never changed, so each visitor sees only their own decisions, and "Reset my decisions" on `/approvals` clears only that visitor's view.
 
 ## What the seed contains, and what it never does
 
@@ -201,7 +220,10 @@ Holdout runs are not in the approval queue (`/b/queue?run=<holdout run id>` is a
 | Live runs | `DAILY_LIVE_RUN_LIMIT`, an atomic D1 counter | 20 per UTC day | Refused (429); the monitor shows `LIVE_CAP` |
 | Per run | `RUN_SPEND_CAP_USD`, below B's and A's own `max_usd` of 2 | $0.50 | The harness stops the run (`budget_stop`) |
 | Per month | `MONTHLY_SPEND_CAP_USD` | $25 of live spend | Refused when this month's live spend plus one run's cap would pass $25 |
-| Visitor decisions | `DAILY_DEMO_WRITE_LIMIT` | 300 per UTC day | Further approvals and overrides are refused |
+| Sign-in | `SIGNIN_URL` and the `SIGNIN_SECRET` secret on both Workers | a 12-hour session | Without a session, decisions and live runs are refused (401); until both are set, they are refused with 503 |
+| Visitor decisions | `DAILY_VISITOR_WRITE_LIMIT` per signed-in email, and `DAILY_DEMO_WRITE_LIMIT` demo-wide, atomic D1 counters (decisions, overrides and resets each take one) | 200 per email and 5000 in total per UTC day | Further approvals, overrides and resets are refused |
+| Decision and live-run posts | `DECISION_RATE_LIMIT` binding, per signed-in email | 30 a minute | Refused (429) |
+| Queue pages | `PAGE_RATE_LIMIT` binding, per hashed client IP, on `/approvals`, `/review` and `/b/queue` | 120 a minute | Refused (429) |
 | Outer limit | the Anthropic workspace limit (step 1.4) | your choice | Holds whatever the Worker does |
 
 With these defaults the worst case is 20 runs at $0.50, so $10 a day, and never more than $25 a month. One deal has cost about $0.06 for B and $0.01 to $0.03 for A so far. The visible-test runs cost $1.73 to $1.76 (B) and $0.49 to $0.76 (A) for 30 deals.

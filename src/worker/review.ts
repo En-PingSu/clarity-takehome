@@ -6,7 +6,7 @@
 import { appendAudit } from "../obs/audit.js";
 import type { Db } from "../obs/db.js";
 import { esc } from "../scorer/html.js";
-import { emptyState, layout, pageHead, pill, stat, stats } from "./ui.js";
+import { emptyState, layout, pageHead, pill, stat, stats, type ReviewerUi } from "./ui.js";
 
 export const OVERRIDE_ACTIONS = ["pass", "flag", "escalate"] as const;
 export type OverrideAction = (typeof OVERRIDE_ACTIONS)[number];
@@ -18,15 +18,17 @@ export interface DecisionRow {
 }
 
 /** Latest decision per communication (an override is later than what it supersedes). */
-export async function latestDecisions(db: Db): Promise<DecisionRow[]> {
+export async function latestDecisions(db: Db, ownerEmail?: string): Promise<DecisionRow[]> {
+  const visible = ownerEmail ? "(d.owner_email IS NULL OR (d.owner_email = ? AND d.reviewed_at > COALESCE((SELECT reset_at FROM demo_resets WHERE owner_email = ?), '')))" : "d.owner_email IS NULL";
+  const subVisible = ownerEmail ? "(x.owner_email IS NULL OR (x.owner_email = ? AND x.reviewed_at > COALESCE((SELECT reset_at FROM demo_resets WHERE owner_email = ?), '')))" : "x.owner_email IS NULL";
   const { results } = await db.prepare(`SELECT d.* FROM decisions d
-    WHERE d.reviewed_at = (SELECT MAX(x.reviewed_at) FROM decisions x WHERE x.entity = d.entity)
-    ORDER BY CASE d.action WHEN 'escalate' THEN 0 WHEN 'flag' THEN 1 ELSE 2 END, d.entity`).all<DecisionRow>();
+    WHERE ${visible} AND d.reviewed_at = (SELECT MAX(x.reviewed_at) FROM decisions x WHERE x.entity = d.entity AND ${subVisible})
+    ORDER BY CASE d.action WHEN 'escalate' THEN 0 WHEN 'flag' THEN 1 ELSE 2 END, d.entity`).bind(...(ownerEmail ? [ownerEmail, ownerEmail, ownerEmail, ownerEmail] : [])).all<DecisionRow>();
   const seen = new Set<string>();
   return results.filter((r) => (seen.has(r.entity) ? false : (seen.add(r.entity), true)));
 }
 
-export async function overrideDecision(db: Db, decisionId: string, reviewer: string, action: string, rationale: string, now = new Date()): Promise<string> {
+export async function overrideDecision(db: Db, decisionId: string, reviewer: string, action: string, rationale: string, now = new Date(), opts: { ownerEmail?: string } = {}): Promise<string> {
   if (!reviewer.trim()) throw new Error("reviewer name is required");
   if (!rationale.trim()) throw new Error("a rationale is required");
   if (!(OVERRIDE_ACTIONS as readonly string[]).includes(action)) throw new Error(`action must be one of ${OVERRIDE_ACTIONS.join(", ")}`);
@@ -36,9 +38,9 @@ export async function overrideDecision(db: Db, decisionId: string, reviewer: str
   const ts = now.toISOString();
   const issues = action === "pass" ? "[]" : prior.issue_types;
   const rules = action === "pass" ? "[]" : prior.rules_cited;
-  const insert = db.prepare(`INSERT INTO decisions (decision_id, run_id, span_id, entity, communication_sent_at, reviewed_at, reviewer_type, reviewer, action, issue_types, rules_cited, rationale, model, prompt_version, finding_ids, verifier_passed, supersedes)
-    VALUES (?, NULL, NULL, ?, ?, ?, 'human', ?, ?, ?, ?, ?, 'human', 'human', '[]', NULL, ?)`)
-    .bind(id, prior.entity, prior.communication_sent_at, ts, reviewer.trim(), action, issues, rules, rationale.trim(), decisionId);
+  const insert = db.prepare(`INSERT INTO decisions (decision_id, run_id, span_id, entity, communication_sent_at, reviewed_at, reviewer_type, reviewer, action, issue_types, rules_cited, rationale, model, prompt_version, finding_ids, verifier_passed, supersedes, owner_email)
+    VALUES (?, NULL, NULL, ?, ?, ?, 'human', ?, ?, ?, ?, ?, 'human', 'human', '[]', NULL, ?, ?)`)
+    .bind(id, prior.entity, prior.communication_sent_at, ts, reviewer.trim(), action, issues, rules, rationale.trim(), decisionId, opts.ownerEmail ?? null);
   await appendAudit(db, [{
     ts, actor_type: "human", actor_id: reviewer.trim(), action: `decision.override.${action}`, object_type: "decision", object_id: id,
     payload: { decision_id: id, supersedes: decisionId, entity: prior.entity, from_action: prior.action, to_action: action, rationale: rationale.trim() },
@@ -48,7 +50,7 @@ export async function overrideDecision(db: Db, decisionId: string, reviewer: str
 
 const list = (json: string) => { try { return JSON.parse(json) as unknown[]; } catch { return []; } };
 
-export function decisionCard(d: DecisionRow, findings: Record<string, string>[], message = ""): string {
+export function decisionCard(d: DecisionRow, findings: Record<string, string>[], message = "", identity?: ReviewerUi): string {
   const id = esc(d.decision_id);
   const rules = list(d.rules_cited).map((r) => { const x = r as { doc_id: string; section: string }; return `${x.doc_id} ${x.section}`; });
   return `<article class="panel" id="dec-${id}" style="margin-bottom:14px">
@@ -61,11 +63,12 @@ export function decisionCard(d: DecisionRow, findings: Record<string, string>[],
 ${findings.map((f) => `<div class="evidence"><span class="src">Evidence · ${esc(f.issue_type)}</span><br>&ldquo;${esc(list(f.evidence_json).map((e) => (e as { quote: string }).quote).join(" / "))}&rdquo;</div>`).join("")}
 <p class="small muted" style="margin:0">Model <code>${esc(d.model)}</code> · prompt <code>${esc(d.prompt_version)}</code>${d.verifier_passed === 0 ? ` · <span class="bad">verifier dropped a finding</span>` : ""}${d.supersedes ? ` · supersedes <code>${esc(d.supersedes)}</code>` : ""}</p>
 ${message ? `<p class="${/^Not recorded/.test(message) ? "bad" : "ok"}" role="status" style="margin:0">${esc(message)}</p>` : ""}
-<form hx-post="/review/${id}" hx-target="#dec-${id}" hx-swap="outerHTML" class="row" style="border-top:1px solid var(--line);padding-top:12px">
-<label style="flex:1 1 200px"><span class="sr-only">Reviewer</span><input name="reviewer" placeholder="Reviewer (registered principal)" required style="width:100%"></label>
-<label><span class="sr-only">Action</span><select name="action">${OVERRIDE_ACTIONS.map((a) => `<option${a === d.action ? " selected" : ""}>${a}</option>`).join("")}</select></label>
+${identity?.disabledNote ? `<p class="small muted">${esc(identity.disabledNote)}${identity.signIn ? ` <a href="${esc(identity.signIn)}">Sign in with your email</a>.` : ""}</p>` : ""}
+<form hx-post="/review/${id}" hx-target="#dec-${id}" hx-swap="outerHTML" class="row" style="border-top:1px solid var(--line);padding-top:12px"${identity && !identity.email ? " aria-disabled=\"true\"" : ""}>
+${identity ? "" : `<label style="flex:1 1 200px"><span class="sr-only">Reviewer</span><input name="reviewer" placeholder="Reviewer (registered principal)" required style="width:100%"></label>
+`}<label><span class="sr-only">Action</span><select name="action">${OVERRIDE_ACTIONS.map((a) => `<option${a === d.action ? " selected" : ""}>${a}</option>`).join("")}</select></label>
 <label style="flex:2 1 240px"><span class="sr-only">Rationale</span><input name="rationale" placeholder="Rationale (required)" required style="width:100%"></label>
-<button class="btn teal"><span>Record override</span><i aria-hidden="true">→</i></button>
+<button class="btn teal"${identity && !identity.email ? " disabled" : ""}><span>Record override</span><i aria-hidden="true">→</i></button>
 </form></div></article>`;
 }
 
@@ -76,16 +79,16 @@ async function findingsFor(db: Db, d: DecisionRow): Promise<Record<string, strin
   return results;
 }
 
-export async function reviewPage(db: Db): Promise<string> {
-  const rows = await latestDecisions(db);
-  const cards = await Promise.all(rows.map(async (d) => decisionCard(d, await findingsFor(db, d))));
+export async function reviewPage(db: Db, identity?: ReviewerUi): Promise<string> {
+  const rows = await latestDecisions(db, identity?.email);
+  const cards = await Promise.all(rows.map(async (d) => decisionCard(d, await findingsFor(db, d), "", identity)));
   const n = (a: string) => rows.filter((r) => r.action === a).length;
   return layout("Review queue", `${pageHead({ label: "C · Compliance reviewer (fallback)", title: "Compliance review queue", lede: "The latest decision per rep communication, escalations first. The decision log is append-only: an override adds a human decision that supersedes the agent's, and an audit entry." })}
 ${rows.length ? stats([stat(String(rows.length), "Communications reviewed"), stat(String(n("escalate")), "Escalated", n("escalate") ? "crit" : ""), stat(String(n("flag")), "Flagged", n("flag") ? "warn" : ""), stat(String(n("pass")), "Passed", "good")]) : ""}
 <div class="section" style="max-width:920px">${cards.join("") || emptyState(`No decisions yet. Run <code>npm run agent -- --prototype proto-c --split dev</code> and <code>npm run db:load</code>.`)}</div>`, { htmx: true, nav: "review" });
 }
 
-export async function reviewCardAfterOverride(db: Db, priorId: string, newId: string): Promise<string> {
+export async function reviewCardAfterOverride(db: Db, priorId: string, newId: string, identity?: ReviewerUi): Promise<string> {
   const d = await db.prepare("SELECT * FROM decisions WHERE decision_id = ?").bind(newId).first<DecisionRow>();
-  return decisionCard(d!, [], `override ${newId} recorded (supersedes ${priorId})`);
+  return decisionCard(d!, [], `override ${newId} recorded (supersedes ${priorId})`, identity);
 }

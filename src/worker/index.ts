@@ -3,10 +3,10 @@
  * over the shared D1 tables. Locally with `npm run dev`; deployed as the demo with
  * `wrangler deploy --env demo` (docs/deploy.md). The pages only read recorded runs and
  * never call a model. The one route that can is POST /live/run, behind the demo gate
- * in live.ts (passcode, Turnstile, daily run limit, spend caps); it is off unless
- * LIVE_RUNS is "on" and every secret is set.
+ * in live.ts (passcode, Turnstile, daily run limit, spend caps), and on the demo also
+ * behind a signed-in session; it is off unless LIVE_RUNS is "on" and every secret is set.
  */
-import { decideDraft, type Decision, type RejectReason } from "../obs/approvals.js";
+import { decideDraft, draftForOwner, type Decision, type RejectReason } from "../obs/approvals.js";
 import { asDb, type Db } from "../obs/db.js";
 import { bundledWorld } from "../world/bundled.js";
 import { monitorSnapshot } from "./queries.js";
@@ -15,14 +15,22 @@ import { dealMapPage } from "./deal-map.js";
 import { overrideDecision, reviewCardAfterOverride, reviewPage } from "./review.js";
 import { DEMO_B_RUN_ID, defaultLiveDeps, demoPrelude, demoWriteAllowed, isDemo, livePage, liveRun, type DemoEnv, type LiveDeps } from "./live.js";
 import { approvalsPage, draftCard, headline, homePage, howToReadPage, layout, monitorPage, replayIndex, replayPage, runsPage, scorecardIndex, tracePage } from "./pages.js";
-import { linkBtn, pageHead } from "./ui.js";
+import { HTMX_PATH, linkBtn, pageHead, type ReviewerUi } from "./ui.js";
+import { HTMX_JS } from "./htmx.js";
+import { configuredSecret, cookieValue, randomNonce, safeReturnPath, signIdentity, verifyIdentity } from "./auth.js";
+import { requestKey } from "./access.js";
 
 export interface Env extends DemoEnv {
   DB: unknown;
   LATENCY_P95_BUDGET_MS?: string;
+  SIGNIN_URL?: string;
+  SIGNIN_SECRET?: string;
+  DECISION_RATE_LIMIT?: { limit(input: { key: string }): Promise<{ success: boolean }> };
+  PAGE_RATE_LIMIT?: { limit(input: { key: string }): Promise<{ success: boolean }> };
 }
 
-const html = (body: string, status = 200) => new Response(body, { status, headers: { "content-type": "text/html; charset=utf-8", "x-content-type-options": "nosniff" } });
+const htmlHeaders = (cache = "private, no-store") => ({ "content-type": "text/html; charset=utf-8", "x-content-type-options": "nosniff", "x-frame-options": "DENY", "referrer-policy": "no-referrer", "permissions-policy": "geolocation=(), microphone=(), camera=()", "cache-control": cache });
+const html = (body: string, status = 200, cache?: string) => new Response(body, { status, headers: htmlHeaders(cache) });
 
 function entities(): string[] {
   const w = bundledWorld();
@@ -32,6 +40,34 @@ function entities(): string[] {
 const notFound = (title: string) => layout("Not found", `${pageHead({ label: "404", title })}<div class="row">${linkBtn("/", "Home")}${linkBtn("/runs", "All runs")}</div>`);
 
 const demoWriteRefused = () => html(`<p class="bad">Not recorded: the demo's daily limit of visitor decisions is reached. Try again tomorrow (UTC).</p>`);
+const signInRefused = (configured: boolean) => html(`<p class="bad">${configured ? "Sign in with your email to record a decision." : "Sign-in not configured yet."}</p>`, configured ? 401 : 503);
+const limited = () => html(`<p class="bad">Too many requests. Please try again shortly.</p>`, 429);
+
+async function rateLimit(req: Request, binding: Env["DECISION_RATE_LIMIT"], key: string): Promise<boolean> {
+  if (!binding) return true;
+  try { return (await binding.limit({ key })).success; } catch { return true; }
+}
+
+function formTooLarge(form: FormData): boolean {
+  return [...form.values()].some((value) => typeof value === "string" && value.length > 20_000);
+}
+
+/** Local/test fixtures can omit sign-in; deployed demo declares both values and fails closed until set. */
+const signInDeclared = (env: Env) => isDemo(env) && (env.SIGNIN_URL !== undefined || env.SIGNIN_SECRET !== undefined);
+const signInConfigured = (env: Env) => signInDeclared(env) && Boolean(env.SIGNIN_URL?.startsWith("https://")) && configuredSecret(env.SIGNIN_SECRET);
+const session = async (req: Request, env: Env) => signInConfigured(env) ? await verifyIdentity(cookieValue(req, "clarity_session") ?? "", env.SIGNIN_SECRET!, "session") : null;
+/** The page to come back to after sign-in: the HTMX page for fragments, else this request. */
+const currentPath = (req: Request, url: URL) => safeReturnPath(req.headers.get("hx-current-url") ?? `${url.pathname}${url.search}`, url.origin) ?? "/approvals";
+const signInHref = (returnPath: string) => `/signin?return=${encodeURIComponent(returnPath)}`;
+const sessionUi = (value: Awaited<ReturnType<typeof session>> | null, configured: boolean, returnPath: string): ReviewerUi => value ? { email: value.email, signIn: false } : { disabledNote: configured ? "Sign in with your email to approve or reject." : "Sign-in not configured yet.", signIn: configured && signInHref(returnPath) };
+const signInLink = (env: Env, returnPath: string) => `${env.SIGNIN_URL}?return=${encodeURIComponent(returnPath)}`;
+const liveSignInRefused = (configured: boolean) => html(layout("Live run refused", `${pageHead({ label: "Live run", title: configured ? "Sign in to start a live run" : "Live run refused" })}
+<div style="max-width:720px"><p class="bad">${configured ? "Live runs need a signed-in email as well as the demo passcode." : "Sign-in not configured yet."}</p>
+<div class="row">${configured ? linkBtn(signInHref("/live"), "Sign in with your email", "primary") : ""}${linkBtn("/live", "Back to live run")}</div></div>`, { nav: "live" }), configured ? 401 : 503);
+const validOrigin = (req: Request) => {
+  const origin = req.headers.get("origin");
+  return !origin || origin === new URL(req.url).origin;
+};
 
 export async function handle(req: Request, env: Env, deps: LiveDeps = defaultLiveDeps()): Promise<Response> {
   const db: Db = asDb(env.DB);
@@ -39,10 +75,35 @@ export async function handle(req: Request, env: Env, deps: LiveDeps = defaultLiv
   const path = url.pathname.replace(/\/+$/, "") || "/";
   const w = bundledWorld();
   try {
+    if (req.method === "GET" && path === HTMX_PATH) return new Response(HTMX_JS, { headers: { "content-type": "text/javascript; charset=utf-8", "x-content-type-options": "nosniff", "cache-control": "public, max-age=31536000, immutable" } });
+    const ui = (value: Awaited<ReturnType<typeof session>> | null) => signInDeclared(env) ? sessionUi(value, signInConfigured(env), currentPath(req, url)) : undefined;
+    const protectedPage = ["/approvals", "/review", "/b/queue"].includes(path);
+    const signedIn = signInDeclared(env) && (protectedPage || (req.method === "POST" && (/^\/(approvals|review)\//.test(path) || path === "/live/run")) || (req.method === "GET" && path === "/live")) ? await session(req, env) : null;
+    if (protectedPage && !(await rateLimit(req, env.PAGE_RATE_LIMIT, await requestKey(req)))) return limited();
     if (req.method === "GET" && path === "/") return html(homePage({ deals: w.deals().length, messages: w.repComms().length, data_version: w.manifest.data_version }, isDemo(env) ? demoPrelude(env) : "", await headline(db)));
     if (req.method === "GET" && path === "/how-to-read") return html(howToReadPage());
-    if (req.method === "GET" && path === "/live") return await livePage(db, env);
-    if (req.method === "POST" && path === "/live/run") return await liveRun(req, db, env, deps);
+    if (req.method === "GET" && path === "/signin") return signInConfigured(env) ? Response.redirect(signInLink(env, safeReturnPath(url.searchParams.get("return") ?? "/approvals", url.origin) ?? "/approvals"), 302) : signInRefused(false);
+    if (req.method === "GET" && path === "/signout") {
+      const target = signInConfigured(env) ? `${env.SIGNIN_URL!.replace(/\/$/, "")}/cdn-cgi/access/logout` : "/";
+      return new Response(null, { status: 302, headers: { location: target, "set-cookie": "clarity_session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax" } });
+    }
+    if (req.method === "GET" && path === "/auth/callback") {
+      if (!signInConfigured(env)) return signInRefused(false);
+      const pass = url.searchParams.get("pass") ?? "";
+      const identity = await verifyIdentity(pass, env.SIGNIN_SECRET!, "pass");
+      const returnPath = safeReturnPath(url.searchParams.get("return") ?? "/approvals", url.origin);
+      if (!identity || !returnPath) return html("<p class=\"bad\">Invalid or expired sign-in pass.</p>", 401);
+      try { await db.prepare("INSERT INTO auth_nonces (nonce, used_at) VALUES (?, ?)").bind(identity.nonce, new Date().toISOString()).run(); } catch { return html("<p class=\"bad\">This sign-in pass was already used.</p>", 401); }
+      const token = await signIdentity({ typ: "session", email: identity.email, issued: Date.now(), exp: Date.now() + 12 * 60 * 60_000, nonce: randomNonce() }, env.SIGNIN_SECRET!);
+      return new Response(null, { status: 302, headers: { location: returnPath, "set-cookie": `clarity_session=${token}; Path=/; Max-Age=43200; HttpOnly; Secure; SameSite=Lax` } });
+    }
+    if (req.method === "GET" && path === "/live") return await livePage(db, env, signInConfigured(env) && !signedIn ? signInHref("/live") : undefined);
+    if (req.method === "POST" && path === "/live/run") {
+      if (signInDeclared(env) && !signedIn) return liveSignInRefused(signInConfigured(env));
+      if (!validOrigin(req)) return html("<p class=\"bad\">Invalid request origin.</p>", 403);
+      if (!(await rateLimit(req, env.DECISION_RATE_LIMIT, signedIn?.email ?? await requestKey(req)))) return limited();
+      return await liveRun(req, db, env, deps);
+    }
     if (req.method === "GET" && path === "/healthz") return new Response("ok");
     if (req.method === "GET" && path === "/monitor") {
       const snap = await monitorSnapshot(db, { monthly_cap_usd: Number(env.MONTHLY_SPEND_CAP_USD ?? 25), daily_live_run_limit: Number(env.DAILY_LIVE_RUN_LIMIT ?? 20), entities: entities(), latency_budget_ms: Number(env.LATENCY_P95_BUDGET_MS ?? 60_000), replay_demo: isDemo(env) });
@@ -58,18 +119,34 @@ export async function handle(req: Request, env: Env, deps: LiveDeps = defaultLiv
       const requested = url.searchParams.get("run");
       if (requested && !(await queueRunExists(db, requested))) return html(notFound("No such run"), 404);
       const run = requested || (isDemo(env) && await queueRunExists(db, DEMO_B_RUN_ID) ? DEMO_B_RUN_ID : null);
-      return html(await bQueuePage(db, { run, defaultRunId: isDemo(env) ? DEMO_B_RUN_ID : null, entity: url.searchParams.get("entity"), tour: url.searchParams.get("tour"), sort: url.searchParams.get("sort"), severity: url.searchParams.get("severity"), issue: url.searchParams.get("issue"), status: url.searchParams.get("status"), deal: url.searchParams.get("deal") }));
+      return html(await bQueuePage(db, { run, defaultRunId: isDemo(env) ? DEMO_B_RUN_ID : null, entity: url.searchParams.get("entity"), tour: url.searchParams.get("tour"), sort: url.searchParams.get("sort"), severity: url.searchParams.get("severity"), issue: url.searchParams.get("issue"), status: url.searchParams.get("status"), deal: url.searchParams.get("deal") }, ui(signedIn)));
     }
-    if (req.method === "GET" && path === "/b/queue/deal") { const run = url.searchParams.get("run") ?? ""; if (!(await queueRunExists(db, run))) return html(notFound("No such run"), 404); return html(await bDealPanes(db, run, url.searchParams.get("entity") ?? "")); }
+    if (req.method === "GET" && path === "/b/queue/deal") { const run = url.searchParams.get("run") ?? ""; if (!(await queueRunExists(db, run))) return html(notFound("No such run"), 404); return html(await bDealPanes(db, run, url.searchParams.get("entity") ?? "", ui(await session(req, env)))); }
     if (req.method === "GET" && path === "/b/deal-map") return html(await dealMapPage(db, { run: url.searchParams.get("run") || (isDemo(env) ? DEMO_B_RUN_ID : null), entity: url.searchParams.get("entity") }));
     let m = /^\/runs\/([\w-]+)$/.exec(path);
     if (req.method === "GET" && m) { const page = await tracePage(db, m[1]); return html(page ?? notFound("No such run"), page ? 200 : 404); }
-    if (req.method === "GET" && path === "/approvals") return html(await approvalsPage(db));
+    if (req.method === "GET" && path === "/approvals") return html(await approvalsPage(db, ui(signedIn)));
+    if (req.method === "POST" && path === "/approvals/reset") {
+      if (signInDeclared(env) && !signedIn) return signInRefused(signInConfigured(env));
+      if (!validOrigin(req)) return html("<p class=\"bad\">Invalid request origin.</p>", 403);
+      if (!(await rateLimit(req, env.DECISION_RATE_LIMIT, signedIn?.email ?? await requestKey(req)))) return limited();
+      if (!(await demoWriteAllowed(db, env, signedIn?.email))) return demoWriteRefused();
+      if (signedIn) await db.batch([
+        db.prepare("DELETE FROM outbox WHERE owner_email = ?").bind(signedIn.email),
+        db.prepare("DELETE FROM approvals WHERE owner_email = ?").bind(signedIn.email),
+        db.prepare("INSERT INTO demo_resets (owner_email, reset_at) VALUES (?, ?) ON CONFLICT(owner_email) DO UPDATE SET reset_at = excluded.reset_at").bind(signedIn.email, new Date().toISOString()),
+      ]);
+      return html(await approvalsPage(db, ui(signedIn)));
+    }
     m = /^\/approvals\/([\w-]+)$/.exec(path);
     if (req.method === "POST" && m) {
-      if (!(await demoWriteAllowed(db, env))) return demoWriteRefused();
+      if (signInDeclared(env) && !signedIn) return signInRefused(signInConfigured(env));
+      if (!validOrigin(req)) return html("<p class=\"bad\">Invalid request origin.</p>", 403);
+      if (!(await rateLimit(req, env.DECISION_RATE_LIMIT, signedIn?.email ?? await requestKey(req)))) return limited();
+      if (!(await demoWriteAllowed(db, env, signedIn?.email))) return demoWriteRefused();
       const form = await req.formData();
-      const reviewer = String(form.get("reviewer") ?? "").trim();
+      if (formTooLarge(form)) return html(`<p class="bad">Not recorded: submitted text is too long.</p>`, 400);
+      const reviewer = signedIn?.email ?? String(form.get("reviewer") ?? "").trim();
       const decision = String(form.get("decision") ?? "");
       let d: Decision;
       if (decision === "approve") d = { decision: "approve" };
@@ -78,23 +155,28 @@ export async function handle(req: Request, env: Env, deps: LiveDeps = defaultLiv
       else if (decision === "snooze") d = { decision: "snooze", snooze_until: String(form.get("snooze_until") ?? "") };
       else return html(`<p class="bad">Unknown decision</p>`, 400);
       try {
-        const r = await decideDraft(db, m[1], reviewer, d);
+        const r = await decideDraft(db, m[1], reviewer, d, new Date(), signedIn ? { ownerEmail: reviewer } : {});
         const row = await db.prepare("SELECT * FROM drafts WHERE draft_id = ?").bind(m[1]).first<Record<string, string>>();
-        return html(draftCard(row!, `${d.decision} recorded (${r.approval_id}${r.outbox_id ? `, mock outbox ${r.outbox_id}` : ""})`));
+        return html(draftCard({ ...row!, status: r.status }, `${d.decision} recorded (${r.approval_id}${r.outbox_id ? `, mock outbox ${r.outbox_id}` : ""})`, ui(signedIn)));
       } catch (e) {
         // HTMX swaps only 2xx responses by default, so return the error inside a 200 card.
-        const row = await db.prepare("SELECT * FROM drafts WHERE draft_id = ?").bind(m[1]).first<Record<string, string>>();
-        return html(row ? draftCard(row, `Not recorded: ${(e as Error).message}`) : `<p class="bad">${(e as Error).message}</p>`);
+        const row = await draftForOwner<Record<string, string>>(db, m[1], signedIn?.email);
+        return html(row ? draftCard(row, `Not recorded: ${(e as Error).message}`, ui(signedIn)) : `<p class="bad">${(e as Error).message}</p>`);
       }
     }
-    if (req.method === "GET" && path === "/review") return html(await reviewPage(db));
+    if (req.method === "GET" && path === "/review") return html(await reviewPage(db, ui(signedIn)));
     m = /^\/review\/([\w-]+)$/.exec(path);
     if (req.method === "POST" && m) {
-      if (!(await demoWriteAllowed(db, env))) return demoWriteRefused();
+      if (signInDeclared(env) && !signedIn) return signInRefused(signInConfigured(env));
+      if (!validOrigin(req)) return html("<p class=\"bad\">Invalid request origin.</p>", 403);
+      if (!(await rateLimit(req, env.DECISION_RATE_LIMIT, signedIn?.email ?? await requestKey(req)))) return limited();
+      if (!(await demoWriteAllowed(db, env, signedIn?.email))) return demoWriteRefused();
       const form = await req.formData();
+      if (formTooLarge(form)) return html(`<p class="bad">Not recorded: submitted text is too long.</p>`, 400);
       try {
-        const id = await overrideDecision(db, m[1], String(form.get("reviewer") ?? ""), String(form.get("action") ?? ""), String(form.get("rationale") ?? ""));
-        return html(await reviewCardAfterOverride(db, m[1], id));
+        const reviewer = signedIn?.email ?? String(form.get("reviewer") ?? "");
+        const id = await overrideDecision(db, m[1], reviewer, String(form.get("action") ?? ""), String(form.get("rationale") ?? ""), new Date(), signedIn ? { ownerEmail: reviewer } : {});
+        return html(await reviewCardAfterOverride(db, m[1], id, ui(signedIn)));
       } catch (e) {
         return html(`<p class="bad">Not recorded: ${String((e as Error).message).replace(/</g, "&lt;")}</p>`);
       }

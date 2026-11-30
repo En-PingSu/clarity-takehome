@@ -14,7 +14,11 @@ import { esc } from "../scorer/html.js";
 
 export const PRODUCT = "Deal Monitor";
 export const FONTS_HREF = "https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap";
-const HTMX = "https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js";
+/** Same-origin route serving the vendored htmx 2.0.4 build (src/worker/htmx.ts). */
+export const HTMX_PATH = "/assets/htmx-2.0.4.min.js";
+
+/** Who is signed in for decisions; `signIn` is the sign-in link when one should be offered. */
+export interface ReviewerUi { email?: string; disabledNote?: string; signIn: string | false }
 
 /** Theme tokens. Text pairs are checked for contrast in test/ui.test.ts. */
 export const LIGHT = {
@@ -262,7 +266,7 @@ export function layout(title: string, body: string, opts: LayoutOpts = {}): stri
 <title>${esc(title)} · ${PRODUCT}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${FONTS_HREF}">
-<style>${CSS}</style>${opts.htmx ? `<script src="${HTMX}"></script>` : ""}</head><body>
+<style>${CSS}</style>${opts.htmx ? `<script src="${HTMX_PATH}"></script>` : ""}</head><body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="strip"><div class="wrap">Synthetic deals only · pages replay recorded runs with no model calls · nothing is ever sent</div></div>
 <nav class="top" aria-label="Main"><div class="wrap">

@@ -59,18 +59,21 @@ export interface DemoEnv {
   RUN_SPEND_CAP_USD?: string;
   LIVE_AUTH_FAIL_LIMIT?: string;
   DAILY_DEMO_WRITE_LIMIT?: string;
+  DAILY_VISITOR_WRITE_LIMIT?: string;
+  /** Optional Cloudflare AI Gateway Anthropic endpoint; empty uses Anthropic directly. */
+  AI_GATEWAY_URL?: string;
   GIT_SHA?: string;
 }
 
 /** What the gate reaches outside the Worker, so tests can count every call. */
 export interface LiveDeps {
   fetch: typeof fetch;
-  modelClient: (apiKey: string) => MessagesClient;
+  modelClient: (apiKey: string, baseURL?: string) => MessagesClient;
 }
 
 export const defaultLiveDeps = (): LiveDeps => ({
   fetch: (input, init) => fetch(input, init),
-  modelClient: (apiKey) => new Anthropic({ apiKey }),
+  modelClient: (apiKey, baseURL) => new Anthropic({ apiKey, ...(baseURL ? { baseURL } : {}) }),
 });
 
 export const LIVE_B_ID = "proto-b";
@@ -160,7 +163,7 @@ export async function liveSpendSince(db: Db, sinceIso: string): Promise<number> 
 const monthStart = (day = utcDay()) => `${day.slice(0, 7)}-01T00:00:00.000Z`;
 
 const page = (title: string, body: string, status: number) =>
-  new Response(layout(title, body, { nav: "live" }), { status, headers: { "content-type": "text/html; charset=utf-8", "x-content-type-options": "nosniff", "cache-control": "no-store" } });
+  new Response(layout(title, body, { nav: "live" }), { status, headers: { "content-type": "text/html; charset=utf-8", "x-content-type-options": "nosniff", "x-frame-options": "DENY", "referrer-policy": "no-referrer", "permissions-policy": "geolocation=(), microphone=(), camera=()", "cache-control": "no-store" } });
 
 const refuse = (status: number, message: string) =>
   page("Live run refused", `${pageHead({ label: "Live run", title: "Live run refused" })}
@@ -168,7 +171,7 @@ const refuse = (status: number, message: string) =>
 <p>Recorded runs replay with no model calls: the <a href="/b/queue">B queue</a> and every <a href="/runs">run</a>.</p>
 <div class="row">${linkBtn("/live", "Back to live run")}${linkBtn("/b/queue", "Open the approval queue", "primary")}</div></div>`, status);
 
-export async function livePage(db: Db, env: DemoEnv): Promise<Response> {
+export async function livePage(db: Db, env: DemoEnv, signInHref?: string): Promise<Response> {
   const cfg = liveConfig(env);
   const day = utcDay();
   const runsToday = await dailyCount(db, LIVE_COUNTER, day);
@@ -218,6 +221,7 @@ ${explain(`Runs one prototype on one deal with real model calls: ${cfg.b_enabled
 <div class="pad stack" style="gap:16px">
 <label class="field"><span>Prototype</span><select name="prototype">${options}</select></label>
 <label class="field"><span>Deal</span><select name="deal">${deals.map((d) => `<option>${esc(d)}</option>`).join("")}</select></label>
+${signInHref ? `<p class="small" style="margin:0">Live runs need a signed-in email as well as the passcode. <a href="${esc(signInHref)}">Sign in with your email</a>.</p>` : ""}
 <label class="field"><span>Demo passcode</span><input type="password" name="passcode" autocomplete="off" required></label>
 <div class="cf-turnstile" data-sitekey="${esc(env.TURNSTILE_SITE_KEY)}" data-action="${TURNSTILE_ACTION}"></div>
 <button type="submit" class="btn teal" style="align-self:flex-start"><span>Start live run</span><i aria-hidden="true">→</i></button>
@@ -256,16 +260,16 @@ export async function liveRun(req: Request, db: Db, env: DemoEnv, deps: LiveDeps
   const proto: Prototype = { ...base, budget: { ...base.budget, max_usd: Math.min(base.budget?.max_usd ?? Infinity, cfg.run_cap_usd) } };
   const run = await runPrototype(proto, {
     world, recorder: new Recorder({ sinks: [new D1Sink(db)] }), entities: [`deal:${dealId}`], split: null,
-    git_sha: env.GIT_SHA?.trim() || "unknown", mode: "live", trigger: "http", client: deps.modelClient(env.ANTHROPIC_API_KEY!),
+    git_sha: env.GIT_SHA?.trim() || "unknown", mode: "live", trigger: "http", client: deps.modelClient(env.ANTHROPIC_API_KEY!, env.AI_GATEWAY_URL?.trim() || undefined),
   });
   return new Response(null, { status: 303, headers: { location: `/runs/${run.run_id}`, "cache-control": "no-store" } });
 }
 
-/** Visitor writes (approval decisions, review overrides) in demo mode take one unit of a daily counter. */
-export async function demoWriteAllowed(db: Db, env: DemoEnv): Promise<boolean> {
+/** Visitor writes (decisions, overrides, resets) in demo mode take one unit of the visitor's daily budget, then of the demo-wide one. */
+export async function demoWriteAllowed(db: Db, env: DemoEnv, ownerEmail?: string): Promise<boolean> {
   if (!isDemo(env)) return true;
-  const limit = positive(env.DAILY_DEMO_WRITE_LIMIT, 300) ?? 0;
-  return (await tryConsumeDaily(db, DEMO_WRITE_COUNTER, limit)) !== null;
+  if (ownerEmail && (await tryConsumeDaily(db, `${DEMO_WRITE_COUNTER}:${ownerEmail}`, positive(env.DAILY_VISITOR_WRITE_LIMIT, 200) ?? 0)) === null) return false;
+  return (await tryConsumeDaily(db, DEMO_WRITE_COUNTER, positive(env.DAILY_DEMO_WRITE_LIMIT, 5000) ?? 0)) !== null;
 }
 
 export function demoPrelude(env: DemoEnv): string {

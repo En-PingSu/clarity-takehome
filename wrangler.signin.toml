@@ -1,0 +1,9 @@
+name = "clarity-takehome-signin"
+main = "src/signin/index.ts"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+# Copy the Access application's Audience tag here after creating it in Zero Trust.
+ACCESS_AUD = "FILL-IN-Access-Application-Audience-tag"
+# Set SIGNIN_SECRET with `wrangler secret put SIGNIN_SECRET --config wrangler.signin.toml`.
