@@ -57,6 +57,50 @@ describe("visual system", () => {
     }
   });
 
+  it("switches among real B runs, preserves queue filters, and calls out a newer live run", async () => {
+    const { db } = await buildSeedDb({ runs: DEMO_RUNS.filter((r) => /d5400a|b73d7f/.test(r.path)) });
+    const live = "run-20261130T011200-live";
+    await db.prepare(`INSERT INTO runs (run_id, trace_id, system, prototype, mode, split, trigger, as_of, git_sha, prompt_version, data_version, model, budget_usd, started_at, ended_at, status, config_json)
+      VALUES (?, ?, 'B', 'proto-b', 'live', NULL, 'http', ?, 'test', 'b-v4', 'test', 'test', 0.5, ?, ?, 'ok', '{}')`)
+      .bind(live, "trace-live", "2026-11-30T01:12:00.000Z", "2026-11-30T01:12:00.000Z", "2026-11-30T01:13:00.000Z").run();
+    await db.prepare(`INSERT INTO entity_runs (span_id, run_id, entity, capabilities, started_at, ended_at, latency_ms, status)
+      VALUES (?, ?, 'deal:D-001', '[]', ?, ?, 100, 'ok')`)
+      .bind("span-live", live, "2026-11-30T01:12:00.000Z", "2026-11-30T01:13:00.000Z").run();
+    const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
+
+    const defaultHtml = await (await handle(new Request("http://x/b/queue?severity=critical&sort=deadline"), env, noFetch)).text();
+    expect(defaultHtml).toContain("Your live run from Nov 30, 1:12 am UTC is ready.");
+    expect(defaultHtml).toContain(`Live · Nov 30, 1:12 am UTC, 1 deal`);
+    expect(defaultHtml).toContain(`/b/queue?run=${live}&amp;sort=deadline&amp;severity=critical`);
+    expect(defaultHtml).not.toContain("Mock check ·");
+
+    const liveHtml = await (await handle(new Request(`http://x/b/queue?run=${live}&severity=critical&sort=deadline`), env, noFetch)).text();
+    expect(liveHtml).toContain("This is a live run of 1 deal from Nov 30, 1:12 am UTC.");
+    expect(liveHtml).toContain("Back to the recorded visible test");
+    expect(liveHtml).toContain(`name="severity" value="critical"`);
+    expect(liveHtml).toContain(`name="sort" value="deadline"`);
+  });
+
+  it("keeps the pinned run and older live runs viewable and selected once newer live runs crowd the switcher", async () => {
+    const { db } = await buildSeedDb({ runs: DEMO_RUNS.filter((r) => /d5400a/.test(r.path)) });
+    const insertLive = (id: string, at: string) => db.prepare(`INSERT INTO runs (run_id, trace_id, system, prototype, mode, split, trigger, as_of, git_sha, prompt_version, data_version, model, budget_usd, started_at, ended_at, status, config_json)
+      VALUES (?, ?, 'B', 'proto-b', 'live', NULL, 'http', ?, 'test', 'b-v4', 'test', 'test', 0.5, ?, ?, 'ok', '{}')`).bind(id, `trace-${id}`, at, at, at).run();
+    const oldest = "run-20261130T000000-live00";
+    await insertLive(oldest, "2026-11-30T00:00:00.000Z");
+    await db.prepare(`INSERT INTO entity_runs (span_id, run_id, entity, capabilities, started_at, ended_at, latency_ms, status)
+      VALUES ('span-old', ?, 'deal:D-001', '[]', '2026-11-30T00:00:00.000Z', '2026-11-30T00:01:00.000Z', 100, 'ok')`).bind(oldest).run();
+    for (let i = 1; i <= 25; i++) await insertLive(`run-20261130T${String(i).padStart(2, "0")}0000-live${i}`, `2026-11-30T${String(i % 24).padStart(2, "0")}:${i >= 24 ? "30" : "00"}:00.000Z`);
+    const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
+
+    const defaultHtml = await (await handle(new Request("http://x/b/queue"), env, noFetch)).text();
+    expect(defaultHtml).not.toContain("No B runs loaded");
+    expect(defaultHtml).toMatch(/<option value="run-20261129T020312-d5400a" selected>Visible test · Nov 29<\/option>/);
+
+    const oldHtml = await (await handle(new Request(`http://x/b/queue?run=${oldest}`), env, noFetch)).text();
+    expect(oldHtml).toContain("This is a live run of 1 deal from Nov 30, 12:00 am UTC.");
+    expect(oldHtml).toContain(`<option value="${oldest}" selected>Live · Nov 30, 12:00 am UTC, 1 deal</option>`);
+  });
+
   it("names open plan checks on the page while the stored reason and raw trace payload keep the check ids", async () => {
     const { db } = await buildSeedDb({ runs: DEMO_RUNS.filter((r) => /d5400a/.test(r.path)) });
     const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };

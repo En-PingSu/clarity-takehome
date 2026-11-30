@@ -5,6 +5,7 @@ export interface RunIdentity {
   run_id?: string;
   system?: string;
   split?: string | null;
+  mode?: string | null;
   started_at?: string | null;
   /** Name of the holdout scorecard that scored this run, which tells the two holdouts apart. */
   source_set?: string | null;
@@ -47,6 +48,17 @@ const day = (startedAt?: string | null) => {
   if (!startedAt) return "Recorded run";
   const d = new Date(startedAt);
   return Number.isNaN(d.valueOf()) ? "Recorded run" : new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(d);
+};
+
+/** Day, time and zone for naming a live run, so two live runs on one day stay distinct. */
+export const runTimestamp = (startedAt?: string | null) => {
+  if (!startedAt) return "Recorded run";
+  const d = new Date(startedAt);
+  if (Number.isNaN(d.valueOf())) return "Recorded run";
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short", day: "numeric", hour: "numeric", minute: "2-digit", hour12: true,
+    timeZone: "UTC", timeZoneName: "short",
+  }).format(d).replace(/\b([AP])M\b/g, (_, period: string) => `${period.toLowerCase()}m`);
 };
 
 /** Full name for headings, tables and captions; the optional sibling list supplies run ordinal. */
