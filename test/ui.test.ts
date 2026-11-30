@@ -268,6 +268,20 @@ describe("visual system", () => {
     expect((await (await handle(new Request("http://x/b"), { DB: db }, noFetch)).text())).toContain(`<span class="label">B · Deal monitor (submitted)</span>`);
   });
 
+  it("labels the replay monitor's coverage count as what it counts, without a COVERAGE alert", async () => {
+    // The seeded recorded runs are older than 24 h, so the 24-hour rule finds every entity not reviewed.
+    const { db } = await buildSeedDb({ runs: DEMO_RUNS.filter((r) => /d5400a/.test(r.path)) });
+    const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
+    const snap = await (await handle(new Request("http://x/api/monitor"), env, noFetch)).json() as { entities_total: number; entities_not_reviewed_24h: string[]; alerts: { code: string }[] };
+    expect(snap.entities_not_reviewed_24h.length).toBe(snap.entities_total);
+    expect(snap.alerts.map((a) => a.code)).not.toContain("COVERAGE");
+    const html = await (await handle(new Request("http://x/monitor"), env, noFetch)).text();
+    const tile = html.match(/<span class="num [^"]*">(\d+)<span class="muted"[^>]*> \/ (\d+)<\/span><\/span><span class="cap">([^<]*)<\/span>/g)?.find((t) => t.includes(`> / ${snap.entities_total}<`));
+    expect(tile).toBeDefined();
+    expect(tile).toContain("not reviewed in 24 h");
+    expect(tile).not.toMatch(/Recorded coverage/);
+  });
+
   it("folds a cited clause's one-hop link into its evidence card", async () => {
     const { db } = await buildSeedDb({ runs: DEMO_RUNS.filter((r) => /d5400a/.test(r.path)) });
     const { results } = await db.prepare(`SELECT entity FROM findings WHERE run_id = ? AND citation_json LIKE '%policy:%'`).bind(DEMO_B_RUN_ID).all<{ entity: string }>();

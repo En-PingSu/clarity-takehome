@@ -131,7 +131,7 @@ ${stats([
     stat(String(s.runs_today), "Runs today (UTC)"),
     stat(String(s.runs_failed_today), "Failed today", s.runs_failed_today > 0 ? "crit" : ""),
     stat(String(s.runs_aborted_today), "Stopped by a cap today", s.runs_aborted_today > 0 ? "warn" : ""),
-    stat(`${s.entities_not_reviewed_24h.length}<span class="muted" style="font-size:.5em"> / ${s.entities_total}</span>`, s.replay_demo ? "Recorded coverage (replay data)" : "Deals and messages not reviewed in 24 h", s.replay_demo ? "" : s.entities_not_reviewed_24h.length > 0 ? "warn" : "good"),
+    stat(`${s.entities_not_reviewed_24h.length}<span class="muted" style="font-size:.5em"> / ${s.entities_total}</span>`, "Deals and messages not reviewed in 24 h", s.replay_demo ? "" : s.entities_not_reviewed_24h.length > 0 ? "warn" : "good"),
     stat(`${s.tool_errors_24h}<span class="muted" style="font-size:.5em"> / ${s.tool_calls_24h}</span>`, "Tool errors in 24 h"),
     stat(`${s.verifier_failures}<span class="muted" style="font-size:.5em"> / ${s.verifier_checks}</span>`, "Verifier rejections"),
   ])}</section>
