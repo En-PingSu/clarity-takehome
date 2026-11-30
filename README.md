@@ -4,7 +4,7 @@ Secondary trades can miss issuer rules, ROFR deadlines and counterparty replies;
 
 **B is the submission.** Live demo: https://clarity-takehome-demo.enpingsu555.workers.dev
 
-Start with [`/how-to-read`](https://clarity-takehome-demo.enpingsu555.workers.dev/how-to-read), then take the guided path. Headline results: 100% on the visible test (32/32, 3 runs); 95.8% on the second unseen holdout (11/11, one false flag); $0.058 per deal; p95 25.1 s.
+Start with [`/how-to-read`](https://clarity-takehome-demo.enpingsu555.workers.dev/how-to-read), then take the tour. Headline results: 100% on the visible test (32/32, 3 runs); 95.8% on the second unseen holdout (11/11, one false flag); $0.058 per deal; p95 25.1 s.
 
 The deployed demo is read-only: it replays saved runs and never sends email.
 
@@ -44,7 +44,7 @@ npm run setup
 This installs dependencies, checks that the frozen data regenerates byte for byte, creates the local D1 database, runs the rules baseline on `visible-test` and `dev`, scores both, and loads the results into D1. Then:
 
 ```
-npm run dev            # http://localhost:8787  guided path, monitor, traces, approval queue, compliance review queue, replay, scorecard
+npm run dev            # http://localhost:8787  tour, monitor, traces, approval queue, compliance review queue, replay, scorecard
 npm run check          # typecheck, tests, frozen-data check, canary leak check
 npm run verify-audit   # recompute the audit hash chain in local D1
 npm run safety-check   # S1 / S2 over local D1, including approvals made in the queue

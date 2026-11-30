@@ -101,7 +101,7 @@ describe("visual system", () => {
     expect(home).toContain(`p95 ${(p95 / 1000).toFixed(1)} s against a 60 s budget`);
     expect(home).toContain("85.2%");
     expect(guide).toContain("Glossary");
-    expect(guide).toContain("Take the guided path");
+    expect(guide).toContain("Take the tour");
     expect(scorecard.indexOf('id="sc-ts-visible-test"')).toBeLessThan(scorecard.indexOf('id="sc-holdout-2-ts"'));
     expect(scorecard).toContain("B at a glance");
     expect(scorecard).toContain("blind relabel (11 labels) scored 85.2%, 11 of 11 found, 4 false flags");
@@ -214,14 +214,28 @@ describe("visual system", () => {
     const home = await (await handle(new Request("http://x/"), env, noFetch)).text();
     expect(home).toContain("100.0%"); // B on visible-test, read from the seeded scorecard
     expect(home).toContain(`href="/b/queue"`);
-    expect(home).toContain("Start guided path");
+    expect(home).toContain(`href="/b/queue?tour=1"`);
+    expect(home).toContain("Take the tour");
+    expect(home).not.toContain("2-minute");
+    expect(home).toContain("Queue → one deal's evidence → scorecard → safety");
+    expect(home).toContain("or open the approval queue →");
+    const heroStart = home.indexOf('<section class="hero">');
+    const heroEnd = home.indexOf('<div class="vlines"', heroStart);
+    expect(heroStart).toBeGreaterThanOrEqual(0);
+    expect(heroEnd).toBeGreaterThan(heroStart);
+    const hero = home.slice(heroStart, heroEnd);
+    expect(hero).toContain("Take the tour");
+    expect(hero).not.toContain("Start guided path");
+    expect(hero).not.toContain("See the monitor");
+    expect(hero).not.toContain("How to read this demo");
     const filtered = await (await handle(new Request("http://x/b/queue?severity=critical&sort=deadline"), env, noFetch)).text();
     expect(filtered).toContain("items ·");
     expect(filtered).toContain("Clear filters");
     const empty = await (await handle(new Request("http://x/b/queue?deal=no-such-deal"), env, noFetch)).text();
     expect(empty).toContain("No deals match these filters");
     const tour = await (await handle(new Request("http://x/b/queue?tour=2"), env, noFetch)).text();
-    expect(tour).toContain("step 2 of 4");
+    expect(tour).toContain(`aria-label="Tour, step 2 of 4"`);
+    expect(tour).toContain(">Tour, step 2 of 4<");
     expect(tour).toContain("D-037");
   });
 
