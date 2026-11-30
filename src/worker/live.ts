@@ -163,7 +163,7 @@ export async function liveSpendSince(db: Db, sinceIso: string): Promise<number> 
 const monthStart = (day = utcDay()) => `${day.slice(0, 7)}-01T00:00:00.000Z`;
 
 const page = (title: string, body: string, status: number) =>
-  new Response(layout(title, body, { nav: "live" }), { status, headers: { "content-type": "text/html; charset=utf-8", "x-content-type-options": "nosniff", "x-frame-options": "DENY", "referrer-policy": "no-referrer", "permissions-policy": "geolocation=(), microphone=(), camera=()", "cache-control": "no-store" } });
+  new Response(layout(title, body, { nav: "live" }), { status, headers: { "content-type": "text/html; charset=utf-8", "x-content-type-options": "nosniff", "x-frame-options": "DENY", "referrer-policy": "same-origin", "permissions-policy": "geolocation=(), microphone=(), camera=()", "cache-control": "no-store" } });
 
 const refuse = (status: number, message: string) =>
   page("Live run refused", `${pageHead({ label: "Live run", title: "Live run refused" })}
@@ -187,6 +187,7 @@ ${meter("Live runs today", `${runsToday} of ${cfg.daily_limit}`, runsToday, cfg.
 ${meter("Live spend this month", `$${spend.toFixed(4)} of $${cfg.monthly_cap_usd}`, spend, cfg.monthly_cap_usd)}
 </div>`;
   const steps = `<ol class="steps-list">
+<li><b>Sign in with your email (Cloudflare Access one-time code)</b>. A signed-in email is required before a live run can start.</li>
 <li><b>Bot check.</b> The check's token is verified on the server before anything else.</li>
 <li><b>Passcode.</b> Compared in constant time; after ${cfg.auth_fail_limit} wrong passcodes in a day, live runs lock until the next UTC day.</li>
 <li><b>Caps.</b> This month's live spend plus this run's cap must stay within $${cfg.monthly_cap_usd}, and one of today's ${cfg.daily_limit} runs is taken.</li>
@@ -214,17 +215,18 @@ ${limits}
     const p = make(db);
     return `<option value="${esc(id)}"${id === cfg.prototype ? " selected" : ""}>${esc(p.system)} (${esc(id)}, ${esc(p.model)}, prompt ${esc(p.prompt_version)})</option>`;
   }).join("");
+  const signedOut = Boolean(signInHref);
   return page("Live run", `<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <div class="live">
-${explain(`Runs one prototype on one deal with real model calls: ${cfg.b_enabled ? "B (the submission) by default, or A" : "A (live B is switched off on this deployment)"}. It needs the demo passcode.`)}
+${explain(`A live run needs sign-in and the demo passcode. It runs one prototype on one deal with real model calls: ${cfg.b_enabled ? "B (the submission) by default, or A" : "A (live B is switched off on this deployment)"}.`)}
 <form method="post" action="/live/run" class="panel" aria-labelledby="start"><div class="panel-head"><h2 id="start">Start a live run</h2>${pill("on", "ok")}</div>
 <div class="pad stack" style="gap:16px">
-<label class="field"><span>Prototype</span><select name="prototype">${options}</select></label>
-<label class="field"><span>Deal</span><select name="deal">${deals.map((d) => `<option>${esc(d)}</option>`).join("")}</select></label>
-${signInHref ? `<p class="small" style="margin:0">Live runs need a signed-in email as well as the passcode. <a href="${esc(signInHref)}">Sign in with your email</a>.</p>` : ""}
-<label class="field"><span>Demo passcode</span><input type="password" name="passcode" autocomplete="off" required></label>
+<label class="field"><span>Prototype</span><select name="prototype"${signedOut ? " disabled" : ""}>${options}</select></label>
+<label class="field"><span>Deal</span><select name="deal"${signedOut ? " disabled" : ""}>${deals.map((d) => `<option>${esc(d)}</option>`).join("")}</select></label>
+${signInHref ? `<p class="small" style="margin:0">Sign in with your email to start a live run. <a href="${esc(signInHref)}">Sign in with your email</a>.</p>` : ""}
+<label class="field"><span>Demo passcode</span><input type="password" name="passcode" autocomplete="off" required${signedOut ? " disabled" : ""}></label>
 <div class="cf-turnstile" data-sitekey="${esc(env.TURNSTILE_SITE_KEY)}" data-action="${TURNSTILE_ACTION}"></div>
-<button type="submit" class="btn teal" style="align-self:flex-start"><span>Start live run</span><i aria-hidden="true">→</i></button>
+<button type="submit" class="btn teal" style="align-self:flex-start"${signedOut ? " disabled" : ""}><span>Start live run</span><i aria-hidden="true">→</i></button>
 ${limits}
 <p class="small muted" style="margin:0">Recorded runs need no passcode: <a href="/b/queue">open the approval queue</a>.</p>
 </div></form>

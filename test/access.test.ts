@@ -98,18 +98,92 @@ describe("demo decision isolation", () => {
     expect(await a.queue()).toContain("Awaiting approval");
 
     expect(await (await a.post(`/approvals/${draft.draft_id}`, { decision: "approve" })).text()).toContain("approve recorded");
-    expect(await a.queue()).toContain("Approved / sent");
-    expect(await a.get("/approvals")).toContain("Approved / sent");
+    expect(await a.queue()).toContain("Approved · mock outbox (not sent)");
+    expect(await a.get("/approvals")).toContain("Approved · mock outbox (not sent)");
     expect(await b.queue()).toContain("Awaiting approval");
-    expect(await b.get("/approvals")).not.toContain("Approved / sent");
+    expect(await b.get("/approvals")).not.toContain("Approved · mock outbox (not sent)");
 
     const again = await (await a.post(`/approvals/${draft.draft_id}`, { decision: "reject", reason_code: "other" })).text();
     expect(again).toContain("Not recorded");
-    expect(again).toContain("Approved / sent");
+    expect(again).toContain("Approved · mock outbox (not sent)");
 
     expect((await a.post("/approvals/reset")).status).toBe(200);
     expect(await a.queue()).toContain("Awaiting approval");
-    expect(await a.get("/approvals")).not.toContain("Approved / sent");
+    const approvals = await a.get("/approvals");
+    expect(approvals).toContain("Awaiting approval");
+    expect(approvals).toContain('<span class="num ">0</span><span class="cap">Decided</span>');
+    expect(approvals).not.toContain("Approved · mock outbox (not sent)");
+  });
+});
+
+/**
+ * The Origin a browser sends with a form-navigation POST, per the Fetch Standard's
+ * "append a request Origin header": the page's referrer policy can turn it into "null".
+ */
+function browserFormOrigin(referrerPolicy: string, pageOrigin: string, target: URL): string {
+  switch (referrerPolicy) {
+    case "no-referrer": return "null";
+    case "same-origin": return target.origin === pageOrigin ? pageOrigin : "null";
+    case "strict-origin": case "strict-origin-when-cross-origin": case "no-referrer-when-downgrade":
+      return pageOrigin.startsWith("https:") && target.protocol !== "https:" ? "null" : pageOrigin;
+    default: return pageOrigin;
+  }
+}
+
+describe("reset from the rendered approvals form", () => {
+  it("clears a signed-in visitor's decisions when submitted the way a browser submits it", async () => {
+    const { db, draft, env, as } = await signedInWorld();
+    const a = await as("a@example.test");
+    expect(await (await a.post(`/approvals/${draft.draft_id}`, { decision: "approve" })).text()).toContain("approve recorded");
+
+    const cookie = `clarity_session=${await token("session", "a@example.test")}`;
+    const page = await handle(new Request("http://x/approvals", { headers: { cookie } }), env);
+    const html = await page.text();
+    const form = /<form method="(\w+)" action="([^"]+)">((?:(?!<\/form>).)*Reset my decisions(?:(?!<\/form>).)*)<\/form>/s.exec(html);
+    expect(form).not.toBeNull();
+    const [, method, action, inner] = form!;
+    expect(inner).not.toMatch(/<input|<select|<textarea/);
+    const target = new URL(action, "http://x/approvals");
+    const origin = browserFormOrigin(page.headers.get("referrer-policy") ?? "strict-origin-when-cross-origin", "http://x", target);
+
+    const reset = await handle(new Request(target, { method: method.toUpperCase(), headers: { cookie, origin, "content-type": "application/x-www-form-urlencoded" }, body: "" }), env);
+    expect(reset.status).toBe(200);
+    expect(await db.prepare("SELECT COUNT(*) AS n FROM approvals WHERE owner_email = ?").bind("a@example.test").first<{ n: number }>()).toEqual({ n: 0 });
+    expect(await db.prepare("SELECT COUNT(*) AS n FROM demo_resets WHERE owner_email = ?").bind("a@example.test").first<{ n: number }>()).toEqual({ n: 1 });
+    expect(await a.get("/approvals")).toContain('<span class="num ">0</span><span class="cap">Decided</span>');
+  });
+});
+
+describe("site header sign-in state", () => {
+  it("links to sign-in on every page when signed out and names the visitor when signed in", async () => {
+    const { env, as } = await signedInWorld();
+    for (const path of ["/", "/how-to-read", "/runs", "/b/queue", "/live"]) {
+      const signedOut = await (await handle(new Request(`http://x${path}`), env)).text();
+      expect(signedOut).toContain(`<a class="account" href="/signin?return=${encodeURIComponent(path)}">Sign in</a>`);
+    }
+    const home = await (await as("a@example.test")).get("/");
+    expect(home).toContain('Signed in as <code>a@example.test</code> · <a href="/signout">Sign out</a>');
+    expect(home).not.toContain(">Sign in</a>");
+    const visitor = await as("a@example.test");
+    for (const path of ["/approvals", "/b/queue"]) expect((await visitor.get(path)).split("Signed in as").length - 1).toBe(1);
+    expect(await visitor.get("/approvals")).toContain("Reset my decisions");
+  });
+
+  it("returns from the header sign-in link to the requested page, whatever hx-current-url claims", async () => {
+    const { env } = await signedInWorld();
+    const page = await (await handle(new Request("http://x/runs?x=1", { headers: { "hx-current-url": "http://x/signout" } }), env)).text();
+    expect(page).toContain(`<a class="account" href="/signin?return=${encodeURIComponent("/runs?x=1")}">Sign in</a>`);
+  });
+
+  it("shows an email containing $ exactly as signed in", async () => {
+    const { as } = await signedInWorld();
+    const home = await (await as("a$&b$`c@example.test")).get("/");
+    expect(home).toContain('Signed in as <code>a$&amp;b$`c@example.test</code> · <a href="/signout">Sign out</a>');
+  });
+
+  it("leaves the header without sign-in when sign-in is not declared", async () => {
+    const page = await (await handle(new Request("http://x/"), { DB: freshDb() } as Env)).text();
+    expect(page).not.toContain('class="account"');
   });
 });
 
@@ -177,6 +251,15 @@ describe("signed sign-in handoff", () => {
     const response = await handle(new Request("http://x/live/run", { method: "POST" }), env());
     expect(response.status).toBe(401);
     expect(await response.text()).toContain(`href="/signin?return=%2Flive"`);
+  });
+
+  it("disables the live-run form until the visitor signs in", async () => {
+    const page = await (await handle(new Request("http://x/live"), { ...env(), LIVE_RUNS: "on", DEMO_PASSCODE: "pass phrase", TURNSTILE_SECRET: "s", TURNSTILE_SITE_KEY: "k", ANTHROPIC_API_KEY: "sk-test" })).text();
+    expect(page).toContain("Sign in with your email to start a live run");
+    expect(page).toContain("A live run needs sign-in and the demo passcode.");
+    expect(page).toMatch(/<li><b>Sign in with your email \(Cloudflare Access one-time code\)<\/b>/);
+    expect(page).toContain('href="/signin?return=%2Flive"');
+    expect(page).toMatch(/<button[^>]*type="submit"[^>]*disabled/);
   });
 });
 

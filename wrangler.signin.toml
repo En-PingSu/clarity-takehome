@@ -4,6 +4,5 @@ compatibility_date = "2026-11-01"
 workers_dev = true
 
 [vars]
-# Copy the Access application's Audience tag here after creating it in Zero Trust.
-ACCESS_AUD = "FILL-IN-Access-Application-Audience-tag"
+ACCESS_AUD = "3144c83b90ec61a4cdf87da6e1090dd1be7109e2404df4f90f8104ce4e462650"
 # Set SIGNIN_SECRET with `wrangler secret put SIGNIN_SECRET --config wrangler.signin.toml`.

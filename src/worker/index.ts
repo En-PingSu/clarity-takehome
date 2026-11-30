@@ -15,7 +15,8 @@ import { dealMapPage } from "./deal-map.js";
 import { overrideDecision, reviewCardAfterOverride, reviewPage } from "./review.js";
 import { DEMO_B_RUN_ID, defaultLiveDeps, demoPrelude, demoWriteAllowed, isDemo, liveConfig, livePage, liveRun, type DemoEnv, type LiveDeps } from "./live.js";
 import { approvalsPage, draftCard, headline, homePage, howToReadPage, layout, monitorPage, replayIndex, replayPage, runsPage, scorecardIndex, tracePage } from "./pages.js";
-import { HTMX_PATH, linkBtn, pageHead, type ReviewerUi } from "./ui.js";
+import { ACCOUNT_SLOT, HTMX_PATH, linkBtn, pageHead, type ReviewerUi } from "./ui.js";
+import { esc } from "../scorer/html.js";
 import { HTMX_JS } from "./htmx.js";
 import { configuredSecret, cookieValue, randomNonce, safeReturnPath, signIdentity, verifyIdentity } from "./auth.js";
 import { requestKey } from "./access.js";
@@ -33,7 +34,7 @@ export interface Env extends DemoEnv {
   PAGE_RATE_LIMIT?: { limit(input: { key: string }): Promise<{ success: boolean }> };
 }
 
-const htmlHeaders = (cache = "private, no-store") => ({ "content-type": "text/html; charset=utf-8", "x-content-type-options": "nosniff", "x-frame-options": "DENY", "referrer-policy": "no-referrer", "permissions-policy": "geolocation=(), microphone=(), camera=()", "cache-control": cache });
+const htmlHeaders = (cache = "private, no-store") => ({ "content-type": "text/html; charset=utf-8", "x-content-type-options": "nosniff", "x-frame-options": "DENY", "referrer-policy": "same-origin", "permissions-policy": "geolocation=(), microphone=(), camera=()", "cache-control": cache });
 const html = (body: string, status = 200, cache?: string) => new Response(body, { status, headers: htmlHeaders(cache) });
 const cacheHeader = (response: Response, value: "HIT" | "MISS" | "BYPASS") => {
   const headers = new Headers(response.headers);
@@ -105,7 +106,20 @@ const validOrigin = (req: Request) => {
   return !origin || origin === new URL(req.url).origin;
 };
 
+/** Every full page shows the visitor's sign-in state in the site header. */
 async function render(req: Request, env: Env, deps: LiveDeps = defaultLiveDeps()): Promise<Response> {
+  const res = await route(req, env, deps);
+  if (!signInConfigured(env) || !res.headers.get("content-type")?.startsWith("text/html")) return res;
+  const body = await res.text();
+  const visitor = await session(req, env);
+  const url = new URL(req.url);
+  const account = visitor
+    ? `<span class="account">Signed in as <code>${esc(visitor.email)}</code> · <a href="/signout">Sign out</a></span>`
+    : `<a class="account" href="${esc(signInHref(req.method === "GET" ? safeReturnPath(`${url.pathname}${url.search}`, url.origin) ?? "/" : "/"))}">Sign in</a>`;
+  return new Response(body.replace(ACCOUNT_SLOT, () => account), { status: res.status, headers: res.headers });
+}
+
+async function route(req: Request, env: Env, deps: LiveDeps): Promise<Response> {
   const db: Db = asDb(env.DB);
   const url = new URL(req.url);
   const path = url.pathname.replace(/\/+$/, "") || "/";

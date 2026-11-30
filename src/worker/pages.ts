@@ -5,7 +5,7 @@
  */
 import type { Db } from "../obs/db.js";
 import { ownerDraftStatusSql, REJECT_REASONS } from "../obs/approvals.js";
-import { esc, evaluationDetails, scorecardTable } from "../scorer/html.js";
+import { esc, evaluationDetails, scorecardLegend, scorecardTable } from "../scorer/html.js";
 import type { Scorecard } from "../scorer/score.js";
 import type { MonitorSnapshot } from "./queries.js";
 import { alert, emptyState, fmtS, latencyChart, layout, linkBtn, meter, pageHead, pill, stat, stats, tone, tourBar, type ReviewerUi } from "./ui.js";
@@ -20,7 +20,7 @@ const pct = (x: number | null) => (x === null ? "n/a" : `${(x * 100).toFixed(1)}
 const approvalStatus = (status: string) => ({
   pending_approval: "Awaiting approval",
   snoozed: "Snoozed",
-  sent: "Approved / sent",
+  sent: "Approved · mock outbox (not sent)",
   rejected: "Rejected",
 }[status] ?? status);
 
@@ -295,7 +295,7 @@ export async function approvalsPage(db: Db, identity?: ReviewerUi): Promise<stri
   const results = rows.map(({ view_status, ...d }) => ({ ...d, status: view_status }));
   const n = (s: string) => results.filter((d) => d.status === s).length;
   return layout("Approvals", `${pageHead({ label: "All prototypes · drafts", title: "Approval queue", lede: "Agents only propose. Approve writes the approval and the mock outbox row in one transaction, keyed by the draft hash; the database refuses an outbox row without a matching approval.", aside: `B's deal-by-deal view: <a href="/b/queue">Approval queue</a>` })}
-${identity?.email ? `<p class="small muted">Signed in as <code>${esc(identity.email)}</code> · <a href="/signout">Sign out</a></p><form method="post" action="/approvals/reset"><button class="btn"><span>Reset my decisions</span></button></form>` : ""}
+${identity?.email ? `<form method="post" action="/approvals/reset"><button class="btn"><span>Reset my decisions</span></button></form>` : ""}
 ${results.length ? stats([stat(String(n("pending_approval")), "Awaiting a human", n("pending_approval") ? "warn" : "good"), stat(String(n("snoozed")), "Snoozed"), stat(String(results.length - n("pending_approval") - n("snoozed")), "Decided"), stat(String(results.length), "Drafts shown (up to 200)")]) : ""}
 <div class="section" style="max-width:920px">${results.map((d) => draftCard(d, "", identity)).join("") || emptyState("No drafts yet.")}</div>`, { htmx: true, nav: "approvals" });
 }
@@ -350,7 +350,7 @@ export async function scorecardIndex(db: Db, tour = false): Promise<string> {
 ${r.name === "holdout-1-ts" ? `<p class="small muted">The pre-registered result is 0.0%. A later blind relabel (11 labels) scored 85.2%, 11 of 11 found, 4 false flags; a separate diagnosis judged 8 of the 10 original flags real. Both are diagnostic and do not replace the reported score.</p>` : ""}${sc.warnings.length ? alert("warn", sc.warnings.map(esc).join("<br>")) : ""}<div class="panel scroll">${scorecardTable(sc, agentName)}</div>${evaluationDetails(sc, r.created_at, agentName)}</section>`;
   }).join("");
   return layout("Scorecard", `${pageHead({ label: "Evaluation", title: "Scorecard", lede: "The rules baseline and the prototypes, scored the same way by one deterministic scorer. Net score charges each false flag like a missed medium issue, and is 0 when a safety gate fails." })}
-<section class="panel"><div class="pad"><h2>B at a glance</h2><ul>${summary}</ul><p class="small muted">B is the submitted deal monitor, run with Claude Sonnet 5.5. Jump to a table above to compare it with A and C.</p></div></section>
+<section class="panel"><div class="pad"><h2>B at a glance</h2><ul>${summary}</ul><p class="small muted">B is the submitted deal monitor, run with Claude Sonnet 5.5. Jump to a table below to compare it with A and C.</p>${scorecardLegend}</div></section>
 ${tour ? tourBar(3, "Read B’s visible-test table first, then use the jump links for the two holdouts.", "/b/queue?tour=2", "/monitor?tour=4") : ""}
 ${body || emptyState(`No scorecards loaded. <code>npm run score</code> then <code>npm run db:load</code>.`)}`, { nav: "scorecard" });
 }
