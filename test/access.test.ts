@@ -41,6 +41,8 @@ async function signedInWorld() {
   const db = freshDb();
   await runToBundle(BASELINE, ["deal:D-001"], [new D1Sink(db)]);
   const draft = (await db.prepare("SELECT draft_id, run_id, entity FROM drafts LIMIT 1").first<{ draft_id: string; run_id: string; entity: string }>())!;
+  // The approval queue only lists B runs, so present this recorded run as one.
+  await db.prepare("UPDATE runs SET system = 'B' WHERE run_id = ?").bind(draft.run_id).run();
   const env = { DB: db, DEMO_MODE: "1", SIGNIN_URL: "https://signin.example.test", SIGNIN_SECRET: secret } as Env;
   const as = async (email: string) => {
     const cookie = `clarity_session=${await token("session", email)}`;
