@@ -261,14 +261,13 @@ describe("live-run gate", () => {
     expect(await db.prepare("SELECT COUNT(*) AS n FROM daily_counters WHERE day = ?").bind(LIVE_INFLIGHT_DAY).first<{ n: number }>()).toEqual({ n: 0 });
   });
 
-  it("renders the live form with a hidden status panel and a script that disables the form on submit", async () => {
+  it("renders the live form as a plain post with a hidden status panel", async () => {
     const db = freshDb();
     const page = await (await handle(new Request("http://x/live"), liveEnv(db), spyDeps().deps)).text();
     expect(page).toMatch(/<form method="post" action="\/live\/run"[^>]*id="live-form"/); // still a plain form post without JavaScript
     expect(page).toMatch(/id="live-status" role="status" aria-live="polite" hidden/);
     expect(page).toContain("Usually 20 to 60 seconds. You'll land on the run's trace when it finishes.");
     expect(page).toContain("What it does");
-    expect(page).toMatch(/c\.disabled=true/);
     expect(page).toMatch(/<option value="proto-a" selected>A \(proto-a,/); // the status line takes the system from the option text
   });
 

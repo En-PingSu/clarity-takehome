@@ -44,6 +44,7 @@ import { PROTO_A, PROTO_A_HAIKU } from "../prototypes/proto-a/agent.js";
 import { bIndexSeeded, liveB } from "./live-b.js";
 import { esc } from "../scorer/html.js";
 import { bundledWorld } from "../world/bundled.js";
+import { requestKey } from "./access.js";
 import { alert, layout, linkBtn, meter, pageHead, pill } from "./ui.js";
 
 export interface DemoEnv {
@@ -290,7 +291,7 @@ fetch(form.action,{method:'POST',body:data,credentials:'same-origin',signal:Abor
 if(r.redirected&&r.ok){location.assign(r.url);return}const html=await r.text();clearInterval(timer);document.open();document.write(html);document.close()}).catch((x)=>{
 reset((x&&x.name==='TimeoutError'?'No answer after 3 minutes.':'The request did not reach the server or was cut off.')+' The run may still have started: check the runs list before starting another.')})})}}</script>`;
 
-/** `owner` is the signed-in email; without one (sign-in not configured) the client IP stands in. */
+/** `owner` is the signed-in email; without one (sign-in not configured) a hash of the client IP stands in. */
 export async function liveRun(req: Request, db: Db, env: DemoEnv, deps: LiveDeps, owner?: string): Promise<Response> {
   const cfg = liveConfig(env);
   if (!cfg.on) return refuse(503, "Live runs are off on this deployment. Recorded runs still replay.");
@@ -314,7 +315,7 @@ export async function liveRun(req: Request, db: Db, env: DemoEnv, deps: LiveDeps
   if (make === liveB && !(await bIndexSeeded(db, world))) return refuse(503, "The demo database is not seeded: B's clause index (policy_sections) is missing. Run the seed (docs/deploy.md step 2.5).");
   const spent = await liveSpendSince(db, monthStart(day));
   if (spent + cfg.run_cap_usd > cfg.monthly_cap_usd) return refuse(429, `This month's live spend ($${spent.toFixed(2)}) plus one run's cap would pass the $${cfg.monthly_cap_usd} monthly cap.`);
-  const who = owner || `ip:${req.headers.get("CF-Connecting-IP") ?? "unknown"}`;
+  const who = owner || `ip:${await requestKey(req)}`;
   const claimed = await claimLiveInFlight(db, who);
   if (claimed === null) return refuse(409, "A live run you started is still running. It usually ends within a minute and opens its trace; start another one after that.");
   try {
@@ -328,7 +329,11 @@ export async function liveRun(req: Request, db: Db, env: DemoEnv, deps: LiveDeps
     });
     return new Response(null, { status: 303, headers: { location: `/runs/${run.run_id}`, "cache-control": "no-store" } });
   } finally {
-    await releaseLiveInFlight(db, who, claimed);
+    try {
+      await releaseLiveInFlight(db, who, claimed);
+    } catch (e) {
+      console.log(JSON.stringify({ level: "error", path: "/live/run", error: `live in-flight release failed: ${String((e as Error).message)}` }));
+    }
   }
 }
 
