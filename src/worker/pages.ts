@@ -167,10 +167,21 @@ ${tour ? tourBar(4, "Finish with the safety counters: both gates are 0 and the a
 // ---- runs, traces, replay -----------------------------------------------------------------
 
 export async function runsPage(db: Db): Promise<string> {
-  const { results } = await db.prepare(`SELECT r.*, (SELECT COUNT(*) FROM entity_runs e WHERE e.run_id = r.run_id) AS entities,
-      (SELECT COUNT(*) FROM findings f WHERE f.run_id = r.run_id) AS findings,
-      (SELECT COALESCE(SUM(cost_usd), 0) FROM model_calls m WHERE m.run_id = r.run_id) AS cost, ${SOURCE_SET_SQL}
-    FROM runs r ORDER BY started_at DESC LIMIT 100`).all<Record<string, string | number>>();
+  const { results } = await db.prepare(`WITH selected AS (
+      SELECT * FROM runs ORDER BY started_at DESC LIMIT 100
+    ), entity_totals AS (
+      SELECT run_id, COUNT(*) AS entities FROM entity_runs WHERE run_id IN (SELECT run_id FROM selected) GROUP BY run_id
+    ), finding_totals AS (
+      SELECT run_id, COUNT(*) AS findings FROM findings WHERE run_id IN (SELECT run_id FROM selected) GROUP BY run_id
+    ), costs AS (
+      SELECT run_id, SUM(cost_usd) AS cost FROM model_calls WHERE run_id IN (SELECT run_id FROM selected) GROUP BY run_id
+    )
+    SELECT r.*, COALESCE(e.entities, 0) AS entities, COALESCE(f.findings, 0) AS findings, COALESCE(c.cost, 0) AS cost, ${SOURCE_SET_SQL}
+    FROM selected r
+    LEFT JOIN entity_totals e ON e.run_id = r.run_id
+    LEFT JOIN finding_totals f ON f.run_id = r.run_id
+    LEFT JOIN costs c ON c.run_id = r.run_id
+    ORDER BY r.started_at DESC`).all<Record<string, string | number>>();
   return layout("Runs", `${pageHead({ label: "Recorded runs", title: "Runs", lede: "Every run of every system, newest first. Open one for its trace: every model call, tool call, finding and draft per deal or message.", aside: `${results.length} run${results.length === 1 ? "" : "s"} · <a href="/replay">Replay</a>` })}
 <div class="panel scroll"><table><thead><tr><th>Run</th><th>System</th><th>Mode</th><th>Split</th><th>Model</th><th>Status</th><th class="num-r">Entities</th><th class="num-r">Findings</th><th class="num-r">Cost</th><th>Started</th></tr></thead><tbody>
 ${results.map((r) => `<tr><td><a href="/runs/${esc(r.run_id)}" title="${esc(r.run_id)}">${esc(runName(r, results))}</a></td><td>${esc(agentName(String(r.system)))}</td><td>${esc(r.mode)}</td><td>${esc(splitName(r))}</td><td><code>${esc(r.model)}</code></td>

@@ -1,0 +1,19 @@
+# Replay-page read budgets
+
+The `test/page-read-budget.test.ts` counting wrapper measures the rows materialized through the D1-compatible interface for one request against the seeded demo database. It is a repeatable budget check for the Worker queries; D1's remote `rows_read` metric remains the deployment-side source of truth.
+
+| Page | Before | After |
+|---|---:|---:|
+| `/` | 3 | 3 |
+| `/b/queue` | 797 | 429 |
+| `/b/queue?entity=deal:D-037` | 798 | 430 |
+| `/b/deal-map` | 5 | 5 |
+| `/b` | 2,390 | 1,071 |
+| `/monitor` | 937 | 937 |
+| `/runs` | 18 | 18 |
+| `/runs/run-20261129T020312-d5400a` | 1,403 | 1,403 |
+| `/scorecard` | 4 | 4 |
+
+The baseline was measured from the branch starting point with the same seeded database and wrapper. The test enforces a 2,000-row ceiling for each listed route.
+
+The queue now aggregates findings and drafts once per run instead of executing correlated per-deal subqueries. The B monitor reads only the log kinds it displays for each run, and the queue shares its one event-log read with the initially rendered deal pane. Migration `0006_page_read_indexes.sql` adds matching run/entity indexes for replay and trace lookups.

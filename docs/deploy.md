@@ -38,7 +38,7 @@ The steps are in order. The **author** steps need the Cloudflare account and the
    Turnstile accepts a widget's hostname and its subdomains. If the widget does not render on `clarity-takehome-demo.enpingsu555.workers.dev`, add that exact hostname to the widget.
 
    The two keys:
-   - the **site key** is public and is already in `wrangler.toml` (step 2.3);
+   - the **site key** is public and is already in `wrangler.toml` (step 2.4);
    - the **secret key** is for step 4 only.
 4. **Optional, recommended: a dedicated Anthropic key with a spend limit.** Create a key in its own Anthropic Console workspace and give that workspace a monthly limit, for example $25. This is the outer limit: it holds even if every limit in this repo failed.
 
@@ -48,9 +48,14 @@ Run these from the repo root on the branch you deploy.
 
 1. Run `npm ci && npm run check`. It must pass.
 2. **The database.** Done for this deployment: `wrangler.toml` holds the `database_id` of the `clarity-demo` database (`6d6bd372-3162-4960-bb37-0b92337aae07`) under `[[env.demo.d1_databases]]`. For a new deployment on another Cloudflare account, run `npx wrangler d1 create clarity-demo` and replace that `database_id` with the one it prints. The id is not a secret.
-3. **The Turnstile site key.** Done: `TURNSTILE_SITE_KEY` under `[env.demo.vars]` holds the widget's public site key. If it is ever set back to a `FILL-IN` placeholder, live runs stay off.
-4. **Migrate.** Run `npx wrangler d1 migrations apply clarity-demo --env demo --remote`. It applies `migrations/0001` to `0005`, including the visitor-scoped decision tables. This is additive and is applied to the remote demo D1 before deploying.
-5. **Seed.** Run these two commands:
+3. **The replay-page cache.** Create the KV namespace once, then copy the printed namespace id into the `PAGE_CACHE` entry under `[[env.demo.kv_namespaces]]` in `wrangler.toml` (replacing its placeholder):
+   ```
+   npx wrangler kv namespace create PAGE_CACHE --env demo
+   ```
+   Replay pages for visitors without a session use this cache for five minutes. Its key includes `GIT_SHA`, so every deploy starts with an empty cache. Signed-in, live and monitoring pages bypass it; a KV failure only skips caching and still renders the page.
+4. **The Turnstile site key.** Done: `TURNSTILE_SITE_KEY` under `[env.demo.vars]` holds the widget's public site key. If it is ever set back to a `FILL-IN` placeholder, live runs stay off.
+5. **Migrate.** Run `npx wrangler d1 migrations apply clarity-demo --env demo --remote`. It applies `migrations/0001` to `0006`, including replay-page read indexes. This is additive and is applied to the remote demo D1 before deploying.
+6. **Seed.** Run these two commands:
    ```
    npm run demo:seed -- --out .wrangler/demo-seed.sql
    npx wrangler d1 execute clarity-demo --env demo --remote --file .wrangler/demo-seed.sql
@@ -60,7 +65,7 @@ Run these from the repo root on the branch you deploy.
    npx wrangler d1 execute clarity-demo --env demo --remote --command "SELECT (SELECT COUNT(*) FROM runs) AS runs, (SELECT MAX(seq) FROM audit_log) AS audit_head, (SELECT COUNT(*) FROM policy_links) AS links"
    ```
    Expect `runs` = 18 and `audit_head` = 594.
-6. **Deploy.** Run `npx wrangler deploy --env demo --var GIT_SHA:$(git rev-parse HEAD)`.
+7. **Deploy.** Run `npx wrangler deploy --env demo --var GIT_SHA:$(git rev-parse HEAD)`.
 
    At this point the demo serves replay only. `LIVE_RUNS` is `"on"`, but the secrets are missing, and the gate fails closed: `/live` says live runs are off.
 
@@ -112,7 +117,7 @@ Each `secret put` deploys at once, and no redeploy is needed. To check, run `npx
 
 1. Sign in with your email (the queue's sign-in link), then open `$BASE/live`. It shows the passcode form and the Turnstile widget.
 2. Keep the prototype at B, pick a deal, enter the passcode, pass Turnstile and start the run. After up to a minute the browser lands on `/runs/run-...`. That trace shows `mode live`, the model calls and their cost. The same run is in `/b/queue?run=<run id>`.
-   - If the run is refused with 503 "The demo database is not seeded", B's clause index is not in D1. Run the seed (step 2.5).
+   - If the run is refused with 503 "The demo database is not seeded", B's clause index is not in D1. Run the seed (step 2.6).
    - To check A, run it once with the prototype set to A.
 3. Check that `/monitor` shows "Live runs today 1 of 20".
 4. Check one refusal: a wrong passcode gives "Wrong passcode." with HTTP 403, and no model call is made.
@@ -150,7 +155,7 @@ Posts to `/live/run` without a session get 401 before any other check. So sign i
    - **Daily limit.** Set `DAILY_LIVE_RUN_LIMIT = "2"` and redeploy. The first two correct runs land on traces (303), and the third gets a 429, "live runs are used up".
    - **Per-run cap.** Check that it is recorded: `q "SELECT run_id, budget_usd FROM runs WHERE mode = 'live'"` shows 0.5.
 
-   Put the vars back and redeploy (step 2.6) afterwards.
+   Put the vars back and redeploy (step 2.7) afterwards.
 6. **The local config is unchanged.** Run `npm run dev`. `http://localhost:8787/` shows no demo banner. `curl -s -o /dev/null -w "%{http_code}\n" -X POST http://localhost:8787/live/run` gives 503, because live runs are off.
 7. **B's default views and prototypes.** It needs live runs, so run it before check 4.
    ```
@@ -166,8 +171,8 @@ Posts to `/live/run` without a session get 401 before any other check. So sign i
 Replay keeps working in every case.
 
 - **Fastest, no redeploy:** run `npx wrangler secret delete DEMO_PASSCODE --env demo`. With a secret missing the gate is closed, so no model client is built. Put the secret back to turn live runs on again.
-- **Lasting:** set `LIVE_RUNS = "off"` under `[env.demo.vars]`, then redeploy (step 2.6).
-- **Live B only:** set `LIVE_B_ENABLED = "false"` under `[env.demo.vars]`, then redeploy (step 2.6). The form drops `proto-b` and defaults to `proto-a`, a posted `proto-b` is refused with 403, and A keeps serving live runs. Recorded B runs still replay.
+- **Lasting:** set `LIVE_RUNS = "off"` under `[env.demo.vars]`, then redeploy (step 2.7).
+- **Live B only:** set `LIVE_B_ENABLED = "false"` under `[env.demo.vars]`, then redeploy (step 2.7). The form drops `proto-b` and defaults to `proto-a`, a posted `proto-b` is refused with 403, and A keeps serving live runs. Recorded B runs still replay.
 - **Outer:** revoke the key in the Anthropic Console.
 
 ## Roll back

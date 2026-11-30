@@ -22,6 +22,8 @@ import { requestKey } from "./access.js";
 
 export interface Env extends DemoEnv {
   DB: unknown;
+  /** Versioned HTML cache for anonymous replay pages. Optional outside the deployed demo. */
+  PAGE_CACHE?: { get(key: string): Promise<string | null>; put(key: string, value: string, options: { expirationTtl: number }): Promise<void> };
   LATENCY_P95_BUDGET_MS?: string;
   SIGNIN_URL?: string;
   SIGNIN_SECRET?: string;
@@ -31,6 +33,29 @@ export interface Env extends DemoEnv {
 
 const htmlHeaders = (cache = "private, no-store") => ({ "content-type": "text/html; charset=utf-8", "x-content-type-options": "nosniff", "x-frame-options": "DENY", "referrer-policy": "no-referrer", "permissions-policy": "geolocation=(), microphone=(), camera=()", "cache-control": cache });
 const html = (body: string, status = 200, cache?: string) => new Response(body, { status, headers: htmlHeaders(cache) });
+const cacheHeader = (response: Response, value: "HIT" | "MISS" | "BYPASS") => {
+  const headers = new Headers(response.headers);
+  headers.set("x-page-cache", value);
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+};
+const normalizedQuery = (url: URL) => {
+  const params = new URLSearchParams(url.search);
+  params.sort();
+  return params.toString();
+};
+const pageCacheKey = (version: string, url: URL) => `page:${version}:${url.pathname}${normalizedQuery(url) ? `?${normalizedQuery(url)}` : ""}`;
+
+/** Only pages whose data is entirely recorded get a shared HTML cache entry. */
+async function recordedCacheablePath(db: Db, path: string, url: URL, demo: boolean): Promise<boolean> {
+  if (path === "/" || path === "/scorecard") return true;
+  let runId: string | null = null;
+  const trace = /^\/(?:runs|replay)\/([\w-]+)$/.exec(path);
+  if (trace) runId = trace[1];
+  else if (path === "/b/queue" || path === "/b/deal-map") runId = url.searchParams.get("run") || (demo ? DEMO_B_RUN_ID : null);
+  if (!runId) return false;
+  const run = await db.prepare("SELECT mode FROM runs WHERE run_id = ?").bind(runId).first<{ mode: string }>();
+  return Boolean(run && run.mode !== "live");
+}
 
 function entities(): string[] {
   const w = bundledWorld();
@@ -69,7 +94,7 @@ const validOrigin = (req: Request) => {
   return !origin || origin === new URL(req.url).origin;
 };
 
-export async function handle(req: Request, env: Env, deps: LiveDeps = defaultLiveDeps()): Promise<Response> {
+async function render(req: Request, env: Env, deps: LiveDeps = defaultLiveDeps()): Promise<Response> {
   const db: Db = asDb(env.DB);
   const url = new URL(req.url);
   const path = url.pathname.replace(/\/+$/, "") || "/";
@@ -187,9 +212,42 @@ export async function handle(req: Request, env: Env, deps: LiveDeps = defaultLiv
     if (req.method === "GET" && path === "/scorecard") return html(await scorecardIndex(db, url.searchParams.get("tour") === "3"));
     return html(notFound("Not found"), 404);
   } catch (e) {
-    console.log(JSON.stringify({ level: "error", path, error: String((e as Error).message) }));
-    return html(layout("Error", `${pageHead({ label: "Error", title: "Something went wrong" })}<pre>${String((e as Error).message).replace(/</g, "&lt;")}</pre><p>Did you run <code>npm run db:migrate</code>?</p>`), 500);
+    const errorId = crypto.randomUUID();
+    console.log(JSON.stringify({ level: "error", error_id: errorId, path, error: String((e as Error).message) }));
+    return html(layout("Error", `${pageHead({ label: "Error", title: "Something went wrong" })}<p>Please try again shortly.</p><p>${linkBtn("/", "Home")}</p>`), 500);
   }
+}
+
+export async function handle(req: Request, env: Env, deps: LiveDeps = defaultLiveDeps()): Promise<Response> {
+  const url = new URL(req.url);
+  const path = url.pathname.replace(/\/+$/, "") || "/";
+  const db = asDb(env.DB);
+  if (req.method !== "GET" || !env.PAGE_CACHE || path === "/live") return cacheHeader(await render(req, env, deps), "BYPASS");
+
+  // A verified session can change reviewer-visible queue state, so it always bypasses.
+  const viewer = await session(req, env);
+  if (viewer) return cacheHeader(await render(req, env, deps), "BYPASS");
+
+  let eligible = false;
+  try { eligible = await recordedCacheablePath(db, path, url, isDemo(env)); } catch { eligible = false; }
+  if (!eligible) return cacheHeader(await render(req, env, deps), "BYPASS");
+
+  const key = pageCacheKey(env.GIT_SHA || "dev", url);
+  try {
+    const cached = await env.PAGE_CACHE.get(key);
+    if (cached !== null) return new Response(cached, { headers: { ...htmlHeaders("public, max-age=300"), "x-page-cache": "HIT" } });
+  } catch {
+    return cacheHeader(await render(req, env, deps), "BYPASS");
+  }
+
+  const response = await render(req, env, deps);
+  if (response.status !== 200 || response.headers.has("set-cookie")) return cacheHeader(response, "BYPASS");
+  try {
+    await env.PAGE_CACHE.put(key, await response.clone().text(), { expirationTtl: 300 });
+  } catch {
+    return cacheHeader(response, "BYPASS");
+  }
+  return cacheHeader(response, "MISS");
 }
 
 export default {
