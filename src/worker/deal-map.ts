@@ -6,6 +6,7 @@ import { esc } from "../scorer/html.js";
 import { issueLabel } from "../issue-labels.js";
 import { formatDate, formatEvidenceSource } from "./queue-format.js";
 import { layout, linkBtn, pageHead, type LayoutOpts } from "./ui.js";
+import { filterQueueItems, queueItems } from "./proto-b-pages.js";
 
 type Group = "People and parties" | "Documents and checklist" | "Emails" | "Events and deadlines" | "Findings" | "Policy clauses";
 export interface MapNode { id: string; group: Group; label: string; href: string; title: string; severity?: string; detail?: string; summary?: string }
@@ -172,7 +173,7 @@ function svg(map: DealMap): string {
   return `<div class="map-scroll" tabindex="0"><svg class="deal-map-svg" viewBox="0 0 1120 ${height}" role="img" aria-labelledby="map-title map-desc"><title id="map-title">Connections for ${esc(map.dealLabel)}</title><desc id="map-desc">A relationship map. Use the Connections list below for the complete text equivalent.</desc>${heads.map(([g, x, y]) => `<text class="map-group" x="${x}" y="${y - 42}" text-anchor="middle">${esc(g)}</text>`).join("")}${edges.map(drawEdge).join("")}${nodes.map(drawNode).join("")}</svg></div>`;
 }
 
-export function renderDealMap(map: DealMap, run: string, entity: string): string {
+export function renderDealMap(map: DealMap, run: string, entity: string, controls = ""): string {
   const node = new Map(map.nodes.map((n) => [n.id, n]));
   const linkedLabel = (n: MapNode | undefined, fallback: string) => n ? `<a href="${esc(n.href)}">${esc(n.label)}</a>` : esc(fallback);
   const pathEdge = (e: MapEdge) => Boolean(e.severity) || (e.from.startsWith("clause:") && e.to.startsWith("clause:"));
@@ -186,19 +187,40 @@ export function renderDealMap(map: DealMap, run: string, entity: string): string
   const sourceItems = sourceNodes.map((n) => `<details class="map-source" id="${esc(anchorId(n.id))}"><summary><b>${esc(n.label)}</b><span class="small muted">${esc(n.summary ?? n.group)}</span></summary><p class="small-clause">${esc(n.detail!)}</p></details>`).join("");
   const sources = sourceItems ? `<details class="panel map-sources" id="sources"><summary><b>Sources (${sourceNodes.length})</b><span class="small muted">Recorded deal records</span></summary><div class="pad stack">${sourceItems}</div></details>` : "";
   const policy = map.clauses.length ? `<section class="panel map-policy" id="issuer-policy"><div class="panel-head"><h2>Cited policy text</h2><span class="small muted">One linked clause out</span></div><div class="pad stack">${map.clauses.map((clause) => `<article id="${esc(clause.id)}"><h3>${esc(clause.label)}</h3><p class="small-clause">${esc(clause.text)}</p></article>`).join("")}</div></section>` : "";
-  return `${pageHead({ label: "Relationship view", title: map.dealLabel, lede: `Red lines trace each finding from its source to the policy clause it cites on ${esc(map.dealId)}.`, aside: linkBtn(`/b/queue?run=${encodeURIComponent(run)}&entity=${encodeURIComponent(entity)}`, "Back to approval queue") })}<div class="map-content">
+  return `${pageHead({ label: "Relationship view", title: map.dealLabel, lede: `Red lines trace each finding from its source to the policy clause it cites on ${esc(map.dealId)}.` })}${controls}<div class="map-content">
 <section class="panel deal-map-panel"><div class="pad"><div class="legend" aria-label="Map legend"><span><i class="map-dot deal"></i>Selected deal</span><span><i class="map-dot finding"></i>Finding path</span><span><i class="map-dot"></i>Recorded relationship</span><span class="muted">Select a node to open its source</span></div>${svg(map)}</div></section>
 <section class="section map-connections" id="connections" aria-labelledby="connections-title"><div class="section-title"><h2 id="connections-title">Connections</h2><span class="small muted">Text equivalent of the map</span></div>${connections}</section>${sources}${policy}
 </div>
 <script>{const openSource=()=>{const id=decodeURIComponent(location.hash.slice(1));const target=document.getElementById(id);if(!(target instanceof HTMLDetailsElement)||!target.classList.contains('map-source'))return;const sources=target.closest('.map-sources');if(sources instanceof HTMLDetailsElement)sources.open=true;target.open=true;requestAnimationFrame(()=>target.scrollIntoView({block:'start'}))};document.querySelectorAll('.map-node').forEach((n)=>{const on=()=>document.querySelectorAll('[data-edge]').forEach((e)=>e.classList.toggle('active',e.dataset.edge.split(' ').includes(n.dataset.node)));const off=()=>document.querySelectorAll('[data-edge]').forEach((e)=>e.classList.remove('active'));n.addEventListener('mouseenter',on);n.addEventListener('mouseleave',off);n.addEventListener('focus',on);n.addEventListener('blur',off)});addEventListener('hashchange',openSource);openSource()}</script>`;
 }
 
-export async function dealMapPage(db: Db, opts: { run?: string | null; entity?: string | null }): Promise<string> {
-  const requested = opts.run ? await db.prepare("SELECT run_id FROM runs WHERE run_id = ?").bind(opts.run).first<{ run_id: string }>() : await db.prepare("SELECT run_id FROM runs WHERE system IN ('B', 'B-mock') ORDER BY CASE system WHEN 'B' THEN 0 ELSE 1 END, started_at DESC LIMIT 1").first<{ run_id: string }>();
+interface PickerDeal { entity: string; label: string }
+
+async function pickerDeals(db: Db, run: { run_id: string; as_of: string }, email?: string): Promise<PickerDeal[]> {
+  const items = await queueItems(db, run.run_id, run.as_of, email);
+  return filterQueueItems(items.filter((item) => item.entity.startsWith("deal:"))).map((item) => ({
+    entity: item.entity,
+    label: [`${item.deal}${item.issuer ? ` ${item.issuer}` : ""}`, item.top_severity ?? (item.pending ? "awaiting approval" : "clear"), item.top_issue && issueLabel(item.top_issue)].filter(Boolean).join(" · "),
+  }));
+}
+
+function picker(run: string, deals: PickerDeal[], entity: string): string {
+  const index = deals.findIndex((deal) => deal.entity === entity);
+  const step = (offset: number, label: string) => index < 0 || deals.length < 2
+    ? `<span class="btn disabled" aria-disabled="true">${label}</span>`
+    : offset < 0
+      ? `<a class="btn" href="${esc(mapHref(run, deals[(index + offset + deals.length) % deals.length].entity))}"><i class="map-picker-back" aria-hidden="true">←</i><span>${label}</span></a>`
+      : linkBtn(mapHref(run, deals[(index + offset + deals.length) % deals.length].entity), label);
+  return `<section class="panel map-picker" aria-label="Choose a deal"><form method="get" action="/b/deal-map" class="row"><input type="hidden" name="run" value="${esc(run)}"><label class="field"><span>Deal</span><select name="entity" aria-label="Choose a deal">${deals.map((deal) => `<option value="${esc(deal.entity)}"${deal.entity === entity ? " selected" : ""}>${esc(deal.label)}</option>`).join("")}</select></label><button class="btn teal"><span>Go</span></button></form><div class="row map-picker-links">${step(-1, "Previous")}${step(1, "Next")}${linkBtn(`/b/queue?run=${encodeURIComponent(run)}&entity=${encodeURIComponent(entity)}`, "Back to this deal in the queue")}</div></section>`;
+}
+
+export async function dealMapPage(db: Db, opts: { run?: string | null; entity?: string | null; email?: string }): Promise<string> {
+  const requested = opts.run ? await db.prepare("SELECT run_id, as_of FROM runs WHERE run_id = ?").bind(opts.run).first<{ run_id: string; as_of: string }>() : await db.prepare("SELECT run_id, as_of FROM runs WHERE system IN ('B', 'B-mock') ORDER BY CASE system WHEN 'B' THEN 0 ELSE 1 END, started_at DESC LIMIT 1").first<{ run_id: string; as_of: string }>();
   if (!requested) return layout("Relationship view", `${pageHead({ label: "Relationship view", title: "No run available" })}<p class="muted">Run the deal monitor first to see recorded relationships.</p>`, { nav: "map" } as LayoutOpts);
-  const first = await db.prepare("SELECT entity FROM entity_runs WHERE run_id = ? AND entity LIKE 'deal:%' ORDER BY entity = 'deal:D-037' DESC, entity LIMIT 1").bind(requested.run_id).first<{ entity: string }>();
-  const entity = opts.entity && bundledWorld().deal(opts.entity) ? opts.entity : first?.entity ?? `deal:${bundledWorld().deals()[0]?.deal_id}`;
+  const deals = await pickerDeals(db, requested, opts.email);
+  const entity = opts.entity || (deals.find((deal) => deal.entity === "deal:D-037")?.entity ?? deals[0]?.entity ?? `deal:${bundledWorld().deals()[0]?.deal_id}`);
+  if (!deals.some((deal) => deal.entity === entity)) return layout("Relationship view", `${pageHead({ label: "Relationship view", title: "Deal not found" })}<p class="muted">Choose a deal from the approval queue.</p>`, { nav: "map" } as LayoutOpts);
   const map = await buildDealMap(db, requested.run_id, entity);
   if (!map) return layout("Relationship view", `${pageHead({ label: "Relationship view", title: "Deal not found" })}<p class="muted">Choose a deal from the approval queue.</p>`, { nav: "map" } as LayoutOpts);
-  return layout("Relationship view", renderDealMap(map, requested.run_id, entity), { nav: "map" } as LayoutOpts);
+  return layout("Relationship view", renderDealMap(map, requested.run_id, entity, picker(requested.run_id, deals, entity)), { nav: "map" } as LayoutOpts);
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildDealMap } from "../src/worker/deal-map.js";
+import { buildDealMap, dealMapPage } from "../src/worker/deal-map.js";
 import { handle, type Env } from "../src/worker/index.js";
 import { MockModelClient } from "../src/prototypes/proto-b/mock-client.js";
 import { bundledWorld } from "../src/world/bundled.js";
@@ -18,6 +18,54 @@ describe("deal relationship map", () => {
     expect(page).toContain("D-037 · Lumaquill Software, Inc.");
     expect(page).toContain("Red lines trace each finding from its source to the policy clause it cites");
     expect(page).toContain(">evidence for<");
+  });
+
+  it("lists every deal in the selected run and provides server-rendered map navigation", async () => {
+    const { db } = await demo();
+    const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
+    const page = await (await handle(new Request(`http://x/b/deal-map?run=${RUN}&entity=deal:D-034`), env, noFetch)).text();
+    const entities = (await db.prepare("SELECT entity FROM entity_runs WHERE run_id = ? AND entity LIKE 'deal:%' ORDER BY entity").bind(RUN).all<{ entity: string }>()).results;
+    expect(page).toContain('<form method="get" action="/b/deal-map"');
+    for (const { entity } of entities) expect(page).toContain(`value="${entity}"`);
+    expect(page).toContain('value="deal:D-034" selected');
+    expect(page).toContain(`href="/b/queue?run=${RUN}&amp;entity=deal%3AD-034"`);
+    expect(page).toContain("Back to this deal in the queue");
+    expect(page).not.toContain("Back to approval queue");
+    // Demo run d5400a: D-034, D-001 and D-037 are critical with a pending draft; by recorded deadline
+    // (deals.json: Dec 1, Dec 2, Dec 10) D-034 leads the list. The last deal is the clear D-018, which is closed and so has no open deadline.
+    const options = [...page.matchAll(/<option value="([^"]+)"[^>]*>([^<]+)<\/option>/g)].map((m) => ({ entity: m[1], label: m[2] }));
+    expect(options.slice(0, 3).map((o) => o.entity)).toEqual(["deal:D-034", "deal:D-001", "deal:D-037"]);
+    expect(options[0].label).toBe("D-034 Quorbit Space Systems, Inc. · critical · ROFR deadline near");
+    expect(options.at(-1)!.entity).toBe("deal:D-018");
+    expect(options.at(-1)!.label).toMatch(/^D-018 [^·]+ · clear$/);
+    expect(page).toMatch(new RegExp(`href="/b/deal-map\\?run=${RUN}&amp;entity=deal%3AD-018"[^>]*><i class="map-picker-back" aria-hidden="true">←</i><span>Previous</span>`));
+    expect(page).toMatch(new RegExp(`href="/b/deal-map\\?run=${RUN}&amp;entity=deal%3AD-001"[^>]*><span>Next</span>`));
+  });
+
+  it("orders the picker by the reviewer's own draft decisions, as the approval queue does", async () => {
+    const { db } = await demo();
+    const draft = (await db.prepare("SELECT draft_id FROM drafts WHERE run_id = ? AND entity = 'deal:D-034'").bind(RUN).first<{ draft_id: string }>())!;
+    await db.prepare("INSERT INTO approvals (approval_id, draft_id, draft_hash, decision, reviewer, sent_hash, reason_code, decided_at, owner_email) VALUES ('a-1', ?, 'h', 'approve', 'Reviewer One', 'h', 'not_needed', 't', 'reviewer@example.com')").bind(draft.draft_id).run();
+    const options = (page: string) => [...page.matchAll(/<option value="([^"]+)"[^>]*>/g)].map((m) => m[1]);
+    // Once D-034's only draft is approved it has no pending draft, so it falls behind the critical deals that still wait: D-001 and D-037.
+    expect(options(await dealMapPage(db, { run: RUN, entity: "deal:D-034", email: "reviewer@example.com" })).slice(0, 3)).toEqual(["deal:D-001", "deal:D-037", "deal:D-034"]);
+    expect(options(await dealMapPage(db, { run: RUN, entity: "deal:D-034" })).slice(0, 3)).toEqual(["deal:D-034", "deal:D-001", "deal:D-037"]);
+  });
+
+  it("falls back to the default D-037 map when the entity parameter is empty", async () => {
+    const { db } = await demo();
+    const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
+    const page = await (await handle(new Request(`http://x/b/deal-map?run=${RUN}&entity=`), env, noFetch)).text();
+    expect(page).not.toContain("Deal not found");
+    expect(page).toContain('value="deal:D-037" selected');
+  });
+
+  it("uses the existing deal-not-found state for a deal outside the run", async () => {
+    const { db } = await demo();
+    const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
+    const page = await (await handle(new Request(`http://x/b/deal-map?run=${RUN}&entity=deal:D-999`), env, noFetch)).text();
+    expect(page).toContain("Deal not found");
+    expect(page).not.toContain('aria-label="Choose a deal"');
   });
 
   it("connects D-034's buyer through their email to the unanswered-question finding", async () => {

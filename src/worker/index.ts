@@ -172,7 +172,7 @@ async function route(req: Request, env: Env, deps: LiveDeps): Promise<Response> 
       return html(await bQueuePage(db, { run, defaultRunId: isDemo(env) ? DEMO_B_RUN_ID : null, entity: url.searchParams.get("entity"), tour: url.searchParams.get("tour"), sort: url.searchParams.get("sort"), severity: url.searchParams.get("severity"), issue: url.searchParams.get("issue"), status: url.searchParams.get("status"), deal: url.searchParams.get("deal") }, ui(signedIn)));
     }
     if (req.method === "GET" && path === "/b/queue/deal") { const run = url.searchParams.get("run") ?? ""; if (!(await queueRunExists(db, run))) return html(notFound("No such run"), 404); return html(await bDealPanes(db, run, url.searchParams.get("entity") ?? "", ui(await session(req, env)))); }
-    if (req.method === "GET" && path === "/b/deal-map") return html(await dealMapPage(db, { run: url.searchParams.get("run") || (isDemo(env) ? DEMO_B_RUN_ID : null), entity: url.searchParams.get("entity") }));
+    if (req.method === "GET" && path === "/b/deal-map") return html(await dealMapPage(db, { run: url.searchParams.get("run") || (isDemo(env) ? DEMO_B_RUN_ID : null), entity: url.searchParams.get("entity"), email: (await session(req, env))?.email }));
     let m = /^\/runs\/([\w-]+)$/.exec(path);
     if (req.method === "GET" && m) { const page = await tracePage(db, m[1]); return html(page ?? notFound("No such run"), page ? 200 : 404); }
     if (req.method === "GET" && path === "/approvals") return html(await approvalsPage(db, ui(signedIn)));
