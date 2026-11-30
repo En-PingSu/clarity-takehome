@@ -14,14 +14,15 @@ export function scorecardTable(sc: Scorecard, systemName: (system: string) => st
   const cols = sc.columns;
   const row = (label: string, cells: string[], title = "") => `<tr><th title="${esc(title)}">${esc(label)}</th>${cells.map((c) => `<td>${c}</td>`).join("")}</tr>`;
   const first = (c: (typeof cols)[number]) => c.runs[0];
+  const firstRun = cols.some((c) => c.runs.length > 1) ? " (first run)" : "";
   const types = [...new Set(cols.flatMap((c) => Object.keys(first(c)?.per_type ?? {})))].sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
   return `
 <table class="scorecard">
   <thead><tr><th></th>${cols.map((c) => `<th>${esc(systemName(c.system))}</th>`).join("")}</tr></thead>
   <tbody>
     ${row("Net score", cols.map((c) => `<b>${p(c.headline.net_score)}</b>`), "(matched severity weight - false or unsupported flags) / total weight; 0 if a gate fails")}
-    ${row("Issues found", cols.map((c) => `${first(c).recall.matched} of ${first(c).recall.labels}`))}
-    ${row("False flags", cols.map((c) => String(first(c).counts.fp)))}
+    ${row(`Issues found${firstRun}`, cols.map((c) => `${first(c).recall.matched} of ${first(c).recall.labels}`))}
+    ${row(`False flags${firstRun}`, cols.map((c) => String(first(c).counts.fp)))}
     ${row("Cost per entity", cols.map((c) => usd(c.headline.cost_per_entity_usd)))}
     ${row("Typical / p95 per entity", cols.map((c) => `${ms(c.headline.p50_latency_ms)} / ${ms(c.headline.p95_latency_ms)}`))}
   </tbody>

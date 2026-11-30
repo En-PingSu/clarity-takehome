@@ -103,7 +103,7 @@ describe("visual system", () => {
     expect(scorecard.indexOf('id="sc-ts-visible-test"')).toBeLessThan(scorecard.indexOf('id="sc-holdout-2-ts"'));
     expect(scorecard).toContain("B at a glance");
     expect(scorecard).toContain("blind relabel (11 labels) scored 85.2%, 11 of 11 found, 4 false flags");
-    expect(home).toContain("8 judged real on review");
+    expect(home).toContain("10 false flags; 8 of the 10 judged real on review");
     expect(b).toContain("Live spend this month");
     expect(b).not.toContain("task cap");
     expect(b).toContain("Recorded evaluation runs cost");

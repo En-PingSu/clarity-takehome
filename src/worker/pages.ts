@@ -86,7 +86,7 @@ export function homePage(counts: { deals: number; messages: number; data_version
 <div class="row" style="gap:14px 18px">${linkBtn("/b/queue", "Open the approval queue", "primary")}${linkBtn("/b/queue?tour=1", "Start guided path")}<a href="/b" class="small">See the monitor →</a><a href="/how-to-read" class="small">How to read this demo →</a></div>
 </div>
 <div><div class="stats hero-stats">${numbers.join("")}</div>
-<p class="small muted" style="margin-top:12px">B · Claude Sonnet 5.5. ${h1 ? `First holdout: ${net(h1)} pre-registered (${h1.matched} of ${h1.labels} found, ${h1.fp} extra flags; 8 judged real on review; blind relabel 85.2%). ` : ""}Numbers from the <a href="/scorecard">Scorecard</a>.</p></div>
+<p class="small muted" style="margin-top:12px">B · Claude Sonnet 5.5. ${h1 ? `First holdout: ${net(h1)} pre-registered (${h1.matched} of ${h1.labels} found, ${flags(h1.fp)}${h1.fp === 10 ? "; 8 of the 10 judged real on review; blind relabel 85.2%" : ""}). ` : ""}Numbers from the <a href="/scorecard">Scorecard</a>.</p></div>
 </section>
 <div class="vlines" aria-hidden="true"></div>
 <section class="steps">
