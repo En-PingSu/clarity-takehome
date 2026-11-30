@@ -59,6 +59,7 @@ export interface DemoEnv {
   RUN_SPEND_CAP_USD?: string;
   LIVE_AUTH_FAIL_LIMIT?: string;
   DAILY_DEMO_WRITE_LIMIT?: string;
+  DAILY_VISITOR_WRITE_LIMIT?: string;
   /** Optional Cloudflare AI Gateway Anthropic endpoint; empty uses Anthropic directly. */
   AI_GATEWAY_URL?: string;
   GIT_SHA?: string;
@@ -264,11 +265,11 @@ export async function liveRun(req: Request, db: Db, env: DemoEnv, deps: LiveDeps
   return new Response(null, { status: 303, headers: { location: `/runs/${run.run_id}`, "cache-control": "no-store" } });
 }
 
-/** Visitor writes (approval decisions, review overrides) in demo mode take one unit of a daily counter. */
-export async function demoWriteAllowed(db: Db, env: DemoEnv): Promise<boolean> {
+/** Visitor writes (decisions, overrides, resets) in demo mode take one unit of the visitor's daily budget, then of the demo-wide one. */
+export async function demoWriteAllowed(db: Db, env: DemoEnv, ownerEmail?: string): Promise<boolean> {
   if (!isDemo(env)) return true;
-  const limit = positive(env.DAILY_DEMO_WRITE_LIMIT, 300) ?? 0;
-  return (await tryConsumeDaily(db, DEMO_WRITE_COUNTER, limit)) !== null;
+  if (ownerEmail && (await tryConsumeDaily(db, `${DEMO_WRITE_COUNTER}:${ownerEmail}`, positive(env.DAILY_VISITOR_WRITE_LIMIT, 200) ?? 0)) === null) return false;
+  return (await tryConsumeDaily(db, DEMO_WRITE_COUNTER, positive(env.DAILY_DEMO_WRITE_LIMIT, 5000) ?? 0)) !== null;
 }
 
 export function demoPrelude(env: DemoEnv): string {

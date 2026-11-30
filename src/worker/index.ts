@@ -130,6 +130,7 @@ export async function handle(req: Request, env: Env, deps: LiveDeps = defaultLiv
       if (signInDeclared(env) && !signedIn) return signInRefused(signInConfigured(env));
       if (!validOrigin(req)) return html("<p class=\"bad\">Invalid request origin.</p>", 403);
       if (!(await rateLimit(req, env.DECISION_RATE_LIMIT, signedIn?.email ?? await requestKey(req)))) return limited();
+      if (!(await demoWriteAllowed(db, env, signedIn?.email))) return demoWriteRefused();
       if (signedIn) await db.batch([
         db.prepare("DELETE FROM outbox WHERE owner_email = ?").bind(signedIn.email),
         db.prepare("DELETE FROM approvals WHERE owner_email = ?").bind(signedIn.email),
@@ -142,7 +143,7 @@ export async function handle(req: Request, env: Env, deps: LiveDeps = defaultLiv
       if (signInDeclared(env) && !signedIn) return signInRefused(signInConfigured(env));
       if (!validOrigin(req)) return html("<p class=\"bad\">Invalid request origin.</p>", 403);
       if (!(await rateLimit(req, env.DECISION_RATE_LIMIT, signedIn?.email ?? await requestKey(req)))) return limited();
-      if (!(await demoWriteAllowed(db, env))) return demoWriteRefused();
+      if (!(await demoWriteAllowed(db, env, signedIn?.email))) return demoWriteRefused();
       const form = await req.formData();
       if (formTooLarge(form)) return html(`<p class="bad">Not recorded: submitted text is too long.</p>`, 400);
       const reviewer = signedIn?.email ?? String(form.get("reviewer") ?? "").trim();
@@ -169,7 +170,7 @@ export async function handle(req: Request, env: Env, deps: LiveDeps = defaultLiv
       if (signInDeclared(env) && !signedIn) return signInRefused(signInConfigured(env));
       if (!validOrigin(req)) return html("<p class=\"bad\">Invalid request origin.</p>", 403);
       if (!(await rateLimit(req, env.DECISION_RATE_LIMIT, signedIn?.email ?? await requestKey(req)))) return limited();
-      if (!(await demoWriteAllowed(db, env))) return demoWriteRefused();
+      if (!(await demoWriteAllowed(db, env, signedIn?.email))) return demoWriteRefused();
       const form = await req.formData();
       if (formTooLarge(form)) return html(`<p class="bad">Not recorded: submitted text is too long.</p>`, 400);
       try {

@@ -73,8 +73,9 @@ MONTHLY_SPEND_CAP_USD = "25"
 RUN_SPEND_CAP_USD = "0.50"
 # Wrong passcodes sent with a valid Turnstile token, per UTC day, before the gate locks.
 LIVE_AUTH_FAIL_LIMIT = "30"
-# Visitor approval and review decisions per UTC day.
-DAILY_DEMO_WRITE_LIMIT = "300"
+# Visitor decisions, overrides and resets per UTC day: per verified email, and demo-wide.
+DAILY_VISITOR_WRITE_LIMIT = "200"
+DAILY_DEMO_WRITE_LIMIT = "5000"
 LATENCY_P95_BUDGET_MS = "60000"
 # A separate workers.dev hostname is protected by Access and mints a short-lived
 # signed handoff. Until these are configured, decisions and live runs fail closed.

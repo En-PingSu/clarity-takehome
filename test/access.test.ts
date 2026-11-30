@@ -9,10 +9,10 @@ import { D1Sink } from "../src/obs/recorder.js";
 
 const b64 = (value: Uint8Array | string) => btoa(typeof value === "string" ? value : String.fromCharCode(...value)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 
-async function assertion(overrides: Record<string, unknown> = {}, corrupt = false) {
+async function assertion(overrides: Record<string, unknown> = {}, corrupt = false, kid = "test-key") {
   const pair = await crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
-  const publicKey = { ...(await crypto.subtle.exportKey("jwk", pair.publicKey)), kid: "test-key", alg: "RS256" };
-  const header = b64(JSON.stringify({ alg: "RS256", kid: "test-key", typ: "JWT" }));
+  const publicKey = { ...(await crypto.subtle.exportKey("jwk", pair.publicKey)), kid, alg: "RS256" };
+  const header = b64(JSON.stringify({ alg: "RS256", kid, typ: "JWT" }));
   const payload = b64(JSON.stringify({ iss: "https://team.cloudflareaccess.com", aud: ["audience"], email: "reviewer@example.test", exp: Math.floor(Date.now() / 1000) + 60, ...overrides }));
   const signature = new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", pair.privateKey, new TextEncoder().encode(`${header}.${payload}`)));
   if (corrupt) signature[0] ^= 1;
@@ -20,6 +20,20 @@ async function assertion(overrides: Record<string, unknown> = {}, corrupt = fals
 }
 
 describe("Cloudflare Access assertions", () => {
+  it("refetches the signing keys once when an assertion names a key it has not cached", async () => {
+    const env = { ACCESS_TEAM_DOMAIN: "rotate.cloudflareaccess.com", ACCESS_AUD: "audience" };
+    const claims = { iss: "https://rotate.cloudflareaccess.com" };
+    const before = await assertion(claims, false, "key-1");
+    const after = await assertion(claims, false, "key-2");
+    let published = [before.publicKey];
+    const fetch = (async () => Response.json({ keys: published })) as typeof globalThis.fetch;
+    const verify = (t: string) => accessIdentity(new Request("http://x", { headers: { "cf-access-jwt-assertion": t } }), env, { fetch });
+    await expect(verify(before.token)).resolves.toMatchObject({ state: "authenticated" });
+    published = [after.publicKey];
+    await expect(verify(after.token)).resolves.toMatchObject({ state: "authenticated" });
+    await expect(verify((await assertion(claims, false, "key-3")).token)).resolves.toMatchObject({ state: "unauthenticated" });
+  });
+
   it("accepts a valid RS256 assertion and refuses wrong audience, expiry, and bad signatures", async () => {
     const good = await assertion();
     const verify = async (token: string, key = good.publicKey) => accessIdentity(new Request("http://x", { headers: { "cf-access-jwt-assertion": token } }), { ACCESS_TEAM_DOMAIN: "team.cloudflareaccess.com", ACCESS_AUD: "audience" }, { fetch: (async () => Response.json({ keys: [key] })) as typeof fetch });
@@ -37,13 +51,13 @@ const token = (typ: TokenType, email: string, lifetimeMs = typ === "pass" ? 60_0
   return signIdentity({ typ, email, issued: now, exp: now + lifetimeMs, nonce: randomNonce() }, secret);
 };
 
-async function signedInWorld() {
+async function signedInWorld(extra: Partial<Env> = {}) {
   const db = freshDb();
   await runToBundle(BASELINE, ["deal:D-001"], [new D1Sink(db)]);
   const draft = (await db.prepare("SELECT draft_id, run_id, entity FROM drafts LIMIT 1").first<{ draft_id: string; run_id: string; entity: string }>())!;
   // The approval queue only lists B runs, so present this recorded run as one.
   await db.prepare("UPDATE runs SET system = 'B' WHERE run_id = ?").bind(draft.run_id).run();
-  const env = { DB: db, DEMO_MODE: "1", SIGNIN_URL: "https://signin.example.test", SIGNIN_SECRET: secret } as Env;
+  const env = { DB: db, DEMO_MODE: "1", SIGNIN_URL: "https://signin.example.test", SIGNIN_SECRET: secret, ...extra } as Env;
   const as = async (email: string) => {
     const cookie = `clarity_session=${await token("session", email)}`;
     const post = (path: string, body: Record<string, string> = {}, origin = "http://x") => handle(new Request(`http://x${path}`, { method: "POST", headers: { cookie, origin }, body: new URLSearchParams(body) }), env);
@@ -54,6 +68,18 @@ async function signedInWorld() {
 }
 
 describe("demo decision isolation", () => {
+  it("gives each visitor their own daily decision budget, with resets counted", async () => {
+    const { draft, as } = await signedInWorld({ DAILY_VISITOR_WRITE_LIMIT: "2" });
+    const a = await as("a@example.test");
+    const b = await as("b@example.test");
+    expect(await (await a.post(`/approvals/${draft.draft_id}`, { decision: "approve" })).text()).toContain("approve recorded");
+    expect((await a.post("/approvals/reset")).status).toBe(200);
+    expect(await (await a.post(`/approvals/${draft.draft_id}`, { decision: "approve" })).text()).toContain("daily limit of visitor decisions");
+    expect(await (await a.post("/approvals/reset")).text()).toContain("daily limit of visitor decisions");
+    expect(await (await b.post(`/approvals/${draft.draft_id}`, { decision: "approve" })).text()).toContain("approve recorded");
+    expect(await a.queue()).toContain("Awaiting approval");
+  });
+
   it("fails closed until sign-in is configured", async () => {
     const { db, draft } = await signedInWorld();
     const blockedEnv = { DB: db, DEMO_MODE: "1", SIGNIN_URL: "FILL-IN-signin", SIGNIN_SECRET: "FILL-IN-secret" } as Env;

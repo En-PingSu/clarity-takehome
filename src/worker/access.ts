@@ -36,9 +36,9 @@ function json<T>(part: string): T {
   return JSON.parse(new TextDecoder().decode(decode(part))) as T;
 }
 
-async function keys(issuer: string, f: typeof fetch, now: number): Promise<AccessJwk[]> {
+async function keys(issuer: string, f: typeof fetch, now: number, refresh = false): Promise<AccessJwk[]> {
   const cached = keyCache.get(issuer);
-  if (cached && cached.until > now) return cached.keys;
+  if (!refresh && cached && cached.until > now) return cached.keys;
   const response = await f(`${issuer}/cdn-cgi/access/certs`, { signal: AbortSignal.timeout(5_000) });
   if (!response.ok) throw new Error("Access signing keys unavailable");
   const body = await response.json() as JwkSet;
@@ -65,7 +65,8 @@ export async function accessIdentity(req: Request, env: AccessEnv, opts: { fetch
     if (claims.iss !== config.issuer || !aud.includes(config.aud) || !Number.isFinite(claims.exp) || (claims.exp! * 1000) <= now || (claims.nbf ?? 0) * 1000 > now + 30_000) throw new Error("Expired or wrong Access assertion.");
     const email = claims.email?.trim().toLowerCase();
     if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Access assertion has no valid email.");
-    const jwk = (await keys(config.issuer, opts.fetch ?? fetch, now)).find((key) => key.kid === header.kid);
+    const f = opts.fetch ?? fetch;
+    const jwk = (await keys(config.issuer, f, now)).find((key) => key.kid === header.kid) ?? (await keys(config.issuer, f, now, true)).find((key) => key.kid === header.kid);
     if (!jwk) throw new Error("Unknown Access signing key.");
     const key = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
     const signature = decode(s);
