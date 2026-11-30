@@ -24,13 +24,48 @@ describe("deal relationship map", () => {
     ]));
   });
 
-  it("keeps D-037's cited Joinder clause and its one-hop cross-reference", async () => {
+  it("draws D-037's one-hop definition link from the defining clause to the cited clause", async () => {
     const { db } = await demo();
     const map = await buildDealMap(db, RUN, "deal:D-037");
-    const joinder = map!.nodes.find((node) => node.label === "§7.1 Joinder")!;
-    expect(map!.edges).toEqual(expect.arrayContaining([expect.objectContaining({ to: joinder.id, label: "cites" })]));
-    expect(map!.nodes.some((node) => node.group === "Policy clauses" && node.id !== joinder.id)).toBe(true);
-    expect(map!.edges.some((edge) => edge.from === joinder.id || edge.to === joinder.id && edge.label === "refers to")).toBe(true);
+    // ISS-04 §3.2 defines "Company ROFR Period", which the cited §3.3 uses.
+    expect(map!.edges).toEqual(expect.arrayContaining([
+      expect.objectContaining({ to: "clause:policy:ISS-04:3.3", label: "cites" }),
+      expect.objectContaining({ from: "clause:policy:ISS-04:3.2", to: "clause:policy:ISS-04:3.3", label: "defines" }),
+    ]));
+    expect(map!.edges).not.toEqual(expect.arrayContaining([expect.objectContaining({ from: "clause:policy:ISS-04:3.3", to: "clause:policy:ISS-04:3.2" })]));
+  });
+
+  it("keeps a flagged email that sits beyond the per-group limit", async () => {
+    const { db } = await demo();
+    const map = await buildDealMap(db, RUN, "deal:D-036");
+    expect(map!.nodes.map((node) => node.id)).toContain("msg:M-0257");
+    expect(map!.edges).toEqual(expect.arrayContaining([expect.objectContaining({ from: "msg:M-0257", label: "flags" })]));
+  });
+
+  it("lists each relationship once", async () => {
+    const { db } = await demo();
+    for (const entity of ["deal:D-033", "deal:D-034", "deal:D-037", "deal:D-038", "deal:D-040"]) {
+      const keys = (await buildDealMap(db, RUN, entity))!.edges.map((e) => `${e.from} ${e.to} ${e.label}`);
+      expect(new Set(keys).size).toBe(keys.length);
+    }
+  });
+
+  it("lays out D-037's nodes inside the canvas without overlap and every node link resolves on the page", async () => {
+    const { db } = await demo();
+    const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
+    const page = await (await handle(new Request(`http://x/b/deal-map?run=${RUN}&entity=deal:D-037`), env, noFetch)).text();
+    const [, width, height] = /viewBox="0 0 (\d+) (\d+)"/.exec(page)!.map(Number);
+    const rects = [...page.matchAll(/<rect x="(-?[\d.]+)" y="(-?[\d.]+)" width="(\d+)" height="(\d+)"/g)].map((m) => m.slice(1).map(Number));
+    expect(rects.length).toBeGreaterThan(20);
+    for (const [x, y, w, h] of rects) expect(x >= 0 && y >= 0 && x + w <= width && y + h <= height).toBe(true);
+    for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) {
+      const [ax, ay, aw, ah] = rects[i], [bx, by, bw, bh] = rects[j];
+      expect(ax < bx + bw && bx < ax + aw && ay < by + bh && by < ay + ah).toBe(false);
+    }
+    const ids = new Set([...page.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
+    const fragments = [...page.matchAll(/<a class="map-node[^"]*" data-node="[^"]*" href="\/b\/deal-map[^"#]*#([^"]+)"/g)].map((m) => decodeURIComponent(m[1]));
+    expect(fragments.length).toBeGreaterThan(10);
+    for (const fragment of fragments) expect(ids).toContain(fragment);
   });
 
   it("renders for a clear deal and a live-style selected run without putting raw IDs in visible text", async () => {
