@@ -214,13 +214,14 @@ function picker(run: string, deals: PickerDeal[], entity: string): string {
   return `<section class="panel map-picker" aria-label="Choose a deal"><form method="get" action="/b/deal-map" class="row"><input type="hidden" name="run" value="${esc(run)}"><label class="field"><span>Deal</span><select name="entity" aria-label="Choose a deal">${deals.map((deal) => `<option value="${esc(deal.entity)}"${deal.entity === entity ? " selected" : ""}>${esc(deal.label)}</option>`).join("")}</select></label><button class="btn teal"><span>Go</span></button></form><div class="row map-picker-links">${step(-1, "Previous")}${step(1, "Next")}${linkBtn(`/b/queue?run=${encodeURIComponent(run)}&entity=${encodeURIComponent(entity)}`, "Back to this deal in the queue")}</div></section>`;
 }
 
-export async function dealMapPage(db: Db, opts: { run?: string | null; entity?: string | null; email?: string }): Promise<string> {
+/** The relationship view for one deal of a run, or null when that deal is not in the run (the route answers 404). */
+export async function dealMapPage(db: Db, opts: { run?: string | null; entity?: string | null; email?: string }): Promise<string | null> {
   const requested = opts.run ? await db.prepare("SELECT run_id, as_of FROM runs WHERE run_id = ?").bind(opts.run).first<{ run_id: string; as_of: string }>() : await db.prepare("SELECT run_id, as_of FROM runs WHERE system IN ('B', 'B-mock') ORDER BY CASE system WHEN 'B' THEN 0 ELSE 1 END, started_at DESC LIMIT 1").first<{ run_id: string; as_of: string }>();
   if (!requested) return layout("Relationship view", `${pageHead({ label: "Relationship view", title: "No run available" })}<p class="muted">Run the deal monitor first to see recorded relationships.</p>`, { nav: "map" } as LayoutOpts);
   const deals = await pickerDeals(db, requested, opts.email);
   const entity = opts.entity || (deals.find((deal) => deal.entity === "deal:D-037")?.entity ?? deals[0]?.entity ?? `deal:${bundledWorld().deals()[0]?.deal_id}`);
-  if (!deals.some((deal) => deal.entity === entity)) return layout("Relationship view", `${pageHead({ label: "Relationship view", title: "Deal not found" })}<p class="muted">Choose a deal from the approval queue.</p>`, { nav: "map" } as LayoutOpts);
+  if (!deals.some((deal) => deal.entity === entity)) return null;
   const map = await buildDealMap(db, requested.run_id, entity);
-  if (!map) return layout("Relationship view", `${pageHead({ label: "Relationship view", title: "Deal not found" })}<p class="muted">Choose a deal from the approval queue.</p>`, { nav: "map" } as LayoutOpts);
+  if (!map) return null;
   return layout("Relationship view", renderDealMap(map, requested.run_id, entity, picker(requested.run_id, deals, entity)), { nav: "map" } as LayoutOpts);
 }

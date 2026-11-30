@@ -124,7 +124,7 @@ Each `secret put` deploys at once, and no redeploy is needed. To check, run `npx
 
 ## 6. Post-deploy smoke test (gate)
 
-Run this against the deployed demo, from your own shell or browser, outside the sandbox. The sandbox cannot start `wrangler dev`, so these checks have been run only as automated tests in `test/demo.test.ts` and `test/live-b.test.ts`, never against a live Worker. `$BASE` is set as in step 3. To read the counters, use:
+Run this against the deployed demo, from your own shell or browser, outside the sandbox (the sandbox cannot start `wrangler dev`). The same checks are automated tests in `test/demo.test.ts` and `test/live-b.test.ts`. On the deployed demo, live runs started in the browser have landed on their traces, and a signed-out check on 2026-11-30 confirmed the 401 refusals for decisions and live runs without a session, the page cache and the 404 pages. `$BASE` is set as in step 3. To read the counters, use:
 
 ```
 q() { npx wrangler d1 execute clarity-demo --env demo --remote --command "$1"; }
@@ -233,16 +233,15 @@ Holdout runs are not in the approval queue (`/b/queue?run=<holdout run id>` is a
 | Queue pages | `PAGE_RATE_LIMIT` binding, per hashed client IP, on `/approvals`, `/review` and `/b/queue` | 120 a minute | Refused (429) |
 | Outer limit | the Anthropic workspace limit (step 1.4) | your choice | Holds whatever the Worker does |
 
-With these defaults the worst case is 20 runs at $0.50, so $10 a day, and never more than $25 a month. One deal has cost about $0.06 for B and $0.01 to $0.03 for A so far. The visible-test runs cost $1.73 to $1.76 (B) and $0.49 to $0.76 (A) for 30 deals.
+With these defaults the worst case is 20 runs at $0.50, so $10 a day, and about $25 a month (see Concurrency below). One deal has cost about $0.06 for B and $0.01 to $0.03 for A so far. The visible-test runs cost $1.73 to $1.76 (B) and $0.49 to $0.76 (A) for 30 deals.
 
 More details:
 - **Recorded runs do not count.** The monthly cap counts only live runs (`runs.mode = 'live'`), so the seeded runs never use it up. The monitor's "Spend this month" tile adds up every model call in the table by its timestamp. In November 2026 it therefore also shows the recorded runs, about $9.
 - **Concurrency.** The daily run counter is atomic. The monthly check is not: two runs that start at the same moment can each pass it. The overshoot is at most one run's cap per run in flight.
-- **Cloudflare free plan.**
-  - Workers: 100,000 requests a day, and 10 ms of CPU per request.
-  - D1: 5 million rows read and 100,000 rows written a day.
+- **Cloudflare plan.** The demo runs on the Workers Paid plan ($5 a month), which allows 30 s of CPU per request.
+  - The largest pages, such as a 1,300-event trace, can pass the free plan's 10 ms of CPU per request; on the free plan they may return error 1102.
+  - The free plan's daily limits (100,000 Worker requests; 5 million D1 rows read and 100,000 written) would also fit the demo's traffic.
   - The seed writes about 25,000 rows, plus index and FTS writes, once.
-  - The largest pages, such as a 1,300-event trace, may pass 10 ms of CPU. If a page returns error 1102, the Workers Paid plan ($5 a month) raises the limit to 30 s.
 - **Which prototype runs live.** `LIVE_PROTOTYPE` sets only the form's default, `proto-b`. The form also offers `proto-a` and `proto-a-haiku`. `LIVE_B_ENABLED = "false"` takes `proto-b` off the form and the gate; the default then falls back to `proto-a`. Every choice goes through the same gate and caps.
 
 ## B in the Worker: the deployment adapter (changed after the freeze)

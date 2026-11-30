@@ -19,7 +19,7 @@ One scorer (`src/scorer/score.ts`, `scorer/2.1.0`) scores every system: the rule
    - **Why:** recall alone rewards flagging everything, and precision alone rewards flagging nothing. Charging each false flag like a missed medium issue makes both strategies score 0. In the README's cheater table, the informed flag-everything reaches 100% recall and scores 0.
    - **Who:** anyone comparing systems.
 4. **Severity-weighted recall** (critical 3, high 2, medium 1).
-   - **Why:** a missed ROFR deadline or ignored issuer rule can kill or void a trade. About 28% of matched trades already fail to close with the original buyer (Hiive 2024 data).
+   - **Why:** a missed ROFR deadline or ignored issuer rule can kill or void a trade. In Clarity's 2024 data (published as Hiive's 2025 Annual State of the Private Market), 18% of transfers sent for company approval were taken by ROFR and about 10% more did not complete.
    - **Who:** Transaction Services, buyers and sellers, issuers, management (no commission on a failed trade).
 5. **Precision and false alarms per clean deal** (including decoy hit rate).
    - **Why:** people stop reading a monitor that cries wolf, and lexicon surveillance is known for false-positive rates above 90%.
