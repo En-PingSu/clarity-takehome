@@ -199,7 +199,7 @@ describe("approval queue display labels", () => {
     expect(formatEvidenceSource("checklist:D-037")).toBe("Closing checklist");
     expect(formatEvidenceSource("policy:ISS-09")).toBe("Issuer policy ISS-09");
     expect(formatDate("2026-12-01")).toBe("Dec 1");
-    expect(formatTimestamp("2026-11-29T09:09:00Z")).toBe("Nov 29, 2:09 am");
+    expect(formatTimestamp("2026-11-29T09:09:00Z")).toBe("Nov 29, 9:09 am UTC");
     expect(formatRejectReason("wrong_recipient")).toBe("Wrong recipient");
     expect(formatStage("closing_docs")).toBe("Closing documents");
     expect(formatStage("rofr")).toBe("ROFR");

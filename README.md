@@ -1,6 +1,12 @@
-# Clarity take-home: shared groundwork
+# Deal monitor for Transaction Services: Clarity take-home
 
-**How this was built.** The build ran as a supervised fleet: a supervising agent on Claude Opus 5.5 dispatched builder agents on Claude Opus 5.5 in sandboxed worktrees. Independent test reviews were by Claude Fable 5.2. The holdouts and their verification were by OpenAI models in Codex: GPT-6-Luna wrote the first holdout and ran it, and GPT-5.6-Terra at xhigh did the blind relabel, the second holdout and the re-scoring. Every change went through the no-mistakes review pipeline, and the author approved every merge.
+Secondary trades can miss issuer rules, ROFR deadlines and counterparty replies; this demo flags the evidence and cited policy clause before an analyst approves any follow-up.
+
+**B is the submission.** Live demo: https://clarity-takehome-demo.enpingsu555.workers.dev
+
+Start with [`/how-to-read`](https://clarity-takehome-demo.enpingsu555.workers.dev/how-to-read), then take the guided path. Headline results: 100% on the visible test (32/32, 3 runs); 95.8% on the second unseen holdout (11/11, one false flag); $0.058 per deal; p95 25.1 s.
+
+The deployed demo is read-only: it replays saved runs and never sends email.
 
 ## Evaluation at a glance
 
@@ -23,11 +29,11 @@ Net score under `scorer/2.1.0` (matched labels in brackets; the frozen `scorer/2
 
 Sources: `eval/scorecards/ts-visible-test.json`, `eval/realism/real-rules-stages.json` and `eval/holdout/` (`docs/evaluation/holdout-results.md`).
 
-## The groundwork
+## The project
 
-Shared foundation for the AI agents built for one Clarity team: A (Transaction Services pipeline monitor), B (the same monitor with per-deal memory and issuer-rule retrieval; the submission) and C (compliance reviewer of rep communications). One synthetic world, one frozen answer key, one deterministic scorer, and one observability and safety module. All three prototypes are scored the same way against a no-model rules baseline.
+This project contains three systems for one Clarity team: A (Transaction Services pipeline monitor), B (the same monitor with per-deal memory and issuer-rule retrieval; the submission) and C (compliance reviewer of rep communications). One synthetic world, one frozen answer key, one deterministic scorer, and one observability and safety module. All three prototypes are scored the same way against a no-model rules baseline.
 
-**Data and safety.** Everything here is synthetic. Every issuer, person, email and message is invented and uses `.example` domains; any resemblance to real companies or people is coincidental. The operating firm is Clarity, the take-home's client, so drafts carry its member name. Nothing is deployed and nothing is ever sent: the outbox is a mock. The groundwork makes no model calls.
+**Data and safety.** Everything here is synthetic. Every issuer, person, email and message is invented and uses `.example` domains; any resemblance to real companies or people is coincidental. The operating firm is Clarity, the take-home's client, so drafts carry its member name. The demo is deployed read-only; nothing is ever sent: the outbox is a mock.
 
 ## One-command setup
 

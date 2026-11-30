@@ -5,6 +5,16 @@ import { BASELINE } from "../src/baseline/rules.js";
 import { freshDb, runToBundle, world } from "./helpers.js";
 
 describe("worker pages", () => {
+  it("returns a real 404 page for an unknown saved run or queue run", async () => {
+    const db = freshDb();
+    const env = { DB: db };
+    for (const path of ["/runs/no-such-run", "/replay/no-such-run", "/b/queue?run=no-such-run", "/b/queue/deal?run=no-such-run&entity=deal:D-001"]) {
+      const response = await handle(new Request(`http://x${path}`), env);
+      expect(response.status, path).toBe(404);
+      expect(await response.text()).toContain("No such run");
+    }
+  });
+
   it("serve monitor, runs, trace, approvals, replay and scorecard over the shared tables", async () => {
     const db = freshDb();
     const b = await runToBundle(BASELINE, world.deals().map((d) => `deal:${d.deal_id}`), [new D1Sink(db)]);

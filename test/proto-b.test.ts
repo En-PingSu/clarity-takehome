@@ -399,14 +399,9 @@ describe("proto-b pages", () => {
     const mon = await get(`/b?run=${r.run_id}`);
     expect(mon).toContain("is a scripted mock check with no model calls");
     expect(mon).toContain("No B runs loaded.");
-    const q = await get(`/b/queue?run=${r.run_id}&entity=deal:D-006`);
-    expect(q).toContain("Alert preview");
-    expect(q).toContain("How the agent checked this deal");
-    expect(q).toContain("Verdict");
-    expect(q).toContain("Deal memory");
-    expect(q).toContain("closing_docs_general");
-    const pane = await get(`/b/queue/deal?run=${r.run_id}&entity=deal:D-012`);
-    expect(pane).toContain("Findings");
+    const q = await handle(new Request(`http://x/b/queue?run=${r.run_id}&entity=deal:D-006`), env);
+    expect(q.status).toBe(404);
+    expect(await q.text()).toContain("No such run");
     const trace = await get(`/runs/${r.run_id}`);
     expect(trace).toContain("coverage:");
     const draft = r.drafts[0];

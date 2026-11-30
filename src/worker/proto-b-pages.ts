@@ -3,7 +3,7 @@
  * `events` with attributes."clarity.b.kind"):
  *
  *   /b                 B monitor: latency against the 60 s p95 budget (per deal and per
- *                      model call, with a chart per run), spend against the task cap, plan
+ *                      model call, with a chart per run), live spend against its monthly cap, plan
  *                      coverage, the single retry (first-pass valid, rescued, dropped),
  *                      needs_human, refused drafts; one row per B run
  *   /b/queue           approval queue: deals on the left; for the selected deal a verdict,
@@ -23,12 +23,12 @@ import { bundledWorld } from "../world/bundled.js";
 import { draftCard } from "./pages.js";
 import { alert, emptyState, fmtS, latencyChart, latencySpark, layout, linkBtn, meter, pageHead, pill, PRODUCT, stat, stats, tone, tourBar } from "./ui.js";
 import { agentName, runIdentities, runName, runTimestamp, shortRunName, SOURCE_SET_SQL } from "./run-labels.js";
+import { liveSpendSince } from "./live.js";
 import { planCheckLabel, planCheckReason, plural } from "../prototypes/proto-b/check-labels.js";
 import { localDate } from "../calendar/business-days.js";
 import { dealDeadline, deadlineCountdown, deadlinePhrase, type DealDeadline, formatDate, formatDealId, formatEvidenceSource, formatFindingLabel, formatStage } from "./queue-format.js";
 
 export const LATENCY_BUDGET_MS = 60_000;
-export const TASK_SPEND_CAP_USD = 6;
 const B_SYSTEMS = ["B", "B-mock"];
 
 /** Human labels keep queue codes inspectable in a tooltip without making them reviewer-facing. */
@@ -135,23 +135,25 @@ async function dealLatencies(db: Db, runId: string): Promise<number[]> {
 
 const of = (a: number | string, b: number | string) => `${a}<span class="muted" style="font-size:.5em"> / ${b}</span>`;
 
-export async function bMonitorPage(db: Db, runId?: string | null): Promise<string> {
+export async function bMonitorPage(db: Db, runId?: string | null, monthlyCapUsd = 25): Promise<string> {
   const runs = await bRuns(db);
   const live = runs.filter((r) => r.system === "B");
   const requested = runId ? await latestBRun(db, runId) : null;
   const latest = requested?.system === "B" ? requested : live[0];
   const mock = requested?.system === "B-mock" ? requested : null;
   const stats0 = latest ? await bRunStats(db, String(latest.run_id)) : null;
-  const spent = live.reduce((s, r) => s + Number(r.cost), 0);
+  const monthStart = `${new Date().toISOString().slice(0, 7)}-01T00:00:00.000Z`;
+  const liveSpend = await liveSpendSince(db, monthStart);
+  const recordedSpend = live.filter((r) => r.mode !== "live").reduce((s, r) => s + Number(r.cost), 0);
   const over = Boolean(stats0 && stats0.deal_p95_ms !== null && stats0.deal_p95_ms > LATENCY_BUDGET_MS);
   const rows = await Promise.all(live.map(async (r) => ({ r, s: await bRunStats(db, String(r.run_id)), lat: await dealLatencies(db, String(r.run_id)) })));
   const lede = `Pipeline monitor with issuer-policy search and per-deal memory. Latest run ${latest ? `<a href="/runs/${esc(latest.run_id)}" title="${esc(latest.run_id)}">${esc(runName(latest, live))}</a> · ${esc(agentName(String(latest.system)))}` : "none"}.`;
   const mockNote = mock ? alert("info", `<a href="/runs/${esc(mock.run_id)}" title="${esc(mock.run_id)}">${esc(runName(mock, runs))}</a> is a scripted mock check with no model calls, so it is not part of this monitor; open its trace for its results.`) : "";
   const alerts: string[] = [];
   if (over) alerts.push(alert("warn", `<b>LATENCY</b> p95 per deal ${fmtS(stats0!.deal_p95_ms)} is over the ${LATENCY_BUDGET_MS / 1000} s budget (${plural(stats0!.over_budget.length, "deal")} over: ${stats0!.over_budget.map(esc).join(", ")})`));
-  if (spent > 0.8 * TASK_SPEND_CAP_USD) alerts.push(alert("warn", `<b>SPEND</b> B has spent $${spent.toFixed(2)} of its $${TASK_SPEND_CAP_USD} task cap`));
+  if (liveSpend > 0.8 * monthlyCapUsd) alerts.push(alert("warn", `<b>SPEND</b> live spend this month is $${liveSpend.toFixed(2)} of the $${monthlyCapUsd} cap`));
   if (stats0 && stats0.dispositioned < stats0.checks) alerts.push(alert("warn", `<b>COVERAGE</b> ${plural(stats0.checks - stats0.dispositioned, "plan check")} left open in the latest run`));
-  if (stats0 && !alerts.length) alerts.push(alert("ok", `<b>All clear.</b> p95 per deal inside the ${LATENCY_BUDGET_MS / 1000} s budget, every plan check dispositioned, spend inside the task cap.`, "status"));
+  if (stats0 && !alerts.length) alerts.push(alert("ok", `<b>All clear.</b> p95 per deal inside the ${LATENCY_BUDGET_MS / 1000} s budget, every plan check dispositioned, live spend inside the monthly cap.`, "status"));
   const chartRuns = [...rows].reverse().slice(-12);
   return layout("B monitor", `${pageHead({ label: agentName("B"), title: "Monitor", lede, aside: linkBtn("/b/queue", "Approval queue") })}
 ${mockNote}${alerts.join("")}
@@ -169,10 +171,10 @@ ${stats([
 <p class="small muted" style="margin-top:8px">The last ${chartRuns.length} B runs, oldest to newest. The chart uses readable split and run numbers; hover a bar for its values. Any run over the line raises the latency alert.</p></div></section>
 <section class="panel" aria-labelledby="spendc"><div class="panel-head"><h2 id="spendc">Spend and the one retry</h2><code class="small">latest run $${Number(rows.find((x) => x.r.run_id === latest?.run_id)?.r.cost ?? 0).toFixed(4)}</code></div>
 <div class="pad stack">
-${meter("B spend against the task cap", `$${spent.toFixed(2)} of $${TASK_SPEND_CAP_USD}`, spent, TASK_SPEND_CAP_USD)}
+${meter("Live spend this month", `$${liveSpend.toFixed(4)} of $${monthlyCapUsd}`, liveSpend, monthlyCapUsd)}
 ${meter("Plan checks dispositioned, latest run", `${stats0.dispositioned} of ${stats0.checks}`, stats0.dispositioned, Math.max(1, stats0.checks), { progress: true })}
 ${stats([stat(String(stats0.rescued_by_retry), "Rescued by the one retry"), stat(String(stats0.dropped), "Dropped after two rejections", stats0.dropped ? "crit" : "good"), stat(String(stats0.severity_set_by_code), "Severities set by code")])}
-<p class="small muted" style="margin:0">Spend counts B's recorded runs (not mock checks). The SPEND alert fires above 80% of the cap.</p>
+<p class="small muted" style="margin:0">Recorded evaluation runs cost $${recordedSpend.toFixed(2)} in total. The live SPEND alert fires above 80% of the monthly cap.</p>
 </div></section>
 </div>` : emptyState(`No B runs loaded. <code>npm run agent -- --prototype proto-b --split dev</code> then <code>npm run db:load</code>.`)}
 <section class="section panel" aria-labelledby="bruns"><div class="panel-head"><h2 id="bruns">B runs</h2><span class="small muted">Expand a run for its per-deal chart, plan coverage and timings.</span></div>
@@ -316,7 +318,8 @@ ${sortedFindings.length || human?.reasons?.length ? `<ul style="margin:0;padding
     const d = disp.find((x) => x.check_id === c.id);
     const outcome = d ? String(d.outcome) : "open";
     const t = d ? (outcome === "needs_human" ? "crit" : outcome === "finding_recorded" ? "warn" : "ok") : "crit";
-    return `<li><div class="row" style="justify-content:space-between"><b title="${esc(c.id)}">${esc(planCheckLabel(c.id))}</b>${pill(outcomeLabel(outcome), t, outcome)}</div><span class="muted small" title="${esc(`${c.status} · ${c.issue_types.join("/")}`)}">${esc(outcomeLabel(c.status))} · ${c.issue_types.map(issueLabel).map(esc).join(" / ")}</span>${d?.note ? `<br><span class="small">${esc(d.note)}</span>` : ""}</li>`;
+    const method = c.status === "needs_policy" ? "policy check" : c.status === "needs_reading" ? "document review" : outcomeLabel(c.status).replace(/^Needs /, "").toLowerCase();
+    return `<li><div class="row" style="justify-content:space-between"><b title="${esc(c.id)}">${esc(planCheckLabel(c.id))}</b>${pill(outcomeLabel(outcome), t, outcome)}</div><span class="muted small" title="${esc(`${c.status} · ${c.issue_types.join("/")}`)}">Looks for: ${c.issue_types.map(issueLabel).map(esc).join(" / ")} · method: ${esc(method)}</span>${d?.note ? `<br><span class="small">${esc(d.note)}</span>` : ""}</li>`;
   }).join("");
 
   const sub = deal ? `${deal.shares.toLocaleString("en-US")} ${esc(deal.share_class)} shares at $${deal.price_per_share.toFixed(2)} · <span title="${esc(deal.stage)}">${esc(formatStage(deal.stage))}</span> · <span title="${esc(issuer?.policy_doc_id ?? "")}">${esc(formatEvidenceSource(issuer?.policy_doc_id ?? ""))}</span>` : "";
@@ -324,10 +327,10 @@ ${sortedFindings.length || human?.reasons?.length ? `<ul style="margin:0;padding
   return `<section id="center" class="stack" aria-label="Selected deal">
 <div><h2 style="font-size:clamp(26px,3vw,34px)" title="${esc(entity)}">${esc(formatDealId(deal?.deal_id ?? entity))} · ${esc(issuer?.name ?? "")}</h2><p class="small muted" style="margin:6px 0 0">${sub}</p></div>
 <section id="queue-verdict" class="panel queue-verdict" tabindex="-1" aria-labelledby="verdict-title"><div class="pad"><span class="label">Verdict</span><h3 id="verdict-title">${esc(verdict)}</h3><p class="small muted" style="margin:8px 0 0">Recorded findings and deadline only; review the evidence before deciding.</p></div></section>
-<p class="small"><a href="/b/deal-map?run=${esc(runId)}&entity=${esc(entity)}">See how this deal connects →</a></p>
+${deal ? `<p class="small"><a href="/b/deal-map?run=${esc(runId)}&entity=${esc(entity)}">See how this deal connects →</a></p>` : ""}
 ${human?.reasons?.length ? alert("warn", `<b>Needs a human</b><br>${human.reasons.map(planCheckReason).map(esc).join("<br>")}`) : ""}
 <div class="stack"><h3 class="pane-title">Findings</h3>${findingCards || `<p class="small muted">No findings.</p>`}</div>
-<div><h3 class="pane-title">Action</h3>${drafts.map((d) => draftCard(d)).join("") || `<p class="small muted">No drafts await a decision.</p>`}</div>
+<div><h3 class="pane-title">Action</h3>${drafts.map((d) => draftCard(d)).join("") || (crit ? `<p class="small muted">Escalated, no email drafted.</p>` : `<p class="small muted">No drafts await a decision.</p>`)}</div>
 <details class="panel agent-checks"><summary><b>How the agent checked this deal</b><span class="small muted"> Plan checks, deal memory and alert preview</span></summary><div class="pad stack">
 <section><div class="panel-head"><h3>Plan checks</h3><span class="small muted">${disp.length} of ${(plan?.checks ?? []).length} dispositioned</span></div>${checks ? `<ul class="plain">${checks}</ul>` : `<p class="small muted" style="margin:0">No plan recorded.</p>`}</section>
 <section><div class="panel-head"><h3>Deal memory</h3></div>${memoryView}</section>
@@ -362,12 +365,21 @@ export function filterQueueItems(items: QueueItem[], filters: QueueFilters = {})
   });
 }
 
+/** The queue only exposes replay-safe visible-test and live B runs. */
+export async function queueRunExists(db: Db, runId: string): Promise<boolean> {
+  const row = await db.prepare("SELECT system, split FROM runs WHERE run_id = ?").bind(runId).first<{ system: string; split: string | null }>();
+  return row?.system === "B" && row.split !== "holdout";
+}
+
+/** Neutral wording for a shared demo: a newer live run may belong to another visitor. */
+export const newerLiveRunNotice = (when: string, href: string) => alert("info", `A newer live run from ${esc(runTimestamp(when))} is available. <a href="${esc(href)}">View it</a>.`);
+
 export async function bQueuePage(db: Db, opts: { run?: string | null; defaultRunId?: string | null; entity?: string | null; tour?: string | null } & QueueFilters = {}): Promise<string> {
   // Queue entries are real B runs only: scripted mock checks remain trace-only.
-  const queueRuns = (await bRuns(db)).filter((candidate) => candidate.system === "B");
+  const queueRuns = (await bRuns(db, 100)).filter((candidate) => candidate.system === "B" && candidate.split !== "holdout");
   const requested = opts.run ? await latestBRun(db, opts.run) : null;
-  const run = opts.run ? (requested && B_SYSTEMS.includes(String(requested.system)) ? requested : null) : queueRuns[0] ?? null;
-  if (!run) return layout("B approval queue", `${pageHead({ label: agentName("B"), title: "Approval queue" })}${emptyState(`No B runs loaded. Run B, then <code>npm run db:load</code>.`)}`, { nav: "queue" });
+  const run = opts.run ? (requested && queueRuns.some((candidate) => candidate.run_id === requested.run_id) ? requested : null) : queueRuns[0] ?? null;
+  if (!run) return layout("Not found", `${pageHead({ label: "404", title: "No such run" })}<p class="muted">Choose a recorded visible-test or live run from the <a href="/b/queue">approval queue</a>.</p>`, { nav: "queue" });
   const runId = String(run.run_id);
   const identities = await runIdentities(db);
   const { results: ents } = await db.prepare(`SELECT e.entity, e.status,
@@ -392,7 +404,8 @@ export async function bQueuePage(db: Db, opts: { run?: string | null; defaultRun
   });
   const shown = filterQueueItems(all, opts);
   const critical = shown.find((e) => e.top_severity === "critical") ?? all.find((e) => e.top_severity === "critical");
-  const sel = opts.entity && shown.some((e) => e.entity === opts.entity) ? opts.entity : opts.tour === "2" ? String(critical?.entity ?? "") : String(shown[0]?.entity ?? "");
+  const tourDeal = all.find((e) => e.entity === "deal:D-037")?.entity ?? critical?.entity;
+  const sel = opts.entity && shown.some((e) => e.entity === opts.entity) ? opts.entity : opts.tour === "2" ? String(tourDeal ?? "") : String(shown[0]?.entity ?? "");
   const action = all.filter((e) => Number(e.pending) || Number(e.findings) || e.needs_human).length;
   const query = (extra: Record<string, string | null | undefined> = {}) => {
     const p = new URLSearchParams();
@@ -416,7 +429,7 @@ export async function bQueuePage(db: Db, opts: { run?: string | null; defaultRun
   const liveHeader = run.mode === "live"
     ? ` This is a live run of ${plural(all.length, "deal")} from ${esc(runTimestamp(String(run.started_at)))}. ${opts.defaultRunId ? `<a href="${esc(query({ run: opts.defaultRunId, entity: null }))}">Back to the recorded visible test</a>.` : ""}`
     : "";
-  const liveNotice = newerLive ? alert("info", `Your live run from ${esc(runTimestamp(String(newerLive.started_at)))} is ready. <a href="${esc(query({ run: String(newerLive.run_id) }))}">View it →</a>`) : "";
+  const liveNotice = newerLive ? newerLiveRunNotice(String(newerLive.started_at), query({ run: String(newerLive.run_id) })) : "";
   const severities = [...new Set(all.map((e) => String(e.top_severity ?? "")).filter(Boolean))];
   const issues = [...new Set(all.map((e) => String(e.top_issue ?? "")).filter(Boolean))];
   const active = Boolean(opts.severity || opts.issue || opts.status || opts.deal || (opts.sort && opts.sort !== "urgency"));
@@ -434,7 +447,7 @@ export async function bQueuePage(db: Db, opts: { run?: string | null; defaultRun
   const clearItems = shown.filter((e) => !needsAction(e));
   const list = `${actionItems.map(listItem).join("")}${clearItems.length ? `<li class="queue-clear"><details${clearItems.some((e) => e.entity === sel) ? " open" : ""}><summary>${plural(clearItems.length, "clear deal")}</summary><ul>${clearItems.map(listItem).join("")}</ul></details></li>` : ""}`;
   return layout("B approval queue", `${pageHead({ label: "B · Deal monitor (submitted)", title: "Approval queue", lede: `<a href="/runs/${esc(runId)}" title="${esc(runId)}">${esc(runName(run, identities))}</a> · ${esc(agentName(String(run.system)))}. Nothing is sent without a person: approve, edit, reject or snooze each draft.${liveHeader}`, aside: `${switcher}${linkBtn("/b", "B monitor")}` })}
-${liveNotice}${opts.tour === "1" ? tourBar(1, "Start in the approval queue: urgent deal issues come first, and every draft waits for a human decision.", "/", query({ tour: "2", entity: String(critical?.entity ?? "") })) : opts.tour === "2" ? tourBar(2, "Inspect this representative critical deal: start with the <a href=\"#queue-verdict\">verdict</a>, then read the evidence and cited policy clause before deciding on its draft.", query({ tour: "1", entity: null }), "/scorecard?tour=3") : ""}
+${liveNotice}${opts.tour === "1" ? tourBar(1, "Start in the approval queue: urgent deal issues come first, and every draft waits for a human decision.", "/", query({ tour: "2", entity: String(tourDeal ?? "") })) : opts.tour === "2" ? tourBar(2, "Inspect D-037: start with the <a href=\"#queue-verdict\">verdict</a>, then read the verified cited policy clause and open the <a href=\"/b/deal-map?run=${esc(runId)}&entity=deal%3AD-037\">deal map</a> before deciding on its draft.", query({ tour: "1", entity: null }), "/scorecard?tour=3") : ""}
 <form class="panel pad" method="get" action="/b/queue" style="margin-bottom:18px"><input type="hidden" name="run" value="${esc(runId)}"><div class="row" style="align-items:end"><label class="field" style="flex:1 1 180px"><span>Find a deal</span><input name="deal" value="${esc(opts.deal ?? "")}" placeholder="Deal ID or issuer"></label><label class="field"><span>Severity</span><select name="severity"><option value="">All severities</option>${severities.map((x) => `<option${opts.severity === x ? " selected" : ""}>${esc(x)}</option>`).join("")}</select></label><label class="field"><span>Issue type</span><select name="issue"><option value="">All issue types</option>${issues.map((x) => `<option${opts.issue === x ? " selected" : ""} value="${esc(x)}">${esc(issueLabel(x))}</option>`).join("")}</select></label><label class="field"><span>Draft status</span><select name="status"><option value="">All statuses</option>${DRAFT_STATUSES.map(([x, label]) => `<option${opts.status === x ? " selected" : ""} value="${x}">${label}</option>`).join("")}</select></label><label class="field"><span>Sort</span><select name="sort"><option value="urgency"${!opts.sort || opts.sort === "urgency" ? " selected" : ""}>Urgency / severity</option><option value="deadline"${opts.sort === "deadline" ? " selected" : ""}>Deadline soonest</option><option value="deal"${opts.sort === "deal" ? " selected" : ""}>Deal</option></select></label><button class="btn teal"><span>Apply</span><i aria-hidden="true">→</i></button>${active ? `<a class="btn" href="/b/queue?run=${esc(runId)}"><span>Clear filters</span></a>` : ""}</div></form>
 <div class="fq">
 <nav class="panel fq-list" aria-label="Deals"><details class="fq-worklist" open><summary><h2>Deals</h2><span class="small muted">${shown.length} of ${all.length} items · ${action} need action</span></summary><ul>${list || `<li class="pad muted">No deals match these filters. <a href="/b/queue?run=${esc(runId)}">Clear filters</a>.</li>`}</ul></details></nav>

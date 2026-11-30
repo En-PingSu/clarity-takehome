@@ -2,9 +2,9 @@
 
 import { businessDaysUntil, type IsoDate } from "../calendar/business-days.js";
 
-const DATE = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "America/Vancouver" });
+const DATE = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 const TIMESTAMP = new Intl.DateTimeFormat("en-US", {
-  month: "short", day: "numeric", hour: "numeric", minute: "2-digit", hour12: true, timeZone: "America/Vancouver",
+  month: "short", day: "numeric", hour: "numeric", minute: "2-digit", hour12: true, timeZone: "UTC", timeZoneName: "short",
 });
 
 const STAGES: Record<string, string> = {
@@ -47,7 +47,7 @@ export function formatDate(value: string): string {
 
 export function formatTimestamp(value: string): string {
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : TIMESTAMP.format(date).replace(/ (AM|PM)$/, (_, m) => ` ${m.toLowerCase()}`);
+  return Number.isNaN(date.getTime()) ? value : TIMESTAMP.format(date).replace(/ (AM|PM) UTC$/, (_, m) => ` ${m.toLowerCase()} UTC`);
 }
 
 export function formatRejectReason(value: string): string {

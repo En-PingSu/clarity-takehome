@@ -11,6 +11,15 @@ const noFetch = { fetch: (async () => new Response(null, { status: 500 })) as ty
 const demo = () => buildSeedDb({ runs: DEMO_RUNS.filter((run) => run.path.includes("d5400a")) });
 
 describe("deal relationship map", () => {
+  it("opens on the cited D-037 example and explains how to read it", async () => {
+    const { db } = await demo();
+    const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
+    const page = await (await handle(new Request("http://x/b/deal-map"), env, noFetch)).text();
+    expect(page).toContain("D-037 · Lumaquill Software, Inc.");
+    expect(page).toContain("Red lines trace each finding from its source to the policy clause it cites");
+    expect(page).toContain(">evidence for<");
+  });
+
   it("connects D-034's buyer through their email to the unanswered-question finding", async () => {
     const { db } = await demo();
     const map = await buildDealMap(db, RUN, "deal:D-034");
@@ -20,7 +29,7 @@ describe("deal relationship map", () => {
     expect(map!.edges).toEqual(expect.arrayContaining([
       expect.objectContaining({ from: "deal:D-034", to: samuel.id, label: "buyer" }),
       expect.objectContaining({ from: samuel.id, to: email.id, label: "sent" }),
-      expect.objectContaining({ from: email.id, to: finding.id, label: "flags" }),
+      expect.objectContaining({ from: email.id, to: finding.id, label: "evidence for" }),
     ]));
   });
 
@@ -71,7 +80,7 @@ describe("deal relationship map", () => {
     expect(hidden.length).toBeGreaterThan(0);
     expect(rest).toContain(`Show all ${map.edges.length} connections`);
     expect(page).not.toMatch(/<details class="map-more-connections"[^>]*\sopen/);
-    const priority = (label: string) => ["flags", "cites", "defines", "refers to", "amends", "contains", "continues in"].includes(label);
+    const priority = (label: string) => ["flags", "evidence for", "cites", "defines", "refers to", "amends", "contains", "continues in"].includes(label);
     for (const label of hidden) expect(priority(label)).toBe(false);
     const leading = first.findIndex((label) => !priority(label));
     expect(first.slice(leading).every((label) => !priority(label))).toBe(true);

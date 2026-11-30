@@ -17,6 +17,8 @@ export interface MonitorConfig {
   /** Every entity the system is responsible for (deals and rep messages). */
   entities: string[];
   now?: Date;
+  /** Recorded replay data is intentionally older than the wall clock. */
+  replay_demo?: boolean;
 }
 
 export const DEFAULT_LATENCY_BUDGET_MS = 60_000;
@@ -35,6 +37,7 @@ export interface MonitorSnapshot {
   aborted_reasons: { run_id: string; name: string; reason: string }[];
   entities_total: number;
   entities_not_reviewed_24h: string[];
+  replay_demo: boolean;
   spend_today_usd: number;
   spend_month_usd: number;
   monthly_cap_usd: number;
@@ -124,12 +127,16 @@ export async function monitorSnapshot(db: Db, cfg: MonitorConfig): Promise<Monit
   }
   const audit = await verifyAudit(db);
   const spendToday = await spendSince(db, `${day}T00:00:00.000Z`);
-  const spendMonth = await spendSince(db, month);
+  const liveSpend = async (since: string) => {
+    const row = await db.prepare(`SELECT COALESCE(SUM(m.cost_usd), 0) AS usd FROM model_calls m JOIN runs r ON r.run_id = m.run_id WHERE r.mode = 'live' AND m.ts >= ?`).bind(since).first<{ usd: number }>();
+    return Number(row?.usd ?? 0);
+  };
+  const spendMonth = await liveSpend(month);
   const live = await dailyCount(db, "live_runs", day);
 
   const snap: MonitorSnapshot = {
     now: now.toISOString(), runs_today: runs.n ?? 0, runs_failed_today: runs.failed ?? 0, runs_aborted_today: runs.aborted ?? 0,
-    aborted_reasons: abortedRows, entities_total: cfg.entities.length, entities_not_reviewed_24h: cfg.entities.filter((e) => !seen.has(e)),
+    aborted_reasons: abortedRows, entities_total: cfg.entities.length, entities_not_reviewed_24h: cfg.entities.filter((e) => !seen.has(e)), replay_demo: Boolean(cfg.replay_demo),
     spend_today_usd: spendToday, spend_month_usd: spendMonth, monthly_cap_usd: cfg.monthly_cap_usd, live_runs_today: live,
     daily_live_run_limit: cfg.daily_live_run_limit, latency_p50_ms: pctl(lat.map((r) => r.latency_ms), 50), latency_p95_ms: pctl(lat.map((r) => r.latency_ms), 95),
     latency_budget_ms: cfg.latency_budget_ms ?? DEFAULT_LATENCY_BUDGET_MS, model_latency_p50_ms: pctl(mlat.map((r) => r.latency_ms), 50), model_latency_p95_ms: pctl(mlat.map((r) => r.latency_ms), 95),
@@ -152,7 +159,7 @@ export function alertsFor(s: MonitorSnapshot): Alert[] {
   if (s.runs_today > 0 && s.runs_failed_today / s.runs_today > 0.05) a.push({ level: "warning", code: "FAILURES", message: `${s.runs_failed_today} of ${s.runs_today} runs failed today (over 5%)` });
 
   if (s.runs_aborted_today > 0) a.push({ level: "warning", code: "ABORTED", message: `${s.runs_aborted_today} ${s.runs_aborted_today === 1 ? "run" : "runs"} stopped by a hard cap today` });
-  if (s.entities_not_reviewed_24h.length > 0) a.push({ level: "warning", code: "COVERAGE", message: `${s.entities_not_reviewed_24h.length} of ${s.entities_total} deals or messages not reviewed in the last 24 hours` });
+  if (!s.replay_demo && s.entities_not_reviewed_24h.length > 0) a.push({ level: "warning", code: "COVERAGE", message: `${s.entities_not_reviewed_24h.length} of ${s.entities_total} deals or messages not reviewed in the last 24 hours` });
   for (const x of s.last_scores) {
     if (x.recall !== null && x.previous !== null && x.previous - x.recall > 0.03) a.push({ level: "warning", code: "DRIFT", message: `${x.system} recall on ${x.name} fell ${((x.previous - x.recall) * 100).toFixed(1)} points` });
   }

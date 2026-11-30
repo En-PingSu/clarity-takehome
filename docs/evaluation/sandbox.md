@@ -26,7 +26,6 @@ Two settings keep the work running inside the sandbox:
 
 - `env.NODE_USE_ENV_PROXY=1` makes Node 24's `fetch` use the sandbox proxy. Without it, the Anthropic SDK cannot connect (`APIConnectionError: Connection error.`).
 - `sandbox.network.allowUnixSockets` allows `/tmp/claude-501/tsx-501` (and its `/private` real path). tsx opens an IPC socket there on every run. Without it, every `tsx` script (seed, baseline, scorer, agent runs) fails with `listen EPERM`.
-- Exception (author-approved, 2026-11-28): `allowUnixSockets` also allows `~/.no-mistakes/socket`, the no-mistakes daemon, so a sandboxed worker can deliver its branch through the pipeline. Without it, `no-mistakes axi` fails with `connect: operation not permitted`. No other socket is allowed.
 
 Network choices:
 - `api.anthropic.com`: model calls.
@@ -76,7 +75,7 @@ Session 3 (an extra `--settings` overlay, to measure the two open choices):
 - With `allowLocalBinding: true`, `db:migrate` and `db:load` work, and a sandboxed `curl http://127.0.0.1:8000/` reaches a local service outside the sandbox (200).
 - With `strictAllowlist: true` and the allowlist, github.com and example.com are refused (`host is not on the allow list`). npm and the model call still work.
 
-Final committed config: writing `.claude/settings.json` into this worktree hot-loaded it into the running worker session that wrote it. That session was launched by the supervisor with `--dangerously-skip-permissions` in the real treehouse worktree. Under the final config it showed:
+Final committed config: writing `.claude/settings.json` into this worktree hot-loaded it into the running worker session that wrote it. Under the final config it showed:
 - **Denied:** the Read tool on the holdout and its folder; `cat`, `ls`, node, python and the firmlink path; writes to home, Desktop, `clarity-secrets` and `.claude/settings.json`.
 - **Allowed:** writes to `<supervisor-dir>/state/`, and the six allowed hosts (all answer).
 - **Still reachable:** github.com and example.com, as expected.
