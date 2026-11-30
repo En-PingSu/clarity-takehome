@@ -115,7 +115,7 @@ Each `secret put` deploys at once, and no redeploy is needed. To check, run `npx
 
 ## 5. Smoke test (live)
 
-1. Sign in with your email (the queue's sign-in link), then open `$BASE/live`. It shows the passcode form and the Turnstile widget.
+1. Sign in with your email (the **Sign in** link in the site header), then open `$BASE/live`. It shows the passcode form and the Turnstile widget.
 2. Keep the prototype at B, pick a deal, enter the passcode, pass Turnstile and start the run. After up to a minute the browser lands on `/runs/run-...`. That trace shows `mode live`, the model calls and their cost. The same run is in `/b/queue?run=<run id>`.
    - If the run is refused with 503 "The demo database is not seeded", B's clause index is not in D1. Run the seed (step 2.6).
    - To check A, run it once with the prototype set to A.
