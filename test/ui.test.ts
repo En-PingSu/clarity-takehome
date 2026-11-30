@@ -57,6 +57,30 @@ describe("visual system", () => {
     }
   });
 
+  it("switches among real B runs, preserves queue filters, and calls out a newer live run", async () => {
+    const { db } = await buildSeedDb({ runs: DEMO_RUNS.filter((r) => /d5400a|b73d7f/.test(r.path)) });
+    const live = "run-20261130T011200-live";
+    await db.prepare(`INSERT INTO runs (run_id, trace_id, system, prototype, mode, split, trigger, as_of, git_sha, prompt_version, data_version, model, budget_usd, started_at, ended_at, status, config_json)
+      VALUES (?, ?, 'B', 'proto-b', 'live', NULL, 'http', ?, 'test', 'b-v4', 'test', 'test', 0.5, ?, ?, 'ok', '{}')`)
+      .bind(live, "trace-live", "2026-11-30T01:12:00.000Z", "2026-11-30T01:12:00.000Z", "2026-11-30T01:13:00.000Z").run();
+    await db.prepare(`INSERT INTO entity_runs (span_id, run_id, entity, capabilities, started_at, ended_at, latency_ms, status)
+      VALUES (?, ?, 'deal:D-001', '[]', ?, ?, 100, 'ok')`)
+      .bind("span-live", live, "2026-11-30T01:12:00.000Z", "2026-11-30T01:13:00.000Z").run();
+    const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
+
+    const defaultHtml = await (await handle(new Request("http://x/b/queue?severity=critical&sort=deadline"), env, noFetch)).text();
+    expect(defaultHtml).toContain("Your live run from Nov 30, 1:12 am UTC is ready.");
+    expect(defaultHtml).toContain(`Live · Nov 30, 1:12 am UTC, 1 deal`);
+    expect(defaultHtml).toContain(`/b/queue?run=${live}&amp;sort=deadline&amp;severity=critical`);
+    expect(defaultHtml).not.toContain("Mock check ·");
+
+    const liveHtml = await (await handle(new Request(`http://x/b/queue?run=${live}&severity=critical&sort=deadline`), env, noFetch)).text();
+    expect(liveHtml).toContain("This is a live run of 1 deal.");
+    expect(liveHtml).toContain("Back to the recorded visible test");
+    expect(liveHtml).toContain(`name="severity" value="critical"`);
+    expect(liveHtml).toContain(`name="sort" value="deadline"`);
+  });
+
   it("names open plan checks on the page while the stored reason and raw trace payload keep the check ids", async () => {
     const { db } = await buildSeedDb({ runs: DEMO_RUNS.filter((r) => /d5400a/.test(r.path)) });
     const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
@@ -160,8 +184,8 @@ describe("visual system", () => {
     const { db } = await buildSeedDb({ runs: DEMO_RUNS.filter((r) => r.path.includes("/holdout/") && /: B(-mock)?$/.test(r.why)) });
     const mock = "run-20261129T064359-2e59dd";
     const html = await (await handle(new Request(`http://x/b?run=${mock}`), { DB: db }, noFetch)).text();
-    expect(html).toContain(`<a href="/runs/${mock}" title="${mock}">Mock check · Holdout 2 (unseen) · Nov 29</a> is a scripted mock check with no model calls`);
-    expect(html).toContain(`title="run-20261129T064707-b73d7f">Holdout 2 (unseen) · Nov 29</a> · B · Deal monitor (submitted)`);
+    expect(html).toContain(`<a href="/runs/${mock}" title="${mock}">Mock check · Holdout 2 (unseen) · Nov 29, 6:43 am UTC</a> is a scripted mock check with no model calls`);
+    expect(html).toContain(`title="run-20261129T064707-b73d7f">Holdout 2 (unseen) · Nov 29, 6:47 am UTC</a> · B · Deal monitor (submitted)`);
     const table = html.slice(html.indexOf(`id="bruns"`));
     expect(table).toContain("run-20261129T043359-5d503a");
     expect(table).not.toContain(mock);
@@ -175,8 +199,8 @@ describe("visual system", () => {
     expect(results.length).toBe(3);
     await db.prepare("UPDATE runs SET status = 'failed', error = 'boom' WHERE run_id IN (?, ?)").bind(results[0].run_id, results[2].run_id).run();
     const html = await (await handle(new Request("http://x/monitor"), { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" }, noFetch)).text();
-    expect(html).toContain(`title="${results[0].run_id}">B · Deal monitor (submitted) · Visible test · run 1 of 3 · Nov 29</a>`);
-    expect(html).toContain(`title="${results[2].run_id}">B · Deal monitor (submitted) · Visible test · run 3 of 3 · Nov 29</a>`);
+    expect(html).toContain(`title="${results[0].run_id}">B · Deal monitor (submitted) · Visible test · run 1 of 3 · Nov 29, 2:03 am UTC</a>`);
+    expect(html).toContain(`title="${results[2].run_id}">B · Deal monitor (submitted) · Visible test · run 3 of 3 · Nov 29, 2:20 am UTC</a>`);
     expect((await (await handle(new Request("http://x/b"), { DB: db }, noFetch)).text())).toContain(`<span class="label">B · Deal monitor (submitted)</span>`);
   });
 

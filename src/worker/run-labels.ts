@@ -5,6 +5,7 @@ export interface RunIdentity {
   run_id?: string;
   system?: string;
   split?: string | null;
+  mode?: string | null;
   started_at?: string | null;
   /** Name of the holdout scorecard that scored this run, which tells the two holdouts apart. */
   source_set?: string | null;
@@ -43,10 +44,18 @@ export async function runIdentities(db: Db): Promise<RunIdentity[]> {
   return results;
 }
 
-const day = (startedAt?: string | null) => {
+/** The review UI uses UTC so a run has the same label anywhere a reviewer opens it. */
+export const REVIEW_TIME_ZONE = "UTC";
+
+/** A readable, unambiguous recorded-run timestamp for reviewer-facing labels. */
+export const runTimestamp = (startedAt?: string | null) => {
   if (!startedAt) return "Recorded run";
   const d = new Date(startedAt);
-  return Number.isNaN(d.valueOf()) ? "Recorded run" : new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(d);
+  if (Number.isNaN(d.valueOf())) return "Recorded run";
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short", day: "numeric", hour: "numeric", minute: "2-digit", hour12: true,
+    timeZone: REVIEW_TIME_ZONE, timeZoneName: "short",
+  }).format(d).replace(/\b([AP])M\b/g, (_, period: string) => `${period.toLowerCase()}m`);
 };
 
 /** Full name for headings, tables and captions; the optional sibling list supplies run ordinal. */
@@ -54,7 +63,7 @@ export function runName(run: RunIdentity, siblings: RunIdentity[] = []): string 
   const same = siblings.filter((x) => x.system === run.system && splitName(x) === splitName(run)).sort((a, b) => String(a.started_at).localeCompare(String(b.started_at)));
   const n = same.findIndex((x) => x.run_id === run.run_id);
   const ordinal = same.length > 1 && n >= 0 ? ` · run ${n + 1} of ${same.length}` : "";
-  return `${run.system === "B-mock" ? "Mock check · " : ""}${splitName(run)}${ordinal} · ${day(run.started_at)}`;
+  return `${run.system === "B-mock" ? "Mock check · " : ""}${splitName(run)}${ordinal} · ${runTimestamp(run.started_at)}`;
 }
 
 /** Compact, still meaningful label for dense chart axes. */

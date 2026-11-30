@@ -9,7 +9,7 @@ describe("reviewer-facing run names", () => {
   ];
 
   it("turns opaque identifiers into split, ordinal and date", () => {
-    expect(runName(visible[1], visible)).toBe("Visible test · run 2 of 3 · Nov 29");
+    expect(runName(visible[1], visible)).toBe("Visible test · run 2 of 3 · Nov 29, 2:11 am UTC");
     expect(shortRunName(visible[1], visible)).toBe("Visible\n2 of 3");
   });
 
@@ -25,7 +25,7 @@ describe("reviewer-facing run names", () => {
       { run_id: "h1", system: "B", split: "holdout", source_set: "holdout-1-ts", started_at: "2026-11-29T04:33:59Z" },
       { run_id: "h2", system: "B", split: "holdout", source_set: "holdout-2-ts", started_at: "2026-11-29T06:47:07Z" },
     ];
-    expect(runName(runs[1], runs)).toBe("Holdout 2 (unseen) · Nov 29");
+    expect(runName(runs[1], runs)).toBe("Holdout 2 (unseen) · Nov 29, 6:47 am UTC");
     expect(shortRunName(runs[0], runs)).toBe("Holdout 1");
   });
 
@@ -37,7 +37,7 @@ describe("reviewer-facing run names", () => {
     expect(shortRunName(dev[0], dev)).toBe("Development set\n1 of 2");
     const real = { run_id: "h", system: "B", split: "holdout", source_set: "holdout-1-ts", started_at: "2026-11-29T04:33:59Z" };
     const mock = { ...real, run_id: "m", system: "B-mock" };
-    expect(runName(mock, [real, mock])).toBe("Mock check · Holdout 1 (unseen, pre-registered) · Nov 29");
-    expect(runName(real, [real, mock])).toBe("Holdout 1 (unseen, pre-registered) · Nov 29");
+    expect(runName(mock, [real, mock])).toBe("Mock check · Holdout 1 (unseen, pre-registered) · Nov 29, 4:33 am UTC");
+    expect(runName(real, [real, mock])).toBe("Holdout 1 (unseen, pre-registered) · Nov 29, 4:33 am UTC");
   });
 });
