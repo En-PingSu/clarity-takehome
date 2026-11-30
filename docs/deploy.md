@@ -5,6 +5,7 @@ This runbook puts the demo on `workers.dev`, at `https://clarity-takehome-demo.e
 What a visitor gets:
 - **Replay, for anyone.** These pages read recorded runs seeded into D1 and never call a model:
   - `/b/queue`: B's approval queue;
+  - `/b/deal-map`: the relationship view of one deal;
   - `/b`: B's monitor;
   - `/runs/<id>`: the trace of a run, and `/replay/<id>` to step through it;
   - `/monitor` and `/scorecard`.
@@ -76,7 +77,7 @@ curl -fsS $BASE/api/monitor | grep -o '"audit":{"ok":true'           # audit cha
 
 In a browser, check that:
 - `/` shows the demo banner;
-- `/b/queue` and `/b` show B's submission run, visible-test repeat 1 (`run-20261129T020312-d5400a`), and `/b/queue` lists its deals, with drafts, findings and citations. They always default to that run, even after live runs; any other B run, live or holdout, opens with `?run=<run id>` or from the queue's "Viewing" switcher, and after a live run the default queue shows a notice linking to it.
+- `/b/queue`, `/b` and `/b/deal-map` show B's submission run, visible-test repeat 1 (`run-20261129T020312-d5400a`), and `/b/queue` lists its deals, with drafts, findings and citations. They always default to that run, even after live runs; any other B run, live or holdout, opens with `?run=<run id>` or from the queue's "Viewing" switcher, and after a live run the default queue shows a notice linking to it.
 
 ## 4. Author: secrets (turns live runs on)
 
