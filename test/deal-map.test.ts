@@ -20,6 +20,28 @@ describe("deal relationship map", () => {
     expect(page).toContain(">evidence for<");
   });
 
+  it("lists every deal in the selected run and provides server-rendered map navigation", async () => {
+    const { db } = await demo();
+    const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
+    const page = await (await handle(new Request(`http://x/b/deal-map?run=${RUN}&entity=deal:D-034`), env, noFetch)).text();
+    const entities = (await db.prepare("SELECT entity FROM entity_runs WHERE run_id = ? AND entity LIKE 'deal:%' ORDER BY entity").bind(RUN).all<{ entity: string }>()).results;
+    expect(page).toContain('<form method="get" action="/b/deal-map"');
+    for (const { entity } of entities) expect(page).toContain(`value="${entity}"`);
+    expect(page).toContain('value="deal:D-034" selected');
+    expect(page).toContain(`href="/b/queue?run=${RUN}&amp;entity=deal%3AD-034"`);
+    expect(page).toContain("Back to this deal in the queue");
+    expect(page).toMatch(/href="\/b\/deal-map\?run=[^\"]+&amp;entity=deal%3AD-[^\"]+"[^>]*><span>Previous<\/span>/);
+    expect(page).toMatch(/href="\/b\/deal-map\?run=[^\"]+&amp;entity=deal%3AD-[^\"]+"[^>]*><span>Next<\/span>/);
+  });
+
+  it("uses the existing deal-not-found state for a deal outside the run", async () => {
+    const { db } = await demo();
+    const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
+    const page = await (await handle(new Request(`http://x/b/deal-map?run=${RUN}&entity=deal:D-999`), env, noFetch)).text();
+    expect(page).toContain("Deal not found");
+    expect(page).not.toContain('aria-label="Choose a deal"');
+  });
+
   it("connects D-034's buyer through their email to the unanswered-question finding", async () => {
     const { db } = await demo();
     const map = await buildDealMap(db, RUN, "deal:D-034");
