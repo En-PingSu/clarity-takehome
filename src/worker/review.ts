@@ -6,7 +6,7 @@
 import { appendAudit } from "../obs/audit.js";
 import type { Db } from "../obs/db.js";
 import { esc } from "../scorer/html.js";
-import { emptyState, layout, pageHead, pill, stat, stats } from "./ui.js";
+import { emptyState, layout, pageHead, pill, stat, stats, type ReviewerUi } from "./ui.js";
 
 export const OVERRIDE_ACTIONS = ["pass", "flag", "escalate"] as const;
 export type OverrideAction = (typeof OVERRIDE_ACTIONS)[number];
@@ -50,7 +50,7 @@ export async function overrideDecision(db: Db, decisionId: string, reviewer: str
 
 const list = (json: string) => { try { return JSON.parse(json) as unknown[]; } catch { return []; } };
 
-export function decisionCard(d: DecisionRow, findings: Record<string, string>[], message = "", identity?: { email?: string; disabledNote?: string; signIn: boolean }): string {
+export function decisionCard(d: DecisionRow, findings: Record<string, string>[], message = "", identity?: ReviewerUi): string {
   const id = esc(d.decision_id);
   const rules = list(d.rules_cited).map((r) => { const x = r as { doc_id: string; section: string }; return `${x.doc_id} ${x.section}`; });
   return `<article class="panel" id="dec-${id}" style="margin-bottom:14px">
@@ -63,7 +63,7 @@ export function decisionCard(d: DecisionRow, findings: Record<string, string>[],
 ${findings.map((f) => `<div class="evidence"><span class="src">Evidence · ${esc(f.issue_type)}</span><br>&ldquo;${esc(list(f.evidence_json).map((e) => (e as { quote: string }).quote).join(" / "))}&rdquo;</div>`).join("")}
 <p class="small muted" style="margin:0">Model <code>${esc(d.model)}</code> · prompt <code>${esc(d.prompt_version)}</code>${d.verifier_passed === 0 ? ` · <span class="bad">verifier dropped a finding</span>` : ""}${d.supersedes ? ` · supersedes <code>${esc(d.supersedes)}</code>` : ""}</p>
 ${message ? `<p class="${/^Not recorded/.test(message) ? "bad" : "ok"}" role="status" style="margin:0">${esc(message)}</p>` : ""}
-${identity?.disabledNote ? `<p class="small muted">${esc(identity.disabledNote)}${identity.signIn ? ` <a href="/signin">Sign in with your email</a>.` : ""}</p>` : ""}
+${identity?.disabledNote ? `<p class="small muted">${esc(identity.disabledNote)}${identity.signIn ? ` <a href="${esc(identity.signIn)}">Sign in with your email</a>.` : ""}</p>` : ""}
 <form hx-post="/review/${id}" hx-target="#dec-${id}" hx-swap="outerHTML" class="row" style="border-top:1px solid var(--line);padding-top:12px"${identity?.email ? "" : " aria-disabled=\"true\""}>
 <label><span class="sr-only">Action</span><select name="action">${OVERRIDE_ACTIONS.map((a) => `<option${a === d.action ? " selected" : ""}>${a}</option>`).join("")}</select></label>
 <label style="flex:2 1 240px"><span class="sr-only">Rationale</span><input name="rationale" placeholder="Rationale (required)" required style="width:100%"></label>
@@ -78,7 +78,7 @@ async function findingsFor(db: Db, d: DecisionRow): Promise<Record<string, strin
   return results;
 }
 
-export async function reviewPage(db: Db, identity?: { email?: string; disabledNote?: string; signIn: boolean }): Promise<string> {
+export async function reviewPage(db: Db, identity?: ReviewerUi): Promise<string> {
   const rows = await latestDecisions(db, identity?.email);
   const cards = await Promise.all(rows.map(async (d) => decisionCard(d, await findingsFor(db, d), "", identity)));
   const n = (a: string) => rows.filter((r) => r.action === a).length;
@@ -87,7 +87,7 @@ ${rows.length ? stats([stat(String(rows.length), "Communications reviewed"), sta
 <div class="section" style="max-width:920px">${cards.join("") || emptyState(`No decisions yet. Run <code>npm run agent -- --prototype proto-c --split dev</code> and <code>npm run db:load</code>.`)}</div>`, { htmx: true, nav: "review" });
 }
 
-export async function reviewCardAfterOverride(db: Db, priorId: string, newId: string, identity?: { email?: string; disabledNote?: string; signIn: boolean }): Promise<string> {
+export async function reviewCardAfterOverride(db: Db, priorId: string, newId: string, identity?: ReviewerUi): Promise<string> {
   const d = await db.prepare("SELECT * FROM decisions WHERE decision_id = ?").bind(newId).first<DecisionRow>();
   return decisionCard(d!, [], `override ${newId} recorded (supersedes ${priorId})`, identity);
 }

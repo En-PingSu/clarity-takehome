@@ -4,7 +4,9 @@ const dec = new TextDecoder();
 const b64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const unb64 = (value: string) => Uint8Array.from(atob(value.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - value.length % 4) % 4)), (c) => c.charCodeAt(0));
 
-export interface SignedIdentity { email: string; issued: number; exp: number; nonce: string }
+export type TokenType = "pass" | "session";
+export interface SignedIdentity { typ: TokenType; email: string; issued: number; exp: number; nonce: string }
+const MAX_LIFETIME_MS: Record<TokenType, number> = { pass: 2 * 60_000, session: 12 * 60 * 60_000 };
 export const configuredSecret = (secret?: string) => Boolean(secret && secret.length >= 24 && !secret.startsWith("FILL-IN"));
 
 async function mac(data: string, secret: string): Promise<Uint8Array> {
@@ -17,7 +19,7 @@ export async function signIdentity(value: SignedIdentity, secret: string): Promi
   return `${body}.${b64(await mac(body, secret))}`;
 }
 
-export async function verifyIdentity(token: string, secret: string, now = Date.now()): Promise<SignedIdentity | null> {
+export async function verifyIdentity(token: string, secret: string, typ: TokenType, now = Date.now()): Promise<SignedIdentity | null> {
   try {
     const [body, signature, extra] = token.split(".");
     if (!body || !signature || extra || token.length > 4096) return null;
@@ -27,8 +29,16 @@ export async function verifyIdentity(token: string, secret: string, now = Date.n
     let diff = 0; for (let i = 0; i < got.length; i++) diff |= got[i] ^ expected[i];
     if (diff) return null;
     const value = JSON.parse(dec.decode(unb64(body))) as SignedIdentity;
-    if (!value.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.email) || !Number.isFinite(value.issued) || !Number.isFinite(value.exp) || value.exp <= now || value.issued > now + 30_000 || !/^[a-zA-Z0-9_-]{12,128}$/.test(value.nonce)) return null;
+    if (value.typ !== typ || !Number.isFinite(value.exp - value.issued) || value.exp - value.issued > MAX_LIFETIME_MS[typ] || !value.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.email) || !Number.isFinite(value.issued) || !Number.isFinite(value.exp) || value.exp <= now || value.issued > now + 30_000 || !/^[a-zA-Z0-9_-]{12,128}$/.test(value.nonce)) return null;
     return value;
+  } catch { return null; }
+}
+
+/** A same-origin path and query for `value`, or null when it would leave `origin`. */
+export function safeReturnPath(value: string, origin: string): string | null {
+  try {
+    const target = new URL(value, origin);
+    return target.origin === origin ? `${target.pathname}${target.search}` : null;
   } catch { return null; }
 }
 

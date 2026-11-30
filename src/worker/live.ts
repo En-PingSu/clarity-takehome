@@ -170,7 +170,7 @@ const refuse = (status: number, message: string) =>
 <p>Recorded runs replay with no model calls: the <a href="/b/queue">B queue</a> and every <a href="/runs">run</a>.</p>
 <div class="row">${linkBtn("/live", "Back to live run")}${linkBtn("/b/queue", "Open the approval queue", "primary")}</div></div>`, status);
 
-export async function livePage(db: Db, env: DemoEnv): Promise<Response> {
+export async function livePage(db: Db, env: DemoEnv, signInHref?: string): Promise<Response> {
   const cfg = liveConfig(env);
   const day = utcDay();
   const runsToday = await dailyCount(db, LIVE_COUNTER, day);
@@ -220,6 +220,7 @@ ${explain(`Runs one prototype on one deal with real model calls: ${cfg.b_enabled
 <div class="pad stack" style="gap:16px">
 <label class="field"><span>Prototype</span><select name="prototype">${options}</select></label>
 <label class="field"><span>Deal</span><select name="deal">${deals.map((d) => `<option>${esc(d)}</option>`).join("")}</select></label>
+${signInHref ? `<p class="small" style="margin:0">Live runs need a signed-in email as well as the passcode. <a href="${esc(signInHref)}">Sign in with your email</a>.</p>` : ""}
 <label class="field"><span>Demo passcode</span><input type="password" name="passcode" autocomplete="off" required></label>
 <div class="cf-turnstile" data-sitekey="${esc(env.TURNSTILE_SITE_KEY)}" data-action="${TURNSTILE_ACTION}"></div>
 <button type="submit" class="btn teal" style="align-self:flex-start"><span>Start live run</span><i aria-hidden="true">→</i></button>

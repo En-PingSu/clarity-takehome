@@ -4,11 +4,11 @@
  * what an agent did or how it was scored.
  */
 import type { Db } from "../obs/db.js";
-import { REJECT_REASONS } from "../obs/approvals.js";
+import { ownerDraftStatusSql, REJECT_REASONS } from "../obs/approvals.js";
 import { esc, scorecardTable } from "../scorer/html.js";
 import type { Scorecard } from "../scorer/score.js";
 import type { MonitorSnapshot } from "./queries.js";
-import { alert, emptyState, fmtS, latencyChart, layout, linkBtn, meter, pageHead, pill, stat, stats, tone, tourBar } from "./ui.js";
+import { alert, emptyState, fmtS, latencyChart, layout, linkBtn, meter, pageHead, pill, stat, stats, tone, tourBar, type ReviewerUi } from "./ui.js";
 import { agentName, runIdentities, runName, SOURCE_SET_SQL, splitName } from "./run-labels.js";
 import { PLAN_CHECK_LABELS, planCheckLabel } from "../prototypes/proto-b/check-labels.js";
 import { formatDealId, formatDraftLabel, formatRejectReason, formatTimestamp } from "./queue-format.js";
@@ -256,7 +256,7 @@ ${spans.map((s) => `<details class="span"><summary><code><b>${esc(s.entity)}</b>
 }
 
 /** A draft awaiting (or past) a human decision. Every approval form posts here; the response swaps this card. */
-export function draftCard(d: Record<string, string>, message = "", identity?: { email?: string; disabledNote?: string; signIn: boolean }): string {
+export function draftCard(d: Record<string, string>, message = "", identity?: ReviewerUi): string {
   const id = esc(d.draft_id);
   const pending = d.status === "pending_approval" || d.status === "snoozed";
   const ok = /^Not recorded/.test(message) ? "bad" : "ok";
@@ -265,7 +265,7 @@ export function draftCard(d: Record<string, string>, message = "", identity?: { 
 <div class="pad stack" style="gap:10px">
 <div><span class="muted small">To</span> <code>${esc(d.recipient)}</code><br><b>${esc(d.subject)}</b></div>
 ${message ? `<p class="${ok}" role="status" style="margin:0">${esc(message)}</p>` : ""}
-${identity?.disabledNote ? `<p class="small muted">${esc(identity.disabledNote)}${identity.signIn ? ` <a href="/signin">Sign in with your email</a>.` : ""}</p>` : ""}
+${identity?.disabledNote ? `<p class="small muted">${esc(identity.disabledNote)}${identity.signIn ? ` <a href="${esc(identity.signIn)}">Sign in with your email</a>.` : ""}</p>` : ""}
 ${pending ? `<form hx-post="/approvals/${id}" hx-target="#draft-${id}" hx-swap="outerHTML" class="stack" style="gap:10px">
 <label class="field"><span class="sr-only">Draft body (edit before approving with edits)</span><textarea name="edited_body">${esc(d.body)}</textarea></label>
 <div class="row"><button class="btn teal" name="decision" value="approve"${identity && !identity.email ? " disabled" : ""}><span>Approve</span><i aria-hidden="true">→</i></button>
@@ -277,9 +277,9 @@ ${pending ? `<form hx-post="/approvals/${id}" hx-target="#draft-${id}" hx-swap="
 </div></article>`;
 }
 
-export async function approvalsPage(db: Db, identity?: { email?: string; disabledNote?: string; signIn: boolean }): Promise<string> {
+export async function approvalsPage(db: Db, identity?: ReviewerUi): Promise<string> {
   const email = identity?.email;
-  const { results } = await db.prepare(`SELECT d.*, COALESCE((SELECT CASE a.decision WHEN 'approve' THEN 'sent' WHEN 'edit_approve' THEN 'sent' WHEN 'reject' THEN 'rejected' WHEN 'snooze' THEN 'snoozed' END FROM approvals a WHERE a.draft_id = d.draft_id AND a.owner_email = ? ORDER BY a.decided_at DESC LIMIT 1), d.status) AS status FROM drafts d ORDER BY CASE status WHEN 'pending_approval' THEN 0 WHEN 'snoozed' THEN 1 ELSE 2 END, d.ts LIMIT 200`).bind(email ?? "").all<Record<string, string>>();
+  const { results } = await db.prepare(`SELECT d.*, ${ownerDraftStatusSql("d")} AS status FROM drafts d ORDER BY CASE status WHEN 'pending_approval' THEN 0 WHEN 'snoozed' THEN 1 ELSE 2 END, d.ts LIMIT 200`).bind(email ?? "").all<Record<string, string>>();
   const n = (s: string) => results.filter((d) => d.status === s).length;
   return layout("Approvals", `${pageHead({ label: "All prototypes · drafts", title: "Approval queue", lede: "Agents only propose. Approve writes the approval and the mock outbox row in one transaction, keyed by the draft hash; the database refuses an outbox row without a matching approval.", aside: `B's deal-by-deal view: <a href="/b/queue">Approval queue</a>` })}
 ${identity?.email ? `<p class="small muted">Signed in as <code>${esc(identity.email)}</code> · <a href="/signout">Sign out</a></p><form method="post" action="/approvals/reset"><button class="btn"><span>Reset my decisions</span></button></form>` : ""}

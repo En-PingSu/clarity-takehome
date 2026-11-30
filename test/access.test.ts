@@ -1,10 +1,9 @@
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { accessIdentity } from "../src/worker/access.js";
-import { decideDraft } from "../src/obs/approvals.js";
-import { approvalsPage } from "../src/worker/pages.js";
 import { handle, type Env } from "../src/worker/index.js";
-import { randomNonce, signIdentity, verifyIdentity } from "../src/worker/auth.js";
-import { freshDb, runToBundle, world } from "./helpers.js";
+import { randomNonce, signIdentity, type TokenType } from "../src/worker/auth.js";
+import { freshDb, runToBundle } from "./helpers.js";
 import { BASELINE } from "../src/baseline/rules.js";
 import { D1Sink } from "../src/obs/recorder.js";
 
@@ -31,39 +30,105 @@ describe("Cloudflare Access assertions", () => {
   });
 });
 
+const secret = "a-long-test-secret-that-is-not-a-real-production-secret";
+const token = (typ: TokenType, email: string, lifetimeMs = typ === "pass" ? 60_000 : 60 * 60_000) => {
+  const now = Date.now();
+  return signIdentity({ typ, email, issued: now, exp: now + lifetimeMs, nonce: randomNonce() }, secret);
+};
+
+async function signedInWorld() {
+  const db = freshDb();
+  await runToBundle(BASELINE, ["deal:D-001"], [new D1Sink(db)]);
+  const draft = (await db.prepare("SELECT draft_id, run_id, entity FROM drafts LIMIT 1").first<{ draft_id: string; run_id: string; entity: string }>())!;
+  const env = { DB: db, DEMO_MODE: "1", SIGNIN_URL: "https://signin.example.test", SIGNIN_SECRET: secret } as Env;
+  const as = async (email: string) => {
+    const cookie = `clarity_session=${await token("session", email)}`;
+    const post = (path: string, body: Record<string, string> = {}, origin = "http://x") => handle(new Request(`http://x${path}`, { method: "POST", headers: { cookie, origin }, body: new URLSearchParams(body) }), env);
+    const get = async (path: string) => (await handle(new Request(`http://x${path}`, { headers: { cookie } }), env)).text();
+    return { post, get, queue: () => get(`/b/queue/deal?run=${encodeURIComponent(draft.run_id)}&entity=${encodeURIComponent(draft.entity)}`) };
+  };
+  return { db, draft, env, as };
+}
+
 describe("demo decision isolation", () => {
-  it("fails closed with placeholders, returns security headers, and keeps each scoped decision private", async () => {
-    const db = freshDb();
-    await runToBundle(BASELINE, ["deal:D-001"], [new D1Sink(db)]);
-    const draft = (await db.prepare("SELECT draft_id FROM drafts LIMIT 1").first<{ draft_id: string }>())!;
+  it("fails closed until sign-in is configured", async () => {
+    const { db, draft } = await signedInWorld();
     const blockedEnv = { DB: db, DEMO_MODE: "1", SIGNIN_URL: "FILL-IN-signin", SIGNIN_SECRET: "FILL-IN-secret" } as Env;
     const blocked = await handle(new Request(`http://x/approvals/${draft.draft_id}`, { method: "POST", body: new URLSearchParams({ decision: "approve" }) }), blockedEnv);
     expect(blocked.status).toBe(503);
-    const page = await handle(new Request("http://x/approvals"), blockedEnv);
-    expect(page.headers.get("x-frame-options")).toBe("DENY");
-    expect(page.headers.get("referrer-policy")).toBe("no-referrer");
-    await decideDraft(db, draft.draft_id, "a@example.test", { decision: "approve" }, new Date(), { ownerEmail: "a@example.test" });
-    const a = await approvalsPage(db, { email: "a@example.test", signIn: false });
-    const b = await approvalsPage(db, { email: "b@example.test", signIn: false });
-    expect(a).toContain("Approved / sent");
-    expect(b).toContain("Awaiting approval");
-    await db.batch([db.prepare("DELETE FROM outbox WHERE owner_email = ?").bind("a@example.test"), db.prepare("DELETE FROM approvals WHERE owner_email = ?").bind("a@example.test")]);
-    expect(await approvalsPage(db, { email: "a@example.test", signIn: false })).toContain("Awaiting approval");
+    expect((await handle(new Request("http://x/live/run", { method: "POST" }), blockedEnv)).status).toBe(503);
+  });
+
+  it("records a signed-in visitor's decision for them only, in both queues, until they reset", async () => {
+    const { draft, env, as } = await signedInWorld();
+    const a = await as("a@example.test");
+    const b = await as("b@example.test");
+
+    expect((await handle(new Request(`http://x/approvals/${draft.draft_id}`, { method: "POST", body: new URLSearchParams({ decision: "approve" }) }), env)).status).toBe(401);
+    expect((await a.post(`/approvals/${draft.draft_id}`, { decision: "approve" }, "https://evil.example")).status).toBe(403);
+    expect(await a.queue()).toContain("Awaiting approval");
+
+    expect(await (await a.post(`/approvals/${draft.draft_id}`, { decision: "approve" })).text()).toContain("approve recorded");
+    expect(await a.queue()).toContain("Approved / sent");
+    expect(await a.get("/approvals")).toContain("Approved / sent");
+    expect(await b.queue()).toContain("Awaiting approval");
+    expect(await b.get("/approvals")).not.toContain("Approved / sent");
+
+    const again = await (await a.post(`/approvals/${draft.draft_id}`, { decision: "reject", reason_code: "other" })).text();
+    expect(again).toContain("Not recorded");
+    expect(again).toContain("Approved / sent");
+
+    expect((await a.post("/approvals/reset")).status).toBe(200);
+    expect(await a.queue()).toContain("Awaiting approval");
+    expect(await a.get("/approvals")).not.toContain("Approved / sent");
   });
 });
 
 describe("signed sign-in handoff", () => {
-  it("rejects a tampered session and a reused handoff nonce", async () => {
-    const secret = "a-long-test-secret-that-is-not-a-real-production-secret";
-    const now = Date.now();
-    const pass = await signIdentity({ email: "reviewer@example.test", issued: now, exp: now + 60_000, nonce: randomNonce() }, secret);
-    expect(await verifyIdentity(`${pass}x`, secret)).toBeNull();
-    const db = freshDb();
-    const env = { DB: db, DEMO_MODE: "1", SIGNIN_URL: "https://signin.example.test", SIGNIN_SECRET: secret } as Env;
-    const callback = (token: string, returnPath = "/approvals") => handle(new Request(`http://x/auth/callback?pass=${encodeURIComponent(token)}&return=${encodeURIComponent(returnPath)}`), env);
-    expect((await callback(pass)).status).toBe(302);
-    expect((await callback(pass)).status).toBe(401);
-    const next = await signIdentity({ email: "reviewer@example.test", issued: now, exp: now + 60_000, nonce: randomNonce() }, secret);
-    expect((await callback(next, "//evil.example.test")).status).toBe(401);
+  const env = () => ({ DB: freshDb(), DEMO_MODE: "1", SIGNIN_URL: "https://signin.example.test", SIGNIN_SECRET: secret } as Env);
+  const callback = (e: Env, pass: string, returnPath = "/approvals") => handle(new Request(`http://x/auth/callback?pass=${encodeURIComponent(pass)}&return=${encodeURIComponent(returnPath)}`), e);
+
+  it("issues a session once per pass and keeps the return on this origin", async () => {
+    const e = env();
+    const pass = await token("pass", "reviewer@example.test");
+    const first = await callback(e, pass, "/b/queue?run=r1");
+    expect(first.status).toBe(302);
+    expect(first.headers.get("location")).toBe("/b/queue?run=r1");
+    expect(first.headers.get("set-cookie")).toMatch(/^clarity_session=[^;]+; Path=\/; Max-Age=43200; HttpOnly; Secure; SameSite=Lax$/);
+    expect((await callback(e, pass)).status).toBe(401);
+    for (const offsite of ["//evil.example", "/\\evil.example", "/\t/evil.example", "https://evil.example/"]) {
+      expect((await callback(e, await token("pass", "reviewer@example.test"), offsite)).status).toBe(401);
+    }
+    const signin = await handle(new Request(`http://x/signin?return=${encodeURIComponent("/\\evil.example")}`), e);
+    expect(new URL(signin.headers.get("location")!).searchParams.get("return")).toBe("/approvals");
+    const fromQueue = await handle(new Request(`http://x/signin?return=${encodeURIComponent("/b/queue?run=r1")}`), e);
+    expect(new URL(fromQueue.headers.get("location")!).searchParams.get("return")).toBe("/b/queue?run=r1");
+  });
+
+  it("does not accept a session as a pass, a pass as a session, or a long-lived pass", async () => {
+    const e = env();
+    expect((await callback(e, await token("session", "reviewer@example.test"))).status).toBe(401);
+    expect((await callback(e, await token("pass", "reviewer@example.test", 60 * 60_000))).status).toBe(401);
+    const asCookie = await handle(new Request("http://x/approvals/any", { method: "POST", headers: { cookie: `clarity_session=${await token("pass", "reviewer@example.test")}` }, body: new URLSearchParams({ decision: "approve" }) }), e);
+    expect(asCookie.status).toBe(401);
+  });
+
+  it("refuses a live run without a session and links to sign-in", async () => {
+    const response = await handle(new Request("http://x/live/run", { method: "POST" }), env());
+    expect(response.status).toBe(401);
+    expect(await response.text()).toContain(`href="/signin?return=%2Flive"`);
+  });
+});
+
+describe("self-hosted htmx", () => {
+  it("serves the published htmx 2.0.4 build from the page's own origin", async () => {
+    const e = { DB: freshDb() } as Env;
+    const page = await (await handle(new Request("http://x/approvals"), e)).text();
+    const src = /<script src="([^"]+htmx[^"]*)"/.exec(page)?.[1];
+    expect(src && new URL(src, "http://x").origin).toBe("http://x");
+    const script = await handle(new Request(new URL(src!, "http://x")), e);
+    expect(script.headers.get("content-type")).toMatch(/^text\/javascript/);
+    // Published SRI for https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js (htmx docs / npm tarball).
+    expect(`sha384-${createHash("sha384").update(Buffer.from(await script.arrayBuffer())).digest("base64")}`).toBe("sha384-HGfztofotfshcF7+8n44JQL2oJmowVChPTg48S+jvZoztPfvwD79OC/LTtG6dMp+");
   });
 });

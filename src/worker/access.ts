@@ -77,12 +77,6 @@ export async function accessIdentity(req: Request, env: AccessEnv, opts: { fetch
   }
 }
 
-export function accessUi(access: AccessResult): { email?: string; disabledNote?: string; signIn: boolean } {
-  if (access.state === "authenticated") return { email: access.identity.email, signIn: false };
-  if (access.state === "unconfigured") return { disabledNote: "Reviewer sign-in is not configured for this deployment.", signIn: false };
-  return { disabledNote: "Sign in with your email to approve or reject.", signIn: true };
-}
-
 export async function requestKey(req: Request): Promise<string> {
   const ip = req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
   const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", encoder.encode(ip)));
