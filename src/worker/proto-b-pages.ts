@@ -73,22 +73,34 @@ function pctl(xs: number[], p: number): number | null {
   return s[Math.min(s.length - 1, Math.max(0, Math.ceil((p / 100) * s.length) - 1))];
 }
 
-async function bLogs(db: Db, runId: string, kind?: string): Promise<{ entity: string; kind: string; data: Record<string, unknown> }[]> {
+async function bLogs(db: Db, runId: string, kinds?: string | string[]): Promise<{ entity: string; kind: string; data: Record<string, unknown> }[]> {
+  const wanted = kinds === undefined ? [] : Array.isArray(kinds) ? kinds : [kinds];
   const { results } = await db.prepare(
-    `SELECT entity, json FROM events WHERE run_id = ? AND event = 'log' AND json_extract(json, '$.attributes."clarity.b.kind"') IS NOT NULL ORDER BY seq`,
-  ).bind(runId).all<{ entity: string; json: string }>();
+    `SELECT entity, json FROM events WHERE run_id = ? AND event = 'log' AND json_extract(json, '$.attributes."clarity.b.kind"') IS NOT NULL${wanted.length ? ` AND json_extract(json, '$.attributes."clarity.b.kind"') IN (${wanted.map(() => "?").join(", ")})` : ""} ORDER BY seq`,
+  ).bind(runId, ...wanted).all<{ entity: string; json: string }>();
   return results.map((r) => {
     const a = (JSON.parse(r.json) as { attributes: Record<string, string> }).attributes;
     return { entity: r.entity, kind: a["clarity.b.kind"], data: JSON.parse(a["clarity.b.json"] ?? "{}") };
-  }).filter((x) => !kind || x.kind === kind);
+  });
 }
 
 async function bRuns(db: Db, limit = 20): Promise<Row[]> {
-  const { results } = await db.prepare(`SELECT r.run_id, r.system, r.split, r.mode, r.as_of, r.model, r.prompt_version, r.status, r.started_at, r.git_sha,
-      (SELECT COALESCE(SUM(cost_usd), 0) FROM model_calls m WHERE m.run_id = r.run_id) AS cost,
-      (SELECT COUNT(*) FROM entity_runs e WHERE e.run_id = r.run_id) AS entities,
-      (SELECT COUNT(*) FROM findings f WHERE f.run_id = r.run_id) AS findings, ${SOURCE_SET_SQL}
-    FROM runs r WHERE r.system IN (${B_SYSTEMS.map(() => "?").join(", ")}) ORDER BY r.started_at DESC LIMIT ?`).bind(...B_SYSTEMS, limit).all<Row>();
+  const { results } = await db.prepare(`WITH selected AS (
+      SELECT * FROM runs WHERE system IN (${B_SYSTEMS.map(() => "?").join(", ")}) ORDER BY started_at DESC LIMIT ?
+    ), costs AS (
+      SELECT run_id, SUM(cost_usd) AS cost FROM model_calls WHERE run_id IN (SELECT run_id FROM selected) GROUP BY run_id
+    ), entities AS (
+      SELECT run_id, COUNT(*) AS entities FROM entity_runs WHERE run_id IN (SELECT run_id FROM selected) GROUP BY run_id
+    ), finding_totals AS (
+      SELECT run_id, COUNT(*) AS findings FROM findings WHERE run_id IN (SELECT run_id FROM selected) GROUP BY run_id
+    )
+    SELECT r.run_id, r.system, r.split, r.mode, r.as_of, r.model, r.prompt_version, r.status, r.started_at, r.git_sha,
+      COALESCE(c.cost, 0) AS cost, COALESCE(e.entities, 0) AS entities, COALESCE(f.findings, 0) AS findings, ${SOURCE_SET_SQL}
+    FROM selected r
+    LEFT JOIN costs c ON c.run_id = r.run_id
+    LEFT JOIN entities e ON e.run_id = r.run_id
+    LEFT JOIN finding_totals f ON f.run_id = r.run_id
+    ORDER BY r.started_at DESC`).bind(...B_SYSTEMS, limit).all<Row>();
   return results;
 }
 
@@ -113,7 +125,7 @@ export interface BRunStats {
 export async function bRunStats(db: Db, runId: string): Promise<BRunStats> {
   const { results: ents } = await db.prepare(`SELECT entity, latency_ms FROM entity_runs WHERE run_id = ? AND status = 'ok'`).bind(runId).all<{ entity: string; latency_ms: number }>();
   const { results: calls } = await db.prepare(`SELECT latency_ms FROM model_calls WHERE run_id = ? AND latency_ms IS NOT NULL`).bind(runId).all<{ latency_ms: number }>();
-  const logs = await bLogs(db, runId);
+  const logs = await bLogs(db, runId, ["finding_meta", "coverage", "finding_dropped", "needs_human", "draft_rejected"]);
   const meta = logs.filter((l) => l.kind === "finding_meta");
   const cov = logs.filter((l) => l.kind === "coverage");
   return {
@@ -274,14 +286,14 @@ export function dealVerdict({ findings, needsHuman = false, deadline = null, asO
   return `${deadlinePhrase(verdictDeadline, asOf, findings.length > 0)}; ${tail}`;
 }
 
-export async function bDealPanes(db: Db, runId: string, entity: string, identity?: ReviewerUi): Promise<string> {
+export async function bDealPanes(db: Db, runId: string, entity: string, identity?: ReviewerUi, recordedLogs?: { entity: string; kind: string; data: Record<string, unknown> }[]): Promise<string> {
   const w = bundledWorld();
   const deal = w.deal(entity);
   const runRow = await db.prepare("SELECT as_of FROM runs WHERE run_id = ?").bind(runId).first<Row>();
   const runAsOf = localDate(String(runRow?.as_of ?? new Date().toISOString()));
   const { results: findings } = await db.prepare("SELECT * FROM findings WHERE run_id = ? AND entity = ? ORDER BY ts").bind(runId, entity).all<Row>();
   const { results: drafts } = await db.prepare(`SELECT d.*, ${ownerDraftStatusSql("d")} AS status FROM drafts d WHERE d.run_id = ? AND d.entity = ? ORDER BY d.ts`).bind(identity?.email ?? "", runId, entity).all<Record<string, string>>();
-  const logs = (await bLogs(db, runId)).filter((l) => l.entity === entity);
+  const logs = (recordedLogs ?? await bLogs(db, runId)).filter((l) => l.entity === entity);
   const memory = logs.filter((l) => l.kind === "memory").map((l) => l.data);
   const disp = logs.filter((l) => l.kind === "check_disposition").map((l) => l.data);
   const plan = logs.find((l) => l.kind === "plan")?.data as { checks?: { id: string; status: string; issue_types: string[] }[] } | undefined;
@@ -384,15 +396,30 @@ export async function bQueuePage(db: Db, opts: { run?: string | null; defaultRun
   if (!run) return layout("Not found", `${pageHead({ label: "404", title: "No such run" })}<p class="muted">Choose a recorded visible-test or live run from the <a href="/b/queue">approval queue</a>.</p>`, { nav: "queue" });
   const runId = String(run.run_id);
   const identities = await runIdentities(db);
-  const { results: ents } = await db.prepare(`SELECT e.entity, e.status,
-      (SELECT COUNT(*) FROM drafts d WHERE d.run_id = e.run_id AND d.entity = e.entity AND ${ownerDraftStatusSql("d")} = 'pending_approval') AS pending,
-      (SELECT COUNT(*) FROM findings f WHERE f.run_id = e.run_id AND f.entity = e.entity) AS findings,
-      (SELECT COUNT(*) FROM findings f WHERE f.run_id = e.run_id AND f.entity = e.entity AND f.severity = 'critical') AS critical,
-      (SELECT group_concat(DISTINCT ${ownerDraftStatusSql("d")}) FROM drafts d WHERE d.run_id = e.run_id AND d.entity = e.entity) AS draft_statuses,
-      (SELECT f.severity FROM findings f WHERE f.run_id = e.run_id AND f.entity = e.entity ORDER BY CASE f.severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END, f.ts LIMIT 1) AS top_severity,
-      (SELECT f.issue_type FROM findings f WHERE f.run_id = e.run_id AND f.entity = e.entity ORDER BY CASE f.severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END, f.ts LIMIT 1) AS top_issue,
-      (SELECT f.rationale FROM findings f WHERE f.run_id = e.run_id AND f.entity = e.entity ORDER BY CASE f.severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END, f.ts LIMIT 1) AS top_rationale
-    FROM entity_runs e WHERE e.run_id = ? ORDER BY critical DESC, pending DESC, findings DESC, e.entity`).bind(identity?.email ?? "", identity?.email ?? "", runId).all<Row>();
+  const { results: ents } = await db.prepare(`WITH finding_stats AS (
+      SELECT run_id, entity,
+        COUNT(*) AS findings,
+        SUM(severity = 'critical') AS critical
+      FROM findings WHERE run_id = ? GROUP BY run_id, entity
+    ), top_finding AS (
+      SELECT run_id, entity, severity AS top_severity, issue_type AS top_issue, rationale AS top_rationale FROM (
+        SELECT f.*, ROW_NUMBER() OVER (PARTITION BY f.run_id, f.entity ORDER BY
+          CASE f.severity WHEN 'critical' THEN 4 WHEN 'high' THEN 3 WHEN 'medium' THEN 2 WHEN 'low' THEN 1 ELSE 0 END DESC, f.ts) AS position
+        FROM findings f WHERE f.run_id = ?
+      ) WHERE position = 1
+    ), draft_stats AS (
+      SELECT d.run_id, d.entity,
+        SUM(${ownerDraftStatusSql("d")} = 'pending_approval') AS pending,
+        group_concat(DISTINCT ${ownerDraftStatusSql("d")}) AS draft_statuses
+      FROM drafts d WHERE d.run_id = ? GROUP BY d.run_id, d.entity
+    )
+    SELECT e.entity, e.status, COALESCE(ds.pending, 0) AS pending, COALESCE(fs.findings, 0) AS findings,
+      COALESCE(fs.critical, 0) AS critical, ds.draft_statuses, tf.top_severity, tf.top_issue, tf.top_rationale
+    FROM entity_runs e
+    LEFT JOIN finding_stats fs ON fs.run_id = e.run_id AND fs.entity = e.entity
+    LEFT JOIN top_finding tf ON tf.run_id = e.run_id AND tf.entity = e.entity
+    LEFT JOIN draft_stats ds ON ds.run_id = e.run_id AND ds.entity = e.entity
+    WHERE e.run_id = ? ORDER BY critical DESC, pending DESC, findings DESC, e.entity`).bind(runId, runId, identity?.email ?? "", identity?.email ?? "", runId, runId).all<Row>();
   const logs = await bLogs(db, runId);
   const human = new Set(logs.filter((l) => l.kind === "needs_human").map((l) => l.entity));
   const asOf = localDate(String(run.as_of));
@@ -453,7 +480,7 @@ ${identity ? `<p class="small muted">This is a working demo: sign in to approve,
 <form class="panel pad" method="get" action="/b/queue" style="margin-bottom:18px"><input type="hidden" name="run" value="${esc(runId)}"><div class="row" style="align-items:end"><label class="field" style="flex:1 1 180px"><span>Find a deal</span><input name="deal" value="${esc(opts.deal ?? "")}" placeholder="Deal ID or issuer"></label><label class="field"><span>Severity</span><select name="severity"><option value="">All severities</option>${severities.map((x) => `<option${opts.severity === x ? " selected" : ""}>${esc(x)}</option>`).join("")}</select></label><label class="field"><span>Issue type</span><select name="issue"><option value="">All issue types</option>${issues.map((x) => `<option${opts.issue === x ? " selected" : ""} value="${esc(x)}">${esc(issueLabel(x))}</option>`).join("")}</select></label><label class="field"><span>Draft status</span><select name="status"><option value="">All statuses</option>${DRAFT_STATUSES.map(([x, label]) => `<option${opts.status === x ? " selected" : ""} value="${x}">${label}</option>`).join("")}</select></label><label class="field"><span>Sort</span><select name="sort"><option value="urgency"${!opts.sort || opts.sort === "urgency" ? " selected" : ""}>Urgency / severity</option><option value="deadline"${opts.sort === "deadline" ? " selected" : ""}>Deadline soonest</option><option value="deal"${opts.sort === "deal" ? " selected" : ""}>Deal</option></select></label><button class="btn teal"><span>Apply</span><i aria-hidden="true">→</i></button>${active ? `<a class="btn" href="/b/queue?run=${esc(runId)}"><span>Clear filters</span></a>` : ""}</div></form>
 <div class="fq">
 <nav class="panel fq-list" aria-label="Deals"><details class="fq-worklist" open><summary><h2>Deals</h2><span class="small muted">${shown.length} of ${all.length} items · ${action} need action</span></summary><ul>${list || `<li class="pad muted">No deals match these filters. <a href="/b/queue?run=${esc(runId)}">Clear filters</a>.</li>`}</ul></details></nav>
-<div id="panes" style="display:contents">${sel ? await bDealPanes(db, runId, sel, identity) : ""}</div>
+<div id="panes" style="display:contents">${sel ? await bDealPanes(db, runId, sel, identity, logs) : ""}</div>
 </div>
 <script>
 { const list = document.querySelector('.fq-worklist'); const mobile = matchMedia('(max-width:820px)'); const keepOpen = () => { if (list && !mobile.matches) list.open = true; }; const revealSelected = () => document.querySelector('.fq-list a[aria-current]')?.scrollIntoView({ block: 'nearest' }); list?.addEventListener('toggle', keepOpen); mobile.addEventListener('change', keepOpen); requestAnimationFrame(revealSelected); document.addEventListener('htmx:afterRequest', (e) => { const a = e.detail.elt; if (!a.closest || !a.closest('.fq-list')) return; document.querySelectorAll('.fq-list a[aria-current]').forEach((x) => x.removeAttribute('aria-current')); a.setAttribute('aria-current', 'true'); revealSelected(); }); }
