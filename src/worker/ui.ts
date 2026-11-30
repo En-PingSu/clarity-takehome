@@ -103,6 +103,10 @@ footer.foot p{margin:0}
 .btn.danger:hover{background:var(--crit-soft)}
 .btn.on-dark{color:var(--nav-fg)}
 .btn.on-dark:hover{background:rgba(255,250,244,.12)}
+.btn:disabled{opacity:.45;cursor:not-allowed}.btn:disabled:hover{background:transparent}
+.btn.primary:disabled:hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.btn.teal:disabled:hover{background:var(--teal);border-color:var(--teal);color:var(--on-teal)}
+.btn.danger:disabled:hover{background:transparent}
 .top .account{font-size:13px;color:var(--nav-fg);white-space:nowrap}.top .account code{color:inherit}.top .account a{color:inherit}
 .pill{display:inline-block;font-family:var(--mono);font-size:11px;line-height:1.6;padding:0 8px;border:1px solid currentColor;border-radius:999px;white-space:nowrap;color:var(--muted)}
 .pill.crit{color:var(--crit)}.pill.warn{color:var(--warn)}.pill.info{color:var(--info)}.pill.ok{color:var(--ok)}.pill.teal{color:var(--teal)}
