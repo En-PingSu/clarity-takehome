@@ -222,7 +222,7 @@ async function pickerDeals(db: Db, run: string): Promise<PickerDeal[]> {
     const deal = w.deal(row.entity);
     const issuer = deal ? w.issuer(deal.issuer_id)?.name ?? "Issuer" : "Issuer";
     const urgency = row.severity ?? (Number(row.pending) ? "awaiting approval" : "clear");
-    return { entity: row.entity, label: `${row.entity.slice(5)} ${issuer} · ${urgency} · ${row.issue_type ? issueLabel(row.issue_type) : urgency}` };
+    return { entity: row.entity, label: [`${row.entity.slice(5)} ${issuer}`, urgency, row.issue_type && issueLabel(row.issue_type)].filter(Boolean).join(" · ") };
   });
 }
 
@@ -238,7 +238,7 @@ export async function dealMapPage(db: Db, opts: { run?: string | null; entity?: 
   const requested = opts.run ? await db.prepare("SELECT run_id FROM runs WHERE run_id = ?").bind(opts.run).first<{ run_id: string }>() : await db.prepare("SELECT run_id FROM runs WHERE system IN ('B', 'B-mock') ORDER BY CASE system WHEN 'B' THEN 0 ELSE 1 END, started_at DESC LIMIT 1").first<{ run_id: string }>();
   if (!requested) return layout("Relationship view", `${pageHead({ label: "Relationship view", title: "No run available" })}<p class="muted">Run the deal monitor first to see recorded relationships.</p>`, { nav: "map" } as LayoutOpts);
   const deals = await pickerDeals(db, requested.run_id);
-  const entity = opts.entity ?? deals.find((deal) => deal.entity === "deal:D-037")?.entity ?? deals[0]?.entity ?? `deal:${bundledWorld().deals()[0]?.deal_id}`;
+  const entity = opts.entity || (deals.find((deal) => deal.entity === "deal:D-037")?.entity ?? deals[0]?.entity ?? `deal:${bundledWorld().deals()[0]?.deal_id}`);
   if (!deals.some((deal) => deal.entity === entity)) return layout("Relationship view", `${pageHead({ label: "Relationship view", title: "Deal not found" })}<p class="muted">Choose a deal from the approval queue.</p>`, { nav: "map" } as LayoutOpts);
   const map = await buildDealMap(db, requested.run_id, entity);
   if (!map) return layout("Relationship view", `${pageHead({ label: "Relationship view", title: "Deal not found" })}<p class="muted">Choose a deal from the approval queue.</p>`, { nav: "map" } as LayoutOpts);
