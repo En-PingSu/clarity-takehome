@@ -17,7 +17,8 @@
  *      LIVE_PROTOTYPES (400); for B, live B is on (LIVE_B_ENABLED, 403) and the seeded
  *      D1 clause index is present (503);
  *   6. this month's live spend plus this run's cap stays within MONTHLY_SPEND_CAP_USD (429);
- *   7. the visitor (signed-in email) has no other live run still in progress (409);
+ *   7. the visitor (signed-in email, or a hash of the client IP without sign-in) has no
+ *      other live run still in progress (409);
  *   8. one unit of today's live-run counter is taken, within DAILY_LIVE_RUN_LIMIT (429).
  * Only then is a model client built from ANTHROPIC_API_KEY, and the run's own cap is
  * RUN_SPEND_CAP_USD (or the prototype's, if lower). Only a wrong passcode after a valid
