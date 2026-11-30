@@ -42,8 +42,8 @@ describe("deal relationship map", () => {
     expect(page).toContain('data-node="msg:M-0257"');
     expect(page).toMatch(/data-edge="msg:M-0257 finding:[^"]+"/);
     const email = bundledWorld().message("msg:M-0257")!;
-    const article = /<article id="source-msg-M-0257">([\s\S]*?)<\/article>/.exec(page)?.[1] ?? "";
-    expect(article).toContain(email.subject.slice(0, 30).replace(/&/g, "&amp;"));
+    const source = /<details class="map-source" id="source-msg-M-0257">([\s\S]*?)<\/details>/.exec(page)?.[1] ?? "";
+    expect(source).toContain(email.subject.slice(0, 30).replace(/&/g, "&amp;"));
     expect(page).toMatch(/data-node="msg:M-0257" href="[^"]*#source-msg-M-0257"/);
   });
 
@@ -56,6 +56,20 @@ describe("deal relationship map", () => {
     expect(page).toContain('data-node="more:Documents and checklist"');
     const listed = page.slice(page.indexOf('id="connections"')).toLowerCase();
     for (const record of records) expect(listed).toContain(record.toLowerCase().slice(0, 20));
+  });
+
+  it("uses distinct visible labels and keeps the complete source material collapsed until selected", async () => {
+    const { db } = await demo();
+    const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
+    const page = await (await handle(new Request(`http://x/b/deal-map?run=${RUN}&entity=deal:D-037`), env, noFetch)).text();
+    const labels = [...page.matchAll(/<a class="map-node[^>]*>[\s\S]*?<text[^>]*>([\s\S]*?)<\/text><\/a>/g)].map((m) => m[1].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim());
+    expect(labels.length).toBeGreaterThan(10);
+    expect(new Set(labels).size).toBe(labels.length);
+    expect(page).toMatch(/<details class="panel map-sources" id="sources"><summary><b>Sources \(\d+\)<\/b>/);
+    expect(page).not.toMatch(/<details class="panel map-sources"[^>]*\sopen/);
+    expect(page).toMatch(/<details class="map-source" id="source-doc-DOC-0235"><summary><b>Form W-9 · Augustin \(seller\)<\/b>/);
+    expect(page).toMatch(/<details class="map-source" id="source-doc-DOC-0237"><summary><b>Form W-9 · Nadia \(buyer\)<\/b>/);
+    expect(page).toMatch(/<td><a href="\/b\/deal-map[^\"]*#source-doc-DOC-0235">Form W-9 · Augustin \(seller\)<\/a><\/td>/);
   });
 
   it("opens the curated demo run by default even when a later B run exists, with the More menu closed", async () => {

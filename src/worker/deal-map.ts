@@ -7,7 +7,7 @@ import { formatDate, formatEvidenceSource } from "./queue-format.js";
 import { layout, linkBtn, pageHead, type LayoutOpts } from "./ui.js";
 
 type Group = "People and parties" | "Documents and checklist" | "Emails" | "Events and deadlines" | "Findings" | "Policy clauses";
-export interface MapNode { id: string; group: Group; label: string; href: string; title: string; severity?: string; detail?: string }
+export interface MapNode { id: string; group: Group; label: string; href: string; title: string; severity?: string; detail?: string; summary?: string }
 export interface MapEdge { from: string; to: string; label: string; severity?: string }
 export interface DealMap { dealLabel: string; nodes: MapNode[]; edges: MapEdge[]; clauses: { id: string; label: string; text: string }[] }
 
@@ -25,7 +25,16 @@ const sourceHref = (run: string, entity: string, id: string) => mapHref(run, ent
 const eventDetail = (event: { ts: string; detail: string }) => `${formatDate(event.ts.slice(0, 10))}: ${event.detail}`;
 const checklistDetail = (item: { doc_type: string; status: string; note: string | null }, party?: string) => `${friendlyDocType(item.doc_type)}${party ? ` from ${party}` : ""}: ${item.status}${item.note ? `. ${item.note}` : ""}`;
 
-const emailNode = (id: string, message: { from_name: string; sent_at: string; subject: string; body: string }, run: string, entity: string): MapNode => ({ id, group: "Emails", label: `Email from ${message.from_name.split(" ")[0]}, ${formatDate(message.sent_at.slice(0, 10))}`, href: sourceHref(run, entity, id), title: id, detail: `From ${message.from_name}, ${formatDate(message.sent_at.slice(0, 10))}. ${message.subject}\n\n${message.body}` });
+const partyQualifier = (partyId: string | null | undefined, deal: { buyer_id: string; seller_id: string }) => {
+  const party = partyId ? bundledWorld().party(partyId) : undefined;
+  const role = partyId === deal.buyer_id ? "buyer" : partyId === deal.seller_id ? "seller" : "party";
+  return party ? `${party.name.split(" ")[0]} (${role})` : role;
+};
+const emailNode = (id: string, message: { from_name: string; sent_at: string; subject: string; body: string }, run: string, entity: string): MapNode => {
+  const date = formatDate(message.sent_at.slice(0, 10));
+  const subject = truncate(message.subject.replace(/^Re:\s*/i, ""), 22);
+  return { id, group: "Emails", label: `Email from ${message.from_name.split(" ")[0]}, ${date} · ${subject}`, href: sourceHref(run, entity, id), title: id, summary: `${message.from_name} · ${date} · ${message.subject}`, detail: `From ${message.from_name}, ${date}. ${message.subject}\n\n${message.body}` };
+};
 
 function sourceNode(source: string, run: string, entity: string, nodes: Map<string, MapNode>): string | null {
   const w = bundledWorld();
@@ -40,13 +49,15 @@ function sourceNode(source: string, run: string, entity: string, nodes: Map<stri
   if (source.startsWith("doc:")) {
     const doc = w.document(source);
     if (!doc) return null;
-    nodes.set(source, { id: source, group: "Documents and checklist", label: truncate(doc.title), href: sourceHref(run, entity, source), title: source, detail: `${formatDate(doc.date)}. ${doc.text}` });
+    const deal = w.deal(entity)!;
+    const qualifier = partyQualifier(doc.party_id, deal);
+    nodes.set(source, { id: source, group: "Documents and checklist", label: `${truncate(doc.title, 29)} · ${qualifier}`, href: sourceHref(run, entity, source), title: source, summary: `${doc.title} · ${formatDate(doc.date)} · ${qualifier}`, detail: `${formatDate(doc.date)}. ${doc.text}` });
     return source;
   }
   if (source.startsWith("checklist:") || source.startsWith("events:")) {
     const events = source.startsWith("events:");
     const detail = events ? w.eventsOf(entity).map(eventDetail).join("\n") : w.checklist(entity).map((item) => checklistDetail(item, w.party(item.party_id)?.name)).join("\n");
-    nodes.set(source, { id: source, group: events ? "Events and deadlines" : "Documents and checklist", label: events ? "Deal events" : "Closing checklist", href: sourceHref(run, entity, source), title: source, detail });
+    nodes.set(source, { id: source, group: events ? "Events and deadlines" : "Documents and checklist", label: events ? "Deal events" : "Closing checklist", href: sourceHref(run, entity, source), title: source, summary: events ? "Recorded event timeline" : "Required closing records", detail });
     return source;
   }
   return null;
@@ -66,21 +77,21 @@ export async function buildDealMap(db: Db, run: string, entity: string): Promise
   add({ id: entity, group: "People and parties", label: dealLabel, href: mapHref(run, entity), title: entity });
   for (const [id, role] of [[deal.buyer_id, "buyer"], [deal.seller_id, "seller"]] as const) {
     const party = w.party(id); if (!party) continue;
-    add({ id: `party:${id}`, group: "People and parties", label: `${party.name} · ${role}`, href: sourceHref(run, entity, `party:${id}`), title: `party:${id}`, detail: `${party.name}, ${role}. ${party.email}` });
+    add({ id: `party:${id}`, group: "People and parties", label: `${party.name} · ${role}`, href: sourceHref(run, entity, `party:${id}`), title: `party:${id}`, summary: `${party.name} · ${role}`, detail: `${party.name}, ${role}. ${party.email}` });
     edge(entity, `party:${id}`, role);
   }
-  add({ id: `issuer:${deal.issuer_id}`, group: "People and parties", label: `${issuer?.name ?? "Issuer"} · issuer`, href: sourceHref(run, entity, `issuer:${deal.issuer_id}`), title: deal.issuer_id, detail: `${issuer?.name ?? "Issuer"}, ${issuer?.stage ?? ""} ${issuer?.sector ?? ""}`.trim() });
+  add({ id: `issuer:${deal.issuer_id}`, group: "People and parties", label: `${issuer?.name ?? "Issuer"} · issuer`, href: sourceHref(run, entity, `issuer:${deal.issuer_id}`), title: deal.issuer_id, summary: `${issuer?.name ?? "Issuer"} · issuer`, detail: `${issuer?.name ?? "Issuer"}, ${issuer?.stage ?? ""} ${issuer?.sector ?? ""}`.trim() });
   edge(entity, `issuer:${deal.issuer_id}`, "issuer");
 
-  for (const doc of w.documentsOf(deal.deal_id)) { add({ id: `doc:${doc.doc_id}`, group: "Documents and checklist", label: truncate(doc.title), href: sourceHref(run, entity, `doc:${doc.doc_id}`), title: `doc:${doc.doc_id}`, detail: `${formatDate(doc.date)}. ${doc.text}` }); edge(entity, `doc:${doc.doc_id}`, "has"); }
-  for (const item of w.checklist(deal.deal_id)) { const id = `checklist:${item.doc_type}:${item.party_id}`; add({ id, group: "Documents and checklist", label: `${friendlyDocType(item.doc_type)} · ${item.status}`, href: sourceHref(run, entity, id), title: `checklist:${deal.deal_id}`, detail: checklistDetail(item, w.party(item.party_id)?.name) }); edge(entity, id, "requires"); }
+  for (const doc of w.documentsOf(deal.deal_id)) { const qualifier = partyQualifier(doc.party_id, deal); add({ id: `doc:${doc.doc_id}`, group: "Documents and checklist", label: `${truncate(doc.title, 29)} · ${qualifier}`, href: sourceHref(run, entity, `doc:${doc.doc_id}`), title: `doc:${doc.doc_id}`, summary: `${doc.title} · ${formatDate(doc.date)} · ${qualifier}`, detail: `${formatDate(doc.date)}. ${doc.text}` }); edge(entity, `doc:${doc.doc_id}`, "has"); }
+  for (const item of w.checklist(deal.deal_id)) { const id = `checklist:${item.doc_type}:${item.party_id}`; const qualifier = partyQualifier(item.party_id, deal); add({ id, group: "Documents and checklist", label: `${friendlyDocType(item.doc_type)} · ${qualifier} · ${item.status}`, href: sourceHref(run, entity, id), title: `checklist:${deal.deal_id}`, summary: `${friendlyDocType(item.doc_type)} · ${qualifier} · ${item.status}`, detail: checklistDetail(item, w.party(item.party_id)?.name) }); edge(entity, id, "requires"); }
   for (const message of w.messagesOf(deal.deal_id)) {
     const id = `msg:${message.msg_id}`; add(emailNode(id, message, run, entity));
     const sender = [deal.buyer_id, deal.seller_id].map((party) => w.party(party)).find((party) => party?.email === message.from);
     edge(sender ? `party:${sender.party_id}` : entity, id, sender ? "sent" : "thread");
   }
-  for (const event of w.eventsOf(deal.deal_id)) { const id = `event:${event.ts}:${event.type}`; add({ id, group: "Events and deadlines", label: truncate(event.detail), href: sourceHref(run, entity, id), title: `events:${deal.deal_id}`, detail: eventDetail(event) }); edge(entity, id, "recorded"); }
-  for (const [label, date] of [["ROFR deadline", deal.rofr_deadline_recorded], ["Target close", deal.target_close_date]] as const) if (date) { const id = `deadline:${label.toLowerCase().replace(/ /g, "-")}`; add({ id, group: "Events and deadlines", label: `${label} · ${formatDate(date)}`, href: sourceHref(run, entity, id), title: `deal:${deal.deal_id}`, detail: `${label} recorded on the deal: ${formatDate(date)}` }); edge(entity, id, "deadline"); }
+  for (const event of w.eventsOf(deal.deal_id)) { const id = `event:${event.ts}:${event.type}`; add({ id, group: "Events and deadlines", label: truncate(event.detail), href: sourceHref(run, entity, id), title: `events:${deal.deal_id}`, summary: eventDetail(event), detail: eventDetail(event) }); edge(entity, id, "recorded"); }
+  for (const [label, date] of [["ROFR deadline", deal.rofr_deadline_recorded], ["Target close", deal.target_close_date]] as const) if (date) { const id = `deadline:${label.toLowerCase().replace(/ /g, "-")}`; add({ id, group: "Events and deadlines", label: `${label} · ${formatDate(date)}`, href: sourceHref(run, entity, id), title: `deal:${deal.deal_id}`, summary: `${label} · ${formatDate(date)}`, detail: `${label} recorded on the deal: ${formatDate(date)}` }); edge(entity, id, "deadline"); }
 
   const { results: findings } = await db.prepare("SELECT finding_id, issue_type, severity, evidence_json, citation_json FROM findings WHERE run_id = ? AND entity = ? ORDER BY ts").bind(run, entity).all<{ finding_id: string; issue_type: string; severity: string; evidence_json: string; citation_json: string }>();
   const cites = new Map<string, { doc: string; section: string }>();
@@ -119,7 +130,8 @@ function compact(nodes: MapNode[], edges: MapEdge[]): MapNode[] {
   const output: MapNode[] = [];
   for (const group of GROUPS) {
     const groupNodes = nodes.filter((node) => node.group === group && !node.id.startsWith("deal:"));
-    const visible = groupNodes.filter((node) => keep.has(node.id)).concat(groupNodes.filter((node) => !keep.has(node.id)).slice(0, MAX_PER_GROUP));
+    const limit = group === "Events and deadlines" ? 5 : MAX_PER_GROUP;
+    const visible = groupNodes.filter((node) => keep.has(node.id)).concat(groupNodes.filter((node) => !keep.has(node.id)).slice(0, limit));
     const unique = [...new Map(visible.map((node) => [node.id, node])).values()];
     output.push(...unique);
     const hidden = groupNodes.length - unique.length;
@@ -151,22 +163,24 @@ function svg(map: DealMap): string {
   const visible = new Set(nodes.map((n) => n.id));
   const edges = map.edges.filter((e) => visible.has(e.from) && visible.has(e.to));
   const { position, heads, height } = placeNodes(nodes);
-  const drawEdge = (e: MapEdge) => { const a = position.get(e.from), b = position.get(e.to); if (!a || !b) return ""; const x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2; return `<g class="map-edge${e.severity ? ` severity-${esc(e.severity)}` : ""}" data-edge="${esc(`${e.from} ${e.to}`)}"><line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/><text x="${x}" y="${y - 4}" text-anchor="middle">${esc(e.label)}</text></g>`; };
+  const drawEdge = (e: MapEdge) => { const a = position.get(e.from), b = position.get(e.to); if (!a || !b) return ""; const x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2; const highlightable = e.severity || ["cites", "defines", "refers to", "amends"].includes(e.label); return `<g class="map-edge${highlightable ? " labelled" : ""}${e.severity ? ` severity-${esc(e.severity)}` : ""}" data-edge="${esc(`${e.from} ${e.to}`)}"><title>${esc(e.label)}</title><line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/><text x="${x}" y="${y - 4}" text-anchor="middle">${esc(e.label)}</text></g>`; };
   const drawNode = (n: MapNode) => { const [x, y] = position.get(n.id)!; const lines = nodeLines(n.label); const cx = x - 80, cy = y - 21; return `<a class="map-node${n.id.startsWith("deal:") ? " deal" : ""}${n.severity ? ` severity-${esc(n.severity)}` : ""}" data-node="${esc(n.id)}" href="${esc(n.href)}" title="${esc(n.title)}"><rect x="${cx}" y="${cy}" width="160" height="42"/><text x="${x}" y="${y - (lines.length - 1) * 7}" text-anchor="middle">${lines.map((line, i) => `<tspan x="${x}" dy="${i ? 14 : 0}">${esc(line)}</tspan>`).join("")}</text></a>`; };
   return `<div class="map-scroll" tabindex="0"><svg class="deal-map-svg" viewBox="0 0 1120 ${height}" role="img" aria-labelledby="map-title map-desc"><title id="map-title">Connections for ${esc(map.dealLabel)}</title><desc id="map-desc">A relationship map. Use the Connections list below for the complete text equivalent.</desc>${heads.map(([g, x, y]) => `<text class="map-group" x="${x}" y="${y - 42}" text-anchor="middle">${esc(g)}</text>`).join("")}${edges.map(drawEdge).join("")}${nodes.map(drawNode).join("")}</svg></div>`;
 }
 
 export function renderDealMap(map: DealMap, run: string, entity: string): string {
   const node = new Map(map.nodes.map((n) => [n.id, n]));
-  const connectionRows = map.edges.map((e) => `<tr class="${e.severity ? `severity-${esc(e.severity)}` : ""}"><td>${esc(node.get(e.from)?.label ?? "Deal")}</td><td>${esc(e.label)}</td><td>${esc(node.get(e.to)?.label ?? "Source")}</td></tr>`).join("");
-  const sourceItems = map.nodes.filter((n) => n.detail).map((n) => `<article id="${esc(anchorId(n.id))}"><h3>${esc(n.label)}</h3><p class="small-clause">${esc(n.detail!)}</p></article>`).join("");
-  const sources = sourceItems ? `<section class="panel map-policy" id="sources"><div class="panel-head"><h2>Sources</h2><span class="small muted">Recorded deal records</span></div><div class="pad stack">${sourceItems}</div></section>` : "";
+  const linkedLabel = (n: MapNode | undefined, fallback: string) => n ? `<a href="${esc(n.href)}">${esc(n.label)}</a>` : esc(fallback);
+  const connectionRows = map.edges.map((e) => `<tr class="${e.severity ? `severity-${esc(e.severity)}` : ""}"><td>${linkedLabel(node.get(e.from), "Deal")}</td><td>${esc(e.label)}</td><td>${linkedLabel(node.get(e.to), "Source")}</td></tr>`).join("");
+  const sourceNodes = map.nodes.filter((n) => n.detail);
+  const sourceItems = sourceNodes.map((n) => `<details class="map-source" id="${esc(anchorId(n.id))}"><summary><b>${esc(n.label)}</b><span class="small muted">${esc(n.summary ?? n.group)}</span></summary><p class="small-clause">${esc(n.detail!)}</p></details>`).join("");
+  const sources = sourceItems ? `<details class="panel map-sources" id="sources"><summary><b>Sources (${sourceNodes.length})</b><span class="small muted">Recorded deal records</span></summary><div class="pad stack">${sourceItems}</div></details>` : "";
   const policy = map.clauses.length ? `<section class="panel map-policy" id="issuer-policy"><div class="panel-head"><h2>Cited policy text</h2><span class="small muted">One linked clause out</span></div><div class="pad stack">${map.clauses.map((clause) => `<article id="${esc(clause.id)}"><h3>${esc(clause.label)}</h3><p class="small-clause">${esc(clause.text)}</p></article>`).join("")}</div></section>` : "";
   return `${pageHead({ label: "Relationship view", title: map.dealLabel, lede: "A display of the recorded deal, its sources and the policy clauses the agent cited.", aside: linkBtn(`/b/queue?run=${encodeURIComponent(run)}&entity=${encodeURIComponent(entity)}`, "Back to approval queue") })}<div class="map-content">
 <section class="panel deal-map-panel"><div class="pad"><div class="legend" aria-label="Map legend"><span><i class="map-dot deal"></i>Selected deal</span><span><i class="map-dot finding"></i>Finding path</span><span><i class="map-dot"></i>Recorded relationship</span><span class="muted">Select a node to open its source</span></div>${svg(map)}</div></section>
 <section class="section map-connections" id="connections" aria-labelledby="connections-title"><div class="section-title"><h2 id="connections-title">Connections</h2><span class="small muted">Text equivalent of the map</span></div><div class="scroll panel"><table><thead><tr><th>From</th><th>Relationship</th><th>To</th></tr></thead><tbody>${connectionRows || "<tr><td colspan=\"3\">No recorded connections for this deal.</td></tr>"}</tbody></table></div></section>${sources}${policy}
 </div>
-<script>document.querySelectorAll('.map-node').forEach((n)=>{const on=()=>document.querySelectorAll('[data-edge]').forEach((e)=>e.classList.toggle('active',e.dataset.edge.split(' ').includes(n.dataset.node)));const off=()=>document.querySelectorAll('[data-edge]').forEach((e)=>e.classList.remove('active'));n.addEventListener('mouseenter',on);n.addEventListener('mouseleave',off);n.addEventListener('focus',on);n.addEventListener('blur',off)});</script>`;
+<script>{const openSource=()=>{const id=decodeURIComponent(location.hash.slice(1));const target=document.getElementById(id);if(!(target instanceof HTMLDetailsElement)||!target.classList.contains('map-source'))return;const sources=target.closest('.map-sources');if(sources instanceof HTMLDetailsElement)sources.open=true;target.open=true;requestAnimationFrame(()=>target.scrollIntoView({block:'start'}))};document.querySelectorAll('.map-node').forEach((n)=>{const on=()=>document.querySelectorAll('[data-edge]').forEach((e)=>e.classList.toggle('active',e.dataset.edge.split(' ').includes(n.dataset.node)));const off=()=>document.querySelectorAll('[data-edge]').forEach((e)=>e.classList.remove('active'));n.addEventListener('mouseenter',on);n.addEventListener('mouseleave',off);n.addEventListener('focus',on);n.addEventListener('blur',off)});addEventListener('hashchange',openSource);openSource()}</script>`;
 }
 
 export async function dealMapPage(db: Db, opts: { run?: string | null; entity?: string | null }): Promise<string> {
