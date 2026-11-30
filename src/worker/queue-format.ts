@@ -72,7 +72,7 @@ export function formatEvidenceSource(value: string, message?: { from_name: strin
 }
 
 export interface DealDeadline {
-  kind: "closed" | "rofr_true" | "rofr" | "target_close";
+  kind: "closed" | "rofr_true" | "rofr" | "target_close" | "closing_window";
   date: string | null;
 }
 
@@ -80,6 +80,7 @@ const DEADLINE_PREFIX: Record<Exclude<DealDeadline["kind"], "closed">, string> =
   rofr_true: "ROFR really ends",
   rofr: "ROFR ends",
   target_close: "Target close",
+  closing_window: "Closing window ends",
 };
 
 /**

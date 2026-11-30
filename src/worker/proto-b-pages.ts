@@ -25,7 +25,7 @@ import { alert, emptyState, fmtS, latencyChart, latencySpark, layout, linkBtn, m
 import { agentName, runIdentities, runName, shortRunName, SOURCE_SET_SQL } from "./run-labels.js";
 import { planCheckLabel, planCheckReason, plural } from "../prototypes/proto-b/check-labels.js";
 import { localDate } from "../calendar/business-days.js";
-import { dealDeadline, deadlineCountdown, deadlinePhrase, type DealDeadline, formatDealId, formatEvidenceSource, formatFindingLabel, formatStage } from "./queue-format.js";
+import { dealDeadline, deadlineCountdown, deadlinePhrase, type DealDeadline, formatDate, formatDealId, formatEvidenceSource, formatFindingLabel, formatStage } from "./queue-format.js";
 
 export const LATENCY_BUDGET_MS = 60_000;
 export const TASK_SPEND_CAP_USD = 6;
@@ -224,26 +224,51 @@ export interface DealVerdictInput {
   asOf: string;
 }
 
-/** Whether the top finding's rationale restates the verdict's own ROFR date, so the verdict shows its label instead. */
-function restatesDeadline(issueType: string, deadline: DealDeadline | null): boolean {
-  if (deadline?.kind === "rofr_true") return issueType === "T2" || issueType === "T4";
-  return deadline?.kind === "rofr" && issueType === "T2";
+/** Matches a calendar date written in any of the recorded formats: ISO, "Dec 2", "December 2", "12-02" or "12/02/2026". */
+function datePattern(date: string): RegExp {
+  const [year, month, day] = date.split("-");
+  const monthNumber = Number(month);
+  const monthName = new Intl.DateTimeFormat("en-US", { month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2026, monthNumber - 1, 1)));
+  const dayNumber = Number(day);
+  return new RegExp([
+    `(?<!\\d)${date.replaceAll("-", "[-/]")}(?!\\d)`,
+    `\\b${formatDate(date).replace(" ", "\\s+")}(?!\\d)`,
+    `\\b${monthName}\\s+0?${dayNumber}(?!\\d)`,
+    `(?<![\\d/-])0?${monthNumber}[-/]0?${dayNumber}(?:[-/](?:${year}|${year.slice(2)}))?(?!\\d|[-/]\\d)`,
+  ].join("|"), "i");
 }
 
 /** The rationale without the clauses that restate the verdict's own date, so that date is stated once. */
 function withoutDeadlineClauses(rationale: string, date: string | undefined): string {
   const clauses = rationale.trim().split(/(?<=[;.])\s+/);
-  return (date ? clauses.filter((c) => !c.includes(date)) : clauses).join(" ").replace(/[;.]+$/, "");
+  const pattern = date ? datePattern(date) : null;
+  return clauses.filter((clause) => !pattern?.test(clause)).join(" ").replace(/[.;]+$/, "");
+}
+
+/** A post-ROFR closing window named by the top finding outranks a later, or already passed, target close. */
+function findingDeadline(rationale: string | null, deadline: DealDeadline | null, asOf: string): DealDeadline | null {
+  const date = /\b(?:(?:\d+-(?:calendar-)?day|post-ROFR)(?:\s+closing)?|closing)\s+window ends(?: about)?\s+~?(\d{4}-\d{2}-\d{2})\b/i.exec(rationale ?? "")?.[1];
+  if (!date || date < asOf || (deadline?.date && deadline.date >= asOf && date >= deadline.date)) return deadline;
+  return { kind: "closing_window", date };
+}
+
+/** Display-only normalization for stage codes recorded in a finding rationale. */
+function formatVerdictSummary(summary: string): string {
+  return summary.replace(/\b(stn_signed|closing_docs)\b/g, (stage) => formatStage(stage).toLowerCase());
 }
 
 /** A recorded-data summary: no new model output is generated for the queue verdict. */
 export function dealVerdict({ findings, needsHuman = false, deadline = null, asOf }: DealVerdictInput): string {
   const top = [...findings].sort((a, b) => severityRank(a.severity) - severityRank(b.severity))[0];
-  const summary = !top?.rationale || restatesDeadline(top.issue_type, deadline) ? "" : withoutDeadlineClauses(top.rationale, deadline?.date ?? undefined);
-  const issue = summary || (top ? issueLabel(top.issue_type) : needsHuman ? "Needs a person to review" : "No issues found");
-  if (!deadline) return issue;
+  const verdictDeadline = findingDeadline(top?.rationale ?? null, deadline, asOf);
+  const summary = !top?.rationale ? "" : withoutDeadlineClauses(top.rationale, verdictDeadline?.date ?? undefined);
+  const passedTargetClose = verdictDeadline?.kind === "closing_window" && deadline?.kind === "target_close" && deadline.date && deadline.date < asOf && !datePattern(deadline.date).test(summary)
+    ? `target close ${formatDate(deadline.date)} passed`
+    : "";
+  const issue = formatVerdictSummary([summary, passedTargetClose].filter(Boolean).join("; ")) || (top ? issueLabel(top.issue_type) : needsHuman ? "Needs a person to review" : "No issues found");
+  if (!verdictDeadline) return issue;
   const tail = /^[A-Z](?![A-Z0-9])/.test(issue) ? `${issue.charAt(0).toLowerCase()}${issue.slice(1)}` : issue;
-  return `${deadlinePhrase(deadline, asOf, findings.length > 0)}; ${tail}`;
+  return `${deadlinePhrase(verdictDeadline, asOf, findings.length > 0)}; ${tail}`;
 }
 
 export async function bDealPanes(db: Db, runId: string, entity: string): Promise<string> {
@@ -346,7 +371,8 @@ export async function bQueuePage(db: Db, opts: { run?: string | null; entity?: s
       (SELECT COUNT(*) FROM findings f WHERE f.run_id = e.run_id AND f.entity = e.entity AND f.severity = 'critical') AS critical,
       (SELECT group_concat(DISTINCT d.status) FROM drafts d WHERE d.run_id = e.run_id AND d.entity = e.entity) AS draft_statuses,
       (SELECT f.severity FROM findings f WHERE f.run_id = e.run_id AND f.entity = e.entity ORDER BY CASE f.severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END, f.ts LIMIT 1) AS top_severity,
-      (SELECT f.issue_type FROM findings f WHERE f.run_id = e.run_id AND f.entity = e.entity ORDER BY CASE f.severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END, f.ts LIMIT 1) AS top_issue
+      (SELECT f.issue_type FROM findings f WHERE f.run_id = e.run_id AND f.entity = e.entity ORDER BY CASE f.severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END, f.ts LIMIT 1) AS top_issue,
+      (SELECT f.rationale FROM findings f WHERE f.run_id = e.run_id AND f.entity = e.entity ORDER BY CASE f.severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END, f.ts LIMIT 1) AS top_rationale
     FROM entity_runs e WHERE e.run_id = ? ORDER BY critical DESC, pending DESC, findings DESC, e.entity`).bind(runId).all<Row>();
   const logs = await bLogs(db, runId);
   const human = new Set(logs.filter((l) => l.kind === "needs_human").map((l) => l.entity));
@@ -356,7 +382,7 @@ export async function bQueuePage(db: Db, opts: { run?: string | null; entity?: s
     const id = String(e.entity).replace("deal:", "");
     const deal = w.deal(String(e.entity));
     const issuer = deal ? w.issuer(deal.issuer_id)?.name ?? "" : "";
-    const deadline = dealDeadline(deal, logs.filter((l) => l.entity === String(e.entity) && l.kind === "memory").map((l) => l.data));
+    const deadline = findingDeadline(e.top_rationale ? String(e.top_rationale) : null, dealDeadline(deal, logs.filter((l) => l.entity === String(e.entity) && l.kind === "memory").map((l) => l.data)), asOf);
     return { entity: String(e.entity), status: String(e.status), draft_statuses: e.draft_statuses ? String(e.draft_statuses).split(",") : [], pending: Number(e.pending), findings: Number(e.findings), critical: Number(e.critical), top_severity: e.top_severity ? String(e.top_severity) : null, top_issue: e.top_issue ? String(e.top_issue) : null, deal: id, issuer, deadline: deadline?.date ?? null, deadline_label: deadline ? deadlineCountdown(deadline, asOf, Number(e.findings) > 0) : null, needs_human: human.has(String(e.entity)) };
   });
   const shown = filterQueueItems(all, opts);
