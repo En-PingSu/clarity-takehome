@@ -115,7 +115,7 @@ async function render(req: Request, env: Env, deps: LiveDeps = defaultLiveDeps()
   const url = new URL(req.url);
   const account = visitor
     ? `<span class="account">Signed in as <code>${esc(visitor.email)}</code> · <a href="/signout">Sign out</a></span>`
-    : `<a class="account" href="${esc(signInHref(req.method === "GET" ? currentPath(req, url) : "/"))}">Sign in</a>`;
+    : `<a class="account" href="${esc(signInHref(req.method === "GET" ? safeReturnPath(`${url.pathname}${url.search}`, url.origin) ?? "/" : "/"))}">Sign in</a>`;
   return new Response(body.replace(ACCOUNT_SLOT, () => account), { status: res.status, headers: res.headers });
 }
 

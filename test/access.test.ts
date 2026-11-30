@@ -169,6 +169,12 @@ describe("site header sign-in state", () => {
     expect(await visitor.get("/approvals")).toContain("Reset my decisions");
   });
 
+  it("returns from the header sign-in link to the requested page, whatever hx-current-url claims", async () => {
+    const { env } = await signedInWorld();
+    const page = await (await handle(new Request("http://x/runs?x=1", { headers: { "hx-current-url": "http://x/signout" } }), env)).text();
+    expect(page).toContain(`<a class="account" href="/signin?return=${encodeURIComponent("/runs?x=1")}">Sign in</a>`);
+  });
+
   it("shows an email containing $ exactly as signed in", async () => {
     const { as } = await signedInWorld();
     const home = await (await as("a$&b$`c@example.test")).get("/");
