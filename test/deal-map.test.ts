@@ -48,8 +48,8 @@ describe("deal relationship map", () => {
     await db.prepare("INSERT INTO approvals (approval_id, draft_id, draft_hash, decision, reviewer, sent_hash, reason_code, decided_at, owner_email) VALUES ('a-1', ?, 'h', 'approve', 'Reviewer One', 'h', 'not_needed', 't', 'reviewer@example.com')").bind(draft.draft_id).run();
     const options = (page: string) => [...page.matchAll(/<option value="([^"]+)"[^>]*>/g)].map((m) => m[1]);
     // Once D-034's only draft is approved it has no pending draft, so it falls behind the critical deals that still wait: D-001 and D-037.
-    expect(options(await dealMapPage(db, { run: RUN, entity: "deal:D-034", email: "reviewer@example.com" })).slice(0, 3)).toEqual(["deal:D-001", "deal:D-037", "deal:D-034"]);
-    expect(options(await dealMapPage(db, { run: RUN, entity: "deal:D-034" })).slice(0, 3)).toEqual(["deal:D-034", "deal:D-001", "deal:D-037"]);
+    expect(options((await dealMapPage(db, { run: RUN, entity: "deal:D-034", email: "reviewer@example.com" }))!).slice(0, 3)).toEqual(["deal:D-001", "deal:D-037", "deal:D-034"]);
+    expect(options((await dealMapPage(db, { run: RUN, entity: "deal:D-034" }))!).slice(0, 3)).toEqual(["deal:D-034", "deal:D-001", "deal:D-037"]);
   });
 
   it("falls back to the default D-037 map when the entity parameter is empty", async () => {
@@ -60,12 +60,31 @@ describe("deal relationship map", () => {
     expect(page).toContain('value="deal:D-037" selected');
   });
 
-  it("uses the existing deal-not-found state for a deal outside the run", async () => {
+  it("answers an unknown deal with the site's 404 page, on the deal map and in the queue", async () => {
     const { db } = await demo();
     const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
-    const page = await (await handle(new Request(`http://x/b/deal-map?run=${RUN}&entity=deal:D-999`), env, noFetch)).text();
-    expect(page).toContain("Deal not found");
-    expect(page).not.toContain('aria-label="Choose a deal"');
+    for (const path of [`/b/deal-map?run=${RUN}&entity=deal:D-999`, "/b/deal-map?entity=deal:D-999", `/b/queue?run=${RUN}&entity=deal:D-999`, "/b/queue?entity=deal:D-999", "/b/queue?entity=deal:D-999&tour=2"]) {
+      const response = await handle(new Request(`http://x${path}`), env, noFetch);
+      const page = await response.text();
+      expect(response.status, path).toBe(404);
+      expect(page, path).toContain("No such deal");
+      expect(page, path).not.toContain('aria-label="Choose a deal"');
+      expect(page, path).not.toContain("deal:D-034");
+    }
+    expect(await dealMapPage(db, { run: RUN, entity: "deal:D-999" })).toBeNull();
+  });
+
+  it("still opens a deal the run reviewed, and falls back for a known deal the run did not review", async () => {
+    const { db } = await demo();
+    const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
+    const known = await handle(new Request(`http://x/b/queue?run=${RUN}&entity=deal:D-013`), env, noFetch);
+    expect(known.status).toBe(200);
+    expect(await known.text()).toMatch(/href="[^"]*entity=deal%3AD-013" aria-current="true"/);
+    // The run switcher keeps the selected deal; a run without it shows its own first deal rather than a 404.
+    const reviewed = new Set((await db.prepare("SELECT entity FROM entity_runs WHERE run_id = ? AND entity LIKE 'deal:%'").bind(RUN).all<{ entity: string }>()).results.map((r) => r.entity));
+    const unreviewed = bundledWorld().deals().map((d) => `deal:${d.deal_id}`).find((entity) => !reviewed.has(entity))!;
+    const fallback = await handle(new Request(`http://x/b/queue?run=${RUN}&entity=${unreviewed}`), env, noFetch);
+    expect(fallback.status).toBe(200);
   });
 
   it("connects D-034's buyer through their email to the unanswered-question finding", async () => {

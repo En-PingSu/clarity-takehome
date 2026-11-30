@@ -13,7 +13,7 @@ The transaction-services prototypes need an independent check of their evaluatio
 - Required deal and party record evidence to quote a complete field line, preventing clipped dates or other values from supporting a finding.
 - Added scorer regressions for wrong severity, missing citations, partial record quotes, cross-deal quotes and duplicate findings.
 - Changed holdout validation to assess a targeted cheater on the entities it attacks, while also reporting its full-set score. This keeps unrelated correct findings from hiding a targeted failure.
-- Updated the visible-test baseline description and added the detailed findings to `data/clarity-verify/report.md`.
+- Updated the visible-test baseline description and added the detailed findings to [`verification-phase-1.md`](verification-phase-1.md).
 
 ### Setup
 

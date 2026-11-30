@@ -2,11 +2,13 @@
 
 Secondary trades can miss issuer rules, ROFR deadlines and counterparty replies; this demo flags the evidence and cited policy clause before an analyst approves any follow-up.
 
-**B is the submission.** Live demo: https://clarity-takehome-demo.enpingsu555.workers.dev
+**B, the deal monitor, is the submission** (A is the comparison, C a second agent). Live demo: https://clarity-takehome-demo.enpingsu555.workers.dev
 
 Start with [`/how-to-read`](https://clarity-takehome-demo.enpingsu555.workers.dev/how-to-read), then take the tour. Headline results: 100% on the visible test (32/32, 3 runs); 95.8% on the second unseen holdout (11/11, one false flag); $0.058 per deal; p95 25.1 s.
 
-The deployed demo is read-only: it replays saved runs and never sends email.
+Run it locally: `npm run setup && npm run dev` (Node 22.13+, no Cloudflare account).
+
+The deployed demo replays saved runs and never sends email. After an email sign-in a visitor can approve or reject drafts (recorded for that visitor only) and, with the demo passcode, start a live run.
 
 ## Evaluation at a glance
 
@@ -33,7 +35,7 @@ Sources: `eval/scorecards/ts-visible-test.json`, `eval/realism/real-rules-stages
 
 This project contains three systems for one Clarity team: A (Transaction Services pipeline monitor), B (the same monitor with per-deal memory and issuer-rule retrieval; the submission) and C (compliance reviewer of rep communications). One synthetic world, one frozen answer key, one deterministic scorer, and one observability and safety module. All three prototypes are scored the same way against a no-model rules baseline.
 
-**Data and safety.** Everything here is synthetic. Every issuer, person, email and message is invented and uses `.example` domains; any resemblance to real companies or people is coincidental. The operating firm is Clarity, the take-home's client, so drafts carry its member name. The demo is deployed read-only; nothing is ever sent: the outbox is a mock.
+**Data and safety.** Everything here is synthetic. Every issuer, person, email and message is invented and uses `.example` domains; any resemblance to real companies or people is coincidental. The operating firm is Clarity, the take-home's client, so drafts carry its member name. On the deployed demo nothing is ever sent: the outbox is a mock.
 
 ## One-command setup
 
@@ -74,9 +76,10 @@ Requirements: Node 22.13 or later (uses `node:sqlite` in tests). Wrangler runs l
 | `src/prototypes/` | Prototype C (compliance reviewer) and its scripted no-key stand-in; see "Prototype C" below |
 | `src/prototypes/proto-a/` | Prototype A: the ReAct loop, its three detectors, its prompt, and a mock client for running without an API key |
 | `src/scorer/` | The scorer, the HTML scorecard and the cheater suite |
-| `src/worker/` | Worker pages: monitor, trace viewer, approval queue, replay, scorecard, and the demo's live-run gate (`live.ts`; runbook in `docs/deploy.md`) |
+| `src/worker/` | Worker pages: monitor, trace viewer, approval queue, deal map (`deal-map.ts`), replay, scorecard, the session check for sign-in (`auth.ts`), and the demo's live-run gate (`live.ts`; runbook in `docs/deploy.md`) |
+| `src/signin/`, `wrangler.signin.toml` | The small sign-in Worker: it checks the visitor's Cloudflare Access email sign-in and hands the demo a short-lived signed pass (`docs/deploy.md`, "Reviewer sign-in") |
 | `docs/DATA_SPEC.md` | Standalone schemas and issue definitions for authoring new deals (the holdout) |
-| `docs/evaluation/` | The consolidated evaluation report (`report.md`); per-prototype iteration logs: what changed, scores, cost, latency and what was learned (`proto-b-iterations.md`, `proto-c-iterations.md`), the realism tests on real agreements and real email noise (`realism.md`), the MeMo reflections experiment on B (`memo-experiment.md`), and the graph experiment on B's issuer-rule retrieval (`graph-experiment.md`), the holdout runbook with the rule for a broken run (`holdout-runbook.md`), and the holdout results with their whole history (`holdout-results.md`) |
+| `docs/evaluation/` | The consolidated evaluation report (`report.md`); per-prototype iteration logs: what changed, scores, cost, latency and what was learned (`proto-b-iterations.md`, `proto-c-iterations.md`), the realism tests on real agreements and real email noise (`realism.md`), the MeMo reflections experiment on B (`memo-experiment.md`), and the graph experiment on B's issuer-rule retrieval (`graph-experiment.md`), the Clef nightly-triage experiment (`clef-triage.md`), the first scorer audit's detailed notes (`verification-phase-1.md`), the holdout runbook with the rule for a broken run (`holdout-runbook.md`), and the holdout results with their whole history (`holdout-results.md`) |
 | `src/graph/`, `scripts/graph/`, `eval/graph/` | The graph experiment: a code-built link graph over policy sections in a SQLite link table and in an embedded graph database (LadybugDB), its retrieval-only test on the real agreements, a deal-side probe and a scale probe |
 | `scripts/realism/`, `eval/realism/` | The realism tests: CUAD and EDGAR agreements as issuer policies, the Enron-noise split, synthetic deals under real rules; their deal ids, labels and results (no Enron text) |
 | `docs/METRICS.md` | Each metric: why it fits, who it concerns |
@@ -525,7 +528,7 @@ What is enforced, how it was tested and what it does not cover: [`docs/evaluatio
 - **Rule text.** FINRA and SEC rule text is quoted from the public rules (2210 as in force on 2026-11-30). The firm communications policy is synthetic.
 - **The playbook's SLAs** (2 business days to send the STN, a 3-day ROFR alert, 3 business days before a follow-up, 1 day to answer a question, 90-day accreditation letters) are assumptions. They are stated in `data/world/playbook.md` and `src/world/truth.ts`.
 - **Model prices** are from the published rate card as of 2026-11. The Haiku 5.5 cache-read rate is assumed to be 0.1 times input.
-- **Hosting.** Local by default: the top level of `wrangler.toml` holds a placeholder D1 id. Its `[env.demo]` section is the deployable demo. Recorded runs replay there with no model calls. A live run, of B by default or of A, sits behind a passcode, Turnstile, a daily run limit and spend caps. The runbook is [`docs/deploy.md`](docs/deploy.md). It is not deployed until the author's Cloudflare steps in that runbook are done.
+- **Hosting.** Local by default: the top level of `wrangler.toml` holds a placeholder D1 id. Its `[env.demo]` section is the deployable demo. Recorded runs replay there with no model calls. A live run, of B by default or of A, sits behind an email sign-in, a passcode, Turnstile, a daily run limit and spend caps. The runbook is [`docs/deploy.md`](docs/deploy.md). It is deployed at https://clarity-takehome-demo.enpingsu555.workers.dev.
 - **Live-run progress is not streamed.** A live run is one synchronous request that ends in a redirect to its trace. While it runs, the form is disabled and shows a status panel with an elapsed timer and the stages the run goes through, without claiming which one is live; a second live run from the same email (or the same IP when sign-in is not configured) is refused (409) until the first ends. Step-by-step progress would need the run moved off the request, onto Cloudflare Queues or Workflows, with the page polling or streaming the run's events.
 - **B on Cloudflare uses a deployment adapter changed after the freeze.** The frozen B (tag `freeze-2026-11-28`) produced every reported number, with its clause index in an in-memory `node:sqlite` database. A Worker cannot open that, so the deployed B opens the same FTS5 index on D1 (`src/worker/live-b.ts`). B's code moved verbatim into `src/prototypes/proto-b/core.ts`, and its query builder, ranking, prompts, tools and plan are unchanged. Parity, with `node:sqlite` as the engine on both sides: every recorded B search query (620) gives identical hits, order and scores, and B's first request is byte-identical on all 40 deals. The same check on wrangler's local D1 and on the 31 real agreements is `npm run b:parity`, which could not run in the build sandbox. The results and who runs it are in [`docs/deploy.md`](docs/deploy.md).
 - **Emails** are plain text records, not MIME.

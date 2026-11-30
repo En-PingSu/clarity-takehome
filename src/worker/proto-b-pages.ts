@@ -411,7 +411,11 @@ export async function queueRunExists(db: Db, runId: string): Promise<boolean> {
 /** Neutral wording for a shared demo: a newer live run may belong to another visitor. */
 export const newerLiveRunNotice = (when: string, href: string) => alert("info", `A newer live run from ${esc(runTimestamp(when))} is available. <a href="${esc(href)}">View it</a>.`);
 
-export async function bQueuePage(db: Db, opts: { run?: string | null; defaultRunId?: string | null; entity?: string | null; tour?: string | null } & QueueFilters = {}, identity?: ReviewerUi): Promise<string> {
+/**
+ * The approval queue for one B run, or null when `entity` names no deal in the world and none in the run (the route answers 404).
+ * A known deal this run did not review (the run switcher keeps the selected deal) still falls back to the first listed deal.
+ */
+export async function bQueuePage(db: Db, opts: { run?: string | null; defaultRunId?: string | null; entity?: string | null; tour?: string | null } & QueueFilters = {}, identity?: ReviewerUi): Promise<string | null> {
   // Queue entries are real B runs only: scripted mock checks remain trace-only.
   const queueRuns = (await bRuns(db, 100)).filter((candidate) => candidate.system === "B" && candidate.split !== "holdout");
   const requested = opts.run ? await latestBRun(db, opts.run) : null;
@@ -422,6 +426,7 @@ export async function bQueuePage(db: Db, opts: { run?: string | null; defaultRun
   const identities = await runIdentities(db);
   const logs = await bLogs(db, runId);
   const all = await queueItems(db, runId, String(run.as_of), identity?.email, logs);
+  if (opts.entity && !all.some((e) => e.entity === opts.entity) && !bundledWorld().deals().some((d) => `deal:${d.deal_id}` === opts.entity)) return null;
   const shown = filterQueueItems(all, opts);
   const critical = shown.find((e) => e.top_severity === "critical") ?? all.find((e) => e.top_severity === "critical");
   const tourDeal = all.find((e) => e.entity === "deal:D-037")?.entity ?? critical?.entity;
