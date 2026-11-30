@@ -374,5 +374,6 @@ export const emptyState = (html: string) => `<div class="panel pad muted">${html
 
 /** Server-rendered guide controls; all links work without JavaScript. */
 export function tourBar(step: number, caption: string, prev?: string, next?: string): string {
-  return `<aside class="tour" aria-label="Guided path, step ${step} of 3"><div><span class="label">Start here · step ${step} of 3</span><p>${caption}</p></div><div class="row">${prev ? `<a class="btn" href="${esc(prev)}"><span>← Back</span></a>` : ""}${next ? `<a class="btn teal" href="${esc(next)}"><span>Next</span><i aria-hidden="true">→</i></a>` : ""}</div></aside>`;
+  const total = 4;
+  return `<aside class="tour" aria-label="Guided path, step ${step} of ${total}"><div><span class="label">Start here · step ${step} of ${total}</span><p>${caption}</p></div><div class="row">${prev ? `<a class="btn" href="${esc(prev)}"><span>← Back</span></a>` : ""}${next ? `<a class="btn teal" href="${esc(next)}"><span>${step === total ? "Finish" : "Next"}</span><i aria-hidden="true">→</i></a>` : ""}</div></aside>`;
 }

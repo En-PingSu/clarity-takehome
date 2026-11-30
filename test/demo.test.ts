@@ -93,9 +93,9 @@ describe("demo replay", () => {
     const { db } = await buildSeedDb({ runs: SMALL });
     for (const env of [liveEnv(db), liveEnv(db, { LIVE_RUNS: "off" })]) {
       const { deps, calls } = spyDeps();
-      const { results } = await db.prepare("SELECT run_id FROM runs").all<{ run_id: string }>();
+      const { results } = await db.prepare("SELECT run_id, system, split FROM runs").all<{ run_id: string; system: string; split: string | null }>();
       const paths = ["/", "/b/queue", "/b", "/monitor", "/api/monitor", "/runs", "/approvals", "/review", "/replay", "/scorecard", "/live", "/healthz",
-        ...results.flatMap((r) => [`/runs/${r.run_id}`, `/replay/${r.run_id}`, `/b/queue?run=${r.run_id}`])];
+        ...results.flatMap((r) => [`/runs/${r.run_id}`, `/replay/${r.run_id}`, ...(r.system === "B" && r.split !== "holdout" ? [`/b/queue?run=${r.run_id}`] : [])])];
       for (const p of paths) {
         const r = await handle(new Request(`http://x${p}`), env, deps);
         expect(r.status, p).toBe(200);

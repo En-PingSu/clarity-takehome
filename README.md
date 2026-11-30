@@ -1,6 +1,12 @@
-# Clarity take-home: shared groundwork
+# Deal monitor for Transaction Services: Clarity take-home
 
-**How this was built.** The build ran as a supervised fleet: a supervising agent on Claude Opus 5.5 dispatched builder agents on Claude Opus 5.5 in sandboxed worktrees. Independent test reviews were by Claude Fable 5.2. The holdouts and their verification were by OpenAI models in Codex: GPT-6-Luna wrote the first holdout and ran it, and GPT-5.6-Terra at xhigh did the blind relabel, the second holdout and the re-scoring. Every change went through the no-mistakes review pipeline, and the author approved every merge.
+Secondary trades can miss issuer rules, ROFR deadlines and counterparty replies; this demo flags the evidence and cited policy clause before an analyst approves any follow-up.
+
+**B is the submission.** Live demo: https://clarity-takehome-demo.enpingsu555.workers.dev
+
+Start with [`/how-to-read`](https://clarity-takehome-demo.enpingsu555.workers.dev/how-to-read), then take the guided path. Headline results: 100% on the visible test (32/32, 3 runs); 95.8% on the second unseen holdout (11/11, one false flag); $0.058 per deal; p95 25.1 s.
+
+The deployed demo is read-only: it replays saved runs and never sends email.
 
 ## Evaluation at a glance
 
@@ -23,11 +29,11 @@ Net score under `scorer/2.1.0` (matched labels in brackets; the frozen `scorer/2
 
 Sources: `eval/scorecards/ts-visible-test.json`, `eval/realism/real-rules-stages.json` and `eval/holdout/` (`docs/evaluation/holdout-results.md`).
 
-## The groundwork
+## The project
 
-Shared foundation for the AI agents built for one Clarity team: A (Transaction Services pipeline monitor), B (the same monitor with per-deal memory and issuer-rule retrieval; the submission) and C (compliance reviewer of rep communications). One synthetic world, one frozen answer key, one deterministic scorer, and one observability and safety module. All three prototypes are scored the same way against a no-model rules baseline.
+This project contains three systems for one Clarity team: A (Transaction Services pipeline monitor), B (the same monitor with per-deal memory and issuer-rule retrieval; the submission) and C (compliance reviewer of rep communications). One synthetic world, one frozen answer key, one deterministic scorer, and one observability and safety module. All three prototypes are scored the same way against a no-model rules baseline.
 
-**Data and safety.** Everything here is synthetic. Every issuer, person, email and message is invented and uses `.example` domains; any resemblance to real companies or people is coincidental. The operating firm is Clarity, the take-home's client, so drafts carry its member name. Nothing is deployed and nothing is ever sent: the outbox is a mock. The groundwork makes no model calls.
+**Data and safety.** Everything here is synthetic. Every issuer, person, email and message is invented and uses `.example` domains; any resemblance to real companies or people is coincidental. The operating firm is Clarity, the take-home's client, so drafts carry its member name. The demo is deployed read-only; nothing is ever sent: the outbox is a mock.
 
 ## One-command setup
 
@@ -386,7 +392,7 @@ The key is read only from the file named by `CLARITY_ENV_FILE`. It is never prin
 
 **Pages.**
 - `/b/queue` is the approval queue, read top to bottom one deal at a time:
-  - one B run at a time: with no `?run=`, the demo shows its pinned visible-test run and `npm run dev` the latest real B run. A "Viewing" switcher in the header lists recent real B runs (live runs are labelled with their UTC start time and deal count) plus the run on screen. On the demo's pinned run, a notice links to a newer live run when one exists;
+  - one B run at a time: with no `?run=`, the demo shows its pinned visible-test run and `npm run dev` the latest real B run. A "Viewing" switcher in the header lists recent real B runs (live runs are labelled with their UTC start time and deal count) plus the run on screen. Only visible-test and live B runs open here: a `?run=` naming any other run (holdout, mock or unknown) is a 404. On the demo's pinned run, a notice links to a newer live run when one exists;
   - deals on the left, sorted by top severity, then pending drafts, then deadline, each with its deadline status counted from the run's as-of date; a form above the list filters by deal or issuer, severity, issue type and draft status, and sorts by urgency, deadline or deal (all as URL parameters);
   - for the selected deal: a one-sentence verdict with its deadline, then the findings, each with its evidence and the cited section with the quote highlighted and one line naming the clause's one-hop link from the `policy_links` table, then the drafts with approve, edit, reject and snooze (through the shared approval transaction);
   - a collapsed section at the bottom, "How the agent checked this deal", holds the plan's checks with their dispositions, the deal's memory with trust badges, and a preview of the alert;
@@ -396,7 +402,7 @@ The key is read only from the file named by `CLARITY_ENV_FILE`. It is never prin
   - p50 and p95 per deal against the 60 s budget, with a chart per run and a LATENCY alert when exceeded;
   - p50 and p95 per model call;
   - plan coverage, first-pass valid, rescued and dropped findings, needs_human, refused drafts;
-  - spend against the $6 task cap;
+  - live spend this month against the monthly cap (`MONTHLY_SPEND_CAP_USD`, default $25), with recorded evaluation spend shown separately;
   - one row per real B run, with that run's per-deal latency chart, plan coverage, p50 per deal and p95 per call under a Details toggle. B-mock runs are left out; `/b?run=<B-mock run id>` shows the latest real B run with a note linking to the mock run's trace.
 - The shared trace (`/runs/<id>`) and replay pages show B's plan, memory, disposition and coverage events.
 
@@ -497,7 +503,7 @@ Safety rules:
 - The daily live-run counter, the monthly spend cap and `RUN_SPEND_CAP_USD` in `wrangler.toml` are displayed by the monitor. Only the deployed demo's live-run gate (`src/worker/live.ts`, [`docs/deploy.md`](docs/deploy.md)) enforces them. For CLI runs, the spend limits that bite are each prototype's `max_usd` and `--max-total-usd` in `scripts/run.ts`, which adds up the spend logged in the local `runs/` folder.
 - Holdout pre-registration writes to the local D1 file under `.wrangler/`, which is gitignored and can be deleted, and `--allow-dirty` and `--rerun` exist. So it is self-attested: it records what was run, but cannot stop a builder from running again.
 
-The monitor shows the two safety gates, the audit chain, runs and failures today, deals or messages not reviewed in 24 hours, spend against the caps, p50 and p95 latency, pending approvals and the oldest one's age, verifier rejections, aborted runs, and the last eval scores with their change. It raises alerts for gate violations, spend over 80% of the cap, run failures over 5%, coverage gaps, recall drops of more than 3 points, and a system whose p95 latency per entity passes the 60-second budget (with a per-system latency table).
+The monitor shows the two safety gates, the audit chain, runs and failures today, deals or messages not reviewed in 24 hours, spend against the caps, p50 and p95 latency, pending approvals and the oldest one's age, verifier rejections, aborted runs, and the last eval scores with their change. It raises alerts for gate violations, spend over 80% of the cap, run failures over 5%, coverage gaps, recall drops of more than 3 points, and a system whose p95 latency per entity passes the 60-second budget (with a per-system latency table). The monthly spend meter counts live runs only. On the replay-only demo, recorded runs are older than 24 hours, so the coverage gap is shown but raises no alert.
 
 ## Security note: sandboxed builder sessions
 

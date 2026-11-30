@@ -47,7 +47,7 @@ export async function runIdentities(db: Db): Promise<RunIdentity[]> {
 const day = (startedAt?: string | null) => {
   if (!startedAt) return "Recorded run";
   const d = new Date(startedAt);
-  return Number.isNaN(d.valueOf()) ? "Recorded run" : new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(d);
+  return Number.isNaN(d.valueOf()) ? "Recorded run" : `${new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(d)} UTC`;
 };
 
 /** Day, time and zone for naming a live run, so two live runs on one day stay distinct. */

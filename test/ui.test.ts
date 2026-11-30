@@ -50,11 +50,16 @@ describe("visual system", () => {
     const { db } = await buildSeedDb();
     const linkRows = Number((await db.prepare("SELECT COUNT(*) AS n FROM policy_links").first<{ n: number }>())!.n);
     const env: Env = { DB: d1CompoundLimit(db, linkRows), DEMO_MODE: "1", LIVE_RUNS: "off" };
-    for (const path of ["/b/queue", "/b/queue?run=run-20261129T064707-b73d7f"]) {
+    for (const path of ["/b/queue"]) {
       const response = await handle(new Request(`http://x${path}`), env, noFetch);
       expect(response.status, path).toBe(200);
       expect(await response.text()).toContain("How the agent checked this deal");
     }
+    const holdout = await handle(new Request("http://x/b/queue?run=run-20261129T064707-b73d7f"), env, noFetch);
+    expect(holdout.status).toBe(404);
+    expect(await holdout.text()).toContain("No such run");
+    const trace = await (await handle(new Request("http://x/runs/run-20261129T064707-b73d7f"), env, noFetch)).text();
+    expect(trace).not.toContain("Open in the queue");
   });
 
   it("switches among real B runs, preserves queue filters, and calls out a newer live run", async () => {
@@ -69,7 +74,7 @@ describe("visual system", () => {
     const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
 
     const defaultHtml = await (await handle(new Request("http://x/b/queue?severity=critical&sort=deadline"), env, noFetch)).text();
-    expect(defaultHtml).toContain("Your live run from Nov 30, 1:12 am UTC is ready.");
+    expect(defaultHtml).toContain("A newer live run from Nov 30, 1:12 am UTC is available.");
     expect(defaultHtml).toContain(`Live · Nov 30, 1:12 am UTC, 1 deal`);
     expect(defaultHtml).toContain(`/b/queue?run=${live}&amp;sort=deadline&amp;severity=critical`);
     expect(defaultHtml).not.toContain("Mock check ·");
@@ -81,6 +86,44 @@ describe("visual system", () => {
     expect(liveHtml).toContain(`name="sort" value="deadline"`);
   });
 
+  it("keeps the reviewer-facing claims aligned across the guided pages", async () => {
+    const { db } = await buildSeedDb();
+    const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
+    const page = async (path: string) => (await handle(new Request(`http://x${path}`), env, noFetch)).text();
+    const [home, guide, scorecard, b, monitor, safety] = await Promise.all(["/", "/how-to-read", "/scorecard?tour=3", "/b", "/monitor", "/monitor?tour=4"].map(page));
+    expect(home).toContain("Second holdout (unseen, 9 deals)");
+    expect(home).toContain("30 of the 40 deals");
+    expect(home).toContain("Claude Sonnet 5.5");
+    const visible = JSON.parse(readFileSync(join(REPO_ROOT, "eval/scorecards/ts-visible-test.json"), "utf8")) as { columns: { system: string; headline: { p95_latency_ms: number } }[] };
+    const p95 = visible.columns.find((c) => c.system === "B")!.headline.p95_latency_ms;
+    expect(home).toContain(`p95 ${(p95 / 1000).toFixed(1)} s against a 60 s budget`);
+    expect(home).toContain("85.2%");
+    expect(guide).toContain("Glossary");
+    expect(guide).toContain("Take the guided path");
+    expect(scorecard.indexOf('id="sc-ts-visible-test"')).toBeLessThan(scorecard.indexOf('id="sc-holdout-2-ts"'));
+    expect(scorecard).toContain("B at a glance");
+    expect(scorecard).toContain("blind relabel (11 labels) scored 85.2%, 11 of 11 found, 4 false flags");
+    expect(home).toContain("separate diagnosis judged 8 of the 10 original flags real");
+    expect(b).toContain("Live spend this month");
+    expect(b).not.toContain("task cap");
+    expect(b).toContain("Recorded evaluation runs cost");
+    expect(monitor).toContain("Live spend this month");
+    expect(monitor).not.toContain("<b>COVERAGE</b>");
+    expect(monitor).toContain("Replay demo: recorded runs are older than 24 hours");
+    expect(safety).toContain("step 4 of 4");
+    expect(safety).toContain("Finish");
+  });
+
+  it("explains empty critical actions and plan checks in reviewer language", async () => {
+    const { db } = await buildSeedDb({ runs: DEMO_RUNS.filter((r) => /d5400a/.test(r.path)) });
+    const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
+    const cited = await (await handle(new Request(`http://x/b/queue?run=${DEMO_B_RUN_ID}&entity=deal:D-037`), env, noFetch)).text();
+    const escalated = await (await handle(new Request(`http://x/b/queue?run=${DEMO_B_RUN_ID}&entity=deal:D-019`), env, noFetch)).text();
+    expect(cited).toContain("Looks for: ROFR record wrong · method: policy check");
+    expect(cited).toContain("✓ Quote found word for word in the cited section");
+    expect(escalated).toContain("Escalated, no email drafted.");
+  });
+
   it("keeps the pinned run and older live runs viewable and selected once newer live runs crowd the switcher", async () => {
     const { db } = await buildSeedDb({ runs: DEMO_RUNS.filter((r) => /d5400a/.test(r.path)) });
     const insertLive = (id: string, at: string) => db.prepare(`INSERT INTO runs (run_id, trace_id, system, prototype, mode, split, trigger, as_of, git_sha, prompt_version, data_version, model, budget_usd, started_at, ended_at, status, config_json)
@@ -89,12 +132,12 @@ describe("visual system", () => {
     await insertLive(oldest, "2026-11-30T00:00:00.000Z");
     await db.prepare(`INSERT INTO entity_runs (span_id, run_id, entity, capabilities, started_at, ended_at, latency_ms, status)
       VALUES ('span-old', ?, 'deal:D-001', '[]', '2026-11-30T00:00:00.000Z', '2026-11-30T00:01:00.000Z', 100, 'ok')`).bind(oldest).run();
-    for (let i = 1; i <= 25; i++) await insertLive(`run-20261130T${String(i).padStart(2, "0")}0000-live${i}`, `2026-11-30T${String(i % 24).padStart(2, "0")}:${i >= 24 ? "30" : "00"}:00.000Z`);
+    for (let i = 1; i <= 110; i++) await insertLive(`run-20261130T${String(i).padStart(3, "0")}000-live${i}`, `2026-12-0${1 + Math.floor(i / 24)}T${String(i % 24).padStart(2, "0")}:00:00.000Z`);
     const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
 
     const defaultHtml = await (await handle(new Request("http://x/b/queue"), env, noFetch)).text();
     expect(defaultHtml).not.toContain("No B runs loaded");
-    expect(defaultHtml).toMatch(/<option value="run-20261129T020312-d5400a" selected>Visible test · Nov 29<\/option>/);
+    expect(defaultHtml).toMatch(/<option value="run-20261129T020312-d5400a" selected>Visible test · Nov 29 UTC<\/option>/);
 
     const oldHtml = await (await handle(new Request(`http://x/b/queue?run=${oldest}`), env, noFetch)).text();
     expect(oldHtml).toContain("This is a live run of 1 deal from Nov 30, 12:00 am UTC.");
@@ -176,7 +219,8 @@ describe("visual system", () => {
     const empty = await (await handle(new Request("http://x/b/queue?deal=no-such-deal"), env, noFetch)).text();
     expect(empty).toContain("No deals match these filters");
     const tour = await (await handle(new Request("http://x/b/queue?tour=2"), env, noFetch)).text();
-    expect(tour).toContain("step 2 of 3");
+    expect(tour).toContain("step 2 of 4");
+    expect(tour).toContain("D-037");
   });
 
   it("names each holdout by the scorecard that scored it, and shows each scorecard's answer-key provenance", async () => {
@@ -204,8 +248,8 @@ describe("visual system", () => {
     const { db } = await buildSeedDb({ runs: DEMO_RUNS.filter((r) => r.path.includes("/holdout/") && /: B(-mock)?$/.test(r.why)) });
     const mock = "run-20261129T064359-2e59dd";
     const html = await (await handle(new Request(`http://x/b?run=${mock}`), { DB: db }, noFetch)).text();
-    expect(html).toContain(`<a href="/runs/${mock}" title="${mock}">Mock check · Holdout 2 (unseen) · Nov 29</a> is a scripted mock check with no model calls`);
-    expect(html).toContain(`title="run-20261129T064707-b73d7f">Holdout 2 (unseen) · Nov 29</a> · B · Deal monitor (submitted)`);
+    expect(html).toContain(`<a href="/runs/${mock}" title="${mock}">Mock check · Holdout 2 (unseen) · Nov 29 UTC</a> is a scripted mock check with no model calls`);
+    expect(html).toContain(`title="run-20261129T064707-b73d7f">Holdout 2 (unseen) · Nov 29 UTC</a> · B · Deal monitor (submitted)`);
     const table = html.slice(html.indexOf(`id="bruns"`));
     expect(table).toContain("run-20261129T043359-5d503a");
     expect(table).not.toContain(mock);
@@ -219,9 +263,23 @@ describe("visual system", () => {
     expect(results.length).toBe(3);
     await db.prepare("UPDATE runs SET status = 'failed', error = 'boom' WHERE run_id IN (?, ?)").bind(results[0].run_id, results[2].run_id).run();
     const html = await (await handle(new Request("http://x/monitor"), { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" }, noFetch)).text();
-    expect(html).toContain(`title="${results[0].run_id}">B · Deal monitor (submitted) · Visible test · run 1 of 3 · Nov 29</a>`);
-    expect(html).toContain(`title="${results[2].run_id}">B · Deal monitor (submitted) · Visible test · run 3 of 3 · Nov 29</a>`);
+    expect(html).toContain(`title="${results[0].run_id}">B · Deal monitor (submitted) · Visible test · run 1 of 3 · Nov 29 UTC</a>`);
+    expect(html).toContain(`title="${results[2].run_id}">B · Deal monitor (submitted) · Visible test · run 3 of 3 · Nov 29 UTC</a>`);
     expect((await (await handle(new Request("http://x/b"), { DB: db }, noFetch)).text())).toContain(`<span class="label">B · Deal monitor (submitted)</span>`);
+  });
+
+  it("labels the replay monitor's coverage count as what it counts, without a COVERAGE alert", async () => {
+    // The seeded recorded runs are older than 24 h, so the 24-hour rule finds every entity not reviewed.
+    const { db } = await buildSeedDb({ runs: DEMO_RUNS.filter((r) => /d5400a/.test(r.path)) });
+    const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
+    const snap = await (await handle(new Request("http://x/api/monitor"), env, noFetch)).json() as { entities_total: number; entities_not_reviewed_24h: string[]; alerts: { code: string }[] };
+    expect(snap.entities_not_reviewed_24h.length).toBe(snap.entities_total);
+    expect(snap.alerts.map((a) => a.code)).not.toContain("COVERAGE");
+    const html = await (await handle(new Request("http://x/monitor"), env, noFetch)).text();
+    const tile = html.match(/<span class="num [^"]*">(\d+)<span class="muted"[^>]*> \/ (\d+)<\/span><\/span><span class="cap">([^<]*)<\/span>/g)?.find((t) => t.includes(`> / ${snap.entities_total}<`));
+    expect(tile).toBeDefined();
+    expect(tile).toContain("not reviewed in 24 h");
+    expect(tile).not.toMatch(/Recorded coverage/);
   });
 
   it("folds a cited clause's one-hop link into its evidence card", async () => {

@@ -76,7 +76,7 @@ Session 3 (an extra `--settings` overlay, to measure the two open choices):
 - With `allowLocalBinding: true`, `db:migrate` and `db:load` work, and a sandboxed `curl http://127.0.0.1:8000/` reaches a local service outside the sandbox (200).
 - With `strictAllowlist: true` and the allowlist, github.com and example.com are refused (`host is not on the allow list`). npm and the model call still work.
 
-Final committed config: writing `.claude/settings.json` into this worktree hot-loaded it into the running worker session that wrote it. That session was launched by the supervisor with `--dangerously-skip-permissions` in the real treehouse worktree. Under the final config it showed:
+Final committed config: writing `.claude/settings.json` into this worktree hot-loaded it into the running worker session that wrote it. Under the final config it showed:
 - **Denied:** the Read tool on the holdout and its folder; `cat`, `ls`, node, python and the firmlink path; writes to home, Desktop, `clarity-secrets` and `.claude/settings.json`.
 - **Allowed:** writes to `<supervisor-dir>/state/`, and the six allowed hosts (all answer).
 - **Still reachable:** github.com and example.com, as expected.

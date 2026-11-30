@@ -133,11 +133,11 @@ describe("live gate runs B", () => {
     expect(r.status).toBe(303);
     const live = r.headers.get("location")!.slice("/runs/".length);
     expect(await shown(env(db))).toEqual({ queue: DEMO_B_RUN_ID, monitor: DEMO_B_RUN_ID });
-    for (const id of [live, holdout]) {
-      const q = await handle(new Request(`http://x/b/queue?run=${id}`), env(db), deps().deps);
-      expect(q.status, id).toBe(200);
-      expect(await q.text(), id).toContain(`?run=${id}&`);
-    }
+    const liveQueue = await handle(new Request(`http://x/b/queue?run=${live}`), env(db), deps().deps);
+    expect(liveQueue.status).toBe(200);
+    expect(await liveQueue.text()).toContain(`?run=${live}&`);
+    const holdoutQueue = await handle(new Request(`http://x/b/queue?run=${holdout}`), env(db), deps().deps);
+    expect(holdoutQueue.status).toBe(404);
     expect(await shown(env(db, { DEMO_MODE: undefined }))).toEqual({ queue: live, monitor: live }); // local mode: newest B run, as before
   });
 

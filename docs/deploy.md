@@ -70,14 +70,14 @@ Set `BASE=https://clarity-takehome-demo.enpingsu555.workers.dev`, then run:
 
 ```
 curl -fsS $BASE/healthz                                              # ok
-for p in / /b/queue /b /monitor /runs /scorecard /live /runs/run-20261129T022041-80a548 /replay/run-20261129T022041-80a548 "/b/queue?run=run-20261129T064707-b73d7f"; do
+for p in / /b/queue /b /monitor /runs /scorecard /live /runs/run-20261129T022041-80a548 /replay/run-20261129T022041-80a548; do
   curl -fsS -o /dev/null -w "%{http_code} $p\n" "$BASE$p"; done     # every line 200
 curl -fsS $BASE/api/monitor | grep -o '"audit":{"ok":true'           # audit chain intact
 ```
 
 In a browser, check that:
 - `/` shows the demo banner;
-- `/b/queue`, `/b` and `/b/deal-map` show B's submission run, visible-test repeat 1 (`run-20261129T020312-d5400a`), and `/b/queue` lists its deals, with drafts, findings and citations. They always default to that run, even after live runs; any other B run, live or holdout, opens with `?run=<run id>` or from the queue's "Viewing" switcher, and after a live run the default queue shows a notice linking to it.
+- `/b/queue`, `/b` and `/b/deal-map` show B's submission run, visible-test repeat 1 (`run-20261129T020312-d5400a`), and `/b/queue` lists its deals, with drafts, findings and citations. They always default to that run, even after live runs; any live B run opens with `?run=<run id>` or from the queue's "Viewing" switcher, and after a live run the default queue shows a notice linking to it.
 
 ## 4. Author: secrets (turns live runs on)
 
@@ -137,7 +137,7 @@ q "SELECT name, day, count FROM daily_counters WHERE day = date('now')"
    ```
    curl -s $BASE/b/queue | grep -o '/b/queue?run=[A-Za-z0-9-]*&' | head -1   # /b/queue?run=run-20261129T020312-d5400a&
    curl -s $BASE/b | grep -o 'Latest run <a href="/runs/[A-Za-z0-9-]*"'    # .../runs/run-20261129T020312-d5400a"
-   curl -s -o /dev/null -w "%{http_code}\n" "$BASE/b/queue?run=run-20261129T064707-b73d7f"   # 200, the holdout B run
+   curl -s -o /dev/null -w "%{http_code}\n" "$BASE/b/queue?run=run-20261129T064707-b73d7f"   # 404, holdout runs stay out of the queue
    curl -s $BASE/live | grep -o '<option value="proto-[a-z-]*"[^>]*>'      # proto-b selected; proto-a offered
    ```
    Then start a live B run in the browser (step 5) and note its `run-...` id. Run the first two commands again: both still show `run-20261129T020312-d5400a`, not the live run. `$BASE/b/queue?run=<live run id>` gives 200 and shows that run. Run one live run with the prototype set to A: its trace shows system A. An unknown prototype is a 400 (check 5).
@@ -187,7 +187,7 @@ The seed reads only `eval/runs/`, `eval/holdout/` and `eval/scorecards/`. `asser
 - the answer keys;
 - any holdout world, key or canary.
 
-The holdout deals are not in the bundled world. On a holdout run's queue page (`/b/queue?run=<run id>`; the default queue shows the visible-test submission run), a deal therefore shows its id without issuer or stage.
+Holdout runs are not in the approval queue (`/b/queue?run=<holdout run id>` is a 404); their traces are at `/runs/<run id>`.
 
 ## Cost and abuse limits
 

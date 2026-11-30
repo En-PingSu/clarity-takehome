@@ -10,7 +10,7 @@ import { decideDraft, type Decision, type RejectReason } from "../obs/approvals.
 import { asDb, type Db } from "../obs/db.js";
 import { bundledWorld } from "../world/bundled.js";
 import { monitorSnapshot } from "./queries.js";
-import { bDealPanes, bMonitorPage, bQueuePage } from "./proto-b-pages.js";
+import { bDealPanes, bMonitorPage, bQueuePage, queueRunExists } from "./proto-b-pages.js";
 import { dealMapPage } from "./deal-map.js";
 import { overrideDecision, reviewCardAfterOverride, reviewPage } from "./review.js";
 import { DEMO_B_RUN_ID, defaultLiveDeps, demoPrelude, demoWriteAllowed, isDemo, livePage, liveRun, type DemoEnv, type LiveDeps } from "./live.js";
@@ -45,20 +45,25 @@ export async function handle(req: Request, env: Env, deps: LiveDeps = defaultLiv
     if (req.method === "POST" && path === "/live/run") return await liveRun(req, db, env, deps);
     if (req.method === "GET" && path === "/healthz") return new Response("ok");
     if (req.method === "GET" && path === "/monitor") {
-      const snap = await monitorSnapshot(db, { monthly_cap_usd: Number(env.MONTHLY_SPEND_CAP_USD ?? 25), daily_live_run_limit: Number(env.DAILY_LIVE_RUN_LIMIT ?? 20), entities: entities(), latency_budget_ms: Number(env.LATENCY_P95_BUDGET_MS ?? 60_000) });
-      return html(monitorPage(snap));
+      const snap = await monitorSnapshot(db, { monthly_cap_usd: Number(env.MONTHLY_SPEND_CAP_USD ?? 25), daily_live_run_limit: Number(env.DAILY_LIVE_RUN_LIMIT ?? 20), entities: entities(), latency_budget_ms: Number(env.LATENCY_P95_BUDGET_MS ?? 60_000), replay_demo: isDemo(env) });
+      return html(monitorPage(snap, url.searchParams.get("tour") === "4"));
     }
     if (req.method === "GET" && path === "/api/monitor") {
-      const snap = await monitorSnapshot(db, { monthly_cap_usd: Number(env.MONTHLY_SPEND_CAP_USD ?? 25), daily_live_run_limit: Number(env.DAILY_LIVE_RUN_LIMIT ?? 20), entities: entities(), latency_budget_ms: Number(env.LATENCY_P95_BUDGET_MS ?? 60_000) });
+      const snap = await monitorSnapshot(db, { monthly_cap_usd: Number(env.MONTHLY_SPEND_CAP_USD ?? 25), daily_live_run_limit: Number(env.DAILY_LIVE_RUN_LIMIT ?? 20), entities: entities(), latency_budget_ms: Number(env.LATENCY_P95_BUDGET_MS ?? 60_000), replay_demo: isDemo(env) });
       return Response.json(snap);
     }
     if (req.method === "GET" && path === "/runs") return html(await runsPage(db));
-    if (req.method === "GET" && path === "/b") return html(await bMonitorPage(db, url.searchParams.get("run") || (isDemo(env) ? DEMO_B_RUN_ID : null)));
-    if (req.method === "GET" && path === "/b/queue") return html(await bQueuePage(db, { run: url.searchParams.get("run") || (isDemo(env) ? DEMO_B_RUN_ID : null), defaultRunId: isDemo(env) ? DEMO_B_RUN_ID : null, entity: url.searchParams.get("entity"), tour: url.searchParams.get("tour"), sort: url.searchParams.get("sort"), severity: url.searchParams.get("severity"), issue: url.searchParams.get("issue"), status: url.searchParams.get("status"), deal: url.searchParams.get("deal") }));
-    if (req.method === "GET" && path === "/b/queue/deal") return html(await bDealPanes(db, url.searchParams.get("run") ?? "", url.searchParams.get("entity") ?? ""));
+    if (req.method === "GET" && path === "/b") return html(await bMonitorPage(db, url.searchParams.get("run") || (isDemo(env) ? DEMO_B_RUN_ID : null), Number(env.MONTHLY_SPEND_CAP_USD ?? 25)));
+    if (req.method === "GET" && path === "/b/queue") {
+      const requested = url.searchParams.get("run");
+      if (requested && !(await queueRunExists(db, requested))) return html(notFound("No such run"), 404);
+      const run = requested || (isDemo(env) && await queueRunExists(db, DEMO_B_RUN_ID) ? DEMO_B_RUN_ID : null);
+      return html(await bQueuePage(db, { run, defaultRunId: isDemo(env) ? DEMO_B_RUN_ID : null, entity: url.searchParams.get("entity"), tour: url.searchParams.get("tour"), sort: url.searchParams.get("sort"), severity: url.searchParams.get("severity"), issue: url.searchParams.get("issue"), status: url.searchParams.get("status"), deal: url.searchParams.get("deal") }));
+    }
+    if (req.method === "GET" && path === "/b/queue/deal") { const run = url.searchParams.get("run") ?? ""; if (!(await queueRunExists(db, run))) return html(notFound("No such run"), 404); return html(await bDealPanes(db, run, url.searchParams.get("entity") ?? "")); }
     if (req.method === "GET" && path === "/b/deal-map") return html(await dealMapPage(db, { run: url.searchParams.get("run") || (isDemo(env) ? DEMO_B_RUN_ID : null), entity: url.searchParams.get("entity") }));
     let m = /^\/runs\/([\w-]+)$/.exec(path);
-    if (req.method === "GET" && m) return html((await tracePage(db, m[1])) ?? notFound("No such run"), 200);
+    if (req.method === "GET" && m) { const page = await tracePage(db, m[1]); return html(page ?? notFound("No such run"), page ? 200 : 404); }
     if (req.method === "GET" && path === "/approvals") return html(await approvalsPage(db));
     m = /^\/approvals\/([\w-]+)$/.exec(path);
     if (req.method === "POST" && m) {
@@ -96,7 +101,7 @@ export async function handle(req: Request, env: Env, deps: LiveDeps = defaultLiv
     }
     if (req.method === "GET" && path === "/replay") return html(await replayIndex(db));
     m = /^\/replay\/([\w-]+)$/.exec(path);
-    if (req.method === "GET" && m) return html((await replayPage(db, m[1])) ?? notFound("No such run"));
+    if (req.method === "GET" && m) { const page = await replayPage(db, m[1]); return html(page ?? notFound("No such run"), page ? 200 : 404); }
     if (req.method === "GET" && path === "/scorecard") return html(await scorecardIndex(db, url.searchParams.get("tour") === "3"));
     return html(notFound("Not found"), 404);
   } catch (e) {

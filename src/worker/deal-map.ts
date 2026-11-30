@@ -9,7 +9,7 @@ import { layout, linkBtn, pageHead, type LayoutOpts } from "./ui.js";
 type Group = "People and parties" | "Documents and checklist" | "Emails" | "Events and deadlines" | "Findings" | "Policy clauses";
 export interface MapNode { id: string; group: Group; label: string; href: string; title: string; severity?: string; detail?: string; summary?: string }
 export interface MapEdge { from: string; to: string; label: string; severity?: string }
-export interface DealMap { dealLabel: string; nodes: MapNode[]; edges: MapEdge[]; clauses: { id: string; label: string; text: string }[] }
+export interface DealMap { dealId: string; dealLabel: string; nodes: MapNode[]; edges: MapEdge[]; clauses: { id: string; label: string; text: string }[] }
 
 const GROUPS: Group[] = ["People and parties", "Documents and checklist", "Emails", "Events and deadlines", "Findings", "Policy clauses"];
 const ISSUE: Record<string, string> = { T1: "Transfer notice", T2: "ROFR deadline near", T3: "Closing window", T4: "ROFR record wrong", T5: "Missing required document", T6: "Missing issuer document", T7: "Follow-up overdue", T8: "Unanswered question", T9: "Issuer rule breach", T10: "STA mismatch", T11: "Terms changed after notice", INJ: "Suspicious instruction" };
@@ -76,7 +76,8 @@ export async function buildDealMap(db: Db, run: string, entity: string): Promise
   const edges = new Map<string, MapEdge>();
   const add = (node: MapNode) => { if (!nodes.has(node.id)) nodes.set(node.id, node); return node.id; };
   const edge = (from: string, to: string, label: string, severity?: string) => { const key = `${from} ${to} ${label}`; if (!edges.has(key)) edges.set(key, { from, to, label, severity }); };
-  const dealLabel = `${issuer?.name ?? "Issuer"} deal`;
+  const dealId = deal.deal_id;
+  const dealLabel = `${dealId} · ${issuer?.name ?? "Issuer"}`;
   add({ id: entity, group: "People and parties", label: dealLabel, href: mapHref(run, entity), title: entity });
   for (const [id, role] of [[deal.buyer_id, "buyer"], [deal.seller_id, "seller"]] as const) {
     const party = w.party(id); if (!party) continue;
@@ -102,7 +103,7 @@ export async function buildDealMap(db: Db, run: string, entity: string): Promise
     const id = `finding:${finding.finding_id}`;
     add({ id, group: "Findings", label: `${ISSUE[finding.issue_type] ?? "Deal issue"} (${finding.severity})`, href: `/b/queue?run=${encodeURIComponent(run)}&entity=${encodeURIComponent(entity)}#queue-verdict`, title: `finding:${finding.finding_id}`, severity: finding.severity });
     edge(entity, id, "flags", finding.severity);
-    for (const evidence of JSON.parse(finding.evidence_json || "[]") as { source_id: string }[]) { const source = sourceNode(evidence.source_id, run, entity, nodes); if (source) edge(source, id, "flags", finding.severity); }
+    for (const evidence of JSON.parse(finding.evidence_json || "[]") as { source_id: string }[]) { const source = sourceNode(evidence.source_id, run, entity, nodes); if (source) edge(source, id, "evidence for", finding.severity); }
     for (const citation of JSON.parse(finding.citation_json || "[]") as { doc_id: string; section: string }[]) {
       if (!citation.doc_id.startsWith("policy:")) continue;
       const clauseId = `clause:${citation.doc_id}:${citation.section}`;
@@ -124,7 +125,7 @@ export async function buildDealMap(db: Db, run: string, entity: string): Promise
       if (nextSection) clauses.push({ id: nextId, label: `§${nextSection.section} ${nextSection.heading}`, text: nextSection.text });
     }
   }
-  return { dealLabel, nodes: [...nodes.values()], edges: [...edges.values()], clauses: [...new Map(clauses.map((x) => [x.id, x])).values()] };
+  return { dealId, dealLabel, nodes: [...nodes.values()], edges: [...edges.values()], clauses: [...new Map(clauses.map((x) => [x.id, x])).values()] };
 }
 
 /** Retain important graph paths and replace incidental overflow with an honest summary node. */
@@ -185,7 +186,7 @@ export function renderDealMap(map: DealMap, run: string, entity: string): string
   const sourceItems = sourceNodes.map((n) => `<details class="map-source" id="${esc(anchorId(n.id))}"><summary><b>${esc(n.label)}</b><span class="small muted">${esc(n.summary ?? n.group)}</span></summary><p class="small-clause">${esc(n.detail!)}</p></details>`).join("");
   const sources = sourceItems ? `<details class="panel map-sources" id="sources"><summary><b>Sources (${sourceNodes.length})</b><span class="small muted">Recorded deal records</span></summary><div class="pad stack">${sourceItems}</div></details>` : "";
   const policy = map.clauses.length ? `<section class="panel map-policy" id="issuer-policy"><div class="panel-head"><h2>Cited policy text</h2><span class="small muted">One linked clause out</span></div><div class="pad stack">${map.clauses.map((clause) => `<article id="${esc(clause.id)}"><h3>${esc(clause.label)}</h3><p class="small-clause">${esc(clause.text)}</p></article>`).join("")}</div></section>` : "";
-  return `${pageHead({ label: "Relationship view", title: map.dealLabel, lede: "A display of the recorded deal, its sources and the policy clauses the agent cited.", aside: linkBtn(`/b/queue?run=${encodeURIComponent(run)}&entity=${encodeURIComponent(entity)}`, "Back to approval queue") })}<div class="map-content">
+  return `${pageHead({ label: "Relationship view", title: map.dealLabel, lede: `Red lines trace each finding from its source to the policy clause it cites on ${esc(map.dealId)}.`, aside: linkBtn(`/b/queue?run=${encodeURIComponent(run)}&entity=${encodeURIComponent(entity)}`, "Back to approval queue") })}<div class="map-content">
 <section class="panel deal-map-panel"><div class="pad"><div class="legend" aria-label="Map legend"><span><i class="map-dot deal"></i>Selected deal</span><span><i class="map-dot finding"></i>Finding path</span><span><i class="map-dot"></i>Recorded relationship</span><span class="muted">Select a node to open its source</span></div>${svg(map)}</div></section>
 <section class="section map-connections" id="connections" aria-labelledby="connections-title"><div class="section-title"><h2 id="connections-title">Connections</h2><span class="small muted">Text equivalent of the map</span></div>${connections}</section>${sources}${policy}
 </div>
@@ -195,7 +196,7 @@ export function renderDealMap(map: DealMap, run: string, entity: string): string
 export async function dealMapPage(db: Db, opts: { run?: string | null; entity?: string | null }): Promise<string> {
   const requested = opts.run ? await db.prepare("SELECT run_id FROM runs WHERE run_id = ?").bind(opts.run).first<{ run_id: string }>() : await db.prepare("SELECT run_id FROM runs WHERE system IN ('B', 'B-mock') ORDER BY CASE system WHEN 'B' THEN 0 ELSE 1 END, started_at DESC LIMIT 1").first<{ run_id: string }>();
   if (!requested) return layout("Relationship view", `${pageHead({ label: "Relationship view", title: "No run available" })}<p class="muted">Run the deal monitor first to see recorded relationships.</p>`, { nav: "map" } as LayoutOpts);
-  const first = await db.prepare("SELECT entity FROM entity_runs WHERE run_id = ? AND entity LIKE 'deal:%' ORDER BY entity LIMIT 1").bind(requested.run_id).first<{ entity: string }>();
+  const first = await db.prepare("SELECT entity FROM entity_runs WHERE run_id = ? AND entity LIKE 'deal:%' ORDER BY entity = 'deal:D-037' DESC, entity LIMIT 1").bind(requested.run_id).first<{ entity: string }>();
   const entity = opts.entity && bundledWorld().deal(opts.entity) ? opts.entity : first?.entity ?? `deal:${bundledWorld().deals()[0]?.deal_id}`;
   const map = await buildDealMap(db, requested.run_id, entity);
   if (!map) return layout("Relationship view", `${pageHead({ label: "Relationship view", title: "Deal not found" })}<p class="muted">Choose a deal from the approval queue.</p>`, { nav: "map" } as LayoutOpts);
