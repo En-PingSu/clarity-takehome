@@ -8,6 +8,7 @@ import { dailyCount, spendSince } from "../obs/budget.js";
 import type { Db } from "../obs/db.js";
 import { S2_DENY_REASONS } from "../obs/permissions.js";
 import { agentName, runIdentities, runName } from "./run-labels.js";
+import { liveSpendSince } from "./live.js";
 
 export interface MonitorConfig {
   monthly_cap_usd: number;
@@ -127,11 +128,7 @@ export async function monitorSnapshot(db: Db, cfg: MonitorConfig): Promise<Monit
   }
   const audit = await verifyAudit(db);
   const spendToday = await spendSince(db, `${day}T00:00:00.000Z`);
-  const liveSpend = async (since: string) => {
-    const row = await db.prepare(`SELECT COALESCE(SUM(m.cost_usd), 0) AS usd FROM model_calls m JOIN runs r ON r.run_id = m.run_id WHERE r.mode = 'live' AND m.ts >= ?`).bind(since).first<{ usd: number }>();
-    return Number(row?.usd ?? 0);
-  };
-  const spendMonth = await liveSpend(month);
+  const spendMonth = await liveSpendSince(db, month);
   const live = await dailyCount(db, "live_runs", day);
 
   const snap: MonitorSnapshot = {

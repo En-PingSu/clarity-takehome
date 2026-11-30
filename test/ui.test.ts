@@ -94,13 +94,16 @@ describe("visual system", () => {
     expect(home).toContain("Second holdout (unseen, 9 deals)");
     expect(home).toContain("30 of the 40 deals");
     expect(home).toContain("Claude Sonnet 5.5");
-    expect(home).toContain("p95 25.1 s");
+    const visible = JSON.parse(readFileSync(join(REPO_ROOT, "eval/scorecards/ts-visible-test.json"), "utf8")) as { columns: { system: string; headline: { p95_latency_ms: number } }[] };
+    const p95 = visible.columns.find((c) => c.system === "B")!.headline.p95_latency_ms;
+    expect(home).toContain(`p95 ${(p95 / 1000).toFixed(1)} s against a 60 s budget`);
     expect(home).toContain("85.2%");
     expect(guide).toContain("Glossary");
     expect(guide).toContain("Take the guided path");
     expect(scorecard.indexOf('id="sc-ts-visible-test"')).toBeLessThan(scorecard.indexOf('id="sc-holdout-2-ts"'));
     expect(scorecard).toContain("B at a glance");
-    expect(scorecard).toContain("blind relabel scored 85.2%");
+    expect(scorecard).toContain("blind relabel (11 labels) scored 85.2%, 11 of 11 found, 4 false flags");
+    expect(home).toContain("separate diagnosis judged 8 of the 10 original flags real");
     expect(b).toContain("Live spend this month");
     expect(b).not.toContain("task cap");
     expect(b).toContain("Recorded evaluation runs cost");
@@ -129,7 +132,7 @@ describe("visual system", () => {
     await insertLive(oldest, "2026-11-30T00:00:00.000Z");
     await db.prepare(`INSERT INTO entity_runs (span_id, run_id, entity, capabilities, started_at, ended_at, latency_ms, status)
       VALUES ('span-old', ?, 'deal:D-001', '[]', '2026-11-30T00:00:00.000Z', '2026-11-30T00:01:00.000Z', 100, 'ok')`).bind(oldest).run();
-    for (let i = 1; i <= 25; i++) await insertLive(`run-20261130T${String(i).padStart(2, "0")}0000-live${i}`, `2026-11-30T${String(i % 24).padStart(2, "0")}:${i >= 24 ? "30" : "00"}:00.000Z`);
+    for (let i = 1; i <= 110; i++) await insertLive(`run-20261130T${String(i).padStart(3, "0")}000-live${i}`, `2026-12-0${1 + Math.floor(i / 24)}T${String(i % 24).padStart(2, "0")}:00:00.000Z`);
     const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
 
     const defaultHtml = await (await handle(new Request("http://x/b/queue"), env, noFetch)).text();

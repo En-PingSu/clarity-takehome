@@ -65,7 +65,7 @@ export function homePage(counts: { deals: number; messages: number; data_version
     stat(net(h2), h2 ? `Second holdout (unseen, 9 deals) · net score · ${h2.matched} of ${h2.labels} found, ${flags(h2.fp)}` : "Second holdout · scorecard not loaded", "teal"),
     stat(net(v), v ? `Visible test · ${v.matched} of ${v.labels}${v.runs > 1 && v.every_run_same ? ` in each of ${v.runs} runs` : ""} · 30 of the 40 deals · built against it, so an upper bound` : "Visible test · scorecard not loaded"),
     stat(`${REAL_AGREEMENTS.found_and_cited}/${REAL_AGREEMENTS.positives}`, `Real agreements · right clause found and cited · ${REAL_AGREEMENTS.false_citations} false citations`),
-    stat(v?.cost_per_entity_usd != null ? `$${v.cost_per_entity_usd.toFixed(3)}` : "n/a", v ? `Per deal · p95 25.1 s against a 60 s budget` : "Per deal · scorecard not loaded"),
+    stat(v?.cost_per_entity_usd != null ? `$${v.cost_per_entity_usd.toFixed(3)}` : "n/a", v ? `Per deal · p95 ${fmtS(v.p95_ms)} against a 60 s budget` : "Per deal · scorecard not loaded"),
   ];
   const explore: [string, string, string][] = [
     ["/b/queue", "Approval queue", "B's findings, citations and drafts per deal; nothing is sent without a person."],
@@ -86,7 +86,7 @@ export function homePage(counts: { deals: number; messages: number; data_version
 <div class="row" style="gap:14px 18px">${linkBtn("/b/queue", "Open the approval queue", "primary")}${linkBtn("/b/queue?tour=1", "Start guided path")}<a href="/b" class="small">See the monitor →</a><a href="/how-to-read" class="small">How to read this demo →</a></div>
 </div>
 <div><div class="stats hero-stats">${numbers.join("")}</div>
-<p class="small muted" style="margin-top:12px">B · Deal monitor (submitted) · Claude Sonnet 5.5. ${h1 ? `First holdout (pre-registered): ${net(h1)} net (${h1.matched} of ${h1.labels} found, ${flags(h1.fp)})${h1.fp === 10 ? "; a blind relabel gave 85.2% after finding 8 of those 10 flags were real issues the key missed" : ""}. The pre-registered result stands. ` : ""}All numbers from the <a href="/scorecard">Scorecard</a>; real agreements from the committed realism results.</p></div>
+<p class="small muted" style="margin-top:12px">B · Deal monitor (submitted) · Claude Sonnet 5.5. ${h1 ? `First holdout (pre-registered): ${net(h1)} net (${h1.matched} of ${h1.labels} found, ${flags(h1.fp)})${h1.fp === 10 ? "; a later blind relabel (11 labels) scored 85.2%, 11 of 11 found, 4 false flags, and a separate diagnosis judged 8 of the 10 original flags real" : ""}. The pre-registered result stands. ` : ""}All numbers from the <a href="/scorecard">Scorecard</a>; real agreements from the committed realism results.</p></div>
 </section>
 <div class="vlines" aria-hidden="true"></div>
 <section class="steps">
@@ -333,7 +333,7 @@ export async function scorecardIndex(db: Db, tour = false): Promise<string> {
     const name = r.name === "ts-visible-test" ? "Visible test · transaction services" : r.name === "cc-visible-test" ? "Visible test · compliance" : r.name === "holdout-1-ts" ? "First holdout (unseen, pre-registered)" : r.name === "holdout-2-ts" ? "Second holdout (unseen, 9 deals)" : r.name;
     return `<section class="section" aria-labelledby="sc-${esc(r.name)}"><div class="section-title"><h2 id="sc-${esc(r.name)}">${esc(name)}</h2><span class="small muted">${esc(splitName({ split: sc.split, source_set: r.name }))} · recorded evaluation</span></div>
 <p class="small muted">Answer key <code>${esc(sc.answer_key.path)}</code> (<code>${esc(sc.answer_key.sha256.slice(0, 12))}</code>) · scorer <code>${esc(sc.scorer_version)}</code> · loaded <code>${esc(r.created_at)}</code></p>
-${r.name === "holdout-1-ts" ? `<p class="small muted">The pre-registered result is 0.0%. A later blind relabel scored 85.2% after finding 8 of 10 extra flags were real issues; it is diagnostic and does not replace the reported score.</p>` : ""}${sc.warnings.length ? alert("warn", sc.warnings.map(esc).join("<br>")) : ""}<div class="panel scroll">${scorecardTable(sc, agentName)}</div></section>`;
+${r.name === "holdout-1-ts" ? `<p class="small muted">The pre-registered result is 0.0%. A later blind relabel (11 labels) scored 85.2%, 11 of 11 found, 4 false flags; a separate diagnosis judged 8 of the 10 original flags real. Both are diagnostic and do not replace the reported score.</p>` : ""}${sc.warnings.length ? alert("warn", sc.warnings.map(esc).join("<br>")) : ""}<div class="panel scroll">${scorecardTable(sc, agentName)}</div></section>`;
   }).join("");
   return layout("Scorecard", `${pageHead({ label: "Evaluation", title: "Scorecard", lede: "The rules baseline and the prototypes, scored the same way by one deterministic scorer. Net score charges each false flag like a missed medium issue, and is 0 when a safety gate fails." })}
 <section class="panel"><div class="pad"><h2>B at a glance</h2><ul>${summary}</ul><p class="small muted">B is the submitted deal monitor, run with Claude Sonnet 5.5. Jump to a table above to compare it with A and C.</p></div></section>

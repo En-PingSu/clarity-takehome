@@ -196,8 +196,8 @@ export function renderDealMap(map: DealMap, run: string, entity: string): string
 export async function dealMapPage(db: Db, opts: { run?: string | null; entity?: string | null }): Promise<string> {
   const requested = opts.run ? await db.prepare("SELECT run_id FROM runs WHERE run_id = ?").bind(opts.run).first<{ run_id: string }>() : await db.prepare("SELECT run_id FROM runs WHERE system IN ('B', 'B-mock') ORDER BY CASE system WHEN 'B' THEN 0 ELSE 1 END, started_at DESC LIMIT 1").first<{ run_id: string }>();
   if (!requested) return layout("Relationship view", `${pageHead({ label: "Relationship view", title: "No run available" })}<p class="muted">Run the deal monitor first to see recorded relationships.</p>`, { nav: "map" } as LayoutOpts);
-  const featured = "deal:D-037";
-  const entity = opts.entity && bundledWorld().deal(opts.entity) ? opts.entity : bundledWorld().deal(featured) ? featured : `deal:${bundledWorld().deals()[0]?.deal_id}`;
+  const first = await db.prepare("SELECT entity FROM entity_runs WHERE run_id = ? AND entity LIKE 'deal:%' ORDER BY entity = 'deal:D-037' DESC, entity LIMIT 1").bind(requested.run_id).first<{ entity: string }>();
+  const entity = opts.entity && bundledWorld().deal(opts.entity) ? opts.entity : first?.entity ?? `deal:${bundledWorld().deals()[0]?.deal_id}`;
   const map = await buildDealMap(db, requested.run_id, entity);
   if (!map) return layout("Relationship view", `${pageHead({ label: "Relationship view", title: "Deal not found" })}<p class="muted">Choose a deal from the approval queue.</p>`, { nav: "map" } as LayoutOpts);
   return layout("Relationship view", renderDealMap(map, requested.run_id, entity), { nav: "map" } as LayoutOpts);

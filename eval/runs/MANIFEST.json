@@ -226,7 +226,7 @@
   ],
   "commit_map": {
     "00b4faa2eeac61fcf3e5454eb8e2a216a9c57c08": {
-      "subject": "review: Strip section numbers from nohints tools; drop --runs-dir",
+      "subject": "no-mistakes(review): Strip section numbers from nohints tools; drop --runs-dir",
       "equivalent_on_main": "a3280ca2b712763882c87d0757aa374f5d6a557a",
       "equivalent_on_branch": "5f64e0252efc3f52099abfde0df69ff5b438414d",
       "note": "made on fm/clarity-review-fixes (the independent-review fixes branch) and rewritten when that branch was rebased onto main; that branch was squash-merged into main as a3280ca (PR #2), whose message lists this subject"

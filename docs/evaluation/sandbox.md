@@ -26,6 +26,7 @@ Two settings keep the work running inside the sandbox:
 
 - `env.NODE_USE_ENV_PROXY=1` makes Node 24's `fetch` use the sandbox proxy. Without it, the Anthropic SDK cannot connect (`APIConnectionError: Connection error.`).
 - `sandbox.network.allowUnixSockets` allows `/tmp/claude-501/tsx-501` (and its `/private` real path). tsx opens an IPC socket there on every run. Without it, every `tsx` script (seed, baseline, scorer, agent runs) fails with `listen EPERM`.
+- Exception (author-approved, 2026-11-28): `allowUnixSockets` also allows `~/.no-mistakes/socket`, the no-mistakes daemon, so a sandboxed worker can deliver its branch through the pipeline. Without it, `no-mistakes axi` fails with `connect: operation not permitted`. No other socket is allowed.
 
 Network choices:
 - `api.anthropic.com`: model calls.
