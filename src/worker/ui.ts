@@ -188,6 +188,7 @@ blockquote.clause .src{display:block;font-family:var(--sans);font-size:12px;colo
 .hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:48px 56px;align-items:end;padding:40px 0 48px}
 .hero-title{font-size:clamp(42px,6vw,74px);line-height:1;margin-top:16px}
 .hero-lede{max-width:50ch;margin:22px 0 28px;font-size:15.5px}
+.hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px}.hero-tour-hint{margin:7px 0 0;max-width:32ch}.hero-queue-link{font-size:13px}
 .hero-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
 .hero-stats .num{font-size:clamp(36px,4.2vw,50px)}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 32px;padding:32px 0 8px}

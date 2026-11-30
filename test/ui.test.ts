@@ -214,7 +214,14 @@ describe("visual system", () => {
     const home = await (await handle(new Request("http://x/"), env, noFetch)).text();
     expect(home).toContain("100.0%"); // B on visible-test, read from the seeded scorecard
     expect(home).toContain(`href="/b/queue"`);
-    expect(home).toContain("Start guided path");
+    expect(home).toContain(`href="/b/queue?tour=1"`);
+    expect(home).toContain("Take the 2-minute tour");
+    expect(home).toContain("Queue → one deal's evidence → scorecard → safety");
+    expect(home).toContain("or open the approval queue →");
+    const hero = home.slice(home.indexOf('<section class="hero">'), home.indexOf('<div class="vlines"'));
+    expect(hero).not.toContain("Start guided path");
+    expect(hero).not.toContain("See the monitor");
+    expect(hero).not.toContain("How to read this demo");
     const filtered = await (await handle(new Request("http://x/b/queue?severity=critical&sort=deadline"), env, noFetch)).text();
     expect(filtered).toContain("items ·");
     expect(filtered).toContain("Clear filters");

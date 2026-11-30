@@ -83,7 +83,7 @@ export function homePage(counts: { deals: number; messages: number; data_version
 <span class="label">Transaction Services · pipeline monitor</span>
 <h1 class="hero-title">Every stalled deal, flagged with its clause.</h1>
 <p class="hero-lede">Secondary trades can quietly miss a right-of-first-refusal deadline, issuer rule or counterparty reply; B, the deal monitor we submitted (Claude Sonnet 5.5), reads each deal’s record, documents, email thread and transfer policy to flag, cite and draft the next step for an analyst.</p>
-<div class="row" style="gap:14px 18px">${linkBtn("/b/queue", "Open the approval queue", "primary")}${linkBtn("/b/queue?tour=1", "Start guided path")}<a href="/b" class="small">See the monitor →</a><a href="/how-to-read" class="small">How to read this demo →</a></div>
+<div class="hero-actions"><div>${linkBtn("/b/queue?tour=1", "Take the 2-minute tour", "primary")}<p class="small muted hero-tour-hint">Queue → one deal's evidence → scorecard → safety</p></div><a href="/b/queue" class="hero-queue-link">or open the approval queue →</a></div>
 </div>
 <div><div class="stats hero-stats">${numbers.join("")}</div>
 <p class="small muted" style="margin-top:12px">B · Claude Sonnet 5.5. ${h1 ? `First holdout: ${net(h1)} pre-registered (${h1.matched} of ${h1.labels} found, ${flags(h1.fp)}${h1.fp === 10 ? "; 8 of the 10 judged real on review; blind relabel 85.2%" : ""}). ` : ""}Numbers from the <a href="/scorecard">Scorecard</a>.</p></div>
