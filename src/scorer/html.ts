@@ -107,6 +107,7 @@ ${sc.warnings.length ? `<div class="banner">${sc.warnings.map(esc).join("<br>")}
 ${sc.split === "holdout" ? `<p><b>Holdout: the headline unseen number.</b> Written by an independent author after the freeze and kept outside the repo.</p>` : sc.split === "visible-test" ? `<p class="muted">Visible test set: its answers are in the repo, so builders could tune to it. The unseen number is the holdout.</p>` : ""}
 ${sc.visible_vs_holdout ? `<h2>Visible-test minus holdout</h2><table><tr><th>System</th><th>Net score gap</th><th>Recall gap</th></tr>${sc.visible_vs_holdout.map((g) => `<tr><td>${esc(g.system)}</td><td>${p(g.net_score_gap)}</td><td>${p(g.recall_gap)}</td></tr>`).join("")}</table>` : ""}
 <div class="scroll">${scorecardTable(sc)}</div>
+${scorecardLegend}
 ${evaluationDetails(sc)}
 </main></body></html>`;
 }

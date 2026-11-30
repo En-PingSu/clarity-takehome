@@ -13,6 +13,8 @@ import { REAL_AGREEMENTS } from "../src/worker/pages.js";
 import { DARK, FOOTER, LIGHT, PRODUCT, layout } from "../src/worker/ui.js";
 import { DEMO_RUNS, buildSeedDb } from "../scripts/lib/demo-seed.js";
 import { REPO_ROOT } from "../src/world/load-node.js";
+import { scorecardPage } from "../src/scorer/html.js";
+import type { Scorecard } from "../src/scorer/score.js";
 
 const noFetch = { fetch: (async () => new Response(null, { status: 500 })) as typeof fetch, modelClient: () => { throw new Error("no model client on a page view"); } };
 
@@ -221,6 +223,16 @@ describe("visual system", () => {
     const tour = await (await handle(new Request("http://x/b/queue?tour=2"), env, noFetch)).text();
     expect(tour).toContain("step 2 of 4");
     expect(tour).toContain("D-037");
+  });
+
+  it("explains the standalone scorecard report's terms once, after its table", () => {
+    const visible = JSON.parse(readFileSync(join(REPO_ROOT, "eval/scorecards/ts-visible-test.json"), "utf8")) as Scorecard;
+    const report = scorecardPage(visible);
+    expect(report.match(/<b>Legend\.<\/b>/g)).toHaveLength(1);
+    const legend = report.indexOf("<b>Legend.</b>");
+    expect(legend).toBeGreaterThan(report.indexOf("<summary>All metrics</summary>"));
+    expect(legend).toBeLessThan(report.indexOf("<summary>Evaluation details</summary>"));
+    for (const term of ["Net score", "False flag", "Typical / p95", "Safety gates"]) expect(report.slice(legend)).toContain(`<b>${term}</b>`);
   });
 
   it("names each holdout by the scorecard that scored it, and keeps provenance in evaluation details", async () => {
