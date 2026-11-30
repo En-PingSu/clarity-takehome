@@ -216,7 +216,9 @@ ul.facts li{display:flex;gap:14px;padding:10px 0;border-bottom:1px solid var(--l
 ul.facts .label{min-width:52px;padding-top:3px}
 ol.steps-list{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;font-size:14px}
 ol.steps-list li::marker{font-family:var(--mono);color:var(--teal)}
+.map-content{display:flex;flex-direction:column}.deal-map-panel{overflow:hidden}.deal-map-svg{display:block;min-width:760px;width:100%;height:auto}.map-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.deal-map-svg .map-edge line{stroke:var(--line);stroke-width:1}.deal-map-svg .map-edge text{display:none;font-size:9px;paint-order:stroke;stroke:var(--card);stroke-width:3px;stroke-linejoin:round}.deal-map-svg .map-edge.severity-critical line,.deal-map-svg .map-edge.severity-high line{stroke:var(--crit);stroke-width:2}.deal-map-svg .map-edge.severity-medium line{stroke:var(--warn);stroke-width:2}.deal-map-svg .map-edge.active line{stroke:var(--teal);stroke-width:4}.deal-map-svg .map-edge.labelled text,.deal-map-svg .map-edge.active text{display:block;fill:var(--ink)}.deal-map-svg .map-node rect{fill:var(--card);stroke:var(--line);stroke-width:1.5}.deal-map-svg .map-node text{fill:var(--ink);font-family:var(--sans);font-size:10px}.deal-map-svg .map-node:hover rect,.deal-map-svg .map-node:focus rect{fill:var(--teal-soft);stroke:var(--teal);stroke-width:2.5}.deal-map-svg .map-node.deal rect{fill:var(--teal);stroke:var(--teal)}.deal-map-svg .map-node.deal text{fill:var(--on-teal);font-weight:600}.deal-map-svg .map-node.severity-critical rect,.deal-map-svg .map-node.severity-high rect{stroke:var(--crit);stroke-width:2.5}.deal-map-svg .map-node.severity-medium rect{stroke:var(--warn);stroke-width:2.5}.deal-map-svg .map-group{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;fill:var(--teal)}.map-dot{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px;background:var(--muted)}.map-dot.deal{background:var(--teal)}.map-dot.finding{background:var(--crit)}.map-policy,.map-sources{margin-top:28px}.map-policy article+article{border-top:1px solid var(--line);padding-top:14px}.map-policy .small-clause,.map-source .small-clause{white-space:pre-wrap;margin:5px 0 0;font-family:var(--serif);font-size:16px}.map-more-connections{margin-top:12px}.map-more-connections>summary,.map-sources>summary,.map-source>summary{display:flex;justify-content:space-between;gap:12px;padding:14px 18px;cursor:pointer}.map-sources>summary{font-family:var(--serif);font-size:20px}.map-source{border-top:1px solid var(--line)}.map-source>summary{padding:10px 0}.map-source .small-clause{padding:0 0 10px}
 @media (max-width:820px){.fq{grid-template-columns:minmax(0,1fr)}.fq-list{position:static;max-height:none}.fq-worklist{max-height:none}.fq-list ul{max-height:340px;overflow-y:auto}.fq-worklist>summary{cursor:pointer;pointer-events:auto}.fq-worklist:not([open])>summary{border-bottom:0}}
+@media (max-width:390px){.deal-map-panel{margin-top:20px}.map-connections{margin-top:0;order:-1}.deal-map-svg{min-width:760px}}
 @media (max-width:760px){
   .hero{padding:12px 0 36px;gap:36px}
   .hero-stats{grid-template-columns:1fr 1fr}
@@ -234,6 +236,7 @@ ol.steps-list li::marker{font-family:var(--mono);color:var(--teal)}
 export const NAV: [string, string, string][] = [
   ["how", "/how-to-read", "How to read this demo"],
   ["queue", "/b/queue", "Approval queue"],
+  ["map", "/b/deal-map", "Relationship view"],
   ["b", "/b", "Monitor"],
   ["monitor", "/monitor", "All systems"],
   ["runs", "/runs", "Runs"],
@@ -255,7 +258,6 @@ export function layout(title: string, body: string, opts: LayoutOpts = {}): stri
   const cur = (k: string) => (opts.nav === k ? ` aria-current="page"` : "");
   const primary = NAV.filter(([k]) => ["how", "queue", "b", "scorecard"].includes(k));
   const secondary = NAV.filter(([k]) => !["how", "queue", "b", "scorecard"].includes(k));
-  const moreOpen = secondary.some(([k]) => opts.nav === k) ? " open" : "";
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)} · ${PRODUCT}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -265,7 +267,7 @@ export function layout(title: string, body: string, opts: LayoutOpts = {}): stri
 <div class="strip"><div class="wrap">Synthetic deals only · pages replay recorded runs with no model calls · nothing is ever sent</div></div>
 <nav class="top" aria-label="Main"><div class="wrap">
 <a class="brand" href="/"${cur("home")}>${PRODUCT}</a>
-<div class="links">${primary.map(([k, href, label]) => `<a href="${href}"${cur(k)}>${label}</a>`).join("")}<details class="nav-more"${moreOpen}><summary>More</summary><div class="nav-more-menu">${secondary.map(([k, href, label]) => `<a href="${href}"${cur(k)}>${label}</a>`).join("")}</div></details></div>
+<div class="links">${primary.map(([k, href, label]) => `<a href="${href}"${cur(k)}>${label}</a>`).join("")}<details class="nav-more"><summary>More</summary><div class="nav-more-menu">${secondary.map(([k, href, label]) => `<a href="${href}"${cur(k)}>${label}</a>`).join("")}</div></details></div>
 <a class="btn on-dark" href="/live"${cur("live")}><span>Live run</span><i aria-hidden="true">→</i></a>
 </div></nav>
 <main id="main" class="wrap">

@@ -1,0 +1,184 @@
+import { describe, expect, it } from "vitest";
+import { buildDealMap } from "../src/worker/deal-map.js";
+import { handle, type Env } from "../src/worker/index.js";
+import { MockModelClient } from "../src/prototypes/proto-b/mock-client.js";
+import { bundledWorld } from "../src/world/bundled.js";
+import { freshDb } from "./helpers.js";
+import { DEMO_RUNS, buildSeedDb, seedSql } from "../scripts/lib/demo-seed.js";
+
+const RUN = "run-20261129T020312-d5400a";
+const noFetch = { fetch: (async () => new Response(null, { status: 500 })) as typeof fetch, modelClient: () => { throw new Error("no model client on a page view"); } };
+const demo = () => buildSeedDb({ runs: DEMO_RUNS.filter((run) => run.path.includes("d5400a")) });
+
+describe("deal relationship map", () => {
+  it("connects D-034's buyer through their email to the unanswered-question finding", async () => {
+    const { db } = await demo();
+    const map = await buildDealMap(db, RUN, "deal:D-034");
+    const samuel = map!.nodes.find((node) => node.label === "Samuel Iverholt · buyer")!;
+    const email = map!.nodes.find((node) => node.id === "msg:M-0243")!;
+    const finding = map!.nodes.find((node) => node.label === "Unanswered question (medium)")!;
+    expect(map!.edges).toEqual(expect.arrayContaining([
+      expect.objectContaining({ from: "deal:D-034", to: samuel.id, label: "buyer" }),
+      expect.objectContaining({ from: samuel.id, to: email.id, label: "sent" }),
+      expect.objectContaining({ from: email.id, to: finding.id, label: "flags" }),
+    ]));
+  });
+
+  it("draws D-037's one-hop definition link from the defining clause to the cited clause", async () => {
+    const { db } = await demo();
+    const map = await buildDealMap(db, RUN, "deal:D-037");
+    // ISS-04 §3.2 defines "Company ROFR Period", which the cited §3.3 uses.
+    expect(map!.edges).toEqual(expect.arrayContaining([
+      expect.objectContaining({ to: "clause:policy:ISS-04:3.3", label: "cites" }),
+      expect.objectContaining({ from: "clause:policy:ISS-04:3.2", to: "clause:policy:ISS-04:3.3", label: "defines" }),
+    ]));
+    expect(map!.edges).not.toEqual(expect.arrayContaining([expect.objectContaining({ from: "clause:policy:ISS-04:3.3", to: "clause:policy:ISS-04:3.2" })]));
+  });
+
+  it("keeps a flagged email that sits beyond the per-group limit", async () => {
+    const { db } = await demo();
+    const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
+    const page = await (await handle(new Request(`http://x/b/deal-map?run=${RUN}&entity=deal:D-036`), env, noFetch)).text();
+    expect(page).toContain('data-node="msg:M-0257"');
+    expect(page).toMatch(/data-edge="msg:M-0257 finding:[^"]+"/);
+    const email = bundledWorld().message("msg:M-0257")!;
+    const source = /<details class="map-source" id="source-msg-M-0257">([\s\S]*?)<\/details>/.exec(page)?.[1] ?? "";
+    expect(source).toContain(email.subject.slice(0, 30).replace(/&/g, "&amp;"));
+    expect(page).toMatch(/data-node="msg:M-0257" href="[^"]*#source-msg-M-0257"/);
+  });
+
+  it("lists every recorded document and checklist item of D-037, including those folded into the map's overflow node", async () => {
+    const { db } = await demo();
+    const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
+    const page = await (await handle(new Request(`http://x/b/deal-map?run=${RUN}&entity=deal:D-037`), env, noFetch)).text();
+    const world = bundledWorld();
+    const records = [...world.documentsOf("D-037").map((doc) => doc.title), ...world.checklist("D-037").map((item) => item.doc_type.replace(/_/g, " "))];
+    expect(page).toContain('data-node="more:Documents and checklist"');
+    const listed = page.slice(page.indexOf('id="connections"')).toLowerCase();
+    for (const record of records) expect(listed).toContain(record.toLowerCase().slice(0, 20));
+  });
+
+  it("lists D-037's finding paths and clause rows first, about 10 other connections, and every other connection inside a collapsed Show all", async () => {
+    const { db } = await demo();
+    const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
+    const page = await (await handle(new Request(`http://x/b/deal-map?run=${RUN}&entity=deal:D-037`), env, noFetch)).text();
+    const map = (await buildDealMap(db, RUN, "deal:D-037"))!;
+    const section = page.slice(page.indexOf('id="connections"'), page.indexOf("</section>", page.indexOf('id="connections"')));
+    const [shown, rest = ""] = section.split(/<details class="map-more-connections">/);
+    const relationships = (html: string) => [...html.matchAll(/<tr[^>]*><td>[\s\S]*?<\/td><td>([^<]+)<\/td>/g)].map((m) => m[1]);
+    const first = relationships(shown), hidden = relationships(rest);
+    expect(first.length + hidden.length).toBe(map.edges.length);
+    expect(hidden.length).toBeGreaterThan(0);
+    expect(rest).toContain(`Show all ${map.edges.length} connections`);
+    expect(page).not.toMatch(/<details class="map-more-connections"[^>]*\sopen/);
+    const priority = (label: string) => ["flags", "cites", "defines", "refers to", "amends", "contains", "continues in"].includes(label);
+    for (const label of hidden) expect(priority(label)).toBe(false);
+    const leading = first.findIndex((label) => !priority(label));
+    expect(first.slice(leading).every((label) => !priority(label))).toBe(true);
+    expect(first.length - leading).toBe(10);
+  });
+
+  it("uses distinct visible labels and keeps the complete source material collapsed until selected", async () => {
+    const { db } = await demo();
+    const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
+    const page = await (await handle(new Request(`http://x/b/deal-map?run=${RUN}&entity=deal:D-037`), env, noFetch)).text();
+    const labels = [...page.matchAll(/<a class="map-node[^>]*>[\s\S]*?<text[^>]*>([\s\S]*?)<\/text><\/a>/g)].map((m) => m[1].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim());
+    expect(labels.length).toBeGreaterThan(10);
+    expect(new Set(labels).size).toBe(labels.length);
+    expect(page).toMatch(/<details class="panel map-sources" id="sources"><summary><b>Sources \(\d+\)<\/b>/);
+    expect(page).not.toMatch(/<details class="panel map-sources"[^>]*\sopen/);
+    expect(page).toMatch(/<details class="map-source" id="source-doc-DOC-0235"><summary><b>Form W-9 · Augustin \(seller\)<\/b>/);
+    expect(page).toMatch(/<details class="map-source" id="source-doc-DOC-0237"><summary><b>Form W-9 · Nadia \(buyer\)<\/b>/);
+    expect(page).toMatch(/<td><a href="\/b\/deal-map[^\"]*#source-doc-DOC-0235">Form W-9 · Augustin \(seller\)<\/a><\/td>/);
+  });
+
+  it("qualifies D-037's records by their recorded party role, or by date when no party is recorded", async () => {
+    const { db } = await demo();
+    const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
+    const page = await (await handle(new Request(`http://x/b/deal-map?run=${RUN}&entity=deal:D-037`), env, noFetch)).text();
+    // documents.json: DOC-0230 belongs to P-004 (issuer_counsel); DOC-0229 has no party and is dated 2026-10-29.
+    expect(page).toMatch(/<details class="map-source" id="source-doc-DOC-0230"><summary><b>[^<]*\(issuer counsel\)<\/b>/);
+    expect(page).toMatch(/<details class="map-source" id="source-doc-DOC-0229"><summary><b>Share Transfer Notice \(Lumaq… · Oct 29<\/b>/);
+    expect(page).not.toMatch(/· party\b/);
+    expect(page).toMatch(/<b>KYC Verification · Nadia \(buyer\) · [^<]*<\/b>/);
+  });
+
+  it("labels finding and clause-row edges at rest and leaves grey edges unlabelled until hover or focus", async () => {
+    const { db } = await demo();
+    const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
+    const page = await (await handle(new Request(`http://x/b/deal-map?run=${RUN}&entity=deal:D-037`), env, noFetch)).text();
+    const edges = [...page.matchAll(/<g class="([^"]+)" data-edge="[^"]+"><title>([^<]+)<\/title>/g)].map((m) => ({ classes: m[1].split(" "), label: m[2] }));
+    const byLabel = (label: string) => edges.filter((e) => e.label === label);
+    for (const label of ["flags", "cites", "defines"]) {
+      expect(byLabel(label).length).toBeGreaterThan(0);
+      for (const e of byLabel(label)) expect(e.classes).toContain("labelled");
+    }
+    for (const label of ["has", "thread", "sent", "recorded", "buyer", "seller", "issuer"]) {
+      expect(byLabel(label).length).toBeGreaterThan(0);
+      for (const e of byLabel(label)) expect(e.classes).not.toContain("labelled");
+    }
+    expect(page).toContain(".deal-map-svg .map-edge text{display:none;");
+    expect(page).toContain(".deal-map-svg .map-edge.labelled text,.deal-map-svg .map-edge.active text{display:block;");
+  });
+
+  it("opens the curated demo run by default even when a later B run exists, with the More menu closed", async () => {
+    const { db } = await demo();
+    await db.exec(`CREATE TEMP TABLE later AS SELECT * FROM runs WHERE run_id = '${RUN}'; UPDATE later SET run_id = 'run-later', system = 'B', started_at = '2099-01-01T00:00:00Z'; INSERT INTO runs SELECT * FROM later;`);
+    const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
+    const page = await (await handle(new Request("http://x/b/deal-map"), env, noFetch)).text();
+    expect(page).toContain(`run=${RUN}`);
+    expect(page).not.toContain("run=run-later");
+    expect(page).toMatch(/<details class="nav-more">/);
+    expect(page).not.toMatch(/<details class="nav-more"[^>]*\sopen/);
+  });
+
+  it("lists each relationship once", async () => {
+    const { db } = await demo();
+    for (const entity of ["deal:D-033", "deal:D-034", "deal:D-037", "deal:D-038", "deal:D-040"]) {
+      const keys = (await buildDealMap(db, RUN, entity))!.edges.map((e) => `${e.from} ${e.to} ${e.label}`);
+      expect(new Set(keys).size).toBe(keys.length);
+    }
+  });
+
+  it("lays out D-037's nodes inside the canvas without overlap and every node link resolves on the page", async () => {
+    const { db } = await demo();
+    const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
+    const page = await (await handle(new Request(`http://x/b/deal-map?run=${RUN}&entity=deal:D-037`), env, noFetch)).text();
+    const [, width, height] = /viewBox="0 0 (\d+) (\d+)"/.exec(page)!.map(Number);
+    const rects = [...page.matchAll(/<rect x="(-?[\d.]+)" y="(-?[\d.]+)" width="(\d+)" height="(\d+)"/g)].map((m) => m.slice(1).map(Number));
+    expect(rects.length).toBeGreaterThan(20);
+    for (const [x, y, w, h] of rects) expect(x >= 0 && y >= 0 && x + w <= width && y + h <= height).toBe(true);
+    for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) {
+      const [ax, ay, aw, ah] = rects[i], [bx, by, bw, bh] = rects[j];
+      expect(ax < bx + bw && bx < ax + aw && ay < by + bh && by < ay + ah).toBe(false);
+    }
+    const ids = new Set([...page.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
+    const fragments = [...page.matchAll(/<a class="map-node[^"]*" data-node="[^"]*" href="\/b\/deal-map[^"#]*#([^"]+)"/g)].map((m) => decodeURIComponent(m[1]));
+    expect(fragments.length).toBeGreaterThan(10);
+    for (const fragment of fragments) expect(ids).toContain(fragment);
+  });
+
+  it("renders for a clear deal and a live-style selected run without putting raw IDs in visible text", async () => {
+    const { db } = await demo();
+    const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
+    for (const entity of ["deal:D-001", "deal:D-034"]) {
+      const page = await (await handle(new Request(`http://x/b/deal-map?run=${RUN}&entity=${entity}`), env, noFetch)).text();
+      expect(page).toContain("Connections");
+      expect(page).toContain("relationship map");
+      expect(page).not.toContain(`>${entity.slice("deal:".length)}<`);
+    }
+  });
+
+  it("renders a selected live-run deal from the same recorded sources", async () => {
+    const seed = await buildSeedDb({ runs: [] });
+    const db = freshDb();
+    await db.exec(await seedSql(seed.db, seed.head));
+    const env: Env = { DB: db, LIVE_RUNS: "on", DEMO_PASSCODE: "pass phrase", TURNSTILE_SECRET: "s", TURNSTILE_SITE_KEY: "k", ANTHROPIC_API_KEY: "sk-test", GIT_SHA: "abc" };
+    const deps = { fetch: (async () => Response.json({ success: true, action: "live-run" })) as typeof fetch, modelClient: () => new MockModelClient(bundledWorld()) };
+    const live = await handle(new Request("http://x/live/run", { method: "POST", body: new URLSearchParams({ deal: "D-034", passcode: "pass phrase", "cf-turnstile-response": "t" }) }), env, deps);
+    const run = live.headers.get("location")!.slice("/runs/".length);
+    const page = await (await handle(new Request(`http://x/b/deal-map?run=${run}&entity=deal:D-034`), env, deps)).text();
+    expect(page).toContain("Relationship view");
+    expect(page).toContain("Connections");
+  });
+});
