@@ -364,10 +364,8 @@ export function filterQueueItems(items: QueueItem[], filters: QueueFilters = {})
 export async function bQueuePage(db: Db, opts: { run?: string | null; defaultRunId?: string | null; entity?: string | null; tour?: string | null } & QueueFilters = {}): Promise<string> {
   // Queue entries are real B runs only: scripted mock checks remain trace-only.
   const queueRuns = (await bRuns(db)).filter((candidate) => candidate.system === "B");
-  // Keep old direct trace links to a mock check working, without showing mock checks in the selector.
   const requested = opts.run ? await latestBRun(db, opts.run) : null;
-  const requestedQueueRun = queueRuns.find((candidate) => candidate.run_id === opts.run);
-  const run = requestedQueueRun ?? (requested?.system === "B-mock" ? requested : null) ?? (opts.run ? null : queueRuns[0] ?? null);
+  const run = opts.run ? (requested && B_SYSTEMS.includes(String(requested.system)) ? requested : null) : queueRuns[0] ?? null;
   if (!run) return layout("B approval queue", `${pageHead({ label: agentName("B"), title: "Approval queue" })}${emptyState(`No B runs loaded. Run B, then <code>npm run db:load</code>.`)}`, { nav: "queue" });
   const runId = String(run.run_id);
   const identities = await runIdentities(db);
@@ -401,7 +399,8 @@ export async function bQueuePage(db: Db, opts: { run?: string | null; defaultRun
     for (const [k, v] of Object.entries(values)) if (v) p.set(k, v);
     return `/b/queue?${p}`;
   };
-  const switcher = `<form method="get" action="/b/queue" class="row" aria-label="Choose a B run"><label class="field"><span>Viewing</span><select name="run">${queueRuns.map((candidate) => {
+  const options = queueRuns.some((candidate) => candidate.run_id === runId) ? queueRuns : [{ ...run, entities: all.length }, ...queueRuns];
+  const switcher = `<form method="get" action="/b/queue" class="row" aria-label="Choose a B run"><label class="field"><span>Viewing</span><select name="run">${options.map((candidate) => {
     const isLive = candidate.mode === "live";
     const label = isLive
       ? `Live · ${runTimestamp(String(candidate.started_at))}, ${plural(Number(candidate.entities), "deal")}`
@@ -414,7 +413,7 @@ export async function bQueuePage(db: Db, opts: { run?: string | null; defaultRun
   const isDefault = Boolean(opts.defaultRunId && runId === opts.defaultRunId);
   const newerLive = isDefault ? queueRuns.find((candidate) => candidate.mode === "live" && String(candidate.started_at) > String(run.started_at)) : undefined;
   const liveHeader = run.mode === "live"
-    ? ` This is a live run of ${plural(Number(run.entities), "deal")}. ${opts.defaultRunId ? `<a href="${esc(query({ run: opts.defaultRunId, entity: null }))}">Back to the recorded visible test</a>.` : ""}`
+    ? ` This is a live run of ${plural(all.length, "deal")} from ${esc(runTimestamp(String(run.started_at)))}. ${opts.defaultRunId ? `<a href="${esc(query({ run: opts.defaultRunId, entity: null }))}">Back to the recorded visible test</a>.` : ""}`
     : "";
   const liveNotice = newerLive ? alert("info", `Your live run from ${esc(runTimestamp(String(newerLive.started_at)))} is ready. <a href="${esc(query({ run: String(newerLive.run_id) }))}">View it →</a>`) : "";
   const severities = [...new Set(all.map((e) => String(e.top_severity ?? "")).filter(Boolean))];

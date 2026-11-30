@@ -44,17 +44,20 @@ export async function runIdentities(db: Db): Promise<RunIdentity[]> {
   return results;
 }
 
-/** The review UI uses UTC so a run has the same label anywhere a reviewer opens it. */
-export const REVIEW_TIME_ZONE = "UTC";
+const day = (startedAt?: string | null) => {
+  if (!startedAt) return "Recorded run";
+  const d = new Date(startedAt);
+  return Number.isNaN(d.valueOf()) ? "Recorded run" : new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(d);
+};
 
-/** A readable, unambiguous recorded-run timestamp for reviewer-facing labels. */
+/** Day, time and zone for naming a live run, so two live runs on one day stay distinct. */
 export const runTimestamp = (startedAt?: string | null) => {
   if (!startedAt) return "Recorded run";
   const d = new Date(startedAt);
   if (Number.isNaN(d.valueOf())) return "Recorded run";
   return new Intl.DateTimeFormat("en-US", {
     month: "short", day: "numeric", hour: "numeric", minute: "2-digit", hour12: true,
-    timeZone: REVIEW_TIME_ZONE, timeZoneName: "short",
+    timeZone: "UTC", timeZoneName: "short",
   }).format(d).replace(/\b([AP])M\b/g, (_, period: string) => `${period.toLowerCase()}m`);
 };
 
@@ -63,7 +66,7 @@ export function runName(run: RunIdentity, siblings: RunIdentity[] = []): string 
   const same = siblings.filter((x) => x.system === run.system && splitName(x) === splitName(run)).sort((a, b) => String(a.started_at).localeCompare(String(b.started_at)));
   const n = same.findIndex((x) => x.run_id === run.run_id);
   const ordinal = same.length > 1 && n >= 0 ? ` · run ${n + 1} of ${same.length}` : "";
-  return `${run.system === "B-mock" ? "Mock check · " : ""}${splitName(run)}${ordinal} · ${runTimestamp(run.started_at)}`;
+  return `${run.system === "B-mock" ? "Mock check · " : ""}${splitName(run)}${ordinal} · ${day(run.started_at)}`;
 }
 
 /** Compact, still meaningful label for dense chart axes. */
