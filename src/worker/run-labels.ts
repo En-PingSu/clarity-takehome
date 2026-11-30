@@ -21,7 +21,7 @@ export const SOURCE_SET_SQL = `(SELECT s.name FROM scorecards s WHERE s.name IN 
 
 export const agentName = (system: string) => {
   switch (system) {
-    case "B": return "B · Deal monitor (submitted)";
+    case "B": return "B · Deal monitor";
     case "B-mock": return "B · Mock check (scripted, no model calls)";
     case "A": return "A · Comparison (no policy search)";
     case "C": return "C · Compliance reviewer (fallback)";

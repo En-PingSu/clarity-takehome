@@ -135,6 +135,7 @@ td code{font-size:12px}
 table.scorecard{background:var(--card)}
 table.scorecard thead th{font-size:12px}
 table.scorecard tbody th{font-family:var(--sans);font-weight:500;font-size:13px;text-transform:none;letter-spacing:0;color:var(--ink);background:transparent;white-space:normal}
+.metric-definition{display:block;margin-top:2px;color:var(--muted);font-size:11.5px;font-weight:400}
 tr.section th{background:var(--paper)!important;font-family:var(--mono)!important;font-size:11px!important;text-transform:uppercase!important;letter-spacing:.08em!important;color:var(--teal)!important;padding-top:16px}
 .meter{display:flex;flex-direction:column;gap:6px}
 .meter .meter-top{display:flex;justify-content:space-between;gap:12px;font-size:13px}

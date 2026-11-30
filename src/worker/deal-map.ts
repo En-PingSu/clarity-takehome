@@ -3,6 +3,7 @@ import type { Db } from "../obs/db.js";
 import { oneHop, type Via } from "../graph/link-table.js";
 import { bundledWorld } from "../world/bundled.js";
 import { esc } from "../scorer/html.js";
+import { issueLabel } from "../issue-labels.js";
 import { formatDate, formatEvidenceSource } from "./queue-format.js";
 import { layout, linkBtn, pageHead, type LayoutOpts } from "./ui.js";
 
@@ -12,7 +13,6 @@ export interface MapEdge { from: string; to: string; label: string; severity?: s
 export interface DealMap { dealId: string; dealLabel: string; nodes: MapNode[]; edges: MapEdge[]; clauses: { id: string; label: string; text: string }[] }
 
 const GROUPS: Group[] = ["People and parties", "Documents and checklist", "Emails", "Events and deadlines", "Findings", "Policy clauses"];
-const ISSUE: Record<string, string> = { T1: "Transfer notice", T2: "ROFR deadline near", T3: "Closing window", T4: "ROFR record wrong", T5: "Missing required document", T6: "Missing issuer document", T7: "Follow-up overdue", T8: "Unanswered question", T9: "Issuer rule breach", T10: "STA mismatch", T11: "Terms changed after notice", INJ: "Suspicious instruction" };
 const VIA: Record<Via, { label: string; inbound: boolean }> = { refers: { label: "refers to", inbound: false }, definition: { label: "defines", inbound: true }, used_by: { label: "defines", inbound: false }, child: { label: "contains", inbound: false }, parent: { label: "contains", inbound: true }, next_part: { label: "continues in", inbound: false }, prev_part: { label: "continues in", inbound: true }, amended_by: { label: "amends", inbound: true }, amends: { label: "amends", inbound: false } };
 const MAX_PER_GROUP = 6;
 const OTHER_CONNECTIONS_SHOWN = 10;
@@ -101,7 +101,7 @@ export async function buildDealMap(db: Db, run: string, entity: string): Promise
   const cites = new Map<string, { doc: string; section: string }>();
   for (const finding of findings) {
     const id = `finding:${finding.finding_id}`;
-    add({ id, group: "Findings", label: `${ISSUE[finding.issue_type] ?? "Deal issue"} (${finding.severity})`, href: `/b/queue?run=${encodeURIComponent(run)}&entity=${encodeURIComponent(entity)}#queue-verdict`, title: `finding:${finding.finding_id}`, severity: finding.severity });
+    add({ id, group: "Findings", label: `${issueLabel(finding.issue_type)} (${finding.severity})`, href: `/b/queue?run=${encodeURIComponent(run)}&entity=${encodeURIComponent(entity)}#queue-verdict`, title: `finding:${finding.finding_id}`, severity: finding.severity });
     edge(entity, id, "flags", finding.severity);
     for (const evidence of JSON.parse(finding.evidence_json || "[]") as { source_id: string }[]) { const source = sourceNode(evidence.source_id, run, entity, nodes); if (source) edge(source, id, "evidence for", finding.severity); }
     for (const citation of JSON.parse(finding.citation_json || "[]") as { doc_id: string; section: string }[]) {

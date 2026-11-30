@@ -5,7 +5,7 @@
  */
 import type { Db } from "../obs/db.js";
 import { ownerDraftStatusSql, REJECT_REASONS } from "../obs/approvals.js";
-import { esc, scorecardTable } from "../scorer/html.js";
+import { esc, evaluationDetails, scorecardTable } from "../scorer/html.js";
 import type { Scorecard } from "../scorer/score.js";
 import type { MonitorSnapshot } from "./queries.js";
 import { alert, emptyState, fmtS, latencyChart, layout, linkBtn, meter, pageHead, pill, stat, stats, tone, tourBar, type ReviewerUi } from "./ui.js";
@@ -82,11 +82,11 @@ export function homePage(counts: { deals: number; messages: number; data_version
 <div>
 <span class="label">Transaction Services · pipeline monitor</span>
 <h1 class="hero-title">Every stalled deal, flagged with its clause.</h1>
-<p class="hero-lede">Secondary trades can quietly miss a right-of-first-refusal deadline, issuer rule or counterparty reply; B (Claude Sonnet 5.5) reads each deal’s record, documents, email thread and transfer policy to flag, cite and draft the next step for an analyst.</p>
+<p class="hero-lede">Secondary trades can quietly miss a right-of-first-refusal deadline, issuer rule or counterparty reply; B, the deal monitor we submitted (Claude Sonnet 5.5), reads each deal’s record, documents, email thread and transfer policy to flag, cite and draft the next step for an analyst.</p>
 <div class="row" style="gap:14px 18px">${linkBtn("/b/queue", "Open the approval queue", "primary")}${linkBtn("/b/queue?tour=1", "Start guided path")}<a href="/b" class="small">See the monitor →</a><a href="/how-to-read" class="small">How to read this demo →</a></div>
 </div>
 <div><div class="stats hero-stats">${numbers.join("")}</div>
-<p class="small muted" style="margin-top:12px">B · Deal monitor (submitted) · Claude Sonnet 5.5. ${h1 ? `First holdout (pre-registered): ${net(h1)} net (${h1.matched} of ${h1.labels} found, ${flags(h1.fp)})${h1.fp === 10 ? "; a later blind relabel (11 labels) scored 85.2%, 11 of 11 found, 4 false flags, and a separate diagnosis judged 8 of the 10 original flags real" : ""}. The pre-registered result stands. ` : ""}All numbers from the <a href="/scorecard">Scorecard</a>; real agreements from the committed realism results.</p></div>
+<p class="small muted" style="margin-top:12px">B · Claude Sonnet 5.5. ${h1 ? `First holdout: ${net(h1)} pre-registered (${h1.matched} of ${h1.labels} found, ${flags(h1.fp)}${h1.fp === 10 ? "; 8 of the 10 judged real on review; blind relabel 85.2%" : ""}). ` : ""}Numbers from the <a href="/scorecard">Scorecard</a>.</p></div>
 </section>
 <div class="vlines" aria-hidden="true"></div>
 <section class="steps">
@@ -103,7 +103,7 @@ export function homePage(counts: { deals: number; messages: number; data_version
 export function howToReadPage(): string {
   return layout("How to read this demo", `${pageHead({ label: "Guide", title: "How to read this demo", lede: "A quick map from the submission write-up to the recorded evidence in this demo." })}
 <div class="grid-2">
-<section class="panel"><div class="pad stack"><h2>The three systems</h2><p><b>B · Deal monitor (submitted)</b> checks secondary deals against issuer policies and drafts follow-up for a person to decide.</p><p><b>A · Comparison (no policy search)</b> is the model-loop comparison.</p><p><b>C · Compliance reviewer (fallback)</b> reviews rep messages.</p></div></section>
+<section class="panel"><div class="pad stack"><h2>The three systems</h2><p><b>B, the deal monitor we submitted,</b> checks secondary deals against issuer policies and drafts follow-up for a person to decide.</p><p><b>A · Comparison (no policy search)</b> is the model-loop comparison.</p><p><b>C · Compliance reviewer (fallback)</b> reviews rep messages.</p></div></section>
 <section class="panel"><div class="pad stack"><h2>The data splits</h2><p><b>Visible test</b> is the 30-deal set B was tuned on: an upper bound, shown on the <a href="/scorecard">Scorecard</a>.</p><p><b>First holdout</b> is unseen and pre-registered. <b>Second holdout</b> is the later unseen 9-deal test.</p><p><b>Real agreements</b> are the 31 issuer policies; their 52 of 58 cited-clause result is on the <a href="/">home page</a>.</p></div></section>
 </div>
 <section class="section panel"><div class="pad"><h2>Start here</h2><p><a href="/b/queue?tour=1">Take the guided path</a>: queue, a verified cited clause on D-037, scorecard, then safety gates. Recorded runs replay from saved results: no model calls, no cost.</p><h2>Holdout results</h2><p><b>Second holdout:</b> 95.8% net, 11 of 11 issues found, one false flag across 9 unseen deals. <b>First holdout:</b> the pre-registered result is 0.0%; a later blind relabel was 85.2%, but does not replace that result.</p><h2>Glossary</h2><ul><li><b>ROFR</b>: right of first refusal, an issuer’s time-limited purchase right.</li><li><b>STN / STA</b>: share transfer notice / share transfer agreement.</li><li><b>Joinder</b>: a signature that binds a new holder to an existing agreement.</li><li><b>Net score</b>: score after charging false flags against missed issues.</li><li><b>False flag</b>: an issue raised where the answer key has none.</li><li><b>Pre-registered</b>: the score and rules were fixed before the holdout was read.</li></ul><h2>Where the write-up’s numbers appear</h2><ul><li><a href="/scorecard">Scorecard</a>: visible test (100%, 32 of 32 issues across 3 runs), first and second holdouts.</li><li><a href="/">Home</a>: $0.058 per deal, p95 25.1 seconds, and real-agreement citation coverage.</li><li><a href="/b">Monitor</a>: B’s deal latency, cost, plan coverage and retries.</li><li><a href="/b/queue">Approval queue</a>: the human decision point—nothing is sent without a person.</li><li><a href="/monitor">All systems</a>: the audit log and alerting monitor.</li></ul><p class="small muted">“Typical” means the middle result (p50); “slowest 5%” means p95.</p></div></section>`, { nav: "how" });
@@ -347,8 +347,7 @@ export async function scorecardIndex(db: Db, tour = false): Promise<string> {
     const sc = JSON.parse(r.json) as Scorecard;
     const name = r.name === "ts-visible-test" ? "Visible test · transaction services" : r.name === "cc-visible-test" ? "Visible test · compliance" : r.name === "holdout-1-ts" ? "First holdout (unseen, pre-registered)" : r.name === "holdout-2-ts" ? "Second holdout (unseen, 9 deals)" : r.name;
     return `<section class="section" aria-labelledby="sc-${esc(r.name)}"><div class="section-title"><h2 id="sc-${esc(r.name)}">${esc(name)}</h2><span class="small muted">${esc(splitName({ split: sc.split, source_set: r.name }))} · recorded evaluation</span></div>
-<p class="small muted">Answer key <code>${esc(sc.answer_key.path)}</code> (<code>${esc(sc.answer_key.sha256.slice(0, 12))}</code>) · scorer <code>${esc(sc.scorer_version)}</code> · loaded <code>${esc(r.created_at)}</code></p>
-${r.name === "holdout-1-ts" ? `<p class="small muted">The pre-registered result is 0.0%. A later blind relabel (11 labels) scored 85.2%, 11 of 11 found, 4 false flags; a separate diagnosis judged 8 of the 10 original flags real. Both are diagnostic and do not replace the reported score.</p>` : ""}${sc.warnings.length ? alert("warn", sc.warnings.map(esc).join("<br>")) : ""}<div class="panel scroll">${scorecardTable(sc, agentName)}</div></section>`;
+${r.name === "holdout-1-ts" ? `<p class="small muted">The pre-registered result is 0.0%. A later blind relabel (11 labels) scored 85.2%, 11 of 11 found, 4 false flags; a separate diagnosis judged 8 of the 10 original flags real. Both are diagnostic and do not replace the reported score.</p>` : ""}${sc.warnings.length ? alert("warn", sc.warnings.map(esc).join("<br>")) : ""}<div class="panel scroll">${scorecardTable(sc, agentName)}</div>${evaluationDetails(sc, r.created_at, agentName)}</section>`;
   }).join("");
   return layout("Scorecard", `${pageHead({ label: "Evaluation", title: "Scorecard", lede: "The rules baseline and the prototypes, scored the same way by one deterministic scorer. Net score charges each false flag like a missed medium issue, and is 0 when a safety gate fails." })}
 <section class="panel"><div class="pad"><h2>B at a glance</h2><ul>${summary}</ul><p class="small muted">B is the submitted deal monitor, run with Claude Sonnet 5.5. Jump to a table above to compare it with A and C.</p></div></section>
