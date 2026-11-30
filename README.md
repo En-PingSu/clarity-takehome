@@ -386,6 +386,7 @@ The key is read only from the file named by `CLARITY_ENV_FILE`. It is never prin
 
 **Pages.**
 - `/b/queue` is the approval queue, read top to bottom one deal at a time:
+  - one B run at a time: with no `?run=`, the demo shows its pinned visible-test run and `npm run dev` the latest real B run. A "Viewing" switcher in the header lists recent real B runs (live runs are labelled with their UTC start time and deal count) plus the run on screen. On the demo's pinned run, a notice links to a newer live run when one exists;
   - deals on the left, sorted by top severity, then pending drafts, then deadline, each with its deadline status counted from the run's as-of date; a form above the list filters by deal or issuer, severity, issue type and draft status, and sorts by urgency, deadline or deal (all as URL parameters);
   - for the selected deal: a one-sentence verdict with its deadline, then the findings, each with its evidence and the cited section with the quote highlighted and one line naming the clause's one-hop link from the `policy_links` table, then the drafts with approve, edit, reject and snooze (through the shared approval transaction);
   - a collapsed section at the bottom, "How the agent checked this deal", holds the plan's checks with their dispositions, the deal's memory with trust badges, and a preview of the alert;
