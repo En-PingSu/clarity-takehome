@@ -103,6 +103,7 @@ footer.foot p{margin:0}
 .btn.danger:hover{background:var(--crit-soft)}
 .btn.on-dark{color:var(--nav-fg)}
 .btn.on-dark:hover{background:rgba(255,250,244,.12)}
+.top .account{font-size:13px;color:var(--nav-fg);white-space:nowrap}.top .account code{color:inherit}.top .account a{color:inherit}
 .pill{display:inline-block;font-family:var(--mono);font-size:11px;line-height:1.6;padding:0 8px;border:1px solid currentColor;border-radius:999px;white-space:nowrap;color:var(--muted)}
 .pill.crit{color:var(--crit)}.pill.warn{color:var(--warn)}.pill.info{color:var(--info)}.pill.ok{color:var(--ok)}.pill.teal{color:var(--teal)}
 .panel{background:var(--card);border:1px solid var(--line)}
@@ -259,6 +260,9 @@ export interface LayoutOpts {
 
 export const FOOTER = "Take-home prototype on synthetic data. Not an official product of the company it was built for. Nothing is ever sent: the outbox is a mock.";
 
+/** Replaced per request with the visitor's sign-in state in the site header. */
+export const ACCOUNT_SLOT = "<!--account-->";
+
 export function layout(title: string, body: string, opts: LayoutOpts = {}): string {
   const cur = (k: string) => (opts.nav === k ? ` aria-current="page"` : "");
   const primary = NAV.filter(([k]) => ["how", "queue", "b", "scorecard"].includes(k));
@@ -273,7 +277,7 @@ export function layout(title: string, body: string, opts: LayoutOpts = {}): stri
 <nav class="top" aria-label="Main"><div class="wrap">
 <a class="brand" href="/"${cur("home")}>${PRODUCT}</a>
 <div class="links">${primary.map(([k, href, label]) => `<a href="${href}"${cur(k)}>${label}</a>`).join("")}<details class="nav-more"><summary>More</summary><div class="nav-more-menu">${secondary.map(([k, href, label]) => `<a href="${href}"${cur(k)}>${label}</a>`).join("")}</div></details></div>
-<a class="btn on-dark" href="/live"${cur("live")}><span>Live run</span><i aria-hidden="true">→</i></a>
+${ACCOUNT_SLOT}<a class="btn on-dark" href="/live"${cur("live")}><span>Live run</span><i aria-hidden="true">→</i></a>
 </div></nav>
 <main id="main" class="wrap">
 ${body}

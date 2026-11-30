@@ -163,7 +163,7 @@ export async function liveSpendSince(db: Db, sinceIso: string): Promise<number> 
 const monthStart = (day = utcDay()) => `${day.slice(0, 7)}-01T00:00:00.000Z`;
 
 const page = (title: string, body: string, status: number) =>
-  new Response(layout(title, body, { nav: "live" }), { status, headers: { "content-type": "text/html; charset=utf-8", "x-content-type-options": "nosniff", "x-frame-options": "DENY", "referrer-policy": "no-referrer", "permissions-policy": "geolocation=(), microphone=(), camera=()", "cache-control": "no-store" } });
+  new Response(layout(title, body, { nav: "live" }), { status, headers: { "content-type": "text/html; charset=utf-8", "x-content-type-options": "nosniff", "x-frame-options": "DENY", "referrer-policy": "same-origin", "permissions-policy": "geolocation=(), microphone=(), camera=()", "cache-control": "no-store" } });
 
 const refuse = (status: number, message: string) =>
   page("Live run refused", `${pageHead({ label: "Live run", title: "Live run refused" })}

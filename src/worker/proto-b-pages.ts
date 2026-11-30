@@ -277,7 +277,7 @@ export async function bDealPanes(db: Db, runId: string, entity: string, identity
   const runRow = await db.prepare("SELECT as_of FROM runs WHERE run_id = ?").bind(runId).first<Row>();
   const runAsOf = localDate(String(runRow?.as_of ?? new Date().toISOString()));
   const { results: findings } = await db.prepare("SELECT * FROM findings WHERE run_id = ? AND entity = ? ORDER BY ts").bind(runId, entity).all<Row>();
-  const { results: drafts } = await db.prepare(`SELECT d.*, ${ownerDraftStatusSql("d")} AS status FROM drafts d WHERE d.run_id = ? AND d.entity = ? ORDER BY d.ts`).bind(identity?.email ?? "", identity?.email ?? "", runId, entity).all<Record<string, string>>();
+  const { results: drafts } = await db.prepare(`SELECT d.*, ${ownerDraftStatusSql("d")} AS status FROM drafts d WHERE d.run_id = ? AND d.entity = ? ORDER BY d.ts`).bind(identity?.email ?? "", runId, entity).all<Record<string, string>>();
   const logs = (recordedLogs ?? await bLogs(db, runId)).filter((l) => l.entity === entity);
   const memory = logs.filter((l) => l.kind === "memory").map((l) => l.data);
   const disp = logs.filter((l) => l.kind === "check_disposition").map((l) => l.data);
@@ -404,7 +404,7 @@ export async function bQueuePage(db: Db, opts: { run?: string | null; defaultRun
     LEFT JOIN finding_stats fs ON fs.run_id = e.run_id AND fs.entity = e.entity
     LEFT JOIN top_finding tf ON tf.run_id = e.run_id AND tf.entity = e.entity
     LEFT JOIN draft_stats ds ON ds.run_id = e.run_id AND ds.entity = e.entity
-    WHERE e.run_id = ? ORDER BY critical DESC, pending DESC, findings DESC, e.entity`).bind(runId, runId, identity?.email ?? "", identity?.email ?? "", identity?.email ?? "", identity?.email ?? "", runId, runId).all<Row>();
+    WHERE e.run_id = ? ORDER BY critical DESC, pending DESC, findings DESC, e.entity`).bind(runId, runId, identity?.email ?? "", identity?.email ?? "", runId, runId).all<Row>();
   const logs = await bLogs(db, runId);
   const human = new Set(logs.filter((l) => l.kind === "needs_human").map((l) => l.entity));
   const asOf = localDate(String(run.as_of));

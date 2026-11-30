@@ -291,7 +291,7 @@ ${pending ? `<form hx-post="/approvals/${id}" hx-target="#draft-${id}" hx-swap="
 
 export async function approvalsPage(db: Db, identity?: ReviewerUi): Promise<string> {
   const email = identity?.email;
-  const { results: rows } = await db.prepare(`SELECT d.*, ${ownerDraftStatusSql("d")} AS view_status FROM drafts d ORDER BY CASE view_status WHEN 'pending_approval' THEN 0 WHEN 'snoozed' THEN 1 ELSE 2 END, d.ts LIMIT 200`).bind(email ?? "", email ?? "").all<Record<string, string>>();
+  const { results: rows } = await db.prepare(`SELECT d.*, ${ownerDraftStatusSql("d")} AS view_status FROM drafts d ORDER BY CASE view_status WHEN 'pending_approval' THEN 0 WHEN 'snoozed' THEN 1 ELSE 2 END, d.ts LIMIT 200`).bind(email ?? "").all<Record<string, string>>();
   const results = rows.map(({ view_status, ...d }) => ({ ...d, status: view_status }));
   const n = (s: string) => results.filter((d) => d.status === s).length;
   return layout("Approvals", `${pageHead({ label: "All prototypes · drafts", title: "Approval queue", lede: "Agents only propose. Approve writes the approval and the mock outbox row in one transaction, keyed by the draft hash; the database refuses an outbox row without a matching approval.", aside: `B's deal-by-deal view: <a href="/b/queue">Approval queue</a>` })}
