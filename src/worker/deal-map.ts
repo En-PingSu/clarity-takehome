@@ -25,6 +25,8 @@ const sourceHref = (run: string, entity: string, id: string) => mapHref(run, ent
 const eventDetail = (event: { ts: string; detail: string }) => `${formatDate(event.ts.slice(0, 10))}: ${event.detail}`;
 const checklistDetail = (item: { doc_type: string; status: string; note: string | null }, party?: string) => `${friendlyDocType(item.doc_type)}${party ? ` from ${party}` : ""}: ${item.status}${item.note ? `. ${item.note}` : ""}`;
 
+const emailNode = (id: string, message: { from_name: string; sent_at: string; subject: string; body: string }, run: string, entity: string): MapNode => ({ id, group: "Emails", label: `Email from ${message.from_name.split(" ")[0]}, ${formatDate(message.sent_at.slice(0, 10))}`, href: sourceHref(run, entity, id), title: id, detail: `From ${message.from_name}, ${formatDate(message.sent_at.slice(0, 10))}. ${message.subject}\n\n${message.body}` });
+
 function sourceNode(source: string, run: string, entity: string, nodes: Map<string, MapNode>): string | null {
   const w = bundledWorld();
   if (source === entity) return entity;
@@ -32,7 +34,7 @@ function sourceNode(source: string, run: string, entity: string, nodes: Map<stri
   if (source.startsWith("msg:")) {
     const message = w.message(source);
     if (!message) return null;
-    nodes.set(source, { id: source, group: "Emails", label: `Email from ${message.from_name.split(" ")[0]}, ${formatDate(message.sent_at.slice(0, 10))}`, href: `/runs/${encodeURIComponent(run)}`, title: source });
+    nodes.set(source, emailNode(source, message, run, entity));
     return source;
   }
   if (source.startsWith("doc:")) {
@@ -73,7 +75,7 @@ export async function buildDealMap(db: Db, run: string, entity: string): Promise
   for (const doc of w.documentsOf(deal.deal_id)) { add({ id: `doc:${doc.doc_id}`, group: "Documents and checklist", label: truncate(doc.title), href: sourceHref(run, entity, `doc:${doc.doc_id}`), title: `doc:${doc.doc_id}`, detail: `${formatDate(doc.date)}. ${doc.text}` }); edge(entity, `doc:${doc.doc_id}`, "has"); }
   for (const item of w.checklist(deal.deal_id)) { const id = `checklist:${item.doc_type}:${item.party_id}`; add({ id, group: "Documents and checklist", label: `${friendlyDocType(item.doc_type)} · ${item.status}`, href: sourceHref(run, entity, id), title: `checklist:${deal.deal_id}`, detail: checklistDetail(item, w.party(item.party_id)?.name) }); edge(entity, id, "requires"); }
   for (const message of w.messagesOf(deal.deal_id)) {
-    const id = `msg:${message.msg_id}`; add({ id, group: "Emails", label: `Email from ${message.from_name.split(" ")[0]}, ${formatDate(message.sent_at.slice(0, 10))}`, href: `/runs/${encodeURIComponent(run)}`, title: id });
+    const id = `msg:${message.msg_id}`; add(emailNode(id, message, run, entity));
     const sender = [deal.buyer_id, deal.seller_id].map((party) => w.party(party)).find((party) => party?.email === message.from);
     edge(sender ? `party:${sender.party_id}` : entity, id, sender ? "sent" : "thread");
   }

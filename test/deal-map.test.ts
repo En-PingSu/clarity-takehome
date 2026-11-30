@@ -41,6 +41,10 @@ describe("deal relationship map", () => {
     const page = await (await handle(new Request(`http://x/b/deal-map?run=${RUN}&entity=deal:D-036`), env, noFetch)).text();
     expect(page).toContain('data-node="msg:M-0257"');
     expect(page).toMatch(/data-edge="msg:M-0257 finding:[^"]+"/);
+    const email = bundledWorld().message("msg:M-0257")!;
+    const article = /<article id="source-msg-M-0257">([\s\S]*?)<\/article>/.exec(page)?.[1] ?? "";
+    expect(article).toContain(email.subject.slice(0, 30).replace(/&/g, "&amp;"));
+    expect(page).toMatch(/data-node="msg:M-0257" href="[^"]*#source-msg-M-0257"/);
   });
 
   it("lists every recorded document and checklist item of D-037, including those folded into the map's overflow node", async () => {
