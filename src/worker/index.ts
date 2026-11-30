@@ -3,8 +3,8 @@
  * over the shared D1 tables. Locally with `npm run dev`; deployed as the demo with
  * `wrangler deploy --env demo` (docs/deploy.md). The pages only read recorded runs and
  * never call a model. The one route that can is POST /live/run, behind the demo gate
- * in live.ts (passcode, Turnstile, daily run limit, spend caps); it is off unless
- * LIVE_RUNS is "on" and every secret is set.
+ * in live.ts (passcode, Turnstile, daily run limit, spend caps), and on the demo also
+ * behind a signed-in session; it is off unless LIVE_RUNS is "on" and every secret is set.
  */
 import { decideDraft, draftForOwner, type Decision, type RejectReason } from "../obs/approvals.js";
 import { asDb, type Db } from "../obs/db.js";
