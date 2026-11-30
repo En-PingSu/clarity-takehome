@@ -48,7 +48,7 @@ Run these from the repo root on the branch you deploy.
 
 1. Run `npm ci && npm run check`. It must pass.
 2. **The database.** Done for this deployment: `wrangler.toml` holds the `database_id` of the `clarity-demo` database (`6d6bd372-3162-4960-bb37-0b92337aae07`) under `[[env.demo.d1_databases]]`. For a new deployment on another Cloudflare account, run `npx wrangler d1 create clarity-demo` and replace that `database_id` with the one it prints. The id is not a secret.
-3. **The replay-page cache.** Create the KV namespace once, then copy the printed namespace id into the `PAGE_CACHE` entry under `[[env.demo.kv_namespaces]]` in `wrangler.toml` (replacing its placeholder):
+3. **The replay-page cache.** Done for this deployment: `wrangler.toml` holds the `PAGE_CACHE` namespace id for `clarity-demo-page-cache` (`45761c3b282f4bcea7d198efe649c2f0`) under `[[env.demo.kv_namespaces]]`. For a new deployment on another Cloudflare account, create the KV namespace once and replace that id with the one it prints:
    ```
    npx wrangler kv namespace create PAGE_CACHE --env demo
    ```

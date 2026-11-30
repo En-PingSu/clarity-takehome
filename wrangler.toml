@@ -50,11 +50,10 @@ database_name = "clarity-demo"
 database_id = "6d6bd372-3162-4960-bb37-0b92337aae07"
 migrations_dir = "migrations"
 
-# Create this namespace before the first deploy (docs/deploy.md) and replace the
-# placeholder with the namespace id printed by Wrangler.
+# The id of the demo's page cache; for another account, replace it with the id `npx wrangler kv namespace create PAGE_CACHE --env demo` prints.
 [[env.demo.kv_namespaces]]
 binding = "PAGE_CACHE"
-id = "00000000000000000000000000000000"
+id = "45761c3b282f4bcea7d198efe649c2f0"
 
 # A per-deploy id for the page cache key, so every deploy starts with an empty cache.
 [env.demo.version_metadata]
