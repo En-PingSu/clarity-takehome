@@ -164,6 +164,9 @@ describe("site header sign-in state", () => {
     const home = await (await as("a@example.test")).get("/");
     expect(home).toContain('Signed in as <code>a@example.test</code> · <a href="/signout">Sign out</a>');
     expect(home).not.toContain(">Sign in</a>");
+    const visitor = await as("a@example.test");
+    for (const path of ["/approvals", "/b/queue"]) expect((await visitor.get(path)).split("Signed in as").length - 1).toBe(1);
+    expect(await visitor.get("/approvals")).toContain("Reset my decisions");
   });
 
   it("leaves the header without sign-in when sign-in is not declared", async () => {

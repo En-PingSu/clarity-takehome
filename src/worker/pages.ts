@@ -295,7 +295,7 @@ export async function approvalsPage(db: Db, identity?: ReviewerUi): Promise<stri
   const results = rows.map(({ view_status, ...d }) => ({ ...d, status: view_status }));
   const n = (s: string) => results.filter((d) => d.status === s).length;
   return layout("Approvals", `${pageHead({ label: "All prototypes · drafts", title: "Approval queue", lede: "Agents only propose. Approve writes the approval and the mock outbox row in one transaction, keyed by the draft hash; the database refuses an outbox row without a matching approval.", aside: `B's deal-by-deal view: <a href="/b/queue">Approval queue</a>` })}
-${identity?.email ? `<p class="small muted">Signed in as <code>${esc(identity.email)}</code> · <a href="/signout">Sign out</a></p><form method="post" action="/approvals/reset"><button class="btn"><span>Reset my decisions</span></button></form>` : ""}
+${identity?.email ? `<form method="post" action="/approvals/reset"><button class="btn"><span>Reset my decisions</span></button></form>` : ""}
 ${results.length ? stats([stat(String(n("pending_approval")), "Awaiting a human", n("pending_approval") ? "warn" : "good"), stat(String(n("snoozed")), "Snoozed"), stat(String(results.length - n("pending_approval") - n("snoozed")), "Decided"), stat(String(results.length), "Drafts shown (up to 200)")]) : ""}
 <div class="section" style="max-width:920px">${results.map((d) => draftCard(d, "", identity)).join("") || emptyState("No drafts yet.")}</div>`, { htmx: true, nav: "approvals" });
 }
