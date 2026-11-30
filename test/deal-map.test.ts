@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildDealMap } from "../src/worker/deal-map.js";
+import { buildDealMap, dealMapPage } from "../src/worker/deal-map.js";
 import { handle, type Env } from "../src/worker/index.js";
 import { MockModelClient } from "../src/prototypes/proto-b/mock-client.js";
 import { bundledWorld } from "../src/world/bundled.js";
@@ -31,14 +31,24 @@ describe("deal relationship map", () => {
     expect(page).toContain(`href="/b/queue?run=${RUN}&amp;entity=deal%3AD-034"`);
     expect(page).toContain("Back to this deal in the queue");
     // Demo run d5400a: D-034, D-001 and D-037 are critical with a pending draft; by recorded deadline
-    // (deals.json: Dec 1, Dec 2, Dec 10) D-034 leads the list. The last deal is the clear D-016 (closes Dec 16).
+    // (deals.json: Dec 1, Dec 2, Dec 10) D-034 leads the list. The last deal is the clear D-018, which is closed and so has no open deadline.
     const options = [...page.matchAll(/<option value="([^"]+)"[^>]*>([^<]+)<\/option>/g)].map((m) => ({ entity: m[1], label: m[2] }));
     expect(options.slice(0, 3).map((o) => o.entity)).toEqual(["deal:D-034", "deal:D-001", "deal:D-037"]);
     expect(options[0].label).toBe("D-034 Quorbit Space Systems, Inc. · critical · ROFR deadline near");
-    expect(options.at(-1)!.entity).toBe("deal:D-016");
-    expect(options.at(-1)!.label).toMatch(/^D-016 [^·]+ · clear$/);
-    expect(page).toMatch(new RegExp(`href="/b/deal-map\\?run=${RUN}&amp;entity=deal%3AD-016"[^>]*><span>Previous</span>`));
+    expect(options.at(-1)!.entity).toBe("deal:D-018");
+    expect(options.at(-1)!.label).toMatch(/^D-018 [^·]+ · clear$/);
+    expect(page).toMatch(new RegExp(`href="/b/deal-map\\?run=${RUN}&amp;entity=deal%3AD-018"[^>]*><span>Previous</span>`));
     expect(page).toMatch(new RegExp(`href="/b/deal-map\\?run=${RUN}&amp;entity=deal%3AD-001"[^>]*><span>Next</span>`));
+  });
+
+  it("orders the picker by the reviewer's own draft decisions, as the approval queue does", async () => {
+    const { db } = await demo();
+    const draft = (await db.prepare("SELECT draft_id FROM drafts WHERE run_id = ? AND entity = 'deal:D-034'").bind(RUN).first<{ draft_id: string }>())!;
+    await db.prepare("INSERT INTO approvals (approval_id, draft_id, draft_hash, decision, reviewer, sent_hash, reason_code, decided_at, owner_email) VALUES ('a-1', ?, 'h', 'approve', 'Reviewer One', 'h', 'not_needed', 't', 'reviewer@example.com')").bind(draft.draft_id).run();
+    const options = (page: string) => [...page.matchAll(/<option value="([^"]+)"[^>]*>/g)].map((m) => m[1]);
+    // Once D-034's only draft is approved it has no pending draft, so it falls behind the critical deals that still wait: D-001 and D-037.
+    expect(options(await dealMapPage(db, { run: RUN, entity: "deal:D-034", email: "reviewer@example.com" })).slice(0, 3)).toEqual(["deal:D-001", "deal:D-037", "deal:D-034"]);
+    expect(options(await dealMapPage(db, { run: RUN, entity: "deal:D-034" })).slice(0, 3)).toEqual(["deal:D-034", "deal:D-001", "deal:D-037"]);
   });
 
   it("falls back to the default D-037 map when the entity parameter is empty", async () => {

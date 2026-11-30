@@ -363,24 +363,9 @@ export function filterQueueItems(items: QueueItem[], filters: QueueFilters = {})
   });
 }
 
-/** The queue only exposes replay-safe visible-test and live B runs. */
-export async function queueRunExists(db: Db, runId: string): Promise<boolean> {
-  const row = await db.prepare("SELECT system, split FROM runs WHERE run_id = ?").bind(runId).first<{ system: string; split: string | null }>();
-  return row?.system === "B" && row.split !== "holdout";
-}
-
-/** Neutral wording for a shared demo: a newer live run may belong to another visitor. */
-export const newerLiveRunNotice = (when: string, href: string) => alert("info", `A newer live run from ${esc(runTimestamp(when))} is available. <a href="${esc(href)}">View it</a>.`);
-
-export async function bQueuePage(db: Db, opts: { run?: string | null; defaultRunId?: string | null; entity?: string | null; tour?: string | null } & QueueFilters = {}, identity?: ReviewerUi): Promise<string> {
-  // Queue entries are real B runs only: scripted mock checks remain trace-only.
-  const queueRuns = (await bRuns(db, 100)).filter((candidate) => candidate.system === "B" && candidate.split !== "holdout");
-  const requested = opts.run ? await latestBRun(db, opts.run) : null;
-  const run = opts.run ? (requested?.system === "B" && requested.split !== "holdout" ? requested : null) : queueRuns[0] ?? null;
-  if (!run && !opts.run) return layout("B approval queue", `${pageHead({ label: agentName("B"), title: "Approval queue" })}${emptyState(`No B runs loaded. Run B, then <code>npm run db:load</code>.`)}`, { nav: "queue" });
-  if (!run) return layout("Not found", `${pageHead({ label: "404", title: "No such run" })}<p class="muted">Choose a recorded visible-test or live run from the <a href="/b/queue">approval queue</a>.</p>`, { nav: "queue" });
-  const runId = String(run.run_id);
-  const identities = await runIdentities(db);
+/** The queue's per-deal urgency inputs for one run, as seen by the given reviewer. */
+export async function queueItems(db: Db, runId: string, runAsOf: string, email?: string, recordedLogs?: { entity: string; kind: string; data: Record<string, unknown> }[]): Promise<QueueItem[]> {
+  const logs = recordedLogs ?? await bLogs(db, runId, "memory");
   const { results: ents } = await db.prepare(`WITH finding_stats AS (
       SELECT run_id, entity,
         COUNT(*) AS findings,
@@ -404,18 +389,39 @@ export async function bQueuePage(db: Db, opts: { run?: string | null; defaultRun
     LEFT JOIN finding_stats fs ON fs.run_id = e.run_id AND fs.entity = e.entity
     LEFT JOIN top_finding tf ON tf.run_id = e.run_id AND tf.entity = e.entity
     LEFT JOIN draft_stats ds ON ds.run_id = e.run_id AND ds.entity = e.entity
-    WHERE e.run_id = ? ORDER BY critical DESC, pending DESC, findings DESC, e.entity`).bind(runId, runId, identity?.email ?? "", identity?.email ?? "", runId, runId).all<Row>();
-  const logs = await bLogs(db, runId);
+    WHERE e.run_id = ? ORDER BY critical DESC, pending DESC, findings DESC, e.entity`).bind(runId, runId, email ?? "", email ?? "", runId, runId).all<Row>();
   const human = new Set(logs.filter((l) => l.kind === "needs_human").map((l) => l.entity));
-  const asOf = localDate(String(run.as_of));
+  const asOf = localDate(runAsOf);
   const w = bundledWorld();
-  const all = ents.map((e) => {
+  return ents.map((e) => {
     const id = String(e.entity).replace("deal:", "");
     const deal = w.deal(String(e.entity));
     const issuer = deal ? w.issuer(deal.issuer_id)?.name ?? "" : "";
     const deadline = findingDeadline(e.top_rationale ? String(e.top_rationale) : null, dealDeadline(deal, logs.filter((l) => l.entity === String(e.entity) && l.kind === "memory").map((l) => l.data)), asOf);
     return { entity: String(e.entity), status: String(e.status), draft_statuses: e.draft_statuses ? String(e.draft_statuses).split(",") : [], pending: Number(e.pending), findings: Number(e.findings), critical: Number(e.critical), top_severity: e.top_severity ? String(e.top_severity) : null, top_issue: e.top_issue ? String(e.top_issue) : null, deal: id, issuer, deadline: deadline?.date ?? null, deadline_label: deadline ? deadlineCountdown(deadline, asOf, Number(e.findings) > 0) : null, needs_human: human.has(String(e.entity)) };
   });
+}
+
+/** The queue only exposes replay-safe visible-test and live B runs. */
+export async function queueRunExists(db: Db, runId: string): Promise<boolean> {
+  const row = await db.prepare("SELECT system, split FROM runs WHERE run_id = ?").bind(runId).first<{ system: string; split: string | null }>();
+  return row?.system === "B" && row.split !== "holdout";
+}
+
+/** Neutral wording for a shared demo: a newer live run may belong to another visitor. */
+export const newerLiveRunNotice = (when: string, href: string) => alert("info", `A newer live run from ${esc(runTimestamp(when))} is available. <a href="${esc(href)}">View it</a>.`);
+
+export async function bQueuePage(db: Db, opts: { run?: string | null; defaultRunId?: string | null; entity?: string | null; tour?: string | null } & QueueFilters = {}, identity?: ReviewerUi): Promise<string> {
+  // Queue entries are real B runs only: scripted mock checks remain trace-only.
+  const queueRuns = (await bRuns(db, 100)).filter((candidate) => candidate.system === "B" && candidate.split !== "holdout");
+  const requested = opts.run ? await latestBRun(db, opts.run) : null;
+  const run = opts.run ? (requested?.system === "B" && requested.split !== "holdout" ? requested : null) : queueRuns[0] ?? null;
+  if (!run && !opts.run) return layout("B approval queue", `${pageHead({ label: agentName("B"), title: "Approval queue" })}${emptyState(`No B runs loaded. Run B, then <code>npm run db:load</code>.`)}`, { nav: "queue" });
+  if (!run) return layout("Not found", `${pageHead({ label: "404", title: "No such run" })}<p class="muted">Choose a recorded visible-test or live run from the <a href="/b/queue">approval queue</a>.</p>`, { nav: "queue" });
+  const runId = String(run.run_id);
+  const identities = await runIdentities(db);
+  const logs = await bLogs(db, runId);
+  const all = await queueItems(db, runId, String(run.as_of), identity?.email, logs);
   const shown = filterQueueItems(all, opts);
   const critical = shown.find((e) => e.top_severity === "critical") ?? all.find((e) => e.top_severity === "critical");
   const tourDeal = all.find((e) => e.entity === "deal:D-037")?.entity ?? critical?.entity;

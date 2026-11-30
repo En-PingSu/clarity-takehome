@@ -34,7 +34,7 @@ describe("seeded replay page read budgets", () => {
     "/": 50,
     "/b/queue": 600,
     "/b/queue?entity=deal%3AD-037": 600,
-    "/b/deal-map": 50,
+    "/b/deal-map": 100,
     "/b": 1_500,
     "/monitor": 1_200,
     "/runs": 100,

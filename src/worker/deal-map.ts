@@ -6,6 +6,7 @@ import { esc } from "../scorer/html.js";
 import { issueLabel } from "../issue-labels.js";
 import { formatDate, formatEvidenceSource } from "./queue-format.js";
 import { layout, linkBtn, pageHead, type LayoutOpts } from "./ui.js";
+import { filterQueueItems, queueItems } from "./proto-b-pages.js";
 
 type Group = "People and parties" | "Documents and checklist" | "Emails" | "Events and deadlines" | "Findings" | "Policy clauses";
 export interface MapNode { id: string; group: Group; label: string; href: string; title: string; severity?: string; detail?: string; summary?: string }
@@ -195,35 +196,12 @@ export function renderDealMap(map: DealMap, run: string, entity: string, control
 
 interface PickerDeal { entity: string; label: string }
 
-async function pickerDeals(db: Db, run: string): Promise<PickerDeal[]> {
-  const { results } = await db.prepare(`WITH finding_stats AS (
-      SELECT entity, COUNT(*) AS findings FROM findings WHERE run_id = ? GROUP BY entity
-    ), top_finding AS (
-      SELECT entity, severity, issue_type FROM (
-        SELECT entity, severity, issue_type, ROW_NUMBER() OVER (PARTITION BY entity ORDER BY
-          CASE severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 WHEN 'low' THEN 3 ELSE 4 END, ts) AS position
-        FROM findings WHERE run_id = ?
-      ) WHERE position = 1
-    ), draft_stats AS (
-      SELECT entity, SUM(status = 'pending_approval') AS pending FROM drafts WHERE run_id = ? GROUP BY entity
-    )
-    SELECT e.entity, COALESCE(fs.findings, 0) AS findings, COALESCE(ds.pending, 0) AS pending, tf.severity, tf.issue_type
-    FROM entity_runs e LEFT JOIN finding_stats fs ON fs.entity = e.entity LEFT JOIN top_finding tf ON tf.entity = e.entity LEFT JOIN draft_stats ds ON ds.entity = e.entity
-    WHERE e.run_id = ? AND e.entity LIKE 'deal:%'`).bind(run, run, run, run).all<{ entity: string; findings: number; pending: number; severity: string | null; issue_type: string | null }>();
-  const w = bundledWorld();
-  return results.sort((a, b) => {
-    const rank = (severity: string | null) => { const value = ["critical", "high", "medium", "low"].indexOf(String(severity)); return value < 0 ? 99 : value; };
-    const deadline = (entity: string) => {
-      const deal = w.deal(entity);
-      return deal?.stage === "stn_signed" || deal?.stage === "rofr" ? deal.rofr_deadline_recorded ?? "9999" : deal?.target_close_date ?? "9999";
-    };
-    return rank(a.severity) - rank(b.severity) || Number(b.pending) - Number(a.pending) || deadline(a.entity).localeCompare(deadline(b.entity)) || a.entity.localeCompare(b.entity);
-  }).map((row) => {
-    const deal = w.deal(row.entity);
-    const issuer = deal ? w.issuer(deal.issuer_id)?.name ?? "Issuer" : "Issuer";
-    const urgency = row.severity ?? (Number(row.pending) ? "awaiting approval" : "clear");
-    return { entity: row.entity, label: [`${row.entity.slice(5)} ${issuer}`, urgency, row.issue_type && issueLabel(row.issue_type)].filter(Boolean).join(" · ") };
-  });
+async function pickerDeals(db: Db, run: { run_id: string; as_of: string }, email?: string): Promise<PickerDeal[]> {
+  const items = await queueItems(db, run.run_id, run.as_of, email);
+  return filterQueueItems(items.filter((item) => item.entity.startsWith("deal:"))).map((item) => ({
+    entity: item.entity,
+    label: [`${item.deal}${item.issuer ? ` ${item.issuer}` : ""}`, item.top_severity ?? (item.pending ? "awaiting approval" : "clear"), item.top_issue && issueLabel(item.top_issue)].filter(Boolean).join(" · "),
+  }));
 }
 
 function picker(run: string, deals: PickerDeal[], entity: string): string {
@@ -234,10 +212,10 @@ function picker(run: string, deals: PickerDeal[], entity: string): string {
   return `<section class="panel map-picker" aria-label="Choose a deal"><form method="get" action="/b/deal-map" class="row"><input type="hidden" name="run" value="${esc(run)}"><label class="field"><span>Deal</span><select name="entity" aria-label="Choose a deal">${deals.map((deal) => `<option value="${esc(deal.entity)}"${deal.entity === entity ? " selected" : ""}>${esc(deal.label)}</option>`).join("")}</select></label><button class="btn teal"><span>Go</span></button></form><div class="row map-picker-links">${step(-1, "Previous")}${step(1, "Next")}${linkBtn(`/b/queue?run=${encodeURIComponent(run)}&entity=${encodeURIComponent(entity)}`, "Back to this deal in the queue")}</div></section>`;
 }
 
-export async function dealMapPage(db: Db, opts: { run?: string | null; entity?: string | null }): Promise<string> {
-  const requested = opts.run ? await db.prepare("SELECT run_id FROM runs WHERE run_id = ?").bind(opts.run).first<{ run_id: string }>() : await db.prepare("SELECT run_id FROM runs WHERE system IN ('B', 'B-mock') ORDER BY CASE system WHEN 'B' THEN 0 ELSE 1 END, started_at DESC LIMIT 1").first<{ run_id: string }>();
+export async function dealMapPage(db: Db, opts: { run?: string | null; entity?: string | null; email?: string }): Promise<string> {
+  const requested = opts.run ? await db.prepare("SELECT run_id, as_of FROM runs WHERE run_id = ?").bind(opts.run).first<{ run_id: string; as_of: string }>() : await db.prepare("SELECT run_id, as_of FROM runs WHERE system IN ('B', 'B-mock') ORDER BY CASE system WHEN 'B' THEN 0 ELSE 1 END, started_at DESC LIMIT 1").first<{ run_id: string; as_of: string }>();
   if (!requested) return layout("Relationship view", `${pageHead({ label: "Relationship view", title: "No run available" })}<p class="muted">Run the deal monitor first to see recorded relationships.</p>`, { nav: "map" } as LayoutOpts);
-  const deals = await pickerDeals(db, requested.run_id);
+  const deals = await pickerDeals(db, requested, opts.email);
   const entity = opts.entity || (deals.find((deal) => deal.entity === "deal:D-037")?.entity ?? deals[0]?.entity ?? `deal:${bundledWorld().deals()[0]?.deal_id}`);
   if (!deals.some((deal) => deal.entity === entity)) return layout("Relationship view", `${pageHead({ label: "Relationship view", title: "Deal not found" })}<p class="muted">Choose a deal from the approval queue.</p>`, { nav: "map" } as LayoutOpts);
   const map = await buildDealMap(db, requested.run_id, entity);
