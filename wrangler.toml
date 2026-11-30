@@ -31,6 +31,10 @@ account_id = "56f040327d270360d070c9ee8b3c39a1"
 workers_dev = true
 preview_urls = false
 
+[env.demo.observability]
+enabled = true
+head_sampling_rate = 1.0
+
 [[env.demo.d1_databases]]
 binding = "DB"
 database_name = "clarity-demo"
@@ -65,6 +69,27 @@ LIVE_AUTH_FAIL_LIMIT = "30"
 # Visitor approval and review decisions per UTC day.
 DAILY_DEMO_WRITE_LIMIT = "300"
 LATENCY_P95_BUDGET_MS = "60000"
+# A separate workers.dev hostname is protected by Access and mints a short-lived
+# signed handoff. Until these are configured, decisions and live runs fail closed.
+SIGNIN_URL = "FILL-IN-https://clarity-takehome-signin.enpingsu555.workers.dev"
+# Optional Cloudflare AI Gateway endpoint, e.g.
+# https://gateway.ai.cloudflare.com/v1/<account-id>/<gateway-name>/anthropic
+# Empty sends live calls directly to Anthropic.
+AI_GATEWAY_URL = ""
 # Secrets (set with `wrangler secret put <NAME> --env demo`; never in this file):
-#   DEMO_PASSCODE, TURNSTILE_SECRET, ANTHROPIC_API_KEY
+#   DEMO_PASSCODE, TURNSTILE_SECRET, ANTHROPIC_API_KEY, SIGNIN_SECRET
 # GIT_SHA is passed at deploy time: `--var GIT_SHA:$(git rev-parse HEAD)`.
+
+[[env.demo.ratelimits]]
+name = "DECISION_RATE_LIMIT"
+namespace_id = "41001"
+  [env.demo.ratelimits.simple]
+  limit = 30
+  period = 60
+
+[[env.demo.ratelimits]]
+name = "PAGE_RATE_LIMIT"
+namespace_id = "41002"
+  [env.demo.ratelimits.simple]
+  limit = 120
+  period = 60

@@ -47,7 +47,7 @@ Run these from the repo root on the branch you deploy.
 1. Run `npm ci && npm run check`. It must pass.
 2. **The database.** Done for this deployment: `wrangler.toml` holds the `database_id` of the `clarity-demo` database (`6d6bd372-3162-4960-bb37-0b92337aae07`) under `[[env.demo.d1_databases]]`. For a new deployment on another Cloudflare account, run `npx wrangler d1 create clarity-demo` and replace that `database_id` with the one it prints. The id is not a secret.
 3. **The Turnstile site key.** Done: `TURNSTILE_SITE_KEY` under `[env.demo.vars]` holds the widget's public site key. If it is ever set back to a `FILL-IN` placeholder, live runs stay off.
-4. **Migrate.** Run `npx wrangler d1 migrations apply clarity-demo --env demo --remote`. It applies `migrations/0001` to `0004`.
+4. **Migrate.** Run `npx wrangler d1 migrations apply clarity-demo --env demo --remote`. It applies `migrations/0001` to `0005`, including the visitor-scoped decision tables. This is additive and is applied to the remote demo D1 before deploying.
 5. **Seed.** Run these two commands:
    ```
    npm run demo:seed -- --out .wrangler/demo-seed.sql
@@ -79,6 +79,20 @@ In a browser, check that:
 - `/` shows the demo banner;
 - `/b/queue`, `/b` and `/b/deal-map` show B's submission run, visible-test repeat 1 (`run-20261129T020312-d5400a`), and `/b/queue` lists its deals, with drafts, findings and citations. They always default to that run, even after live runs; any live B run opens with `?run=<run id>` or from the queue's "Viewing" switcher, and after a live run the default queue shows a notice linking to it.
 
+## Reviewer sign-in (Cloudflare Access)
+
+Workers.dev cannot attach Access directly to the main demo hostname, so this repository deploys a small separate sign-in Worker. The decision controls fail closed until it and the shared secret are configured; replay remains public.
+
+1. Deploy it once: `npx wrangler deploy --config wrangler.signin.toml`. Its hostname is `clarity-takehome-signin.enpingsu555.workers.dev`; copy that HTTPS URL into `SIGNIN_URL` under `[env.demo.vars]`.
+2. In **Access controls > Login methods**, enable **One-time PIN**. In **Access controls > Applications**, create a **Workers** application with destination `clarity-takehome-signin`, then add an **Allow > Everyone** policy using One-time PIN.
+3. Copy the application's **Audience (AUD) tag** into `ACCESS_AUD` in `wrangler.signin.toml`. The signer is fixed to the `shy-hill-62fc.cloudflareaccess.com` team domain and validates the RS256 Access assertion, issuer, audience and expiry.
+4. Set the same long random value as a secret on both Workers (never commit it): `npx wrangler secret put SIGNIN_SECRET --config wrangler.signin.toml`, then `npx wrangler secret put SIGNIN_SECRET --env demo`. Redeploy both Workers after setting their vars.
+5. The sign-in Worker permits only the fixed main-demo origin, issues a two-minute HMAC pass, and the main Worker rejects reused passes before setting its twelve-hour `HttpOnly; Secure; SameSite=Lax` session cookie. `/signout` clears the main cookie and sends the browser to Access logout.
+
+## AI Gateway and Worker observability
+
+`[env.demo]` enables Workers Logs and Traces with 100% head sampling. To route live Anthropic calls through AI Gateway, create a gateway in **AI > AI Gateway**, then set `AI_GATEWAY_URL` to `https://gateway.ai.cloudflare.com/v1/<account-id>/<gateway-name>/anthropic`; leaving it empty uses Anthropic directly. The configured Worker Rate Limiting bindings apply a generous per-email limit to decision and live-run posts and a separate limit to heavier queue pages.
+
 ## 4. Author: secrets (turns live runs on)
 
 Run each command and paste the value into its hidden prompt:
@@ -87,9 +101,10 @@ Run each command and paste the value into its hidden prompt:
 npx wrangler secret put DEMO_PASSCODE --env demo       # a passphrase you choose; share it only with the people who should run live
 npx wrangler secret put TURNSTILE_SECRET --env demo    # the widget's secret key from step 1.3
 npx wrangler secret put ANTHROPIC_API_KEY --env demo   # the key from step 1.4
+npx wrangler secret put SIGNIN_SECRET --env demo       # same value as the sign-in Worker
 ```
 
-Each `secret put` deploys at once, and no redeploy is needed. To check, run `npx wrangler secret list --env demo`. It shows the three names and never the values.
+Each `secret put` deploys at once, and no redeploy is needed. To check, run `npx wrangler secret list --env demo`. It shows names and never values.
 
 ## 5. Smoke test (live)
 

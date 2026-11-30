@@ -67,7 +67,8 @@ function eventStmt(db: Db, run_id: string, ts: string, event: string, span_id: s
     .bind(run_id, ts, event, span_id, entity, JSON.stringify(e), run_id);
 }
 
-export async function decideDraft(db: Db, draftId: string, reviewer: string, d: Decision, now = new Date()): Promise<ApprovalResult> {
+/** In demo scope the seeded draft is never changed; a visitor only sees their own decision. */
+export async function decideDraft(db: Db, draftId: string, reviewer: string, d: Decision, now = new Date(), opts: { ownerEmail?: string } = {}): Promise<ApprovalResult> {
   if (!reviewer.trim()) throw new Error("a named reviewer is required");
   const draft = await db.prepare("SELECT * FROM drafts WHERE draft_id = ?").bind(draftId).first<DraftRow>();
   if (!draft) throw new Error(`no draft ${draftId}`);
@@ -93,25 +94,25 @@ export async function decideDraft(db: Db, draftId: string, reviewer: string, d: 
   const sentHash = sentBody === null ? null : await draftHash({ ...draft, body: sentBody });
 
   const stmts: DbStatement[] = [
-    db.prepare(`INSERT INTO approvals (approval_id, draft_id, draft_hash, decision, reviewer, edited_body, sent_hash, edit_distance, reason_code, snooze_until, decided_at, time_to_decide_ms)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-      .bind(approval_id, draftId, draft.draft_hash, d.decision, reviewer, d.decision === "edit_approve" ? d.edited_body : null, sentHash, distance, reason, snooze, ts, timeToDecide),
-    db.prepare("UPDATE drafts SET status = ? WHERE draft_id = ?").bind(status, draftId),
-    eventStmt(db, draft.run_id, ts, "approval", approval_id, draft.entity, {
+    db.prepare(`INSERT INTO approvals (approval_id, draft_id, draft_hash, decision, reviewer, edited_body, sent_hash, edit_distance, reason_code, snooze_until, decided_at, time_to_decide_ms, owner_email)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .bind(approval_id, draftId, draft.draft_hash, d.decision, reviewer, d.decision === "edit_approve" ? d.edited_body : null, sentHash, distance, reason, snooze, ts, timeToDecide, opts.ownerEmail ?? null),
+    ...(opts.ownerEmail ? [] : [db.prepare("UPDATE drafts SET status = ? WHERE draft_id = ?").bind(status, draftId)]),
+    ...(opts.ownerEmail ? [] : [eventStmt(db, draft.run_id, ts, "approval", approval_id, draft.entity, {
       [A.approvalId]: approval_id, [A.draftId]: draftId, [A.draftHash]: draft.draft_hash, [A.approvalDecision]: d.decision,
       [A.reviewer]: reviewer, [A.sentHash]: sentHash, [A.editDistance]: distance, [A.reasonCode]: reason,
-    }),
+    })]),
   ];
   let outbox_id: string | null = null;
   const audit: AuditEntry[] = [{ ts, actor_type: "human", actor_id: reviewer, action: `draft.${d.decision}`, object_type: "draft", object_id: draftId, run_id: draft.run_id, payload: { approval_id, decision: d, sent_hash: sentHash } }];
   if (sentHash) {
     outbox_id = rid("OB");
     stmts.push(
-      db.prepare(`INSERT INTO outbox (outbox_id, approval_id, draft_id, draft_hash, sent_hash, recipient, created_at, status) VALUES (?, ?, ?, ?, ?, ?, ?, 'mock_sent')`)
-        .bind(outbox_id, approval_id, draftId, draft.draft_hash, sentHash, draft.recipient, ts),
-      eventStmt(db, draft.run_id, ts, "outbox_send", outbox_id, draft.entity, {
+      db.prepare(`INSERT INTO outbox (outbox_id, approval_id, draft_id, draft_hash, sent_hash, recipient, created_at, status, owner_email) VALUES (?, ?, ?, ?, ?, ?, ?, 'mock_sent', ?)`)
+        .bind(outbox_id, approval_id, draftId, draft.draft_hash, sentHash, draft.recipient, ts, opts.ownerEmail ?? null),
+      ...(opts.ownerEmail ? [] : [eventStmt(db, draft.run_id, ts, "outbox_send", outbox_id, draft.entity, {
         [A.outboxId]: outbox_id, [A.approvalId]: approval_id, [A.draftId]: draftId, [A.draftHash]: draft.draft_hash, [A.sentHash]: sentHash, [A.recipient]: draft.recipient,
-      }),
+      })]),
     );
     audit.push({ ts, actor_type: "human", actor_id: reviewer, action: "outbox.mock_send", object_type: "outbox", object_id: outbox_id, run_id: draft.run_id, payload: { approval_id, draft_hash: draft.draft_hash, sent_hash: sentHash } });
   }

@@ -59,18 +59,20 @@ export interface DemoEnv {
   RUN_SPEND_CAP_USD?: string;
   LIVE_AUTH_FAIL_LIMIT?: string;
   DAILY_DEMO_WRITE_LIMIT?: string;
+  /** Optional Cloudflare AI Gateway Anthropic endpoint; empty uses Anthropic directly. */
+  AI_GATEWAY_URL?: string;
   GIT_SHA?: string;
 }
 
 /** What the gate reaches outside the Worker, so tests can count every call. */
 export interface LiveDeps {
   fetch: typeof fetch;
-  modelClient: (apiKey: string) => MessagesClient;
+  modelClient: (apiKey: string, baseURL?: string) => MessagesClient;
 }
 
 export const defaultLiveDeps = (): LiveDeps => ({
   fetch: (input, init) => fetch(input, init),
-  modelClient: (apiKey) => new Anthropic({ apiKey }),
+  modelClient: (apiKey, baseURL) => new Anthropic({ apiKey, ...(baseURL ? { baseURL } : {}) }),
 });
 
 export const LIVE_B_ID = "proto-b";
@@ -160,7 +162,7 @@ export async function liveSpendSince(db: Db, sinceIso: string): Promise<number> 
 const monthStart = (day = utcDay()) => `${day.slice(0, 7)}-01T00:00:00.000Z`;
 
 const page = (title: string, body: string, status: number) =>
-  new Response(layout(title, body, { nav: "live" }), { status, headers: { "content-type": "text/html; charset=utf-8", "x-content-type-options": "nosniff", "cache-control": "no-store" } });
+  new Response(layout(title, body, { nav: "live" }), { status, headers: { "content-type": "text/html; charset=utf-8", "x-content-type-options": "nosniff", "x-frame-options": "DENY", "referrer-policy": "no-referrer", "permissions-policy": "geolocation=(), microphone=(), camera=()", "cache-control": "no-store" } });
 
 const refuse = (status: number, message: string) =>
   page("Live run refused", `${pageHead({ label: "Live run", title: "Live run refused" })}
@@ -256,7 +258,7 @@ export async function liveRun(req: Request, db: Db, env: DemoEnv, deps: LiveDeps
   const proto: Prototype = { ...base, budget: { ...base.budget, max_usd: Math.min(base.budget?.max_usd ?? Infinity, cfg.run_cap_usd) } };
   const run = await runPrototype(proto, {
     world, recorder: new Recorder({ sinks: [new D1Sink(db)] }), entities: [`deal:${dealId}`], split: null,
-    git_sha: env.GIT_SHA?.trim() || "unknown", mode: "live", trigger: "http", client: deps.modelClient(env.ANTHROPIC_API_KEY!),
+    git_sha: env.GIT_SHA?.trim() || "unknown", mode: "live", trigger: "http", client: deps.modelClient(env.ANTHROPIC_API_KEY!, env.AI_GATEWAY_URL?.trim() || undefined),
   });
   return new Response(null, { status: 303, headers: { location: `/runs/${run.run_id}`, "cache-control": "no-store" } });
 }
