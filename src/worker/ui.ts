@@ -258,7 +258,6 @@ export function layout(title: string, body: string, opts: LayoutOpts = {}): stri
   const cur = (k: string) => (opts.nav === k ? ` aria-current="page"` : "");
   const primary = NAV.filter(([k]) => ["how", "queue", "b", "scorecard"].includes(k));
   const secondary = NAV.filter(([k]) => !["how", "queue", "b", "scorecard"].includes(k));
-  const moreOpen = secondary.some(([k]) => opts.nav === k) ? " open" : "";
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)} · ${PRODUCT}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -268,7 +267,7 @@ export function layout(title: string, body: string, opts: LayoutOpts = {}): stri
 <div class="strip"><div class="wrap">Synthetic deals only · pages replay recorded runs with no model calls · nothing is ever sent</div></div>
 <nav class="top" aria-label="Main"><div class="wrap">
 <a class="brand" href="/"${cur("home")}>${PRODUCT}</a>
-<div class="links">${primary.map(([k, href, label]) => `<a href="${href}"${cur(k)}>${label}</a>`).join("")}<details class="nav-more"${moreOpen}><summary>More</summary><div class="nav-more-menu">${secondary.map(([k, href, label]) => `<a href="${href}"${cur(k)}>${label}</a>`).join("")}</div></details></div>
+<div class="links">${primary.map(([k, href, label]) => `<a href="${href}"${cur(k)}>${label}</a>`).join("")}<details class="nav-more"><summary>More</summary><div class="nav-more-menu">${secondary.map(([k, href, label]) => `<a href="${href}"${cur(k)}>${label}</a>`).join("")}</div></details></div>
 <a class="btn on-dark" href="/live"${cur("live")}><span>Live run</span><i aria-hidden="true">→</i></a>
 </div></nav>
 <main id="main" class="wrap">

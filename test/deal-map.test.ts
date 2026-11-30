@@ -37,9 +37,32 @@ describe("deal relationship map", () => {
 
   it("keeps a flagged email that sits beyond the per-group limit", async () => {
     const { db } = await demo();
-    const map = await buildDealMap(db, RUN, "deal:D-036");
-    expect(map!.nodes.map((node) => node.id)).toContain("msg:M-0257");
-    expect(map!.edges).toEqual(expect.arrayContaining([expect.objectContaining({ from: "msg:M-0257", label: "flags" })]));
+    const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
+    const page = await (await handle(new Request(`http://x/b/deal-map?run=${RUN}&entity=deal:D-036`), env, noFetch)).text();
+    expect(page).toContain('data-node="msg:M-0257"');
+    expect(page).toMatch(/data-edge="msg:M-0257 finding:[^"]+"/);
+  });
+
+  it("lists every recorded document and checklist item of D-037, including those folded into the map's overflow node", async () => {
+    const { db } = await demo();
+    const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
+    const page = await (await handle(new Request(`http://x/b/deal-map?run=${RUN}&entity=deal:D-037`), env, noFetch)).text();
+    const world = bundledWorld();
+    const records = [...world.documentsOf("D-037").map((doc) => doc.title), ...world.checklist("D-037").map((item) => item.doc_type.replace(/_/g, " "))];
+    expect(page).toContain('data-node="more:Documents and checklist"');
+    const listed = page.slice(page.indexOf('id="connections"')).toLowerCase();
+    for (const record of records) expect(listed).toContain(record.toLowerCase().slice(0, 20));
+  });
+
+  it("opens the curated demo run by default even when a later B run exists, with the More menu closed", async () => {
+    const { db } = await demo();
+    await db.exec(`CREATE TEMP TABLE later AS SELECT * FROM runs WHERE run_id = '${RUN}'; UPDATE later SET run_id = 'run-later', system = 'B', started_at = '2099-01-01T00:00:00Z'; INSERT INTO runs SELECT * FROM later;`);
+    const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
+    const page = await (await handle(new Request("http://x/b/deal-map"), env, noFetch)).text();
+    expect(page).toContain(`run=${RUN}`);
+    expect(page).not.toContain("run=run-later");
+    expect(page).toMatch(/<details class="nav-more">/);
+    expect(page).not.toMatch(/<details class="nav-more"[^>]*\sopen/);
   });
 
   it("lists each relationship once", async () => {

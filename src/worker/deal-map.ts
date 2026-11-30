@@ -108,31 +108,29 @@ export async function buildDealMap(db: Db, run: string, entity: string): Promise
       if (nextSection) clauses.push({ id: nextId, label: `§${nextSection.section} ${nextSection.heading}`, text: nextSection.text });
     }
   }
-  const visibleNodes = compact(nodes, [...edges.values()]);
-  const visible = new Set(visibleNodes.map((node) => node.id));
-  return { dealLabel, nodes: visibleNodes, edges: [...edges.values()].filter((edge) => visible.has(edge.from) && visible.has(edge.to)), clauses: [...new Map(clauses.map((x) => [x.id, x])).values()] };
+  return { dealLabel, nodes: [...nodes.values()], edges: [...edges.values()], clauses: [...new Map(clauses.map((x) => [x.id, x])).values()] };
 }
 
 /** Retain important graph paths and replace incidental overflow with an honest summary node. */
-function compact(nodes: Map<string, MapNode>, edges: MapEdge[]): MapNode[] {
-  const keep = new Set<string>([...nodes.values()].filter((n) => n.id.startsWith("finding:") || n.id.startsWith("clause:") || edges.some((e) => e.from === n.id && e.to.startsWith("finding:"))).map((n) => n.id));
+function compact(nodes: MapNode[], edges: MapEdge[]): MapNode[] {
+  const keep = new Set<string>(nodes.filter((n) => n.id.startsWith("finding:") || n.id.startsWith("clause:") || edges.some((e) => e.from === n.id && e.to.startsWith("finding:"))).map((n) => n.id));
   const output: MapNode[] = [];
   for (const group of GROUPS) {
-    const groupNodes = [...nodes.values()].filter((node) => node.group === group && !node.id.startsWith("deal:"));
+    const groupNodes = nodes.filter((node) => node.group === group && !node.id.startsWith("deal:"));
     const visible = groupNodes.filter((node) => keep.has(node.id)).concat(groupNodes.filter((node) => !keep.has(node.id)).slice(0, MAX_PER_GROUP));
     const unique = [...new Map(visible.map((node) => [node.id, node])).values()];
     output.push(...unique);
     const hidden = groupNodes.length - unique.length;
     if (hidden > 0) output.push({ id: `more:${group}`, group, label: `+${hidden} more ${group.toLowerCase()}`, href: "#connections", title: `${hidden} grouped nodes` });
   }
-  const deal = [...nodes.values()].find((n) => n.id.startsWith("deal:"));
+  const deal = nodes.find((n) => n.id.startsWith("deal:"));
   return deal ? [deal, ...output] : output;
 }
 
 const ROW = 55, BAND_GAP = 105, PER_ROW = 4;
-function placeNodes(map: DealMap): { position: Map<string, [number, number]>; heads: [Group, number, number][]; height: number } {
+function placeNodes(nodes: MapNode[]): { position: Map<string, [number, number]>; heads: [Group, number, number][]; height: number } {
   const position = new Map<string, [number, number]>(), heads: [Group, number, number][] = [];
-  const members = (group: Group) => map.nodes.filter((n) => n.group === group && !n.id.startsWith("deal:"));
+  const members = (group: Group) => nodes.filter((n) => n.group === group && !n.id.startsWith("deal:"));
   const row = (group: Group, x: number, y: number) => { const list = members(group); heads.push([group, x + ((Math.min(Math.max(list.length, 1), PER_ROW) - 1) * 222) / 2, y]); list.forEach((n, i) => position.set(n.id, [x + (i % PER_ROW) * 222, y + Math.floor(i / PER_ROW) * ROW])); return y + (Math.ceil(Math.max(list.length, 1) / PER_ROW) - 1) * ROW; };
   const column = (group: Group, x: number, y: number) => { const list = members(group); heads.push([group, x, y]); list.forEach((n, i) => position.set(n.id, [x, y + i * ROW])); return y + (Math.max(list.length, 1) - 1) * ROW; };
   const peopleBottom = row("People and parties", 225, 105);
@@ -141,23 +139,26 @@ function placeNodes(map: DealMap): { position: Map<string, [number, number]>; he
   const right = column("Findings", 1015, column("Events and deadlines", 1015, sideTop) + BAND_GAP);
   const policyTop = Math.max(left, right) + BAND_GAP;
   const policyBottom = row("Policy clauses", 225, policyTop);
-  if (map.nodes[0]) position.set(map.nodes[0].id, [560, Math.round((peopleBottom + policyTop) / 2)]);
+  if (nodes[0]) position.set(nodes[0].id, [560, Math.round((peopleBottom + policyTop) / 2)]);
   return { position, heads, height: policyBottom + 60 };
 }
 function nodeLines(label: string) { const words = label.split(" "); const lines: string[] = [""]; for (const word of words) { if (`${lines[lines.length - 1]} ${word}`.trim().length > 24) lines.push(word); else lines[lines.length - 1] = `${lines[lines.length - 1]} ${word}`.trim(); } return lines.slice(0, 2); }
 
 function svg(map: DealMap): string {
-  const { position, heads, height } = placeNodes(map);
+  const nodes = compact(map.nodes, map.edges);
+  const visible = new Set(nodes.map((n) => n.id));
+  const edges = map.edges.filter((e) => visible.has(e.from) && visible.has(e.to));
+  const { position, heads, height } = placeNodes(nodes);
   const drawEdge = (e: MapEdge) => { const a = position.get(e.from), b = position.get(e.to); if (!a || !b) return ""; const x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2; return `<g class="map-edge${e.severity ? ` severity-${esc(e.severity)}` : ""}" data-edge="${esc(`${e.from} ${e.to}`)}"><line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/><text x="${x}" y="${y - 4}" text-anchor="middle">${esc(e.label)}</text></g>`; };
   const drawNode = (n: MapNode) => { const [x, y] = position.get(n.id)!; const lines = nodeLines(n.label); const cx = x - 80, cy = y - 21; return `<a class="map-node${n.id.startsWith("deal:") ? " deal" : ""}${n.severity ? ` severity-${esc(n.severity)}` : ""}" data-node="${esc(n.id)}" href="${esc(n.href)}" title="${esc(n.title)}"><rect x="${cx}" y="${cy}" width="160" height="42"/><text x="${x}" y="${y - (lines.length - 1) * 7}" text-anchor="middle">${lines.map((line, i) => `<tspan x="${x}" dy="${i ? 14 : 0}">${esc(line)}</tspan>`).join("")}</text></a>`; };
-  return `<div class="map-scroll" tabindex="0"><svg class="deal-map-svg" viewBox="0 0 1120 ${height}" role="img" aria-labelledby="map-title map-desc"><title id="map-title">Connections for ${esc(map.dealLabel)}</title><desc id="map-desc">A relationship map. Use the Connections list below for the complete text equivalent.</desc>${heads.map(([g, x, y]) => `<text class="map-group" x="${x}" y="${y - 42}" text-anchor="middle">${esc(g)}</text>`).join("")}${map.edges.map(drawEdge).join("")}${map.nodes.map(drawNode).join("")}</svg></div>`;
+  return `<div class="map-scroll" tabindex="0"><svg class="deal-map-svg" viewBox="0 0 1120 ${height}" role="img" aria-labelledby="map-title map-desc"><title id="map-title">Connections for ${esc(map.dealLabel)}</title><desc id="map-desc">A relationship map. Use the Connections list below for the complete text equivalent.</desc>${heads.map(([g, x, y]) => `<text class="map-group" x="${x}" y="${y - 42}" text-anchor="middle">${esc(g)}</text>`).join("")}${edges.map(drawEdge).join("")}${nodes.map(drawNode).join("")}</svg></div>`;
 }
 
 export function renderDealMap(map: DealMap, run: string, entity: string): string {
   const node = new Map(map.nodes.map((n) => [n.id, n]));
   const connectionRows = map.edges.map((e) => `<tr class="${e.severity ? `severity-${esc(e.severity)}` : ""}"><td>${esc(node.get(e.from)?.label ?? "Deal")}</td><td>${esc(e.label)}</td><td>${esc(node.get(e.to)?.label ?? "Source")}</td></tr>`).join("");
   const sourceItems = map.nodes.filter((n) => n.detail).map((n) => `<article id="${esc(anchorId(n.id))}"><h3>${esc(n.label)}</h3><p class="small-clause">${esc(n.detail!)}</p></article>`).join("");
-  const sources = sourceItems ? `<section class="panel map-policy" id="sources"><div class="panel-head"><h2>Sources</h2><span class="small muted">Recorded deal records shown on the map</span></div><div class="pad stack">${sourceItems}</div></section>` : "";
+  const sources = sourceItems ? `<section class="panel map-policy" id="sources"><div class="panel-head"><h2>Sources</h2><span class="small muted">Recorded deal records</span></div><div class="pad stack">${sourceItems}</div></section>` : "";
   const policy = map.clauses.length ? `<section class="panel map-policy" id="issuer-policy"><div class="panel-head"><h2>Cited policy text</h2><span class="small muted">One linked clause out</span></div><div class="pad stack">${map.clauses.map((clause) => `<article id="${esc(clause.id)}"><h3>${esc(clause.label)}</h3><p class="small-clause">${esc(clause.text)}</p></article>`).join("")}</div></section>` : "";
   return `${pageHead({ label: "Relationship view", title: map.dealLabel, lede: "A display of the recorded deal, its sources and the policy clauses the agent cited.", aside: linkBtn(`/b/queue?run=${encodeURIComponent(run)}&entity=${encodeURIComponent(entity)}`, "Back to approval queue") })}<div class="map-content">
 <section class="panel deal-map-panel"><div class="pad"><div class="legend" aria-label="Map legend"><span><i class="map-dot deal"></i>Selected deal</span><span><i class="map-dot finding"></i>Finding path</span><span><i class="map-dot"></i>Recorded relationship</span><span class="muted">Select a node to open its source</span></div>${svg(map)}</div></section>
