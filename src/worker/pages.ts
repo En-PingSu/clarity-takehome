@@ -268,7 +268,8 @@ ${message ? `<p class="${ok}" role="status" style="margin:0">${esc(message)}</p>
 ${identity?.disabledNote ? `<p class="small muted">${esc(identity.disabledNote)}${identity.signIn ? ` <a href="${esc(identity.signIn)}">Sign in with your email</a>.` : ""}</p>` : ""}
 ${pending ? `<form hx-post="/approvals/${id}" hx-target="#draft-${id}" hx-swap="outerHTML" class="stack" style="gap:10px">
 <label class="field"><span class="sr-only">Draft body (edit before approving with edits)</span><textarea name="edited_body">${esc(d.body)}</textarea></label>
-<div class="row"><button class="btn teal" name="decision" value="approve"${identity && !identity.email ? " disabled" : ""}><span>Approve</span><i aria-hidden="true">→</i></button>
+<div class="row">${identity ? "" : `<label class="field" style="flex:1 1 220px"><span class="sr-only">Reviewer name</span><input name="reviewer" placeholder="Your name (required)" required autocomplete="name"></label>
+`}<button class="btn teal" name="decision" value="approve"${identity && !identity.email ? " disabled" : ""}><span>Approve</span><i aria-hidden="true">→</i></button>
 <button class="btn" name="decision" value="edit_approve"${identity && !identity.email ? " disabled" : ""}><span>Approve with edits</span></button></div>
 <div class="row"><label><span class="sr-only">Reject reason</span><select name="reason_code">${REJECT_REASONS.map((r) => `<option value="${r}" title="${r}">${formatRejectReason(r)}</option>`).join("")}</select></label>
 <button class="btn danger" name="decision" value="reject"${identity && !identity.email ? " disabled" : ""}><span>Reject</span></button>
@@ -279,7 +280,8 @@ ${pending ? `<form hx-post="/approvals/${id}" hx-target="#draft-${id}" hx-swap="
 
 export async function approvalsPage(db: Db, identity?: ReviewerUi): Promise<string> {
   const email = identity?.email;
-  const { results } = await db.prepare(`SELECT d.*, ${ownerDraftStatusSql("d")} AS status FROM drafts d ORDER BY CASE status WHEN 'pending_approval' THEN 0 WHEN 'snoozed' THEN 1 ELSE 2 END, d.ts LIMIT 200`).bind(email ?? "").all<Record<string, string>>();
+  const { results: rows } = await db.prepare(`SELECT d.*, ${ownerDraftStatusSql("d")} AS view_status FROM drafts d ORDER BY CASE view_status WHEN 'pending_approval' THEN 0 WHEN 'snoozed' THEN 1 ELSE 2 END, d.ts LIMIT 200`).bind(email ?? "").all<Record<string, string>>();
+  const results = rows.map(({ view_status, ...d }) => ({ ...d, status: view_status }));
   const n = (s: string) => results.filter((d) => d.status === s).length;
   return layout("Approvals", `${pageHead({ label: "All prototypes · drafts", title: "Approval queue", lede: "Agents only propose. Approve writes the approval and the mock outbox row in one transaction, keyed by the draft hash; the database refuses an outbox row without a matching approval.", aside: `B's deal-by-deal view: <a href="/b/queue">Approval queue</a>` })}
 ${identity?.email ? `<p class="small muted">Signed in as <code>${esc(identity.email)}</code> · <a href="/signout">Sign out</a></p><form method="post" action="/approvals/reset"><button class="btn"><span>Reset my decisions</span></button></form>` : ""}

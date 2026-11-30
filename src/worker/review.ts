@@ -64,10 +64,11 @@ ${findings.map((f) => `<div class="evidence"><span class="src">Evidence · ${esc
 <p class="small muted" style="margin:0">Model <code>${esc(d.model)}</code> · prompt <code>${esc(d.prompt_version)}</code>${d.verifier_passed === 0 ? ` · <span class="bad">verifier dropped a finding</span>` : ""}${d.supersedes ? ` · supersedes <code>${esc(d.supersedes)}</code>` : ""}</p>
 ${message ? `<p class="${/^Not recorded/.test(message) ? "bad" : "ok"}" role="status" style="margin:0">${esc(message)}</p>` : ""}
 ${identity?.disabledNote ? `<p class="small muted">${esc(identity.disabledNote)}${identity.signIn ? ` <a href="${esc(identity.signIn)}">Sign in with your email</a>.` : ""}</p>` : ""}
-<form hx-post="/review/${id}" hx-target="#dec-${id}" hx-swap="outerHTML" class="row" style="border-top:1px solid var(--line);padding-top:12px"${identity?.email ? "" : " aria-disabled=\"true\""}>
-<label><span class="sr-only">Action</span><select name="action">${OVERRIDE_ACTIONS.map((a) => `<option${a === d.action ? " selected" : ""}>${a}</option>`).join("")}</select></label>
+<form hx-post="/review/${id}" hx-target="#dec-${id}" hx-swap="outerHTML" class="row" style="border-top:1px solid var(--line);padding-top:12px"${identity && !identity.email ? " aria-disabled=\"true\"" : ""}>
+${identity ? "" : `<label style="flex:1 1 200px"><span class="sr-only">Reviewer</span><input name="reviewer" placeholder="Reviewer (registered principal)" required style="width:100%"></label>
+`}<label><span class="sr-only">Action</span><select name="action">${OVERRIDE_ACTIONS.map((a) => `<option${a === d.action ? " selected" : ""}>${a}</option>`).join("")}</select></label>
 <label style="flex:2 1 240px"><span class="sr-only">Rationale</span><input name="rationale" placeholder="Rationale (required)" required style="width:100%"></label>
-<button class="btn teal"${identity?.email ? "" : " disabled"}><span>Record override</span><i aria-hidden="true">→</i></button>
+<button class="btn teal"${identity && !identity.email ? " disabled" : ""}><span>Record override</span><i aria-hidden="true">→</i></button>
 </form></div></article>`;
 }
 

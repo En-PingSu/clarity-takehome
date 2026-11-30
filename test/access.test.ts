@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { accessIdentity } from "../src/worker/access.js";
 import { handle, type Env } from "../src/worker/index.js";
 import { randomNonce, signIdentity, type TokenType } from "../src/worker/auth.js";
-import { freshDb, runToBundle } from "./helpers.js";
+import { freshDb, runToBundle, world } from "./helpers.js";
 import { BASELINE } from "../src/baseline/rules.js";
 import { D1Sink } from "../src/obs/recorder.js";
 
@@ -26,7 +26,8 @@ describe("Cloudflare Access assertions", () => {
     await expect(verify(good.token)).resolves.toEqual({ state: "authenticated", identity: { email: "reviewer@example.test" } });
     await expect(verify((await assertion({ aud: ["other"] })).token)).resolves.toMatchObject({ state: "unauthenticated" });
     await expect(verify((await assertion({ exp: Math.floor(Date.now() / 1000) - 1 })).token)).resolves.toMatchObject({ state: "unauthenticated" });
-    await expect(verify(good.token.slice(0, -1) + (good.token.endsWith("a") ? "b" : "a"))).resolves.toMatchObject({ state: "unauthenticated" });
+    const corrupted = await assertion({}, true);
+    await expect(verify(corrupted.token, corrupted.publicKey)).resolves.toMatchObject({ state: "unauthenticated" });
   });
 });
 
@@ -81,6 +82,37 @@ describe("demo decision isolation", () => {
     expect((await a.post("/approvals/reset")).status).toBe(200);
     expect(await a.queue()).toContain("Awaiting approval");
     expect(await a.get("/approvals")).not.toContain("Approved / sent");
+  });
+});
+
+describe("local mode without sign-in", () => {
+  it("lets a named local reviewer decide drafts and override decisions from the rendered forms", async () => {
+    const db = freshDb();
+    await runToBundle(BASELINE, ["deal:D-001"], [new D1Sink(db)]);
+    const draft = (await db.prepare("SELECT draft_id FROM drafts LIMIT 1").first<{ draft_id: string }>())!;
+    const env = { DB: db } as Env;
+    const approvals = await (await handle(new Request("http://x/approvals"), env)).text();
+    expect(approvals).toMatch(/<input name="reviewer"[^>]*required/);
+    expect(approvals).not.toMatch(/value="approve" disabled/);
+    expect(await (await handle(new Request("http://x/b/queue"), env)).text()).not.toContain("Sign in with your email");
+    const posted = await (await handle(new Request(`http://x/approvals/${draft.draft_id}`, { method: "POST", body: new URLSearchParams({ decision: "approve", reviewer: "Local Reviewer" }) }), env)).text();
+    expect(posted).toContain("approve recorded");
+  });
+});
+
+describe("per-visitor approval order", () => {
+  it("moves a visitor's decided draft below their pending drafts", async () => {
+    const db = freshDb();
+    await runToBundle(BASELINE, world.deals().map((d) => `deal:${d.deal_id}`), [new D1Sink(db)]);
+    const { results } = await db.prepare("SELECT draft_id FROM drafts ORDER BY ts").all<{ draft_id: string }>();
+    expect(results.length).toBeGreaterThan(1);
+    const first = results[0].draft_id;
+    const env = { DB: db, DEMO_MODE: "1", SIGNIN_URL: "https://signin.example.test", SIGNIN_SECRET: secret } as Env;
+    const cookie = `clarity_session=${await token("session", "a@example.test")}`;
+    await handle(new Request(`http://x/approvals/${first}`, { method: "POST", headers: { cookie, origin: "http://x" }, body: new URLSearchParams({ decision: "approve" }) }), env);
+    const page = await (await handle(new Request("http://x/approvals", { headers: { cookie } }), env)).text();
+    const order = [...page.matchAll(/id="draft-([\w-]+)"/g)].map((m) => m[1]);
+    expect(order.at(-1)).toBe(first);
   });
 });
 
