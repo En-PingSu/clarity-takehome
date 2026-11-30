@@ -30,6 +30,7 @@ describe("deal relationship map", () => {
     expect(page).toContain('value="deal:D-034" selected');
     expect(page).toContain(`href="/b/queue?run=${RUN}&amp;entity=deal%3AD-034"`);
     expect(page).toContain("Back to this deal in the queue");
+    expect(page).not.toContain("Back to approval queue");
     // Demo run d5400a: D-034, D-001 and D-037 are critical with a pending draft; by recorded deadline
     // (deals.json: Dec 1, Dec 2, Dec 10) D-034 leads the list. The last deal is the clear D-018, which is closed and so has no open deadline.
     const options = [...page.matchAll(/<option value="([^"]+)"[^>]*>([^<]+)<\/option>/g)].map((m) => ({ entity: m[1], label: m[2] }));
@@ -37,7 +38,7 @@ describe("deal relationship map", () => {
     expect(options[0].label).toBe("D-034 Quorbit Space Systems, Inc. · critical · ROFR deadline near");
     expect(options.at(-1)!.entity).toBe("deal:D-018");
     expect(options.at(-1)!.label).toMatch(/^D-018 [^·]+ · clear$/);
-    expect(page).toMatch(new RegExp(`href="/b/deal-map\\?run=${RUN}&amp;entity=deal%3AD-018"[^>]*><span>Previous</span>`));
+    expect(page).toMatch(new RegExp(`href="/b/deal-map\\?run=${RUN}&amp;entity=deal%3AD-018"[^>]*><i class="map-picker-back" aria-hidden="true">←</i><span>Previous</span>`));
     expect(page).toMatch(new RegExp(`href="/b/deal-map\\?run=${RUN}&amp;entity=deal%3AD-001"[^>]*><span>Next</span>`));
   });
 

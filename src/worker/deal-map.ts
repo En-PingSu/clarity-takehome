@@ -187,7 +187,7 @@ export function renderDealMap(map: DealMap, run: string, entity: string, control
   const sourceItems = sourceNodes.map((n) => `<details class="map-source" id="${esc(anchorId(n.id))}"><summary><b>${esc(n.label)}</b><span class="small muted">${esc(n.summary ?? n.group)}</span></summary><p class="small-clause">${esc(n.detail!)}</p></details>`).join("");
   const sources = sourceItems ? `<details class="panel map-sources" id="sources"><summary><b>Sources (${sourceNodes.length})</b><span class="small muted">Recorded deal records</span></summary><div class="pad stack">${sourceItems}</div></details>` : "";
   const policy = map.clauses.length ? `<section class="panel map-policy" id="issuer-policy"><div class="panel-head"><h2>Cited policy text</h2><span class="small muted">One linked clause out</span></div><div class="pad stack">${map.clauses.map((clause) => `<article id="${esc(clause.id)}"><h3>${esc(clause.label)}</h3><p class="small-clause">${esc(clause.text)}</p></article>`).join("")}</div></section>` : "";
-  return `${pageHead({ label: "Relationship view", title: map.dealLabel, lede: `Red lines trace each finding from its source to the policy clause it cites on ${esc(map.dealId)}.`, aside: linkBtn(`/b/queue?run=${encodeURIComponent(run)}&entity=${encodeURIComponent(entity)}`, "Back to approval queue") })}${controls}<div class="map-content">
+  return `${pageHead({ label: "Relationship view", title: map.dealLabel, lede: `Red lines trace each finding from its source to the policy clause it cites on ${esc(map.dealId)}.` })}${controls}<div class="map-content">
 <section class="panel deal-map-panel"><div class="pad"><div class="legend" aria-label="Map legend"><span><i class="map-dot deal"></i>Selected deal</span><span><i class="map-dot finding"></i>Finding path</span><span><i class="map-dot"></i>Recorded relationship</span><span class="muted">Select a node to open its source</span></div>${svg(map)}</div></section>
 <section class="section map-connections" id="connections" aria-labelledby="connections-title"><div class="section-title"><h2 id="connections-title">Connections</h2><span class="small muted">Text equivalent of the map</span></div>${connections}</section>${sources}${policy}
 </div>
@@ -208,7 +208,9 @@ function picker(run: string, deals: PickerDeal[], entity: string): string {
   const index = deals.findIndex((deal) => deal.entity === entity);
   const step = (offset: number, label: string) => index < 0 || deals.length < 2
     ? `<span class="btn disabled" aria-disabled="true">${label}</span>`
-    : linkBtn(mapHref(run, deals[(index + offset + deals.length) % deals.length].entity), label);
+    : offset < 0
+      ? `<a class="btn" href="${esc(mapHref(run, deals[(index + offset + deals.length) % deals.length].entity))}"><i class="map-picker-back" aria-hidden="true">←</i><span>${label}</span></a>`
+      : linkBtn(mapHref(run, deals[(index + offset + deals.length) % deals.length].entity), label);
   return `<section class="panel map-picker" aria-label="Choose a deal"><form method="get" action="/b/deal-map" class="row"><input type="hidden" name="run" value="${esc(run)}"><label class="field"><span>Deal</span><select name="entity" aria-label="Choose a deal">${deals.map((deal) => `<option value="${esc(deal.entity)}"${deal.entity === entity ? " selected" : ""}>${esc(deal.label)}</option>`).join("")}</select></label><button class="btn teal"><span>Go</span></button></form><div class="row map-picker-links">${step(-1, "Previous")}${step(1, "Next")}${linkBtn(`/b/queue?run=${encodeURIComponent(run)}&entity=${encodeURIComponent(entity)}`, "Back to this deal in the queue")}</div></section>`;
 }
 
