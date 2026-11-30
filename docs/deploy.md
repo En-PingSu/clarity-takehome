@@ -154,6 +154,7 @@ Posts to `/live/run` without a session get 401 before any other check. So sign i
    - **Monthly cap.** Set `MONTHLY_SPEND_CAP_USD = "0.40"`, below the $0.50 run cap, and redeploy. A correct run then gets a 429 that names the monthly cap.
    - **Daily limit.** Set `DAILY_LIVE_RUN_LIMIT = "2"` and redeploy. The first two correct runs land on traces (303), and the third gets a 429, "live runs are used up".
    - **Per-run cap.** Check that it is recorded: `q "SELECT run_id, budget_usd FROM runs WHERE mode = 'live'"` shows 0.5.
+   - **One run at a time.** Start a correct run, and while its status panel is still counting, submit the form from a second tab: 409, "still running". The first tab still lands on its trace.
 
    Put the vars back and redeploy (step 2.7) afterwards.
 6. **The local config is unchanged.** Run `npm run dev`. `http://localhost:8787/` shows no demo banner. `curl -s -o /dev/null -w "%{http_code}\n" -X POST http://localhost:8787/live/run` gives 503, because live runs are off.
@@ -222,6 +223,7 @@ Holdout runs are not in the approval queue (`/b/queue?run=<holdout run id>` is a
 | Turnstile | `TURNSTILE_SECRET`, siteverify on the server | one token per attempt | No token, a failed check or a missing or wrong action is refused (403) before the passcode is checked; this does not count as a failed attempt |
 | Passcode | `DEMO_PASSCODE`, compared in constant time (SHA-256 of both sides, XOR) | one shared phrase | A wrong passcode is refused (403) |
 | Failed attempts | `LIVE_AUTH_FAIL_LIMIT` | 30 per UTC day | Counts wrong passcodes sent with a valid Turnstile token. At the limit, live runs lock until the next UTC day (429) |
+| One run at a time | a claim row in `daily_counters` (day `in-flight`, name `live_inflight:<email>`, or `live_inflight:ip:<hashed IP>` when sign-in is not configured), deleted when the run ends | 1 per signed-in email (per client IP without sign-in); a claim lapses after 5 minutes | A second live run while the first is still running is refused (409) before today's counter is taken |
 | Live runs | `DAILY_LIVE_RUN_LIMIT`, an atomic D1 counter | 20 per UTC day | Refused (429); the monitor shows `LIVE_CAP` |
 | Per run | `RUN_SPEND_CAP_USD`, below B's and A's own `max_usd` of 2 | $0.50 | The harness stops the run (`budget_stop`) |
 | Per month | `MONTHLY_SPEND_CAP_USD` | $25 of live spend | Refused when this month's live spend plus one run's cap would pass $25 |

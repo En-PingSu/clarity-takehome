@@ -4,13 +4,13 @@
  * kill switch) refuses before any model client exists, and the D1 seed is idempotent
  * and draws only on committed results.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { unstable_readConfig } from "wrangler";
 import { verifyAudit } from "../src/obs/audit.js";
 import type { Db } from "../src/obs/db.js";
 import type { MessagesClient } from "../src/obs/model.js";
 import { handle, type Env } from "../src/worker/index.js";
-import { AUTH_FAIL_COUNTER, LIVE_COUNTER, SITEVERIFY_URL, liveConfig, passcodeMatches, type LiveDeps } from "../src/worker/live.js";
+import { AUTH_FAIL_COUNTER, LIVE_COUNTER, LIVE_INFLIGHT_DAY, LIVE_INFLIGHT_TIMEOUT_S, SITEVERIFY_URL, claimLiveInFlight, liveConfig, liveRun, passcodeMatches, type LiveDeps } from "../src/worker/live.js";
 import { mockMessagesClient } from "../src/prototypes/proto-a/mock-client.js";
 import { DEMO_RUNS, DEMO_SCORECARDS, assertSeedSource, buildSeedDb, guardSql, seedSql } from "../scripts/lib/demo-seed.js";
 import { dailyCount } from "../src/obs/budget.js";
@@ -214,6 +214,61 @@ describe("live-run gate", () => {
     expect(await dailyCount(db, LIVE_COUNTER)).toBe(1);
     expect((await handle(new Request(`http://x${loc}`), liveEnv(db), deps)).status).toBe(200);
     expect((await db.prepare("SELECT COUNT(*) AS n FROM outbox").first<{ n: number }>())!.n).toBe(0); // drafts are proposed, never sent
+  });
+
+  it("refuses a second live run from the same visitor while the first is still running, then frees the slot", async () => {
+    const db = freshDb();
+    let release!: () => void;
+    const gate = new Promise<void>((r) => { release = r; });
+    const { deps } = spyDeps();
+    const slow: LiveDeps = { ...deps, modelClient: (key, base) => {
+      const inner = deps.modelClient(key, base);
+      return { messages: { create: async (p) => { await gate; return inner.messages.create(p); } } };
+    } };
+    const first = handle(post(good), liveEnv(db), slow);
+    await vi.waitFor(async () => expect(await db.prepare("SELECT COUNT(*) AS n FROM daily_counters WHERE day = ?").bind(LIVE_INFLIGHT_DAY).first<{ n: number }>()).toEqual({ n: 1 }));
+    const spy = spyDeps();
+    const second = await handle(post(good), liveEnv(db), spy.deps);
+    expect(second.status).toBe(409);
+    expect(await second.text()).toMatch(/still running/);
+    expect(spy.calls.model).toHaveLength(0);
+    expect(await dailyCount(db, LIVE_COUNTER)).toBe(1); // the refused run took none of today's runs
+    expect((await handle(post(good, "198.51.100.9"), liveEnv(db, { DAILY_LIVE_RUN_LIMIT: "3" }), spyDeps().deps)).status).toBe(303); // another visitor is not blocked
+    release();
+    expect((await first).status).toBe(303);
+    expect(await db.prepare("SELECT COUNT(*) AS n FROM daily_counters WHERE day = ?").bind(LIVE_INFLIGHT_DAY).first<{ n: number }>()).toEqual({ n: 0 });
+    expect((await handle(post(good), liveEnv(db, { DAILY_LIVE_RUN_LIMIT: "3" }), spyDeps().deps)).status).toBe(303); // the slot is free again
+  });
+
+  it("keys the in-progress guard on the signed-in email and lets a stale claim lapse", async () => {
+    const db = freshDb();
+    const now = Date.now();
+    expect(await claimLiveInFlight(db, "ana@example.com", now)).not.toBeNull();
+    expect(await claimLiveInFlight(db, "ana@example.com", now + 1000)).toBeNull();
+    expect(await claimLiveInFlight(db, "bo@example.com", now)).not.toBeNull();
+    const blocked = await liveRun(post(good), db, liveEnv(db), spyDeps().deps, "ana@example.com");
+    expect(blocked.status).toBe(409);
+    expect((await liveRun(post(good), db, liveEnv(db), spyDeps().deps, "cy@example.com")).status).toBe(303);
+    // a Worker stopped mid-run never releases its claim; after the timeout it no longer blocks
+    expect(await claimLiveInFlight(db, "ana@example.com", now + (LIVE_INFLIGHT_TIMEOUT_S + 1) * 1000)).not.toBeNull();
+  });
+
+  it("releases the in-progress claim when the daily limit refuses the run", async () => {
+    const db = freshDb();
+    const r = await handle(post(good), liveEnv(db, { DAILY_LIVE_RUN_LIMIT: "1" }), spyDeps().deps);
+    expect(r.status).toBe(303);
+    expect((await handle(post(good), liveEnv(db, { DAILY_LIVE_RUN_LIMIT: "1" }), spyDeps().deps)).status).toBe(429);
+    expect(await db.prepare("SELECT COUNT(*) AS n FROM daily_counters WHERE day = ?").bind(LIVE_INFLIGHT_DAY).first<{ n: number }>()).toEqual({ n: 0 });
+  });
+
+  it("renders the live form as a plain post with a hidden status panel", async () => {
+    const db = freshDb();
+    const page = await (await handle(new Request("http://x/live"), liveEnv(db), spyDeps().deps)).text();
+    expect(page).toMatch(/<form method="post" action="\/live\/run"[^>]*id="live-form"/); // still a plain form post without JavaScript
+    expect(page).toMatch(/id="live-status" role="status" aria-live="polite" hidden/);
+    expect(page).toContain("Usually 20 to 60 seconds. You'll land on the run's trace when it finishes.");
+    expect(page).toContain("What it does");
+    expect(page).toMatch(/<option value="proto-a" selected>A \(proto-a,/); // the status line takes the system from the option text
   });
 
   it("refuses an unknown deal, the daily run limit and the monthly spend cap without calling the model", async () => {
