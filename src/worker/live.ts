@@ -17,7 +17,8 @@
  *      LIVE_PROTOTYPES (400); for B, live B is on (LIVE_B_ENABLED, 403) and the seeded
  *      D1 clause index is present (503);
  *   6. this month's live spend plus this run's cap stays within MONTHLY_SPEND_CAP_USD (429);
- *   7. one unit of today's live-run counter is taken, within DAILY_LIVE_RUN_LIMIT (429).
+ *   7. the visitor (signed-in email) has no other live run still in progress (409);
+ *   8. one unit of today's live-run counter is taken, within DAILY_LIVE_RUN_LIMIT (429).
  * Only then is a model client built from ANTHROPIC_API_KEY, and the run's own cap is
  * RUN_SPEND_CAP_USD (or the prototype's, if lower). Only a wrong passcode after a valid
  * Turnstile token (step 4) counts toward step 2's limit, so failing Turnstile cannot lock
@@ -85,6 +86,28 @@ export const TURNSTILE_ACTION = "live-run";
 export const LIVE_COUNTER = "live_runs"; // the monitor's "Live runs today" tile reads this counter
 export const AUTH_FAIL_COUNTER = "live_auth_fail";
 export const DEMO_WRITE_COUNTER = "demo_writes";
+/**
+ * One live run at a time per visitor. The claim is a row in daily_counters under this
+ * pseudo-day, named `live_inflight:<owner>`, whose count holds the claim's start in Unix
+ * seconds. It is deleted when the run ends; a claim older than LIVE_INFLIGHT_TIMEOUT_S
+ * (a Worker stopped mid-run never deletes it) no longer blocks.
+ */
+export const LIVE_INFLIGHT_DAY = "in-flight";
+export const LIVE_INFLIGHT_TIMEOUT_S = 300;
+const inflightName = (owner: string) => `live_inflight:${owner}`;
+
+/** Claims the visitor's in-progress slot. Returns the claim's start (to release it) or null when another run holds it. */
+export async function claimLiveInFlight(db: Db, owner: string, now = Date.now()): Promise<number | null> {
+  const t = Math.floor(now / 1000);
+  const row = await db.prepare("INSERT INTO daily_counters (day, name, count) VALUES (?, ?, ?) ON CONFLICT(day, name) DO UPDATE SET count = excluded.count WHERE daily_counters.count <= ? RETURNING count")
+    .bind(LIVE_INFLIGHT_DAY, inflightName(owner), t, t - LIVE_INFLIGHT_TIMEOUT_S).first<{ count: number }>();
+  return row ? t : null;
+}
+
+/** Releases a claim, only if it is still this run's (a newer claim after a timeout is left alone). */
+export async function releaseLiveInFlight(db: Db, owner: string, claimedAt: number): Promise<void> {
+  await db.prepare("DELETE FROM daily_counters WHERE day = ? AND name = ? AND count = ?").bind(LIVE_INFLIGHT_DAY, inflightName(owner), claimedAt).run();
+}
 
 export const isDemo = (env: DemoEnv) => env.DEMO_MODE === "1";
 
@@ -219,7 +242,7 @@ ${limits}
   return page("Live run", `<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <div class="live">
 ${explain(`A live run needs sign-in and the demo passcode. It runs one prototype on one deal with real model calls: ${cfg.b_enabled ? "B (the submission) by default, or A" : "A (live B is switched off on this deployment)"}.`)}
-<form method="post" action="/live/run" class="panel" aria-labelledby="start"><div class="panel-head"><h2 id="start">Start a live run</h2>${pill("on", "ok")}</div>
+<form method="post" action="/live/run" class="panel" aria-labelledby="start" id="live-form"><div class="panel-head"><h2 id="start">Start a live run</h2>${pill("on", "ok")}</div>
 <div class="pad stack" style="gap:16px">
 <label class="field"><span>Prototype</span><select name="prototype"${signedOut ? " disabled" : ""}>${options}</select></label>
 <label class="field"><span>Deal</span><select name="deal"${signedOut ? " disabled" : ""}>${deals.map((d) => `<option>${esc(d)}</option>`).join("")}</select></label>
@@ -227,13 +250,48 @@ ${signInHref ? `<p class="small" style="margin:0">Sign in with your email to sta
 <label class="field"><span>Demo passcode</span><input type="password" name="passcode" autocomplete="off" required${signedOut ? " disabled" : ""}></label>
 <div class="cf-turnstile" data-sitekey="${esc(env.TURNSTILE_SITE_KEY)}" data-action="${TURNSTILE_ACTION}"></div>
 <button type="submit" class="btn teal" style="align-self:flex-start"${signedOut ? " disabled" : ""}><span>Start live run</span><i aria-hidden="true">→</i></button>
+${LIVE_STATUS}
 ${limits}
 <p class="small muted" style="margin:0">Recorded runs need no passcode: <a href="/b/queue">open the approval queue</a>.</p>
 </div></form>
-</div>`, 200);
+</div>${LIVE_SCRIPT}`, 200);
 }
 
-export async function liveRun(req: Request, db: Db, env: DemoEnv, deps: LiveDeps): Promise<Response> {
+/**
+ * Shown once the form is submitted. A live run is one synchronous request that ends in a
+ * redirect to its trace, so the page cannot know which stage is running: the panel says
+ * the run is going, counts the time, and lists the stages without marking one as live.
+ * Streamed progress would need the run moved off the request (Cloudflare Queues or Workflows).
+ */
+const LIVE_STATUS = `<div class="live-status" id="live-status" role="status" aria-live="polite" hidden>
+<div class="live-bar" aria-hidden="true"><span></span></div>
+<p style="margin:0"><b id="live-status-text">Running the live run with real model calls…</b> <span class="mono" id="live-elapsed">0:00</span></p>
+<p class="small muted" style="margin:0">Usually 20 to 60 seconds. You'll land on the run's trace when it finishes.</p>
+<div><span class="label">What it does</span>
+<ul class="live-stages"><li>Plan in code</li><li>Model works the checks</li><li>Verifier</li><li>Drafts to your queue</li></ul></div>
+</div>
+<p class="small bad" id="live-error" role="alert" style="margin:0" hidden></p>`;
+
+/**
+ * Progressive enhancement: without JavaScript the form posts as usual. With it, the form
+ * posts by fetch so every control stays disabled (no second run) while the status panel
+ * shows; the trace opens when the run ends, a refusal page is shown as it is, and a
+ * failed request re-enables the form with a message.
+ */
+const LIVE_SCRIPT = `<script>{const form=document.getElementById('live-form');const status=document.getElementById('live-status');const err=document.getElementById('live-error');
+if(form&&status&&err&&window.fetch&&window.FormData){form.addEventListener('submit',(e)=>{e.preventDefault();if(form.dataset.busy)return;
+const data=new FormData(form);const controls=[...form.querySelectorAll('input,select,button,textarea')];
+const proto=form.querySelector('select[name=prototype]');const opt=proto&&proto.selectedOptions[0];const deal=form.querySelector('select[name=deal]');
+document.getElementById('live-status-text').textContent='Running '+((opt&&opt.textContent.split(' (')[0])||'the prototype')+' on '+((deal&&deal.value)||'the deal')+' with real model calls…';
+form.dataset.busy='1';controls.forEach((c)=>{c.dataset.wasDisabled=c.disabled?'1':'';c.disabled=true});form.setAttribute('aria-busy','true');err.hidden=true;status.hidden=false;
+const elapsed=document.getElementById('live-elapsed');const t0=Date.now();const tick=()=>{const s=Math.floor((Date.now()-t0)/1000);elapsed.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};tick();const timer=setInterval(tick,1000);
+const reset=(msg)=>{clearInterval(timer);delete form.dataset.busy;form.removeAttribute('aria-busy');controls.forEach((c)=>{c.disabled=c.dataset.wasDisabled==='1'});status.hidden=true;err.textContent=msg;err.hidden=false;if(window.turnstile)try{window.turnstile.reset()}catch(_){}};
+fetch(form.action,{method:'POST',body:data,credentials:'same-origin',signal:AbortSignal.timeout?AbortSignal.timeout(180000):undefined}).then(async(r)=>{
+if(r.redirected&&r.ok){location.assign(r.url);return}const html=await r.text();clearInterval(timer);document.open();document.write(html);document.close()}).catch((x)=>{
+reset((x&&x.name==='TimeoutError'?'No answer after 3 minutes.':'The request did not reach the server or was cut off.')+' The run may still have started: check the runs list before starting another.')})})}}</script>`;
+
+/** `owner` is the signed-in email; without one (sign-in not configured) the client IP stands in. */
+export async function liveRun(req: Request, db: Db, env: DemoEnv, deps: LiveDeps, owner?: string): Promise<Response> {
   const cfg = liveConfig(env);
   if (!cfg.on) return refuse(503, "Live runs are off on this deployment. Recorded runs still replay.");
   const day = utcDay();
@@ -256,15 +314,22 @@ export async function liveRun(req: Request, db: Db, env: DemoEnv, deps: LiveDeps
   if (make === liveB && !(await bIndexSeeded(db, world))) return refuse(503, "The demo database is not seeded: B's clause index (policy_sections) is missing. Run the seed (docs/deploy.md step 2.5).");
   const spent = await liveSpendSince(db, monthStart(day));
   if (spent + cfg.run_cap_usd > cfg.monthly_cap_usd) return refuse(429, `This month's live spend ($${spent.toFixed(2)}) plus one run's cap would pass the $${cfg.monthly_cap_usd} monthly cap.`);
-  if ((await tryConsumeDaily(db, LIVE_COUNTER, cfg.daily_limit, day)) === null) return refuse(429, `Today's ${cfg.daily_limit} live runs are used up. Recorded runs still replay.`);
+  const who = owner || `ip:${req.headers.get("CF-Connecting-IP") ?? "unknown"}`;
+  const claimed = await claimLiveInFlight(db, who);
+  if (claimed === null) return refuse(409, "A live run you started is still running. It usually ends within a minute and opens its trace; start another one after that.");
+  try {
+    if ((await tryConsumeDaily(db, LIVE_COUNTER, cfg.daily_limit, day)) === null) return refuse(429, `Today's ${cfg.daily_limit} live runs are used up. Recorded runs still replay.`);
 
-  const base = make(db);
-  const proto: Prototype = { ...base, budget: { ...base.budget, max_usd: Math.min(base.budget?.max_usd ?? Infinity, cfg.run_cap_usd) } };
-  const run = await runPrototype(proto, {
-    world, recorder: new Recorder({ sinks: [new D1Sink(db)] }), entities: [`deal:${dealId}`], split: null,
-    git_sha: env.GIT_SHA?.trim() || "unknown", mode: "live", trigger: "http", client: deps.modelClient(env.ANTHROPIC_API_KEY!, env.AI_GATEWAY_URL?.trim() || undefined),
-  });
-  return new Response(null, { status: 303, headers: { location: `/runs/${run.run_id}`, "cache-control": "no-store" } });
+    const base = make(db);
+    const proto: Prototype = { ...base, budget: { ...base.budget, max_usd: Math.min(base.budget?.max_usd ?? Infinity, cfg.run_cap_usd) } };
+    const run = await runPrototype(proto, {
+      world, recorder: new Recorder({ sinks: [new D1Sink(db)] }), entities: [`deal:${dealId}`], split: null,
+      git_sha: env.GIT_SHA?.trim() || "unknown", mode: "live", trigger: "http", client: deps.modelClient(env.ANTHROPIC_API_KEY!, env.AI_GATEWAY_URL?.trim() || undefined),
+    });
+    return new Response(null, { status: 303, headers: { location: `/runs/${run.run_id}`, "cache-control": "no-store" } });
+  } finally {
+    await releaseLiveInFlight(db, who, claimed);
+  }
 }
 
 /** Visitor writes (decisions, overrides, resets) in demo mode take one unit of the visitor's daily budget, then of the demo-wide one. */

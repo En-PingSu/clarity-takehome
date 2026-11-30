@@ -152,7 +152,7 @@ async function route(req: Request, env: Env, deps: LiveDeps): Promise<Response> 
       if (signInDeclared(env) && !signedIn) return liveSignInRefused(signInConfigured(env));
       if (!validOrigin(req)) return html("<p class=\"bad\">Invalid request origin.</p>", 403);
       if (!(await rateLimit(req, env.DECISION_RATE_LIMIT, signedIn?.email ?? await requestKey(req)))) return limited();
-      return await liveRun(req, db, env, deps);
+      return await liveRun(req, db, env, deps, signedIn?.email);
     }
     if (req.method === "GET" && path === "/healthz") return new Response("ok");
     if (req.method === "GET" && path === "/monitor") {
