@@ -35,6 +35,13 @@ preview_urls = false
 enabled = true
 head_sampling_rate = 1.0
 
+[env.demo.observability.logs]
+enabled = true
+
+[env.demo.observability.traces]
+enabled = true
+head_sampling_rate = 1.0
+
 [[env.demo.d1_databases]]
 binding = "DB"
 database_name = "clarity-demo"
