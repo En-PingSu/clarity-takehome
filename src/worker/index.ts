@@ -116,7 +116,7 @@ async function render(req: Request, env: Env, deps: LiveDeps = defaultLiveDeps()
   const account = visitor
     ? `<span class="account">Signed in as <code>${esc(visitor.email)}</code> · <a href="/signout">Sign out</a></span>`
     : `<a class="account" href="${esc(signInHref(req.method === "GET" ? currentPath(req, url) : "/"))}">Sign in</a>`;
-  return new Response(body.replace(ACCOUNT_SLOT, account), { status: res.status, headers: res.headers });
+  return new Response(body.replace(ACCOUNT_SLOT, () => account), { status: res.status, headers: res.headers });
 }
 
 async function route(req: Request, env: Env, deps: LiveDeps): Promise<Response> {

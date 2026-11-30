@@ -169,6 +169,12 @@ describe("site header sign-in state", () => {
     expect(await visitor.get("/approvals")).toContain("Reset my decisions");
   });
 
+  it("shows an email containing $ exactly as signed in", async () => {
+    const { as } = await signedInWorld();
+    const home = await (await as("a$&b$`c@example.test")).get("/");
+    expect(home).toContain('Signed in as <code>a$&amp;b$`c@example.test</code> · <a href="/signout">Sign out</a>');
+  });
+
   it("leaves the header without sign-in when sign-in is not declared", async () => {
     const page = await (await handle(new Request("http://x/"), { DB: freshDb() } as Env)).text();
     expect(page).not.toContain('class="account"');
