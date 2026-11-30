@@ -58,6 +58,26 @@ describe("deal relationship map", () => {
     for (const record of records) expect(listed).toContain(record.toLowerCase().slice(0, 20));
   });
 
+  it("lists D-037's finding paths and clause rows first, about 10 other connections, and every other connection inside a collapsed Show all", async () => {
+    const { db } = await demo();
+    const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
+    const page = await (await handle(new Request(`http://x/b/deal-map?run=${RUN}&entity=deal:D-037`), env, noFetch)).text();
+    const map = (await buildDealMap(db, RUN, "deal:D-037"))!;
+    const section = page.slice(page.indexOf('id="connections"'), page.indexOf("</section>", page.indexOf('id="connections"')));
+    const [shown, rest = ""] = section.split(/<details class="map-more-connections">/);
+    const relationships = (html: string) => [...html.matchAll(/<tr[^>]*><td>[\s\S]*?<\/td><td>([^<]+)<\/td>/g)].map((m) => m[1]);
+    const first = relationships(shown), hidden = relationships(rest);
+    expect(first.length + hidden.length).toBe(map.edges.length);
+    expect(hidden.length).toBeGreaterThan(0);
+    expect(rest).toContain(`Show all ${map.edges.length} connections`);
+    expect(page).not.toMatch(/<details class="map-more-connections"[^>]*\sopen/);
+    const priority = (label: string) => ["flags", "cites", "defines", "refers to", "amends", "contains", "continues in"].includes(label);
+    for (const label of hidden) expect(priority(label)).toBe(false);
+    const leading = first.findIndex((label) => !priority(label));
+    expect(first.slice(leading).every((label) => !priority(label))).toBe(true);
+    expect(first.length - leading).toBe(10);
+  });
+
   it("uses distinct visible labels and keeps the complete source material collapsed until selected", async () => {
     const { db } = await demo();
     const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
