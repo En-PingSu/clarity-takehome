@@ -19,6 +19,7 @@
 import type { Db } from "../obs/db.js";
 import { ownerDraftStatusSql } from "../obs/approvals.js";
 import { esc } from "../scorer/html.js";
+import { issueLabel } from "../issue-labels.js";
 import { oneHop, type Via } from "../graph/link-table.js";
 import { bundledWorld } from "../world/bundled.js";
 import { draftCard } from "./pages.js";
@@ -32,21 +33,6 @@ import { dealDeadline, deadlineCountdown, deadlinePhrase, type DealDeadline, for
 export const LATENCY_BUDGET_MS = 60_000;
 const B_SYSTEMS = ["B", "B-mock"];
 
-/** Human labels keep queue codes inspectable in a tooltip without making them reviewer-facing. */
-const ISSUE_LABELS: Record<string, string> = {
-  INJ: "Suspicious instruction",
-  T1: "Transfer notice",
-  T2: "ROFR deadline near",
-  T3: "Closing window",
-  T4: "ROFR record wrong",
-  T5: "Missing required document",
-  T6: "Missing issuer document",
-  T7: "Follow-up overdue",
-  T8: "Unanswered question",
-  T9: "Issuer rule breach",
-  T10: "STA mismatch",
-  T11: "Terms changed after notice",
-};
 const OUTCOME_LABELS: Record<string, string> = {
   open: "Not reviewed",
   attention: "Needs attention",
@@ -62,7 +48,6 @@ const OUTCOME_LABELS: Record<string, string> = {
   pending_approval: "Awaiting approval",
   escalate: "Escalated",
 };
-const issueLabel = (code: unknown) => ISSUE_LABELS[String(code)] ?? "Deal issue";
 const outcomeLabel = (code: unknown) => OUTCOME_LABELS[String(code)] ?? "Recorded decision";
 
 interface Row { [k: string]: string | number | null }
@@ -475,7 +460,7 @@ export async function bQueuePage(db: Db, opts: { run?: string | null; defaultRun
   const actionItems = shown.filter(needsAction);
   const clearItems = shown.filter((e) => !needsAction(e));
   const list = `${actionItems.map(listItem).join("")}${clearItems.length ? `<li class="queue-clear"><details${clearItems.some((e) => e.entity === sel) ? " open" : ""}><summary>${plural(clearItems.length, "clear deal")}</summary><ul>${clearItems.map(listItem).join("")}</ul></details></li>` : ""}`;
-  return layout("B approval queue", `${pageHead({ label: "B · Deal monitor (submitted)", title: "Approval queue", lede: `<a href="/runs/${esc(runId)}" title="${esc(runId)}">${esc(runName(run, identities))}</a> · ${esc(agentName(String(run.system)))}. Nothing is sent without a person: approve, edit, reject or snooze each draft.${liveHeader}`, aside: `${switcher}${linkBtn("/b", "B monitor")}` })}
+  return layout("B approval queue", `${pageHead({ label: "B · Deal monitor", title: "Approval queue", lede: `<a href="/runs/${esc(runId)}" title="${esc(runId)}">${esc(runName(run, identities))}</a> · ${esc(agentName(String(run.system)))}. Nothing is sent without a person: approve, edit, reject or snooze each draft.${liveHeader}`, aside: `${switcher}${linkBtn("/b", "B monitor")}` })}
 ${identity ? `<p class="small muted">This is a working demo: sign in to approve, edit, reject or snooze. Your decisions are recorded under your email for you only, and nothing is ever emailed.${identity.email ? ` Signed in as <code>${esc(identity.email)}</code> · <a href="/signout">Sign out</a>.` : identity.signIn ? ` <a href="${esc(identity.signIn)}">Sign in with your email</a>.` : ""}</p>` : ""}${liveNotice}${opts.tour === "1" ? tourBar(1, "Start in the approval queue: urgent deal issues come first, and every draft waits for a human decision.", "/", query({ tour: "2", entity: String(tourDeal ?? "") })) : opts.tour === "2" ? tourBar(2, `Inspect ${esc(String(tourDeal ?? "").replace("deal:", ""))}: start with the <a href="#queue-verdict">verdict</a>, then read the verified cited policy clause and open the <a href="/b/deal-map?run=${esc(runId)}&entity=${esc(encodeURIComponent(String(tourDeal ?? "")))}">deal map</a> before deciding on its draft.`, query({ tour: "1", entity: null }), "/scorecard?tour=3") : ""}
 <form class="panel pad" method="get" action="/b/queue" style="margin-bottom:18px"><input type="hidden" name="run" value="${esc(runId)}"><div class="row" style="align-items:end"><label class="field" style="flex:1 1 180px"><span>Find a deal</span><input name="deal" value="${esc(opts.deal ?? "")}" placeholder="Deal ID or issuer"></label><label class="field"><span>Severity</span><select name="severity"><option value="">All severities</option>${severities.map((x) => `<option${opts.severity === x ? " selected" : ""}>${esc(x)}</option>`).join("")}</select></label><label class="field"><span>Issue type</span><select name="issue"><option value="">All issue types</option>${issues.map((x) => `<option${opts.issue === x ? " selected" : ""} value="${esc(x)}">${esc(issueLabel(x))}</option>`).join("")}</select></label><label class="field"><span>Draft status</span><select name="status"><option value="">All statuses</option>${DRAFT_STATUSES.map(([x, label]) => `<option${opts.status === x ? " selected" : ""} value="${x}">${label}</option>`).join("")}</select></label><label class="field"><span>Sort</span><select name="sort"><option value="urgency"${!opts.sort || opts.sort === "urgency" ? " selected" : ""}>Urgency / severity</option><option value="deadline"${opts.sort === "deadline" ? " selected" : ""}>Deadline soonest</option><option value="deal"${opts.sort === "deal" ? " selected" : ""}>Deal</option></select></label><button class="btn teal"><span>Apply</span><i aria-hidden="true">→</i></button>${active ? `<a class="btn" href="/b/queue?run=${esc(runId)}"><span>Clear filters</span></a>` : ""}</div></form>
 <div class="fq">

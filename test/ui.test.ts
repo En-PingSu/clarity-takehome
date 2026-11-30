@@ -103,7 +103,7 @@ describe("visual system", () => {
     expect(scorecard.indexOf('id="sc-ts-visible-test"')).toBeLessThan(scorecard.indexOf('id="sc-holdout-2-ts"'));
     expect(scorecard).toContain("B at a glance");
     expect(scorecard).toContain("blind relabel (11 labels) scored 85.2%, 11 of 11 found, 4 false flags");
-    expect(home).toContain("separate diagnosis judged 8 of the 10 original flags real");
+    expect(home).toContain("8 judged real on review");
     expect(b).toContain("Live spend this month");
     expect(b).not.toContain("task cap");
     expect(b).toContain("Recorded evaluation runs cost");
@@ -223,14 +223,18 @@ describe("visual system", () => {
     expect(tour).toContain("D-037");
   });
 
-  it("names each holdout by the scorecard that scored it, and shows each scorecard's answer-key provenance", async () => {
+  it("names each holdout by the scorecard that scored it, and keeps provenance in evaluation details", async () => {
     const { db } = await buildSeedDb();
     const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
     const page = async (p: string) => (await handle(new Request(`http://x${p}`), env, noFetch)).text();
     const scorecard = await page("/scorecard");
     const second = scorecard.slice(scorecard.indexOf(`id="sc-holdout-2-ts"`));
     expect(second.slice(0, second.indexOf("</section>"))).toContain("Holdout 2 (unseen) · recorded evaluation");
-    expect(scorecard).toContain("Answer key <code>");
+    expect(scorecard).toContain("<summary>Evaluation details</summary>");
+    expect(scorecard).not.toContain("Answer key <code>");
+    const mainScorecard = scorecard.slice(0, scorecard.indexOf("<summary>Evaluation details</summary>"));
+    expect(mainScorecard).not.toContain("eval/answer-key/");
+    expect(mainScorecard).not.toMatch(/[a-f0-9]{12}/i);
     expect(scorecard).not.toContain("available in each run’s trace");
     for (const r of DEMO_RUNS.filter((x) => x.path.includes("/holdout/"))) {
       const id = r.path.split("/").pop()!;
@@ -249,7 +253,7 @@ describe("visual system", () => {
     const mock = "run-20261129T064359-2e59dd";
     const html = await (await handle(new Request(`http://x/b?run=${mock}`), { DB: db }, noFetch)).text();
     expect(html).toContain(`<a href="/runs/${mock}" title="${mock}">Mock check · Holdout 2 (unseen) · Nov 29 UTC</a> is a scripted mock check with no model calls`);
-    expect(html).toContain(`title="run-20261129T064707-b73d7f">Holdout 2 (unseen) · Nov 29 UTC</a> · B · Deal monitor (submitted)`);
+    expect(html).toContain(`title="run-20261129T064707-b73d7f">Holdout 2 (unseen) · Nov 29 UTC</a> · B · Deal monitor`);
     const table = html.slice(html.indexOf(`id="bruns"`));
     expect(table).toContain("run-20261129T043359-5d503a");
     expect(table).not.toContain(mock);
@@ -263,9 +267,9 @@ describe("visual system", () => {
     expect(results.length).toBe(3);
     await db.prepare("UPDATE runs SET status = 'failed', error = 'boom' WHERE run_id IN (?, ?)").bind(results[0].run_id, results[2].run_id).run();
     const html = await (await handle(new Request("http://x/monitor"), { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" }, noFetch)).text();
-    expect(html).toContain(`title="${results[0].run_id}">B · Deal monitor (submitted) · Visible test · run 1 of 3 · Nov 29 UTC</a>`);
-    expect(html).toContain(`title="${results[2].run_id}">B · Deal monitor (submitted) · Visible test · run 3 of 3 · Nov 29 UTC</a>`);
-    expect((await (await handle(new Request("http://x/b"), { DB: db }, noFetch)).text())).toContain(`<span class="label">B · Deal monitor (submitted)</span>`);
+    expect(html).toContain(`title="${results[0].run_id}">B · Deal monitor · Visible test · run 1 of 3 · Nov 29 UTC</a>`);
+    expect(html).toContain(`title="${results[2].run_id}">B · Deal monitor · Visible test · run 3 of 3 · Nov 29 UTC</a>`);
+    expect((await (await handle(new Request("http://x/b"), { DB: db }, noFetch)).text())).toContain(`<span class="label">B · Deal monitor</span>`);
   });
 
   it("labels the replay monitor's coverage count as what it counts, without a COVERAGE alert", async () => {
