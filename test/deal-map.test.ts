@@ -72,6 +72,35 @@ describe("deal relationship map", () => {
     expect(page).toMatch(/<td><a href="\/b\/deal-map[^\"]*#source-doc-DOC-0235">Form W-9 · Augustin \(seller\)<\/a><\/td>/);
   });
 
+  it("qualifies D-037's records by their recorded party role, or by date when no party is recorded", async () => {
+    const { db } = await demo();
+    const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
+    const page = await (await handle(new Request(`http://x/b/deal-map?run=${RUN}&entity=deal:D-037`), env, noFetch)).text();
+    // documents.json: DOC-0230 belongs to P-004 (issuer_counsel); DOC-0229 has no party and is dated 2026-10-29.
+    expect(page).toMatch(/<details class="map-source" id="source-doc-DOC-0230"><summary><b>[^<]*\(issuer counsel\)<\/b>/);
+    expect(page).toMatch(/<details class="map-source" id="source-doc-DOC-0229"><summary><b>Share Transfer Notice \(Lumaq… · Oct 29<\/b>/);
+    expect(page).not.toMatch(/· party\b/);
+    expect(page).toMatch(/<b>KYC Verification · Nadia \(buyer\) · [^<]*<\/b>/);
+  });
+
+  it("labels finding and clause-row edges at rest and leaves grey edges unlabelled until hover or focus", async () => {
+    const { db } = await demo();
+    const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
+    const page = await (await handle(new Request(`http://x/b/deal-map?run=${RUN}&entity=deal:D-037`), env, noFetch)).text();
+    const edges = [...page.matchAll(/<g class="([^"]+)" data-edge="[^"]+"><title>([^<]+)<\/title>/g)].map((m) => ({ classes: m[1].split(" "), label: m[2] }));
+    const byLabel = (label: string) => edges.filter((e) => e.label === label);
+    for (const label of ["flags", "cites", "defines"]) {
+      expect(byLabel(label).length).toBeGreaterThan(0);
+      for (const e of byLabel(label)) expect(e.classes).toContain("labelled");
+    }
+    for (const label of ["has", "thread", "sent", "recorded", "buyer", "seller", "issuer"]) {
+      expect(byLabel(label).length).toBeGreaterThan(0);
+      for (const e of byLabel(label)) expect(e.classes).not.toContain("labelled");
+    }
+    expect(page).toContain(".deal-map-svg .map-edge text{display:none;");
+    expect(page).toContain(".deal-map-svg .map-edge.labelled text,.deal-map-svg .map-edge.active text{display:block;");
+  });
+
   it("opens the curated demo run by default even when a later B run exists, with the More menu closed", async () => {
     const { db } = await demo();
     await db.exec(`CREATE TEMP TABLE later AS SELECT * FROM runs WHERE run_id = '${RUN}'; UPDATE later SET run_id = 'run-later', system = 'B', started_at = '2099-01-01T00:00:00Z'; INSERT INTO runs SELECT * FROM later;`);

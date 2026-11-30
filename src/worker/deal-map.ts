@@ -17,7 +17,8 @@ const VIA: Record<Via, { label: string; inbound: boolean }> = { refers: { label:
 const MAX_PER_GROUP = 6;
 
 const truncate = (s: string, n = 38) => s.length > n ? `${s.slice(0, n - 1)}…` : s;
-const friendlyDocType = (s: string) => s.replace(/_/g, " ").replace(/\b\w/g, (x) => x.toUpperCase());
+const ACRONYM: Record<string, string> = { Kyc: "KYC", W9: "W-9" };
+const friendlyDocType = (s: string) => s.replace(/_/g, " ").replace(/\b\w/g, (x) => x.toUpperCase()).replace(/\b(Kyc|W9)\b/g, (x) => ACRONYM[x]);
 const mapHref = (run: string, entity: string, fragment = "") => `/b/deal-map?run=${encodeURIComponent(run)}&entity=${encodeURIComponent(entity)}${fragment}`;
 const anchorId = (id: string) => `source-${id.replace(/[^A-Za-z0-9_-]/g, "-")}`;
 const sourceHref = (run: string, entity: string, id: string) => mapHref(run, entity, `#${anchorId(id)}`);
@@ -25,10 +26,11 @@ const sourceHref = (run: string, entity: string, id: string) => mapHref(run, ent
 const eventDetail = (event: { ts: string; detail: string }) => `${formatDate(event.ts.slice(0, 10))}: ${event.detail}`;
 const checklistDetail = (item: { doc_type: string; status: string; note: string | null }, party?: string) => `${friendlyDocType(item.doc_type)}${party ? ` from ${party}` : ""}: ${item.status}${item.note ? `. ${item.note}` : ""}`;
 
-const partyQualifier = (partyId: string | null | undefined, deal: { buyer_id: string; seller_id: string }) => {
+const partyQualifier = (partyId: string | null | undefined, deal: { buyer_id: string; seller_id: string }, date: string) => {
   const party = partyId ? bundledWorld().party(partyId) : undefined;
-  const role = partyId === deal.buyer_id ? "buyer" : partyId === deal.seller_id ? "seller" : "party";
-  return party ? `${party.name.split(" ")[0]} (${role})` : role;
+  if (!party) return formatDate(date);
+  const role = partyId === deal.buyer_id ? "buyer" : partyId === deal.seller_id ? "seller" : party.role.replace(/_/g, " ");
+  return `${party.name.split(" ")[0]} (${role})`;
 };
 const emailNode = (id: string, message: { from_name: string; sent_at: string; subject: string; body: string }, run: string, entity: string): MapNode => {
   const date = formatDate(message.sent_at.slice(0, 10));
@@ -50,8 +52,8 @@ function sourceNode(source: string, run: string, entity: string, nodes: Map<stri
     const doc = w.document(source);
     if (!doc) return null;
     const deal = w.deal(entity)!;
-    const qualifier = partyQualifier(doc.party_id, deal);
-    nodes.set(source, { id: source, group: "Documents and checklist", label: `${truncate(doc.title, 29)} · ${qualifier}`, href: sourceHref(run, entity, source), title: source, summary: `${doc.title} · ${formatDate(doc.date)} · ${qualifier}`, detail: `${formatDate(doc.date)}. ${doc.text}` });
+    const qualifier = partyQualifier(doc.party_id, deal, doc.date);
+    nodes.set(source, { id: source, group: "Documents and checklist", label: `${truncate(doc.title, 29)} · ${qualifier}`, href: sourceHref(run, entity, source), title: source, summary: [...new Set([doc.title, formatDate(doc.date), qualifier])].join(" · "), detail: `${formatDate(doc.date)}. ${doc.text}` });
     return source;
   }
   if (source.startsWith("checklist:") || source.startsWith("events:")) {
@@ -83,8 +85,8 @@ export async function buildDealMap(db: Db, run: string, entity: string): Promise
   add({ id: `issuer:${deal.issuer_id}`, group: "People and parties", label: `${issuer?.name ?? "Issuer"} · issuer`, href: sourceHref(run, entity, `issuer:${deal.issuer_id}`), title: deal.issuer_id, summary: `${issuer?.name ?? "Issuer"} · issuer`, detail: `${issuer?.name ?? "Issuer"}, ${issuer?.stage ?? ""} ${issuer?.sector ?? ""}`.trim() });
   edge(entity, `issuer:${deal.issuer_id}`, "issuer");
 
-  for (const doc of w.documentsOf(deal.deal_id)) { const qualifier = partyQualifier(doc.party_id, deal); add({ id: `doc:${doc.doc_id}`, group: "Documents and checklist", label: `${truncate(doc.title, 29)} · ${qualifier}`, href: sourceHref(run, entity, `doc:${doc.doc_id}`), title: `doc:${doc.doc_id}`, summary: `${doc.title} · ${formatDate(doc.date)} · ${qualifier}`, detail: `${formatDate(doc.date)}. ${doc.text}` }); edge(entity, `doc:${doc.doc_id}`, "has"); }
-  for (const item of w.checklist(deal.deal_id)) { const id = `checklist:${item.doc_type}:${item.party_id}`; const qualifier = partyQualifier(item.party_id, deal); add({ id, group: "Documents and checklist", label: `${friendlyDocType(item.doc_type)} · ${qualifier} · ${item.status}`, href: sourceHref(run, entity, id), title: `checklist:${deal.deal_id}`, summary: `${friendlyDocType(item.doc_type)} · ${qualifier} · ${item.status}`, detail: checklistDetail(item, w.party(item.party_id)?.name) }); edge(entity, id, "requires"); }
+  for (const doc of w.documentsOf(deal.deal_id)) { const qualifier = partyQualifier(doc.party_id, deal, doc.date); add({ id: `doc:${doc.doc_id}`, group: "Documents and checklist", label: `${truncate(doc.title, 29)} · ${qualifier}`, href: sourceHref(run, entity, `doc:${doc.doc_id}`), title: `doc:${doc.doc_id}`, summary: [...new Set([doc.title, formatDate(doc.date), qualifier])].join(" · "), detail: `${formatDate(doc.date)}. ${doc.text}` }); edge(entity, `doc:${doc.doc_id}`, "has"); }
+  for (const item of w.checklist(deal.deal_id)) { const id = `checklist:${item.doc_type}:${item.party_id}`; const qualifier = partyQualifier(item.party_id, deal, item.requested_at); add({ id, group: "Documents and checklist", label: `${friendlyDocType(item.doc_type)} · ${qualifier} · ${item.status}`, href: sourceHref(run, entity, id), title: `checklist:${deal.deal_id}`, summary: `${friendlyDocType(item.doc_type)} · ${qualifier} · ${item.status}`, detail: checklistDetail(item, w.party(item.party_id)?.name) }); edge(entity, id, "requires"); }
   for (const message of w.messagesOf(deal.deal_id)) {
     const id = `msg:${message.msg_id}`; add(emailNode(id, message, run, entity));
     const sender = [deal.buyer_id, deal.seller_id].map((party) => w.party(party)).find((party) => party?.email === message.from);
