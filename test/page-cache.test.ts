@@ -26,6 +26,42 @@ describe("anonymous replay page cache", () => {
     expect(cache.values.size).toBe(2);
   });
 
+  it("starts a new cache on a same-commit redeploy", async () => {
+    const { env } = await seeded();
+    const first = { ...env, CF_VERSION_METADATA: { id: "version-a" } };
+    expect((await handle(new Request("http://x/scorecard"), first)).headers.get("x-page-cache")).toBe("MISS");
+    expect((await handle(new Request("http://x/scorecard"), first)).headers.get("x-page-cache")).toBe("HIT");
+    expect((await handle(new Request("http://x/scorecard"), { ...first, CF_VERSION_METADATA: { id: "version-b" } })).headers.get("x-page-cache")).toBe("MISS");
+  });
+
+  it("never lets the browser keep a cached signed-out page", async () => {
+    const { env } = await seeded();
+    await handle(new Request("http://x/b/queue"), env);
+    const hit = await handle(new Request("http://x/b/queue"), env);
+    expect(hit.headers.get("x-page-cache")).toBe("HIT");
+    expect(hit.headers.get("cache-control")).toBe("private, no-store");
+  });
+
+  it("shows a new live B run on the cached queue at once", async () => {
+    const { db, env } = await seeded();
+    expect((await handle(new Request("http://x/b/queue"), env)).headers.get("x-page-cache")).toBe("MISS");
+    expect((await handle(new Request("http://x/b/queue"), env)).headers.get("x-page-cache")).toBe("HIT");
+    await db.prepare("INSERT INTO runs (run_id, trace_id, system, prototype, mode, trigger, as_of, git_sha, prompt_version, data_version, model, started_at, status) VALUES ('live-new-run', 't', 'B', 'proto-b', 'live', 'http', '2026-11-30', 'x', 'x', 'x', 'x', '2099-01-01T00:00:00.000Z', 'ok')").run();
+    const after = await handle(new Request("http://x/b/queue"), env);
+    expect(after.headers.get("x-page-cache")).toBe("MISS");
+    expect(await after.text()).toContain("A newer live run from");
+  });
+
+  it("shows a live-runs kill switch on the cached home page at once", async () => {
+    const { env } = await seeded();
+    const on = { ...env, LIVE_RUNS: "on", DEMO_PASSCODE: "p", TURNSTILE_SECRET: "s", TURNSTILE_SITE_KEY: "k", ANTHROPIC_API_KEY: "a" };
+    expect((await handle(new Request("http://x/"), on)).headers.get("x-page-cache")).toBe("MISS");
+    expect((await handle(new Request("http://x/"), on)).headers.get("x-page-cache")).toBe("HIT");
+    const off = await handle(new Request("http://x/"), { ...on, LIVE_RUNS: "off" });
+    expect(off.headers.get("x-page-cache")).toBe("MISS");
+    expect(await off.text()).toContain("Live runs are off.");
+  });
+
   it("bypasses signed-in visitors, live runs and the live page", async () => {
     const { db, env } = await seeded();
     const secret = "a sufficiently long test secret";

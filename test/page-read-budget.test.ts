@@ -29,32 +29,28 @@ class CountingDb implements Db {
 }
 
 describe("seeded replay page read budgets", () => {
-  it("keeps every measured page below 2,000 materialized D1 rows", async () => {
+  // Ceilings from docs/page-read-budgets.md: below the pre-change count where the change cut reads.
+  const ceilings: Record<string, number> = {
+    "/": 50,
+    "/b/queue": 600,
+    "/b/queue?entity=deal%3AD-037": 600,
+    "/b/deal-map": 50,
+    "/b": 1_500,
+    "/monitor": 1_200,
+    "/runs": 100,
+    "/runs/run-20261129T020312-d5400a": 1_700,
+    "/scorecard": 50,
+  };
+
+  it("keeps every measured page below its documented row ceiling", async () => {
     const { db } = await buildSeedDb();
     const counted = new CountingDb(db);
     const env: Env = { DB: counted, DEMO_MODE: "1" };
-    const trace = "run-20261129T020312-d5400a";
-    const pages = [
-      "/",
-      "/b/queue",
-      "/b/queue?entity=deal%3AD-037",
-      "/b/deal-map",
-      "/b",
-      "/monitor",
-      "/runs",
-      `/runs/${trace}`,
-      "/scorecard",
-    ];
-    const measured: Record<string, number> = {};
-    for (const path of pages) {
+    for (const [path, ceiling] of Object.entries(ceilings)) {
       counted.rowsRead = 0;
       const response = await handle(new Request(`http://x${path}`), env);
       expect(response.status, path).toBe(200);
-      measured[path] = counted.rowsRead;
-      expect(counted.rowsRead, path).toBeLessThan(2_000);
+      expect(counted.rowsRead, path).toBeLessThan(ceiling);
     }
-    // This assertion makes the measurements useful in failed-test output without
-    // coupling the behavior to a particular query plan.
-    expect(measured).toMatchObject({ "/": expect.any(Number), "/b/queue": expect.any(Number), "/runs": expect.any(Number) });
   });
 });

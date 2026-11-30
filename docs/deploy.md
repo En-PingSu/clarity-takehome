@@ -52,7 +52,7 @@ Run these from the repo root on the branch you deploy.
    ```
    npx wrangler kv namespace create PAGE_CACHE --env demo
    ```
-   Replay pages for visitors without a session use this cache for five minutes. Its key includes `GIT_SHA`, so every deploy starts with an empty cache. Signed-in, live and monitoring pages bypass it; a KV failure only skips caching and still renders the page.
+   Replay pages for visitors without a session use this cache for five minutes. Its key includes the Worker version id (`CF_VERSION_METADATA`), so every deploy, including a redeploy of the same commit, starts with an empty cache. The key also includes whether live runs are on and, for the queue, the newest live B run, so a kill switch or a new live run shows at once. Signed-in, live and monitoring pages bypass it; a KV failure only skips caching and still renders the page.
 4. **The Turnstile site key.** Done: `TURNSTILE_SITE_KEY` under `[env.demo.vars]` holds the widget's public site key. If it is ever set back to a `FILL-IN` placeholder, live runs stay off.
 5. **Migrate.** Run `npx wrangler d1 migrations apply clarity-demo --env demo --remote`. It applies `migrations/0001` to `0006`, including replay-page read indexes. This is additive and is applied to the remote demo D1 before deploying.
 6. **Seed.** Run these two commands:

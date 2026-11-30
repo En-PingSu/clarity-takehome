@@ -56,6 +56,10 @@ migrations_dir = "migrations"
 binding = "PAGE_CACHE"
 id = "00000000000000000000000000000000"
 
+# A per-deploy id for the page cache key, so every deploy starts with an empty cache.
+[env.demo.version_metadata]
+binding = "CF_VERSION_METADATA"
+
 [env.demo.vars]
 # Demo mode: replay-first home page and a daily cap on visitor decisions (approve,
 # reject, override), which are recorded in D1 like any other; the outbox stays a mock.

@@ -399,8 +399,7 @@ export async function bQueuePage(db: Db, opts: { run?: string | null; defaultRun
   const { results: ents } = await db.prepare(`WITH finding_stats AS (
       SELECT run_id, entity,
         COUNT(*) AS findings,
-        SUM(severity = 'critical') AS critical,
-        MAX(CASE severity WHEN 'critical' THEN 4 WHEN 'high' THEN 3 WHEN 'medium' THEN 2 WHEN 'low' THEN 1 ELSE 0 END) AS top_rank
+        SUM(severity = 'critical') AS critical
       FROM findings WHERE run_id = ? GROUP BY run_id, entity
     ), top_finding AS (
       SELECT run_id, entity, severity AS top_severity, issue_type AS top_issue, rationale AS top_rationale FROM (

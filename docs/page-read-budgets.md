@@ -14,6 +14,6 @@ The `test/page-read-budget.test.ts` counting wrapper measures the rows materiali
 | `/runs/run-20261129T020312-d5400a` | 1,403 | 1,403 |
 | `/scorecard` | 4 | 4 |
 
-The baseline was measured from the branch starting point with the same seeded database and wrapper. The test enforces a 2,000-row ceiling for each listed route.
+The baseline was measured from the branch starting point with the same seeded database and wrapper. The test enforces a per-route ceiling between the before and after counts where the change reduced reads (for example `/b/queue` below 600 and `/b` below 1,500), and close to the after count for the other routes.
 
 The queue now aggregates findings and drafts once per run instead of executing correlated per-deal subqueries. The B monitor reads only the log kinds it displays for each run, and the queue shares its one event-log read with the initially rendered deal pane. Migration `0006_page_read_indexes.sql` adds matching run/entity indexes for replay and trace lookups.

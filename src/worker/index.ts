@@ -13,7 +13,7 @@ import { monitorSnapshot } from "./queries.js";
 import { bDealPanes, bMonitorPage, bQueuePage, queueRunExists } from "./proto-b-pages.js";
 import { dealMapPage } from "./deal-map.js";
 import { overrideDecision, reviewCardAfterOverride, reviewPage } from "./review.js";
-import { DEMO_B_RUN_ID, defaultLiveDeps, demoPrelude, demoWriteAllowed, isDemo, livePage, liveRun, type DemoEnv, type LiveDeps } from "./live.js";
+import { DEMO_B_RUN_ID, defaultLiveDeps, demoPrelude, demoWriteAllowed, isDemo, liveConfig, livePage, liveRun, type DemoEnv, type LiveDeps } from "./live.js";
 import { approvalsPage, draftCard, headline, homePage, howToReadPage, layout, monitorPage, replayIndex, replayPage, runsPage, scorecardIndex, tracePage } from "./pages.js";
 import { HTMX_PATH, linkBtn, pageHead, type ReviewerUi } from "./ui.js";
 import { HTMX_JS } from "./htmx.js";
@@ -24,6 +24,8 @@ export interface Env extends DemoEnv {
   DB: unknown;
   /** Versioned HTML cache for anonymous replay pages. Optional outside the deployed demo. */
   PAGE_CACHE?: { get(key: string): Promise<string | null>; put(key: string, value: string, options: { expirationTtl: number }): Promise<void> };
+  /** Workers version metadata; its id changes on every deploy, including same-commit redeploys. */
+  CF_VERSION_METADATA?: { id: string };
   LATENCY_P95_BUDGET_MS?: string;
   SIGNIN_URL?: string;
   SIGNIN_SECRET?: string;
@@ -43,7 +45,16 @@ const normalizedQuery = (url: URL) => {
   params.sort();
   return params.toString();
 };
-const pageCacheKey = (version: string, url: URL) => `page:${version}:${url.pathname}${normalizedQuery(url) ? `?${normalizedQuery(url)}` : ""}`;
+const pageCacheKey = (version: string, live: string, url: URL) => `page:${version}:${live}:${url.pathname}${normalizedQuery(url) ? `?${normalizedQuery(url)}` : ""}`;
+
+/** Live inputs a cached replay page still shows: the live switch on the home page and the newest live B run in the queue. */
+async function liveCacheInputs(db: Db, env: Env, path: string): Promise<string> {
+  const cfg = liveConfig(env);
+  const state = `${cfg.on ? "on" : "off"}.${cfg.b_enabled ? "b" : "nob"}`;
+  if (path !== "/b/queue") return state;
+  const newest = await db.prepare("SELECT run_id, status FROM runs WHERE system = 'B' AND mode = 'live' ORDER BY started_at DESC LIMIT 1").first<{ run_id: string; status: string }>();
+  return `${state}.${newest ? `${newest.run_id}.${newest.status}` : "none"}`;
+}
 
 /** Only pages whose data is entirely recorded get a shared HTML cache entry. */
 async function recordedCacheablePath(db: Db, path: string, url: URL, demo: boolean): Promise<boolean> {
@@ -228,14 +239,14 @@ export async function handle(req: Request, env: Env, deps: LiveDeps = defaultLiv
   const viewer = await session(req, env);
   if (viewer) return cacheHeader(await render(req, env, deps), "BYPASS");
 
-  let eligible = false;
-  try { eligible = await recordedCacheablePath(db, path, url, isDemo(env)); } catch { eligible = false; }
-  if (!eligible) return cacheHeader(await render(req, env, deps), "BYPASS");
+  let live: string | null = null;
+  try { live = await recordedCacheablePath(db, path, url, isDemo(env)) ? await liveCacheInputs(db, env, path) : null; } catch { live = null; }
+  if (live === null) return cacheHeader(await render(req, env, deps), "BYPASS");
 
-  const key = pageCacheKey(env.GIT_SHA || "dev", url);
+  const key = pageCacheKey(env.CF_VERSION_METADATA?.id || env.GIT_SHA || "dev", live, url);
   try {
     const cached = await env.PAGE_CACHE.get(key);
-    if (cached !== null) return new Response(cached, { headers: { ...htmlHeaders("public, max-age=300"), "x-page-cache": "HIT" } });
+    if (cached !== null) return new Response(cached, { headers: { ...htmlHeaders(), "x-page-cache": "HIT" } });
   } catch {
     return cacheHeader(await render(req, env, deps), "BYPASS");
   }
