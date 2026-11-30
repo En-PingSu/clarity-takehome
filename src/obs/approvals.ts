@@ -68,11 +68,11 @@ function eventStmt(db: Db, run_id: string, ts: string, event: string, span_id: s
 }
 
 /** SQL for the status of drafts row `alias` as one visitor sees it; bind the visitor's email ("" for the shared view). */
-export const ownerDraftStatusSql = (alias: string) => `COALESCE((SELECT CASE a.decision WHEN 'approve' THEN 'sent' WHEN 'edit_approve' THEN 'sent' WHEN 'reject' THEN 'rejected' WHEN 'snooze' THEN 'snoozed' END FROM approvals a WHERE a.draft_id = ${alias}.draft_id AND a.owner_email = ? ORDER BY a.decided_at DESC LIMIT 1), ${alias}.status)`;
+export const ownerDraftStatusSql = (alias: string) => `COALESCE((SELECT CASE a.decision WHEN 'approve' THEN 'sent' WHEN 'edit_approve' THEN 'sent' WHEN 'reject' THEN 'rejected' WHEN 'snooze' THEN 'snoozed' END FROM approvals a WHERE a.draft_id = ${alias}.draft_id AND a.owner_email = ? AND a.decided_at > COALESCE((SELECT reset_at FROM demo_resets WHERE owner_email = ?), '') ORDER BY a.decided_at DESC LIMIT 1), ${alias}.status)`;
 
 /** One draft with the status the given visitor sees (the recorded status when ownerEmail is absent). */
 export async function draftForOwner<T = DraftRow>(db: Db, draftId: string, ownerEmail?: string): Promise<T | null> {
-  return db.prepare(`SELECT d.*, ${ownerDraftStatusSql("d")} AS status FROM drafts d WHERE d.draft_id = ?`).bind(ownerEmail ?? "", draftId).first<T>();
+  return db.prepare(`SELECT d.*, ${ownerDraftStatusSql("d")} AS status FROM drafts d WHERE d.draft_id = ?`).bind(ownerEmail ?? "", ownerEmail ?? "", draftId).first<T>();
 }
 
 /** In demo scope the seeded draft is never changed; a visitor only sees their own decision. */

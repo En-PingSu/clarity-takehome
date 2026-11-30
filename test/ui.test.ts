@@ -245,7 +245,7 @@ describe("visual system", () => {
     expect(b).toContain("<summary>Details</summary>");
     expect(b).toContain("Plan coverage ");
     expect(b).not.toContain("Open a run for");
-    expect(await page("/b/queue")).toContain(`<option value="sent">approved / sent</option>`);
+    expect(await page("/b/queue")).toContain(`<option value="sent">approved · mock outbox (not sent)</option>`);
   });
 
   it("keeps a requested B-mock run out of the B monitor and points to its trace instead", async () => {

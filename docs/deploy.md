@@ -90,9 +90,9 @@ In a browser, check that:
 
 Workers.dev cannot attach Access directly to the main demo hostname, so this repository deploys a small separate sign-in Worker. The decision controls fail closed until it and the shared secret are configured; replay remains public.
 
-1. Deploy it once: `npx wrangler deploy --config wrangler.signin.toml`. Its hostname is `clarity-takehome-signin.enpingsu555.workers.dev`; copy that HTTPS URL into `SIGNIN_URL` under `[env.demo.vars]`.
+1. Deploy it once: `npx wrangler deploy --config wrangler.signin.toml`. Its hostname is `clarity-takehome-signin.enpingsu555.workers.dev`; its HTTPS URL is already configured as `SIGNIN_URL` under `[env.demo.vars]`.
 2. In **Access controls > Login methods**, enable **One-time PIN**. In **Access controls > Applications**, create a **Workers** application with destination `clarity-takehome-signin`, then add an **Allow > Everyone** policy using One-time PIN.
-3. Copy the application's **Audience (AUD) tag** into `ACCESS_AUD` in `wrangler.signin.toml`. The signer is fixed to the `shy-hill-62fc.cloudflareaccess.com` team domain and validates the RS256 Access assertion, issuer, audience and expiry.
+3. `wrangler.signin.toml` contains the application's **Audience (AUD) tag**. The signer is fixed to the `shy-hill-62fc.cloudflareaccess.com` team domain and validates the RS256 Access assertion, issuer, audience and expiry.
 4. Set the same long random value as a secret on both Workers (never commit it): `npx wrangler secret put SIGNIN_SECRET --config wrangler.signin.toml`, then `npx wrangler secret put SIGNIN_SECRET --env demo`. Redeploy both Workers after setting their vars.
 5. The sign-in Worker permits only the fixed main-demo origin, issues a two-minute HMAC pass, and the main Worker rejects reused passes before setting its twelve-hour `HttpOnly; Secure; SameSite=Lax` session cookie. `/signout` clears the main cookie and sends the browser to Access logout.
 

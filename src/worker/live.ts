@@ -214,17 +214,18 @@ ${limits}
     const p = make(db);
     return `<option value="${esc(id)}"${id === cfg.prototype ? " selected" : ""}>${esc(p.system)} (${esc(id)}, ${esc(p.model)}, prompt ${esc(p.prompt_version)})</option>`;
   }).join("");
+  const signedOut = Boolean(signInHref);
   return page("Live run", `<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <div class="live">
 ${explain(`Runs one prototype on one deal with real model calls: ${cfg.b_enabled ? "B (the submission) by default, or A" : "A (live B is switched off on this deployment)"}. It needs the demo passcode.`)}
 <form method="post" action="/live/run" class="panel" aria-labelledby="start"><div class="panel-head"><h2 id="start">Start a live run</h2>${pill("on", "ok")}</div>
 <div class="pad stack" style="gap:16px">
-<label class="field"><span>Prototype</span><select name="prototype">${options}</select></label>
-<label class="field"><span>Deal</span><select name="deal">${deals.map((d) => `<option>${esc(d)}</option>`).join("")}</select></label>
-${signInHref ? `<p class="small" style="margin:0">Live runs need a signed-in email as well as the passcode. <a href="${esc(signInHref)}">Sign in with your email</a>.</p>` : ""}
-<label class="field"><span>Demo passcode</span><input type="password" name="passcode" autocomplete="off" required></label>
+<label class="field"><span>Prototype</span><select name="prototype"${signedOut ? " disabled" : ""}>${options}</select></label>
+<label class="field"><span>Deal</span><select name="deal"${signedOut ? " disabled" : ""}>${deals.map((d) => `<option>${esc(d)}</option>`).join("")}</select></label>
+${signInHref ? `<p class="small" style="margin:0">Sign in with your email to start a live run. <a href="${esc(signInHref)}">Sign in with your email</a>.</p>` : ""}
+<label class="field"><span>Demo passcode</span><input type="password" name="passcode" autocomplete="off" required${signedOut ? " disabled" : ""}></label>
 <div class="cf-turnstile" data-sitekey="${esc(env.TURNSTILE_SITE_KEY)}" data-action="${TURNSTILE_ACTION}"></div>
-<button type="submit" class="btn teal" style="align-self:flex-start"><span>Start live run</span><i aria-hidden="true">→</i></button>
+<button type="submit" class="btn teal" style="align-self:flex-start"${signedOut ? " disabled" : ""}><span>Start live run</span><i aria-hidden="true">→</i></button>
 ${limits}
 <p class="small muted" style="margin:0">Recorded runs need no passcode: <a href="/b/queue">open the approval queue</a>.</p>
 </div></form>

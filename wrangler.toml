@@ -89,7 +89,7 @@ DAILY_DEMO_WRITE_LIMIT = "5000"
 LATENCY_P95_BUDGET_MS = "60000"
 # A separate workers.dev hostname is protected by Access and mints a short-lived
 # signed handoff. Until these are configured, decisions and live runs fail closed.
-SIGNIN_URL = "FILL-IN-https://clarity-takehome-signin.enpingsu555.workers.dev"
+SIGNIN_URL = "https://clarity-takehome-signin.enpingsu555.workers.dev"
 # Optional Cloudflare AI Gateway endpoint, e.g.
 # https://gateway.ai.cloudflare.com/v1/<account-id>/<gateway-name>/anthropic
 # Empty sends live calls directly to Anthropic.

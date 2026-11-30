@@ -98,18 +98,21 @@ describe("demo decision isolation", () => {
     expect(await a.queue()).toContain("Awaiting approval");
 
     expect(await (await a.post(`/approvals/${draft.draft_id}`, { decision: "approve" })).text()).toContain("approve recorded");
-    expect(await a.queue()).toContain("Approved / sent");
-    expect(await a.get("/approvals")).toContain("Approved / sent");
+    expect(await a.queue()).toContain("Approved · mock outbox (not sent)");
+    expect(await a.get("/approvals")).toContain("Approved · mock outbox (not sent)");
     expect(await b.queue()).toContain("Awaiting approval");
-    expect(await b.get("/approvals")).not.toContain("Approved / sent");
+    expect(await b.get("/approvals")).not.toContain("Approved · mock outbox (not sent)");
 
     const again = await (await a.post(`/approvals/${draft.draft_id}`, { decision: "reject", reason_code: "other" })).text();
     expect(again).toContain("Not recorded");
-    expect(again).toContain("Approved / sent");
+    expect(again).toContain("Approved · mock outbox (not sent)");
 
     expect((await a.post("/approvals/reset")).status).toBe(200);
     expect(await a.queue()).toContain("Awaiting approval");
-    expect(await a.get("/approvals")).not.toContain("Approved / sent");
+    const approvals = await a.get("/approvals");
+    expect(approvals).toContain("Awaiting approval");
+    expect(approvals).toContain('<span class="num ">0</span><span class="cap">Decided</span>');
+    expect(approvals).not.toContain("Approved · mock outbox (not sent)");
   });
 });
 
@@ -177,6 +180,13 @@ describe("signed sign-in handoff", () => {
     const response = await handle(new Request("http://x/live/run", { method: "POST" }), env());
     expect(response.status).toBe(401);
     expect(await response.text()).toContain(`href="/signin?return=%2Flive"`);
+  });
+
+  it("disables the live-run form until the visitor signs in", async () => {
+    const page = await (await handle(new Request("http://x/live"), { ...env(), LIVE_RUNS: "on", DEMO_PASSCODE: "pass phrase", TURNSTILE_SECRET: "s", TURNSTILE_SITE_KEY: "k", ANTHROPIC_API_KEY: "sk-test" })).text();
+    expect(page).toContain("Sign in with your email to start a live run");
+    expect(page).toContain('href="/signin?return=%2Flive"');
+    expect(page).toMatch(/<button[^>]*type="submit"[^>]*disabled/);
   });
 });
 
