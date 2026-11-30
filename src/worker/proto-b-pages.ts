@@ -324,6 +324,7 @@ ${sortedFindings.length || human?.reasons?.length ? `<ul style="margin:0;padding
   return `<section id="center" class="stack" aria-label="Selected deal">
 <div><h2 style="font-size:clamp(26px,3vw,34px)" title="${esc(entity)}">${esc(formatDealId(deal?.deal_id ?? entity))} · ${esc(issuer?.name ?? "")}</h2><p class="small muted" style="margin:6px 0 0">${sub}</p></div>
 <section id="queue-verdict" class="panel queue-verdict" tabindex="-1" aria-labelledby="verdict-title"><div class="pad"><span class="label">Verdict</span><h3 id="verdict-title">${esc(verdict)}</h3><p class="small muted" style="margin:8px 0 0">Recorded findings and deadline only; review the evidence before deciding.</p></div></section>
+<p class="small"><a href="/b/deal-map?run=${esc(runId)}&entity=${esc(entity)}">See how this deal connects →</a></p>
 ${human?.reasons?.length ? alert("warn", `<b>Needs a human</b><br>${human.reasons.map(planCheckReason).map(esc).join("<br>")}`) : ""}
 <div class="stack"><h3 class="pane-title">Findings</h3>${findingCards || `<p class="small muted">No findings.</p>`}</div>
 <div><h3 class="pane-title">Action</h3>${drafts.map((d) => draftCard(d)).join("") || `<p class="small muted">No drafts await a decision.</p>`}</div>

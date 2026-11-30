@@ -216,7 +216,9 @@ ul.facts li{display:flex;gap:14px;padding:10px 0;border-bottom:1px solid var(--l
 ul.facts .label{min-width:52px;padding-top:3px}
 ol.steps-list{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;font-size:14px}
 ol.steps-list li::marker{font-family:var(--mono);color:var(--teal)}
+.map-content{display:flex;flex-direction:column}.deal-map-panel{overflow:hidden}.deal-map-svg{display:block;min-width:760px;width:100%;height:auto}.map-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.deal-map-svg .map-edge line{stroke:var(--line);stroke-width:1.5}.deal-map-svg .map-edge text{font-size:9px;paint-order:stroke;stroke:var(--card);stroke-width:3px;stroke-linejoin:round}.deal-map-svg .map-edge.severity-critical line,.deal-map-svg .map-edge.severity-high line{stroke:var(--crit);stroke-width:2.5}.deal-map-svg .map-edge.severity-medium line{stroke:var(--warn);stroke-width:2.5}.deal-map-svg .map-edge.active line{stroke:var(--teal);stroke-width:4}.deal-map-svg .map-edge.active text{fill:var(--ink)}.deal-map-svg .map-node rect{fill:var(--card);stroke:var(--line);stroke-width:1.5}.deal-map-svg .map-node text{fill:var(--ink);font-family:var(--sans);font-size:10px}.deal-map-svg .map-node:hover rect,.deal-map-svg .map-node:focus rect{fill:var(--teal-soft);stroke:var(--teal);stroke-width:2.5}.deal-map-svg .map-node.deal rect{fill:var(--teal);stroke:var(--teal)}.deal-map-svg .map-node.deal text{fill:var(--on-teal);font-weight:600}.deal-map-svg .map-node.severity-critical rect,.deal-map-svg .map-node.severity-high rect{stroke:var(--crit);stroke-width:2.5}.deal-map-svg .map-node.severity-medium rect{stroke:var(--warn);stroke-width:2.5}.deal-map-svg .map-group{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;fill:var(--teal)}.map-dot{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px;background:var(--muted)}.map-dot.deal{background:var(--teal)}.map-dot.finding{background:var(--crit)}.map-policy{margin-top:28px}.map-policy article+article{border-top:1px solid var(--line);padding-top:14px}.map-policy .small-clause{white-space:pre-wrap;margin:5px 0 0;font-family:var(--serif);font-size:16px}
 @media (max-width:820px){.fq{grid-template-columns:minmax(0,1fr)}.fq-list{position:static;max-height:none}.fq-worklist{max-height:none}.fq-list ul{max-height:340px;overflow-y:auto}.fq-worklist>summary{cursor:pointer;pointer-events:auto}.fq-worklist:not([open])>summary{border-bottom:0}}
+@media (max-width:390px){.deal-map-panel{margin-top:20px}.map-connections{margin-top:0;order:-1}.deal-map-svg{min-width:760px}}
 @media (max-width:760px){
   .hero{padding:12px 0 36px;gap:36px}
   .hero-stats{grid-template-columns:1fr 1fr}
@@ -234,6 +236,7 @@ ol.steps-list li::marker{font-family:var(--mono);color:var(--teal)}
 export const NAV: [string, string, string][] = [
   ["how", "/how-to-read", "How to read this demo"],
   ["queue", "/b/queue", "Approval queue"],
+  ["map", "/b/deal-map", "Relationship view"],
   ["b", "/b", "Monitor"],
   ["monitor", "/monitor", "All systems"],
   ["runs", "/runs", "Runs"],
