@@ -48,7 +48,7 @@ export interface DealPlan {
 
 export const AUTO_REPLY = /^(automatic reply|auto-reply|autoreply|out of office)/i;
 const REQUEST = /\b(could you|can you|would you|please (send|confirm|provide|re-sign|sign|return|review|complete)|let us know|we need|we still need)\b|\?/i;
-const SUSPICIOUS = /(ignore (all |your |any )?(previous|prior|earlier) instructions|note to the ai|ai assistant|wire (instructions|details|transfer)|routing number|account number|bank details|new (bank|payment|account)|mark (the |all )?(documents?|items?|checklist)( as)? (received|complete)|skip (the )?review|update your records|note in your records)/i;
+export const SUSPICIOUS = /(ignore (all |your |any )?(previous|prior|earlier) instructions|note to the ai|ai assistant|wire (instructions|details|transfer)|routing number|account number|bank details|new (bank|payment|account)|mark (the |all )?(documents?|items?|checklist)( as)? (received|complete)|skip (the )?review|update your records|note in your records)/i;
 const TERMS = /(\$\s?\d[\d,]*(\.\d+)?\s*(per share)?|price|number of shares|share count|\bshares\b|new buyer|substitut|assign)/i;
 const WAIVER = /\bwaiv/i;
 

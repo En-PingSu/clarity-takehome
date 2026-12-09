@@ -54,7 +54,7 @@ Run these from the repo root on the branch you deploy.
    ```
    Replay pages for visitors without a session use this cache for five minutes. Its key includes the Worker version id (`CF_VERSION_METADATA`), so every deploy, including a redeploy of the same commit, starts with an empty cache. The key also includes whether live runs are on and, for the queue, the newest live B run, so a kill switch or a new live run shows at once. Signed-in, live and monitoring pages bypass it; a KV failure only skips caching and still renders the page.
 4. **The Turnstile site key.** Done: `TURNSTILE_SITE_KEY` under `[env.demo.vars]` holds the widget's public site key. If it is ever set back to a `FILL-IN` placeholder, live runs stay off.
-5. **Migrate.** Run `npx wrangler d1 migrations apply clarity-demo --env demo --remote`. It applies `migrations/0001` to `0006`, including replay-page read indexes. This is additive and is applied to the remote demo D1 before deploying.
+5. **Migrate.** Run `npx wrangler d1 migrations apply clarity-demo --env demo --remote`. It applies `migrations/0001` to `0007`, including replay-page read indexes and the deal sandbox's (empty, unused here) `sandbox_deals` table. This is additive and is applied to the remote demo D1 before deploying.
 6. **Seed.** Run these two commands:
    ```
    npm run demo:seed -- --out .wrangler/demo-seed.sql
@@ -175,6 +175,7 @@ Replay keeps working in every case.
 - **Fastest, no redeploy:** run `npx wrangler secret delete DEMO_PASSCODE --env demo`. With a secret missing the gate is closed, so no model client is built. Put the secret back to turn live runs on again.
 - **Lasting:** set `LIVE_RUNS = "off"` under `[env.demo.vars]`, then redeploy (step 2.7).
 - **Live B only:** set `LIVE_B_ENABLED = "false"` under `[env.demo.vars]`, then redeploy (step 2.7). The form drops `proto-b` and defaults to `proto-a`, a posted `proto-b` is refused with 403, and A keeps serving live runs. Recorded B runs still replay.
+- **Deal sandbox only:** set `SANDBOX = "off"` under `[env.demo.vars]`, then redeploy (step 2.7). Turning live runs off also turns the sandbox off.
 - **Outer:** revoke the key in the Anthropic Console.
 
 ## Roll back
@@ -228,6 +229,7 @@ Holdout runs are not in the approval queue (`/b/queue?run=<holdout run id>` is a
 | Live runs | `DAILY_LIVE_RUN_LIMIT`, an atomic D1 counter | 20 per UTC day | Refused (429); the monitor shows `LIVE_CAP` |
 | Per run | `RUN_SPEND_CAP_USD`, below B's and A's own `max_usd` of 2 | $0.50 | The harness stops the run (`budget_stop`) |
 | Per month | `MONTHLY_SPEND_CAP_USD` | $25 of live spend | Refused when this month's live spend plus one run's cap would pass $25 |
+| Deal sandbox | `SANDBOX` (kill switch), `SANDBOX_RUN_CAP_USD`, `SANDBOX_DAILY_LIMIT`, `SANDBOX_VISITOR_DAILY_LIMIT`, counters in the sandbox database | off; $0.25 a run, 10 a UTC day, 5 per email | Same gate, lock, monthly cap and one-run-at-a-time claim as live runs; see docs/deal-sandbox.md |
 | Sign-in | `SIGNIN_URL` and the `SIGNIN_SECRET` secret on both Workers | a 12-hour session | Without a session, decisions and live runs are refused (401); until both are set, they are refused with 503 |
 | Visitor decisions | `DAILY_VISITOR_WRITE_LIMIT` per signed-in email, and `DAILY_DEMO_WRITE_LIMIT` demo-wide, atomic D1 counters (decisions, overrides and resets each take one) | 200 per email and 5000 in total per UTC day | Further approvals, overrides and resets are refused |
 | Decision and live-run posts | `DECISION_RATE_LIMIT` binding, per signed-in email | 30 a minute | Refused (429) |
@@ -244,6 +246,24 @@ More details:
   - The free plan's daily limits (100,000 Worker requests; 5 million D1 rows read and 100,000 written) would also fit the demo's traffic.
   - The seed writes about 25,000 rows, plus index and FTS writes, once.
 - **Which prototype runs live.** `LIVE_PROTOTYPE` sets only the form's default, `proto-b`. The form also offers `proto-a` and `proto-a-haiku`. `LIVE_B_ENABLED = "false"` takes `proto-b` off the form and the gate; the default then falls back to `proto-a`. Every choice goes through the same gate and caps.
+
+## Deal sandbox
+
+The deal sandbox (docs/deal-sandbox.md) records its deals and runs in a second D1 database, `clarity-sandbox`, bound as `SANDBOX_DB`. **That database does not exist yet.** `wrangler.toml` holds a placeholder id (`00000000-0000-0000-0000-000000000000`) for it under `[[env.demo.d1_databases]]`, and `SANDBOX` is `"off"`. Do not deploy the demo with the placeholder. Set the database up once, before the next deploy:
+
+1. **Create it.** Run `npx wrangler d1 create clarity-sandbox`. Replace the placeholder `database_id` of the `SANDBOX_DB` entry in `wrangler.toml` with the id it prints. The id is not a secret.
+2. **Migrate it.** Run `npx wrangler d1 migrations apply clarity-sandbox --env demo --remote`. It applies every migration in `migrations/`, the same set as the main database, so it can hold sandbox runs' traces as well as `sandbox_deals`. Do not seed it: it stays empty until the first sandbox run.
+3. **Migrate the main database** (step 2.5) so it has `0007` too.
+4. **Deploy** (step 2.7). The sandbox is still off: `/sandbox` says "The sandbox is off" and `/live` has no link to it.
+5. **Turn it on** when the author is ready to rehearse: set `SANDBOX = "on"` under `[env.demo.vars]` and redeploy. It also needs live runs on, with every secret, and live B on.
+6. **Check it.** Sign in, open `/live` and follow "Try a twist on a test deal". Open `/sandbox?twist=4`: the preview must say "Valid deal." and show `rofr_watch` going from needs policy to attention, with no model call. A run costs real money (up to $0.25), so start one only when you mean to. Afterwards, check that the main database did not get it:
+   ```
+   npx wrangler d1 execute clarity-demo --env demo --remote --command "SELECT COUNT(*) AS n FROM runs WHERE run_id IN (SELECT run_id FROM entity_runs WHERE entity LIKE 'deal:D-SBX-%')"
+   npx wrangler d1 execute clarity-sandbox --env demo --remote --command "SELECT id, status, run_id FROM sandbox_deals ORDER BY created_at DESC LIMIT 5"
+   ```
+   Expect `n` = 0 in the main database, and the run listed in the sandbox database.
+
+To clear the sandbox, delete and re-create its database (steps 1 and 2): `npx wrangler d1 delete clarity-sandbox`. That cannot be undone, and it does not touch the main database. Locally, `wrangler dev` uses a second local database for `SANDBOX_DB`; apply the migrations to it with `npx wrangler d1 migrations apply clarity-sandbox --local`.
 
 ## B in the Worker: the deployment adapter (changed after the freeze)
 

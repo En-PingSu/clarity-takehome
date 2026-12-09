@@ -16,6 +16,14 @@ database_name = "clarity"
 database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "migrations"
 
+# The deal sandbox's own database (docs/deal-sandbox.md): sandbox deals and sandbox runs only,
+# never mixed with recorded or live runs. Locally it is a second local database.
+[[d1_databases]]
+binding = "SANDBOX_DB"
+database_name = "clarity-sandbox"
+database_id = "00000000-0000-0000-0000-000000000001"
+migrations_dir = "migrations"
+
 [vars]
 # Spend and run caps read by the shared budget module (src/obs/budget.ts) and,
 # for live runs, by the demo gate (src/worker/live.ts).
@@ -48,6 +56,16 @@ database_name = "clarity-demo"
 # The id of the clarity-demo database (docs/deploy.md, section 2, step 2). For a deployment
 # on another Cloudflare account, replace it with the id `npx wrangler d1 create clarity-demo` prints.
 database_id = "6d6bd372-3162-4960-bb37-0b92337aae07"
+migrations_dir = "migrations"
+
+[[env.demo.d1_databases]]
+binding = "SANDBOX_DB"
+database_name = "clarity-sandbox"
+# PLACEHOLDER, NOT A REAL DATABASE: the clarity-sandbox database has not been created yet. Before
+# the next deploy of the demo, create it and replace this id with the one
+# `npx wrangler d1 create clarity-sandbox` prints (docs/deploy.md, "Deal sandbox").
+# Do not deploy the demo with this placeholder.
+database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "migrations"
 
 # The id of the demo's page cache; for another account, replace it with the id `npx wrangler kv namespace create PAGE_CACHE --env demo` prints.
@@ -86,6 +104,15 @@ LIVE_AUTH_FAIL_LIMIT = "30"
 DAILY_VISITOR_WRITE_LIMIT = "200"
 DAILY_DEMO_WRITE_LIMIT = "5000"
 LATENCY_P95_BUDGET_MS = "60000"
+# Deal sandbox kill switch: "on" or "off" (docs/deal-sandbox.md). On also needs LIVE_RUNS = "on",
+# live B on, every live secret and the SANDBOX_DB binding. Off: /sandbox shows "Sandbox is off".
+# Left off until the clarity-sandbox database exists and the author turns it on for rehearsal.
+SANDBOX = "off"
+# B's budget for one sandbox run, and sandbox runs per UTC day (demo-wide and per signed-in email).
+# Sandbox spend counts toward MONTHLY_SPEND_CAP_USD with live runs.
+SANDBOX_RUN_CAP_USD = "0.25"
+SANDBOX_DAILY_LIMIT = "10"
+SANDBOX_VISITOR_DAILY_LIMIT = "5"
 # A separate workers.dev hostname is protected by Access and mints a short-lived
 # signed handoff. Until these are configured, decisions and live runs fail closed.
 SIGNIN_URL = "https://clarity-takehome-signin.enpingsu555.workers.dev"

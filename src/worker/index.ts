@@ -20,8 +20,9 @@ import { esc } from "../scorer/html.js";
 import { HTMX_JS } from "./htmx.js";
 import { configuredSecret, cookieValue, randomNonce, safeReturnPath, signIdentity, verifyIdentity } from "./auth.js";
 import { requestKey } from "./access.js";
+import { sandboxConfig, sandboxDealPage, sandboxGet, sandboxNotFound, sandboxOff, sandboxPin, sandboxPreview, sandboxRun, sandboxSave, sandboxTrace, type SandboxCtx, type SandboxEnv } from "./sandbox.js";
 
-export interface Env extends DemoEnv {
+export interface Env extends SandboxEnv {
   DB: unknown;
   /** Versioned HTML cache for anonymous replay pages. Optional outside the deployed demo. */
   PAGE_CACHE?: { get(key: string): Promise<string | null>; put(key: string, value: string, options: { expirationTtl: number }): Promise<void> };
@@ -106,6 +107,43 @@ const validOrigin = (req: Request) => {
   return !origin || origin === new URL(req.url).origin;
 };
 
+/**
+ * The deal sandbox (sandbox.ts, docs/deal-sandbox.md). Every route needs a signed-in email when
+ * sign-in is declared (locally without sign-in, a hash of the client IP stands in). Writes check
+ * the origin and the rate limit; saving and pinning also take the demo's daily write budget.
+ * The build page, preview and save follow the kill switch; a visitor's existing results stay
+ * readable while it is off. POST /sandbox/run goes through the live gate in sandbox.ts.
+ */
+async function sandboxRoute(req: Request, env: Env, deps: LiveDeps, db: Db, url: URL, path: string, email: string | undefined): Promise<Response> {
+  if (signInDeclared(env) && !email) {
+    const configured = signInConfigured(env);
+    const back = req.method === "GET" ? safeReturnPath(`${url.pathname}${url.search}`, url.origin) ?? "/sandbox" : "/sandbox";
+    return html(layout("Sign in", `${pageHead({ label: "Deal sandbox", title: configured ? "Sign in to use the sandbox" : "Sandbox unavailable" })}
+<div style="max-width:720px"><p class="bad">${configured ? "The deal sandbox needs a signed-in email: each visitor sees only their own sandbox deals." : "Sign-in not configured yet."}</p>
+<div class="row">${configured ? linkBtn(signInHref(back), "Sign in with your email", "primary") : ""}${linkBtn("/live", "Back to live run")}</div></div>`), configured ? 401 : 503);
+  }
+  const ctx: SandboxCtx = { db, env, owner: email ?? `ip:${await requestKey(req)}` };
+  const cfg = sandboxConfig(env);
+  const write = req.method === "POST";
+  if (write) {
+    if (!validOrigin(req)) return html("<p class=\"bad\">Invalid request origin.</p>", 403);
+    if (!(await rateLimit(req, env.DECISION_RATE_LIMIT, ctx.owner))) return limited();
+  }
+  if (write && path === "/sandbox/run") return await sandboxRun(req, ctx, deps);
+  const m = /^\/sandbox\/d\/([\w-]+)(\/trace|\/pin)?$/.exec(path);
+  if (req.method === "GET" && m && !m[2]) return await sandboxDealPage(ctx, m[1]);
+  if (req.method === "GET" && m?.[2] === "/trace") return await sandboxTrace(ctx, m[1]);
+  if (!cfg.on) return sandboxOff(cfg);
+  if (req.method === "GET" && path === "/sandbox") return await sandboxGet(ctx, url);
+  if (write && path === "/sandbox/preview") return await sandboxPreview(ctx, await req.formData());
+  if (write && (path === "/sandbox/save" || m?.[2] === "/pin")) {
+    if (!(await demoWriteAllowed(db, env, email))) return demoWriteRefused();
+    const form = await req.formData();
+    return path === "/sandbox/save" ? await sandboxSave(ctx, form) : await sandboxPin(ctx, m![1], form);
+  }
+  return sandboxNotFound();
+}
+
 /** Every full page shows the visitor's sign-in state in the site header and the deployed build in its footer. */
 async function render(req: Request, env: Env, deps: LiveDeps = defaultLiveDeps()): Promise<Response> {
   const res = await route(req, env, deps);
@@ -132,7 +170,8 @@ async function route(req: Request, env: Env, deps: LiveDeps): Promise<Response> 
     if (req.method === "GET" && path === HTMX_PATH) return new Response(HTMX_JS, { headers: { "content-type": "text/javascript; charset=utf-8", "x-content-type-options": "nosniff", "cache-control": "public, max-age=31536000, immutable" } });
     const ui = (value: Awaited<ReturnType<typeof session>> | null) => signInDeclared(env) ? sessionUi(value, signInConfigured(env), currentPath(req, url)) : undefined;
     const protectedPage = ["/approvals", "/review", "/b/queue"].includes(path);
-    const signedIn = signInDeclared(env) && (protectedPage || (req.method === "POST" && (/^\/(approvals|review)\//.test(path) || path === "/live/run")) || (req.method === "GET" && path === "/live")) ? await session(req, env) : null;
+    const sandboxPath = path === "/sandbox" || path.startsWith("/sandbox/");
+    const signedIn = signInDeclared(env) && (protectedPage || sandboxPath || (req.method === "POST" && (/^\/(approvals|review)\//.test(path) || path === "/live/run")) || (req.method === "GET" && path === "/live")) ? await session(req, env) : null;
     if (protectedPage && !(await rateLimit(req, env.PAGE_RATE_LIMIT, await requestKey(req)))) return limited();
     if (req.method === "GET" && path === "/") return html(homePage({ deals: w.deals().length, messages: w.repComms().length, data_version: w.manifest.data_version }, isDemo(env) ? demoPrelude(env) : "", await headline(db)));
     if (req.method === "GET" && path === "/how-to-read") return html(howToReadPage());
@@ -151,7 +190,8 @@ async function route(req: Request, env: Env, deps: LiveDeps): Promise<Response> 
       const token = await signIdentity({ typ: "session", email: identity.email, issued: Date.now(), exp: Date.now() + 12 * 60 * 60_000, nonce: randomNonce() }, env.SIGNIN_SECRET!);
       return new Response(null, { status: 302, headers: { location: returnPath, "set-cookie": `clarity_session=${token}; Path=/; Max-Age=43200; HttpOnly; Secure; SameSite=Lax` } });
     }
-    if (req.method === "GET" && path === "/live") return await livePage(db, env, signInConfigured(env) && !signedIn ? signInHref("/live") : undefined);
+    if (req.method === "GET" && path === "/live") return await livePage(db, env, signInConfigured(env) && !signedIn ? signInHref("/live") : undefined, sandboxConfig(env).on);
+    if (sandboxPath) return await sandboxRoute(req, env, deps, db, url, path, signedIn?.email);
     if (req.method === "POST" && path === "/live/run") {
       if (signInDeclared(env) && !signedIn) return liveSignInRefused(signInConfigured(env));
       if (!validOrigin(req)) return html("<p class=\"bad\">Invalid request origin.</p>", 403);
