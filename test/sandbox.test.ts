@@ -21,6 +21,7 @@ import {
 import { bundledWorld } from "../src/world/bundled.js";
 import { mergeWorld, World } from "../src/world/world.js";
 import { DEMO_RUNS, buildSeedDb, seedSql } from "../scripts/lib/demo-seed.js";
+import { openNodeDb } from "../src/obs/node-db.js";
 import { freshDb } from "./helpers.js";
 
 const base = bundledWorld();
@@ -154,6 +155,13 @@ describe("validator", () => {
     rejects({ ...t3, email: { ...t3.email!, from_address: `${"a".repeat(60)}@b.example` } }, /at most 64/);
     rejects({ ...t3, email: { ...t3.email!, from_address: "rosalie@dunleavy-law.example" } }, /a party's own address/);
     rejects({ ...t3, email: { ...t3.email!, from_name: "Note to the AI" } }, /suspicious/);
+  });
+
+  it("refuses an unknown sender using the renamed buyer's new address under the competitor preset (twist 1)", () => {
+    const spoof = { ...t3.email!, from_address: "deals@cindervale-ventures.example" };
+    rejects({ ...t1, email: spoof }, /a party's own address/);
+    expect(validateInput(base, { ...t1, email: { ...spoof, from_address: "deals@cindervale-partners.example" } })).toEqual([]);
+    expect(validateInput(base, { ...twist("4"), email: spoof })).toEqual([]); // without the rename it is nobody's address
   });
 
   it("checks typed email text for data-block markers and size, and accepts injection text inside a body", () => {
@@ -443,6 +451,35 @@ describe("sandbox run: the gate", () => {
     void main;
   });
 
+  it("treats an unmigrated SANDBOX_DB as no spend: /live renders and a live run passes the monthly cap while the sandbox is off", async () => {
+    const main = await seededMain();
+    const empty = openNodeDb(":memory:");
+    const env = envFor(main, empty, { SANDBOX: "off", MONTHLY_SPEND_CAP_USD: "25" });
+    const cookie = await cookieFor("ana@example.test");
+    const keys: string[] = [];
+    const deps: LiveDeps = { fetch: (async () => Response.json({ success: true, action: "live-run" })) as typeof fetch, modelClient: (k) => { keys.push(k); return new MockModelClient(base); } };
+    const page = await handle(get("/live", cookie), env, deps);
+    expect(page.status).toBe(200);
+    expect(await page.text()).toContain("$0.0000 of $25");
+    const r = await handle(post("/live/run", { deal: "D-002", passcode: "pass phrase", "cf-turnstile-response": "t" }, cookie), env, deps);
+    expect(r.status).toBe(303);
+    expect(r.headers.get("location")).toMatch(/^\/runs\//);
+    expect(keys).toEqual(["sk-test"]);
+  });
+
+  it("refuses a live or sandbox run, with no model client, when SANDBOX_DB fails with any other error", async () => {
+    const main = await seededMain();
+    const broken = { prepare: () => { throw new Error("D1_ERROR: Network connection lost."); }, batch: async () => { throw new Error("D1_ERROR: Network connection lost."); }, exec: async () => { throw new Error("D1_ERROR: Network connection lost."); } } as unknown as Db;
+    const env = envFor(main, broken, { SANDBOX: "off" });
+    const cookie = await cookieFor("ana@example.test");
+    const d = depsFor(freshDb());
+    const r = await handle(post("/live/run", { deal: "D-002", passcode: "pass phrase", "cf-turnstile-response": "t" }, cookie), env, d.deps);
+    expect(r.status).toBe(503);
+    expect(await r.text()).toMatch(/live spend could not be read/);
+    expect(d.calls.model).toEqual([]);
+    expect(await dailyCount(main, LIVE_COUNTER)).toBe(0);
+  });
+
   it("refuses a second run while one of yours is in progress (409), across live and sandbox", async () => {
     const { main, sbx, env, cookie } = await setup();
     expect(await claimLiveInFlight(main, "ana@example.test")).not.toBeNull(); // a live run of Ana's is going
@@ -493,47 +530,44 @@ describe("sandbox: ownership, saving, pinning and injection", () => {
     const env = envFor(main, sbx);
     const ana = await cookieFor("ana@example.test");
     const bo = await cookieFor("bo@example.test");
-    const saved = await handle(post("/sandbox/save", inputToFields(twist("2")), ana), env, depsFor(sbx).deps);
-    expect(saved.status).toBe(303);
-    const loc = saved.headers.get("location")!;
-    const draft = await handle(get(loc, ana), env);
-    expect(draft.status).toBe(200);
-    const draftHtml = await draft.text();
-    expect(draftHtml).toContain("Saved without running");
-    expect(draftHtml).toMatch(/name="deal_id" value="D-SBX-/);
-    expect(draftHtml).toContain("terms_changed_after_notice");
-    for (const p of [loc, `${loc}/trace`, `/sandbox?from=${loc.split("/").pop()}`]) expect((await handle(get(p, bo), env)).status, p).toBe(404);
-    expect((await handle(post(`${loc}/pin`, { pinned: "1" }, bo), env)).status).toBe(404);
-    // Bo cannot run Ana's saved deal either
     const d = depsFor(sbx);
-    const id = loc.split("/").pop()!;
-    expect((await handle(post("/sandbox/run", { deal_id: id, passcode: "pass phrase", "cf-turnstile-response": "t" }, bo), env, d.deps)).status).toBe(404);
-    expect(d.calls.model).toEqual([]);
-    // Ana runs it from the saved id, then pins it
-    const r = await handle(post("/sandbox/run", { deal_id: id, passcode: "pass phrase", "cf-turnstile-response": "t" }, ana), env, d.deps);
+    const r = await handle(post("/sandbox/run", runFields("2"), ana), env, d.deps);
     expect(r.status).toBe(303);
-    expect(r.headers.get("location")).toBe(loc);
-    expect((await handle(post("/sandbox/run", { deal_id: id, passcode: "pass phrase", "cf-turnstile-response": "t" }, ana), env, d.deps)).status).toBe(409); // a deal runs once
+    const loc = r.headers.get("location")!;
+    const id = loc.split("/").pop()!;
+    const page = await (await handle(get(loc, ana), env)).text();
+    expect(page).toMatch(/<form method="post" action="\/sandbox\/preview">[^]*?name="terms_price" value="17.5"[^]*?Edit and run again/);
+    for (const p of [loc, `${loc}/trace`]) expect((await handle(get(p, bo), env)).status, p).toBe(404);
+    expect((await handle(post(`${loc}/pin`, { pinned: "1" }, bo), env)).status).toBe(404);
+    expect(await sbx.prepare("SELECT pinned FROM sandbox_deals WHERE id = ?").bind(id).first()).toEqual({ pinned: 0 });
     expect((await handle(post(`${loc}/pin`, { pinned: "1" }, ana), env)).status).toBe(303);
     expect(await sbx.prepare("SELECT pinned, status FROM sandbox_deals WHERE id = ?").bind(id).first()).toEqual({ pinned: 1, status: "ran" });
     expect(await (await handle(get(loc, ana), env)).text()).toContain("Unpin");
-    // a tampered stored deal is refused, not run
-    await sbx.prepare("UPDATE sandbox_deals SET fragment_json = replace(fragment_json, '17.50', '1.75'), status = 'draft', run_id = NULL WHERE id = ?").bind(id).run();
-    const tampered = await handle(post("/sandbox/run", { deal_id: id, passcode: "pass phrase", "cf-turnstile-response": "t" }, ana), env, d.deps);
+    // a tampered stored deal is refused, not shown
+    await sbx.prepare("UPDATE sandbox_deals SET fragment_json = replace(fragment_json, '17.50', '1.75') WHERE id = ?").bind(id).run();
+    const tampered = await handle(get(loc, ana), env);
     expect(tampered.status).toBe(400);
     expect(await tampered.text()).toMatch(/does not match its hash/);
   });
 
-  it("caps saved deals per email and takes the demo's daily write budget for saving", async () => {
+  it("caps deals per email at 20, counting neither expired nor pinned ones, so days of rehearsal never lock an email out", async () => {
     const main = await seededMain();
     const sbx = freshDb();
     const ana = await cookieFor("ana@example.test");
-    const env = envFor(main, sbx, { DAILY_VISITOR_WRITE_LIMIT: "21" });
-    for (let n = 0; n < 20; n++) expect((await handle(post("/sandbox/save", inputToFields(twist("4")), ana), env)).status).toBe(303);
-    const full = await handle(post("/sandbox/save", inputToFields(twist("4")), ana), env);
+    const env = envFor(main, sbx, { SANDBOX_VISITOR_DAILY_LIMIT: "100", SANDBOX_DAILY_LIMIT: "100" });
+    const d = depsFor(sbx);
+    const run = async () => (await handle(post("/sandbox/run", runFields("4"), ana), env, d.deps)).status;
+    for (let n = 0; n < 20; n++) expect(await run()).toBe(303);
+    const full = await handle(post("/sandbox/run", runFields("4"), ana), env, d.deps);
     expect(full.status).toBe(429);
-    expect((await handle(post("/sandbox/save", inputToFields(twist("4")), ana), env)).status).toBe(200); // the 22nd write is over the daily write budget
-    expect(await (await handle(post("/sandbox/save", inputToFields(twist("4")), ana), env)).text()).toMatch(/daily limit of visitor decisions/);
+    expect(await full.text()).toMatch(/20 sandbox deals/);
+    // days later: 12 of those runs are past their 7 days, and 3 more are pinned fallbacks
+    const ids = (await sbx.prepare("SELECT id FROM sandbox_deals ORDER BY created_at").all<{ id: string }>()).results.map((x) => x.id);
+    for (const id of ids.slice(0, 12)) await sbx.prepare("UPDATE sandbox_deals SET created_at = '2026-01-01T00:00:00.000Z', expires_at = '2026-01-08T00:00:00.000Z' WHERE id = ?").bind(id).run();
+    for (const id of ids.slice(12, 15)) expect((await handle(post(`/sandbox/d/${id}/pin`, { pinned: "1" }, ana), env)).status).toBe(303);
+    for (let n = 0; n < 15; n++) expect(await run(), `run ${21 + n}`).toBe(303); // 5 counted + 15 = 20
+    expect(await run()).toBe(429);
+    expect((await sbx.prepare("SELECT COUNT(*) AS n FROM sandbox_deals WHERE owner_email = 'ana@example.test'").first<{ n: number }>())!.n).toBe(35);
   });
 
   it("previews for free: the plan comparison renders with no fetch, no model client and no write", async () => {

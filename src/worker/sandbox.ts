@@ -33,7 +33,7 @@ import { tracePage } from "./pages.js";
 import { alert, fmtS, layout, linkBtn, meter, pageHead, pill, tone } from "./ui.js";
 import {
   DEMO_TWISTS, EMAIL_SENDERS, ENTITY_TYPES, LIMITS, SANDBOX_ID, SANDBOX_TEMPLATES, addedMailTrust, checkTwist, defaultInput, formBytes, inputToFields, isTemplate, parseTwistForm,
-  planPreview, sandboxWorld, validateDeal, type BuiltDeal, type Checked, type PlanRow, type TwistInput,
+  sandboxWorld, validateDeal, type BuiltDeal, type Checked, type PlanRow, type TwistInput,
 } from "./sandbox-deal.js";
 
 export interface SandboxEnv extends DemoEnv {
@@ -45,7 +45,7 @@ export interface SandboxEnv extends DemoEnv {
 
 export const SANDBOX_COUNTER = "sandbox_runs";
 export const sandboxVisitorCounter = (owner: string) => `${SANDBOX_COUNTER}:${owner}`;
-/** Saved sandbox deals per visitor (design 4.4). */
+/** Unexpired, unpinned sandbox deals per visitor (design 4.4). */
 export const MAX_DEALS_PER_OWNER = 20;
 const TTL_DAYS = 7;
 
@@ -91,7 +91,7 @@ export interface SandboxDealRow {
   fragment_sha256: string;
   changes_json: string;
   run_id: string | null;
-  status: "draft" | "ran" | "failed";
+  status: "running" | "ran" | "failed";
   pinned: number;
   created_at: string;
   expires_at: string;
@@ -102,7 +102,7 @@ interface Meta { changes: string[]; planted: string[]; id_map: Record<string, st
 async function insertDeal(sdb: Db, owner: string, input: TwistInput, built: BuiltDeal): Promise<void> {
   const fragment = JSON.stringify(built.fragment);
   const now = new Date();
-  await sdb.prepare("INSERT INTO sandbox_deals (id, owner_email, template_deal_id, input_json, fragment_json, fragment_sha256, changes_json, run_id, status, pinned, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, NULL, 'draft', 0, ?, ?)")
+  await sdb.prepare("INSERT INTO sandbox_deals (id, owner_email, template_deal_id, input_json, fragment_json, fragment_sha256, changes_json, run_id, status, pinned, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, NULL, 'running', 0, ?, ?)")
     .bind(built.deal_id, owner, input.template, JSON.stringify(input), fragment, await sha256Hex(fragment), JSON.stringify({ changes: built.changes, planted: built.planted, id_map: built.id_map } satisfies Meta), now.toISOString(), new Date(now.getTime() + TTL_DAYS * 86_400_000).toISOString())
     .run();
 }
@@ -113,7 +113,7 @@ export async function ownedDeal(sdb: Db, id: string, owner: string): Promise<San
   return sdb.prepare("SELECT * FROM sandbox_deals WHERE id = ? AND owner_email = ?").bind(id, owner).first<SandboxDealRow>();
 }
 
-const ownedCount = async (sdb: Db, owner: string) => Number((await sdb.prepare("SELECT COUNT(*) AS n FROM sandbox_deals WHERE owner_email = ?").bind(owner).first<{ n: number }>())?.n ?? 0);
+const ownedCount = async (sdb: Db, owner: string) => Number((await sdb.prepare("SELECT COUNT(*) AS n FROM sandbox_deals WHERE owner_email = ? AND pinned = 0 AND expires_at > ?").bind(owner, new Date().toISOString()).first<{ n: number }>())?.n ?? 0);
 
 /** A stored deal back as a built deal, after its hash and the validator agree with it. */
 async function storedDeal(base: World, row: SandboxDealRow): Promise<BuiltDeal | string[]> {
@@ -236,7 +236,7 @@ ${meter("Live spend this month (live and sandbox runs)", `$${spend.toFixed(4)} o
 </div>`;
 }
 
-/** The passcode, Turnstile and run button: a form of its own, posting the checked deal (fields or a saved id). */
+/** The passcode, Turnstile and run button: a form of its own, posting the checked deal's fields. */
 function runForm(env: SandboxEnv, cfg: SandboxConfig, carried: Record<string, string>, limits: string): string {
   return `<form method="post" action="/sandbox/run" class="stack" id="live-form" style="gap:14px">
 ${hidden(carried)}
@@ -283,26 +283,18 @@ ${pageHead({ label: "Deal sandbox", title: "Try a twist on a real test deal", le
 <div class="pad stack" style="gap:12px">
 <p class="small muted" style="margin:0">${recorded}</p>
 ${twistForm(world, current)}
-<div class="row"><button type="submit" class="btn teal"><span>Check (free)</span><i aria-hidden="true">→</i></button><button type="submit" class="btn" formaction="/sandbox/save"><span>Save without running</span></button></div>
+<div class="row"><button type="submit" class="btn teal"><span>Check (free)</span><i aria-hidden="true">→</i></button></div>
 </div></form>
 <section class="panel" aria-labelledby="check"><div class="panel-head"><h2 id="check">3 · Check before running</h2>${pill("free, no model", "ok")}</div>
 <div class="pad stack" style="gap:12px">${check}</div></section>
 </div>${checked?.built ? LIVE_SCRIPT : ""}`);
 }
 
-/** GET /sandbox: ?twist=1..4 loads a rehearsed twist and checks it; ?template= loads a template's defaults; ?from=<id> reloads one of your deals. */
+/** GET /sandbox: ?twist=1..4 loads a rehearsed twist and checks it; ?template= loads a template's defaults. */
 export async function sandboxGet(ctx: SandboxCtx, url: URL): Promise<Response> {
   const world = bundledWorld();
   const twist = DEMO_TWISTS.find((t) => t.id === url.searchParams.get("twist"));
   if (twist) return sandboxBuildPage(ctx, twist.input, checkTwist(world, twist.input));
-  const from = url.searchParams.get("from");
-  const sdb = sandboxDb(ctx.env);
-  if (from && sdb) {
-    const row = await ownedDeal(sdb, from, ctx.owner);
-    if (!row) return sandboxNotFound();
-    const saved = JSON.parse(row.input_json) as TwistInput;
-    return sandboxBuildPage(ctx, saved, checkTwist(world, saved));
-  }
   const t = url.searchParams.get("template") ?? "";
   return sandboxBuildPage(ctx, defaultInput(world, isTemplate(t) ? t : SANDBOX_TEMPLATES[0]), null);
 }
@@ -313,22 +305,9 @@ export async function sandboxPreview(ctx: SandboxCtx, form: FormData): Promise<R
   return sandboxBuildPage(ctx, i, checkTwist(bundledWorld(), i));
 }
 
-// ---- POST /sandbox/save (no model; a write to SANDBOX_DB) ------------------------------------
-
-export async function sandboxSave(ctx: SandboxCtx, form: FormData): Promise<Response> {
-  const sdb = sandboxDb(ctx.env)!;
-  if (formBytes(form) > LIMITS.form_bytes) return invalid([`form: at most ${LIMITS.form_bytes / 1024} KB`]);
-  const i = parseTwistForm(form);
-  const c = checkTwist(bundledWorld(), i);
-  if (!c.built) return invalid(c.errors);
-  if ((await ownedCount(sdb, ctx.owner)) >= MAX_DEALS_PER_OWNER) return sandboxRefuse(429, `You have ${MAX_DEALS_PER_OWNER} saved sandbox deals, the most one email can keep.`);
-  await insertDeal(sdb, ctx.owner, i, c.built);
-  return new Response(null, { status: 303, headers: { location: `/sandbox/d/${c.built.deal_id}`, "cache-control": "no-store" } });
-}
-
 // ---- POST /sandbox/run (the live gate) -------------------------------------------------------
 
-interface SandboxTarget { world: World; entity: string; proto: ReturnType<typeof liveB>; built: BuiltDeal; input: TwistInput; saved: boolean }
+interface SandboxTarget { world: World; entity: string; proto: ReturnType<typeof liveB>; built: BuiltDeal; input: TwistInput }
 
 export async function sandboxRun(req: Request, ctx: SandboxCtx, deps: LiveDeps): Promise<Response> {
   const cfg = sandboxConfig(ctx.env);
@@ -339,28 +318,13 @@ export async function sandboxRun(req: Request, ctx: SandboxCtx, deps: LiveDeps):
     off: cfg.off_reason, offMessage: "The deal sandbox is off on this deployment. Recorded runs still replay.", refuse: sandboxRefuse,
     resolve: async (form) => {
       if (formBytes(form) > LIMITS.form_bytes) return invalid([`form: at most ${LIMITS.form_bytes / 1024} KB`]);
-      const savedId = String(form.get("deal_id") ?? "");
-      let built: BuiltDeal;
-      let input: TwistInput;
-      let saved = false;
-      if (savedId) {
-        const row = await ownedDeal(sdb!, savedId, owner);
-        if (!row) return sandboxNotFound();
-        if (row.status !== "draft") return sandboxRefuse(409, "This sandbox deal has already run. Use \"Edit and run again\" on its page to build a new one.");
-        const stored = await storedDeal(base, row);
-        if (Array.isArray(stored)) return invalid(stored);
-        built = stored;
-        input = JSON.parse(row.input_json) as TwistInput;
-        saved = true;
-      } else {
-        input = parseTwistForm(form);
-        const c = checkTwist(base, input);
-        if (!c.built) return invalid(c.errors);
-        if ((await ownedCount(sdb!, owner)) >= MAX_DEALS_PER_OWNER) return sandboxRefuse(429, `You have ${MAX_DEALS_PER_OWNER} saved sandbox deals, the most one email can keep.`);
-        built = c.built;
-      }
+      const input = parseTwistForm(form);
+      const c = checkTwist(base, input);
+      if (!c.built) return invalid(c.errors);
+      if ((await ownedCount(sdb!, owner)) >= MAX_DEALS_PER_OWNER) return sandboxRefuse(429, `You have ${MAX_DEALS_PER_OWNER} sandbox deals from the last ${TTL_DAYS} days that are not pinned, the most one email can keep.`);
+      const built = c.built;
       if (!(await bIndexSeeded(db, base))) return sandboxRefuse(503, "The demo database is not seeded: B's clause index (policy_sections) is missing. Run the seed (docs/deploy.md step 2.5).");
-      return { world: sandboxWorld(base, built.fragment), entity: `deal:${built.deal_id}`, proto: liveB(db), built, input, saved };
+      return { world: sandboxWorld(base, built.fragment), entity: `deal:${built.deal_id}`, proto: liveB(db), built, input };
     },
     consume: async () => {
       const day = utcDay();
@@ -373,7 +337,7 @@ export async function sandboxRun(req: Request, ctx: SandboxCtx, deps: LiveDeps):
       return null;
     },
     sink: sdb!, run_cap_usd: cfg.run_cap_usd,
-    started: async (t) => { if (!t.saved) await insertDeal(sdb!, owner, t.input, t.built); },
+    started: async (t) => { await insertDeal(sdb!, owner, t.input, t.built); },
     finish: async (t, run) => {
       const span = await sdb!.prepare("SELECT status FROM entity_runs WHERE run_id = ? AND entity = ?").bind(run.run_id, t.entity).first<{ status: string }>();
       await sdb!.prepare("UPDATE sandbox_deals SET run_id = ?, status = ? WHERE id = ? AND owner_email = ?").bind(run.run_id, span?.status === "ok" ? "ran" : "failed", t.built.deal_id, owner).run();
@@ -383,7 +347,7 @@ export async function sandboxRun(req: Request, ctx: SandboxCtx, deps: LiveDeps):
   });
 }
 
-// ---- GET /sandbox/d/:id (draft or result), its trace, and pinning ---------------------------
+// ---- GET /sandbox/d/:id (the result), its trace, and pinning --------------------------------
 
 interface LogRow { kind: string; data: Record<string, unknown> }
 
@@ -404,23 +368,6 @@ function citedClause(world: World, c: { doc_id: string; section: string; quote: 
   const body = at >= 0 ? `${esc(text.slice(0, at))}<mark>${esc(c.quote)}</mark>${esc(text.slice(at + c.quote.length))}` : esc(text);
   return `<p class="small" style="margin:0"><code>${esc(c.doc_id)}</code> §${esc(c.section)} ${pill(verbatim ? "quote found verbatim" : "quote not found", verbatim ? "ok" : "crit")}</p>
 <blockquote class="evidence" style="margin:0;white-space:pre-wrap">${body}</blockquote>`;
-}
-
-async function draftPage(ctx: SandboxCtx, row: SandboxDealRow): Promise<Response> {
-  const base = bundledWorld();
-  const cfg = sandboxConfig(ctx.env);
-  const built = await storedDeal(base, row);
-  if (Array.isArray(built)) return invalid(built);
-  const rows = planPreview(base, built, row.template_deal_id);
-  const limits = await limitsBlock(ctx.db, sandboxDb(ctx.env), ctx.env, cfg, ctx.owner);
-  return sandboxHtml(`${row.id} (not run)`, `<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-${pageHead({ label: "Deal sandbox · saved, not run", title: `${esc(row.id)} · ${esc(row.template_deal_id)} with a twist`, lede: "Saved without running. B has not reviewed it yet." })}
-<div class="grid-2" style="align-items:start">
-<section class="panel"><div class="panel-head"><h2>What was changed</h2></div><div class="pad stack" style="gap:12px">${changesBlock(base, built, row.template_deal_id)}
-<h3 style="margin:8px 0 0">B's plan for this deal (code only)</h3>${planTable(rows, row.template_deal_id)}</div></section>
-<section class="panel"><div class="panel-head"><h2>Run B live</h2></div><div class="pad stack" style="gap:12px">${cfg.on ? runForm(ctx.env, cfg, { deal_id: row.id }, limits) : `<p style="margin:0">The sandbox is off (${esc(cfg.off_reason ?? "")}).</p>`}
-<div class="row">${linkBtn(`/sandbox?from=${row.id}`, "Edit")}</div></div></section>
-</div>${cfg.on ? LIVE_SCRIPT : ""}`);
 }
 
 async function resultPage(ctx: SandboxCtx, row: SandboxDealRow, sdb: Db): Promise<Response> {
@@ -463,7 +410,7 @@ ${ev.length ? `<h3 style="margin:4px 0 0;font-size:14px">Evidence</h3>${ev.map((
   return sandboxHtml(`${row.id} result`, `${pageHead({
     label: "Deal sandbox · result", title: `${esc(row.id)} · ${esc(row.template_deal_id)} with a twist`,
     lede: `B (the submitted configuration: proto-b, ${esc(run?.model ?? B_MODEL)}, prompt ${esc(run?.prompt_version ?? PROMPT_VERSION)}) reviewed this deal as of ${esc(base.manifest.as_of_date)}.`,
-    aside: `<div class="row">${linkBtn(`/sandbox/d/${row.id}/trace`, "Open the full trace")}${linkBtn(`/sandbox?from=${row.id}`, "Edit and run again", "primary")}</div>`,
+    aside: `<div class="row">${linkBtn(`/sandbox/d/${row.id}/trace`, "Open the full trace")}<form method="post" action="/sandbox/preview">${hidden(inputToFields(JSON.parse(row.input_json) as TwistInput))}<button class="btn primary" type="submit"><span>Edit and run again</span></button></form></div>`,
   })}
 ${failed ? alert("crit", `<b>The run did not finish cleanly</b> (${esc(span?.status ?? run?.status ?? "failed")}): ${esc(span?.error ?? run?.error ?? "no detail recorded")}. If this happens in front of the panel, open the pinned rehearsal of the same twist.`, "alert") : ""}
 <div class="grid-2" style="align-items:start">
@@ -489,7 +436,10 @@ export async function sandboxDealPage(ctx: SandboxCtx, id: string): Promise<Resp
   if (!sdb) return sandboxNotFound();
   const row = await ownedDeal(sdb, id, ctx.owner);
   if (!row) return sandboxNotFound();
-  return row.run_id ? resultPage(ctx, row, sdb) : draftPage(ctx, row);
+  if (row.run_id) return resultPage(ctx, row, sdb);
+  return sandboxHtml(row.id, `${pageHead({ label: "Deal sandbox", title: `${esc(row.id)} · ${esc(row.template_deal_id)} with a twist` })}
+<div style="max-width:720px"><p>${row.status === "failed" ? "The run failed before B recorded anything. Build the deal again from the sandbox." : "B is still reviewing this deal. Reload this page in a minute."}</p>
+<div class="row">${linkBtn("/sandbox", "Back to the sandbox")}</div></div>`);
 }
 
 export async function sandboxTrace(ctx: SandboxCtx, id: string): Promise<Response> {

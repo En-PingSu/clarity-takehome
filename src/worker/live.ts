@@ -17,7 +17,8 @@
  *      LIVE_PROTOTYPES (400); for B, live B is on (LIVE_B_ENABLED, 403) and the seeded
  *      D1 clause index is present (503);
  *   6. this month's live spend (live runs here plus deal-sandbox runs in SANDBOX_DB, when that
- *      binding exists) plus this run's cap stays within MONTHLY_SPEND_CAP_USD (429);
+ *      binding exists; an unmigrated SANDBOX_DB counts as no spend) plus this run's cap stays
+ *      within MONTHLY_SPEND_CAP_USD (429); a spend that cannot be read refuses (503);
  *   7. the visitor (signed-in email, or a hash of the client IP without sign-in) has no
  *      other live run still in progress (409);
  *   8. one unit of today's live-run counter is taken, within DAILY_LIVE_RUN_LIMIT (429).
@@ -340,7 +341,17 @@ export interface GateSpec<T extends GateTarget> {
  */
 export async function monthlyLiveSpend(db: Db, env: DemoEnv, day = utcDay()): Promise<number> {
   const since = monthStart(day);
-  return (await liveSpendSince(db, since)) + (env.SANDBOX_DB ? await liveSpendSince(asDb(env.SANDBOX_DB), since) : 0);
+  return (await liveSpendSince(db, since)) + (env.SANDBOX_DB ? await sandboxSpendSince(asDb(env.SANDBOX_DB), since) : 0);
+}
+
+/** An unmigrated sandbox database has recorded no runs, so no spend; any other error is thrown. */
+async function sandboxSpendSince(sdb: Db, since: string): Promise<number> {
+  try {
+    return await liveSpendSince(sdb, since);
+  } catch (e) {
+    if (/no such table/i.test(String((e as Error)?.message ?? e))) return 0;
+    throw e;
+  }
 }
 
 /** The gate every route that can call a model goes through (steps in this file's header). `db` is the main database. */
@@ -358,7 +369,12 @@ export async function gatedRun<T extends GateTarget>(req: Request, db: Db, env: 
   }
   const target = await spec.resolve(form);
   if (target instanceof Response) return target;
-  const spent = await monthlyLiveSpend(db, env, day);
+  let spent: number;
+  try {
+    spent = await monthlyLiveSpend(db, env, day);
+  } catch {
+    return spec.refuse(503, "This month's live spend could not be read, so no live run can start. Recorded runs still replay.");
+  }
   if (spent + spec.run_cap_usd > cfg.monthly_cap_usd) return spec.refuse(429, `This month's live spend ($${spent.toFixed(2)}) plus one run's cap would pass the $${cfg.monthly_cap_usd} monthly cap.`);
   const who = owner || `ip:${await requestKey(req)}`;
   const claimed = await claimLiveInFlight(db, who);

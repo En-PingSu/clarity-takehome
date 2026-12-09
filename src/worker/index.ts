@@ -20,7 +20,7 @@ import { esc } from "../scorer/html.js";
 import { HTMX_JS } from "./htmx.js";
 import { configuredSecret, cookieValue, randomNonce, safeReturnPath, signIdentity, verifyIdentity } from "./auth.js";
 import { requestKey } from "./access.js";
-import { sandboxConfig, sandboxDealPage, sandboxGet, sandboxNotFound, sandboxOff, sandboxPin, sandboxPreview, sandboxRun, sandboxSave, sandboxTrace, type SandboxCtx, type SandboxEnv } from "./sandbox.js";
+import { sandboxConfig, sandboxDealPage, sandboxGet, sandboxNotFound, sandboxOff, sandboxPin, sandboxPreview, sandboxRun, sandboxTrace, type SandboxCtx, type SandboxEnv } from "./sandbox.js";
 
 export interface Env extends SandboxEnv {
   DB: unknown;
@@ -110,8 +110,8 @@ const validOrigin = (req: Request) => {
 /**
  * The deal sandbox (sandbox.ts, docs/deal-sandbox.md). Every route needs a signed-in email when
  * sign-in is declared (locally without sign-in, a hash of the client IP stands in). Writes check
- * the origin and the rate limit; saving and pinning also take the demo's daily write budget.
- * The build page, preview and save follow the kill switch; a visitor's existing results stay
+ * the origin and the rate limit; pinning also takes the demo's daily write budget.
+ * The build page, preview and pinning follow the kill switch; a visitor's existing results stay
  * readable while it is off. POST /sandbox/run goes through the live gate in sandbox.ts.
  */
 async function sandboxRoute(req: Request, env: Env, deps: LiveDeps, db: Db, url: URL, path: string, email: string | undefined): Promise<Response> {
@@ -136,10 +136,9 @@ async function sandboxRoute(req: Request, env: Env, deps: LiveDeps, db: Db, url:
   if (!cfg.on) return sandboxOff(cfg);
   if (req.method === "GET" && path === "/sandbox") return await sandboxGet(ctx, url);
   if (write && path === "/sandbox/preview") return await sandboxPreview(ctx, await req.formData());
-  if (write && (path === "/sandbox/save" || m?.[2] === "/pin")) {
+  if (write && m?.[2] === "/pin") {
     if (!(await demoWriteAllowed(db, env, email))) return demoWriteRefused();
-    const form = await req.formData();
-    return path === "/sandbox/save" ? await sandboxSave(ctx, form) : await sandboxPin(ctx, m![1], form);
+    return await sandboxPin(ctx, m[1], await req.formData());
   }
   return sandboxNotFound();
 }

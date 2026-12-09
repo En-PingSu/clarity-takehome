@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS sandbox_deals (
   fragment_sha256  TEXT NOT NULL,
   changes_json     TEXT NOT NULL,          -- what changed from the template, shown to the panel, never to B
   run_id           TEXT,                   -- the sandbox run, in this same database
-  status           TEXT NOT NULL CHECK (status IN ('draft', 'ran', 'failed')),
+  status           TEXT NOT NULL CHECK (status IN ('running', 'ran', 'failed')),
   pinned           INTEGER NOT NULL DEFAULT 0, -- a rehearsed run kept as a fallback
   created_at       TEXT NOT NULL,
   expires_at       TEXT NOT NULL           -- created_at + 7 days; the database is dropped after the on-site

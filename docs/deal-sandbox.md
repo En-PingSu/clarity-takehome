@@ -16,7 +16,7 @@ Code: `src/worker/sandbox-deal.ts` (the deal builder, validator and plan preview
 3. **Check it, free.** The page validates the deal and runs B's plan step on it, which is code with no model call. It shows, check by check, the status on the template next to the status on the twist, with the facts code found.
 4. **Run B.** With the demo passcode and a Turnstile check, B reviews the new deal live (one deal, a run cap of $0.25). The result page shows the verdict, each finding with its evidence and the cited clause (the quoted sentence marked, and whether the quote is in it verbatim), each check's disposition, the cost, time and call counts, and the recorded B result on the template for comparison. Drafts B proposes are shown as "sandbox: never queued, never sent". The full trace is at `/sandbox/d/<id>/trace`.
 
-"Save without running" stores a deal so a run can start from it later (useful for rehearsal). "Pin" marks a run worth keeping, for example a rehearsed fallback.
+A deal is stored when its run starts. "Pin" marks a run worth keeping, for example a rehearsed fallback. "Edit and run again" on a result reopens its twist on the build page.
 
 ## The four rehearsed twists
 
@@ -33,11 +33,10 @@ Each is one click from the top of `/sandbox` (`/sandbox?twist=1` to `4`), and it
 
 | Route | What it does |
 |---|---|
-| `GET /sandbox` | The build page. `?twist=N` loads a rehearsed twist, `?template=D-…` a template, `?from=<id>` one of your saved deals |
+| `GET /sandbox` | The build page. `?twist=N` loads a rehearsed twist, `?template=D-…` a template |
 | `POST /sandbox/preview` | Validate and preview, no model call, nothing stored |
-| `POST /sandbox/save` | Store the deal without running it, then go to its page |
 | `POST /sandbox/run` | Run B through the gate, then go to the result |
-| `GET /sandbox/d/<id>` | The saved deal or the result |
+| `GET /sandbox/d/<id>` | The result |
 | `GET /sandbox/d/<id>/trace` | The run's trace, from the sandbox database |
 | `POST /sandbox/d/<id>/pin` | Pin or unpin |
 
@@ -67,7 +66,7 @@ A twist is refused (400) before any model client is built when any rule fails. T
 - At most 5 added emails, 3 added documents, 40 messages and 20 documents in all.
 - The fragment is at most 64 KB and merges into the world.
 
-A saved deal is stored with the SHA-256 of its fragment and is re-validated before it runs; a stored deal that no longer matches its hash is refused.
+A stored deal carries the SHA-256 of its fragment and is re-validated before its result page is shown; a stored deal that no longer matches its hash is refused.
 
 ## Isolation
 
@@ -83,12 +82,12 @@ The main database gets the empty `sandbox_deals` table too, because both databas
 2. **Failed-attempt lock** (429): shared with live runs.
 3. **Turnstile** (403).
 4. **Passcode** (403): a wrong passcode counts toward the shared lock.
-5. **The deal** (400 invalid, 404 not yours, 409 already run; 429 at 20 saved deals per email).
-6. **Monthly cap** (429): this month's live spend in both databases plus this run's cap stays within `MONTHLY_SPEND_CAP_USD`. Live runs check the same sum.
+5. **The deal** (400 invalid; 429 at 20 deals per email, counting only deals that are not pinned and not past `expires_at`).
+6. **Monthly cap** (429): this month's live spend in both databases plus this run's cap stays within `MONTHLY_SPEND_CAP_USD`. Live runs check the same sum, whether the sandbox is on or off. A `SANDBOX_DB` with no migrations applied has no runs, so it adds no spend; any other error reading it refuses the run (503).
 7. **One run at a time** (409): the same claim as live runs, so a visitor cannot run a live run and a sandbox run at once.
 8. **Daily limits** (429): `SANDBOX_VISITOR_DAILY_LIMIT` per email (5), then `SANDBOX_DAILY_LIMIT` demo-wide (10), counted in the sandbox database. When the demo-wide limit refuses, the visitor's unit is given back. The live-run daily counter is not touched.
 
-Then B runs with `SANDBOX_RUN_CAP_USD` ($0.25) as its cap. Saving and pinning take a unit of the demo's daily visitor-write budget and the decision rate limit; previews take only the rate limit.
+Then B runs with `SANDBOX_RUN_CAP_USD` ($0.25) as its cap. Pinning takes a unit of the demo's daily visitor-write budget and the decision rate limit; previews take only the rate limit.
 
 | Setting | Default | |
 |---|---|---|
@@ -103,7 +102,7 @@ To switch the sandbox off: set `SANDBOX = "off"` and redeploy. Switching live ru
 
 ## Out of scope for this version
 
-There is no list of your sandbox deals, no delete, and no automatic expiry: rows carry `expires_at` (7 days), and the plan is to drop the whole sandbox database after the on-site panel. The mock model client used by the tests does not recognise sandbox message ids, so the tests script the extra tool calls they need.
+There is no list of your sandbox deals, no delete, and no deletion job: rows carry `expires_at` (7 days) and stay in the database after it, and the plan is to drop the whole sandbox database after the on-site panel. Expired or pinned deals do not count toward the 20 deals per email, so rehearsing over several days never locks an email out. The mock model client used by the tests does not recognise sandbox message ids, so the tests script the extra tool calls they need.
 
 ## Setting it up
 

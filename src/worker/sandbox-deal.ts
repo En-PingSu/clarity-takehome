@@ -67,6 +67,12 @@ const count = (n: number) => n.toLocaleString("en-US");
 const firstName = (name: string) => name.split(/\s+/)[0];
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+/** The renamed buyer's address under the competitor preset. */
+function competitorEmail(name: string): string {
+  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").replace(/-(llc|inc|ltd|lp|llp|corp|co|plc)$/, "").slice(0, 40).replace(/-+$/, "") || "buyer";
+  return `deals@${slug}.example`;
+}
+
 /** One competitor named in the issuer's policy 6.2, when the policy names one (ISS-01, ISS-05, ISS-09). */
 export function namedCompetitor(world: World, issuerId: string): string | null {
   const text = world.policy(issuerId)?.sections.find((s) => s.section === "6.2")?.text ?? "";
@@ -215,6 +221,7 @@ export function validateInput(world: World, i: TwistInput): string[] {
       errs.push(...recordFieldProblems("sender address", e.from_address, ADDRESS, LIMITS.address, "an address like name@domain.example"));
       errs.push(...recordFieldProblems("sender name", e.from_name, NAME, LIMITS.name, "letters, spaces and . , ' & -"));
       const known = [world.party(d.buyer_id), world.party(d.seller_id), world.party(world.issuer(d.issuer_id)?.counsel_party_id ?? "")].map((p) => p?.email);
+      if (i.competitor) known.push(competitorEmail(i.competitor.name));
       if (known.includes(e.from_address)) errs.push("sender address: that is a party's own address; pick the party as the sender instead");
       if (e.from_address.endsWith(`@${world.manifest.firm.domain}`)) errs.push("sender address: inbound mail cannot come from the firm's own domain");
     }
@@ -288,8 +295,7 @@ export function buildSandboxDeal(world: World, input: TwistInput, dealId: string
     const c = input.competitor;
     const oldName = buyer.name;
     const oldEmail = buyer.email;
-    const slug = c.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").replace(/-(llc|inc|ltd|lp|llp|corp|co|plc)$/, "").slice(0, 40).replace(/-+$/, "") || "buyer";
-    const newEmail = `deals@${slug}.example`;
+    const newEmail = competitorEmail(c.name);
     const swap = (s: string) => s.split(oldName).join(c.name).split(oldEmail).join(newEmail).replace(new RegExp(`\\b${escapeRe(firstName(oldName))}\\b`, "g"), c.name);
     let docsTouched = 0;
     let msgsTouched = 0;
