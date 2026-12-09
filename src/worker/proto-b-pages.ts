@@ -22,7 +22,7 @@ import { esc } from "../scorer/html.js";
 import { issueLabel } from "../issue-labels.js";
 import { oneHop, type Via } from "../graph/link-table.js";
 import { bundledWorld } from "../world/bundled.js";
-import { draftCard } from "./pages.js";
+import { draftCard, headline } from "./pages.js";
 import { alert, emptyState, fmtS, latencyChart, latencySpark, layout, linkBtn, meter, pageHead, pill, PRODUCT, stat, stats, tone, tourBar, type ReviewerUi } from "./ui.js";
 import { agentName, runIdentities, runName, runTimestamp, shortRunName, SOURCE_SET_SQL } from "./run-labels.js";
 import { liveSpendSince } from "./live.js";
@@ -146,7 +146,8 @@ export async function bMonitorPage(db: Db, runId?: string | null, monthlyCapUsd 
   const over = Boolean(stats0 && stats0.deal_p95_ms !== null && stats0.deal_p95_ms > LATENCY_BUDGET_MS);
   const rows = await Promise.all(live.map(async (r) => ({ r, s: await bRunStats(db, String(r.run_id)), lat: await dealLatencies(db, String(r.run_id)) })));
   const shown = !latest ? "" : latest.mode === "live" ? "the latest live run" : requested ? "the recorded evaluation run" : "the latest recorded run";
-  const lede = `Pipeline monitor with issuer-policy search and per-deal memory. ${latest ? `Showing ${shown} <a href="/runs/${esc(latest.run_id)}" title="${esc(latest.run_id)}">${esc(runName(latest, live))}</a> · ${esc(agentName(String(latest.system)))}. The tiles describe that one run; the home page's p95 is the mean over the three visible-test runs.` : "No run to show."}`;
+  const visible = (await headline(db)).visible;
+  const lede = `Pipeline monitor with issuer-policy search and per-deal memory. ${latest ? `Showing ${shown} <a href="/runs/${esc(latest.run_id)}" title="${esc(latest.run_id)}">${esc(runName(latest, live))}</a> · ${esc(agentName(String(latest.system)))}. The tiles describe that one run${visible ? `; the home page's p95 is ${visible.runs > 1 ? `the mean over the ${visible.runs} visible-test runs' p95` : "from the visible-test run"}` : ""}.` : "No run to show."}`;
   const mockNote = mock ? alert("info", `<a href="/runs/${esc(mock.run_id)}" title="${esc(mock.run_id)}">${esc(runName(mock, runs))}</a> is a scripted mock check with no model calls, so it is not part of this monitor; open its trace for its results.`) : "";
   const alerts: string[] = [];
   if (over) alerts.push(alert("warn", `<b>LATENCY</b> p95 per deal ${fmtS(stats0!.deal_p95_ms)} is over the ${LATENCY_BUDGET_MS / 1000} s budget (${plural(stats0!.over_budget.length, "deal")} over: ${stats0!.over_budget.map(esc).join(", ")})`));

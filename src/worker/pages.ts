@@ -193,7 +193,7 @@ ${s.last_scores.map((x) => `<tr><td><code>${esc(x.name)}</code></td><td>${esc(x.
 ${s.aborted_reasons.map((r) => `<tr><td><a href="/runs/${esc(r.run_id)}" title="${esc(r.run_id)}">${esc(r.name)}</a></td><td>${esc(r.reason)}</td></tr>`).join("") || `<tr><td colspan="2" class="muted">None.</td></tr>`}
 </tbody></table></div></section>
 ${!s.replay_demo && s.entities_not_reviewed_24h.length ? `<section class="section"><details class="span"><summary><b>Not reviewed in the last 24 hours</b> ${pill(`${s.entities_not_reviewed_24h.length} of ${s.entities_total}`, "warn")}</summary><div><p class="small muted mono">${s.entities_not_reviewed_24h.map(esc).join(", ")}</p></div></details></section>` : ""}
-${tour ? tourBar(4, "Finish with the safety counters: both gates are 0 and the audit chain is intact. In this replay the 24-hour counters stay quiet; coverage counts the recorded runs.", "/scorecard?tour=3", "/") : ""}`, { nav: "monitor" });
+${tour ? tourBar(4, `Finish with the safety counters: both gates are 0 and the audit chain is intact.${s.replay_demo ? " In this replay the 24-hour counters stay quiet; coverage counts the recorded runs." : ""}`, "/scorecard?tour=3", "/") : ""}`, { nav: "monitor" });
 }
 
 // ---- runs, traces, replay -----------------------------------------------------------------

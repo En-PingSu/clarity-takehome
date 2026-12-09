@@ -82,7 +82,7 @@ If time is short, cut steps 5, 8 and 9, in that order.
 ## Likely questions, with the short answer
 
 - **"The first holdout scored 0%?"** Yes, pre-registered, and it stands. B found all 5 labelled issues and raised 10 more; review judged 8 of the 10 real. The second holdout's key was checked against $0 dry runs before any paid run, and B scored 95.8% (`docs/evaluation/holdout-results.md`).
-- **"13 of 30 deals are critical. Is that alarm fatigue?"** The visible test is seeded with 32 issues on 30 deals plus 8 clean deals; it is not a production mix. On the clean deals B raised 0 flags in all 3 runs (`docs/evaluation/report.md`, section 3, row 5).
+- **"13 of 30 deals are critical. Is that alarm fatigue?"** The visible test is seeded with 32 issues across 30 deals, 8 of which are clean; it is not a production mix. On the clean deals B raised 0 flags in all 3 runs (`docs/evaluation/report.md`, section 3, row 5).
 - **"Why do live runs on `/b` cost more per deal than $0.058?"** The $0.058 is the mean over the 30-deal visible-test runs; a live run reviews one deal on its own, and its cost is on `/b` and in its trace. Check the trace's model calls before quoting a reason.
 - **"Did you tune on the test set?"** B was tuned on dev. The visible test shares dev's generator and its key is in the repo, so its 100% is an upper bound; the holdouts are the unseen numbers (`docs/evaluation/report.md`, section 1).
 - **"What changes for real deal files?"** The world is synthetic, the holdouts are small and written by one model family, and there are no real integrations yet (`docs/evaluation/report.md`, section 8). Shadow mode on live files is the next step (`docs/business-case.md`, section 7).

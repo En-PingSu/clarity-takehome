@@ -280,9 +280,14 @@ describe("deal relationship map", () => {
       expect(page).toMatch(/<title>evidence for<\/title>/);
       expect(page).toMatch(/<title>cites<\/title>/);
       expect(page).toMatch(/<title>defines<\/title>/);
-      // The deal's own record lines appear as a source, and severity colours still win over the path view's grey.
+      // The deal's own record lines appear as a source, and each finding's edges carry that finding's recorded severity.
       expect(page).toContain(">Deal record · D-037</tspan>");
-      expect(page).toContain('.deal-map-svg.path-view .map-edge:not([class*="severity-"]) line{stroke:var(--muted)}');
+      const { results: recorded } = await db.prepare("SELECT DISTINCT severity FROM findings WHERE run_id = ? AND entity = ?").bind(RUN, "deal:D-037").all<{ severity: string }>();
+      expect(recorded.length).toBeGreaterThan(0);
+      const findingEdges = [...page.matchAll(/<g class="map-edge([^"]*)"[^>]*><title>(evidence for|cites)<\/title>/g)].map((m) => m[1]);
+      expect(findingEdges.length).toBeGreaterThan(0);
+      for (const cls of findingEdges) expect(recorded.map((r) => `severity-${r.severity}`)).toContain(cls.match(/\bseverity-\S+/)?.[0]);
+      for (const { severity } of recorded) expect(findingEdges.some((cls) => cls.includes(`severity-${severity}`)), severity).toBe(true);
       const full = await (await handle(new Request(`http://x/b/deal-map?run=${RUN}&entity=deal:D-037&view=all`), env, noFetch)).text();
       expect(full).toContain('class="deal-map-svg full-view"');
       expect(full).toContain('<input type="hidden" name="view" value="all">');

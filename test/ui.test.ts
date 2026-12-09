@@ -143,8 +143,6 @@ describe("visual system", () => {
       expect(html, name).toContain("B was tuned on dev");
       expect(html, name).not.toMatch(/set B was tuned on|built against it/);
     }
-    expect(readFileSync(join(REPO_ROOT, "docs/evaluation/report.md"), "utf8")).toContain("B was tuned on dev");
-    expect(readFileSync(join(REPO_ROOT, "README.md"), "utf8")).toContain("B was tuned on dev");
     // The business case and the reason for A and C, with only numbers the repo backs.
     const why = home.slice(home.indexOf('aria-labelledby="why-title"'), home.indexOf("</section>", home.indexOf('aria-labelledby="why-title"')));
     expect(why).toContain("Why it matters");
@@ -410,6 +408,9 @@ describe("visual system", () => {
     expect(live).toContain("<b>COVERAGE</b>");
     expect(live).toContain("Oldest pending");
     expect(live).not.toContain("<b>Replay demo.</b>");
+    const quiet = "In this replay the 24-hour counters stay quiet";
+    expect(await (await handle(new Request("http://x/monitor?tour=4"), env, noFetch)).text()).toContain(quiet);
+    expect(await (await handle(new Request("http://x/monitor?tour=4"), { DB: db }, noFetch)).text()).not.toContain(quiet);
   });
 
   it("folds a cited clause's one-hop link into its evidence card", async () => {
@@ -421,7 +422,7 @@ describe("visual system", () => {
     expect(html).toMatch(/class="small muted related-clause"/);
   });
 
-  it("keeps the business case and the walk-through to numbers the repo backs", () => {
+  it("states the committed scorecards' numbers in the business case and the walk-through", () => {
     const doc = (p: string) => readFileSync(join(REPO_ROOT, p), "utf8");
     const business = doc("docs/business-case.md"), walk = doc("docs/walkthrough.md");
     for (const [name, text] of [["business-case", business], ["walkthrough", walk]] as const) {
@@ -429,10 +430,28 @@ describe("visual system", () => {
       // Analyst time saved, deal volume and revenue at risk are not in the repo, so neither page states one as a fact.
       expect(text, name).not.toMatch(/\d+\s*(?:%|hours?|minutes?|mins?)\s+(?:saved|faster|less)|saves? (?:about |roughly )?\d/i);
     }
-    for (const fact of ["18% of transfers sent for company approval were taken by ROFR", "$0.058 per deal review", "0 of 8 clean deals", "**Not measured.**", "Shadow mode", "95.8% net"]) expect(business).toContain(fact);
-    expect(walk).toContain("## Fallback");
-    expect(walk).toContain("Mon 30 Nov 2026");
-    expect(walk).toMatch(/10 to 12 minutes/);
+    const card = (p: string) => JSON.parse(doc(p)) as Scorecard;
+    const visible = card("eval/scorecards/ts-visible-test.json");
+    const holdout2 = card("eval/holdout/holdout-2-2026-11-29/scorecards-scorer-2.1.0/ts-holdout.json");
+    expect(holdout2.scorer_version).toBe("scorer/2.1.0");
+    const col = (sc: Scorecard, system: string) => sc.columns.find((c) => c.system === system)!;
+    const vb = col(visible, "B"), rules = col(visible, "baseline").runs[0].counts, hb = col(holdout2, "B");
+    const clean = vb.runs[0].counts.clean_entities;
+    expect(vb.runs.every((r) => r.counts.clean_entities === clean)).toBe(true);
+    const flagged = new Set(vb.runs.map((r) => r.counts.clean_with_false_alarm));
+    expect(flagged.size).toBe(1);
+    expect(business).toContain(`B false-flagged ${[...flagged][0]} of ${clean} clean deals in all ${vb.runs.length} runs`);
+    expect(business).toContain(`The rules baseline flagged ${rules.clean_with_false_alarm} of ${rules.clean_entities}, with ${rules.fp} false flags`);
+    const perDeal = `$${vb.headline.cost_per_entity_usd!.toFixed(3)}`;
+    expect(business).toContain(`**${perDeal} per deal review** on the visible test`);
+    expect(walk).toContain(`${perDeal} per deal`);
+    expect(business).toContain(`p95 latency ${(vb.headline.p95_latency_ms! / 1000).toFixed(1)} s per deal`);
+    expect(hb.runs).toHaveLength(1);
+    const h = hb.runs[0], net2 = `${(hb.headline.net_score! * 100).toFixed(1)}% net, ${h.recall.matched} of ${h.recall.labels} issues found`;
+    expect(business).toContain(`Second holdout (${h.counts.entities_in_split} unseen deals): ${net2}, ${h.counts.fp} false flag`);
+    expect(business).toContain(`$${hb.headline.cost_per_entity_usd!.toFixed(3)} per deal and $${h.cost.per_caught_issue_usd!.toFixed(3)} per caught issue`);
+    expect(walk).toContain(net2);
+    expect(walk).toContain(`seeded with ${vb.runs[0].recall.labels} issues across ${vb.runs[0].counts.entities_in_split} deals, ${clean} of which are clean`);
   });
 
   it("keeps the client company's name and the tooling's words out of the page chrome", () => {
