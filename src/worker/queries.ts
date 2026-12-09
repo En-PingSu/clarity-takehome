@@ -38,6 +38,10 @@ export interface MonitorSnapshot {
   aborted_reasons: { run_id: string; name: string; reason: string }[];
   entities_total: number;
   entities_not_reviewed_24h: string[];
+  /** Entities with at least one finished review in any recorded run: the replay demo's coverage, since its runs are older than 24 h. */
+  entities_reviewed_recorded: number;
+  /** When the newest run of any system started, or null with no runs. */
+  latest_run_at: string | null;
   replay_demo: boolean;
   spend_today_usd: number;
   spend_month_usd: number;
@@ -90,6 +94,9 @@ export async function monitorSnapshot(db: Db, cfg: MonitorConfig): Promise<Monit
   });
   const { results: reviewed } = await db.prepare(`SELECT DISTINCT entity FROM entity_runs WHERE status = 'ok' AND ended_at >= ?`).bind(since24).all<{ entity: string }>();
   const seen = new Set(reviewed.map((r) => r.entity));
+  const { results: everReviewed } = await db.prepare(`SELECT DISTINCT entity FROM entity_runs WHERE status = 'ok'`).all<{ entity: string }>();
+  const recorded = new Set(everReviewed.map((r) => r.entity));
+  const latestRun = await one<{ at: string | null }>(db, `SELECT MAX(started_at) AS at FROM runs`);
   const { results: lat } = await db.prepare(`SELECT latency_ms FROM entity_runs WHERE status = 'ok' AND ended_at >= ? AND latency_ms IS NOT NULL`).bind(since24).all<{ latency_ms: number }>();
   const { results: mlat } = await db.prepare(`SELECT latency_ms FROM model_calls WHERE ts >= ? AND error_type IS NULL`).bind(since24).all<{ latency_ms: number }>();
   const { results: latSys } = await db.prepare(`SELECT r.system AS system, e.latency_ms AS latency_ms FROM entity_runs e JOIN runs r ON r.run_id = e.run_id
@@ -133,7 +140,8 @@ export async function monitorSnapshot(db: Db, cfg: MonitorConfig): Promise<Monit
 
   const snap: MonitorSnapshot = {
     now: now.toISOString(), runs_today: runs.n ?? 0, runs_failed_today: runs.failed ?? 0, runs_aborted_today: runs.aborted ?? 0,
-    aborted_reasons: abortedRows, entities_total: cfg.entities.length, entities_not_reviewed_24h: cfg.entities.filter((e) => !seen.has(e)), replay_demo: Boolean(cfg.replay_demo),
+    aborted_reasons: abortedRows, entities_total: cfg.entities.length, entities_not_reviewed_24h: cfg.entities.filter((e) => !seen.has(e)),
+    entities_reviewed_recorded: cfg.entities.filter((e) => recorded.has(e)).length, latest_run_at: latestRun.at ?? null, replay_demo: Boolean(cfg.replay_demo),
     spend_today_usd: spendToday, spend_month_usd: spendMonth, monthly_cap_usd: cfg.monthly_cap_usd, live_runs_today: live,
     daily_live_run_limit: cfg.daily_live_run_limit, latency_p50_ms: pctl(lat.map((r) => r.latency_ms), 50), latency_p95_ms: pctl(lat.map((r) => r.latency_ms), 95),
     latency_budget_ms: cfg.latency_budget_ms ?? DEFAULT_LATENCY_BUDGET_MS, model_latency_p50_ms: pctl(mlat.map((r) => r.latency_ms), 50), model_latency_p95_ms: pctl(mlat.map((r) => r.latency_ms), 95),

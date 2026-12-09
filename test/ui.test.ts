@@ -86,6 +86,45 @@ describe("visual system", () => {
     expect(liveHtml).toContain("Back to the recorded visible test");
     expect(liveHtml).toContain(`name="severity" value="critical"`);
     expect(liveHtml).toContain(`name="sort" value="deadline"`);
+
+    // The guided tour stays on the pinned run: no detour notice above steps 1 and 2.
+    for (const step of ["1", "2"]) {
+      const tour = await (await handle(new Request(`http://x/b/queue?tour=${step}`), env, noFetch)).text();
+      expect(tour, step).toContain(`Tour, step ${step} of 4`);
+      expect(tour, step).not.toContain("A newer live run from");
+    }
+  });
+
+  it("shows the deployed short SHA in every page footer, and nothing when GIT_SHA is unset or not a SHA", async () => {
+    const { db } = await buildSeedDb({ runs: DEMO_RUNS.filter((r) => /d5400a/.test(r.path)) });
+    const sha = "8125a66f0e2b4c1d9a7e3f5b6c8d0e1f2a3b4c5d";
+    for (const path of ["/", "/b/queue", "/monitor", "/scorecard", "/b/deal-map", "/live", "/no-such-page"]) {
+      const html = await (await handle(new Request(`http://x${path}`), { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off", GIT_SHA: sha }, noFetch)).text();
+      const foot = html.slice(html.indexOf('<footer class="foot">'));
+      expect(foot, path).toContain(`${FOOTER} Build <code>8125a66</code>.`);
+    }
+    for (const GIT_SHA of [undefined, "", "unknown", "abc"]) {
+      const html = await (await handle(new Request("http://x/"), { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off", GIT_SHA }, noFetch)).text();
+      const foot = html.slice(html.indexOf('<footer class="foot">'));
+      expect(foot, String(GIT_SHA)).not.toContain("Build");
+      expect(foot, String(GIT_SHA)).toContain(FOOTER);
+    }
+  });
+
+  it("names the two draft pages apart, labels C by its task and shows readable timestamps", async () => {
+    const { db } = await buildSeedDb({ runs: DEMO_RUNS.filter((r) => /d5400a|5bd3dc|5fbc75/.test(r.path)) });
+    const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
+    const page = async (p: string) => (await handle(new Request(`http://x${p}`), env, noFetch)).text();
+    const [approvals, queue, runs, review, replay, monitor] = await Promise.all(["/approvals", "/b/queue", "/runs", "/review", "/replay", "/monitor"].map(page));
+    expect(approvals).toContain("<h1>All drafts</h1>");
+    expect(queue).toContain("<h1>Approval queue</h1>");
+    expect(review).toContain(`<span class="label">C · Compliance reviewer (rep messages)</span>`);
+    for (const [name, html] of [["runs", runs], ["review", review], ["replay", replay], ["monitor", monitor]] as const) {
+      const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
+      // ISO timestamps stay in title attributes for auditability, never as visible text.
+      expect(main.replace(/title="[^"]*"/g, ""), name).not.toMatch(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/);
+      expect(main, name).toMatch(/\b[A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d{2} [ap]m UTC/);
+    }
   });
 
   it("keeps the reviewer-facing claims aligned across the guided pages", async () => {
@@ -98,7 +137,27 @@ describe("visual system", () => {
     expect(home).toContain("Claude Sonnet 5.5");
     const visible = JSON.parse(readFileSync(join(REPO_ROOT, "eval/scorecards/ts-visible-test.json"), "utf8")) as { columns: { system: string; headline: { p95_latency_ms: number } }[] };
     const p95 = visible.columns.find((c) => c.system === "B")!.headline.p95_latency_ms;
-    expect(home).toContain(`p95 ${(p95 / 1000).toFixed(1)} s against a 60 s budget`);
+    expect(home).toContain(`p95 ${(p95 / 1000).toFixed(1)} s, the mean of 3 runs' p95, against a 60 s budget`);
+    // One description of how B relates to the visible test, matching docs/evaluation/report.md section 1.
+    for (const [name, html] of [["home", home], ["guide", guide], ["scorecard", scorecard]] as const) {
+      expect(html, name).toContain("B was tuned on dev");
+      expect(html, name).not.toMatch(/set B was tuned on|built against it/);
+    }
+    expect(readFileSync(join(REPO_ROOT, "docs/evaluation/report.md"), "utf8")).toContain("B was tuned on dev");
+    expect(readFileSync(join(REPO_ROOT, "README.md"), "utf8")).toContain("B was tuned on dev");
+    // The business case and the reason for A and C, with only numbers the repo backs.
+    const why = home.slice(home.indexOf('aria-labelledby="why-title"'), home.indexOf("</section>", home.indexOf('aria-labelledby="why-title"')));
+    expect(why).toContain("Why it matters");
+    expect(why).toContain("18% of transfers sent for company approval were taken by ROFR");
+    expect(why).toContain("false-flagged 0 of 8 clean deals (the rules baseline: 3 of 8)");
+    expect(why).toContain("$0.058 per deal");
+    expect(why).toContain("shadow mode");
+    expect(why).toContain("A is the same model loop without policy search");
+    expect(why).not.toMatch(/hours saved|minutes saved|\d+ (?:hours|minutes) (?:per|a) deal/i);
+    // Plain business framing in the hero; the A/B/C comparison stays on the scorecard.
+    expect(home).toContain("Flags stalled secondary deals with the clause that proves it.");
+    expect(home).not.toContain("Every stalled deal");
+    expect(`${home}${guide}${scorecard}`).not.toMatch(/we submitted|submitted deal monitor|\(fallback\)/);
     expect(home).toContain("85.2%");
     expect(guide).toContain("Glossary");
     expect(guide).toContain("Take the tour");
@@ -111,9 +170,30 @@ describe("visual system", () => {
     expect(b).toContain("Recorded evaluation runs cost");
     expect(monitor).toContain("Live spend this month");
     expect(monitor).not.toContain("<b>COVERAGE</b>");
-    expect(monitor).toContain("Replay demo: recorded runs are older than 24 hours");
+    // The replay note sits with the alerts, above the counters it explains, not at the foot of the page.
+    const note = safety.indexOf("<b>Replay demo.</b>");
+    expect(note).toBeGreaterThan(0);
+    expect(note).toBeLessThan(safety.indexOf('id="gates"'));
+    expect(safety).toContain("Deals and messages reviewed in the recorded runs");
+    expect(safety).not.toContain("not reviewed in 24 h");
+    expect(safety).not.toContain("Oldest pending");
+    expect(safety).not.toContain("No entity finished in the last 24 hours");
+    expect(safety).toContain("No live run in the last 24 hours.");
+    expect(safety).not.toMatch(/As of <code>\d{4}-/);
     expect(safety).toContain("step 4 of 4");
     expect(safety).toContain("Finish");
+    // The scorecard's B box explains the first holdout's 0.0% and the tour leads with the unseen second holdout.
+    const glance = scorecard.slice(scorecard.indexOf("B at a glance"), scorecard.indexOf("</section>", scorecard.indexOf("B at a glance")));
+    expect(glance).toContain("B raised 10 findings the key lacked, and review judged 8 of them real; a blind relabel scored 85.2%. The 0.0% stands as the reported result.");
+    expect(glance.indexOf("Second holdout")).toBeLessThan(glance.indexOf("Visible test"));
+    const tour = scorecard.slice(scorecard.indexOf('aria-label="Tour, step 3 of 4"'));
+    expect(tour).toMatch(/^[^]*?Start with the <a href="#sc-holdout-2-ts">second holdout<\/a>, nine deals B had never seen: 95\.8% net/);
+    expect(tour.slice(0, tour.indexOf("</aside>"))).not.toContain("visible-test table first");
+    // No doubled heading, and A-haiku sits beside A, before B.
+    expect(scorecard).toContain("Visible test · Transaction Services deals</h2><span class=\"small muted\">Recorded evaluation</span>");
+    const head = scorecard.slice(scorecard.indexOf('id="sc-ts-visible-test"'));
+    const columns = [...head.slice(0, head.indexOf("</thead>")).matchAll(/<th>([^<]+)<\/th>/g)].map((m) => m[1]);
+    expect(columns.findIndex((c) => /haiku/i.test(c))).toBeLessThan(columns.findIndex((c) => c.startsWith("B ")));
   });
 
   it("explains empty critical actions and plan checks in reviewer language", async () => {
@@ -210,7 +290,7 @@ describe("visual system", () => {
       expect(page).toContain("{&quot;check_id&quot;:&quot;inbound_safety&quot;");
       expect(page).not.toContain("&quot;check&quot;:&quot;Inbound message safety&quot;");
     }
-    expect(/Latest run <a href="\/runs\/([\w-]+)"/.exec(monitor)?.[1]).toBe(DEMO_B_RUN_ID);
+    expect(/Showing the [a-z ]+ <a href="\/runs\/([\w-]+)"/.exec(monitor)?.[1]).toBe(DEMO_B_RUN_ID);
     const home = await (await handle(new Request("http://x/"), env, noFetch)).text();
     expect(home).toContain("100.0%"); // B on visible-test, read from the seeded scorecard
     expect(home).toContain(`href="/b/queue"`);
@@ -298,6 +378,20 @@ describe("visual system", () => {
     expect((await (await handle(new Request("http://x/b"), { DB: db }, noFetch)).text())).toContain(`<span class="label">B · Deal monitor</span>`);
   });
 
+  it("counts the full demo seed's replay coverage, and the entities it leaves out are exactly the dev (tuning) set", async () => {
+    const { db } = await buildSeedDb();
+    const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
+    const snap = await (await handle(new Request("http://x/api/monitor"), env, noFetch)).json() as { entities_total: number; entities_reviewed_recorded: number };
+    const splits = JSON.parse(readFileSync(join(REPO_ROOT, "eval/splits.json"), "utf8")) as { dev: { deals: string[]; messages: string[] } };
+    const dev = splits.dev.deals.length + splits.dev.messages.length;
+    expect(snap.entities_total - snap.entities_reviewed_recorded).toBe(dev);
+    const { results } = await db.prepare("SELECT DISTINCT entity FROM entity_runs WHERE status = 'ok'").all<{ entity: string }>();
+    const seen = new Set(results.map((r) => r.entity));
+    for (const id of [...splits.dev.deals.map((d) => `deal:${d}`), ...splits.dev.messages.map((m) => `msg:${m}`)]) expect(seen.has(id), id).toBe(false);
+    const html = await (await handle(new Request("http://x/monitor"), env, noFetch)).text();
+    expect(html).toContain(`Deals and messages reviewed in the recorded runs; the other ${dev} are the dev (tuning) set, which the demo does not replay`);
+  });
+
   it("labels the replay monitor's coverage count as what it counts, without a COVERAGE alert", async () => {
     // The seeded recorded runs are older than 24 h, so the 24-hour rule finds every entity not reviewed.
     const { db } = await buildSeedDb({ runs: DEMO_RUNS.filter((r) => /d5400a/.test(r.path)) });
@@ -308,8 +402,14 @@ describe("visual system", () => {
     const html = await (await handle(new Request("http://x/monitor"), env, noFetch)).text();
     const tile = html.match(/<span class="num [^"]*">(\d+)<span class="muted"[^>]*> \/ (\d+)<\/span><\/span><span class="cap">([^<]*)<\/span>/g)?.find((t) => t.includes(`> / ${snap.entities_total}<`));
     expect(tile).toBeDefined();
-    expect(tile).toContain("not reviewed in 24 h");
-    expect(tile).not.toMatch(/Recorded coverage/);
+    expect(tile).toContain("reviewed in the recorded runs");
+    expect(tile).not.toContain("not reviewed in 24 h");
+    // Outside the replay demo the 24-hour rule is shown, and alerts, as before.
+    const live = await (await handle(new Request("http://x/monitor"), { DB: db }, noFetch)).text();
+    expect(live).toContain("Deals and messages not reviewed in 24 h");
+    expect(live).toContain("<b>COVERAGE</b>");
+    expect(live).toContain("Oldest pending");
+    expect(live).not.toContain("<b>Replay demo.</b>");
   });
 
   it("folds a cited clause's one-hop link into its evidence card", async () => {
@@ -319,6 +419,20 @@ describe("visual system", () => {
     const html = await (await handle(new Request(`http://x/b/queue?run=${DEMO_B_RUN_ID}&entity=${results[0].entity}`), { DB: db }, noFetch)).text();
     expect(html).toMatch(/Related: (refers to|uses a term defined in|contains|is part of|continues in|continues from|is amended by|amends|defines a term used in) §/);
     expect(html).toMatch(/class="small muted related-clause"/);
+  });
+
+  it("keeps the business case and the walk-through to numbers the repo backs", () => {
+    const doc = (p: string) => readFileSync(join(REPO_ROOT, p), "utf8");
+    const business = doc("docs/business-case.md"), walk = doc("docs/walkthrough.md");
+    for (const [name, text] of [["business-case", business], ["walkthrough", walk]] as const) {
+      expect(text, name).not.toMatch(FORBIDDEN);
+      // Analyst time saved, deal volume and revenue at risk are not in the repo, so neither page states one as a fact.
+      expect(text, name).not.toMatch(/\d+\s*(?:%|hours?|minutes?|mins?)\s+(?:saved|faster|less)|saves? (?:about |roughly )?\d/i);
+    }
+    for (const fact of ["18% of transfers sent for company approval were taken by ROFR", "$0.058 per deal review", "0 of 8 clean deals", "**Not measured.**", "Shadow mode", "95.8% net"]) expect(business).toContain(fact);
+    expect(walk).toContain("## Fallback");
+    expect(walk).toContain("Mon 30 Nov 2026");
+    expect(walk).toMatch(/10 to 12 minutes/);
   });
 
   it("keeps the client company's name and the tooling's words out of the page chrome", () => {

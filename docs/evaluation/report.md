@@ -258,7 +258,7 @@ Each entry gives what changed, the result and what it taught. The linked logs ha
 5. **Make pre-registration external.** Write the audit head hash into `run.json` and the scorecard, and anchor pre-registrations outside the machine, for example as signed tags in the remote repo.
 6. **Run the ablations not yet run**: the whole policy in context and B on Haiku. Pre-register a strict-majority citation rule for the next holdout.
 7. **Fix the known small defects.** Count only questions from deal parties outside quoted text in B's `owed_replies` detector. Escalate C's `flag` with no findings instead of passing it. Return whole sections for change-of-control questions (5 of 10 found on real agreements).
-8. **Production observability.** Enforce the monthly and daily caps in code, export traces to an OpenTelemetry backend, and route S1, S2, AUDIT and COVERAGE alerts to a pager and the analysts' channel.
+8. **Production observability.** Live demo runs already enforce a daily run limit and a monthly spend cap in code (`src/worker/live.ts`), and batch runs take a per-prototype spend cap (`--max-total-usd`). Next: one shared daily and monthly cap across every entry point, traces exported to an OpenTelemetry backend, and S1, S2, AUDIT and COVERAGE alerts routed to a pager and the analysts' channel.
 
 ## Sources
 

@@ -193,6 +193,8 @@ blockquote.clause .src{display:block;font-family:var(--sans);font-size:12px;colo
 .hero-stats .num{font-size:clamp(36px,4.2vw,50px)}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 32px;padding:32px 0 8px}
 .steps p{margin:8px 0 0}
+.why-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px 32px;border-top:1px solid var(--rule);padding-top:18px}
+.why-grid p{margin:8px 0 0}
 .explore{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));column-gap:32px}
 .explore li{display:flex;flex-direction:column;gap:2px;padding:14px 0;border-bottom:1px solid var(--line)}
 .explore a{font-family:var(--serif);font-size:21px;text-decoration:none;color:var(--ink)}
@@ -273,6 +275,15 @@ export const FOOTER = "Take-home prototype on synthetic data. Not an official pr
 /** Replaced per request with the visitor's sign-in state in the site header. */
 export const ACCOUNT_SLOT = "<!--account-->";
 
+/** Replaced per request with the deployed build (buildLabel), so a visitor can match the page to a commit. */
+export const BUILD_SLOT = "<!--build-->";
+
+/** The footer's build note for a deployed commit SHA; nothing when GIT_SHA is unset or not a SHA. */
+export function buildLabel(gitSha: string | undefined): string {
+  const sha = /^[0-9a-f]{7,40}$/i.exec(gitSha?.trim() ?? "")?.[0];
+  return sha ? ` Build <code>${sha.slice(0, 7).toLowerCase()}</code>.` : "";
+}
+
 export function layout(title: string, body: string, opts: LayoutOpts = {}): string {
   const cur = (k: string) => (opts.nav === k ? ` aria-current="page"` : "");
   const primary = NAV.filter(([k]) => ["how", "queue", "b", "scorecard"].includes(k));
@@ -292,7 +303,7 @@ ${ACCOUNT_SLOT}<a class="btn on-dark" href="/live"${cur("live")}><span>Live run<
 <main id="main" class="wrap">
 ${body}
 </main>
-<footer class="foot"><div class="wrap"><p>${FOOTER}</p></div></footer>
+<footer class="foot"><div class="wrap"><p>${FOOTER}${BUILD_SLOT}</p></div></footer>
 </body></html>`;
 }
 

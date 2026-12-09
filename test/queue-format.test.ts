@@ -4,7 +4,7 @@ import { DEMO_B_RUN_ID } from "../src/worker/live.js";
 import { DEMO_RUNS, buildSeedDb } from "../scripts/lib/demo-seed.js";
 import { dealVerdict } from "../src/worker/proto-b-pages.js";
 import { bundledWorld } from "../src/world/bundled.js";
-import { dealDeadline, deadlinePhrase, formatDate, formatDealId, formatDraftLabel, formatEvidenceSource, formatFindingLabel, formatRejectReason, formatStage, formatTimestamp } from "../src/worker/queue-format.js";
+import { dealDeadline, deadlinePhrase, formatDate, formatDealId, formatDraftLabel, formatEvidenceSource, formatFindingLabel, formatRejectReason, formatStage, formatTimestamp, formatWorldDate, worldDateNote } from "../src/worker/queue-format.js";
 
 const noFetch = { fetch: (async () => new Response(null, { status: 500 })) as typeof fetch, modelClient: () => { throw new Error("no model client on a page view"); } };
 
@@ -41,15 +41,18 @@ describe("approval queue verdict", () => {
       const v = dealVerdict({ findings: [{ severity: "critical", ...f }], deadline: { kind: "rofr", date: deadlines[i] }, asOf });
       expect(v).toBe(expected[i]);
     }
-    // D-037's recorded rationale: only the sentence restating Dec 9 goes; its other facts stay in order.
+    // D-037's recorded rationale: the sentence restating Dec 9 and the bare "ROFR still open" go (the corrected deadline already says both); its other facts stay in order.
     const d037 = { severity: "critical", issue_type: "T4", rationale: "Company period ends 2026-11-24 but 10 Business Day investor period runs to 2026-12-09. Record shows expired; no waiver. ROFR still open." };
     expect(dealVerdict({ findings: [d037], deadline: { kind: "rofr_true", date: "2026-12-09" }, asOf }))
-      .toBe("ROFR really ends Dec 9 (7 business days left); record shows expired; no waiver. ROFR still open");
+      .toBe("Corrected ROFR deadline Dec 9 (7 business days left); record shows expired; no waiver");
+    // Only a corrected-ROFR verdict drops that clause; a recorded ROFR deadline keeps it.
+    expect(dealVerdict({ findings: [{ ...d037, rationale: "Record shows expired; no waiver. ROFR still open." }], deadline: { kind: "rofr", date: "2026-12-09" }, asOf }))
+      .toBe("ROFR ends Dec 9 (7 business days left); record shows expired; no waiver. ROFR still open");
     // A different day sharing the deadline's leading digit is not a restatement.
     expect(dealVerdict({ findings: [{ severity: "critical", issue_type: "T2", rationale: "No issuer acknowledgment; closing blocked until the Dec 14 blackout ends; ROFR ends December 1." }], deadline: { kind: "rofr", date: "2026-12-01" }, asOf }))
       .toBe("ROFR ends Dec 1 (1 business day left); no issuer acknowledgment; closing blocked until the Dec 14 blackout ends");
     const t4 = { severity: "critical", issue_type: "T4", rationale: "Company period ends 2026-11-24 but 10 Business Day investor period runs to 2026-12-09." };
-    expect(dealVerdict({ findings: [t4], deadline: { kind: "rofr_true", date: "2026-12-09" }, asOf })).toBe("ROFR really ends Dec 9 (7 business days left); ROFR record wrong");
+    expect(dealVerdict({ findings: [t4], deadline: { kind: "rofr_true", date: "2026-12-09" }, asOf })).toBe("Corrected ROFR deadline Dec 9 (7 business days left); ROFR record wrong");
     // Without a corrected ROFR end in the verdict, the rationale is the only place the true date appears.
     expect(dealVerdict({ findings: [t4], deadline: tc("2026-12-04"), asOf }))
       .toBe("Target close Dec 4 (4 business days left); company period ends 2026-11-24 but 10 Business Day investor period runs to 2026-12-09");
@@ -144,11 +147,34 @@ describe("approval queue deadline choice", () => {
   it("prefers the corrected ROFR end from memory (D-037) over the recorded one", () => {
     const memory = [{ key: "rofr_true_deadline", value: "2026-12-09 (15 BD company to 2026-11-24, +10 BD investor, policy 3.2/3.3)" }];
     // Mon Nov 30 -> Wed Dec 9: Dec 1, 2, 3, 4, 7, 8, 9.
-    expect(deadlinePhrase(dealDeadline(w.deal("deal:D-037"), memory)!, "2026-11-30", true)).toBe("ROFR really ends Dec 9 (7 business days left)");
+    expect(deadlinePhrase(dealDeadline(w.deal("deal:D-037"), memory)!, "2026-11-30", true)).toBe("Corrected ROFR deadline Dec 9 (7 business days left)");
     // A remembered ROFR end equal to the recorded one is not a correction (D-010's Oct 28).
     expect(dealDeadline(w.deal("deal:D-010"), [{ key: "rofr_true_deadline", value: "2026-10-28" }])).toEqual({ kind: "target_close", date: "2026-12-09" });
     // Without the corrected fact, a post-ROFR deal counts down to its target close.
     expect(deadlinePhrase(dealDeadline(w.deal("deal:D-037"))!, "2026-11-30", true)).toBe("Target close Dec 10 (8 business days left)");
+  });
+});
+
+describe("approval queue world date", () => {
+  it("formats the synthetic world date with its weekday and year", () => {
+    expect(formatWorldDate("2026-11-30")).toBe("Mon 30 Nov 2026");
+    expect(formatWorldDate("2026-12-09T08:00:00Z")).toBe("Wed 9 Dec 2026");
+    expect(worldDateNote("2026-11-30")).toBe("Synthetic world date: Mon 30 Nov 2026. Deadlines and countdowns are counted from that day, not from today.");
+  });
+
+  it("states the world date in the queue header and beside the verdict, apart from the day the run was recorded", async () => {
+    const { db } = await buildSeedDb({ runs: DEMO_RUNS.filter((r) => /d5400a/.test(r.path)) });
+    const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
+    for (const path of ["/b/queue?tour=1", `/b/queue?run=${DEMO_B_RUN_ID}&entity=deal:D-037`]) {
+      const html = await (await handle(new Request(`http://x${path}`), env, noFetch)).text();
+      const head = html.slice(html.indexOf('<header class="head">'), html.indexOf("</header>"));
+      expect(head, path).toContain("Synthetic world date: Mon 30 Nov 2026. Deadlines and countdowns are counted from that day, not from today.");
+      expect(head, path).toContain("The run itself was recorded Nov 29,");
+      const pane = html.slice(html.indexOf('id="queue-verdict"'));
+      expect(pane.slice(0, pane.indexOf("</section>")), path).toContain("Synthetic world date: Mon 30 Nov 2026.");
+    }
+    const fragment = await (await handle(new Request(`http://x/b/queue/deal?run=${DEMO_B_RUN_ID}&entity=deal:D-034`), env, noFetch)).text();
+    expect(fragment).toContain("Synthetic world date: Mon 30 Nov 2026.");
   });
 });
 
@@ -159,8 +185,8 @@ describe("approval queue deadline on the rendered page", () => {
     const page = async (deal: string) => (await handle(new Request(`http://x/b/queue?run=${DEMO_B_RUN_ID}&entity=deal:${deal}`), env, noFetch)).text();
     const verdict = (html: string) => /<h3 id="verdict-title">([^<]*)<\/h3>/.exec(html)?.[1] ?? "";
     const html = await page("D-037");
-    expect(verdict(html)).toBe("ROFR really ends Dec 9 (7 business days left); record shows expired; no waiver. ROFR still open");
-    expect(verdict(await page("D-030"))).toBe("ROFR really ends Dec 9 (7 business days left); status expired with no written waiver; ROFR still running, so closing on 12-04 would precede its end");
+    expect(verdict(html)).toBe("Corrected ROFR deadline Dec 9 (7 business days left); record shows expired; no waiver");
+    expect(verdict(await page("D-030"))).toBe("Corrected ROFR deadline Dec 9 (7 business days left); status expired with no written waiver; ROFR still running, so closing on 12-04 would precede its end");
     expect(verdict(await page("D-034"))).toBe("ROFR ends Dec 1 (1 business day left); no issuer acknowledgment or written waiver");
     expect(verdict(await page("D-018"))).toBe("Closed; no issues found");
     expect(verdict(await page("D-013"))).toBe("Closing window ends Dec 2 (2 business days left); ROFR ended 2026-10-18; Not closed; target close 2026-12-11 is after the window, so a new notice may be needed");

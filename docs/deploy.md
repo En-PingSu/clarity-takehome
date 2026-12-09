@@ -161,7 +161,8 @@ Posts to `/live/run` without a session get 401 before any other check. So sign i
 7. **B's default views and prototypes.** It needs live runs, so run it before check 4.
    ```
    curl -s $BASE/b/queue | grep -o '/b/queue?run=[A-Za-z0-9-]*&' | head -1   # /b/queue?run=run-20261129T020312-d5400a&
-   curl -s $BASE/b | grep -o 'Latest run <a href="/runs/[A-Za-z0-9-]*"'    # .../runs/run-20261129T020312-d5400a"
+   curl -s $BASE/b | grep -o 'Showing the [a-z ]* <a href="/runs/[A-Za-z0-9-]*"'    # .../runs/run-20261129T020312-d5400a"
+   curl -s $BASE/ | grep -o 'Build <code>[0-9a-f]*</code>'                  # the first 7 characters of the deployed GIT_SHA
    curl -s -o /dev/null -w "%{http_code}\n" "$BASE/b/queue?run=run-20261129T064707-b73d7f"   # 404, holdout runs stay out of the queue
    curl -s $BASE/live | grep -o '<option value="proto-[a-z-]*"[^>]*>'      # proto-b selected; proto-a offered
    ```

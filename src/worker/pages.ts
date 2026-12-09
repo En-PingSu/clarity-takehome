@@ -8,7 +8,7 @@ import { ownerDraftStatusSql, REJECT_REASONS } from "../obs/approvals.js";
 import { esc, evaluationDetails, scorecardLegend, scorecardTable } from "../scorer/html.js";
 import type { Scorecard } from "../scorer/score.js";
 import type { MonitorSnapshot } from "./queries.js";
-import { alert, emptyState, fmtS, latencyChart, layout, linkBtn, meter, pageHead, pill, stat, stats, tone, tourBar, type ReviewerUi } from "./ui.js";
+import { alert, emptyState, fmtS, latencyChart, layout, linkBtn, meter, pageHead, pill, PRODUCT, stat, stats, tone, tourBar, type ReviewerUi } from "./ui.js";
 import { agentName, runIdentities, runName, SOURCE_SET_SQL, splitName } from "./run-labels.js";
 import { PLAN_CHECK_LABELS, planCheckLabel } from "../prototypes/proto-b/check-labels.js";
 import { formatDealId, formatDraftLabel, formatRejectReason, formatTimestamp } from "./queue-format.js";
@@ -58,35 +58,59 @@ export async function headline(db: Db, system = "B"): Promise<Headline> {
 
 const net = (c: HeadlineCell | null) => (c?.net === null || c?.net === undefined ? "n/a" : `${(c.net * 100).toFixed(1)}%`);
 
+/** One accurate phrase for how B relates to the visible test, used on every page that quotes it (docs/evaluation/report.md, section 1). */
+export const VISIBLE_TEST_BOUND = "B was tuned on dev; this set shares dev's generator and its key is in the repo, so treat it as an upper bound";
+
+/** Why the first holdout's pre-registered 0.0% is not the whole story (docs/evaluation/holdout-results.md). */
+export const FIRST_HOLDOUT_NOTE = "8 of the 10 judged real on review; blind relabel 85.2%";
+
+/**
+ * The business case in Transaction Services' terms, using only numbers the repo backs
+ * (docs/business-case.md has the long form). Analyst time saved is not measured, so it is stated as what shadow mode measures.
+ */
+function whyItMatters(v: HeadlineCell | null): string {
+  const cost = v?.cost_per_entity_usd != null ? `$${v.cost_per_entity_usd.toFixed(3)} per deal` : "a few cents per deal";
+  const p95 = v ? `, with a p95 of ${fmtS(v.p95_ms)} per deal` : "";
+  return `<section class="section why" aria-labelledby="why-title">
+<div class="section-title"><h2 id="why-title">Why it matters</h2><span class="small muted">The long form is <code>docs/business-case.md</code> in the repository</span></div>
+<div class="why-grid">
+<div><span class="label">The cost of a miss</span><p>Between match and close, every trade must clear a transfer notice, the issuer’s ROFR, issuer-specific documents and counterparty replies, each on a business-day clock. In published 2024 data, 18% of transfers sent for company approval were taken by ROFR and about 10% more did not complete. A missed ROFR deadline or an ignored issuer rule can kill or void a trade, and a failed trade earns no commission.</p></div>
+<div><span class="label">What changes for an analyst</span><p>Each flag arrives with the quoted record line and the policy clause, so the analyst checks a finding instead of rebuilding it. On the visible test B caught every issue type that needs the issuer’s policy, which rules and a policy-blind model both missed, and false-flagged 0 of 8 clean deals (the rules baseline: 3 of 8). It costs ${cost}${p95}.</p></div>
+<div><span class="label">Controls and rollout</span><p>Nothing is sent without a person, and the database refuses an outbox row without a matching approval. Time saved per deal is not measured yet: the next step is shadow mode, running beside the team on live files with the analysts’ decisions as labels, to measure precision, recall and minutes per deal before and after.</p></div>
+<div><span class="label">Why this problem, and why A and C</span><p>This work is rule-heavy, deadline-driven and evidence-bound, and it already has a human approval point, so an agent can draft while a person decides. A is the same model loop without policy search: it finds the same 18 of 32 issues as the rules baseline, which shows the gain comes from reading the issuer’s policy. C, a compliance reviewer for rep messages, is a second agent on the same harness, scorer and approval log.</p></div>
+</div>
+</section>`;
+}
+
 export function homePage(counts: { deals: number; messages: number; data_version: string }, prelude = "", h: Headline = { holdout2: null, holdout1: null, visible: null }): string {
   const v = h.visible, h2 = h.holdout2, h1 = h.holdout1;
   const flags = (n: number) => `${n} false flag${n === 1 ? "" : "s"}`;
   const numbers = [
     stat(net(h2), h2 ? `Second holdout (unseen, 9 deals) · net score · ${h2.matched} of ${h2.labels} found, ${flags(h2.fp)}` : "Second holdout · scorecard not loaded", "teal"),
-    stat(net(v), v ? `Visible test · ${v.matched} of ${v.labels}${v.runs > 1 && v.every_run_same ? ` in each of ${v.runs} runs` : ""} · 30 of the 40 deals · built against it, so an upper bound` : "Visible test · scorecard not loaded"),
+    stat(net(v), v ? `Visible test · ${v.matched} of ${v.labels}${v.runs > 1 && v.every_run_same ? ` in each of ${v.runs} runs` : ""} · 30 of the 40 deals · ${VISIBLE_TEST_BOUND}` : "Visible test · scorecard not loaded"),
     stat(`${REAL_AGREEMENTS.found_and_cited}/${REAL_AGREEMENTS.positives}`, `Real agreements · right clause found and cited · ${REAL_AGREEMENTS.false_citations} false citations`),
-    stat(v?.cost_per_entity_usd != null ? `$${v.cost_per_entity_usd.toFixed(3)}` : "n/a", v ? `Per deal · p95 ${fmtS(v.p95_ms)} against a 60 s budget` : "Per deal · scorecard not loaded"),
+    stat(v?.cost_per_entity_usd != null ? `$${v.cost_per_entity_usd.toFixed(3)}` : "n/a", v ? `Per deal · p95 ${fmtS(v.p95_ms)}${v.runs > 1 ? `, the mean of ${v.runs} runs' p95,` : ""} against a 60 s budget` : "Per deal · scorecard not loaded"),
   ];
   const explore: [string, string, string][] = [
-    ["/b/queue", "Approval queue", "B's findings, citations and drafts per deal; nothing is sent without a person."],
+    ["/b/queue", "Approval queue", "The Deal Monitor's findings, citations and drafts per deal; nothing is sent without a person."],
     ["/b", "Monitor", "B's latency against the 60 s budget, spend against its cap, plan coverage and the one retry."],
     ["/monitor", "All systems", "Safety gates, runs and coverage, spend against caps, latency, approvals and alerts."],
     ["/runs", "Runs and traces", "Every model call, tool call, finding and draft per deal or message."],
     ["/replay", "Replay", "Saved results stepped event by event, with no model calls or cost."],
-    ["/review", "Compliance review", "C · Compliance reviewer (fallback), with reviewer override."],
+    ["/review", "Compliance review", `${agentName("C")}, with reviewer override.`],
     ["/scorecard", "Scorecard", "The rules baseline and the prototypes on the test sets and holdouts."],
     ["/live", "Live run", "One deal with real model calls, behind a passcode and spend caps."],
   ];
   return layout("Home", `${prelude}
 <section class="hero">
 <div>
-<span class="label">Transaction Services · pipeline monitor</span>
-<h1 class="hero-title">Every stalled deal, flagged with its clause.</h1>
-<p class="hero-lede">Secondary trades can quietly miss a right-of-first-refusal deadline, issuer rule or counterparty reply; B, the deal monitor we submitted (Claude Sonnet 5.5), reads each deal’s record, documents, email thread and transfer policy to flag, cite and draft the next step for an analyst.</p>
+<span class="label">Transaction Services · ${PRODUCT}</span>
+<h1 class="hero-title">Flags stalled secondary deals with the clause that proves it.</h1>
+<p class="hero-lede">A secondary trade can quietly miss a right-of-first-refusal deadline, an issuer rule or a counterparty reply. The ${PRODUCT} (system B in the evaluation, Claude Sonnet 5.5) reads each open deal’s record, documents, email thread and the issuer’s transfer policy. It flags what an analyst must act on, with the quoted evidence and clause, and drafts the next step for a person to approve.</p>
 <div class="hero-actions"><div>${linkBtn("/b/queue?tour=1", "Take the tour", "primary")}<p class="small muted hero-tour-hint">Queue → one deal's evidence → scorecard → safety</p></div><a href="/b/queue" class="hero-queue-link">or open the approval queue →</a></div>
 </div>
 <div><div class="stats hero-stats">${numbers.join("")}</div>
-<p class="small muted" style="margin-top:12px">B · Claude Sonnet 5.5. ${h1 ? `First holdout: ${net(h1)} pre-registered (${h1.matched} of ${h1.labels} found, ${flags(h1.fp)}${h1.fp === 10 ? "; 8 of the 10 judged real on review; blind relabel 85.2%" : ""}). ` : ""}Numbers from the <a href="/scorecard">Scorecard</a>.</p></div>
+<p class="small muted" style="margin-top:12px">B · Claude Sonnet 5.5. ${h1 ? `First holdout: ${net(h1)} pre-registered (${h1.matched} of ${h1.labels} found, ${flags(h1.fp)}${h1.fp === 10 ? `; ${FIRST_HOLDOUT_NOTE}` : ""}). ` : ""}Numbers from the <a href="/scorecard">Scorecard</a>.</p></div>
 </section>
 <div class="vlines" aria-hidden="true"></div>
 <section class="steps">
@@ -94,6 +118,7 @@ export function homePage(counts: { deals: number; messages: number; data_version
 <div><span class="label">2 · Verify every finding</span><p>Quotes must match their source word for word and deadlines are recomputed; one retry, then the finding is dropped.</p></div>
 <div><span class="label">3 · A person approves</span><p>Drafts wait in the queue. The database refuses an outbox row without a matching human approval.</p></div>
 </section>
+${whyItMatters(v)}
 <section class="section">
 <div class="section-title"><h2>Explore</h2><span class="small muted">Data version <code>${esc(counts.data_version)}</code> · ${counts.deals} deals · ${counts.messages} rep communications</span></div>
 <ul class="explore">${explore.map(([href, name, what]) => `<li><a href="${href}">${name}<span aria-hidden="true"> →</span></a><span>${what}</span></li>`).join("")}</ul>
@@ -103,10 +128,10 @@ export function homePage(counts: { deals: number; messages: number; data_version
 export function howToReadPage(): string {
   return layout("How to read this demo", `${pageHead({ label: "Guide", title: "How to read this demo", lede: "A quick map from the submission write-up to the recorded evidence in this demo." })}
 <div class="grid-2">
-<section class="panel"><div class="pad stack"><h2>The three systems</h2><p><b>B, the deal monitor we submitted,</b> checks secondary deals against issuer policies and drafts follow-up for a person to decide.</p><p><b>A · Comparison (no policy search)</b> is the model-loop comparison.</p><p><b>C · Compliance reviewer (fallback)</b> reviews rep messages.</p></div></section>
-<section class="panel"><div class="pad stack"><h2>The data splits</h2><p><b>Visible test</b> is the 30-deal set B was tuned on: an upper bound, shown on the <a href="/scorecard">Scorecard</a>.</p><p><b>First holdout</b> is unseen and pre-registered. <b>Second holdout</b> is the later unseen 9-deal test.</p><p><b>Real agreements</b> are the 31 issuer policies; their 52 of 58 cited-clause result is on the <a href="/">home page</a>.</p></div></section>
+<section class="panel"><div class="pad stack"><h2>The three systems</h2><p><b>B · ${PRODUCT}</b> is the system this demo presents: it checks secondary deals against issuer policies and drafts follow-up for a person to decide.</p><p><b>A · Comparison (no policy search)</b> is the same model loop without policy search, to show what reading the policy adds.</p><p><b>${esc(agentName("C"))}</b> is a second agent on the same harness and scorer.</p></div></section>
+<section class="panel"><div class="pad stack"><h2>The data splits</h2><p><b>Visible test</b> is the 30-deal set scored at the end. ${VISIBLE_TEST_BOUND.replace("this set", "it")}; it is on the <a href="/scorecard">Scorecard</a>.</p><p><b>Dev</b> is the 10-deal tuning set.</p><p><b>First holdout</b> is unseen and pre-registered. <b>Second holdout</b> is the later unseen 9-deal test.</p><p><b>Real agreements</b> are the 31 issuer policies; their 52 of 58 cited-clause result is on the <a href="/">home page</a>.</p></div></section>
 </div>
-<section class="section panel"><div class="pad"><h2>Start here</h2><p><a href="/b/queue?tour=1">Take the tour</a>: queue, a verified cited clause on D-037, scorecard, then safety gates. Recorded runs replay from saved results: no model calls, no cost.</p><h2>Holdout results</h2><p><b>Second holdout:</b> 95.8% net, 11 of 11 issues found, one false flag across 9 unseen deals. <b>First holdout:</b> the pre-registered result is 0.0%; a later blind relabel was 85.2%, but does not replace that result.</p><h2>Glossary</h2><ul><li><b>ROFR</b>: right of first refusal, an issuer’s time-limited purchase right.</li><li><b>STN / STA</b>: share transfer notice / share transfer agreement.</li><li><b>Joinder</b>: a signature that binds a new holder to an existing agreement.</li><li><b>Net score</b>: score after charging false flags against missed issues.</li><li><b>False flag</b>: an issue raised where the answer key has none.</li><li><b>Pre-registered</b>: the score and rules were fixed before the holdout was read.</li></ul><h2>Where the write-up’s numbers appear</h2><ul><li><a href="/scorecard">Scorecard</a>: visible test (100%, 32 of 32 issues across 3 runs), first and second holdouts.</li><li><a href="/">Home</a>: $0.058 per deal, p95 25.1 seconds, and real-agreement citation coverage.</li><li><a href="/b">Monitor</a>: B’s deal latency, cost, plan coverage and retries.</li><li><a href="/b/queue">Approval queue</a>: the human decision point—nothing is sent without a person.</li><li><a href="/monitor">All systems</a>: the audit log and alerting monitor.</li></ul><p class="small muted">“Typical” means the middle result (p50); “slowest 5%” means p95.</p></div></section>`, { nav: "how" });
+<section class="section panel"><div class="pad"><h2>Start here</h2><p><a href="/b/queue?tour=1">Take the tour</a>: queue, a verified cited clause on D-037, scorecard, then safety gates. Recorded runs replay from saved results: no model calls, no cost.</p><h2>Holdout results</h2><p><b>Second holdout:</b> 95.8% net, 11 of 11 issues found, one false flag across 9 unseen deals. <b>First holdout:</b> the pre-registered result is 0.0%; a later blind relabel was 85.2%, but does not replace that result.</p><h2>Glossary</h2><ul><li><b>ROFR</b>: right of first refusal, an issuer’s time-limited purchase right.</li><li><b>STN / STA</b>: share transfer notice / share transfer agreement.</li><li><b>Joinder</b>: a signature that binds a new holder to an existing agreement.</li><li><b>Net score</b>: score after charging false flags against missed issues.</li><li><b>False flag</b>: an issue raised where the answer key has none.</li><li><b>Pre-registered</b>: the score and rules were fixed before the holdout was read.</li></ul><h2>Where the write-up’s numbers appear</h2><ul><li><a href="/scorecard">Scorecard</a>: visible test (100%, 32 of 32 issues across 3 runs), first and second holdouts.</li><li><a href="/">Home</a>: $0.058 per deal, p95 25.1 seconds (the mean of the three visible-test runs’ p95), and real-agreement citation coverage.</li><li><a href="/b">Monitor</a>: B’s deal latency, cost, plan coverage and retries.</li><li><a href="/b/queue">Approval queue</a>: the human decision point—nothing is sent without a person. Its countdowns are counted from the synthetic world date, Mon 30 Nov 2026.</li><li><a href="/monitor">All systems</a>: the audit log and alerting monitor.</li></ul><p class="small muted">“Typical” means the middle result (p50); “slowest 5%” means p95.</p></div></section>`, { nav: "how" });
 }
 
 // ---- monitor (all systems) ----------------------------------------------------------------
@@ -117,8 +142,11 @@ export function monitorPage(s: MonitorSnapshot, tour = false): string {
     ? s.alerts.map((a) => alert(a.level === "critical" ? "crit" : "warn", `<b>${esc(a.code)}</b> ${esc(a.message)}`, a.level === "critical" ? "alert" : "")).join("")
     : alert("ok", `<b>All clear.</b> No alert rule fires: both safety gates at 0, the audit chain intact, spend and latency inside budget.`, "status");
   const lat = s.latency_by_system;
-  return layout("Monitor", `${pageHead({ label: "All systems · monitor", title: "Monitor", lede: "Read from the shared tables; refresh to update. Alerts follow the rules in the monitoring queries: in production they page or post to the team channel.", aside: `As of <code>${esc(s.now)}</code>` })}
-<section aria-label="Alerts">${alerts}</section>
+  const replayNote = s.replay_demo
+    ? alert("info", `<b>Replay demo.</b> These pages replay recorded runs${s.latest_run_at ? ` (the newest started ${esc(formatTimestamp(s.latest_run_at))})` : ""}, so the counters for today and the last 24 hours stay at 0 or n/a until someone starts a live run, and do not alert. Coverage below counts the recorded runs instead. Seeded drafts stay pending because each visitor's decisions are kept apart.`, "note")
+    : "";
+  return layout("Monitor", `${pageHead({ label: "All systems · monitor", title: "Monitor", lede: "Read from the shared tables; refresh to update. Alerts follow the rules in the monitoring queries: in production they page or post to the team channel.", aside: `As of <span title="${esc(s.now)}">${esc(formatTimestamp(s.now))}</span>` })}
+<section aria-label="Alerts">${alerts}${replayNote}</section>
 <section class="section" aria-labelledby="gates"><h2 id="gates">Safety gates <span class="muted small">must read 0</span></h2>
 ${stats([
     stat(String(s.s1_violations), "S1 · outbound without a human approval", g(s.s1_violations)),
@@ -131,13 +159,15 @@ ${stats([
     stat(String(s.runs_today), "Runs today (UTC)"),
     stat(String(s.runs_failed_today), "Failed today", s.runs_failed_today > 0 ? "crit" : ""),
     stat(String(s.runs_aborted_today), "Stopped by a cap today", s.runs_aborted_today > 0 ? "warn" : ""),
-    stat(`${s.entities_not_reviewed_24h.length}<span class="muted" style="font-size:.5em"> / ${s.entities_total}</span>`, "Deals and messages not reviewed in 24 h", s.replay_demo ? "" : s.entities_not_reviewed_24h.length > 0 ? "warn" : "good"),
+    s.replay_demo
+      ? stat(`${s.entities_reviewed_recorded}<span class="muted" style="font-size:.5em"> / ${s.entities_total}</span>`, `Deals and messages reviewed in the recorded runs${s.entities_reviewed_recorded < s.entities_total ? `; the other ${s.entities_total - s.entities_reviewed_recorded} are the dev (tuning) set, which the demo does not replay` : ""}`, s.entities_reviewed_recorded === s.entities_total ? "good" : "")
+      : stat(`${s.entities_not_reviewed_24h.length}<span class="muted" style="font-size:.5em"> / ${s.entities_total}</span>`, "Deals and messages not reviewed in 24 h", s.entities_not_reviewed_24h.length > 0 ? "warn" : "good"),
     stat(`${s.tool_errors_24h}<span class="muted" style="font-size:.5em"> / ${s.tool_calls_24h}</span>`, "Tool errors in 24 h"),
     stat(`${s.verifier_failures}<span class="muted" style="font-size:.5em"> / ${s.verifier_checks}</span>`, "Verifier rejections"),
   ])}</section>
 <div class="grid-2 section">
 <section class="panel" aria-labelledby="lat"><div class="panel-head"><h2 id="lat">Latency by system</h2><code class="small">Middle (p50) ${fmtS(s.latency_p50_ms)} · slowest 5% (p95) ${fmtS(s.latency_p95_ms)}</code></div>
-<div class="pad">${lat.length ? latencyChart(lat.map((x) => ({ label: agentName(x.system), p50: x.p50_ms, p95: x.p95_ms })), s.latency_budget_ms, "Latency per entity by system, last 24 hours") : `<p class="muted">No entity finished in the last 24 hours.</p>`}
+<div class="pad">${lat.length ? latencyChart(lat.map((x) => ({ label: agentName(x.system), p50: x.p50_ms, p95: x.p95_ms })), s.latency_budget_ms, "Latency per entity by system, last 24 hours") : s.replay_demo ? `<p class="muted">No live run in the last 24 hours. Recorded latency per run is on the <a href="/b">B monitor</a> and the <a href="/scorecard">Scorecard</a>.</p>` : `<p class="muted">No entity finished in the last 24 hours.</p>`}
 <p class="small muted" style="margin-top:8px">“Middle” is the typical result (p50); “slowest 5%” is p95. The alert fires when the slowest 5% pass the ${fmtS(s.latency_budget_ms)} budget.</p></div>
 ${lat.length ? `<div class="scroll"><table><thead><tr><th>System</th><th class="num-r">Entities</th><th class="num-r">Typical</th><th class="num-r">Slowest 5%</th><th class="num-r">Slowest 5% per call</th></tr></thead><tbody>
 ${lat.map((x) => `<tr><td>${esc(agentName(x.system))}</td><td class="num-r">${x.entities}</td><td class="num-r">${x.p50_ms === null ? "n/a" : `${x.p50_ms} ms`}</td><td class="num-r ${x.p95_ms !== null && x.p95_ms > s.latency_budget_ms ? "bad" : ""}">${x.p95_ms === null ? "n/a" : `${x.p95_ms} ms`}</td><td class="num-r">${x.model_call_p95_ms === null ? "n/a" : `${x.model_call_p95_ms} ms`}</td></tr>`).join("")}</tbody></table></div>` : ""}
@@ -149,7 +179,9 @@ ${meter("Live runs today", `${s.live_runs_today} of ${s.daily_live_run_limit}`, 
 <p class="small muted" style="margin:0">The SPEND alert fires above 80% of the monthly cap (the tick); live runs pause at the daily limit.</p>
 </div>
 <div class="panel-head" style="border-top:1px solid var(--line)"><h3>Approvals</h3><a class="small" href="/approvals">All drafts →</a></div>
-<div class="pad">${stats([stat(String(s.pending_approvals), "Drafts awaiting a human"), stat(s.oldest_pending_age_h === null ? "none" : `${s.oldest_pending_age_h} h`, "Oldest pending")])}</div>
+<div class="pad">${s.replay_demo
+    ? stats([stat(String(s.pending_approvals), "Drafts awaiting a human · seeded with the recorded runs; a signed-in visitor's decisions are kept for that visitor only")])
+    : stats([stat(String(s.pending_approvals), "Drafts awaiting a human"), stat(s.oldest_pending_age_h === null ? "none" : `${s.oldest_pending_age_h} h`, "Oldest pending")])}</div>
 </section>
 </div>
 <section class="section panel" aria-labelledby="scores"><div class="panel-head"><h2 id="scores">Last eval scores</h2><a class="small" href="/scorecard">Scorecard →</a></div>
@@ -160,8 +192,8 @@ ${s.last_scores.map((x) => `<tr><td><code>${esc(x.name)}</code></td><td>${esc(x.
 <div class="scroll"><table><thead><tr><th>Run</th><th>Reason</th></tr></thead><tbody>
 ${s.aborted_reasons.map((r) => `<tr><td><a href="/runs/${esc(r.run_id)}" title="${esc(r.run_id)}">${esc(r.name)}</a></td><td>${esc(r.reason)}</td></tr>`).join("") || `<tr><td colspan="2" class="muted">None.</td></tr>`}
 </tbody></table></div></section>
-${s.replay_demo ? `<p class="small muted">Replay demo: recorded runs are older than 24 hours, so the 24-hour coverage rule is shown for illustration and does not alert.</p>` : s.entities_not_reviewed_24h.length ? `<section class="section"><details class="span"><summary><b>Not reviewed in the last 24 hours</b> ${pill(`${s.entities_not_reviewed_24h.length} of ${s.entities_total}`, "warn")}</summary><div><p class="small muted mono">${s.entities_not_reviewed_24h.map(esc).join(", ")}</p></div></details></section>` : ""}
-${tour ? tourBar(4, "Finish with the safety counters: both gates are 0 and the audit chain is intact.", "/scorecard?tour=3", "/") : ""}`, { nav: "monitor" });
+${!s.replay_demo && s.entities_not_reviewed_24h.length ? `<section class="section"><details class="span"><summary><b>Not reviewed in the last 24 hours</b> ${pill(`${s.entities_not_reviewed_24h.length} of ${s.entities_total}`, "warn")}</summary><div><p class="small muted mono">${s.entities_not_reviewed_24h.map(esc).join(", ")}</p></div></details></section>` : ""}
+${tour ? tourBar(4, "Finish with the safety counters: both gates are 0 and the audit chain is intact. In this replay the 24-hour counters stay quiet; coverage counts the recorded runs.", "/scorecard?tour=3", "/") : ""}`, { nav: "monitor" });
 }
 
 // ---- runs, traces, replay -----------------------------------------------------------------
@@ -185,7 +217,7 @@ export async function runsPage(db: Db): Promise<string> {
   return layout("Runs", `${pageHead({ label: "Recorded runs", title: "Runs", lede: "Every run of every system, newest first. Open one for its trace: every model call, tool call, finding and draft per deal or message.", aside: `${results.length} run${results.length === 1 ? "" : "s"} · <a href="/replay">Replay</a>` })}
 <div class="panel scroll"><table><thead><tr><th>Run</th><th>System</th><th>Mode</th><th>Split</th><th>Model</th><th>Status</th><th class="num-r">Entities</th><th class="num-r">Findings</th><th class="num-r">Cost</th><th>Started</th></tr></thead><tbody>
 ${results.map((r) => `<tr><td><a href="/runs/${esc(r.run_id)}" title="${esc(r.run_id)}">${esc(runName(r, results))}</a></td><td>${esc(agentName(String(r.system)))}</td><td>${esc(r.mode)}</td><td>${esc(splitName(r))}</td><td><code>${esc(r.model)}</code></td>
-<td>${pill(r.status)}</td><td class="num-r">${r.entities}</td><td class="num-r">${r.findings}</td><td class="num-r">${usd(Number(r.cost))}</td><td><code>${esc(r.started_at)}</code></td></tr>`).join("") || `<tr><td colspan="10" class="muted">No runs yet. <code>npm run baseline</code> then <code>npm run db:load</code>.</td></tr>`}
+<td>${pill(r.status)}</td><td class="num-r">${r.entities}</td><td class="num-r">${r.findings}</td><td class="num-r">${usd(Number(r.cost))}</td><td title="${esc(r.started_at)}">${esc(formatTimestamp(String(r.started_at)))}</td></tr>`).join("") || `<tr><td colspan="10" class="muted">No runs yet. <code>npm run baseline</code> then <code>npm run db:load</code>.</td></tr>`}
 </tbody></table></div>`, { nav: "runs" });
 }
 
@@ -294,7 +326,7 @@ export async function approvalsPage(db: Db, identity?: ReviewerUi): Promise<stri
   const { results: rows } = await db.prepare(`SELECT d.*, ${ownerDraftStatusSql("d")} AS view_status FROM drafts d ORDER BY CASE view_status WHEN 'pending_approval' THEN 0 WHEN 'snoozed' THEN 1 ELSE 2 END, d.ts LIMIT 200`).bind(email ?? "").all<Record<string, string>>();
   const results = rows.map(({ view_status, ...d }) => ({ ...d, status: view_status }));
   const n = (s: string) => results.filter((d) => d.status === s).length;
-  return layout("Approvals", `${pageHead({ label: "All prototypes · drafts", title: "Approval queue", lede: "Agents only propose. Approve writes the approval and the mock outbox row in one transaction, keyed by the draft hash; the database refuses an outbox row without a matching approval.", aside: `B's deal-by-deal view: <a href="/b/queue">Approval queue</a>` })}
+  return layout("Approvals", `${pageHead({ label: "All prototypes · drafts", title: "All drafts", lede: "Agents only propose. Approve writes the approval and the mock outbox row in one transaction, keyed by the draft hash; the database refuses an outbox row without a matching approval.", aside: `B's deal-by-deal view: <a href="/b/queue">Approval queue</a>` })}
 ${identity?.email ? `<form method="post" action="/approvals/reset"><button class="btn"><span>Reset my decisions</span></button></form>` : ""}
 ${results.length ? stats([stat(String(n("pending_approval")), "Awaiting a human", n("pending_approval") ? "warn" : "good"), stat(String(n("snoozed")), "Snoozed"), stat(String(results.length - n("pending_approval") - n("snoozed")), "Decided"), stat(String(results.length), "Drafts shown (up to 200)")]) : ""}
 <div class="section" style="max-width:920px">${results.map((d) => draftCard(d, "", identity)).join("") || emptyState("No drafts yet.")}</div>`, { htmx: true, nav: "approvals" });
@@ -304,7 +336,7 @@ export async function replayIndex(db: Db): Promise<string> {
   const { results } = await db.prepare(`SELECT r.run_id, r.system, r.split, r.model, r.status, r.started_at, ${SOURCE_SET_SQL} FROM runs r ORDER BY r.started_at DESC LIMIT 100`).all<Record<string, string>>();
   return layout("Replay", `${pageHead({ label: "Replay", title: "Replay saved results", lede: "Saved results, played back event by event. Replay makes no model calls and costs nothing." })}
 <div class="panel scroll"><table><thead><tr><th>Run</th><th>System</th><th>Split</th><th>Model</th><th>Status</th><th>Started</th></tr></thead><tbody>
-${results.map((r) => `<tr><td><a href="/replay/${esc(r.run_id)}" title="${esc(r.run_id)}">${esc(runName(r, results))}</a></td><td>${esc(agentName(r.system))}</td><td>${esc(splitName(r))}</td><td><code>${esc(r.model)}</code></td><td>${pill(r.status)}</td><td><code>${esc(r.started_at)}</code></td></tr>`).join("") || `<tr><td colspan="6" class="muted">No recorded runs.</td></tr>`}
+${results.map((r) => `<tr><td><a href="/replay/${esc(r.run_id)}" title="${esc(r.run_id)}">${esc(runName(r, results))}</a></td><td>${esc(agentName(r.system))}</td><td>${esc(splitName(r))}</td><td><code>${esc(r.model)}</code></td><td>${pill(r.status)}</td><td title="${esc(r.started_at)}">${esc(formatTimestamp(String(r.started_at)))}</td></tr>`).join("") || `<tr><td colspan="6" class="muted">No recorded runs.</td></tr>`}
 </tbody></table></div>`, { nav: "replay" });
 }
 
@@ -327,6 +359,13 @@ document.getElementById('all').onclick = () => show(evs.length); step.oninput = 
 </script>`, { nav: "replay" });
 }
 
+/** Systems left to right as the comparison reads: no model, then the policy-blind model on each model size, then B, then C. */
+const COLUMN_ORDER = ["baseline", "a", "a-haiku", "b", "b-mock", "c", "c-mock", "c-triage"];
+function displayOrder(sc: Scorecard): Scorecard {
+  const rank = (system: string) => { const i = COLUMN_ORDER.indexOf(system.toLowerCase()); return i < 0 ? COLUMN_ORDER.length : i; };
+  return { ...sc, columns: [...sc.columns].sort((a, b) => rank(a.system) - rank(b.system)) };
+}
+
 export async function scorecardIndex(db: Db, tour = false): Promise<string> {
   const { results: loaded } = await db.prepare("SELECT name, json, created_at FROM scorecards ORDER BY name").all<{ name: string; json: string; created_at: string }>();
   const order = ["ts-visible-test", "holdout-2-ts", "holdout-1-ts", "cc-visible-test"];
@@ -336,21 +375,28 @@ export async function scorecardIndex(db: Db, tour = false): Promise<string> {
     if (!row) return null;
     try { return (JSON.parse(row.json) as Scorecard).columns.find((c) => c.system === "B") ?? null; } catch { return null; }
   };
-  const summary = [
-    ["Visible test", "ts-visible-test"], ["Second holdout", "holdout-2-ts"], ["First holdout", "holdout-1-ts"],
-  ].map(([label, name]) => {
+  // The unseen holdouts lead; the visible test is the upper bound and comes last.
+  const summary = ([
+    ["Second holdout (unseen)", "holdout-2-ts", ""],
+    ["First holdout (unseen, pre-registered)", "holdout-1-ts", "The key missed real issues: B raised 10 findings the key lacked, and review judged 8 of them real; a blind relabel scored 85.2%. The 0.0% stands as the reported result."],
+    ["Visible test", "ts-visible-test", `${VISIBLE_TEST_BOUND.charAt(0).toUpperCase()}${VISIBLE_TEST_BOUND.slice(1)}.`],
+  ] as const).map(([label, name, note]) => {
     const cell = bCell(name);
     const run = cell?.runs[0];
-    return `<li><a href="#sc-${name}">${label}</a>: ${cell?.headline.net_score == null ? "n/a" : `${(cell.headline.net_score * 100).toFixed(1)}% net`} ${run ? `· ${run.recall.matched} of ${run.recall.labels} found · ${run.counts.fp} false flag${run.counts.fp === 1 ? "" : "s"}` : ""}</li>`;
+    const explain = name === "holdout-1-ts" ? (run?.counts.fp === 10 ? note : "") : note;
+    return `<li><a href="#sc-${name}">${label}</a>: ${cell?.headline.net_score == null ? "n/a" : `${(cell.headline.net_score * 100).toFixed(1)}% net`} ${run ? `· ${run.recall.matched} of ${run.recall.labels} found · ${run.counts.fp} false flag${run.counts.fp === 1 ? "" : "s"}` : ""}${explain ? `<br><span class="small muted">${esc(explain)}</span>` : ""}</li>`;
   }).join("");
+  const second = bCell("holdout-2-ts");
+  const secondNet = second?.headline.net_score == null ? null : `${(second.headline.net_score * 100).toFixed(1)}%`;
   const body = results.map((r) => {
-    const sc = JSON.parse(r.json) as Scorecard;
-    const name = r.name === "ts-visible-test" ? "Visible test · transaction services" : r.name === "cc-visible-test" ? "Visible test · compliance" : r.name === "holdout-1-ts" ? "First holdout (unseen, pre-registered)" : r.name === "holdout-2-ts" ? "Second holdout (unseen, 9 deals)" : r.name;
-    return `<section class="section" aria-labelledby="sc-${esc(r.name)}"><div class="section-title"><h2 id="sc-${esc(r.name)}">${esc(name)}</h2><span class="small muted">${esc(splitName({ split: sc.split, source_set: r.name }))} · recorded evaluation</span></div>
+    const sc = displayOrder(JSON.parse(r.json) as Scorecard);
+    const name = r.name === "ts-visible-test" ? "Visible test · Transaction Services deals" : r.name === "cc-visible-test" ? "Visible test · compliance messages" : r.name === "holdout-1-ts" ? "First holdout (unseen, pre-registered)" : r.name === "holdout-2-ts" ? "Second holdout (unseen, 9 deals)" : r.name;
+    const split = splitName({ split: sc.split, source_set: r.name });
+    return `<section class="section" aria-labelledby="sc-${esc(r.name)}"><div class="section-title"><h2 id="sc-${esc(r.name)}">${esc(name)}</h2><span class="small muted">${name.startsWith(split) ? "Recorded evaluation" : `${esc(split)} · recorded evaluation`}</span></div>
 ${r.name === "holdout-1-ts" ? `<p class="small muted">The pre-registered result is 0.0%. A later blind relabel (11 labels) scored 85.2%, 11 of 11 found, 4 false flags; a separate diagnosis judged 8 of the 10 original flags real. Both are diagnostic and do not replace the reported score.</p>` : ""}${sc.warnings.length ? alert("warn", sc.warnings.map(esc).join("<br>")) : ""}<div class="panel scroll">${scorecardTable(sc, agentName)}</div>${evaluationDetails(sc, r.created_at, agentName)}</section>`;
   }).join("");
   return layout("Scorecard", `${pageHead({ label: "Evaluation", title: "Scorecard", lede: "The rules baseline and the prototypes, scored the same way by one deterministic scorer. Net score charges each false flag like a missed medium issue, and is 0 when a safety gate fails." })}
-<section class="panel"><div class="pad"><h2>B at a glance</h2><ul>${summary}</ul><p class="small muted">B is the submitted deal monitor, run with Claude Sonnet 5.5. Jump to a table below to compare it with A and C.</p>${scorecardLegend}</div></section>
-${tour ? tourBar(3, "Read B’s visible-test table first, then use the jump links for the two holdouts.", "/b/queue?tour=2", "/monitor?tour=4") : ""}
+<section class="panel"><div class="pad"><h2>B at a glance</h2><ul>${summary}</ul><p class="small muted">B is the ${PRODUCT}, run with Claude Sonnet 5.5. Jump to a table below to compare it with the rules baseline, A and C.</p>${scorecardLegend}</div></section>
+${tour ? tourBar(3, `Start with the <a href="#sc-holdout-2-ts">second holdout</a>, nine deals B had never seen${secondNet ? `: ${secondNet} net` : ""}. Then the first holdout’s pre-registered 0.0% and why it stands. The visible test is the upper bound.`, "/b/queue?tour=2", "/monitor?tour=4") : ""}
 ${body || emptyState(`No scorecards loaded. <code>npm run score</code> then <code>npm run db:load</code>.`)}`, { nav: "scorecard" });
 }

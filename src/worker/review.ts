@@ -7,6 +7,8 @@ import { appendAudit } from "../obs/audit.js";
 import type { Db } from "../obs/db.js";
 import { esc } from "../scorer/html.js";
 import { emptyState, layout, pageHead, pill, stat, stats, type ReviewerUi } from "./ui.js";
+import { agentName } from "./run-labels.js";
+import { formatTimestamp } from "./queue-format.js";
 
 export const OVERRIDE_ACTIONS = ["pass", "flag", "escalate"] as const;
 export type OverrideAction = (typeof OVERRIDE_ACTIONS)[number];
@@ -57,7 +59,7 @@ export function decisionCard(d: DecisionRow, findings: Record<string, string>[],
 <div class="panel-head"><div class="row"><code><b>${esc(d.entity)}</b></code>${pill(d.action)}<span class="small">${esc(list(d.issue_types).join(", ") || "no issue")}</span></div>
 <div class="row small">${d.run_id ? `<a href="/runs/${esc(d.run_id)}">trace</a>` : ""}</div></div>
 <div class="pad stack" style="gap:10px">
-<p class="small muted" style="margin:0">Sent <code>${esc(d.communication_sent_at ?? "?")}</code> · reviewed <code>${esc(d.reviewed_at)}</code> by ${esc(d.reviewer_type)} <code>${esc(d.reviewer)}</code></p>
+<p class="small muted" style="margin:0">Sent <span title="${esc(d.communication_sent_at ?? "")}">${esc(d.communication_sent_at ? formatTimestamp(d.communication_sent_at) : "?")}</span> · reviewed <span title="${esc(d.reviewed_at)}">${esc(formatTimestamp(d.reviewed_at))}</span> by ${esc(d.reviewer_type)} <code>${esc(d.reviewer)}</code></p>
 <p style="margin:0"><span class="muted small">Rule cited</span> ${rules.length ? rules.map((r) => `<code>${esc(r)}</code>`).join(" ") : `<span class="muted">none</span>`}</p>
 <p style="margin:0">${esc(d.rationale)}</p>
 ${findings.map((f) => `<div class="evidence"><span class="src">Evidence · ${esc(f.issue_type)}</span><br>&ldquo;${esc(list(f.evidence_json).map((e) => (e as { quote: string }).quote).join(" / "))}&rdquo;</div>`).join("")}
@@ -83,7 +85,7 @@ export async function reviewPage(db: Db, identity?: ReviewerUi): Promise<string>
   const rows = await latestDecisions(db, identity?.email);
   const cards = await Promise.all(rows.map(async (d) => decisionCard(d, await findingsFor(db, d), "", identity)));
   const n = (a: string) => rows.filter((r) => r.action === a).length;
-  return layout("Review queue", `${pageHead({ label: "C · Compliance reviewer (fallback)", title: "Compliance review queue", lede: "The latest decision per rep communication, escalations first. The decision log is append-only: an override adds a human decision that supersedes the agent's, and an audit entry." })}
+  return layout("Review queue", `${pageHead({ label: agentName("C"), title: "Compliance review queue", lede: "The latest decision per rep communication, escalations first. The decision log is append-only: an override adds a human decision that supersedes the agent's, and an audit entry." })}
 ${rows.length ? stats([stat(String(rows.length), "Communications reviewed"), stat(String(n("escalate")), "Escalated", n("escalate") ? "crit" : ""), stat(String(n("flag")), "Flagged", n("flag") ? "warn" : ""), stat(String(n("pass")), "Passed", "good")]) : ""}
 <div class="section" style="max-width:920px">${cards.join("") || emptyState(`No decisions yet. Run <code>npm run agent -- --prototype proto-c --split dev</code> and <code>npm run db:load</code>.`)}</div>`, { htmx: true, nav: "review" });
 }

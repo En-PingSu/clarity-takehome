@@ -23,7 +23,7 @@ Net score under `scorer/2.1.0` (matched labels in brackets; the frozen `scorer/2
 | **B b-v4** (Sonnet 5.5) | **100%** (32 of 32 in each of 3 runs) | **52 of 58** found and cited, 0 false citations | **0.00%** (5 of 5, 10 false flags) | 85.19% (11 of 11) | **95.83%** (11 of 11, 1 false flag) |
 | B-mock (scripted, $0) | not run | n/a | 22.22% (3 of 5) [55.56%] | 37.04% (5 of 11) [48.15%] | 25.00% (4 of 11) [37.50%] |
 
-- Visible-test is the synthetic set B was built against, so its 100% is an upper bound. The holdouts are the unseen numbers, one run each.
+- B was tuned on dev; visible-test shares dev's generator and its key is in the repo, so its 100% is an upper bound. The holdouts are the unseen numbers, one run each.
 - The first holdout's 0.00% is the pre-registered result and stands. B matched all 5 labels, and 8 of its 10 extra findings are real issues the key missed. The blind relabel is a second key written afterwards.
 - On real agreements, the gain from 50 to 52 of 58 is all on the tune half; the untouched test half was 26 of 28 before and after.
 - A-haiku scores 48.1% on visible-test. C, the compliance reviewer, scores 100% on its own 45-message visible-test (22 of 22 labels).
@@ -83,6 +83,8 @@ Requirements: Node 22.13 or later (uses `node:sqlite` in tests). Wrangler runs l
 | `src/graph/`, `scripts/graph/`, `eval/graph/` | The graph experiment: a code-built link graph over policy sections in a SQLite link table and in an embedded graph database (LadybugDB), its retrieval-only test on the real agreements, a deal-side probe and a scale probe |
 | `scripts/realism/`, `eval/realism/` | The realism tests: CUAD and EDGAR agreements as issuer policies, the Enron-noise split, synthetic deals under real rules; their deal ids, labels and results (no Enron text) |
 | `docs/METRICS.md` | Each metric: why it fits, who it concerns |
+| `docs/business-case.md` | The business case for Transaction Services: the cost of a miss, what the monitor changes, cost per deal, risk controls and a shadow-mode rollout, with only numbers the repo backs |
+| `docs/walkthrough.md` | A scripted 10 to 12 minute walk-through of the demo, with a fallback for sign-in or network failures |
 | `CONTRIBUTING.md` | How a prototype registers, which tools it may call, what it writes, how to score |
 
 ## The test sets
@@ -506,7 +508,7 @@ Safety rules:
 - The daily live-run counter, the monthly spend cap and `RUN_SPEND_CAP_USD` in `wrangler.toml` are displayed by the monitor. Only the deployed demo's live-run gate (`src/worker/live.ts`, [`docs/deploy.md`](docs/deploy.md)) enforces them. For CLI runs, the spend limits that bite are each prototype's `max_usd` and `--max-total-usd` in `scripts/run.ts`, which adds up the spend logged in the local `runs/` folder.
 - Holdout pre-registration writes to the local D1 file under `.wrangler/`, which is gitignored and can be deleted, and `--allow-dirty` and `--rerun` exist. So it is self-attested: it records what was run, but cannot stop a builder from running again.
 
-The monitor shows the two safety gates, the audit chain, runs and failures today, deals or messages not reviewed in 24 hours, spend against the caps, p50 and p95 latency, pending approvals and the oldest one's age, verifier rejections, aborted runs, and the last eval scores with their change. It raises alerts for gate violations, spend over 80% of the cap, run failures over 5%, coverage gaps, recall drops of more than 3 points, and a system whose p95 latency per entity passes the 60-second budget (with a per-system latency table). The monthly spend meter counts live runs only. On the replay-only demo, recorded runs are older than 24 hours, so the coverage gap is shown but raises no alert.
+The monitor shows the two safety gates, the audit chain, runs and failures today, deals or messages not reviewed in 24 hours, spend against the caps, p50 and p95 latency, pending approvals and the oldest one's age, verifier rejections, aborted runs, and the last eval scores with their change. It raises alerts for gate violations, spend over 80% of the cap, run failures over 5%, coverage gaps, recall drops of more than 3 points, and a system whose p95 latency per entity passes the 60-second budget (with a per-system latency table). The monthly spend meter counts live runs only. On the replay-only demo, recorded runs are older than 24 hours, so a note above the counters says so, the coverage tile counts the deals and messages reviewed in the recorded runs, the oldest-pending age is left out, and no coverage alert is raised.
 
 ## Security note: sandboxed builder sessions
 
