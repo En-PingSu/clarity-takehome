@@ -22,13 +22,13 @@ import { esc } from "../scorer/html.js";
 import { issueLabel } from "../issue-labels.js";
 import { oneHop, type Via } from "../graph/link-table.js";
 import { bundledWorld } from "../world/bundled.js";
-import { draftCard } from "./pages.js";
+import { draftCard, headline } from "./pages.js";
 import { alert, emptyState, fmtS, latencyChart, latencySpark, layout, linkBtn, meter, pageHead, pill, PRODUCT, stat, stats, tone, tourBar, type ReviewerUi } from "./ui.js";
 import { agentName, runIdentities, runName, runTimestamp, shortRunName, SOURCE_SET_SQL } from "./run-labels.js";
 import { liveSpendSince } from "./live.js";
 import { planCheckLabel, planCheckReason, plural } from "../prototypes/proto-b/check-labels.js";
 import { localDate } from "../calendar/business-days.js";
-import { dealDeadline, deadlineCountdown, deadlinePhrase, type DealDeadline, formatDate, formatDealId, formatEvidenceSource, formatFindingLabel, formatStage } from "./queue-format.js";
+import { dealDeadline, deadlineCountdown, deadlinePhrase, type DealDeadline, formatDate, formatDealId, formatEvidenceSource, formatFindingLabel, formatStage, worldDateNote } from "./queue-format.js";
 
 export const LATENCY_BUDGET_MS = 60_000;
 const B_SYSTEMS = ["B", "B-mock"];
@@ -145,19 +145,21 @@ export async function bMonitorPage(db: Db, runId?: string | null, monthlyCapUsd 
   const recordedSpend = live.filter((r) => r.mode !== "live").reduce((s, r) => s + Number(r.cost), 0);
   const over = Boolean(stats0 && stats0.deal_p95_ms !== null && stats0.deal_p95_ms > LATENCY_BUDGET_MS);
   const rows = await Promise.all(live.map(async (r) => ({ r, s: await bRunStats(db, String(r.run_id)), lat: await dealLatencies(db, String(r.run_id)) })));
-  const lede = `Pipeline monitor with issuer-policy search and per-deal memory. Latest run ${latest ? `<a href="/runs/${esc(latest.run_id)}" title="${esc(latest.run_id)}">${esc(runName(latest, live))}</a> · ${esc(agentName(String(latest.system)))}` : "none"}.`;
+  const shown = !latest ? "" : latest.mode === "live" ? "the latest live run" : requested ? "the recorded evaluation run" : "the latest recorded run";
+  const visible = (await headline(db)).visible;
+  const lede = `Pipeline monitor with issuer-policy search and per-deal memory. ${latest ? `Showing ${shown} <a href="/runs/${esc(latest.run_id)}" title="${esc(latest.run_id)}">${esc(runName(latest, live))}</a> · ${esc(agentName(String(latest.system)))}. The tiles describe that one run${visible ? `; the home page's p95 is ${visible.runs > 1 ? `the mean over the ${visible.runs} visible-test runs' p95` : "from the visible-test run"}` : ""}.` : "No run to show."}`;
   const mockNote = mock ? alert("info", `<a href="/runs/${esc(mock.run_id)}" title="${esc(mock.run_id)}">${esc(runName(mock, runs))}</a> is a scripted mock check with no model calls, so it is not part of this monitor; open its trace for its results.`) : "";
   const alerts: string[] = [];
   if (over) alerts.push(alert("warn", `<b>LATENCY</b> p95 per deal ${fmtS(stats0!.deal_p95_ms)} is over the ${LATENCY_BUDGET_MS / 1000} s budget (${plural(stats0!.over_budget.length, "deal")} over: ${stats0!.over_budget.map(esc).join(", ")})`));
   if (liveSpend > 0.8 * monthlyCapUsd) alerts.push(alert("warn", `<b>SPEND</b> live spend this month is $${liveSpend.toFixed(2)} of the $${monthlyCapUsd} cap`));
-  if (stats0 && stats0.dispositioned < stats0.checks) alerts.push(alert("warn", `<b>COVERAGE</b> ${plural(stats0.checks - stats0.dispositioned, "plan check")} left open in the latest run`));
+  if (stats0 && stats0.dispositioned < stats0.checks) alerts.push(alert("warn", `<b>COVERAGE</b> ${plural(stats0.checks - stats0.dispositioned, "plan check")} left open in the run shown`));
   if (stats0 && !alerts.length) alerts.push(alert("ok", `<b>All clear.</b> p95 per deal inside the ${LATENCY_BUDGET_MS / 1000} s budget, every plan check dispositioned, live spend inside the monthly cap.`, "status"));
   const chartRuns = [...rows].reverse().slice(-12);
   return layout("B monitor", `${pageHead({ label: agentName("B"), title: "Monitor", lede, aside: linkBtn("/b/queue", "Approval queue") })}
 ${mockNote}${alerts.join("")}
-${stats0 ? `<section class="section" aria-labelledby="latest" style="margin-top:28px"><h2 id="latest" class="sr-only">Latest run</h2>
+${stats0 ? `<section class="section" aria-labelledby="latest" style="margin-top:28px"><h2 id="latest" class="sr-only">Run shown</h2>
 ${stats([
-    stat(fmtS(stats0.deal_p95_ms), `Slowest 5% per deal · typical ${fmtS(stats0.deal_p50_ms)} · budget ${LATENCY_BUDGET_MS / 1000} s`, over ? "crit" : "teal"),
+    stat(fmtS(stats0.deal_p95_ms), `Slowest 5% per deal (p95), this run · typical ${fmtS(stats0.deal_p50_ms)} · budget ${LATENCY_BUDGET_MS / 1000} s`, over ? "crit" : "teal"),
     stat(of(stats0.dispositioned, stats0.checks), "Plan checks dispositioned", stats0.dispositioned < stats0.checks ? "warn" : "good"),
     stat(of(stats0.first_pass_valid, stats0.findings), "Findings valid on first pass"),
     stat(String(stats0.needs_human), "Deals needing a human", stats0.needs_human ? "warn" : ""),
@@ -167,10 +169,10 @@ ${stats([
 <section class="panel" aria-labelledby="latc"><div class="panel-head"><h2 id="latc">Latency per deal, by run</h2><code class="small">slowest 5% per call ${fmtS(stats0.call_p95_ms)}</code></div>
 <div class="pad">${latencyChart(chartRuns.map(({ r, s }) => ({ label: shortRunName(r, live), p50: s.deal_p50_ms, p95: s.deal_p95_ms })), LATENCY_BUDGET_MS, "B latency per deal by run, oldest to newest")}
 <p class="small muted" style="margin-top:8px">The last ${chartRuns.length} B runs, oldest to newest. The chart uses readable split and run numbers; hover a bar for its values. Any run over the line raises the latency alert.</p></div></section>
-<section class="panel" aria-labelledby="spendc"><div class="panel-head"><h2 id="spendc">Spend and the one retry</h2><code class="small">latest run $${Number(rows.find((x) => x.r.run_id === latest?.run_id)?.r.cost ?? 0).toFixed(4)}</code></div>
+<section class="panel" aria-labelledby="spendc"><div class="panel-head"><h2 id="spendc">Spend and the one retry</h2><code class="small">this run $${Number(rows.find((x) => x.r.run_id === latest?.run_id)?.r.cost ?? 0).toFixed(4)}</code></div>
 <div class="pad stack">
 ${meter("Live spend this month", `$${liveSpend.toFixed(4)} of $${monthlyCapUsd}`, liveSpend, monthlyCapUsd)}
-${meter("Plan checks dispositioned, latest run", `${stats0.dispositioned} of ${stats0.checks}`, stats0.dispositioned, Math.max(1, stats0.checks), { progress: true })}
+${meter("Plan checks dispositioned, this run", `${stats0.dispositioned} of ${stats0.checks}`, stats0.dispositioned, Math.max(1, stats0.checks), { progress: true })}
 ${stats([stat(String(stats0.rescued_by_retry), "Rescued by the one retry"), stat(String(stats0.dropped), "Dropped after two rejections", stats0.dropped ? "crit" : "good"), stat(String(stats0.severity_set_by_code), "Severities set by code")])}
 <p class="small muted" style="margin:0">Recorded evaluation runs cost $${recordedSpend.toFixed(2)} in total. The live SPEND alert fires above 80% of the monthly cap.</p>
 </div></section>
@@ -238,11 +240,14 @@ function datePattern(date: string): RegExp {
   ].join("|"), "i");
 }
 
-/** The rationale without the clauses that restate the verdict's own date, so that date is stated once. */
-function withoutDeadlineClauses(rationale: string, date: string | undefined): string {
+/** A clause that only says the ROFR is still open, which a corrected-ROFR verdict already states. */
+const RESTATES_OPEN_ROFR = /^ROFR (?:is )?still (?:open|running)[.;]?$/i;
+
+/** The rationale without the clauses that restate the verdict's own date (or, for a corrected ROFR, that it is still open), so each is stated once. */
+function withoutDeadlineClauses(rationale: string, date: string | undefined, correctedRofr = false): string {
   const clauses = rationale.trim().split(/(?<=[;.])\s+/);
   const pattern = date ? datePattern(date) : null;
-  return clauses.filter((clause) => !pattern?.test(clause)).join(" ").replace(/[.;]+$/, "");
+  return clauses.filter((clause) => !pattern?.test(clause) && !(correctedRofr && RESTATES_OPEN_ROFR.test(clause))).join(" ").replace(/[.;]+$/, "");
 }
 
 /** A post-ROFR closing window named by the top finding outranks a later, or already passed, target close. */
@@ -261,7 +266,7 @@ function formatVerdictSummary(summary: string): string {
 export function dealVerdict({ findings, needsHuman = false, deadline = null, asOf }: DealVerdictInput): string {
   const top = [...findings].sort((a, b) => severityRank(a.severity) - severityRank(b.severity))[0];
   const verdictDeadline = findingDeadline(top?.rationale ?? null, deadline, asOf);
-  const summary = !top?.rationale ? "" : withoutDeadlineClauses(top.rationale, verdictDeadline?.date ?? undefined);
+  const summary = !top?.rationale ? "" : withoutDeadlineClauses(top.rationale, verdictDeadline?.date ?? undefined, verdictDeadline?.kind === "rofr_true");
   const passedTargetClose = verdictDeadline?.kind === "closing_window" && deadline?.kind === "target_close" && deadline.date && deadline.date < asOf && !datePattern(deadline.date).test(summary)
     ? `target close ${formatDate(deadline.date)} passed`
     : "";
@@ -324,7 +329,7 @@ ${sortedFindings.length || human?.reasons?.length ? `<ul style="margin:0;padding
   const verdict = dealVerdict({ findings: sortedFindings.map((f) => ({ severity: String(f.severity), issue_type: String(f.issue_type), rationale: f.rationale === null ? null : String(f.rationale) })), needsHuman: Boolean(human?.reasons?.length), deadline, asOf: runAsOf });
   return `<section id="center" class="stack" aria-label="Selected deal">
 <div><h2 style="font-size:clamp(26px,3vw,34px)" title="${esc(entity)}">${esc(formatDealId(deal?.deal_id ?? entity))} · ${esc(issuer?.name ?? "")}</h2><p class="small muted" style="margin:6px 0 0">${sub}</p></div>
-<section id="queue-verdict" class="panel queue-verdict" tabindex="-1" aria-labelledby="verdict-title"><div class="pad"><span class="label">Verdict</span><h3 id="verdict-title">${esc(verdict)}</h3><p class="small muted" style="margin:8px 0 0">Recorded findings and deadline only; review the evidence before deciding.</p></div></section>
+<section id="queue-verdict" class="panel queue-verdict" tabindex="-1" aria-labelledby="verdict-title"><div class="pad"><span class="label">Verdict</span><h3 id="verdict-title">${esc(verdict)}</h3><p class="small muted world-date" style="margin:8px 0 0">${esc(worldDateNote(runAsOf))} Recorded findings and deadline only; review the evidence before deciding.</p></div></section>
 ${deal ? `<p class="small"><a href="/b/deal-map?run=${esc(runId)}&entity=${esc(entity)}">See how this deal connects →</a></p>` : ""}
 ${human?.reasons?.length ? alert("warn", `<b>Needs a human</b><br>${human.reasons.map(planCheckReason).map(esc).join("<br>")}`) : ""}
 <div class="stack"><h3 class="pane-title">Findings</h3>${findingCards || `<p class="small muted">No findings.</p>`}</div>
@@ -454,7 +459,8 @@ export async function bQueuePage(db: Db, opts: { run?: string | null; defaultRun
   const liveHeader = run.mode === "live"
     ? ` This is a live run of ${plural(all.length, "deal")} from ${esc(runTimestamp(String(run.started_at)))}. ${opts.defaultRunId ? `<a href="${esc(query({ run: opts.defaultRunId, entity: null }))}">Back to the recorded visible test</a>.` : ""}`
     : "";
-  const liveNotice = newerLive ? newerLiveRunNotice(String(newerLive.started_at), query({ run: String(newerLive.run_id) })) : "";
+  // A guided tour stays on the pinned run: the notice would invite a detour mid-tour.
+  const liveNotice = newerLive && !opts.tour ? newerLiveRunNotice(String(newerLive.started_at), query({ run: String(newerLive.run_id) })) : "";
   const severities = [...new Set(all.map((e) => String(e.top_severity ?? "")).filter(Boolean))];
   const issues = [...new Set(all.map((e) => String(e.top_issue ?? "")).filter(Boolean))];
   const active = Boolean(opts.severity || opts.issue || opts.status || opts.deal || (opts.sort && opts.sort !== "urgency"));
@@ -471,7 +477,7 @@ export async function bQueuePage(db: Db, opts: { run?: string | null; defaultRun
   const actionItems = shown.filter(needsAction);
   const clearItems = shown.filter((e) => !needsAction(e));
   const list = `${actionItems.map(listItem).join("")}${clearItems.length ? `<li class="queue-clear"><details${clearItems.some((e) => e.entity === sel) ? " open" : ""}><summary>${plural(clearItems.length, "clear deal")}</summary><ul>${clearItems.map(listItem).join("")}</ul></details></li>` : ""}`;
-  return layout("B approval queue", `${pageHead({ label: "B · Deal monitor", title: "Approval queue", lede: `<a href="/runs/${esc(runId)}" title="${esc(runId)}">${esc(runName(run, identities))}</a> · ${esc(agentName(String(run.system)))}. Nothing is sent without a person: approve, edit, reject or snooze each draft.${liveHeader}`, aside: `${switcher}${linkBtn("/b", "B monitor")}` })}
+  return layout("B approval queue", `${pageHead({ label: "B · Deal monitor", title: "Approval queue", lede: `<a href="/runs/${esc(runId)}" title="${esc(runId)}">${esc(runName(run, identities))}</a> · ${esc(agentName(String(run.system)))}. Nothing is sent without a person: approve, edit, reject or snooze each draft.${liveHeader}<br><span class="small world-date">${esc(worldDateNote(localDate(String(run.as_of))))}${run.mode === "live" ? "" : ` The run itself was recorded ${esc(runTimestamp(String(run.started_at)))}.`}</span>`, aside: `${switcher}${linkBtn("/b", "B monitor")}` })}
 ${identity ? `<p class="small muted">This is a working demo: sign in to approve, edit, reject or snooze. Your decisions are recorded under your email for you only, and nothing is ever emailed.${!identity.email && identity.signIn ? ` <a href="${esc(identity.signIn)}">Sign in with your email</a>.` : ""}</p>` : ""}${liveNotice}${opts.tour === "1" ? tourBar(1, "Start in the approval queue: urgent deal issues come first, and every draft waits for a human decision.", "/", query({ tour: "2", entity: String(tourDeal ?? "") })) : opts.tour === "2" ? tourBar(2, `Inspect ${esc(String(tourDeal ?? "").replace("deal:", ""))}: start with the <a href="#queue-verdict">verdict</a>, then read the verified cited policy clause and open the <a href="/b/deal-map?run=${esc(runId)}&entity=${esc(encodeURIComponent(String(tourDeal ?? "")))}">deal map</a> before deciding on its draft.`, query({ tour: "1", entity: null }), "/scorecard?tour=3") : ""}
 <form class="panel pad" method="get" action="/b/queue" style="margin-bottom:18px"><input type="hidden" name="run" value="${esc(runId)}"><div class="row" style="align-items:end"><label class="field" style="flex:1 1 180px"><span>Find a deal</span><input name="deal" value="${esc(opts.deal ?? "")}" placeholder="Deal ID or issuer"></label><label class="field"><span>Severity</span><select name="severity"><option value="">All severities</option>${severities.map((x) => `<option${opts.severity === x ? " selected" : ""}>${esc(x)}</option>`).join("")}</select></label><label class="field"><span>Issue type</span><select name="issue"><option value="">All issue types</option>${issues.map((x) => `<option${opts.issue === x ? " selected" : ""} value="${esc(x)}">${esc(issueLabel(x))}</option>`).join("")}</select></label><label class="field"><span>Draft status</span><select name="status"><option value="">All statuses</option>${DRAFT_STATUSES.map(([x, label]) => `<option${opts.status === x ? " selected" : ""} value="${x}">${label}</option>`).join("")}</select></label><label class="field"><span>Sort</span><select name="sort"><option value="urgency"${!opts.sort || opts.sort === "urgency" ? " selected" : ""}>Urgency / severity</option><option value="deadline"${opts.sort === "deadline" ? " selected" : ""}>Deadline soonest</option><option value="deal"${opts.sort === "deal" ? " selected" : ""}>Deal</option></select></label><button class="btn teal"><span>Apply</span><i aria-hidden="true">→</i></button>${active ? `<a class="btn" href="/b/queue?run=${esc(runId)}"><span>Clear filters</span></a>` : ""}</div></form>
 <div class="fq">

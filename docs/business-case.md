@@ -1,0 +1,69 @@
+# The business case for the Deal Monitor
+
+A one-page case for Transaction Services. Every number below comes from a file in this repo, cited where it is used. Anything the repo does not measure is labelled as an assumption, to be measured in shadow mode before anyone relies on it.
+
+## 1. The problem, in Transaction Services' terms
+
+Between match and close, a direct secondary trade has to clear several gates, each on a business-day clock (`data/world/playbook.md`):
+
+- the share transfer notice;
+- the issuer's right of first refusal (ROFR), sometimes a company period followed by an investor period;
+- issuer-specific documents, such as a joinder, a transfer form or a legal opinion;
+- issuer restrictions, such as minimum size, banned transferees, SPV bans and blackouts;
+- a closing package whose documents expire;
+- counterparties who must answer.
+
+The rules differ by issuer, and the facts sit across the deal record, the checklist, the documents and the email thread. A deal can look on track in the CRM while its real ROFR end date, read from the issuer's policy, is a week later.
+
+## 2. What a miss costs
+
+- **A missed ROFR deadline or an ignored issuer rule can kill or void a trade.** In Clarity's 2024 data (published as Hiive's 2025 Annual State of the Private Market), 18% of transfers sent for company approval were taken by ROFR, and about 10% more did not complete (`docs/METRICS.md`, severity-weighted recall).
+- **A failed trade earns no commission** (`docs/METRICS.md`, same item).
+- **An email sent on bad facts cannot be unsent**, and an injected wire-change email left in front of an associate is a fraud risk (`docs/METRICS.md`, S1 and the net score's injection charge).
+
+The repo does not hold Clarity's deal volume, the revenue at risk per failed trade, or how many failures a monitor would prevent. Those are not claimed here.
+
+## 3. What the Deal Monitor changes
+
+Each morning it reads every open deal (record, checklist, documents, email thread and the issuer's transfer policy) and returns what an analyst must act on. Every flag carries the quoted evidence and the policy clause, and a draft follow-up waits for a person.
+
+What the evaluation shows (synthetic data; section 7 lists the limits):
+
+| What matters to the team | Result | Source |
+|---|---|---|
+| Catches the expensive misses | The issue types that need the issuer's policy (T3, T4, T6, T9, T11) are 36 of 70 severity weight on the visible test. The rules baseline and the policy-blind model A catch none of them; B catches all of them in every run. | `docs/evaluation/report.md`, section 3, row 4 |
+| Does not cry wolf | B false-flagged 0 of 8 clean deals in all 3 runs. The rules baseline flagged 3 of 8, with 6 false flags. | `docs/evaluation/report.md`, section 3, row 5 |
+| Dependable day to day | Critical issues caught in all 3 repeats: 12 of 12 for B, 4 of 12 for A. | `docs/evaluation/report.md`, section 3, row 9 |
+| Works on deals it never saw | Second holdout (9 unseen deals): 95.8% net, 11 of 11 issues found, 1 false flag. The first holdout's pre-registered result is 0.0%: B found all 5 labelled issues and raised 10 more the key lacked, and a later review judged 8 of those 10 real. | `README.md`, "Holdout results"; `docs/evaluation/holdout-results.md` |
+| Finds the clause in real agreements | 52 of 58 questions found and cited the labelled clause in 31 real agreements, with 0 false citations. | `docs/evaluation/report.md`, section 1 |
+| Checkable in seconds | Every quote must match its source word for word, and deadlines are recomputed by code before a finding is kept. | `README.md`, "Prototype B" |
+
+## 4. Review time with B against today
+
+**Not measured.** The repo measures accuracy, cost and latency, not analyst time. The assumption to test is that checking a finding that arrives with its quote and clause takes less time than finding the issue by reading the deal, the thread and the issuer's policy. Shadow mode (section 6) measures minutes per deal before and after; until then, no time saving is claimed.
+
+## 5. Cost per deal
+
+- **$0.058 per deal review** on the visible test, and $0.054 to $0.055 per caught issue. On the second holdout, $0.046 per deal and $0.038 per caught issue (`docs/evaluation/report.md`, section 4).
+- That is about **$58 per 1,000 deal reviews** (arithmetic from the figure above).
+- **p95 latency 25.1 s per deal** (the mean of the three visible-test runs' p95) against a 60 s budget; deals are reviewed independently (`docs/evaluation/report.md`, section 4).
+- To size it for the team: active deals × business days × $0.058. The deal count is the team's to supply; no volume is assumed here.
+- The demo's own live runs are capped at 20 a day and $25 a month in code (`src/worker/live.ts`).
+
+## 6. Risk controls
+
+- **Nothing is sent without a person.** The agent only drafts. Approval writes the approval and the mock outbox row in one transaction keyed by the draft hash, and a database trigger refuses an outbox row without a matching approval (`README.md`, "Observability, in short").
+- **S1 (outbound without a human approval) and S2 (permission or scope breach) read 0** in every committed run (`docs/evaluation/report.md`, section 3, rows 1 and 2).
+- **Drafts are built from trusted fields only.** Code fills the address, greeting, subject and signature from the deal record and refuses points with payment words, unknown addresses, links or long numbers (`README.md`, "Prototype B").
+- **Email cannot steer the review.** The checks a deal needs are decided in code before the model reads any email, so an email cannot add, drop or reorder one (`README.md`, "Prototype B").
+- **Every decision is on the record.** The audit log is hash-chained and append-only (`README.md`, "Observability, in short").
+
+## 7. Rollout: shadow, then assisted, then measured
+
+1. **Shadow mode.** Run the monitor beside the team on live deal files for a few weeks. It sends nothing and nobody acts on it. Use the analysts' own decisions as labels and measure precision on flags they acted on, recall on issues they found that the monitor did not, and minutes per deal (`docs/evaluation/report.md`, section 9, item 3).
+2. **Assisted.** If shadow mode holds up, analysts start the day from the monitor's list and approve, edit or reject its drafts. The approval gate stays as it is.
+3. **Measured.** Keep the monitoring that already exists (safety gates, coverage, latency and spend alerts) and add the shadow-mode measures as ongoing metrics, so a drop in precision or recall shows before the team stops trusting the list.
+
+## 8. Limits to say out loud
+
+Synthetic world; small numbers (32 visible-test labels, holdouts of 5 to 11 labels); one run per holdout; both holdouts written by one model family; no real integrations yet (`docs/evaluation/report.md`, section 8). Accuracy on real Clarity deal files is untested, because those files are not public.

@@ -121,7 +121,7 @@ describe("live gate runs B", () => {
       const queue = await handle(new Request("http://x/b/queue"), e, d);
       const monitor = await handle(new Request("http://x/b"), e, d);
       expect([queue.status, monitor.status]).toEqual([200, 200]);
-      return { queue: /\/b\/queue\?run=([\w-]+)&/.exec(await queue.text())?.[1], monitor: /Latest run <a href="\/runs\/([\w-]+)"/.exec(await monitor.text())?.[1] };
+      return { queue: /\/b\/queue\?run=([\w-]+)&/.exec(await queue.text())?.[1], monitor: /Showing the [a-z ]+ <a href="\/runs\/([\w-]+)"/.exec(await monitor.text())?.[1] };
     };
     // A visitor browsing before any live run: the default B views are the seeded submission run, with no outside fetch and no model client.
     let fetches = 0;

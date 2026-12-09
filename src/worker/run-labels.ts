@@ -25,7 +25,7 @@ export const agentName = (system: string) => {
     case "B-mock": return "B · Mock check (scripted, no model calls)";
     case "A": return "A · Comparison (no policy search)";
     case "A-HAIKU": return "A · Comparison (Claude Haiku 5.5)";
-    case "C": return "C · Compliance reviewer (fallback)";
+    case "C": return "C · Compliance reviewer (rep messages)";
     case "C-MOCK": return "C · Mock check (scripted, no model calls)";
     case "C-TRIAGE": return "C · Triage variant";
     case "baseline": return "Rules baseline";

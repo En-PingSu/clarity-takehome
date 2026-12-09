@@ -45,6 +45,20 @@ export function formatDate(value: string): string {
   return Number.isNaN(date.getTime()) ? value : DATE.format(date);
 }
 
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** A calendar date with its weekday and year, e.g. "Mon 30 Nov 2026", for the synthetic world date. */
+export function formatWorldDate(value: string): string {
+  const date = new Date(`${value.slice(0, 10)}T12:00:00Z`);
+  return Number.isNaN(date.getTime()) ? value : `${WEEKDAYS[date.getUTCDay()]} ${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+}
+
+/** Says which day the queue's countdowns are counted from: the run's synthetic as-of date, not the visitor's today. */
+export function worldDateNote(asOf: string): string {
+  return `Synthetic world date: ${formatWorldDate(asOf)}. Deadlines and countdowns are counted from that day, not from today.`;
+}
+
 export function formatTimestamp(value: string): string {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? value : TIMESTAMP.format(date).replace(/ (AM|PM) UTC$/, (_, m) => ` ${m.toLowerCase()} UTC`);
@@ -77,7 +91,7 @@ export interface DealDeadline {
 }
 
 const DEADLINE_PREFIX: Record<Exclude<DealDeadline["kind"], "closed">, string> = {
-  rofr_true: "ROFR really ends",
+  rofr_true: "Corrected ROFR deadline",
   rofr: "ROFR ends",
   target_close: "Target close",
   closing_window: "Closing window ends",

@@ -15,7 +15,7 @@ import { dealMapPage } from "./deal-map.js";
 import { overrideDecision, reviewCardAfterOverride, reviewPage } from "./review.js";
 import { DEMO_B_RUN_ID, defaultLiveDeps, demoPrelude, demoWriteAllowed, isDemo, liveConfig, livePage, liveRun, type DemoEnv, type LiveDeps } from "./live.js";
 import { approvalsPage, draftCard, headline, homePage, howToReadPage, layout, monitorPage, replayIndex, replayPage, runsPage, scorecardIndex, tracePage } from "./pages.js";
-import { ACCOUNT_SLOT, HTMX_PATH, linkBtn, pageHead, type ReviewerUi } from "./ui.js";
+import { ACCOUNT_SLOT, BUILD_SLOT, buildLabel, HTMX_PATH, linkBtn, pageHead, type ReviewerUi } from "./ui.js";
 import { esc } from "../scorer/html.js";
 import { HTMX_JS } from "./htmx.js";
 import { configuredSecret, cookieValue, randomNonce, safeReturnPath, signIdentity, verifyIdentity } from "./auth.js";
@@ -106,17 +106,21 @@ const validOrigin = (req: Request) => {
   return !origin || origin === new URL(req.url).origin;
 };
 
-/** Every full page shows the visitor's sign-in state in the site header. */
+/** Every full page shows the visitor's sign-in state in the site header and the deployed build in its footer. */
 async function render(req: Request, env: Env, deps: LiveDeps = defaultLiveDeps()): Promise<Response> {
   const res = await route(req, env, deps);
-  if (!signInConfigured(env) || !res.headers.get("content-type")?.startsWith("text/html")) return res;
-  const body = await res.text();
-  const visitor = await session(req, env);
-  const url = new URL(req.url);
-  const account = visitor
-    ? `<span class="account">Signed in as <code>${esc(visitor.email)}</code> · <a href="/signout">Sign out</a></span>`
-    : `<a class="account" href="${esc(signInHref(req.method === "GET" ? safeReturnPath(`${url.pathname}${url.search}`, url.origin) ?? "/" : "/"))}">Sign in</a>`;
-  return new Response(body.replace(ACCOUNT_SLOT, () => account), { status: res.status, headers: res.headers });
+  const build = buildLabel(env.GIT_SHA);
+  if ((!signInConfigured(env) && !build) || !res.headers.get("content-type")?.startsWith("text/html")) return res;
+  let body = (await res.text()).replace(BUILD_SLOT, () => build);
+  if (signInConfigured(env)) {
+    const visitor = await session(req, env);
+    const url = new URL(req.url);
+    const account = visitor
+      ? `<span class="account">Signed in as <code>${esc(visitor.email)}</code> · <a href="/signout">Sign out</a></span>`
+      : `<a class="account" href="${esc(signInHref(req.method === "GET" ? safeReturnPath(`${url.pathname}${url.search}`, url.origin) ?? "/" : "/"))}">Sign in</a>`;
+    body = body.replace(ACCOUNT_SLOT, () => account);
+  }
+  return new Response(body, { status: res.status, headers: res.headers });
 }
 
 async function route(req: Request, env: Env, deps: LiveDeps): Promise<Response> {
@@ -173,7 +177,7 @@ async function route(req: Request, env: Env, deps: LiveDeps): Promise<Response> 
       return page === null ? html(notFound("No such deal"), 404) : html(page);
     }
     if (req.method === "GET" && path === "/b/queue/deal") { const run = url.searchParams.get("run") ?? ""; if (!(await queueRunExists(db, run))) return html(notFound("No such run"), 404); return html(await bDealPanes(db, run, url.searchParams.get("entity") ?? "", ui(await session(req, env)))); }
-    if (req.method === "GET" && path === "/b/deal-map") { const page = await dealMapPage(db, { run: url.searchParams.get("run") || (isDemo(env) ? DEMO_B_RUN_ID : null), entity: url.searchParams.get("entity"), email: (await session(req, env))?.email }); return page === null ? html(notFound("No such deal"), 404) : html(page); }
+    if (req.method === "GET" && path === "/b/deal-map") { const page = await dealMapPage(db, { run: url.searchParams.get("run") || (isDemo(env) ? DEMO_B_RUN_ID : null), entity: url.searchParams.get("entity"), email: (await session(req, env))?.email, view: url.searchParams.get("view") }); return page === null ? html(notFound("No such deal"), 404) : html(page); }
     let m = /^\/runs\/([\w-]+)$/.exec(path);
     if (req.method === "GET" && m) { const page = await tracePage(db, m[1]); return html(page ?? notFound("No such run"), page ? 200 : 404); }
     if (req.method === "GET" && path === "/approvals") return html(await approvalsPage(db, ui(signedIn)));
