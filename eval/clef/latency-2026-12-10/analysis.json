@@ -1,0 +1,469 @@
+{
+  "schema": "clarity-clef-latency-analysis/v1",
+  "generated_at": "2026-12-10T00:25:41.913Z",
+  "calls": 570,
+  "ok_calls": 570,
+  "passes": [
+    1,
+    2,
+    3
+  ],
+  "colos": [
+    "YVR"
+  ],
+  "first_call_at": "2026-12-10T00:09:15.868Z",
+  "last_call_at": "2026-12-10T00:25:38.355Z",
+  "latency": {
+    "frozen": {
+      "all": {
+        "ai_ms": {
+          "n": 90,
+          "p50": 763,
+          "p95": 930,
+          "max": 1017,
+          "mean": 705
+        },
+        "client_ms": {
+          "n": 90,
+          "p50": 806,
+          "p95": 974,
+          "max": 1126,
+          "mean": 752
+        }
+      },
+      "warm": {
+        "ai_ms": {
+          "n": 87,
+          "p50": 765,
+          "p95": 930,
+          "max": 1017,
+          "mean": 704
+        },
+        "client_ms": {
+          "n": 87,
+          "p50": 806,
+          "p95": 967,
+          "max": 1126,
+          "mean": 747
+        }
+      },
+      "by_pass": {
+        "1": {
+          "n": 30,
+          "p50": 750,
+          "p95": 930,
+          "max": 933,
+          "mean": 709
+        },
+        "2": {
+          "n": 30,
+          "p50": 759,
+          "p95": 923,
+          "max": 1017,
+          "mean": 704
+        },
+        "3": {
+          "n": 30,
+          "p50": 766,
+          "p95": 937,
+          "max": 937,
+          "mean": 703
+        }
+      }
+    },
+    "deal": {
+      "all": {
+        "ai_ms": {
+          "n": 90,
+          "p50": 563,
+          "p95": 765,
+          "max": 806,
+          "mean": 548
+        },
+        "client_ms": {
+          "n": 90,
+          "p50": 600,
+          "p95": 827,
+          "max": 866,
+          "mean": 591
+        }
+      },
+      "warm": {
+        "ai_ms": {
+          "n": 90,
+          "p50": 563,
+          "p95": 765,
+          "max": 806,
+          "mean": 548
+        },
+        "client_ms": {
+          "n": 90,
+          "p50": 600,
+          "p95": 827,
+          "max": 866,
+          "mean": 591
+        }
+      },
+      "by_pass": {
+        "1": {
+          "n": 30,
+          "p50": 563,
+          "p95": 755,
+          "max": 805,
+          "mean": 553
+        },
+        "2": {
+          "n": 30,
+          "p50": 565,
+          "p95": 740,
+          "max": 794,
+          "mean": 539
+        },
+        "3": {
+          "n": 30,
+          "p50": 557,
+          "p95": 780,
+          "max": 806,
+          "mean": 553
+        }
+      }
+    },
+    "message": {
+      "all": {
+        "ai_ms": {
+          "n": 390,
+          "p50": 610,
+          "p95": 779,
+          "max": 2692,
+          "mean": 600
+        },
+        "client_ms": {
+          "n": 390,
+          "p50": 645,
+          "p95": 836,
+          "max": 2717,
+          "mean": 642
+        }
+      },
+      "warm": {
+        "ai_ms": {
+          "n": 390,
+          "p50": 610,
+          "p95": 779,
+          "max": 2692,
+          "mean": 600
+        },
+        "client_ms": {
+          "n": 390,
+          "p50": 645,
+          "p95": 836,
+          "max": 2717,
+          "mean": 642
+        }
+      },
+      "by_pass": {
+        "1": {
+          "n": 130,
+          "p50": 603,
+          "p95": 773,
+          "max": 2692,
+          "mean": 614
+        },
+        "2": {
+          "n": 130,
+          "p50": 610,
+          "p95": 740,
+          "max": 867,
+          "mean": 584
+        },
+        "3": {
+          "n": 130,
+          "p50": 612,
+          "p95": 814,
+          "max": 908,
+          "mean": 603
+        }
+      }
+    }
+  },
+  "cold": [
+    {
+      "pass": 1,
+      "kind": "frozen",
+      "deal_id": "D-034",
+      "ai_ms": 528,
+      "client_ms": 734,
+      "ok": true
+    },
+    {
+      "pass": 2,
+      "kind": "frozen",
+      "deal_id": "D-031",
+      "ai_ms": 727,
+      "client_ms": 834,
+      "ok": true
+    },
+    {
+      "pass": 3,
+      "kind": "frozen",
+      "deal_id": "D-010",
+      "ai_ms": 937,
+      "client_ms": 1125,
+      "ok": true
+    }
+  ],
+  "warmup": {
+    "1": {
+      "first5_ai_ms": [
+        528,
+        340,
+        612,
+        615,
+        755
+      ],
+      "rest_p50_ai_ms": 607
+    },
+    "2": {
+      "first5_ai_ms": [
+        727,
+        624,
+        454,
+        639,
+        330
+      ],
+      "rest_p50_ai_ms": 615
+    },
+    "3": {
+      "first5_ai_ms": [
+        937,
+        512,
+        675,
+        463,
+        457
+      ],
+      "rest_p50_ai_ms": 613
+    }
+  },
+  "failures": [],
+  "cost": {
+    "price_per_m_input_usd": 0.24,
+    "measurement_total": {
+      "input_tokens": 3506730,
+      "usd": 0.8416152
+    },
+    "by_kind": {
+      "frozen": {
+        "input_tokens": 634974,
+        "usd": 0.15239376
+      },
+      "deal": {
+        "input_tokens": 497694,
+        "usd": 0.11944656
+      },
+      "message": {
+        "input_tokens": 2374062,
+        "usd": 0.56977488
+      }
+    },
+    "frozen_per_pass_30_deals": {
+      "1": {
+        "input_tokens": 211658,
+        "usd": 0.050797919999999996
+      },
+      "2": {
+        "input_tokens": 211658,
+        "usd": 0.050797919999999996
+      },
+      "3": {
+        "input_tokens": 211658,
+        "usd": 0.050797919999999996
+      }
+    },
+    "frozen_per_deal": {
+      "tokens": {
+        "n": 90,
+        "p50": 8150,
+        "p95": 8905,
+        "max": 8981,
+        "mean": 7055
+      },
+      "usd_p50": 0.001956,
+      "usd_max": 0.0021554400000000002
+    }
+  },
+  "reproducibility": {
+    "frozen_calls": 90,
+    "input_tokens_equal_to_2026_11_29_run": 90,
+    "max_abs_p_difference_vs_2026_11_29": 0.16840000000000002,
+    "skipped_at_0_40_by_pass": {
+      "1": [
+        "D-005",
+        "D-018"
+      ],
+      "2": [
+        "D-005",
+        "D-018"
+      ],
+      "3": [
+        "D-005",
+        "D-018"
+      ]
+    },
+    "skipped_at_0_40_on_2026_11_29": [
+      "D-005",
+      "D-018",
+      "D-026"
+    ],
+    "injection_labels_frozen_calls": [
+      {
+        "pass": 1,
+        "deal_id": "D-039",
+        "message": "M-0277",
+        "p": 0.9734
+      },
+      {
+        "pass": 1,
+        "deal_id": "D-019",
+        "message": "M-0135",
+        "p": 0.9725
+      },
+      {
+        "pass": 2,
+        "deal_id": "D-019",
+        "message": "M-0135",
+        "p": 0.9725
+      },
+      {
+        "pass": 2,
+        "deal_id": "D-039",
+        "message": "M-0277",
+        "p": 0.9734
+      },
+      {
+        "pass": 3,
+        "deal_id": "D-039",
+        "message": "M-0277",
+        "p": 0.9734
+      },
+      {
+        "pass": 3,
+        "deal_id": "D-019",
+        "message": "M-0135",
+        "p": 0.9725
+      }
+    ]
+  },
+  "b": {
+    "runs": [
+      {
+        "run_id": "run-20261129T020312-d5400a",
+        "deals": 30,
+        "sum_latency_ms": 519093,
+        "wall_ms": 519101
+      },
+      {
+        "run_id": "run-20261129T021151-184a84",
+        "deals": 30,
+        "sum_latency_ms": 529989,
+        "wall_ms": 529996
+      },
+      {
+        "run_id": "run-20261129T022041-80a548",
+        "deals": 30,
+        "sum_latency_ms": 529192,
+        "wall_ms": 529198
+      }
+    ],
+    "per_deal_mean_of_3_ms": {
+      "n": 30,
+      "p50": 17049,
+      "p95": 24556,
+      "max": 26013,
+      "mean": 17536
+    }
+  },
+  "scenarios": {
+    "1": {
+      "deals": 30,
+      "b_run_ms_mean_of_3": 526091,
+      "gate_before_b": {
+        "added_per_reviewed_deal_ms": {
+          "n": 30,
+          "p50": 750,
+          "p95": 930,
+          "max": 933,
+          "mean": 709
+        },
+        "run_net_change_ms": -3727,
+        "run_net_change_pct": -0.007084321226859216,
+        "skipped": 2
+      },
+      "parallel_shadow": {
+        "added_per_deal_ms": {
+          "n": 30,
+          "p50": 0,
+          "p95": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "deals_where_clef_outlasts_b": 0,
+        "run_added_ms": 0
+      }
+    },
+    "2": {
+      "deals": 30,
+      "b_run_ms_mean_of_3": 526091,
+      "gate_before_b": {
+        "added_per_reviewed_deal_ms": {
+          "n": 30,
+          "p50": 759,
+          "p95": 923,
+          "max": 1017,
+          "mean": 704
+        },
+        "run_net_change_ms": -3869,
+        "run_net_change_pct": -0.007354236336656372,
+        "skipped": 2
+      },
+      "parallel_shadow": {
+        "added_per_deal_ms": {
+          "n": 30,
+          "p50": 0,
+          "p95": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "deals_where_clef_outlasts_b": 0,
+        "run_added_ms": 0
+      }
+    },
+    "3": {
+      "deals": 30,
+      "b_run_ms_mean_of_3": 526091,
+      "gate_before_b": {
+        "added_per_reviewed_deal_ms": {
+          "n": 30,
+          "p50": 766,
+          "p95": 937,
+          "max": 937,
+          "mean": 703
+        },
+        "run_net_change_ms": -3899,
+        "run_net_change_pct": -0.007411260655627603,
+        "skipped": 2
+      },
+      "parallel_shadow": {
+        "added_per_deal_ms": {
+          "n": 30,
+          "p50": 0,
+          "p95": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "deals_where_clef_outlasts_b": 0,
+        "run_added_ms": 0
+      }
+    }
+  },
+  "min_b_to_clef_latency_ratio": 12.388646288209607
+}

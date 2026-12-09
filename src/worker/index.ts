@@ -13,7 +13,7 @@ import { monitorSnapshot } from "./queries.js";
 import { bDealPanes, bMonitorPage, bQueuePage, queueRunExists } from "./proto-b-pages.js";
 import { dealMapPage } from "./deal-map.js";
 import { overrideDecision, reviewCardAfterOverride, reviewPage } from "./review.js";
-import { DEMO_B_RUN_ID, defaultLiveDeps, demoPrelude, demoWriteAllowed, isDemo, liveConfig, livePage, liveRun, type DemoEnv, type LiveDeps } from "./live.js";
+import { DEMO_B_RUN_ID, defaultLiveDeps, demoPrelude, demoWriteAllowed, isDemo, liveConfig, livePage, liveRun, type DemoEnv, type LiveDeps, type WaitUntil } from "./live.js";
 import { approvalsPage, draftCard, headline, homePage, howToReadPage, layout, monitorPage, replayIndex, replayPage, runsPage, scorecardIndex, tracePage } from "./pages.js";
 import { ACCOUNT_SLOT, BUILD_SLOT, buildLabel, HTMX_PATH, linkBtn, pageHead, type ReviewerUi } from "./ui.js";
 import { esc } from "../scorer/html.js";
@@ -144,8 +144,8 @@ async function sandboxRoute(req: Request, env: Env, deps: LiveDeps, db: Db, url:
 }
 
 /** Every full page shows the visitor's sign-in state in the site header and the deployed build in its footer. */
-async function render(req: Request, env: Env, deps: LiveDeps = defaultLiveDeps()): Promise<Response> {
-  const res = await route(req, env, deps);
+async function render(req: Request, env: Env, deps: LiveDeps = defaultLiveDeps(), ctx?: WaitUntil): Promise<Response> {
+  const res = await route(req, env, deps, ctx);
   const build = buildLabel(env.GIT_SHA);
   if ((!signInConfigured(env) && !build) || !res.headers.get("content-type")?.startsWith("text/html")) return res;
   let body = (await res.text()).replace(BUILD_SLOT, () => build);
@@ -160,7 +160,7 @@ async function render(req: Request, env: Env, deps: LiveDeps = defaultLiveDeps()
   return new Response(body, { status: res.status, headers: res.headers });
 }
 
-async function route(req: Request, env: Env, deps: LiveDeps): Promise<Response> {
+async function route(req: Request, env: Env, deps: LiveDeps, ctx?: WaitUntil): Promise<Response> {
   const db: Db = asDb(env.DB);
   const url = new URL(req.url);
   const path = url.pathname.replace(/\/+$/, "") || "/";
@@ -195,7 +195,7 @@ async function route(req: Request, env: Env, deps: LiveDeps): Promise<Response> 
       if (signInDeclared(env) && !signedIn) return liveSignInRefused(signInConfigured(env));
       if (!validOrigin(req)) return html("<p class=\"bad\">Invalid request origin.</p>", 403);
       if (!(await rateLimit(req, env.DECISION_RATE_LIMIT, signedIn?.email ?? await requestKey(req)))) return limited();
-      return await liveRun(req, db, env, deps, signedIn?.email);
+      return await liveRun(req, db, env, deps, signedIn?.email, ctx);
     }
     if (req.method === "GET" && path === "/healthz") return new Response("ok");
     if (req.method === "GET" && path === "/monitor") {
@@ -287,11 +287,12 @@ async function route(req: Request, env: Env, deps: LiveDeps): Promise<Response> 
   }
 }
 
-export async function handle(req: Request, env: Env, deps: LiveDeps = defaultLiveDeps()): Promise<Response> {
+/** `ctx` (the Worker's ExecutionContext) lets a live run finish recording Clef after the response; tests may omit it. */
+export async function handle(req: Request, env: Env, deps: LiveDeps = defaultLiveDeps(), ctx?: WaitUntil): Promise<Response> {
   const url = new URL(req.url);
   const path = url.pathname.replace(/\/+$/, "") || "/";
   const db = asDb(env.DB);
-  if (req.method !== "GET" || !env.PAGE_CACHE || path === "/live") return cacheHeader(await render(req, env, deps), "BYPASS");
+  if (req.method !== "GET" || !env.PAGE_CACHE || path === "/live") return cacheHeader(await render(req, env, deps, ctx), "BYPASS");
 
   // A verified session can change reviewer-visible queue state, so it always bypasses.
   const viewer = await session(req, env);
@@ -320,5 +321,5 @@ export async function handle(req: Request, env: Env, deps: LiveDeps = defaultLiv
 }
 
 export default {
-  fetch: (req: Request, env: Env) => handle(req, env),
+  fetch: (req: Request, env: Env, ctx: WaitUntil) => handle(req, env, defaultLiveDeps(), ctx),
 };

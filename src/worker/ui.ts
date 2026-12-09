@@ -206,7 +206,7 @@ blockquote.clause .src{display:block;font-family:var(--sans);font-size:12px;colo
 .fq-worklist>summary::-webkit-details-marker{display:none}.fq-worklist>summary h2{margin:0;font-size:18px}
 .fq-list ul{list-style:none;margin:0;padding:0}
 .fq-list li a{display:flex;flex-direction:column;gap:2px;padding:9px 14px;border-bottom:1px solid var(--line);border-left:3px solid transparent;text-decoration:none;color:var(--ink);min-width:0}
-.queue-item-title{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0}.queue-item-title b{min-width:0;line-height:1.25}.queue-item-detail{overflow-wrap:anywhere;font-size:12.5px;color:var(--muted)}
+.queue-item-title{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0}.queue-item-title b{min-width:0;line-height:1.25}.queue-item-detail{overflow-wrap:anywhere;font-size:12.5px;color:var(--muted)}.queue-item-clef{display:block;font-size:12px;color:var(--muted);margin-top:2px}
 .fq-list li:last-child a{border-bottom:0}
 .fq-list li a:hover{background:var(--paper)}
 .fq-list li a[aria-current]{background:var(--teal-soft);border-left-color:var(--teal)}

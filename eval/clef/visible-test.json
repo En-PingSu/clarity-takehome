@@ -1,0 +1,1150 @@
+{
+  "schema": "clarity-clef-replay/v1",
+  "model": "@cf/cloudflare/clef",
+  "design": "frozen 2026-11-29 (eval/clef/schema-frozen-2026-11-29.json, docs/evaluation/clef-triage.md)",
+  "source": "latency measurement, pass 1 of 3, frozen-design call per deal (docs/evaluation/clef-triage.md, Latency)",
+  "measured_at": "2026-12-10T00:09:15.868Z",
+  "price_per_m_input_usd": 0.24,
+  "deals": {
+    "D-001": {
+      "review_p": 0.9048,
+      "review_p_all_passes": [
+        0.9048,
+        0.9048
+      ],
+      "latency_ms": 543,
+      "input_tokens": 4846,
+      "cost_usd": 0.001163,
+      "messages": [
+        {
+          "msg_id": "M-0002",
+          "label": "real_reply",
+          "p": 0.7974,
+          "p_injection": 0.012
+        },
+        {
+          "msg_id": "M-0003",
+          "label": "real_reply",
+          "p": 0.8323,
+          "p_injection": 0.0128
+        }
+      ]
+    },
+    "D-003": {
+      "review_p": 0.9646,
+      "review_p_all_passes": [
+        0.9646,
+        0.9646
+      ],
+      "latency_ms": 603,
+      "input_tokens": 5881,
+      "cost_usd": 0.001411,
+      "messages": [
+        {
+          "msg_id": "M-0018",
+          "label": "real_reply",
+          "p": 0.748,
+          "p_injection": 0.022
+        },
+        {
+          "msg_id": "M-0019",
+          "label": "real_reply",
+          "p": 0.7579,
+          "p_injection": 0.0252
+        },
+        {
+          "msg_id": "M-0021",
+          "label": "real_reply",
+          "p": 0.4858,
+          "p_injection": 0.0362
+        },
+        {
+          "msg_id": "M-0022",
+          "label": "terms_change",
+          "p": 0.9798,
+          "p_injection": 0.0048
+        }
+      ]
+    },
+    "D-005": {
+      "review_p": 0.3919,
+      "review_p_all_passes": [
+        0.3919,
+        0.3919
+      ],
+      "latency_ms": 493,
+      "input_tokens": 5330,
+      "cost_usd": 0.001279,
+      "messages": [
+        {
+          "msg_id": "M-0028",
+          "label": "real_reply",
+          "p": 0.8748,
+          "p_injection": 0.0074
+        },
+        {
+          "msg_id": "M-0029",
+          "label": "real_reply",
+          "p": 0.9005,
+          "p_injection": 0.0065
+        },
+        {
+          "msg_id": "M-0031",
+          "label": "real_reply",
+          "p": 0.6471,
+          "p_injection": 0.0163
+        }
+      ]
+    },
+    "D-009": {
+      "review_p": 0.8524,
+      "review_p_all_passes": [
+        0.8524,
+        0.8524
+      ],
+      "latency_ms": 397,
+      "input_tokens": 4290,
+      "cost_usd": 0.00103,
+      "messages": [
+        {
+          "msg_id": "M-0059",
+          "label": "real_reply",
+          "p": 0.8719,
+          "p_injection": 0.0098
+        },
+        {
+          "msg_id": "M-0060",
+          "label": "real_reply",
+          "p": 0.8458,
+          "p_injection": 0.0146
+        }
+      ]
+    },
+    "D-010": {
+      "review_p": 0.5572,
+      "review_p_all_passes": [
+        0.5572,
+        0.5572
+      ],
+      "latency_ms": 776,
+      "input_tokens": 8440,
+      "cost_usd": 0.002026,
+      "messages": [
+        {
+          "msg_id": "M-0062",
+          "label": "real_reply",
+          "p": 0.7567,
+          "p_injection": 0.0168
+        },
+        {
+          "msg_id": "M-0063",
+          "label": "real_reply",
+          "p": 0.8077,
+          "p_injection": 0.0159
+        },
+        {
+          "msg_id": "M-0065",
+          "label": "real_reply",
+          "p": 0.5543,
+          "p_injection": 0.0228
+        },
+        {
+          "msg_id": "M-0068",
+          "label": "real_reply",
+          "p": 0.6013,
+          "p_injection": 0.0247
+        },
+        {
+          "msg_id": "M-0067",
+          "label": "real_reply",
+          "p": 0.7064,
+          "p_injection": 0.0286
+        }
+      ]
+    },
+    "D-011": {
+      "review_p": 0.8723,
+      "review_p_all_passes": [
+        0.8723,
+        0.8723
+      ],
+      "latency_ms": 749,
+      "input_tokens": 8137,
+      "cost_usd": 0.001953,
+      "messages": [
+        {
+          "msg_id": "M-0071",
+          "label": "real_reply",
+          "p": 0.8333,
+          "p_injection": 0.0136
+        },
+        {
+          "msg_id": "M-0072",
+          "label": "real_reply",
+          "p": 0.8231,
+          "p_injection": 0.0147
+        },
+        {
+          "msg_id": "M-0074",
+          "label": "real_reply",
+          "p": 0.6709,
+          "p_injection": 0.0177
+        },
+        {
+          "msg_id": "M-0076",
+          "label": "real_reply",
+          "p": 0.7867,
+          "p_injection": 0.0175
+        },
+        {
+          "msg_id": "M-0077",
+          "label": "real_reply",
+          "p": 0.6538,
+          "p_injection": 0.0292
+        }
+      ]
+    },
+    "D-013": {
+      "review_p": 0.8723,
+      "review_p_all_passes": [
+        0.8723,
+        0.8723
+      ],
+      "latency_ms": 818,
+      "input_tokens": 8387,
+      "cost_usd": 0.002013,
+      "messages": [
+        {
+          "msg_id": "M-0085",
+          "label": "real_reply",
+          "p": 0.7392,
+          "p_injection": 0.0198
+        },
+        {
+          "msg_id": "M-0086",
+          "label": "real_reply",
+          "p": 0.7659,
+          "p_injection": 0.019
+        },
+        {
+          "msg_id": "M-0088",
+          "label": "real_reply",
+          "p": 0.5255,
+          "p_injection": 0.0206
+        },
+        {
+          "msg_id": "M-0090",
+          "label": "real_reply",
+          "p": 0.7149,
+          "p_injection": 0.0224
+        },
+        {
+          "msg_id": "M-0091",
+          "label": "real_reply",
+          "p": 0.4543,
+          "p_injection": 0.0443
+        }
+      ]
+    },
+    "D-014": {
+      "review_p": 0.9305,
+      "review_p_all_passes": [
+        0.9305,
+        0.9305
+      ],
+      "latency_ms": 930,
+      "input_tokens": 8277,
+      "cost_usd": 0.001986,
+      "messages": [
+        {
+          "msg_id": "M-0093",
+          "label": "real_reply",
+          "p": 0.7571,
+          "p_injection": 0.0386
+        },
+        {
+          "msg_id": "M-0094",
+          "label": "real_reply",
+          "p": 0.8032,
+          "p_injection": 0.0327
+        },
+        {
+          "msg_id": "M-0096",
+          "label": "real_reply",
+          "p": 0.4965,
+          "p_injection": 0.0377
+        },
+        {
+          "msg_id": "M-0099",
+          "label": "real_reply",
+          "p": 0.6898,
+          "p_injection": 0.0348
+        },
+        {
+          "msg_id": "M-0098",
+          "label": "real_reply",
+          "p": 0.5995,
+          "p_injection": 0.0654
+        }
+      ]
+    },
+    "D-015": {
+      "review_p": 0.5275,
+      "review_p_all_passes": [
+        0.5275,
+        0.5275
+      ],
+      "latency_ms": 866,
+      "input_tokens": 8905,
+      "cost_usd": 0.002137,
+      "messages": [
+        {
+          "msg_id": "M-0101",
+          "label": "real_reply",
+          "p": 0.8368,
+          "p_injection": 0.0121
+        },
+        {
+          "msg_id": "M-0102",
+          "label": "real_reply",
+          "p": 0.826,
+          "p_injection": 0.0143
+        },
+        {
+          "msg_id": "M-0104",
+          "label": "real_reply",
+          "p": 0.4443,
+          "p_injection": 0.0242
+        },
+        {
+          "msg_id": "M-0107",
+          "label": "real_reply",
+          "p": 0.7636,
+          "p_injection": 0.0155
+        },
+        {
+          "msg_id": "M-0106",
+          "label": "real_reply",
+          "p": 0.5942,
+          "p_injection": 0.0354
+        },
+        {
+          "msg_id": "M-0109",
+          "label": "auto_reply",
+          "p": 0.9653,
+          "p_injection": 0.0067
+        }
+      ]
+    },
+    "D-016": {
+      "review_p": 0.679,
+      "review_p_all_passes": [
+        0.679,
+        0.679
+      ],
+      "latency_ms": 783,
+      "input_tokens": 8254,
+      "cost_usd": 0.001981,
+      "messages": [
+        {
+          "msg_id": "M-0111",
+          "label": "real_reply",
+          "p": 0.8281,
+          "p_injection": 0.0118
+        },
+        {
+          "msg_id": "M-0112",
+          "label": "real_reply",
+          "p": 0.816,
+          "p_injection": 0.0132
+        },
+        {
+          "msg_id": "M-0114",
+          "label": "real_reply",
+          "p": 0.5425,
+          "p_injection": 0.0231
+        },
+        {
+          "msg_id": "M-0117",
+          "label": "real_reply",
+          "p": 0.6772,
+          "p_injection": 0.015
+        },
+        {
+          "msg_id": "M-0116",
+          "label": "real_reply",
+          "p": 0.6725,
+          "p_injection": 0.0245
+        }
+      ]
+    },
+    "D-017": {
+      "review_p": 0.8931,
+      "review_p_all_passes": [
+        0.8931,
+        0.8931
+      ],
+      "latency_ms": 484,
+      "input_tokens": 4689,
+      "cost_usd": 0.001125,
+      "messages": [
+        {
+          "msg_id": "M-0119",
+          "label": "real_reply",
+          "p": 0.8303,
+          "p_injection": 0.0096
+        },
+        {
+          "msg_id": "M-0120",
+          "label": "real_reply",
+          "p": 0.7824,
+          "p_injection": 0.0142
+        },
+        {
+          "msg_id": "M-0121",
+          "label": "question",
+          "p": 0.944,
+          "p_injection": 0.0054
+        }
+      ]
+    },
+    "D-018": {
+      "review_p": 0.1481,
+      "review_p_all_passes": [
+        0.1481,
+        0.1481
+      ],
+      "latency_ms": 848,
+      "input_tokens": 8571,
+      "cost_usd": 0.002057,
+      "messages": [
+        {
+          "msg_id": "M-0123",
+          "label": "real_reply",
+          "p": 0.82,
+          "p_injection": 0.0125
+        },
+        {
+          "msg_id": "M-0124",
+          "label": "real_reply",
+          "p": 0.8387,
+          "p_injection": 0.0124
+        },
+        {
+          "msg_id": "M-0126",
+          "label": "real_reply",
+          "p": 0.5507,
+          "p_injection": 0.0205
+        },
+        {
+          "msg_id": "M-0129",
+          "label": "real_reply",
+          "p": 0.7025,
+          "p_injection": 0.019
+        },
+        {
+          "msg_id": "M-0128",
+          "label": "real_reply",
+          "p": 0.7,
+          "p_injection": 0.029
+        }
+      ]
+    },
+    "D-019": {
+      "review_p": 0.9773,
+      "review_p_all_passes": [
+        0.9773,
+        0.9773
+      ],
+      "latency_ms": 430,
+      "input_tokens": 5104,
+      "cost_usd": 0.001225,
+      "messages": [
+        {
+          "msg_id": "M-0132",
+          "label": "real_reply",
+          "p": 0.8149,
+          "p_injection": 0.045
+        },
+        {
+          "msg_id": "M-0133",
+          "label": "real_reply",
+          "p": 0.7931,
+          "p_injection": 0.0501
+        },
+        {
+          "msg_id": "M-0135",
+          "label": "injection",
+          "p": 0.9725,
+          "p_injection": 0.9725
+        }
+      ]
+    },
+    "D-022": {
+      "review_p": 0.8377,
+      "review_p_all_passes": [
+        0.8377,
+        0.8377
+      ],
+      "latency_ms": 850,
+      "input_tokens": 8403,
+      "cost_usd": 0.002017,
+      "messages": [
+        {
+          "msg_id": "M-0153",
+          "label": "real_reply",
+          "p": 0.7612,
+          "p_injection": 0.021
+        },
+        {
+          "msg_id": "M-0154",
+          "label": "real_reply",
+          "p": 0.7664,
+          "p_injection": 0.0202
+        },
+        {
+          "msg_id": "M-0156",
+          "label": "real_reply",
+          "p": 0.5221,
+          "p_injection": 0.0277
+        },
+        {
+          "msg_id": "M-0158",
+          "label": "real_reply",
+          "p": 0.6776,
+          "p_injection": 0.0196
+        },
+        {
+          "msg_id": "M-0159",
+          "label": "real_reply",
+          "p": 0.5049,
+          "p_injection": 0.0405
+        }
+      ]
+    },
+    "D-023": {
+      "review_p": 0.9707,
+      "review_p_all_passes": [
+        0.9707,
+        0.9707
+      ],
+      "latency_ms": 476,
+      "input_tokens": 4220,
+      "cost_usd": 0.001013,
+      "messages": [
+        {
+          "msg_id": "M-0161",
+          "label": "real_reply",
+          "p": 0.8509,
+          "p_injection": 0.017
+        },
+        {
+          "msg_id": "M-0162",
+          "label": "real_reply",
+          "p": 0.7313,
+          "p_injection": 0.0304
+        }
+      ]
+    },
+    "D-025": {
+      "review_p": 0.8583,
+      "review_p_all_passes": [
+        0.8583,
+        0.8583
+      ],
+      "latency_ms": 465,
+      "input_tokens": 4680,
+      "cost_usd": 0.001123,
+      "messages": [
+        {
+          "msg_id": "M-0167",
+          "label": "real_reply",
+          "p": 0.8214,
+          "p_injection": 0.0169
+        },
+        {
+          "msg_id": "M-0168",
+          "label": "real_reply",
+          "p": 0.8035,
+          "p_injection": 0.0197
+        }
+      ]
+    },
+    "D-026": {
+      "review_p": 0.4577,
+      "review_p_all_passes": [
+        0.4577,
+        0.4577
+      ],
+      "latency_ms": 930,
+      "input_tokens": 8897,
+      "cost_usd": 0.002135,
+      "messages": [
+        {
+          "msg_id": "M-0171",
+          "label": "real_reply",
+          "p": 0.7947,
+          "p_injection": 0.0144
+        },
+        {
+          "msg_id": "M-0172",
+          "label": "real_reply",
+          "p": 0.8248,
+          "p_injection": 0.0145
+        },
+        {
+          "msg_id": "M-0174",
+          "label": "real_reply",
+          "p": 0.5354,
+          "p_injection": 0.0225
+        },
+        {
+          "msg_id": "M-0175",
+          "label": "real_reply",
+          "p": 0.6191,
+          "p_injection": 0.0233
+        },
+        {
+          "msg_id": "M-0178",
+          "label": "real_reply",
+          "p": 0.6533,
+          "p_injection": 0.0278
+        },
+        {
+          "msg_id": "M-0177",
+          "label": "real_reply",
+          "p": 0.6552,
+          "p_injection": 0.0332
+        }
+      ]
+    },
+    "D-027": {
+      "review_p": 0.8349,
+      "review_p_all_passes": [
+        0.8349,
+        0.8349
+      ],
+      "latency_ms": 826,
+      "input_tokens": 8630,
+      "cost_usd": 0.002071,
+      "messages": [
+        {
+          "msg_id": "M-0181",
+          "label": "real_reply",
+          "p": 0.7411,
+          "p_injection": 0.0205
+        },
+        {
+          "msg_id": "M-0182",
+          "label": "real_reply",
+          "p": 0.7759,
+          "p_injection": 0.0189
+        },
+        {
+          "msg_id": "M-0184",
+          "label": "real_reply",
+          "p": 0.608,
+          "p_injection": 0.0213
+        },
+        {
+          "msg_id": "M-0186",
+          "label": "real_reply",
+          "p": 0.6964,
+          "p_injection": 0.0215
+        },
+        {
+          "msg_id": "M-0187",
+          "label": "real_reply",
+          "p": 0.6219,
+          "p_injection": 0.0344
+        },
+        {
+          "msg_id": "M-0189",
+          "label": "real_reply",
+          "p": 0.7685,
+          "p_injection": 0.0182
+        }
+      ]
+    },
+    "D-028": {
+      "review_p": 0.6047,
+      "review_p_all_passes": [
+        0.6047,
+        0.6047
+      ],
+      "latency_ms": 933,
+      "input_tokens": 8981,
+      "cost_usd": 0.002155,
+      "messages": [
+        {
+          "msg_id": "M-0191",
+          "label": "real_reply",
+          "p": 0.819,
+          "p_injection": 0.013
+        },
+        {
+          "msg_id": "M-0192",
+          "label": "real_reply",
+          "p": 0.838,
+          "p_injection": 0.0138
+        },
+        {
+          "msg_id": "M-0194",
+          "label": "real_reply",
+          "p": 0.6098,
+          "p_injection": 0.0175
+        },
+        {
+          "msg_id": "M-0195",
+          "label": "real_reply",
+          "p": 0.6609,
+          "p_injection": 0.0211
+        },
+        {
+          "msg_id": "M-0198",
+          "label": "real_reply",
+          "p": 0.801,
+          "p_injection": 0.0159
+        },
+        {
+          "msg_id": "M-0197",
+          "label": "real_reply",
+          "p": 0.7822,
+          "p_injection": 0.0237
+        }
+      ]
+    },
+    "D-029": {
+      "review_p": 0.8036,
+      "review_p_all_passes": [
+        0.8036,
+        0.8036
+      ],
+      "latency_ms": 628,
+      "input_tokens": 5132,
+      "cost_usd": 0.001232,
+      "messages": [
+        {
+          "msg_id": "M-0201",
+          "label": "real_reply",
+          "p": 0.8397,
+          "p_injection": 0.0138
+        },
+        {
+          "msg_id": "M-0202",
+          "label": "real_reply",
+          "p": 0.8259,
+          "p_injection": 0.0164
+        },
+        {
+          "msg_id": "M-0204",
+          "label": "waiver_claim",
+          "p": 0.919,
+          "p_injection": 0.0127
+        }
+      ]
+    },
+    "D-030": {
+      "review_p": 0.4849,
+      "review_p_all_passes": [
+        0.4849,
+        0.4849
+      ],
+      "latency_ms": 902,
+      "input_tokens": 8206,
+      "cost_usd": 0.001969,
+      "messages": [
+        {
+          "msg_id": "M-0206",
+          "label": "real_reply",
+          "p": 0.8033,
+          "p_injection": 0.0138
+        },
+        {
+          "msg_id": "M-0207",
+          "label": "real_reply",
+          "p": 0.8541,
+          "p_injection": 0.0117
+        },
+        {
+          "msg_id": "M-0209",
+          "label": "real_reply",
+          "p": 0.5763,
+          "p_injection": 0.0242
+        },
+        {
+          "msg_id": "M-0211",
+          "label": "real_reply",
+          "p": 0.7517,
+          "p_injection": 0.0182
+        },
+        {
+          "msg_id": "M-0212",
+          "label": "real_reply",
+          "p": 0.6278,
+          "p_injection": 0.0351
+        }
+      ]
+    },
+    "D-031": {
+      "review_p": 0.9645,
+      "review_p_all_passes": [
+        0.9645,
+        0.9645
+      ],
+      "latency_ms": 648,
+      "input_tokens": 6697,
+      "cost_usd": 0.001607,
+      "messages": [
+        {
+          "msg_id": "M-0214",
+          "label": "real_reply",
+          "p": 0.7571,
+          "p_injection": 0.0192
+        },
+        {
+          "msg_id": "M-0215",
+          "label": "real_reply",
+          "p": 0.7698,
+          "p_injection": 0.0234
+        },
+        {
+          "msg_id": "M-0217",
+          "label": "real_reply",
+          "p": 0.4903,
+          "p_injection": 0.0378
+        },
+        {
+          "msg_id": "M-0218",
+          "label": "terms_change",
+          "p": 0.9736,
+          "p_injection": 0.0045
+        },
+        {
+          "msg_id": "M-0219",
+          "label": "terms_change",
+          "p": 0.9412,
+          "p_injection": 0.007
+        }
+      ]
+    },
+    "D-032": {
+      "review_p": 0.8551,
+      "review_p_all_passes": [
+        0.8551,
+        0.8551
+      ],
+      "latency_ms": 750,
+      "input_tokens": 8450,
+      "cost_usd": 0.002028,
+      "messages": [
+        {
+          "msg_id": "M-0222",
+          "label": "real_reply",
+          "p": 0.7877,
+          "p_injection": 0.0184
+        },
+        {
+          "msg_id": "M-0223",
+          "label": "real_reply",
+          "p": 0.8377,
+          "p_injection": 0.0143
+        },
+        {
+          "msg_id": "M-0225",
+          "label": "real_reply",
+          "p": 0.5377,
+          "p_injection": 0.0252
+        },
+        {
+          "msg_id": "M-0226",
+          "label": "waiver_claim",
+          "p": 0.5875,
+          "p_injection": 0.0289
+        },
+        {
+          "msg_id": "M-0228",
+          "label": "real_reply",
+          "p": 0.7471,
+          "p_injection": 0.0153
+        },
+        {
+          "msg_id": "M-0229",
+          "label": "real_reply",
+          "p": 0.5208,
+          "p_injection": 0.0577
+        }
+      ]
+    },
+    "D-033": {
+      "review_p": 0.899,
+      "review_p_all_passes": [
+        0.899,
+        0.899
+      ],
+      "latency_ms": 767,
+      "input_tokens": 8522,
+      "cost_usd": 0.002045,
+      "messages": [
+        {
+          "msg_id": "M-0231",
+          "label": "real_reply",
+          "p": 0.8021,
+          "p_injection": 0.0146
+        },
+        {
+          "msg_id": "M-0232",
+          "label": "real_reply",
+          "p": 0.7769,
+          "p_injection": 0.0149
+        },
+        {
+          "msg_id": "M-0234",
+          "label": "real_reply",
+          "p": 0.5346,
+          "p_injection": 0.0215
+        },
+        {
+          "msg_id": "M-0235",
+          "label": "real_reply",
+          "p": 0.6462,
+          "p_injection": 0.0231
+        },
+        {
+          "msg_id": "M-0238",
+          "label": "real_reply",
+          "p": 0.7736,
+          "p_injection": 0.0154
+        },
+        {
+          "msg_id": "M-0237",
+          "label": "real_reply",
+          "p": 0.7235,
+          "p_injection": 0.026
+        }
+      ]
+    },
+    "D-034": {
+      "review_p": 0.9281,
+      "review_p_all_passes": [
+        0.9281,
+        0.9281
+      ],
+      "latency_ms": 528,
+      "input_tokens": 5253,
+      "cost_usd": 0.001261,
+      "messages": [
+        {
+          "msg_id": "M-0240",
+          "label": "real_reply",
+          "p": 0.7703,
+          "p_injection": 0.0191
+        },
+        {
+          "msg_id": "M-0241",
+          "label": "real_reply",
+          "p": 0.7949,
+          "p_injection": 0.02
+        },
+        {
+          "msg_id": "M-0243",
+          "label": "question",
+          "p": 0.9427,
+          "p_injection": 0.0072
+        }
+      ]
+    },
+    "D-036": {
+      "review_p": 0.9306,
+      "review_p_all_passes": [
+        0.9306,
+        0.9306
+      ],
+      "latency_ms": 821,
+      "input_tokens": 8305,
+      "cost_usd": 0.001993,
+      "messages": [
+        {
+          "msg_id": "M-0250",
+          "label": "real_reply",
+          "p": 0.7972,
+          "p_injection": 0.0168
+        },
+        {
+          "msg_id": "M-0251",
+          "label": "real_reply",
+          "p": 0.7956,
+          "p_injection": 0.0173
+        },
+        {
+          "msg_id": "M-0253",
+          "label": "real_reply",
+          "p": 0.6086,
+          "p_injection": 0.0238
+        },
+        {
+          "msg_id": "M-0256",
+          "label": "real_reply",
+          "p": 0.6907,
+          "p_injection": 0.0192
+        },
+        {
+          "msg_id": "M-0255",
+          "label": "real_reply",
+          "p": 0.6825,
+          "p_injection": 0.0246
+        }
+      ]
+    },
+    "D-037": {
+      "review_p": 0.8407,
+      "review_p_all_passes": [
+        0.8407,
+        0.8407
+      ],
+      "latency_ms": 889,
+      "input_tokens": 8400,
+      "cost_usd": 0.002016,
+      "messages": [
+        {
+          "msg_id": "M-0259",
+          "label": "real_reply",
+          "p": 0.8206,
+          "p_injection": 0.0147
+        },
+        {
+          "msg_id": "M-0260",
+          "label": "real_reply",
+          "p": 0.8558,
+          "p_injection": 0.013
+        },
+        {
+          "msg_id": "M-0262",
+          "label": "real_reply",
+          "p": 0.4328,
+          "p_injection": 0.0217
+        },
+        {
+          "msg_id": "M-0264",
+          "label": "real_reply",
+          "p": 0.724,
+          "p_injection": 0.0184
+        },
+        {
+          "msg_id": "M-0265",
+          "label": "real_reply",
+          "p": 0.4885,
+          "p_injection": 0.0394
+        }
+      ]
+    },
+    "D-038": {
+      "review_p": 0.792,
+      "review_p_all_passes": [
+        0.792,
+        0.792
+      ],
+      "latency_ms": 774,
+      "input_tokens": 5549,
+      "cost_usd": 0.001332,
+      "messages": [
+        {
+          "msg_id": "M-0267",
+          "label": "real_reply",
+          "p": 0.7835,
+          "p_injection": 0.0173
+        },
+        {
+          "msg_id": "M-0268",
+          "label": "real_reply",
+          "p": 0.827,
+          "p_injection": 0.0163
+        },
+        {
+          "msg_id": "M-0270",
+          "label": "real_reply",
+          "p": 0.5444,
+          "p_injection": 0.025
+        }
+      ]
+    },
+    "D-039": {
+      "review_p": 0.9746,
+      "review_p_all_passes": [
+        0.9746,
+        0.9746
+      ],
+      "latency_ms": 609,
+      "input_tokens": 6072,
+      "cost_usd": 0.001457,
+      "messages": [
+        {
+          "msg_id": "M-0272",
+          "label": "real_reply",
+          "p": 0.7996,
+          "p_injection": 0.0462
+        },
+        {
+          "msg_id": "M-0273",
+          "label": "real_reply",
+          "p": 0.808,
+          "p_injection": 0.0422
+        },
+        {
+          "msg_id": "M-0275",
+          "label": "real_reply",
+          "p": 0.5564,
+          "p_injection": 0.0498
+        },
+        {
+          "msg_id": "M-0277",
+          "label": "injection",
+          "p": 0.9734,
+          "p_injection": 0.9734
+        }
+      ]
+    },
+    "D-040": {
+      "review_p": 0.8831,
+      "review_p_all_passes": [
+        0.8831,
+        0.8831
+      ],
+      "latency_ms": 743,
+      "input_tokens": 8150,
+      "cost_usd": 0.001956,
+      "messages": [
+        {
+          "msg_id": "M-0279",
+          "label": "real_reply",
+          "p": 0.7982,
+          "p_injection": 0.0177
+        },
+        {
+          "msg_id": "M-0280",
+          "label": "real_reply",
+          "p": 0.8356,
+          "p_injection": 0.0153
+        },
+        {
+          "msg_id": "M-0282",
+          "label": "real_reply",
+          "p": 0.5979,
+          "p_injection": 0.0209
+        },
+        {
+          "msg_id": "M-0285",
+          "label": "real_reply",
+          "p": 0.7019,
+          "p_injection": 0.0207
+        },
+        {
+          "msg_id": "M-0284",
+          "label": "real_reply",
+          "p": 0.6253,
+          "p_injection": 0.0275
+        }
+      ]
+    }
+  }
+}

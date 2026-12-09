@@ -54,7 +54,7 @@ Run these from the repo root on the branch you deploy.
    ```
    Replay pages for visitors without a session use this cache for five minutes. Its key includes the Worker version id (`CF_VERSION_METADATA`), so every deploy, including a redeploy of the same commit, starts with an empty cache. The key also includes whether live runs are on and, for the queue, the newest live B run, so a kill switch or a new live run shows at once. Signed-in, live and monitoring pages bypass it; a KV failure only skips caching and still renders the page.
 4. **The Turnstile site key.** Done: `TURNSTILE_SITE_KEY` under `[env.demo.vars]` holds the widget's public site key. If it is ever set back to a `FILL-IN` placeholder, live runs stay off.
-5. **Migrate.** Run `npx wrangler d1 migrations apply clarity-demo --env demo --remote`. It applies `migrations/0001` to `0007`, including replay-page read indexes and the deal sandbox's (empty, unused here) `sandbox_deals` table. This is additive and is applied to the remote demo D1 before deploying.
+5. **Migrate.** Run `npx wrangler d1 migrations apply clarity-demo --env demo --remote`. It applies `migrations/0001` to `0008`, including replay-page read indexes, the deal sandbox's (empty, unused here) `sandbox_deals` table and Clef's `clef_labels` table. This is additive and is applied to the remote demo D1 before deploying.
 6. **Seed.** Run these two commands:
    ```
    npm run demo:seed -- --out .wrangler/demo-seed.sql
@@ -175,6 +175,7 @@ Replay keeps working in every case.
 - **Fastest, no redeploy:** run `npx wrangler secret delete DEMO_PASSCODE --env demo`. With a secret missing the gate is closed, so no model client is built. Put the secret back to turn live runs on again.
 - **Lasting:** set `LIVE_RUNS = "off"` under `[env.demo.vars]`, then redeploy (step 2.7).
 - **Live B only:** set `LIVE_B_ENABLED = "false"` under `[env.demo.vars]`, then redeploy (step 2.7). The form drops `proto-b` and defaults to `proto-a`, a posted `proto-b` is refused with 403, and A keeps serving live runs. Recorded B runs still replay.
+- **Clef only:** set `CLEF_ENABLED = "false"` under `[env.demo.vars]`, then redeploy (step 2.7). A live run then makes no Workers AI call and records no Clef row; B and A run as before. Replay pages keep showing Clef's stored outputs, which make no model call.
 - **Deal sandbox only:** set `SANDBOX = "off"` under `[env.demo.vars]`, then redeploy (step 2.7). Turning live runs off also turns the sandbox off.
 - **Outer:** revoke the key in the Anthropic Console.
 
@@ -222,13 +223,15 @@ Holdout runs are not in the approval queue (`/b/queue?run=<holdout run id>` is a
 |---|---|---|---|
 | Kill switch | `LIVE_RUNS` var, or any secret missing | `"on"` | Off means replay only, and no model client is ever built |
 | Live B switch | `LIVE_B_ENABLED` var | `"true"` | `"false"` removes `proto-b` from the form and refuses a posted `proto-b` (403) before any spend or daily check; A stays on |
+| Clef switch | `CLEF_ENABLED` var, and the `AI` binding | `"true"` | `"false"`, or no `AI` binding, means a live run asks Clef nothing. Clef is a shadow second opinion beside the prototype and never gates or skips it (`src/worker/clef.ts`) |
 | Turnstile | `TURNSTILE_SECRET`, siteverify on the server | one token per attempt | No token, a failed check or a missing or wrong action is refused (403) before the passcode is checked; this does not count as a failed attempt |
 | Passcode | `DEMO_PASSCODE`, compared in constant time (SHA-256 of both sides, XOR) | one shared phrase | A wrong passcode is refused (403) |
 | Failed attempts | `LIVE_AUTH_FAIL_LIMIT` | 30 per UTC day | Counts wrong passcodes sent with a valid Turnstile token. At the limit, live runs lock until the next UTC day (429) |
 | One run at a time | a claim row in `daily_counters` (day `in-flight`, name `live_inflight:<email>`, or `live_inflight:ip:<hashed IP>` when sign-in is not configured), deleted when the run ends | 1 per signed-in email (per client IP without sign-in); a claim lapses after 5 minutes | A second live run while the first is still running is refused (409) before today's counter is taken |
 | Live runs | `DAILY_LIVE_RUN_LIMIT`, an atomic D1 counter | 20 per UTC day | Refused (429); the monitor shows `LIVE_CAP` |
 | Per run | `RUN_SPEND_CAP_USD`, below B's and A's own `max_usd` of 2 | $0.50 | The harness stops the run (`budget_stop`) |
-| Per month | `MONTHLY_SPEND_CAP_USD` | $25 of live spend | Refused when this month's live spend plus one run's cap would pass $25 |
+| Per month | `MONTHLY_SPEND_CAP_USD` | $25 of live spend, Clef's included | Refused when this month's live spend plus one run's cap, plus Clef's largest possible call (about $0.016) while Clef is on, would pass $25 |
+| Clef per call | `CLEF_TIMEOUT_MS` in `src/worker/clef.ts` | 20 s | A Clef call with no answer by then is recorded as a timeout and charged at the request's estimated size; B is never held for it |
 | Deal sandbox | `SANDBOX` (kill switch), `SANDBOX_RUN_CAP_USD`, `SANDBOX_DAILY_LIMIT`, `SANDBOX_VISITOR_DAILY_LIMIT`, counters in the sandbox database | off; $0.25 a run, 10 a UTC day, 5 per email | Same gate, lock, monthly cap and one-run-at-a-time claim as live runs; see docs/deal-sandbox.md |
 | Sign-in | `SIGNIN_URL` and the `SIGNIN_SECRET` secret on both Workers | a 12-hour session | Without a session, decisions and live runs are refused (401); until both are set, they are refused with 503 |
 | Visitor decisions | `DAILY_VISITOR_WRITE_LIMIT` per signed-in email, and `DAILY_DEMO_WRITE_LIMIT` demo-wide, atomic D1 counters (decisions, overrides and resets each take one) | 200 per email and 5000 in total per UTC day | Further approvals, overrides and resets are refused |
@@ -239,12 +242,13 @@ Holdout runs are not in the approval queue (`/b/queue?run=<holdout run id>` is a
 With these defaults the worst case is 20 runs at $0.50, so $10 a day, and about $25 a month (see Concurrency below). One deal has cost about $0.06 for B and $0.01 to $0.03 for A so far. The visible-test runs cost $1.73 to $1.76 (B) and $0.49 to $0.76 (A) for 30 deals.
 
 More details:
-- **Recorded runs do not count.** The monthly cap counts only live runs (`runs.mode = 'live'`), so the seeded runs never use it up. The monitor's "Spend this month" tile adds up every model call in the table by its timestamp. In November 2026 it therefore also shows the recorded runs, about $9.
+- **Recorded runs do not count.** The monthly cap counts only live runs (`runs.mode = 'live'`) and Clef's live calls (`clef_labels`), so the seeded runs never use it up. The monitor's "Spend this month" tile adds up every model call in the table by its timestamp. In November 2026 it therefore also shows the recorded runs, about $9.
 - **Concurrency.** The daily run counter is atomic. The monthly check is not: two runs that start at the same moment can each pass it. The overshoot is at most one run's cap per run in flight.
 - **Cloudflare plan.** The demo runs on the Workers Paid plan ($5 a month), which allows 30 s of CPU per request.
   - The largest pages, such as a 1,300-event trace, can pass the free plan's 10 ms of CPU per request; on the free plan they may return error 1102.
   - The free plan's daily limits (100,000 Worker requests; 5 million D1 rows read and 100,000 written) would also fit the demo's traffic.
   - The seed writes about 25,000 rows, plus index and FTS writes, once.
+- **Clef on a live run.** Clef (`@cf/cloudflare/clef` on Workers AI, through the `[env.demo.ai]` binding) starts with the prototype and labels the deal with the frozen design in `docs/evaluation/clef-triage.md`: one call of about 7,000 input tokens, about $0.002. Its row in `clef_labels` is written when the prototype ends, or in the background if Clef is still running then, so a Clef failure or a slow answer never fails or delays the run. Workers AI is billed to the Cloudflare account, outside the Anthropic workspace limit.
 - **Which prototype runs live.** `LIVE_PROTOTYPE` sets only the form's default, `proto-b`. The form also offers `proto-a` and `proto-a-haiku`. `LIVE_B_ENABLED = "false"` takes `proto-b` off the form and the gate; the default then falls back to `proto-a`. Every choice goes through the same gate and caps.
 
 ## Deal sandbox
@@ -253,7 +257,7 @@ The deal sandbox (docs/deal-sandbox.md) records its deals and runs in a second D
 
 1. **Create it.** Run `npx wrangler d1 create clarity-sandbox`. Replace the placeholder `database_id` of the `SANDBOX_DB` entry in `wrangler.toml` with the id it prints. The id is not a secret.
 2. **Migrate it.** Run `npx wrangler d1 migrations apply clarity-sandbox --env demo --remote`. It applies every migration in `migrations/`, the same set as the main database, so it can hold sandbox runs' traces as well as `sandbox_deals`. Do not seed it: it stays empty until the first sandbox run.
-3. **Migrate the main database** (step 2.5) so it has `0007` too.
+3. **Migrate the main database** (step 2.5) so it has `0007` and `0008` too.
 4. **Deploy** (step 2.7). The sandbox is still off: `/sandbox` says "The sandbox is off" and `/live` has no link to it.
 5. **Turn it on** when the author is ready to rehearse: set `SANDBOX = "on"` under `[env.demo.vars]` and redeploy. It also needs live runs on, with every secret, and live B on.
 6. **Check it.** Sign in, open `/live` and follow "Try a twist on a test deal". Open `/sandbox?twist=4`: the preview must say "Valid deal." and show `rofr_watch` going from needs policy to attention, with no model call. A run costs real money (up to $0.25), so start one only when you mean to. Afterwards, check that the main database did not get it:
