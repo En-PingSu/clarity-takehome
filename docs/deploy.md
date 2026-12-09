@@ -262,6 +262,7 @@ The deal sandbox (docs/deal-sandbox.md) records its deals and runs in a second D
    npx wrangler d1 execute clarity-sandbox --env demo --remote --command "SELECT id, status, run_id FROM sandbox_deals ORDER BY created_at DESC LIMIT 5"
    ```
    Expect `n` = 0 in the main database, and the run listed in the sandbox database.
+7. **Run the post-deploy checklist** in docs/deal-sandbox.md ("Post-deploy checklist"). Its nine checks have so far run only in-process, not against a deployed Worker.
 
 To clear the sandbox, delete and re-create its database (steps 1 and 2): `npx wrangler d1 delete clarity-sandbox`. That cannot be undone, and it does not touch the main database. Locally, `wrangler dev` uses a second local database for `SANDBOX_DB`; apply the migrations to it with `npx wrangler d1 migrations apply clarity-sandbox --local`.
 

@@ -107,3 +107,17 @@ There is no list of your sandbox deals, no delete, and no deletion job: rows car
 ## Setting it up
 
 The `clarity-sandbox` database has to be created before the demo is deployed with this change; see "Deal sandbox" in docs/deploy.md.
+
+## Post-deploy checklist
+
+So far these checks have run only in-process: requests went to the Worker's `handle()`, with `node:sqlite` standing in for D1 and with Turnstile and the model stubbed. They have not run against a deployed Worker. Run them on the demo once the `clarity-sandbox` database has been created and migrated, either just before or just after `SANDBOX` is turned on. Checks 6 and 7 start a real sandbox run (up to $0.25), so run them only with the author's go-ahead.
+
+1. **The link on `/live`.** With `SANDBOX = "off"`, sign in and open `/live`: there is no "Try a twist on a test deal" link. With `SANDBOX = "on"`, the link is there and opens `/sandbox`.
+2. **One-click twists and the free preview.** Open `/sandbox?twist=1` to `?twist=4` in turn. Each loads its twist with nothing else to fill in, and its preview says "Valid deal." and shows the plan change listed under "The four rehearsed twists". The preview makes no model call and stores nothing: `sandbox_deals` and `runs` in `clarity-sandbox` keep the same row counts.
+3. **Adversarial sender.** Load twist 1 and add an inbound email from an unknown sender at `deals@cindervale-ventures.example`, the renamed buyer's address. The preview refuses it, and `POST /sandbox/run` returns 400 before any model client is built (no new row in `runs`, no spend).
+4. **The gate refuses.** With `SANDBOX = "off"`, `POST /sandbox/run` returns 503, with no fetch and no model call. Signed out, it returns 401. With a wrong passcode, 403. With a failed Turnstile check, 403. None of these adds a row to either database's `runs`.
+5. **No save route.** `POST /sandbox/save` returns 404.
+6. **A real run** (costs money). Run twist 1. It lands on `/sandbox/d/<id>` with the T9 finding, and `/sandbox/d/<id>/trace` shows the trace. Signed in as another email, the result, its trace and `POST /sandbox/d/<id>/pin` all return 404. The owner can pin it.
+7. **Isolation** (uses the run from check 6). The run is in `clarity-sandbox` and not in the main database: run the two `wrangler d1 execute` commands under "Deal sandbox" in docs/deploy.md and expect `n` = 0 in the main database. The approval queue (`/b/queue`), `/runs`, `/monitor`, `/scorecard`, `/approvals` and `/` show the same content as before the run.
+8. **A sandbox database without migrations.** With `SANDBOX = "off"` and a `SANDBOX_DB` that has no migrations applied, `/live` renders (200) and a live run gets past the monthly-cap step. When reading `SANDBOX_DB` fails with any other error, the live run is refused (503) and no model client is built. Do this on a local or preview deployment, not by unmigrating the demo's database.
+9. **Existing pages unchanged.** With the sandbox off, `/`, `/runs`, `/monitor`, `/b/queue`, `/b`, `/scorecard`, `/approvals`, `/live` and `/how-to-read` render the same as they did before the deploy.
