@@ -9,7 +9,7 @@
  * output is shown next to B's findings and changes nothing B does.
  *
  * Replay pages read stored outputs (eval/clef/visible-test.json, from the latency
- * measurement) and make no model call. A live run (live.ts) calls Clef in parallel with B
+ * measurement) and make no model call. A live B run (live.ts) calls Clef in parallel with B
  * through the Workers AI binding `AI`; runClef never throws, so a Clef failure or timeout is
  * recorded in `clef_labels` and never fails or delays B. CLEF_ENABLED = "false" switches it off.
  */
