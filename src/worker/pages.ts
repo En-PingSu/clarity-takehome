@@ -260,7 +260,11 @@ function eventLine(e: EvRow): string {
   return `<div class="ev ${esc(e.event)}${denied}" data-seq="${e.seq}"><code>${esc(e.ts.slice(11, 23))}</code> <span class="evn">${esc(e.event)}</span> ${e.entity ? `<span class="muted">${esc(e.entity)}</span>` : ""} ${esc(text)}</div>`;
 }
 
-export async function tracePage(db: Db, runId: string): Promise<string | null> {
+/**
+ * `sandbox`: the run is a deal-sandbox run read from the sandbox database. Its Replay and queue
+ * links are hidden (those routes read the main database) and the page links back to the result.
+ */
+export async function tracePage(db: Db, runId: string, opts: { sandbox?: { back: string; banner: string } } = {}): Promise<string | null> {
   const run = await db.prepare(`SELECT r.*, ${SOURCE_SET_SQL} FROM runs r WHERE r.run_id = ?`).bind(runId).first<Record<string, string>>();
   if (!run) return null;
   const { results: spans } = await db.prepare("SELECT * FROM entity_runs WHERE run_id = ? ORDER BY started_at").bind(runId).all<Record<string, string | number>>();
@@ -274,7 +278,9 @@ export async function tracePage(db: Db, runId: string): Promise<string | null> {
   const queueableB = run.system === "B" && run.split !== "holdout";
   const ok = spans.filter((s) => s.status === "ok").length;
   const name = runName(run, await runIdentities(db));
-  return layout(`Trace ${name}`, `${pageHead({ label: `Recorded run · ${esc(agentName(run.system))} · ${esc(run.mode)}`, title: esc(name), lede: `<span class="small muted">Run id: <code>${esc(runId)}</code></span>`, aside: `<div class="row">${linkBtn(`/replay/${runId}`, "Replay saved results")}${queueableB ? linkBtn(`/b/queue?run=${runId}`, "Open in the queue") : ""}</div>` })}
+  const sbx = opts.sandbox;
+  const aside = sbx ? `<div class="row">${linkBtn(sbx.back, "Back to the sandbox result")}</div>` : `<div class="row">${linkBtn(`/replay/${runId}`, "Replay saved results")}${queueableB ? linkBtn(`/b/queue?run=${runId}`, "Open in the queue") : ""}</div>`;
+  return layout(`Trace ${name}`, `${sbx ? sbx.banner : ""}${pageHead({ label: `${sbx ? "Sandbox run" : "Recorded run"} · ${esc(agentName(run.system))} · ${esc(run.mode)}`, title: esc(name), lede: `<span class="small muted">Run id: <code>${esc(runId)}</code></span>`, aside })}
 ${run.error ? alert("crit", `<b>${esc(run.status)}</b> ${esc(run.error)}`) : ""}
 ${stats([
     stat(esc(run.status), "Status", run.status === "ok" ? "good" : run.status === "running" ? "" : "crit"),
@@ -295,7 +301,7 @@ ${stats([
 <section class="section" aria-labelledby="evs"><h2 id="evs">Events</h2><p class="small muted">Run-level events first, then one panel per deal or message. Open a panel for its model calls, tool calls, findings and drafts.</p>
 <div style="margin-bottom:12px">${(bySpan.get(evs.find((e) => e.event === "run.start")?.span_id ?? "") ?? []).filter((e) => !spans.some((s) => s.span_id === e.span_id)).map(eventLine).join("")}</div>
 ${spans.map((s) => `<details class="span"><summary><code><b>${esc(s.entity)}</b></code> ${pill(s.status)} <code class="muted">${s.latency_ms !== null && s.latency_ms !== undefined ? fmtS(Number(s.latency_ms)) : ""}</code> ${s.error ? `<span class="bad">${esc(s.error)}</span>` : ""}</summary>
-<div>${(bySpan.get(String(s.span_id)) ?? []).map(eventLine).join("")}</div></details>`).join("")}</section>`, { nav: "runs" });
+<div>${(bySpan.get(String(s.span_id)) ?? []).map(eventLine).join("")}</div></details>`).join("")}</section>`, sbx ? {} : { nav: "runs" });
 }
 
 /** A draft awaiting (or past) a human decision. Every approval form posts here; the response swaps this card. */

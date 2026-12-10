@@ -16,7 +16,9 @@
  *   5. the deal is one of the bundled world's deals and the prototype is one of
  *      LIVE_PROTOTYPES (400); for B, live B is on (LIVE_B_ENABLED, 403) and the seeded
  *      D1 clause index is present (503);
- *   6. this month's live spend plus this run's cap stays within MONTHLY_SPEND_CAP_USD (429);
+ *   6. this month's live spend (live runs here plus deal-sandbox runs in SANDBOX_DB, when that
+ *      binding exists; an unmigrated SANDBOX_DB counts as no spend) plus this run's cap stays
+ *      within MONTHLY_SPEND_CAP_USD (429); a spend that cannot be read refuses (503);
  *   7. the visitor (signed-in email, or a hash of the client IP without sign-in) has no
  *      other live run still in progress (409);
  *   8. one unit of today's live-run counter is taken, within DAILY_LIVE_RUN_LIMIT (429).
@@ -34,17 +36,23 @@
  * binding: live-b.ts opens B's clause index on D1 (loaded by the seed) instead of the
  * in-memory node:sqlite that Node runs use. That adapter came after the freeze; the parity
  * check is in docs/deploy.md.
+ *
+ * `gatedRun` holds the gate so the deal sandbox (sandbox.ts, docs/deal-sandbox.md) can reuse it:
+ * the sandbox adds its own kill switch to step 1, resolves a sandbox deal in step 5, takes its
+ * own daily counters in step 8 and records the run in SANDBOX_DB instead of DB. Steps 2, 4, 6
+ * and 7 are shared with live runs: one lock, one monthly cap, one run in progress per visitor.
  */
 import Anthropic from "@anthropic-ai/sdk";
 import { tryConsumeDaily, dailyCount, utcDay } from "../obs/budget.js";
-import type { Db } from "../obs/db.js";
+import { asDb, type Db } from "../obs/db.js";
 import type { MessagesClient } from "../obs/model.js";
-import { D1Sink, Recorder } from "../obs/recorder.js";
+import { D1Sink, Recorder, type RunRecorder } from "../obs/recorder.js";
 import { runPrototype, type Prototype } from "../harness/harness.js";
 import { PROTO_A, PROTO_A_HAIKU } from "../prototypes/proto-a/agent.js";
 import { bIndexSeeded, liveB } from "./live-b.js";
 import { esc } from "../scorer/html.js";
 import { bundledWorld } from "../world/bundled.js";
+import type { World } from "../world/world.js";
 import { requestKey } from "./access.js";
 import { alert, layout, linkBtn, meter, pageHead, pill } from "./ui.js";
 
@@ -66,6 +74,8 @@ export interface DemoEnv {
   /** Optional Cloudflare AI Gateway Anthropic endpoint; empty uses Anthropic directly. */
   AI_GATEWAY_URL?: string;
   GIT_SHA?: string;
+  /** The deal sandbox's own D1 database (docs/deal-sandbox.md). Its live spend counts toward MONTHLY_SPEND_CAP_USD. */
+  SANDBOX_DB?: unknown;
 }
 
 /** What the gate reaches outside the Worker, so tests can count every call. */
@@ -196,11 +206,12 @@ const refuse = (status: number, message: string) =>
 <p>Recorded runs replay with no model calls: the <a href="/b/queue">B queue</a> and every <a href="/runs">run</a>.</p>
 <div class="row">${linkBtn("/live", "Back to live run")}${linkBtn("/b/queue", "Open the approval queue", "primary")}</div></div>`, status);
 
-export async function livePage(db: Db, env: DemoEnv, signInHref?: string): Promise<Response> {
+/** `sandbox`: the deal sandbox is on, so the form links to it (its only link on the site). */
+export async function livePage(db: Db, env: DemoEnv, signInHref?: string, sandbox = false): Promise<Response> {
   const cfg = liveConfig(env);
   const day = utcDay();
   const runsToday = await dailyCount(db, LIVE_COUNTER, day);
-  const spend = await liveSpendSince(db, monthStart(day));
+  const spend = await monthlyLiveSpend(db, env, day);
   const deals = bundledWorld().deals().map((d) => d.deal_id);
   const facts = `<ul class="facts">
 <li><span class="label">Cost</span><span>Each run is capped at $${cfg.run_cap_usd.toFixed(2)}. At most ${cfg.daily_limit} live runs a day (UTC) and $${cfg.monthly_cap_usd} a month; then live runs stop and replay carries on.</span></li>
@@ -252,10 +263,10 @@ ${signInHref ? `<p class="small" style="margin:0">Sign in with your email to sta
 <label class="field"><span>Demo passcode</span><input type="password" name="passcode" autocomplete="off" required${signedOut ? " disabled" : ""}></label>
 <div class="cf-turnstile" data-sitekey="${esc(env.TURNSTILE_SITE_KEY)}" data-action="${TURNSTILE_ACTION}"></div>
 <button type="submit" class="btn teal" style="align-self:flex-start"${signedOut ? " disabled" : ""}><span>Start live run</span><i aria-hidden="true">→</i></button>
-${LIVE_STATUS}
+${liveStatus()}
 ${limits}
 <p class="small muted" style="margin:0">Recorded runs need no passcode: <a href="/b/queue">open the approval queue</a>.</p>
-</div></form>
+${sandbox ? `<p class="small" style="margin:0"><a href="/sandbox">Try a twist on a test deal</a>: change one thing on a visible-test deal and run B on it (deal sandbox, not part of the evaluation).</p>\n` : ""}</div></form>
 </div>${LIVE_SCRIPT}`, 200);
 }
 
@@ -265,12 +276,12 @@ ${limits}
  * the run is going, counts the time, and lists the stages without marking one as live.
  * Streamed progress would need the run moved off the request (Cloudflare Queues or Workflows).
  */
-const LIVE_STATUS = `<div class="live-status" id="live-status" role="status" aria-live="polite" hidden>
+export const liveStatus = (landing = "the run's trace", draftsStage = "Drafts to your queue") => `<div class="live-status" id="live-status" role="status" aria-live="polite" hidden>
 <div class="live-bar" aria-hidden="true"><span></span></div>
 <p style="margin:0"><b id="live-status-text">Running the live run with real model calls…</b> <span class="mono" id="live-elapsed">0:00</span></p>
-<p class="small muted" style="margin:0">Usually 20 to 60 seconds. You'll land on the run's trace when it finishes.</p>
+<p class="small muted" style="margin:0">Usually 20 to 60 seconds. You'll land on ${landing} when it finishes.</p>
 <div><span class="label">What it does</span>
-<ul class="live-stages"><li>Plan in code</li><li>Model works the checks</li><li>Verifier</li><li>Drafts to your queue</li></ul></div>
+<ul class="live-stages"><li>Plan in code</li><li>Model works the checks</li><li>Verifier</li><li>${draftsStage}</li></ul></div>
 </div>
 <p class="small bad" id="live-error" role="alert" style="margin:0" hidden></p>`;
 
@@ -280,7 +291,7 @@ const LIVE_STATUS = `<div class="live-status" id="live-status" role="status" ari
  * shows; the trace opens when the run ends, a refusal page is shown as it is, and a
  * failed request re-enables the form with a message.
  */
-const LIVE_SCRIPT = `<script>{const form=document.getElementById('live-form');const status=document.getElementById('live-status');const err=document.getElementById('live-error');
+export const LIVE_SCRIPT = `<script>{const form=document.getElementById('live-form');const status=document.getElementById('live-status');const err=document.getElementById('live-error');
 if(form&&status&&err&&window.fetch&&window.FormData){form.addEventListener('submit',(e)=>{e.preventDefault();if(form.dataset.busy)return;
 const data=new FormData(form);const controls=[...form.querySelectorAll('input,select,button,textarea')];
 const proto=form.querySelector('select[name=prototype]');const opt=proto&&proto.selectedOptions[0];const deal=form.querySelector('select[name=deal]');
@@ -292,50 +303,129 @@ fetch(form.action,{method:'POST',body:data,credentials:'same-origin',signal:Abor
 if(r.redirected&&r.ok){location.assign(r.url);return}const html=await r.text();clearInterval(timer);document.open();document.write(html);document.close()}).catch((x)=>{
 reset((x&&x.name==='TimeoutError'?'No answer after 3 minutes.':'The request did not reach the server or was cut off.')+' The run may still have started: check the runs list before starting another.')})})}}</script>`;
 
-/** `owner` is the signed-in email; without one (sign-in not configured) a hash of the client IP stands in. */
-export async function liveRun(req: Request, db: Db, env: DemoEnv, deps: LiveDeps, owner?: string): Promise<Response> {
+/** What a gated run runs: one entity of one world with one prototype. */
+export interface GateTarget {
+  world: World;
+  entity: string;
+  proto: Prototype;
+}
+
+/**
+ * What differs between the two gated routes, POST /live/run and POST /sandbox/run. The gate
+ * itself, its refusal order and its shared state (the failed-attempt lock and the visitor's
+ * in-progress claim, both in the main database) are the same for both.
+ */
+export interface GateSpec<T extends GateTarget> {
+  /** Why the route is off (step 1), or null when it is on. */
+  off: string | null;
+  offMessage: string;
+  refuse: (status: number, message: string) => Response;
+  /** Step 5: what to run, read from the form after Turnstile and the passcode. A Response refuses. */
+  resolve: (form: FormData) => Promise<T | Response>;
+  /** Step 8: takes the route's daily counters, after the in-progress claim. A Response refuses. */
+  consume: () => Promise<Response | null>;
+  /** Where the run's trace, findings and drafts are recorded. */
+  sink: Db;
+  run_cap_usd: number;
+  /** Called once the run is allowed, just before the model client is built. */
+  started?: (t: T) => Promise<void>;
+  /** The response once the run has ended. */
+  finish: (t: T, run: RunRecorder) => Promise<Response>;
+  /** Called when the run throws; the error is then rethrown. */
+  failed?: (t: T, error: unknown) => Promise<void>;
+}
+
+/**
+ * This month's model spend of live runs across both databases that record them: the main one
+ * and, when it is bound, the deal sandbox's (SANDBOX_DB). Both draw on one monthly cap.
+ */
+export async function monthlyLiveSpend(db: Db, env: DemoEnv, day = utcDay()): Promise<number> {
+  const since = monthStart(day);
+  return (await liveSpendSince(db, since)) + (env.SANDBOX_DB ? await sandboxSpendSince(asDb(env.SANDBOX_DB), since) : 0);
+}
+
+/** An unmigrated sandbox database has recorded no runs, so no spend; any other error is thrown. */
+async function sandboxSpendSince(sdb: Db, since: string): Promise<number> {
+  try {
+    return await liveSpendSince(sdb, since);
+  } catch (e) {
+    if (/no such table/i.test(String((e as Error)?.message ?? e))) return 0;
+    throw e;
+  }
+}
+
+/** The gate every route that can call a model goes through (steps in this file's header). `db` is the main database. */
+export async function gatedRun<T extends GateTarget>(req: Request, db: Db, env: DemoEnv, deps: LiveDeps, owner: string | undefined, spec: GateSpec<T>): Promise<Response> {
   const cfg = liveConfig(env);
-  if (!cfg.on) return refuse(503, "Live runs are off on this deployment. Recorded runs still replay.");
+  if (spec.off !== null) return spec.refuse(503, spec.offMessage);
   const day = utcDay();
-  if ((await dailyCount(db, AUTH_FAIL_COUNTER, day)) >= cfg.auth_fail_limit) return refuse(429, "Too many failed attempts today. Live runs are locked until the next UTC day.");
+  if ((await dailyCount(db, AUTH_FAIL_COUNTER, day)) >= cfg.auth_fail_limit) return spec.refuse(429, "Too many failed attempts today. Live runs are locked until the next UTC day.");
   const form = await req.formData();
-  const fail = async (status: number, msg: string) => {
-    await tryConsumeDaily(db, AUTH_FAIL_COUNTER, Number.MAX_SAFE_INTEGER, day);
-    return refuse(status, msg);
-  };
   const tv = await verifyTurnstile(deps.fetch, env.TURNSTILE_SECRET!, String(form.get("cf-turnstile-response") ?? ""), req.headers.get("CF-Connecting-IP"));
-  if (!tv.ok) return refuse(403, "The Turnstile check did not pass. Reload the page and try again.");
-  if (!(await passcodeMatches(String(form.get("passcode") ?? ""), env.DEMO_PASSCODE!))) return fail(403, "Wrong passcode.");
-  const world = bundledWorld();
-  const dealId = String(form.get("deal") ?? "");
-  if (!world.deals().some((d) => d.deal_id === dealId)) return refuse(400, "Unknown deal.");
-  const protoId = String(form.get("prototype") ?? "") || cfg.prototype!;
-  const make = Object.hasOwn(LIVE_PROTOTYPES, protoId) ? LIVE_PROTOTYPES[protoId] : null;
-  if (!make) return refuse(400, "Unknown prototype.");
-  if (protoId === LIVE_B_ID && !cfg.b_enabled) return refuse(403, "Live B is switched off on this deployment; recorded B runs still replay.");
-  if (make === liveB && !(await bIndexSeeded(db, world))) return refuse(503, "The demo database is not seeded: B's clause index (policy_sections) is missing. Run the seed (docs/deploy.md step 2.5).");
-  const spent = await liveSpendSince(db, monthStart(day));
-  if (spent + cfg.run_cap_usd > cfg.monthly_cap_usd) return refuse(429, `This month's live spend ($${spent.toFixed(2)}) plus one run's cap would pass the $${cfg.monthly_cap_usd} monthly cap.`);
+  if (!tv.ok) return spec.refuse(403, "The Turnstile check did not pass. Reload the page and try again.");
+  if (!(await passcodeMatches(String(form.get("passcode") ?? ""), env.DEMO_PASSCODE!))) {
+    await tryConsumeDaily(db, AUTH_FAIL_COUNTER, Number.MAX_SAFE_INTEGER, day);
+    return spec.refuse(403, "Wrong passcode.");
+  }
+  const target = await spec.resolve(form);
+  if (target instanceof Response) return target;
+  let spent: number;
+  try {
+    spent = await monthlyLiveSpend(db, env, day);
+  } catch {
+    return spec.refuse(503, "This month's live spend could not be read, so no live run can start. Recorded runs still replay.");
+  }
+  if (spent + spec.run_cap_usd > cfg.monthly_cap_usd) return spec.refuse(429, `This month's live spend ($${spent.toFixed(2)}) plus one run's cap would pass the $${cfg.monthly_cap_usd} monthly cap.`);
   const who = owner || `ip:${await requestKey(req)}`;
   const claimed = await claimLiveInFlight(db, who);
-  if (claimed === null) return refuse(409, "A live run you started is still running. It usually ends within a minute and opens its trace; start another one after that.");
+  if (claimed === null) return spec.refuse(409, "A live run you started is still running. It usually ends within a minute and opens its trace; start another one after that.");
   try {
-    if ((await tryConsumeDaily(db, LIVE_COUNTER, cfg.daily_limit, day)) === null) return refuse(429, `Today's ${cfg.daily_limit} live runs are used up. Recorded runs still replay.`);
+    const limited = await spec.consume();
+    if (limited) return limited;
 
-    const base = make(db);
-    const proto: Prototype = { ...base, budget: { ...base.budget, max_usd: Math.min(base.budget?.max_usd ?? Infinity, cfg.run_cap_usd) } };
-    const run = await runPrototype(proto, {
-      world, recorder: new Recorder({ sinks: [new D1Sink(db)] }), entities: [`deal:${dealId}`], split: null,
-      git_sha: env.GIT_SHA?.trim() || "unknown", mode: "live", trigger: "http", client: deps.modelClient(env.ANTHROPIC_API_KEY!, env.AI_GATEWAY_URL?.trim() || undefined),
-    });
-    return new Response(null, { status: 303, headers: { location: `/runs/${run.run_id}`, "cache-control": "no-store" } });
+    const base = target.proto;
+    const proto: Prototype = { ...base, budget: { ...base.budget, max_usd: Math.min(base.budget?.max_usd ?? Infinity, spec.run_cap_usd) } };
+    await spec.started?.(target);
+    let run: RunRecorder;
+    try {
+      run = await runPrototype(proto, {
+        world: target.world, recorder: new Recorder({ sinks: [new D1Sink(spec.sink)] }), entities: [target.entity], split: null,
+        git_sha: env.GIT_SHA?.trim() || "unknown", mode: "live", trigger: "http", client: deps.modelClient(env.ANTHROPIC_API_KEY!, env.AI_GATEWAY_URL?.trim() || undefined),
+      });
+    } catch (e) {
+      await spec.failed?.(target, e);
+      throw e;
+    }
+    return await spec.finish(target, run);
   } finally {
     try {
       await releaseLiveInFlight(db, who, claimed);
     } catch (e) {
-      console.log(JSON.stringify({ level: "error", path: "/live/run", error: `live in-flight release failed: ${String((e as Error).message)}` }));
+      console.log(JSON.stringify({ level: "error", path: new URL(req.url).pathname, error: `live in-flight release failed: ${String((e as Error).message)}` }));
     }
   }
+}
+
+/** `owner` is the signed-in email; without one (sign-in not configured) a hash of the client IP stands in. */
+export async function liveRun(req: Request, db: Db, env: DemoEnv, deps: LiveDeps, owner?: string): Promise<Response> {
+  const cfg = liveConfig(env);
+  return gatedRun(req, db, env, deps, owner, {
+    off: cfg.off_reason, offMessage: "Live runs are off on this deployment. Recorded runs still replay.", refuse,
+    resolve: async (form) => {
+      const world = bundledWorld();
+      const dealId = String(form.get("deal") ?? "");
+      if (!world.deals().some((d) => d.deal_id === dealId)) return refuse(400, "Unknown deal.");
+      const protoId = String(form.get("prototype") ?? "") || cfg.prototype!;
+      const make = Object.hasOwn(LIVE_PROTOTYPES, protoId) ? LIVE_PROTOTYPES[protoId] : null;
+      if (!make) return refuse(400, "Unknown prototype.");
+      if (protoId === LIVE_B_ID && !cfg.b_enabled) return refuse(403, "Live B is switched off on this deployment; recorded B runs still replay.");
+      if (make === liveB && !(await bIndexSeeded(db, world))) return refuse(503, "The demo database is not seeded: B's clause index (policy_sections) is missing. Run the seed (docs/deploy.md step 2.5).");
+      return { world, entity: `deal:${dealId}`, proto: make(db) };
+    },
+    consume: async () => (await tryConsumeDaily(db, LIVE_COUNTER, cfg.daily_limit)) === null ? refuse(429, `Today's ${cfg.daily_limit} live runs are used up. Recorded runs still replay.`) : null,
+    sink: db, run_cap_usd: cfg.run_cap_usd,
+    finish: async (_t, run) => new Response(null, { status: 303, headers: { location: `/runs/${run.run_id}`, "cache-control": "no-store" } }),
+  });
 }
 
 /** Visitor writes (decisions, overrides, resets) in demo mode take one unit of the visitor's daily budget, then of the demo-wide one. */
