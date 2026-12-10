@@ -105,7 +105,7 @@ DAILY_VISITOR_WRITE_LIMIT = "200"
 DAILY_DEMO_WRITE_LIMIT = "5000"
 LATENCY_P95_BUDGET_MS = "60000"
 # Deal sandbox kill switch: "on" or "off" (docs/deal-sandbox.md). On also needs LIVE_RUNS = "on",
-# live B on, every live secret and the SANDBOX_DB binding. Off: /sandbox shows "Sandbox is off".
+# live B on, every live secret and the SANDBOX_DB binding. Off: /sandbox shows "The sandbox is off".
 # Left off until the clarity-sandbox database exists and the author turns it on for rehearsal.
 SANDBOX = "off"
 # B's budget for one sandbox run, and sandbox runs per UTC day (demo-wide and per signed-in email).
