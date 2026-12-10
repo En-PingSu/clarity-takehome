@@ -179,7 +179,7 @@ Clef's behavior is covered in-process by `test/clef.test.ts`; these checks confi
 5. **A Clef error never fails B.** This cannot be forced on the deployed demo without a code change; `test/clef.test.ts` covers it. Check it only if a row shows `status` `failed` or `timeout`: that run's B still landed (303) and finished ok with findings, and its queue's Clef panel says "Clef did not answer".
 6. **A slow Clef never delays B.** Also covered by `test/clef.test.ts` and not forceable on the demo. If a row's `latency_ms` is longer than its B run took, the redirect came back first and the row was written later, in the background.
 7. **The Clef kill switch.** Set `CLEF_ENABLED = "false"` and redeploy. A live B run writes no `clef_labels` row and makes no Workers AI call, and `curl -s $BASE/live | grep -c Clef` gives 0. Set it back to `"true"` and redeploy.
-8. **/live explains Clef only beside live B.** With live B and Clef on, `curl -s $BASE/live | grep -o 'On a B run, a cheap second model (Clef)'` matches. With `LIVE_B_ENABLED = "false"` or `CLEF_ENABLED = "false"` (check 7) it does not.
+8. **/live explains Clef only beside live B.** With live B and Clef on, `curl -s $BASE/live | grep -o 'On a run of the Deal Monitor agent, a cheap second model (Clef)'` matches. With `LIVE_B_ENABLED = "false"` or `CLEF_ENABLED = "false"` (check 7) it does not.
 
 ## Turn live mode off
 

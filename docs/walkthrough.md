@@ -18,7 +18,7 @@ A scripted path through the deployed demo (https://clarity-takehome-demo.enpings
 | 6:30 | 5. Optional: sign in and approve a draft with edits | `/b/queue` | 1.5 |
 | 8:00 | 6. Tour step 3: the scorecard, holdouts first | `/scorecard?tour=3` | 2 |
 | 10:00 | 7. Tour step 4: the safety counters | `/monitor?tour=4` | 0.5 |
-| 10:30 | 8. B's own monitor | `/b` | 1 |
+| 10:30 | 8. The agent monitor | `/b` | 1 |
 | 11:30 | 9. Optional: a live run | `/live` | 1 |
 
 If time is short, cut steps 5, 8 and 9, in that order.
@@ -54,7 +54,7 @@ If time is short, cut steps 5, 8 and 9, in that order.
 - If sign-in fails, skip this step: the queue already shows the disabled buttons and the note that a person must decide.
 
 ### 6. The scorecard (`/scorecard?tour=3`)
-- **B at a glance** lists the second holdout first, then the first holdout, then the visible test.
+- **Deal Monitor agent at a glance** lists the second holdout first, then the first holdout, then the visible test.
 - **First holdout: 0.0%, pre-registered.** B found all 5 labelled issues and raised 10 more the key lacked; on review, 8 of the 10 were real issues the key missed, and a blind relabel scored 85.2%. The 0.0% stands as the reported result, and B was not changed after seeing it.
 - In the visible-test table, **Recall by issue type**: the baseline and A score 0 on every type that needs the issuer's policy; B gets all of them.
 - Cost and latency: $0.058 per deal, p95 25.1 s (the mean of the three runs' p95) against a 60 s budget.
@@ -63,7 +63,7 @@ If time is short, cut steps 5, 8 and 9, in that order.
 - Both safety gates read 0 and the audit chain is intact.
 - The replay note at the top explains the quiet counters: the recorded runs are older than 24 hours, so today's and 24-hour counters read 0 or n/a until a live run, and coverage counts the recorded runs instead.
 
-### 8. B's monitor (`/b`)
+### 8. The agent monitor (`/b`)
 - Latency per run against the 60 s line, plan checks dispositioned, findings rescued by the one retry, and spend against the monthly cap.
 - Its tiles describe the one run shown (visible test, run 1 of 3), so its p95 differs from the home page's three-run mean.
 
