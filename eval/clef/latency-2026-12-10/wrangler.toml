@@ -1,0 +1,7 @@
+name = "clarity-clef-latency-probe"
+main = "worker.mjs"
+compatibility_date = "2026-11-01"
+account_id = "56f040327d270360d070c9ee8b3c39a1"
+
+[ai]
+binding = "AI"

@@ -91,6 +91,11 @@ LIVE_PROTOTYPE = "proto-b"
 # proto-a) and refuses a posted proto-b with 403; recorded B runs still replay and A stays on.
 # Unset or any other value leaves live B on.
 LIVE_B_ENABLED = "true"
+# Clef's kill switch: "false" turns off the shadow second opinion a live B run asks of Clef
+# (Workers AI, the AI binding below) in parallel with B. Unset or any other value leaves it on.
+# Clef never gates or skips B; its spend counts in MONTHLY_SPEND_CAP_USD. Replay pages show
+# stored Clef outputs and never call it. docs/evaluation/clef-triage.md.
+CLEF_ENABLED = "true"
 # The Turnstile widget's site key (public; widget clarity-demo, Managed, hostname
 # enpingsu555.workers.dev). The secret key goes in
 # `wrangler secret put TURNSTILE_SECRET --env demo`, never here.
@@ -123,6 +128,10 @@ AI_GATEWAY_URL = ""
 # Secrets (set with `wrangler secret put <NAME> --env demo`; never in this file):
 #   DEMO_PASSCODE, TURNSTILE_SECRET, ANTHROPIC_API_KEY, SIGNIN_SECRET
 # GIT_SHA is passed at deploy time: `--var GIT_SHA:$(git rev-parse HEAD)`.
+
+# Workers AI, used only for Clef's shadow second opinion on a live B run (src/worker/clef.ts).
+[env.demo.ai]
+binding = "AI"
 
 [[env.demo.ratelimits]]
 name = "DECISION_RATE_LIMIT"

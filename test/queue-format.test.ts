@@ -201,7 +201,7 @@ describe("approval queue deadline on the rendered page", () => {
     const { db } = await buildSeedDb({ runs: DEMO_RUNS.filter((r) => /d5400a/.test(r.path)) });
     const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
     const html = await (await handle(new Request(`http://x/b/queue?run=${DEMO_B_RUN_ID}&sort=deadline`), env, noFetch)).text();
-    const rows = [...html.matchAll(/<b>(D-\d+)[\s\S]*?<span class="queue-item-detail">([\s\S]*?)<\/span><\/a>/g)]
+    const rows = [...html.matchAll(/<b>(D-\d+)[\s\S]*?<span class="queue-item-detail">([\s\S]*?)<\/span>(?:<span class="queue-item-clef"[\s\S]*?<\/span>)?<\/a>/g)]
       .map((m) => [m[1], m[2].replace(/<[^>]+>/g, "")] as const);
     const row = (deal: string) => rows.find(([d]) => d === deal)?.[1];
     // Windows recorded in the deals' top findings: D-013 and D-027 end Dec 2, D-011 ends Dec 3 (from Mon Nov 30).

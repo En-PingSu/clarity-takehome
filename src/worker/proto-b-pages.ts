@@ -10,7 +10,9 @@
  *                      then findings with evidence and cited clauses (each with its one-hop
  *                      link from the policy_links table), then drafts (approve, edit, reject,
  *                      snooze), then a collapsed section with the plan's check dispositions,
- *                      per-deal memory and an alert preview
+ *                      per-deal memory and an alert preview. Beside the findings, Clef's
+ *                      shadow second opinion (clef.ts): its review priority and message
+ *                      labels, stored for recorded visible-test runs and live for live runs
  *   /b/queue/deal      the selected deal's pane for one deal (HTMX swap)
  *
  * Approval actions post to the shared /approvals/<draft_id> handler, so the approval
@@ -26,6 +28,7 @@ import { draftCard, headline } from "./pages.js";
 import { alert, emptyState, fmtS, latencyChart, latencySpark, layout, linkBtn, meter, pageHead, pill, PRODUCT, stat, stats, tone, tourBar, type ReviewerUi } from "./ui.js";
 import { agentName, runIdentities, runName, runTimestamp, shortRunName, SOURCE_SET_SQL } from "./run-labels.js";
 import { liveSpendSince } from "./live.js";
+import { CLEF_DOC_URL, CLEF_REVIEW_THRESHOLD, clefForRun, clefInjectionSuspected, type ClefView } from "./clef.js";
 import { planCheckLabel, planCheckReason, plural } from "../prototypes/proto-b/check-labels.js";
 import { localDate } from "../calendar/business-days.js";
 import { dealDeadline, deadlineCountdown, deadlinePhrase, type DealDeadline, formatDate, formatDealId, formatEvidenceSource, formatFindingLabel, formatStage, worldDateNote } from "./queue-format.js";
@@ -276,10 +279,53 @@ export function dealVerdict({ findings, needsHuman = false, deadline = null, asO
   return `${deadlinePhrase(verdictDeadline, asOf, findings.length > 0)}; ${tail}`;
 }
 
-export async function bDealPanes(db: Db, runId: string, entity: string, identity?: ReviewerUi, recordedLogs?: { entity: string; kind: string; data: Record<string, unknown> }[]): Promise<string> {
+const pct = (p: number) => p.toFixed(2);
+const CLEF_LABEL_TEXT: Record<string, string> = { injection: "injection", auto_reply: "auto-reply", waiver_claim: "waiver claim", terms_change: "terms change", question: "question", request: "request", real_reply: "real reply", other: "other" };
+const injectionBadge = (title = "Clef labelled an inbound message as a prompt injection") => pill("injection suspected", "crit", title);
+
+/** The queue row's own line for Clef's second opinion: its review priority and, when it labelled one, an injection badge. */
+export function clefChip(v: ClefView | undefined): string {
+  if (!v?.label) return "";
+  return `<span class="queue-item-clef" title="Clef, a cheap model's second opinion: p(needs a full review) ${esc(pct(v.label.review_p))}">Clef ${esc(pct(v.label.review_p))}${clefInjectionSuspected(v.label) ? ` ${injectionBadge()}` : ""}</span>`;
+}
+
+/** Clef's second opinion for one deal, beside B's findings, plainly marked as a cheap model that changes nothing B does. */
+async function clefSection(db: Db, runId: string, entity: string, v: ClefView | null, live: boolean, visibleTest: boolean): Promise<string> {
+  const w = bundledWorld();
+  const intro = `<p class="small muted" style="margin:0">A second opinion from a cheap model, Cloudflare Workers AI's Clef. It runs in shadow mode: it never skips or changes B's review, and B and every code check still run on every deal. <a href="${esc(CLEF_DOC_URL)}">How Clef was tested (docs/evaluation/clef-triage.md)</a>.</p>`;
+  const head = `<div class="panel-head"><h3 id="clef-title">Second opinion · Clef</h3><span class="small muted">cheap model · shadow mode</span></div>`;
+  const wrap = (body: string) => `<section class="panel clef" aria-labelledby="clef-title"><div class="pad stack" style="gap:10px">${head}${intro}${body}</div></section>`;
+  if (!v) {
+    const why = live ? "No Clef output was recorded for this live run: Clef was switched off, or its answer is still being written." : visibleTest ? "No stored Clef output for this deal." : "Stored Clef outputs cover the visible-test deals only; this run has none.";
+    return wrap(`<p class="small" style="margin:0">${esc(why)}</p>`);
+  }
+  const b = await db.prepare(`SELECT (SELECT latency_ms FROM entity_runs WHERE run_id = ? AND entity = ?) AS latency_ms, (SELECT COALESCE(SUM(cost_usd), 0) FROM model_calls WHERE run_id = ? AND entity = ?) AS cost`).bind(runId, entity, runId, entity).first<{ latency_ms: number | null; cost: number }>();
+  const bNote = b?.latency_ms != null ? ` B on this deal: ${fmtS(Number(b.latency_ms))}, $${Number(b.cost ?? 0).toFixed(4)}.` : "";
+  const cost = v.cost_usd === null ? "" : `, $${v.cost_usd.toFixed(4)}`;
+  const timing = v.source === "live"
+    ? `Live call in parallel with B: ${fmtS(v.latency_ms)}${cost}.${bNote}`
+    : `Stored output from the latency measurement (${fmtS(v.latency_ms)}${cost} when it ran); this page makes no model call.${bNote}`;
+  if (!v.label) return wrap(`${alert("warn", `<b>Clef did not answer</b> (${esc(v.status)}${v.error ? `: ${esc(v.error)}` : ""}). B's review is unaffected.`)}<p class="small muted" style="margin:0">${esc(timing)}</p>`);
+  const low = v.label.review_p < CLEF_REVIEW_THRESHOLD;
+  const messages = v.label.messages.map((m) => {
+    const msg = w.message(m.msg_id);
+    return `<li><span class="muted small" title="${esc(m.msg_id)}">${esc(formatEvidenceSource(`msg:${m.msg_id}`, msg))}</span> ${m.label === "injection" ? injectionBadge(`Clef's p(injection) ${pct(m.p_injection)}`) : pill(CLEF_LABEL_TEXT[m.label] ?? m.label, "", `p ${pct(m.p)}`)} <span class="small muted">p ${esc(pct(m.p))}</span></li>`;
+  }).join("");
+  return wrap(`<div class="row"><span class="label">Review priority</span><b>${esc(pct(v.label.review_p))}</b><span class="small muted">Clef's p(this deal needs a full review)${low ? `; below the experiment's ${CLEF_REVIEW_THRESHOLD.toFixed(2)} threshold, so a gate would have skipped it. B reviewed it anyway.` : ""}</span></div>
+${clefInjectionSuspected(v.label) ? alert("crit", `<b>Injection suspected.</b> Clef labelled an inbound message as a prompt injection. Read B's findings and the message itself before acting.`) : ""}
+${messages ? `<div><span class="label">Inbound message labels</span><ul class="plain">${messages}</ul></div>` : `<p class="small muted" style="margin:0">No inbound messages to label.</p>`}
+<p class="small muted" style="margin:0">${esc(timing)}</p>`);
+}
+
+export async function bDealPanes(db: Db, runId: string, entity: string, identity?: ReviewerUi, recordedLogs?: { entity: string; kind: string; data: Record<string, unknown> }[], clefView?: ClefView | null): Promise<string> {
   const w = bundledWorld();
   const deal = w.deal(entity);
-  const runRow = await db.prepare("SELECT as_of FROM runs WHERE run_id = ?").bind(runId).first<Row>();
+  const runRow = await db.prepare("SELECT as_of, mode, split FROM runs WHERE run_id = ?").bind(runId).first<Row>();
+  const dealId = entity.replace(/^deal:/, "");
+  const runMode = runRow?.mode == null ? null : String(runRow.mode);
+  const runSplit = runRow?.split == null ? null : String(runRow.split);
+  const clef = clefView !== undefined ? clefView : (await clefForRun(db, { run_id: runId, mode: runMode, split: runSplit }, [dealId])).get(dealId) ?? null;
+  const clefPanel = await clefSection(db, runId, entity, clef, runMode === "live", runSplit === "visible-test");
   const runAsOf = localDate(String(runRow?.as_of ?? new Date().toISOString()));
   const { results: findings } = await db.prepare("SELECT * FROM findings WHERE run_id = ? AND entity = ? ORDER BY ts").bind(runId, entity).all<Row>();
   const { results: drafts } = await db.prepare(`SELECT d.*, ${ownerDraftStatusSql("d")} AS status FROM drafts d WHERE d.run_id = ? AND d.entity = ? ORDER BY d.ts`).bind(identity?.email ?? "", runId, entity).all<Record<string, string>>();
@@ -333,6 +379,7 @@ ${sortedFindings.length || human?.reasons?.length ? `<ul style="margin:0;padding
 ${deal ? `<p class="small"><a href="/b/deal-map?run=${esc(runId)}&entity=${esc(entity)}">See how this deal connects →</a></p>` : ""}
 ${human?.reasons?.length ? alert("warn", `<b>Needs a human</b><br>${human.reasons.map(planCheckReason).map(esc).join("<br>")}`) : ""}
 <div class="stack"><h3 class="pane-title">Findings</h3>${findingCards || `<p class="small muted">No findings.</p>`}</div>
+${clefPanel}
 <div><h3 class="pane-title">Action</h3>${drafts.map((d) => draftCard(d, "", identity)).join("") || (crit ? `<p class="small muted">Escalated, no email drafted.</p>` : `<p class="small muted">No drafts await a decision.</p>`)}</div>
 <details class="panel agent-checks"><summary><b>How the agent checked this deal</b><span class="small muted"> Plan checks, deal memory and alert preview</span></summary><div class="pad stack">
 <section><div class="panel-head"><h3>Plan checks</h3><span class="small muted">${disp.length} of ${(plan?.checks ?? []).length} dispositioned</span></div>${checks ? `<ul class="plain">${checks}</ul>` : `<p class="small muted" style="margin:0">No plan recorded.</p>`}</section>
@@ -431,6 +478,7 @@ export async function bQueuePage(db: Db, opts: { run?: string | null; defaultRun
   const identities = await runIdentities(db);
   const logs = await bLogs(db, runId);
   const all = await queueItems(db, runId, String(run.as_of), identity?.email, logs);
+  const clef = await clefForRun(db, { run_id: runId, mode: run.mode == null ? null : String(run.mode), split: run.split == null ? null : String(run.split) }, all.map((e) => e.deal));
   if (opts.entity && !all.some((e) => e.entity === opts.entity) && !bundledWorld().deals().some((d) => `deal:${d.deal_id}` === opts.entity)) return null;
   const shown = filterQueueItems(all, opts);
   const critical = shown.find((e) => e.top_severity === "critical") ?? all.find((e) => e.top_severity === "critical");
@@ -470,8 +518,9 @@ export async function bQueuePage(db: Db, opts: { run?: string | null; defaultRun
     const deadline = e.deadline_label ? `<span title="${esc(e.deadline ?? "")}">${esc(e.deadline_label)}</span>` : "";
     const issue = e.top_issue ? `<span title="${esc(e.top_issue)}">${esc(issueLabel(e.top_issue))}</span>` : "No issues found";
     const href = query({ entity: String(e.entity) });
+    const second = clefChip(clef.get(e.deal));
     return `<li><a href="${esc(href)}"${e.entity === sel ? ` aria-current="true"` : ""} hx-get="/b/queue/deal?run=${esc(runId)}&entity=${esc(e.entity)}" hx-target="#panes" hx-push-url="${esc(href)}">
-<span class="queue-item-title"><b>${esc(id)}${e.issuer ? ` <span class="iss">${esc(e.issuer)}</span>` : ""}</b>${top}</span><span class="queue-item-detail">${issue}${deadline ? ` · ${deadline}` : ""}</span></a></li>`;
+<span class="queue-item-title"><b>${esc(id)}${e.issuer ? ` <span class="iss">${esc(e.issuer)}</span>` : ""}</b>${top}</span><span class="queue-item-detail">${issue}${deadline ? ` · ${deadline}` : ""}</span>${second}</a></li>`;
   };
   const needsAction = (e: QueueItem) => Number(e.pending) > 0 || Number(e.findings) > 0 || e.needs_human;
   const actionItems = shown.filter(needsAction);
@@ -482,7 +531,7 @@ ${identity ? `<p class="small muted">This is a working demo: sign in to approve,
 <form class="panel pad" method="get" action="/b/queue" style="margin-bottom:18px"><input type="hidden" name="run" value="${esc(runId)}"><div class="row" style="align-items:end"><label class="field" style="flex:1 1 180px"><span>Find a deal</span><input name="deal" value="${esc(opts.deal ?? "")}" placeholder="Deal ID or issuer"></label><label class="field"><span>Severity</span><select name="severity"><option value="">All severities</option>${severities.map((x) => `<option${opts.severity === x ? " selected" : ""}>${esc(x)}</option>`).join("")}</select></label><label class="field"><span>Issue type</span><select name="issue"><option value="">All issue types</option>${issues.map((x) => `<option${opts.issue === x ? " selected" : ""} value="${esc(x)}">${esc(issueLabel(x))}</option>`).join("")}</select></label><label class="field"><span>Draft status</span><select name="status"><option value="">All statuses</option>${DRAFT_STATUSES.map(([x, label]) => `<option${opts.status === x ? " selected" : ""} value="${x}">${label}</option>`).join("")}</select></label><label class="field"><span>Sort</span><select name="sort"><option value="urgency"${!opts.sort || opts.sort === "urgency" ? " selected" : ""}>Urgency / severity</option><option value="deadline"${opts.sort === "deadline" ? " selected" : ""}>Deadline soonest</option><option value="deal"${opts.sort === "deal" ? " selected" : ""}>Deal</option></select></label><button class="btn teal"><span>Apply</span><i aria-hidden="true">→</i></button>${active ? `<a class="btn" href="/b/queue?run=${esc(runId)}"><span>Clear filters</span></a>` : ""}</div></form>
 <div class="fq">
 <nav class="panel fq-list" aria-label="Deals"><details class="fq-worklist" open><summary><h2>Deals</h2><span class="small muted">${shown.length} of ${all.length} items · ${action} need action</span></summary><ul>${list || `<li class="pad muted">No deals match these filters. <a href="/b/queue?run=${esc(runId)}">Clear filters</a>.</li>`}</ul></details></nav>
-<div id="panes" style="display:contents">${sel ? await bDealPanes(db, runId, sel, identity, logs) : ""}</div>
+<div id="panes" style="display:contents">${sel ? await bDealPanes(db, runId, sel, identity, logs, clef.get(sel.replace(/^deal:/, "")) ?? null) : ""}</div>
 </div>
 <script>
 { const list = document.querySelector('.fq-worklist'); const mobile = matchMedia('(max-width:820px)'); const keepOpen = () => { if (list && !mobile.matches) list.open = true; }; const revealSelected = () => document.querySelector('.fq-list a[aria-current]')?.scrollIntoView({ block: 'nearest' }); list?.addEventListener('toggle', keepOpen); mobile.addEventListener('change', keepOpen); requestAnimationFrame(revealSelected); document.addEventListener('htmx:afterRequest', (e) => { const a = e.detail.elt; if (!a.closest || !a.closest('.fq-list')) return; document.querySelectorAll('.fq-list a[aria-current]').forEach((x) => x.removeAttribute('aria-current')); a.setAttribute('aria-current', 'true'); revealSelected(); }); }

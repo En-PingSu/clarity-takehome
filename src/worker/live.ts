@@ -16,9 +16,10 @@
  *   5. the deal is one of the bundled world's deals and the prototype is one of
  *      LIVE_PROTOTYPES (400); for B, live B is on (LIVE_B_ENABLED, 403) and the seeded
  *      D1 clause index is present (503);
- *   6. this month's live spend (live runs here plus deal-sandbox runs in SANDBOX_DB, when that
- *      binding exists; an unmigrated SANDBOX_DB counts as no spend) plus this run's cap stays
- *      within MONTHLY_SPEND_CAP_USD (429); a spend that cannot be read refuses (503);
+ *   6. this month's live spend (live runs here, Clef's calls included, plus deal-sandbox runs in
+ *      SANDBOX_DB, when that binding exists; an unmigrated SANDBOX_DB counts as no spend) plus
+ *      this run's cap, plus Clef's largest possible call when a live B run asks Clef, stays within
+ *      MONTHLY_SPEND_CAP_USD (429); a spend that cannot be read refuses (503);
  *   7. the visitor (signed-in email, or a hash of the client IP without sign-in) has no
  *      other live run still in progress (409);
  *   8. one unit of today's live-run counter is taken, within DAILY_LIVE_RUN_LIMIT (429).
@@ -54,6 +55,8 @@ import { esc } from "../scorer/html.js";
 import { bundledWorld } from "../world/bundled.js";
 import type { World } from "../world/world.js";
 import { requestKey } from "./access.js";
+import { CLEF_MAX_CALL_USD, clefEnabled, clefSpendSince, recordClef, runClef, type ClefAi, type ClefOutcome } from "./clef.js";
+import { randomIds } from "../obs/recorder.js";
 import { alert, layout, linkBtn, meter, pageHead, pill } from "./ui.js";
 
 export interface DemoEnv {
@@ -71,6 +74,10 @@ export interface DemoEnv {
   LIVE_AUTH_FAIL_LIMIT?: string;
   DAILY_DEMO_WRITE_LIMIT?: string;
   DAILY_VISITOR_WRITE_LIMIT?: string;
+  /** Clef's kill switch: "false" turns the shadow second opinion off; unset or any other value leaves it on. */
+  CLEF_ENABLED?: string;
+  /** Workers AI binding, used only for Clef. Without it Clef is off. */
+  AI?: ClefAi;
   /** Optional Cloudflare AI Gateway Anthropic endpoint; empty uses Anthropic directly. */
   AI_GATEWAY_URL?: string;
   GIT_SHA?: string;
@@ -139,6 +146,8 @@ export interface LiveConfig {
   prototype: string | null;
   /** Whether live B runs are allowed (LIVE_B_ENABLED is not "false"). */
   b_enabled: boolean;
+  /** Whether a live B run also asks Clef for its shadow second opinion (CLEF_ENABLED is not "false" and AI is bound). */
+  clef_enabled: boolean;
   daily_limit: number;
   monthly_cap_usd: number;
   run_cap_usd: number;
@@ -159,7 +168,7 @@ export function liveConfig(env: DemoEnv): LiveConfig {
   else if (missing.length) off = `not set: ${missing.join(", ")}`;
   else if (daily === null || monthly === null || run === null || fails === null) off = "a cap (DAILY_LIVE_RUN_LIMIT, MONTHLY_SPEND_CAP_USD, RUN_SPEND_CAP_USD, LIVE_AUTH_FAIL_LIMIT) is not a number above 0";
   else if (!prototype) off = `LIVE_PROTOTYPE must be one of ${Object.keys(LIVE_PROTOTYPES).join(", ")}`;
-  return { on: off === null, off_reason: off, prototype, b_enabled, daily_limit: daily ?? 0, monthly_cap_usd: monthly ?? 0, run_cap_usd: run ?? 0, auth_fail_limit: fails ?? 0 };
+  return { on: off === null, off_reason: off, prototype, b_enabled, clef_enabled: clefEnabled(env), daily_limit: daily ?? 0, monthly_cap_usd: monthly ?? 0, run_cap_usd: run ?? 0, auth_fail_limit: fails ?? 0 };
 }
 
 /** Constant-time comparison: both sides are hashed to 32 bytes first, so neither length nor content leaks through timing. */
@@ -189,10 +198,10 @@ export async function verifyTurnstile(f: typeof fetch, secret: string, token: st
   }
 }
 
-/** Model spend of live runs (mode = 'live') since an ISO time. Recorded runs seeded for replay do not count. */
+/** Model spend of live runs (mode = 'live') since an ISO time, Clef's calls included. Recorded runs seeded for replay do not count. */
 export async function liveSpendSince(db: Db, sinceIso: string): Promise<number> {
   const r = await db.prepare(`SELECT COALESCE(SUM(m.cost_usd), 0) AS usd FROM model_calls m JOIN runs r ON r.run_id = m.run_id WHERE r.mode = 'live' AND m.ts >= ?`).bind(sinceIso).first<{ usd: number }>();
-  return Number(r?.usd ?? 0);
+  return Number(r?.usd ?? 0) + await clefSpendSince(db, sinceIso);
 }
 
 const monthStart = (day = utcDay()) => `${day.slice(0, 7)}-01T00:00:00.000Z`;
@@ -227,7 +236,7 @@ ${meter("Live spend this month", `$${spend.toFixed(4)} of $${cfg.monthly_cap_usd
 <li><b>Bot check.</b> The check's token is verified on the server before anything else.</li>
 <li><b>Passcode.</b> Compared in constant time; after ${cfg.auth_fail_limit} wrong passcodes in a day, live runs lock until the next UTC day.</li>
 <li><b>Caps.</b> This month's live spend plus this run's cap must stay within $${cfg.monthly_cap_usd}, and one of today's ${cfg.daily_limit} runs is taken.</li>
-<li><b>The run.</b> The agent reads the deal's record, documents, email thread and issuer policy, and records its findings and drafts, every call logged.</li>
+<li><b>The run.</b> The agent reads the deal's record, documents, email thread and issuer policy, and records its findings and drafts, every call logged.${cfg.clef_enabled && cfg.b_enabled ? " On a B run, a cheap second model (Clef) gives a second opinion in parallel, shown beside B's findings in the queue; it never skips or changes B's review." : ""}</li>
 <li><b>The trace.</b> You land on the run's trace; a B run also opens in the queue at <code>/b/queue?run=&lt;run id&gt;</code>.</li>
 </ol>`;
   const explain = (lede: string) => `<div class="stack" style="gap:18px">
@@ -333,6 +342,55 @@ export interface GateSpec<T extends GateTarget> {
   finish: (t: T, run: RunRecorder) => Promise<Response>;
   /** Called when the run throws; the error is then rethrown. */
   failed?: (t: T, error: unknown) => Promise<void>;
+  /** Spend set aside on top of run_cap_usd in step 6 for the resolved target (Clef's largest call, when the run asks Clef). */
+  reserve_usd?: (t: T) => number;
+  /**
+   * A shadow call started with the prototype and never awaited before it (Clef on a live run).
+   * It must not throw. Its result is recorded under the run's id once the prototype ends.
+   */
+  shadow?: (t: T) => ShadowCall | null;
+}
+
+/** A call that runs beside the prototype and never gates it. */
+export interface ShadowCall {
+  /** Set once the call has answered (or failed); until then the record is deferred. */
+  settled: boolean;
+  done: Promise<unknown>;
+  /** Writes the answer beside the run. Called once, after `done`. */
+  record: (runId: string) => Promise<void>;
+}
+
+/** The slice of the Workers ExecutionContext a gated run uses: finishing a shadow call's record after the response. */
+export interface WaitUntil { waitUntil(promise: Promise<unknown>): void }
+
+/** Clef on one deal of the bundled world, recorded in clef_labels of `db`. */
+export function clefShadow(env: DemoEnv, db: Db, world: World, dealId: string): ShadowCall {
+  let outcome: ClefOutcome | null = null;
+  const call: ShadowCall = {
+    settled: false,
+    done: runClef(env.AI!, world, dealId).then((o) => { outcome = o; call.settled = true; }),
+    record: async (runId) => { if (outcome) await recordClef(db, runId, dealId, outcome); },
+  };
+  return call;
+}
+
+/**
+ * Records a shadow call beside the run. Already answered: written now (one insert), so the pages
+ * show it when the trace opens. Still running: written in the background, never awaited. A failed
+ * write is logged and never fails the run.
+ */
+async function settleShadow(call: ShadowCall, runId: string | null, path: string, ctx?: WaitUntil): Promise<void> {
+  const write = async () => {
+    if (!runId) return;
+    try {
+      await call.record(runId);
+    } catch (e) {
+      console.log(JSON.stringify({ level: "error", path, error: `shadow record failed: ${String((e as Error).message)}` }));
+    }
+  };
+  if (call.settled) return write();
+  const later = call.done.then(write);
+  if (ctx) ctx.waitUntil(later);
 }
 
 /**
@@ -355,7 +413,7 @@ async function sandboxSpendSince(sdb: Db, since: string): Promise<number> {
 }
 
 /** The gate every route that can call a model goes through (steps in this file's header). `db` is the main database. */
-export async function gatedRun<T extends GateTarget>(req: Request, db: Db, env: DemoEnv, deps: LiveDeps, owner: string | undefined, spec: GateSpec<T>): Promise<Response> {
+export async function gatedRun<T extends GateTarget>(req: Request, db: Db, env: DemoEnv, deps: LiveDeps, owner: string | undefined, spec: GateSpec<T>, ctx?: WaitUntil): Promise<Response> {
   const cfg = liveConfig(env);
   if (spec.off !== null) return spec.refuse(503, spec.offMessage);
   const day = utcDay();
@@ -375,7 +433,7 @@ export async function gatedRun<T extends GateTarget>(req: Request, db: Db, env: 
   } catch {
     return spec.refuse(503, "This month's live spend could not be read, so no live run can start. Recorded runs still replay.");
   }
-  if (spent + spec.run_cap_usd > cfg.monthly_cap_usd) return spec.refuse(429, `This month's live spend ($${spent.toFixed(2)}) plus one run's cap would pass the $${cfg.monthly_cap_usd} monthly cap.`);
+  if (spent + spec.run_cap_usd + (spec.reserve_usd?.(target) ?? 0) > cfg.monthly_cap_usd) return spec.refuse(429, `This month's live spend ($${spent.toFixed(2)}) plus one run's cap would pass the $${cfg.monthly_cap_usd} monthly cap.`);
   const who = owner || `ip:${await requestKey(req)}`;
   const claimed = await claimLiveInFlight(db, who);
   if (claimed === null) return spec.refuse(409, "A live run you started is still running. It usually ends within a minute and opens its trace; start another one after that.");
@@ -386,17 +444,25 @@ export async function gatedRun<T extends GateTarget>(req: Request, db: Db, env: 
     const base = target.proto;
     const proto: Prototype = { ...base, budget: { ...base.budget, max_usd: Math.min(base.budget?.max_usd ?? Infinity, spec.run_cap_usd) } };
     await spec.started?.(target);
-    let run: RunRecorder;
+    // The shadow call starts with the prototype and never waits for it or holds it up.
+    const shadow = spec.shadow?.(target) ?? null;
+    let runId: string | null = null; // known once the prototype's run starts, so the shadow call is recorded even if the prototype throws
+    const ids = { ...randomIds, runId: (now: Date) => (runId = randomIds.runId(now)) };
     try {
-      run = await runPrototype(proto, {
-        world: target.world, recorder: new Recorder({ sinks: [new D1Sink(spec.sink)] }), entities: [target.entity], split: null,
-        git_sha: env.GIT_SHA?.trim() || "unknown", mode: "live", trigger: "http", client: deps.modelClient(env.ANTHROPIC_API_KEY!, env.AI_GATEWAY_URL?.trim() || undefined),
-      });
-    } catch (e) {
-      await spec.failed?.(target, e);
-      throw e;
+      let run: RunRecorder;
+      try {
+        run = await runPrototype(proto, {
+          world: target.world, recorder: new Recorder({ sinks: [new D1Sink(spec.sink)], ids }), entities: [target.entity], split: null,
+          git_sha: env.GIT_SHA?.trim() || "unknown", mode: "live", trigger: "http", client: deps.modelClient(env.ANTHROPIC_API_KEY!, env.AI_GATEWAY_URL?.trim() || undefined),
+        });
+      } catch (e) {
+        await spec.failed?.(target, e);
+        throw e;
+      }
+      return await spec.finish(target, run);
+    } finally {
+      if (shadow) await settleShadow(shadow, runId, new URL(req.url).pathname, ctx);
     }
-    return await spec.finish(target, run);
   } finally {
     try {
       await releaseLiveInFlight(db, who, claimed);
@@ -406,8 +472,13 @@ export async function gatedRun<T extends GateTarget>(req: Request, db: Db, env: 
   }
 }
 
-/** `owner` is the signed-in email; without one (sign-in not configured) a hash of the client IP stands in. */
-export async function liveRun(req: Request, db: Db, env: DemoEnv, deps: LiveDeps, owner?: string): Promise<Response> {
+/**
+ * `owner` is the signed-in email; without one (sign-in not configured) a hash of the client IP stands in.
+ * Clef (clef.ts) runs beside live B runs only, as a shadow second opinion, unless CLEF_ENABLED is
+ * "false" or the AI binding is missing; it never gates the run, and its outcome (a failure or timeout
+ * too) is recorded in clef_labels. A runs and the deal sandbox do not ask Clef or reserve spend for it.
+ */
+export async function liveRun(req: Request, db: Db, env: DemoEnv, deps: LiveDeps, owner?: string, ctx?: WaitUntil): Promise<Response> {
   const cfg = liveConfig(env);
   return gatedRun(req, db, env, deps, owner, {
     off: cfg.off_reason, offMessage: "Live runs are off on this deployment. Recorded runs still replay.", refuse,
@@ -420,12 +491,14 @@ export async function liveRun(req: Request, db: Db, env: DemoEnv, deps: LiveDeps
       if (!make) return refuse(400, "Unknown prototype.");
       if (protoId === LIVE_B_ID && !cfg.b_enabled) return refuse(403, "Live B is switched off on this deployment; recorded B runs still replay.");
       if (make === liveB && !(await bIndexSeeded(db, world))) return refuse(503, "The demo database is not seeded: B's clause index (policy_sections) is missing. Run the seed (docs/deploy.md step 2.5).");
-      return { world, entity: `deal:${dealId}`, proto: make(db) };
+      return { world, entity: `deal:${dealId}`, proto: make(db), clef: cfg.clef_enabled && make === liveB };
     },
     consume: async () => (await tryConsumeDaily(db, LIVE_COUNTER, cfg.daily_limit)) === null ? refuse(429, `Today's ${cfg.daily_limit} live runs are used up. Recorded runs still replay.`) : null,
     sink: db, run_cap_usd: cfg.run_cap_usd,
+    reserve_usd: (t) => (t.clef ? CLEF_MAX_CALL_USD : 0),
+    shadow: (t) => (t.clef ? clefShadow(env, db, t.world, t.entity.replace(/^deal:/, "")) : null),
     finish: async (_t, run) => new Response(null, { status: 303, headers: { location: `/runs/${run.run_id}`, "cache-control": "no-store" } }),
-  });
+  }, ctx);
 }
 
 /** Visitor writes (decisions, overrides, resets) in demo mode take one unit of the visitor's daily budget, then of the demo-wide one. */
