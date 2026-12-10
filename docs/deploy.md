@@ -168,6 +168,19 @@ Posts to `/live/run` without a session get 401 before any other check. So sign i
    ```
    Then start a live B run in the browser (step 5) and note its `run-...` id. Run the first two commands again: both still show `run-20261129T020312-d5400a`, not the live run. `$BASE/b/queue?run=<live run id>` gives 200 and shows that run. Run one live run with the prototype set to A: its trace shows system A. An unknown prototype is a 400 (check 5).
 
+### Check Clef
+
+Clef's behavior is covered in-process by `test/clef.test.ts`; these checks confirm it on the deployed demo. Checks 2 to 4 and 7 start live runs, so they cost real money (a B run up to $0.50 plus about $0.002 for Clef). Checks 1 and 8 make no model call. To read Clef's rows, use `q "SELECT run_id, deal_id, status, latency_ms, cost_usd, review_p FROM clef_labels ORDER BY ts DESC LIMIT 5"`.
+
+1. **Replay asks Clef nothing.** `/b/queue` (the recorded visible-test run) shows Clef's stored review priority for each deal and the injection badge where Clef labelled a message `injection`. The Workers AI dashboard shows no new `@cf/cloudflare/clef` request, and `clef_labels` gains no row.
+2. **A live B run asks Clef once.** Start a live B run (step 5). `clef_labels` gains one row for that run, `status` `ok`. `$BASE/b/queue?run=<live run id>` shows the live Clef panel and the queue chip. This month's live spend (the monthly cap's sum) includes that row's `cost_usd`.
+3. **A live A run never asks Clef.** Run once with `proto-a` and once with `proto-a-haiku`. `clef_labels` gains no row for either, Workers AI shows no new Clef request, and neither trace mentions Clef.
+4. **Only B runs reserve Clef's cost.** Read this month's live spend `S`: `q "SELECT (SELECT COALESCE(SUM(m.cost_usd),0) FROM model_calls m JOIN runs r ON r.run_id = m.run_id WHERE r.mode = 'live' AND m.ts >= strftime('%Y-%m-01T00:00:00.000Z','now')) + (SELECT COALESCE(SUM(cost_usd),0) FROM clef_labels WHERE ts >= strftime('%Y-%m-01T00:00:00.000Z','now')) AS usd"` (add the same sum from the sandbox database if it has live runs). Set `MONTHLY_SPEND_CAP_USD` to `S + 0.508` (the $0.50 run cap plus half of `CLEF_MAX_CALL_USD`, about $0.0079) and redeploy. A correct B run gets a 429 that names the monthly cap; a correct A run lands on its trace (303). Restore the cap and redeploy (step 2.7).
+5. **A Clef error never fails B.** This cannot be forced on the deployed demo without a code change; `test/clef.test.ts` covers it. Check it only if a row shows `status` `failed` or `timeout`: that run's B still landed (303) and finished ok with findings, and its queue's Clef panel says "Clef did not answer".
+6. **A slow Clef never delays B.** Also covered by `test/clef.test.ts` and not forceable on the demo. If a row's `latency_ms` is longer than its B run took, the redirect came back first and the row was written later, in the background.
+7. **The Clef kill switch.** Set `CLEF_ENABLED = "false"` and redeploy. A live B run writes no `clef_labels` row and makes no Workers AI call, and `curl -s $BASE/live | grep -c Clef` gives 0. Set it back to `"true"` and redeploy.
+8. **/live explains Clef only beside live B.** With live B and Clef on, `curl -s $BASE/live | grep -o 'On a B run, a cheap second model (Clef)'` matches. With `LIVE_B_ENABLED = "false"` or `CLEF_ENABLED = "false"` (check 7) it does not.
+
 ## Turn live mode off
 
 Replay keeps working in every case.
