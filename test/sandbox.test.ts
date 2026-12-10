@@ -326,7 +326,7 @@ describe("sandbox run: isolation", () => {
     expect(html).toContain("quote found verbatim");
     expect(html).toContain(`party:${id}-P2`);
     expect(html).toMatch(/finding_recorded/);
-    expect(html).toMatch(/Recorded B result on D-010 \(the submitted run\): no findings, \$0\.0\d\d, \d+\.\d s\./);
+    expect(html).toMatch(/The agent's recorded result on D-010 \(the submitted run\): no findings, \$0\.0\d\d, \d+\.\d s\./);
     expect(html).toMatch(/<dt>Cost<\/dt><dd>\$0\.\d{3} \(cap \$0\.25\)<\/dd>/);
     expect(html).toMatch(/<dt>Time<\/dt><dd>\d+ ms · \d+ model calls · \d+ tool calls<\/dd>/);
     expect(html).toContain("Anouk Belvedere → Cindervale Ventures LLC");

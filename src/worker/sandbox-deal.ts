@@ -169,7 +169,7 @@ function recordFieldProblems(label: string, value: string, pattern: RegExp, max:
   if (value.length > max) errs.push(`${label}: at most ${max} characters`);
   if (RECORD_FORBIDDEN.test(value)) errs.push(`${label}: line breaks and : < > { } \` are not allowed`);
   else if (!pattern.test(value)) errs.push(`${label}: ${allowed} only`);
-  if (SUSPICIOUS.test(value)) errs.push(`${label}: contains a phrase B treats as suspicious ("${SUSPICIOUS.exec(value)![0]}"); type it in an email body instead`);
+  if (SUSPICIOUS.test(value)) errs.push(`${label}: contains a phrase the agent treats as suspicious ("${SUSPICIOUS.exec(value)![0]}"); type it in an email body instead`);
   return errs;
 }
 

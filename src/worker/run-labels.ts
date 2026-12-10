@@ -19,18 +19,29 @@ const HOLDOUTS: Record<string, string> = {
 /** SQL column for a `runs r` query: the holdout scorecard that lists the run, if any. */
 export const SOURCE_SET_SQL = `(SELECT s.name FROM scorecards s WHERE s.name IN (${Object.keys(HOLDOUTS).map((n) => `'${n}'`).join(", ")}) AND instr(s.json, r.run_id) > 0 ORDER BY s.name LIMIT 1) AS source_set`;
 
+/**
+ * Display names for the systems: the submitted system is the Deal Monitor agent, and every
+ * other system is named by what it is and marked as a comparison or a separate experiment.
+ * Raw system ids ("B", "A-haiku", ...) stay in the database, eval files and URLs.
+ */
+const SYSTEM_NAMES: Record<string, string> = {
+  "b": "Deal Monitor agent (submitted)",
+  "b-mock": "Deal Monitor agent · mock check (scripted, no model calls)",
+  "a": "Agent without policy search (comparison)",
+  "a-haiku": "Agent without policy search, Haiku (comparison)",
+  "a-mock": "Agent without policy search · mock check (scripted, no model calls)",
+  "c": "Compliance reviewer (separate experiment)",
+  "c-mock": "Compliance reviewer · mock check (scripted, no model calls)",
+  "c-triage": "Compliance reviewer, triage variant (separate experiment)",
+  "baseline": "Rules only, no model (comparison)",
+};
+
 export const agentName = (system: string) => {
-  switch (system) {
-    case "B": return "B · Deal monitor";
-    case "B-mock": return "B · Mock check (scripted, no model calls)";
-    case "A": return "A · Comparison (no policy search)";
-    case "A-HAIKU": return "A · Comparison (Claude Haiku 5.5)";
-    case "C": return "C · Compliance reviewer (rep messages)";
-    case "C-MOCK": return "C · Mock check (scripted, no model calls)";
-    case "C-TRIAGE": return "C · Triage variant";
-    case "baseline": return "Rules baseline";
-    default: return system;
-  }
+  const key = system.toLowerCase();
+  if (SYSTEM_NAMES[key]) return SYSTEM_NAMES[key];
+  // Ablations of the submitted agent (B-refl, B-noise4, ...) recorded during evaluation.
+  if (key.startsWith("b-")) return `Deal Monitor agent, ablation ${system.slice(2)} (comparison)`;
+  return system;
 };
 
 export function splitName(run: Pick<RunIdentity, "split" | "source_set">): string {

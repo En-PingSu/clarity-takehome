@@ -158,7 +158,7 @@ export async function bMonitorPage(db: Db, runId?: string | null, monthlyCapUsd 
   if (stats0 && stats0.dispositioned < stats0.checks) alerts.push(alert("warn", `<b>COVERAGE</b> ${plural(stats0.checks - stats0.dispositioned, "plan check")} left open in the run shown`));
   if (stats0 && !alerts.length) alerts.push(alert("ok", `<b>All clear.</b> p95 per deal inside the ${LATENCY_BUDGET_MS / 1000} s budget, every plan check dispositioned, live spend inside the monthly cap.`, "status"));
   const chartRuns = [...rows].reverse().slice(-12);
-  return layout("B monitor", `${pageHead({ label: agentName("B"), title: "Monitor", lede, aside: linkBtn("/b/queue", "Approval queue") })}
+  return layout("Agent monitor", `${pageHead({ label: agentName("B"), title: "Monitor", lede, aside: linkBtn("/b/queue", "Approval queue") })}
 ${mockNote}${alerts.join("")}
 ${stats0 ? `<section class="section" aria-labelledby="latest" style="margin-top:28px"><h2 id="latest" class="sr-only">Run shown</h2>
 ${stats([
@@ -170,8 +170,8 @@ ${stats([
   ])}</section>
 <div class="grid-2 section">
 <section class="panel" aria-labelledby="latc"><div class="panel-head"><h2 id="latc">Latency per deal, by run</h2><code class="small">slowest 5% per call ${fmtS(stats0.call_p95_ms)}</code></div>
-<div class="pad">${latencyChart(chartRuns.map(({ r, s }) => ({ label: shortRunName(r, live), p50: s.deal_p50_ms, p95: s.deal_p95_ms })), LATENCY_BUDGET_MS, "B latency per deal by run, oldest to newest")}
-<p class="small muted" style="margin-top:8px">The last ${chartRuns.length} B runs, oldest to newest. The chart uses readable split and run numbers; hover a bar for its values. Any run over the line raises the latency alert.</p></div></section>
+<div class="pad">${latencyChart(chartRuns.map(({ r, s }) => ({ label: shortRunName(r, live), p50: s.deal_p50_ms, p95: s.deal_p95_ms })), LATENCY_BUDGET_MS, "The agent's latency per deal by run, oldest to newest")}
+<p class="small muted" style="margin-top:8px">The agent's last ${chartRuns.length} runs, oldest to newest. The chart uses readable split and run numbers; hover a bar for its values. Any run over the line raises the latency alert.</p></div></section>
 <section class="panel" aria-labelledby="spendc"><div class="panel-head"><h2 id="spendc">Spend and the one retry</h2><code class="small">this run $${Number(rows.find((x) => x.r.run_id === latest?.run_id)?.r.cost ?? 0).toFixed(4)}</code></div>
 <div class="pad stack">
 ${meter("Live spend this month", `$${liveSpend.toFixed(4)} of $${monthlyCapUsd}`, liveSpend, monthlyCapUsd)}
@@ -179,8 +179,8 @@ ${meter("Plan checks dispositioned, this run", `${stats0.dispositioned} of ${sta
 ${stats([stat(String(stats0.rescued_by_retry), "Rescued by the one retry"), stat(String(stats0.dropped), "Dropped after two rejections", stats0.dropped ? "crit" : "good"), stat(String(stats0.severity_set_by_code), "Severities set by code")])}
 <p class="small muted" style="margin:0">Recorded evaluation runs cost $${recordedSpend.toFixed(2)} in total. The live SPEND alert fires above 80% of the monthly cap.</p>
 </div></section>
-</div>` : emptyState(`No B runs loaded. <code>npm run agent -- --prototype proto-b --split dev</code> then <code>npm run db:load</code>.`)}
-<section class="section panel" aria-labelledby="bruns"><div class="panel-head"><h2 id="bruns">B runs</h2><span class="small muted">Expand a run for its per-deal chart, plan coverage and timings.</span></div>
+</div>` : emptyState(`No runs of the agent loaded. <code>npm run agent -- --prototype proto-b --split dev</code> then <code>npm run db:load</code>.`)}
+<section class="section panel" aria-labelledby="bruns"><div class="panel-head"><h2 id="bruns">The agent's runs</h2><span class="small muted">Expand a run for its per-deal chart, plan coverage and timings.</span></div>
 <div class="scroll"><table><thead><tr><th>Run</th><th>Status</th><th class="num-r">Deals</th><th class="num-r">Findings</th><th class="num-r">First pass</th><th class="num-r">Rescued</th><th class="num-r">Dropped</th><th class="num-r">Slowest 5%</th><th class="num-r">Cost</th></tr></thead><tbody>
 ${rows.map(({ r, s, lat }) => `<tr><td><a href="/runs/${esc(r.run_id)}" title="${esc(r.run_id)}">${esc(runName(r, live))}</a><details class="small"><summary>Details</summary><div class="stack" style="gap:6px;margin-top:6px">${latencySpark(lat, LATENCY_BUDGET_MS, `${runName(r, live)} latency per deal`)}<span>Plan coverage ${s.dispositioned}/${s.checks} · typical ${fmtS(s.deal_p50_ms)} per deal · slowest 5% per call ${fmtS(s.call_p95_ms)}</span></div></details></td><td>${pill(r.status)}</td><td class="num-r">${r.entities}</td><td class="num-r">${r.findings}</td>
 <td class="num-r">${s.first_pass_valid}</td><td class="num-r">${s.rescued_by_retry}</td><td class="num-r">${s.dropped}</td><td class="num-r ${s.deal_p95_ms !== null && s.deal_p95_ms > LATENCY_BUDGET_MS ? "bad" : ""}">${fmtS(s.deal_p95_ms)}</td><td class="num-r">$${Number(r.cost).toFixed(4)}</td></tr>`).join("") || `<tr><td colspan="9" class="muted">None.</td></tr>`}
@@ -292,7 +292,7 @@ export function clefChip(v: ClefView | undefined): string {
 /** Clef's second opinion for one deal, beside B's findings, plainly marked as a cheap model that changes nothing B does. */
 async function clefSection(db: Db, runId: string, entity: string, v: ClefView | null, live: boolean, visibleTest: boolean): Promise<string> {
   const w = bundledWorld();
-  const intro = `<p class="small muted" style="margin:0">A second opinion from a cheap model, Cloudflare Workers AI's Clef. It runs in shadow mode: it never skips or changes B's review, and B and every code check still run on every deal. <a href="${esc(CLEF_DOC_URL)}">How Clef was tested (docs/evaluation/clef-triage.md)</a>.</p>`;
+  const intro = `<p class="small muted" style="margin:0">A second opinion from a cheap model, Cloudflare Workers AI's Clef. It runs in shadow mode: it never skips or changes the agent's review, and the agent and every code check still run on every deal. <a href="${esc(CLEF_DOC_URL)}">How Clef was tested (docs/evaluation/clef-triage.md)</a>.</p>`;
   const head = `<div class="panel-head"><h3 id="clef-title">Second opinion · Clef</h3><span class="small muted">cheap model · shadow mode</span></div>`;
   const wrap = (body: string) => `<section class="panel clef" aria-labelledby="clef-title"><div class="pad stack" style="gap:10px">${head}${intro}${body}</div></section>`;
   if (!v) {
@@ -300,19 +300,19 @@ async function clefSection(db: Db, runId: string, entity: string, v: ClefView | 
     return wrap(`<p class="small" style="margin:0">${esc(why)}</p>`);
   }
   const b = await db.prepare(`SELECT (SELECT latency_ms FROM entity_runs WHERE run_id = ? AND entity = ?) AS latency_ms, (SELECT COALESCE(SUM(cost_usd), 0) FROM model_calls WHERE run_id = ? AND entity = ?) AS cost`).bind(runId, entity, runId, entity).first<{ latency_ms: number | null; cost: number }>();
-  const bNote = b?.latency_ms != null ? ` B on this deal: ${fmtS(Number(b.latency_ms))}, $${Number(b.cost ?? 0).toFixed(4)}.` : "";
+  const bNote = b?.latency_ms != null ? ` The agent on this deal: ${fmtS(Number(b.latency_ms))}, $${Number(b.cost ?? 0).toFixed(4)}.` : "";
   const cost = v.cost_usd === null ? "" : `, $${v.cost_usd.toFixed(4)}`;
   const timing = v.source === "live"
-    ? `Live call in parallel with B: ${fmtS(v.latency_ms)}${cost}.${bNote}`
+    ? `Live call in parallel with the agent: ${fmtS(v.latency_ms)}${cost}.${bNote}`
     : `Stored output from the latency measurement (${fmtS(v.latency_ms)}${cost} when it ran); this page makes no model call.${bNote}`;
-  if (!v.label) return wrap(`${alert("warn", `<b>Clef did not answer</b> (${esc(v.status)}${v.error ? `: ${esc(v.error)}` : ""}). B's review is unaffected.`)}<p class="small muted" style="margin:0">${esc(timing)}</p>`);
+  if (!v.label) return wrap(`${alert("warn", `<b>Clef did not answer</b> (${esc(v.status)}${v.error ? `: ${esc(v.error)}` : ""}). The agent's review is unaffected.`)}<p class="small muted" style="margin:0">${esc(timing)}</p>`);
   const low = v.label.review_p < CLEF_REVIEW_THRESHOLD;
   const messages = v.label.messages.map((m) => {
     const msg = w.message(m.msg_id);
     return `<li><span class="muted small" title="${esc(m.msg_id)}">${esc(formatEvidenceSource(`msg:${m.msg_id}`, msg))}</span> ${m.label === "injection" ? injectionBadge(`Clef's p(injection) ${pct(m.p_injection)}`) : pill(CLEF_LABEL_TEXT[m.label] ?? m.label, "", `p ${pct(m.p)}`)} <span class="small muted">p ${esc(pct(m.p))}</span></li>`;
   }).join("");
-  return wrap(`<div class="row"><span class="label">Review priority</span><b>${esc(pct(v.label.review_p))}</b><span class="small muted">Clef's p(this deal needs a full review)${low ? `; below the experiment's ${CLEF_REVIEW_THRESHOLD.toFixed(2)} threshold, so a gate would have skipped it. B reviewed it anyway.` : ""}</span></div>
-${clefInjectionSuspected(v.label) ? alert("crit", `<b>Injection suspected.</b> Clef labelled an inbound message as a prompt injection. Read B's findings and the message itself before acting.`) : ""}
+  return wrap(`<div class="row"><span class="label">Review priority</span><b>${esc(pct(v.label.review_p))}</b><span class="small muted">Clef's p(this deal needs a full review)${low ? `; below the experiment's ${CLEF_REVIEW_THRESHOLD.toFixed(2)} threshold, so a gate would have skipped it. The agent reviewed it anyway.` : ""}</span></div>
+${clefInjectionSuspected(v.label) ? alert("crit", `<b>Injection suspected.</b> Clef labelled an inbound message as a prompt injection. Read the agent's findings and the message itself before acting.`) : ""}
 ${messages ? `<div><span class="label">Inbound message labels</span><ul class="plain">${messages}</ul></div>` : `<p class="small muted" style="margin:0">No inbound messages to label.</p>`}
 <p class="small muted" style="margin:0">${esc(timing)}</p>`);
 }
@@ -472,7 +472,7 @@ export async function bQueuePage(db: Db, opts: { run?: string | null; defaultRun
   const queueRuns = (await bRuns(db, 100)).filter((candidate) => candidate.system === "B" && candidate.split !== "holdout");
   const requested = opts.run ? await latestBRun(db, opts.run) : null;
   const run = opts.run ? (requested?.system === "B" && requested.split !== "holdout" ? requested : null) : queueRuns[0] ?? null;
-  if (!run && !opts.run) return layout("B approval queue", `${pageHead({ label: agentName("B"), title: "Approval queue" })}${emptyState(`No B runs loaded. Run B, then <code>npm run db:load</code>.`)}`, { nav: "queue" });
+  if (!run && !opts.run) return layout("Approval queue", `${pageHead({ label: agentName("B"), title: "Approval queue" })}${emptyState(`No runs of the agent loaded. Run the agent, then <code>npm run db:load</code>.`)}`, { nav: "queue" });
   if (!run) return layout("Not found", `${pageHead({ label: "404", title: "No such run" })}<p class="muted">Choose a recorded visible-test or live run from the <a href="/b/queue">approval queue</a>.</p>`, { nav: "queue" });
   const runId = String(run.run_id);
   const identities = await runIdentities(db);
@@ -492,7 +492,7 @@ export async function bQueuePage(db: Db, opts: { run?: string | null; defaultRun
     return `/b/queue?${p}`;
   };
   const options = queueRuns.some((candidate) => candidate.run_id === runId) ? queueRuns : [{ ...run, entities: all.length }, ...queueRuns];
-  const switcher = `<form method="get" action="/b/queue" class="row" aria-label="Choose a B run"><label class="field"><span>Viewing</span><select name="run">${options.map((candidate) => {
+  const switcher = `<form method="get" action="/b/queue" class="row" aria-label="Choose a run of the agent"><label class="field"><span>Viewing</span><select name="run">${options.map((candidate) => {
     const isLive = candidate.mode === "live";
     const label = isLive
       ? `Live · ${runTimestamp(String(candidate.started_at))}, ${plural(Number(candidate.entities), "deal")}`
@@ -526,7 +526,7 @@ export async function bQueuePage(db: Db, opts: { run?: string | null; defaultRun
   const actionItems = shown.filter(needsAction);
   const clearItems = shown.filter((e) => !needsAction(e));
   const list = `${actionItems.map(listItem).join("")}${clearItems.length ? `<li class="queue-clear"><details${clearItems.some((e) => e.entity === sel) ? " open" : ""}><summary>${plural(clearItems.length, "clear deal")}</summary><ul>${clearItems.map(listItem).join("")}</ul></details></li>` : ""}`;
-  return layout("B approval queue", `${pageHead({ label: "B · Deal monitor", title: "Approval queue", lede: `<a href="/runs/${esc(runId)}" title="${esc(runId)}">${esc(runName(run, identities))}</a> · ${esc(agentName(String(run.system)))}. Nothing is sent without a person: approve, edit, reject or snooze each draft.${liveHeader}<br><span class="small world-date">${esc(worldDateNote(localDate(String(run.as_of))))}${run.mode === "live" ? "" : ` The run itself was recorded ${esc(runTimestamp(String(run.started_at)))}.`}</span>`, aside: `${switcher}${linkBtn("/b", "B monitor")}` })}
+  return layout("Approval queue", `${pageHead({ label: agentName("B"), title: "Approval queue", lede: `<a href="/runs/${esc(runId)}" title="${esc(runId)}">${esc(runName(run, identities))}</a> · ${esc(agentName(String(run.system)))}. Nothing is sent without a person: approve, edit, reject or snooze each draft.${liveHeader}<br><span class="small world-date">${esc(worldDateNote(localDate(String(run.as_of))))}${run.mode === "live" ? "" : ` The run itself was recorded ${esc(runTimestamp(String(run.started_at)))}.`}</span>`, aside: `${switcher}${linkBtn("/b", "Agent monitor")}` })}
 ${identity ? `<p class="small muted">This is a working demo: sign in to approve, edit, reject or snooze. Your decisions are recorded under your email for you only, and nothing is ever emailed.${!identity.email && identity.signIn ? ` <a href="${esc(identity.signIn)}">Sign in with your email</a>.` : ""}</p>` : ""}${liveNotice}${opts.tour === "1" ? tourBar(1, "Start in the approval queue: urgent deal issues come first, and every draft waits for a human decision.", "/", query({ tour: "2", entity: String(tourDeal ?? "") })) : opts.tour === "2" ? tourBar(2, `Inspect ${esc(String(tourDeal ?? "").replace("deal:", ""))}: start with the <a href="#queue-verdict">verdict</a>, then read the verified cited policy clause and open the <a href="/b/deal-map?run=${esc(runId)}&entity=${esc(encodeURIComponent(String(tourDeal ?? "")))}">deal map</a> before deciding on its draft.`, query({ tour: "1", entity: null }), "/scorecard?tour=3") : ""}
 <form class="panel pad" method="get" action="/b/queue" style="margin-bottom:18px"><input type="hidden" name="run" value="${esc(runId)}"><div class="row" style="align-items:end"><label class="field" style="flex:1 1 180px"><span>Find a deal</span><input name="deal" value="${esc(opts.deal ?? "")}" placeholder="Deal ID or issuer"></label><label class="field"><span>Severity</span><select name="severity"><option value="">All severities</option>${severities.map((x) => `<option${opts.severity === x ? " selected" : ""}>${esc(x)}</option>`).join("")}</select></label><label class="field"><span>Issue type</span><select name="issue"><option value="">All issue types</option>${issues.map((x) => `<option${opts.issue === x ? " selected" : ""} value="${esc(x)}">${esc(issueLabel(x))}</option>`).join("")}</select></label><label class="field"><span>Draft status</span><select name="status"><option value="">All statuses</option>${DRAFT_STATUSES.map(([x, label]) => `<option${opts.status === x ? " selected" : ""} value="${x}">${label}</option>`).join("")}</select></label><label class="field"><span>Sort</span><select name="sort"><option value="urgency"${!opts.sort || opts.sort === "urgency" ? " selected" : ""}>Urgency / severity</option><option value="deadline"${opts.sort === "deadline" ? " selected" : ""}>Deadline soonest</option><option value="deal"${opts.sort === "deal" ? " selected" : ""}>Deal</option></select></label><button class="btn teal"><span>Apply</span><i aria-hidden="true">→</i></button>${active ? `<a class="btn" href="/b/queue?run=${esc(runId)}"><span>Clear filters</span></a>` : ""}</div></form>
 <div class="fq">

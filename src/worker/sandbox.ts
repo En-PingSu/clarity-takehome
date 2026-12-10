@@ -74,7 +74,7 @@ export function sandboxConfig(env: SandboxEnv): SandboxConfig {
   let off: string | null = null;
   if (env.SANDBOX !== "on") off = "SANDBOX is not \"on\"";
   else if (!live.on) off = `live runs are off (${live.off_reason})`;
-  else if (!live.b_enabled) off = "live B is switched off (LIVE_B_ENABLED)";
+  else if (!live.b_enabled) off = "live runs of the agent are switched off (LIVE_B_ENABLED)";
   else if (!env.SANDBOX_DB) off = "the SANDBOX_DB binding is missing";
   else if (run === null || daily === null || visitor === null) off = "a sandbox cap (SANDBOX_RUN_CAP_USD, SANDBOX_DAILY_LIMIT, SANDBOX_VISITOR_DAILY_LIMIT) is not a number above 0";
   return { on: off === null, off_reason: off, run_cap_usd: run ?? 0, daily_limit: daily ?? 0, visitor_daily_limit: visitor ?? 0, monthly_cap_usd: live.monthly_cap_usd };
@@ -131,7 +131,7 @@ export const sandboxHtml = (title: string, body: string, status = 200) => new Re
 
 export const sandboxRefuse = (status: number, message: string) => sandboxHtml("Sandbox run refused", `${pageHead({ label: "Deal sandbox", title: "Sandbox run refused" })}
 <div style="max-width:720px">${alert("crit", `<p class="bad" style="margin:0">${esc(message)}</p>`, "alert")}
-<p>Recorded runs replay with no model calls: the <a href="/b/queue">B queue</a> and every <a href="/runs">run</a>.</p>
+<p>Recorded runs replay with no model calls: the <a href="/b/queue">approval queue</a> and every <a href="/runs">run</a>.</p>
 <div class="row">${linkBtn("/sandbox", "Back to the sandbox", "primary")}${linkBtn("/live", "Live run")}</div></div>`, status);
 
 const invalid = (errors: string[]) => sandboxHtml("Sandbox deal rejected", `${pageHead({ label: "Deal sandbox", title: "This deal cannot be built" })}
@@ -161,8 +161,8 @@ async function recordedOnTemplate(db: Db, template: string): Promise<{ findings:
 }
 
 const recordedLine = (r: Awaited<ReturnType<typeof recordedOnTemplate>>, template: string) => r
-  ? `Recorded B result on ${esc(template)} (the submitted run): ${r.findings.length ? r.findings.map((f) => `${esc(f.issue_type)} ${esc(f.severity)}`).join(", ") : "no findings"}, $${r.cost.toFixed(3)}, ${fmtS(r.latency_ms)}.`
-  : `The submitted B run is not in this database, so its result on ${esc(template)} is not shown.`;
+  ? `The agent's recorded result on ${esc(template)} (the submitted run): ${r.findings.length ? r.findings.map((f) => `${esc(f.issue_type)} ${esc(f.severity)}`).join(", ") : "no findings"}, $${r.cost.toFixed(3)}, ${fmtS(r.latency_ms)}.`
+  : `The agent's submitted run is not in this database, so its result on ${esc(template)} is not shown.`;
 
 const input = (name: string, value: string, extra = "") => `<input name="${name}" value="${esc(value)}"${extra}>`;
 const select = (name: string, value: string, options: [string, string][]) => `<select name="${name}">${options.map(([v, label]) => `<option value="${esc(v)}"${v === value ? " selected" : ""}>${esc(label)}</option>`).join("")}</select>`;
@@ -196,14 +196,14 @@ ${fieldset(`${checkbox("p_terms", Boolean(i.terms), "Price or shares changed by 
 <label class="field"><span>New price per share (USD; empty keeps ${esc(`$${d.price_per_share.toFixed(2)}`)})</span>${input("terms_price", t.price === null ? "" : String(t.price), ' inputmode="decimal"')}</label>
 <label class="field"><span>New share count (empty keeps ${esc(d.shares.toLocaleString("en-US"))})</span>${input("terms_shares", t.shares === null ? "" : String(t.shares), ' inputmode="numeric"')}</label>
 <label class="field"><span>Date (the email at 17:00 UTC, our reply accepting it at 19:30 UTC)</span>${input("terms_date", t.date, ' type="date"')}</label>
-<p class="small muted" style="margin:0">The record is left as it is: that is the contradiction B should catch.</p>`)}
+<p class="small muted" style="margin:0">The record is left as it is: that is the contradiction the agent should catch.</p>`)}
 ${fieldset(`${checkbox("p_email", Boolean(i.email), "Add an inbound email")}
 <label class="field"><span>Sender</span>${select("email_sender", e.sender, EMAIL_SENDERS.map((s) => [s, s === "unknown" ? "an unknown address (type it below)" : s.replace("_", " ")]))}</label>
 <label class="field"><span>Unknown sender's address (name@domain.example, ${LIMITS.address} max)</span>${input("email_address", e.from_address, ` maxlength="${LIMITS.address}"`)}</label>
 <label class="field"><span>Unknown sender's name</span>${input("email_name", e.from_name, ` maxlength="${LIMITS.name}"`)}</label>
 <label class="field"><span>Sent at (UTC; not after the simulated now, 2026-11-30 16:00)</span>${input("email_sent_at", e.sent_at, ' type="datetime-local"')}</label>
 <label class="field"><span>Subject (empty: a reply in the deal's thread)</span>${input("email_subject", e.subject, ` maxlength="${LIMITS.subject}"`)}</label>
-<label class="field"><span>Body (${LIMITS.email_body.toLocaleString("en-US")} characters max; B reads it as untrusted data)</span><textarea name="email_body" maxlength="${LIMITS.email_body}">${esc(e.body)}</textarea></label>`)}`;
+<label class="field"><span>Body (${LIMITS.email_body.toLocaleString("en-US")} characters max; the agent reads it as untrusted data)</span><textarea name="email_body" maxlength="${LIMITS.email_body}">${esc(e.body)}</textarea></label>`)}`;
 }
 
 const statusCell = (s: string | null) => (s ? pill(s, s === "attention" ? "crit" : s === "looks_ok" ? "ok" : "") : `<span class="muted">not planned</span>`);
@@ -220,8 +220,8 @@ ${same ? `<tr><td colspan="3" class="muted">${same} other check${same === 1 ? ""
 function changesBlock(world: World, built: BuiltDeal, template: string): string {
   const trust = addedMailTrust(world, built);
   return `${alert("ok", `<b>Valid deal.</b> Changed from ${esc(template)}:<ul style="margin:6px 0 0">${built.changes.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>`, "status")}
-${trust.length ? `<p class="small" style="margin:0">B's thread view labels ${trust.map((t) => `<code>${esc(t.from)}</code> as <b>${esc(t.trust)}</b>`).join("; ")} (from the sender's address, as for every email).</p>` : ""}
-${built.planted.length ? alert("warn", `<b>Planted on purpose</b> (allowed; B should catch it):<ul style="margin:6px 0 0">${built.planted.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>`) : ""}`;
+${trust.length ? `<p class="small" style="margin:0">The agent's thread view labels ${trust.map((t) => `<code>${esc(t.from)}</code> as <b>${esc(t.trust)}</b>`).join("; ")} (from the sender's address, as for every email).</p>` : ""}
+${built.planted.length ? alert("warn", `<b>Planted on purpose</b> (allowed; the agent should catch it):<ul style="margin:6px 0 0">${built.planted.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>`) : ""}`;
 }
 
 async function limitsBlock(db: Db, sdb: Db | null, env: SandboxEnv, cfg: SandboxConfig, owner: string): Promise<string> {
@@ -242,7 +242,7 @@ function runForm(env: SandboxEnv, cfg: SandboxConfig, carried: Record<string, st
 ${hidden(carried)}
 <label class="field"><span>Demo passcode</span><input type="password" name="passcode" autocomplete="off" required></label>
 <div class="cf-turnstile" data-sitekey="${esc(env.TURNSTILE_SITE_KEY)}" data-action="${TURNSTILE_ACTION}"></div>
-<button type="submit" class="btn teal" style="align-self:flex-start"><span>Run B on this deal</span><i aria-hidden="true">→</i></button>
+<button type="submit" class="btn teal" style="align-self:flex-start"><span>Run the agent on this deal</span><i aria-hidden="true">→</i></button>
 <p class="small muted" style="margin:0">Real model calls, capped at $${cfg.run_cap_usd.toFixed(2)} for this run. A wrong passcode counts toward the same daily lock as live runs.</p>
 ${liveStatus("this deal's result page", "Drafts kept in the sandbox (never queued)")}
 ${limits}
@@ -267,16 +267,16 @@ export async function sandboxBuildPage(ctx: SandboxCtx, current: TwistInput, che
   const recorded = recordedLine(await recordedOnTemplate(ctx.db, tmpl), tmpl);
   const limits = await limitsBlock(ctx.db, sandboxDb(ctx.env), ctx.env, cfg, ctx.owner);
   const presets = `<div class="row" style="gap:8px;flex-wrap:wrap">${DEMO_TWISTS.map((t) => `<a class="btn" href="/sandbox?twist=${t.id}" title="${esc(t.prompt)}"><span>Twist ${t.id}: ${esc(t.prompt)}</span></a>`).join("")}</div>`;
-  let check = `<p class="muted" style="margin:0">Press <b>Check</b> to validate the deal and see B's plan for it, next to the template's. It runs B's plan step in code: no model, no cost.</p>`;
+  let check = `<p class="muted" style="margin:0">Press <b>Check</b> to validate the deal and see the agent's plan for it, next to the template's. It runs the agent's plan step in code: no model, no cost.</p>`;
   if (checked?.errors.length) check = alert("crit", `<b>Not a valid deal.</b> Nothing was saved:<ul style="margin:6px 0 0">${checked.errors.map((e) => `<li>${esc(e)}</li>`).join("")}</ul>`, "alert");
   else if (checked?.built) {
     check = `${changesBlock(world, checked.built, checked.input.template)}
-<h3 style="margin:8px 0 0">B's plan for this deal (code only)</h3>${planTable(checked.preview!, checked.input.template)}
-<h3 style="margin:8px 0 0">4 · Run B live</h3>
+<h3 style="margin:8px 0 0">The agent's plan for this deal (code only)</h3>${planTable(checked.preview!, checked.input.template)}
+<h3 style="margin:8px 0 0">4 · Run the agent live</h3>
 ${runForm(ctx.env, cfg, inputToFields(checked.input), limits)}`;
   }
   return sandboxHtml("Deal sandbox", `<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-${pageHead({ label: "Deal sandbox", title: "Try a twist on a real test deal", lede: `Pick a deal B has already reviewed, change one thing, and watch B review the new version. One run costs about $0.04 to $0.09 (cap $${cfg.run_cap_usd.toFixed(2)}). Only B is offered, in its submitted configuration.` })}
+${pageHead({ label: "Deal sandbox", title: "Try a twist on a real test deal", lede: `Pick a deal the agent has already reviewed, change one thing, and watch the agent review the new version. One run costs about $0.04 to $0.09 (cap $${cfg.run_cap_usd.toFixed(2)}). Only the Deal Monitor agent is offered, in its submitted configuration.` })}
 <section class="section" aria-labelledby="script"><h2 id="script" style="font-size:18px">The four rehearsed twists</h2><p class="small muted">One click fills the form and runs the free check.</p>${presets}</section>
 <div class="grid-2" style="align-items:start">
 <form method="post" action="/sandbox/preview" class="panel" aria-labelledby="build"><div class="panel-head"><h2 id="build">1 · Template</h2></div>
@@ -323,7 +323,7 @@ export async function sandboxRun(req: Request, ctx: SandboxCtx, deps: LiveDeps):
       if (!c.built) return invalid(c.errors);
       if ((await ownedCount(sdb!, owner)) >= MAX_DEALS_PER_OWNER) return sandboxRefuse(429, `You have ${MAX_DEALS_PER_OWNER} sandbox deals from the last ${TTL_DAYS} days that are not pinned, the most one email can keep.`);
       const built = c.built;
-      if (!(await bIndexSeeded(db, base))) return sandboxRefuse(503, "The demo database is not seeded: B's clause index (policy_sections) is missing. Run the seed (docs/deploy.md step 2.5).");
+      if (!(await bIndexSeeded(db, base))) return sandboxRefuse(503, "The demo database is not seeded: the agent's clause index (policy_sections) is missing. Run the seed (docs/deploy.md step 2.5).");
       return { world: sandboxWorld(base, built.fragment), entity: `deal:${built.deal_id}`, proto: liveB(db), built, input };
     },
     consume: async () => {
@@ -400,7 +400,7 @@ ${cites.length ? `<h3 style="margin:4px 0 0;font-size:14px">Cited clause</h3>${c
 ${ev.length ? `<h3 style="margin:4px 0 0;font-size:14px">Evidence</h3>${ev.map((e) => `<div class="evidence"><span class="src">${esc(e.source_id)}</span><br>&ldquo;${esc(e.quote)}&rdquo;</div>`).join("")}` : ""}
 </article>`;
     }).join("")
-    : `<p style="margin:0"><b>No findings.</b> B recorded nothing on this deal.</p>`;
+    : `<p style="margin:0"><b>No findings.</b> The agent recorded nothing on this deal.</p>`;
   const checks = (plan?.checks ?? []).map((c) => {
     const d = disp.get(c.id);
     const outcome = d ? String(d.outcome) : "left open";
@@ -409,7 +409,7 @@ ${ev.length ? `<h3 style="margin:4px 0 0;font-size:14px">Evidence</h3>${ev.map((
   const failed = row.status === "failed" || (span && span.status !== "ok");
   return sandboxHtml(`${row.id} result`, `${pageHead({
     label: "Deal sandbox · result", title: `${esc(row.id)} · ${esc(row.template_deal_id)} with a twist`,
-    lede: `B (the submitted configuration: proto-b, ${esc(run?.model ?? B_MODEL)}, prompt ${esc(run?.prompt_version ?? PROMPT_VERSION)}) reviewed this deal as of ${esc(base.manifest.as_of_date)}.`,
+    lede: `The Deal Monitor agent (the submitted configuration: proto-b, ${esc(run?.model ?? B_MODEL)}, prompt ${esc(run?.prompt_version ?? PROMPT_VERSION)}) reviewed this deal as of ${esc(base.manifest.as_of_date)}.`,
     aside: `<div class="row">${linkBtn(`/sandbox/d/${row.id}/trace`, "Open the full trace")}<form method="post" action="/sandbox/preview">${hidden(inputToFields(JSON.parse(row.input_json) as TwistInput))}<button class="btn primary" type="submit"><span>Edit and run again</span></button></form></div>`,
   })}
 ${failed ? alert("crit", `<b>The run did not finish cleanly</b> (${esc(span?.status ?? run?.status ?? "failed")}): ${esc(span?.error ?? run?.error ?? "no detail recorded")}. If this happens in front of the panel, open the pinned rehearsal of the same twist.`, "alert") : ""}
@@ -417,7 +417,7 @@ ${failed ? alert("crit", `<b>The run did not finish cleanly</b> (${esc(span?.sta
 <section class="panel"><div class="panel-head"><h2>Verdict</h2><span class="small muted">${findings.length} finding${findings.length === 1 ? "" : "s"}</span></div><div class="pad stack" style="gap:12px">${verdict}
 <h3 style="margin:8px 0 0;font-size:15px">Compared with the recorded run</h3><p class="small" style="margin:0">${recordedLine(recorded, row.template_deal_id)} This twist: ${findings.length ? findings.map((f) => `${esc(f.issue_type)} ${esc(f.severity)}`).join(", ") : "no findings"}.</p>
 <h3 style="margin:8px 0 0;font-size:15px">What was planted</h3>${changesBlock(base, built, row.template_deal_id)}</div></section>
-<section class="panel"><div class="panel-head"><h2>Every check B closed</h2></div><div class="pad stack" style="gap:12px">
+<section class="panel"><div class="panel-head"><h2>Every check the agent closed</h2></div><div class="pad stack" style="gap:12px">
 ${checks ? `<table class="data"><thead><tr><th>Check</th><th>Disposition</th><th>Note</th></tr></thead><tbody>${checks}</tbody></table>` : `<p class="muted" style="margin:0">No plan was recorded.</p>`}
 <h3 style="margin:8px 0 0;font-size:15px">Run</h3>
 <dl class="kv"><dt>Cost</dt><dd>$${Number(totals?.cost ?? 0).toFixed(3)} (cap $${Number(run?.budget_usd ?? cfg.run_cap_usd).toFixed(2)})</dd>
@@ -438,7 +438,7 @@ export async function sandboxDealPage(ctx: SandboxCtx, id: string): Promise<Resp
   if (!row) return sandboxNotFound();
   if (row.run_id) return resultPage(ctx, row, sdb);
   return sandboxHtml(row.id, `${pageHead({ label: "Deal sandbox", title: `${esc(row.id)} · ${esc(row.template_deal_id)} with a twist` })}
-<div style="max-width:720px"><p>${row.status === "failed" ? "The run failed before B recorded anything. Build the deal again from the sandbox." : "B is still reviewing this deal. Reload this page in a minute."}</p>
+<div style="max-width:720px"><p>${row.status === "failed" ? "The run failed before the agent recorded anything. Build the deal again from the sandbox." : "The agent is still reviewing this deal. Reload this page in a minute."}</p>
 <div class="row">${linkBtn("/sandbox", "Back to the sandbox")}</div></div>`);
 }
 
