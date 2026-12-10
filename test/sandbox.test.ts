@@ -622,11 +622,13 @@ describe("sandbox config", () => {
     expect(sandboxConfig(envFor(db, undefined)).off_reason).toMatch(/SANDBOX_DB/);
   });
 
-  it("is declared in the demo's wrangler config: off, with the design's limits and a separate database", async () => {
+  it("is declared in the demo's wrangler config: on, with the design's limits and a separate database", async () => {
     const { unstable_readConfig } = await import("wrangler");
     const demo = unstable_readConfig({ config: "wrangler.toml", env: "demo" });
     const vars = demo.vars as Record<string, string>;
-    expect({ SANDBOX: vars.SANDBOX, cap: vars.SANDBOX_RUN_CAP_USD, daily: vars.SANDBOX_DAILY_LIMIT, visitor: vars.SANDBOX_VISITOR_DAILY_LIMIT }).toEqual({ SANDBOX: "off", cap: "0.25", daily: "10", visitor: "5" });
+    expect({ SANDBOX: vars.SANDBOX, cap: vars.SANDBOX_RUN_CAP_USD, daily: vars.SANDBOX_DAILY_LIMIT, visitor: vars.SANDBOX_VISITOR_DAILY_LIMIT }).toEqual({ SANDBOX: "on", cap: "0.25", daily: "10", visitor: "5" });
+    const local = unstable_readConfig({ config: "wrangler.toml" }).vars as Record<string, string>;
+    expect(local.SANDBOX).not.toBe("on");
     const dbs = demo.d1_databases.map((d) => [d.binding, d.database_name, d.migrations_dir]);
     expect(dbs).toEqual([["DB", "clarity-demo", "migrations"], ["SANDBOX_DB", "clarity-sandbox", "migrations"]]);
     const main = demo.d1_databases.find((d) => d.binding === "DB")!;

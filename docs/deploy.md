@@ -245,7 +245,7 @@ Holdout runs are not in the approval queue (`/b/queue?run=<holdout run id>` is a
 | Per run | `RUN_SPEND_CAP_USD`, below B's and A's own `max_usd` of 2 | $0.50 | The harness stops the run (`budget_stop`) |
 | Per month | `MONTHLY_SPEND_CAP_USD` | $25 of live spend, Clef's included | Refused when this month's live spend plus one run's cap, plus, for a B run while Clef is on, Clef's largest possible call (about $0.016), would pass $25 |
 | Clef per call | `CLEF_TIMEOUT_MS` in `src/worker/clef.ts` | 20 s | A Clef call with no answer by then is recorded as a timeout and charged at the request's estimated size; B is never held for it |
-| Deal sandbox | `SANDBOX` (kill switch), `SANDBOX_RUN_CAP_USD`, `SANDBOX_DAILY_LIMIT`, `SANDBOX_VISITOR_DAILY_LIMIT`, counters in the sandbox database | off; $0.25 a run, 10 a UTC day, 5 per email | Same gate, lock, monthly cap and one-run-at-a-time claim as live runs; see docs/deal-sandbox.md |
+| Deal sandbox | `SANDBOX` (kill switch), `SANDBOX_RUN_CAP_USD`, `SANDBOX_DAILY_LIMIT`, `SANDBOX_VISITOR_DAILY_LIMIT`, counters in the sandbox database | on for the demo; $0.25 a run, 10 a UTC day, 5 per email | Same gate, lock, monthly cap and one-run-at-a-time claim as live runs; see docs/deal-sandbox.md |
 | Sign-in | `SIGNIN_URL` and the `SIGNIN_SECRET` secret on both Workers | a 12-hour session | Without a session, decisions and live runs are refused (401); until both are set, they are refused with 503 |
 | Visitor decisions | `DAILY_VISITOR_WRITE_LIMIT` per signed-in email, and `DAILY_DEMO_WRITE_LIMIT` demo-wide, atomic D1 counters (decisions, overrides and resets each take one) | 200 per email and 5000 in total per UTC day | Further approvals, overrides and resets are refused |
 | Decision and live-run posts | `DECISION_RATE_LIMIT` binding, per signed-in email | 30 a minute | Refused (429) |
@@ -266,12 +266,12 @@ More details:
 
 ## Deal sandbox
 
-The deal sandbox (docs/deal-sandbox.md) records its deals and runs in a second D1 database, `clarity-sandbox`, bound as `SANDBOX_DB`. **That database does not exist yet.** `wrangler.toml` holds a placeholder id (`00000000-0000-0000-0000-000000000000`) for it under `[[env.demo.d1_databases]]`, and `SANDBOX` is `"off"`. Do not deploy the demo with the placeholder. Set the database up once, before the next deploy:
+The deal sandbox (docs/deal-sandbox.md) records its deals and runs in a second D1 database, `clarity-sandbox`, bound as `SANDBOX_DB`. The demo's database was created on 2026-12-09 and migrated (`0001` to `0007`); its id, `359af6ae-a8af-4fff-a6bc-bbb44bdef8bd`, is the `database_id` of the `SANDBOX_DB` entry under `[[env.demo.d1_databases]]` in `wrangler.toml`. `SANDBOX` is `"on"` under `[env.demo.vars]`, so the demo runs with the sandbox on. To switch it off, set `SANDBOX = "off"` under `[env.demo.vars]` and redeploy (step 2.7). To set the sandbox up on another account, do this once, before deploying there:
 
-1. **Create it.** Run `npx wrangler d1 create clarity-sandbox`. Replace the placeholder `database_id` of the `SANDBOX_DB` entry in `wrangler.toml` with the id it prints. The id is not a secret.
+1. **Create it.** Run `npx wrangler d1 create clarity-sandbox`. Replace the `database_id` of the `SANDBOX_DB` entry under `[[env.demo.d1_databases]]` in `wrangler.toml` with the id it prints. The id is not a secret.
 2. **Migrate it.** Run `npx wrangler d1 migrations apply clarity-sandbox --env demo --remote`. It applies every migration in `migrations/`, the same set as the main database, so it can hold sandbox runs' traces as well as `sandbox_deals`. Do not seed it: it stays empty until the first sandbox run.
 3. **Migrate the main database** (step 2.5) so it has `0007` and `0008` too.
-4. **Deploy** (step 2.7). The sandbox is still off: `/sandbox` says "The sandbox is off" and `/live` has no link to it.
+4. **Deploy** (step 2.7). If `SANDBOX` is `"off"`, `/sandbox` says "The sandbox is off" and `/live` has no link to it.
 5. **Turn it on** when the author is ready to rehearse: set `SANDBOX = "on"` under `[env.demo.vars]` and redeploy. It also needs live runs on, with every secret, and live B on.
 6. **Check it.** Sign in, open `/live` and follow "Try a twist on a test deal". Open `/sandbox?twist=4`: the preview must say "Valid deal." and show `rofr_watch` going from needs policy to attention, with no model call. A run costs real money (up to $0.25), so start one only when you mean to. Afterwards, check that the main database did not get it:
    ```
