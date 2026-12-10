@@ -224,6 +224,27 @@ describe("live run: Clef in parallel with B, never gating it", () => {
     expect((await handle(post(), env(fresh, { AI: ai, MONTHLY_SPEND_CAP_USD: cap }), deps())).status).toBe(429);
     expect((await handle(post(), env(fresh, { AI: ai, MONTHLY_SPEND_CAP_USD: cap, CLEF_ENABLED: "false" }), deps())).status).toBe(303);
   });
+
+  it("an A run asks Clef nothing: no call, no clef_labels row, nothing reserved for Clef", async () => {
+    const db = await seeded();
+    const { ai, calls } = fakeAi(async (_m, input) => answerFor(input));
+    const postAs = (prototype: string) => new Request("http://x/live/run", { method: "POST", body: new URLSearchParams({ deal: "D-002", prototype, passcode: "pass phrase", "cf-turnstile-response": "t" }) });
+    // A cap that fits one run's cap but not Clef's reserve on top of it: an A run fits, a B run does not.
+    const cap = String(0.5 + CLEF_MAX_CALL_USD / 2);
+    expect((await handle(postAs("proto-b"), env(db, { AI: ai, MONTHLY_SPEND_CAP_USD: cap }), deps())).status).toBe(429);
+    const r = await handle(postAs("proto-a"), env(db, { AI: ai, MONTHLY_SPEND_CAP_USD: cap }), deps());
+    expect(r.status).toBe(303);
+    expect((await db.prepare("SELECT status, mode FROM runs WHERE run_id = ?").bind(runIdOf(r)).first<{ status: string; mode: string }>())!.mode).toBe("live");
+    expect(calls).toHaveLength(0);
+    expect((await db.prepare("SELECT COUNT(*) AS n FROM clef_labels").first<{ n: number }>())!.n).toBe(0);
+  });
+
+  it("the /live page mentions Clef only for B runs: shown with live B on, hidden with live B off", async () => {
+    const page = async (over: Partial<Env>) => (await handle(new Request("http://x/live"), env(await seeded(), { AI: fakeAi(async () => null).ai, ...over }), deps())).text();
+    expect(await page({})).toContain("On a B run, a cheap second model (Clef)");
+    expect(await page({ LIVE_B_ENABLED: "false" })).not.toContain("Clef");
+    expect(await page({ CLEF_ENABLED: "false" })).not.toContain("Clef");
+  });
 });
 
 describe("replay: stored Clef outputs, no model call", () => {

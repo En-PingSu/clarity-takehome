@@ -175,7 +175,7 @@ Replay keeps working in every case.
 - **Fastest, no redeploy:** run `npx wrangler secret delete DEMO_PASSCODE --env demo`. With a secret missing the gate is closed, so no model client is built. Put the secret back to turn live runs on again.
 - **Lasting:** set `LIVE_RUNS = "off"` under `[env.demo.vars]`, then redeploy (step 2.7).
 - **Live B only:** set `LIVE_B_ENABLED = "false"` under `[env.demo.vars]`, then redeploy (step 2.7). The form drops `proto-b` and defaults to `proto-a`, a posted `proto-b` is refused with 403, and A keeps serving live runs. Recorded B runs still replay.
-- **Clef only:** set `CLEF_ENABLED = "false"` under `[env.demo.vars]`, then redeploy (step 2.7). A live run then makes no Workers AI call and records no Clef row; B and A run as before. Replay pages keep showing Clef's stored outputs, which make no model call.
+- **Clef only:** set `CLEF_ENABLED = "false"` under `[env.demo.vars]`, then redeploy (step 2.7). A live B run then makes no Workers AI call and records no Clef row; B and A run as before (A runs never ask Clef). Replay pages keep showing Clef's stored outputs, which make no model call.
 - **Deal sandbox only:** set `SANDBOX = "off"` under `[env.demo.vars]`, then redeploy (step 2.7). Turning live runs off also turns the sandbox off.
 - **Outer:** revoke the key in the Anthropic Console.
 
@@ -223,14 +223,14 @@ Holdout runs are not in the approval queue (`/b/queue?run=<holdout run id>` is a
 |---|---|---|---|
 | Kill switch | `LIVE_RUNS` var, or any secret missing | `"on"` | Off means replay only, and no model client is ever built |
 | Live B switch | `LIVE_B_ENABLED` var | `"true"` | `"false"` removes `proto-b` from the form and refuses a posted `proto-b` (403) before any spend or daily check; A stays on |
-| Clef switch | `CLEF_ENABLED` var, and the `AI` binding | `"true"` | `"false"`, or no `AI` binding, means a live run asks Clef nothing. Clef is a shadow second opinion beside the prototype and never gates or skips it (`src/worker/clef.ts`) |
+| Clef switch | `CLEF_ENABLED` var, and the `AI` binding | `"true"` | `"false"`, or no `AI` binding, means a live run asks Clef nothing. Clef runs only beside live B runs, as a shadow second opinion that never gates or skips B; A runs never ask it (`src/worker/clef.ts`) |
 | Turnstile | `TURNSTILE_SECRET`, siteverify on the server | one token per attempt | No token, a failed check or a missing or wrong action is refused (403) before the passcode is checked; this does not count as a failed attempt |
 | Passcode | `DEMO_PASSCODE`, compared in constant time (SHA-256 of both sides, XOR) | one shared phrase | A wrong passcode is refused (403) |
 | Failed attempts | `LIVE_AUTH_FAIL_LIMIT` | 30 per UTC day | Counts wrong passcodes sent with a valid Turnstile token. At the limit, live runs lock until the next UTC day (429) |
 | One run at a time | a claim row in `daily_counters` (day `in-flight`, name `live_inflight:<email>`, or `live_inflight:ip:<hashed IP>` when sign-in is not configured), deleted when the run ends | 1 per signed-in email (per client IP without sign-in); a claim lapses after 5 minutes | A second live run while the first is still running is refused (409) before today's counter is taken |
 | Live runs | `DAILY_LIVE_RUN_LIMIT`, an atomic D1 counter | 20 per UTC day | Refused (429); the monitor shows `LIVE_CAP` |
 | Per run | `RUN_SPEND_CAP_USD`, below B's and A's own `max_usd` of 2 | $0.50 | The harness stops the run (`budget_stop`) |
-| Per month | `MONTHLY_SPEND_CAP_USD` | $25 of live spend, Clef's included | Refused when this month's live spend plus one run's cap, plus Clef's largest possible call (about $0.016) while Clef is on, would pass $25 |
+| Per month | `MONTHLY_SPEND_CAP_USD` | $25 of live spend, Clef's included | Refused when this month's live spend plus one run's cap, plus, for a B run while Clef is on, Clef's largest possible call (about $0.016), would pass $25 |
 | Clef per call | `CLEF_TIMEOUT_MS` in `src/worker/clef.ts` | 20 s | A Clef call with no answer by then is recorded as a timeout and charged at the request's estimated size; B is never held for it |
 | Deal sandbox | `SANDBOX` (kill switch), `SANDBOX_RUN_CAP_USD`, `SANDBOX_DAILY_LIMIT`, `SANDBOX_VISITOR_DAILY_LIMIT`, counters in the sandbox database | off; $0.25 a run, 10 a UTC day, 5 per email | Same gate, lock, monthly cap and one-run-at-a-time claim as live runs; see docs/deal-sandbox.md |
 | Sign-in | `SIGNIN_URL` and the `SIGNIN_SECRET` secret on both Workers | a 12-hour session | Without a session, decisions and live runs are refused (401); until both are set, they are refused with 503 |
@@ -248,7 +248,7 @@ More details:
   - The largest pages, such as a 1,300-event trace, can pass the free plan's 10 ms of CPU per request; on the free plan they may return error 1102.
   - The free plan's daily limits (100,000 Worker requests; 5 million D1 rows read and 100,000 written) would also fit the demo's traffic.
   - The seed writes about 25,000 rows, plus index and FTS writes, once.
-- **Clef on a live run.** Clef (`@cf/cloudflare/clef` on Workers AI, through the `[env.demo.ai]` binding) starts with the prototype and labels the deal with the frozen design in `docs/evaluation/clef-triage.md`: one call of about 7,000 input tokens, about $0.002. Its row in `clef_labels` is written when the prototype ends, or in the background if Clef is still running then, so a Clef failure or a slow answer never fails or delays the run. Workers AI is billed to the Cloudflare account, outside the Anthropic workspace limit.
+- **Clef on a live run.** Clef runs only beside live B runs; A runs (`proto-a`, `proto-a-haiku`) make no Clef call and reserve nothing for it. Clef (`@cf/cloudflare/clef` on Workers AI, through the `[env.demo.ai]` binding) starts with B and labels the deal with the frozen design in `docs/evaluation/clef-triage.md`: one call of about 7,000 input tokens, about $0.002. Its row in `clef_labels` is written when the prototype ends, or in the background if Clef is still running then, so a Clef failure or a slow answer never fails or delays B's run. Workers AI is billed to the Cloudflare account, outside the Anthropic workspace limit.
 - **Which prototype runs live.** `LIVE_PROTOTYPE` sets only the form's default, `proto-b`. The form also offers `proto-a` and `proto-a-haiku`. `LIVE_B_ENABLED = "false"` takes `proto-b` off the form and the gate; the default then falls back to `proto-a`. Every choice goes through the same gate and caps.
 
 ## Deal sandbox

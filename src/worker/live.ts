@@ -18,7 +18,7 @@
  *      D1 clause index is present (503);
  *   6. this month's live spend (live runs here, Clef's calls included, plus deal-sandbox runs in
  *      SANDBOX_DB, when that binding exists; an unmigrated SANDBOX_DB counts as no spend) plus
- *      this run's cap, plus Clef's largest possible call when a live run asks Clef, stays within
+ *      this run's cap, plus Clef's largest possible call when a live B run asks Clef, stays within
  *      MONTHLY_SPEND_CAP_USD (429); a spend that cannot be read refuses (503);
  *   7. the visitor (signed-in email, or a hash of the client IP without sign-in) has no
  *      other live run still in progress (409);
@@ -146,7 +146,7 @@ export interface LiveConfig {
   prototype: string | null;
   /** Whether live B runs are allowed (LIVE_B_ENABLED is not "false"). */
   b_enabled: boolean;
-  /** Whether a live run also asks Clef for its shadow second opinion (CLEF_ENABLED is not "false" and AI is bound). */
+  /** Whether a live B run also asks Clef for its shadow second opinion (CLEF_ENABLED is not "false" and AI is bound). */
   clef_enabled: boolean;
   daily_limit: number;
   monthly_cap_usd: number;
@@ -236,7 +236,7 @@ ${meter("Live spend this month", `$${spend.toFixed(4)} of $${cfg.monthly_cap_usd
 <li><b>Bot check.</b> The check's token is verified on the server before anything else.</li>
 <li><b>Passcode.</b> Compared in constant time; after ${cfg.auth_fail_limit} wrong passcodes in a day, live runs lock until the next UTC day.</li>
 <li><b>Caps.</b> This month's live spend plus this run's cap must stay within $${cfg.monthly_cap_usd}, and one of today's ${cfg.daily_limit} runs is taken.</li>
-<li><b>The run.</b> The agent reads the deal's record, documents, email thread and issuer policy, and records its findings and drafts, every call logged.${cfg.clef_enabled ? " In parallel, a cheap second model (Clef) gives a second opinion shown beside the findings; it never skips or changes the agent's review." : ""}</li>
+<li><b>The run.</b> The agent reads the deal's record, documents, email thread and issuer policy, and records its findings and drafts, every call logged.${cfg.clef_enabled && cfg.b_enabled ? " On a B run, a cheap second model (Clef) gives a second opinion in parallel, shown beside B's findings in the queue; it never skips or changes B's review." : ""}</li>
 <li><b>The trace.</b> You land on the run's trace; a B run also opens in the queue at <code>/b/queue?run=&lt;run id&gt;</code>.</li>
 </ol>`;
   const explain = (lede: string) => `<div class="stack" style="gap:18px">
@@ -342,8 +342,8 @@ export interface GateSpec<T extends GateTarget> {
   finish: (t: T, run: RunRecorder) => Promise<Response>;
   /** Called when the run throws; the error is then rethrown. */
   failed?: (t: T, error: unknown) => Promise<void>;
-  /** Spend set aside on top of run_cap_usd in step 6 (Clef's largest call, when the route asks Clef). */
-  reserve_usd?: number;
+  /** Spend set aside on top of run_cap_usd in step 6 for the resolved target (Clef's largest call, when the run asks Clef). */
+  reserve_usd?: (t: T) => number;
   /**
    * A shadow call started with the prototype and never awaited before it (Clef on a live run).
    * It must not throw. Its result is recorded under the run's id once the prototype ends.
@@ -433,7 +433,7 @@ export async function gatedRun<T extends GateTarget>(req: Request, db: Db, env: 
   } catch {
     return spec.refuse(503, "This month's live spend could not be read, so no live run can start. Recorded runs still replay.");
   }
-  if (spent + spec.run_cap_usd + (spec.reserve_usd ?? 0) > cfg.monthly_cap_usd) return spec.refuse(429, `This month's live spend ($${spent.toFixed(2)}) plus one run's cap would pass the $${cfg.monthly_cap_usd} monthly cap.`);
+  if (spent + spec.run_cap_usd + (spec.reserve_usd?.(target) ?? 0) > cfg.monthly_cap_usd) return spec.refuse(429, `This month's live spend ($${spent.toFixed(2)}) plus one run's cap would pass the $${cfg.monthly_cap_usd} monthly cap.`);
   const who = owner || `ip:${await requestKey(req)}`;
   const claimed = await claimLiveInFlight(db, who);
   if (claimed === null) return spec.refuse(409, "A live run you started is still running. It usually ends within a minute and opens its trace; start another one after that.");
@@ -474,9 +474,9 @@ export async function gatedRun<T extends GateTarget>(req: Request, db: Db, env: 
 
 /**
  * `owner` is the signed-in email; without one (sign-in not configured) a hash of the client IP stands in.
- * Clef (clef.ts) runs beside the prototype as a shadow second opinion unless CLEF_ENABLED is "false"
- * or the AI binding is missing; it never gates the run, and its outcome (a failure or timeout too)
- * is recorded in clef_labels. The deal sandbox does not ask Clef.
+ * Clef (clef.ts) runs beside live B runs only, as a shadow second opinion, unless CLEF_ENABLED is
+ * "false" or the AI binding is missing; it never gates the run, and its outcome (a failure or timeout
+ * too) is recorded in clef_labels. A runs and the deal sandbox do not ask Clef or reserve spend for it.
  */
 export async function liveRun(req: Request, db: Db, env: DemoEnv, deps: LiveDeps, owner?: string, ctx?: WaitUntil): Promise<Response> {
   const cfg = liveConfig(env);
@@ -491,12 +491,12 @@ export async function liveRun(req: Request, db: Db, env: DemoEnv, deps: LiveDeps
       if (!make) return refuse(400, "Unknown prototype.");
       if (protoId === LIVE_B_ID && !cfg.b_enabled) return refuse(403, "Live B is switched off on this deployment; recorded B runs still replay.");
       if (make === liveB && !(await bIndexSeeded(db, world))) return refuse(503, "The demo database is not seeded: B's clause index (policy_sections) is missing. Run the seed (docs/deploy.md step 2.5).");
-      return { world, entity: `deal:${dealId}`, proto: make(db) };
+      return { world, entity: `deal:${dealId}`, proto: make(db), clef: cfg.clef_enabled && make === liveB };
     },
     consume: async () => (await tryConsumeDaily(db, LIVE_COUNTER, cfg.daily_limit)) === null ? refuse(429, `Today's ${cfg.daily_limit} live runs are used up. Recorded runs still replay.`) : null,
     sink: db, run_cap_usd: cfg.run_cap_usd,
-    reserve_usd: cfg.clef_enabled ? CLEF_MAX_CALL_USD : 0,
-    shadow: (t) => (cfg.clef_enabled ? clefShadow(env, db, t.world, t.entity.replace(/^deal:/, "")) : null),
+    reserve_usd: (t) => (t.clef ? CLEF_MAX_CALL_USD : 0),
+    shadow: (t) => (t.clef ? clefShadow(env, db, t.world, t.entity.replace(/^deal:/, "")) : null),
     finish: async (_t, run) => new Response(null, { status: 303, headers: { location: `/runs/${run.run_id}`, "cache-control": "no-store" } }),
   }, ctx);
 }
