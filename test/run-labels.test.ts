@@ -17,7 +17,7 @@ describe("reviewer-facing run names", () => {
     expect(splitName({ split: "holdout", source_set: "holdout-1-ts" })).toBe("Holdout 1 (unseen, pre-registered)");
     expect(splitName({ split: "holdout", source_set: "holdout-2-ts" })).toBe("Holdout 2 (unseen)");
     expect(splitName({ split: "holdout" })).toBe("Holdout (unseen)");
-    expect(agentName("B")).toBe("B · Deal monitor");
+    expect(agentName("B")).toBe("Deal Monitor agent (submitted)");
   });
 
   it("counts run ordinals within one holdout, not across both", () => {

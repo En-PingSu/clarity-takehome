@@ -118,12 +118,32 @@ describe("visual system", () => {
     const [approvals, queue, runs, review, replay, monitor] = await Promise.all(["/approvals", "/b/queue", "/runs", "/review", "/replay", "/monitor"].map(page));
     expect(approvals).toContain("<h1>All drafts</h1>");
     expect(queue).toContain("<h1>Approval queue</h1>");
-    expect(review).toContain(`<span class="label">C · Compliance reviewer (rep messages)</span>`);
+    expect(review).toContain(`<span class="label">Compliance reviewer (separate experiment)</span>`);
     for (const [name, html] of [["runs", runs], ["review", review], ["replay", replay], ["monitor", monitor]] as const) {
       const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
       // ISO timestamps stay in title attributes for auditability, never as visible text.
       expect(main.replace(/title="[^"]*"/g, ""), name).not.toMatch(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/);
       expect(main, name).toMatch(/\b[A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d{2} [ap]m UTC/);
+    }
+  });
+
+  it("never names the submitted system B on the main pages: the agent is named by what it is", async () => {
+    const { db } = await buildSeedDb();
+    const env: Env = {
+      DB: db, DEMO_MODE: "1", LIVE_RUNS: "on", DEMO_PASSCODE: "correct horse battery", TURNSTILE_SECRET: "ts-secret",
+      TURNSTILE_SITE_KEY: "site-key", ANTHROPIC_API_KEY: "sk-test-key", GIT_SHA: "abc123",
+    };
+    const visible = (html: string) => {
+      const attrs = [...html.matchAll(/\b(?:title|aria-label|alt|placeholder)="([^"]*)"/g)].map((m) => m[1]).join("\n");
+      const text = html.replace(/<script\b[^]*?<\/script>/gi, " ").replace(/<style\b[^]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ");
+      return `${text}\n${attrs}`.replace(/&#39;|&#x27;/g, "'");
+    };
+    for (const path of ["/", "/b/queue", "/b", "/scorecard", "/monitor", "/live"]) {
+      const res = await handle(new Request(`http://x${path}`), env, noFetch);
+      expect(res.status, path).toBe(200);
+      const text = visible(await res.text());
+      expect(text, path).not.toMatch(/(?<![\w./-])B(?:'s|’s| runs?\b| )/);
+      expect(text, path).not.toMatch(/\b(?:system|systems) [ABC]\b|\bA-haiku\b|\b[ABC] · /);
     }
   });
 
@@ -140,17 +160,17 @@ describe("visual system", () => {
     expect(home).toContain(`p95 ${(p95 / 1000).toFixed(1)} s, the mean of 3 runs' p95, against a 60 s budget`);
     // One description of how B relates to the visible test, matching docs/evaluation/report.md section 1.
     for (const [name, html] of [["home", home], ["guide", guide], ["scorecard", scorecard]] as const) {
-      expect(html, name).toContain("B was tuned on dev");
+      expect(html, name).toMatch(/[Tt]he agent was tuned on dev/);
       expect(html, name).not.toMatch(/set B was tuned on|built against it/);
     }
     // The business case and the reason for A and C, with only numbers the repo backs.
     const why = home.slice(home.indexOf('aria-labelledby="why-title"'), home.indexOf("</section>", home.indexOf('aria-labelledby="why-title"')));
     expect(why).toContain("Why it matters");
     expect(why).toContain("18% of transfers sent for company approval were taken by ROFR");
-    expect(why).toContain("false-flagged 0 of 8 clean deals (the rules baseline: 3 of 8)");
+    expect(why).toContain("false-flagged 0 of 8 clean deals (rules only: 3 of 8)");
     expect(why).toContain("$0.058 per deal");
     expect(why).toContain("shadow mode");
-    expect(why).toContain("A is the same model loop without policy search");
+    expect(why).toContain("A comparison agent, the same model loop without policy search");
     expect(why).not.toMatch(/hours saved|minutes saved|\d+ (?:hours|minutes) (?:per|a) deal/i);
     // Plain business framing in the hero; the A/B/C comparison stays on the scorecard.
     expect(home).toContain("Flags stalled secondary deals with the clause that proves it.");
@@ -160,7 +180,7 @@ describe("visual system", () => {
     expect(guide).toContain("Glossary");
     expect(guide).toContain("Take the tour");
     expect(scorecard.indexOf('id="sc-ts-visible-test"')).toBeLessThan(scorecard.indexOf('id="sc-holdout-2-ts"'));
-    expect(scorecard).toContain("B at a glance");
+    expect(scorecard).toContain("Deal Monitor agent at a glance");
     expect(scorecard).toContain("blind relabel (11 labels) scored 85.2%, 11 of 11 found, 4 false flags");
     expect(home).toContain("10 false flags; 8 of the 10 judged real on review");
     expect(b).toContain("Live spend this month");
@@ -181,17 +201,17 @@ describe("visual system", () => {
     expect(safety).toContain("step 4 of 4");
     expect(safety).toContain("Finish");
     // The scorecard's B box explains the first holdout's 0.0% and the tour leads with the unseen second holdout.
-    const glance = scorecard.slice(scorecard.indexOf("B at a glance"), scorecard.indexOf("</section>", scorecard.indexOf("B at a glance")));
-    expect(glance).toContain("B raised 10 findings the key lacked, and review judged 8 of them real; a blind relabel scored 85.2%. The 0.0% stands as the reported result.");
+    const glance = scorecard.slice(scorecard.indexOf("Deal Monitor agent at a glance"), scorecard.indexOf("</section>", scorecard.indexOf("Deal Monitor agent at a glance")));
+    expect(glance).toContain("the agent raised 10 findings the key lacked, and review judged 8 of them real; a blind relabel scored 85.2%. The 0.0% stands as the reported result.");
     expect(glance.indexOf("Second holdout")).toBeLessThan(glance.indexOf("Visible test"));
     const tour = scorecard.slice(scorecard.indexOf('aria-label="Tour, step 3 of 4"'));
-    expect(tour).toMatch(/^[^]*?Start with the <a href="#sc-holdout-2-ts">second holdout<\/a>, nine deals B had never seen: 95\.8% net/);
+    expect(tour).toMatch(/^[^]*?Start with the <a href="#sc-holdout-2-ts">second holdout<\/a>, nine deals the agent had never seen: 95\.8% net/);
     expect(tour.slice(0, tour.indexOf("</aside>"))).not.toContain("visible-test table first");
-    // No doubled heading, and A-haiku sits beside A, before B.
+    // No doubled heading, and the Haiku comparison sits beside the other comparison, before the submitted agent.
     expect(scorecard).toContain("Visible test · Transaction Services deals</h2><span class=\"small muted\">Recorded evaluation</span>");
     const head = scorecard.slice(scorecard.indexOf('id="sc-ts-visible-test"'));
     const columns = [...head.slice(0, head.indexOf("</thead>")).matchAll(/<th>([^<]+)<\/th>/g)].map((m) => m[1]);
-    expect(columns.findIndex((c) => /haiku/i.test(c))).toBeLessThan(columns.findIndex((c) => c.startsWith("B ")));
+    expect(columns.findIndex((c) => /haiku/i.test(c))).toBeLessThan(columns.findIndex((c) => c.startsWith("Deal Monitor agent")));
   });
 
   it("explains empty critical actions and plan checks in reviewer language", async () => {
@@ -216,7 +236,7 @@ describe("visual system", () => {
     const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
 
     const defaultHtml = await (await handle(new Request("http://x/b/queue"), env, noFetch)).text();
-    expect(defaultHtml).not.toContain("No B runs loaded");
+    expect(defaultHtml).not.toContain("No runs of the agent loaded");
     expect(defaultHtml).toMatch(/<option value="run-20261129T020312-d5400a" selected>Visible test · Nov 29 UTC<\/option>/);
 
     const oldHtml = await (await handle(new Request(`http://x/b/queue?run=${oldest}`), env, noFetch)).text();
@@ -357,7 +377,7 @@ describe("visual system", () => {
     const mock = "run-20261129T064359-2e59dd";
     const html = await (await handle(new Request(`http://x/b?run=${mock}`), { DB: db }, noFetch)).text();
     expect(html).toContain(`<a href="/runs/${mock}" title="${mock}">Mock check · Holdout 2 (unseen) · Nov 29 UTC</a> is a scripted mock check with no model calls`);
-    expect(html).toContain(`title="run-20261129T064707-b73d7f">Holdout 2 (unseen) · Nov 29 UTC</a> · B · Deal monitor`);
+    expect(html).toContain(`title="run-20261129T064707-b73d7f">Holdout 2 (unseen) · Nov 29 UTC</a> · Deal Monitor agent (submitted)`);
     const table = html.slice(html.indexOf(`id="bruns"`));
     expect(table).toContain("run-20261129T043359-5d503a");
     expect(table).not.toContain(mock);
@@ -371,9 +391,9 @@ describe("visual system", () => {
     expect(results.length).toBe(3);
     await db.prepare("UPDATE runs SET status = 'failed', error = 'boom' WHERE run_id IN (?, ?)").bind(results[0].run_id, results[2].run_id).run();
     const html = await (await handle(new Request("http://x/monitor"), { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" }, noFetch)).text();
-    expect(html).toContain(`title="${results[0].run_id}">B · Deal monitor · Visible test · run 1 of 3 · Nov 29 UTC</a>`);
-    expect(html).toContain(`title="${results[2].run_id}">B · Deal monitor · Visible test · run 3 of 3 · Nov 29 UTC</a>`);
-    expect((await (await handle(new Request("http://x/b"), { DB: db }, noFetch)).text())).toContain(`<span class="label">B · Deal monitor</span>`);
+    expect(html).toContain(`title="${results[0].run_id}">Deal Monitor agent (submitted) · Visible test · run 1 of 3 · Nov 29 UTC</a>`);
+    expect(html).toContain(`title="${results[2].run_id}">Deal Monitor agent (submitted) · Visible test · run 3 of 3 · Nov 29 UTC</a>`);
+    expect((await (await handle(new Request("http://x/b"), { DB: db }, noFetch)).text())).toContain(`<span class="label">Deal Monitor agent (submitted)</span>`);
   });
 
   it("counts the full demo seed's replay coverage, and the entities it leaves out are exactly the dev (tuning) set", async () => {

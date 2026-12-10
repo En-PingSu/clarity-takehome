@@ -164,8 +164,8 @@ describe("live run: Clef in parallel with B, never gating it", () => {
     expect(queue).toContain("Second opinion · Clef");
     expect(queue).toContain("Clef 0.22");
     expect(queue).toContain("injection suspected");
-    expect(queue).toContain("a gate would have skipped it. B reviewed it anyway.");
-    expect(queue).toContain("Live call in parallel with B");
+    expect(queue).toContain("a gate would have skipped it. The agent reviewed it anyway.");
+    expect(queue).toContain("Live call in parallel with the agent");
     expect(queue).toContain("docs/evaluation/clef-triage.md");
     expect(calls).toHaveLength(1); // the queue page itself makes no Clef call
   });
@@ -181,7 +181,7 @@ describe("live run: Clef in parallel with B, never gating it", () => {
     expect(await clefRow(db, id)).toMatchObject({ status: "failed", review_p: null, cost_usd: 0, error: "AiError: 5007: no such model" });
     const pane = await (await handle(new Request(`http://x/b/queue/deal?run=${id}&entity=deal:D-002`), env(db), deps())).text();
     expect(pane).toContain("Clef did not answer");
-    expect(pane).toContain("B's review is unaffected");
+    expect(pane).toContain("The agent's review is unaffected");
   });
 
   it("a slow Clef never delays B: the redirect does not wait, and the row is written in the background", async () => {
@@ -241,7 +241,7 @@ describe("live run: Clef in parallel with B, never gating it", () => {
 
   it("the /live page mentions Clef only for B runs: shown with live B on, hidden with live B off", async () => {
     const page = async (over: Partial<Env>) => (await handle(new Request("http://x/live"), env(await seeded(), { AI: fakeAi(async () => null).ai, ...over }), deps())).text();
-    expect(await page({})).toContain("On a B run, a cheap second model (Clef)");
+    expect(await page({})).toContain("On a run of the Deal Monitor agent, a cheap second model (Clef)");
     expect(await page({ LIVE_B_ENABLED: "false" })).not.toContain("Clef");
     expect(await page({ CLEF_ENABLED: "false" })).not.toContain("Clef");
   });

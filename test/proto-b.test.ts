@@ -398,7 +398,7 @@ describe("proto-b pages", () => {
     const get = async (p: string) => { const res = await handle(new Request(`http://x${p}`), env); expect(res.status, p).toBe(200); return res.text(); };
     const mon = await get(`/b?run=${r.run_id}`);
     expect(mon).toContain("is a scripted mock check with no model calls");
-    expect(mon).toContain("No B runs loaded.");
+    expect(mon).toContain("No runs of the agent loaded.");
     const q = await handle(new Request(`http://x/b/queue?run=${r.run_id}&entity=deal:D-006`), env);
     expect(q.status).toBe(404);
     expect(await q.text()).toContain("No such run");

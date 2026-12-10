@@ -58,6 +58,7 @@ import { requestKey } from "./access.js";
 import { CLEF_MAX_CALL_USD, clefEnabled, clefSpendSince, recordClef, runClef, type ClefAi, type ClefOutcome } from "./clef.js";
 import { randomIds } from "../obs/recorder.js";
 import { alert, layout, linkBtn, meter, pageHead, pill } from "./ui.js";
+import { agentName } from "./run-labels.js";
 
 export interface DemoEnv {
   DEMO_MODE?: string;
@@ -212,7 +213,7 @@ const page = (title: string, body: string, status: number) =>
 const refuse = (status: number, message: string) =>
   page("Live run refused", `${pageHead({ label: "Live run", title: "Live run refused" })}
 <div style="max-width:720px">${alert("crit", `<p class="bad" style="margin:0">${esc(message)}</p>`, "alert")}
-<p>Recorded runs replay with no model calls: the <a href="/b/queue">B queue</a> and every <a href="/runs">run</a>.</p>
+<p>Recorded runs replay with no model calls: the <a href="/b/queue">approval queue</a> and every <a href="/runs">run</a>.</p>
 <div class="row">${linkBtn("/live", "Back to live run")}${linkBtn("/b/queue", "Open the approval queue", "primary")}</div></div>`, status);
 
 /** `sandbox`: the deal sandbox is on, so the form links to it (its only link on the site). */
@@ -236,8 +237,8 @@ ${meter("Live spend this month", `$${spend.toFixed(4)} of $${cfg.monthly_cap_usd
 <li><b>Bot check.</b> The check's token is verified on the server before anything else.</li>
 <li><b>Passcode.</b> Compared in constant time; after ${cfg.auth_fail_limit} wrong passcodes in a day, live runs lock until the next UTC day.</li>
 <li><b>Caps.</b> This month's live spend plus this run's cap must stay within $${cfg.monthly_cap_usd}, and one of today's ${cfg.daily_limit} runs is taken.</li>
-<li><b>The run.</b> The agent reads the deal's record, documents, email thread and issuer policy, and records its findings and drafts, every call logged.${cfg.clef_enabled && cfg.b_enabled ? " On a B run, a cheap second model (Clef) gives a second opinion in parallel, shown beside B's findings in the queue; it never skips or changes B's review." : ""}</li>
-<li><b>The trace.</b> You land on the run's trace; a B run also opens in the queue at <code>/b/queue?run=&lt;run id&gt;</code>.</li>
+<li><b>The run.</b> The agent reads the deal's record, documents, email thread and issuer policy, and records its findings and drafts, every call logged.${cfg.clef_enabled && cfg.b_enabled ? " On a run of the Deal Monitor agent, a cheap second model (Clef) gives a second opinion in parallel, shown beside the agent's findings in the queue; it never skips or changes the agent's review." : ""}</li>
+<li><b>The trace.</b> You land on the run's trace; a run of the Deal Monitor agent also opens in the queue at <code>/b/queue?run=&lt;run id&gt;</code>.</li>
 </ol>`;
   const explain = (lede: string) => `<div class="stack" style="gap:18px">
 <span class="label">Live run</span>
@@ -251,19 +252,19 @@ ${facts}
 ${explain("A live run is one prototype on one deal with real model calls. Everything else on this site replays saved results with no model calls or cost.")}
 <section class="panel" aria-labelledby="off"><div class="panel-head"><h2 id="off">Live runs are off</h2>${pill("off", "")}</div>
 <div class="pad stack"><p style="margin:0">Live runs are <b>off</b> on this deployment. Everything on this site replays saved results with no model calls or cost.</p>
-<p style="margin:0">Start with the <a href="/b/queue">B approval queue</a>, the <a href="/b">B monitor</a>, the <a href="/monitor">monitor</a> or any <a href="/runs">run trace</a>.</p>
+<p style="margin:0">Start with the <a href="/b/queue">approval queue</a>, the <a href="/b">agent monitor</a>, the <a href="/monitor">all-systems monitor</a> or any <a href="/runs">run trace</a>.</p>
 ${limits}
 <div class="row">${linkBtn("/b/queue", "Open the approval queue", "primary")}</div></div></section>
 </div>`, 200);
   }
   const options = Object.entries(LIVE_PROTOTYPES).filter(([id]) => cfg.b_enabled || id !== LIVE_B_ID).map(([id, make]) => {
     const p = make(db);
-    return `<option value="${esc(id)}"${id === cfg.prototype ? " selected" : ""}>${esc(p.system)} (${esc(id)}, ${esc(p.model)}, prompt ${esc(p.prompt_version)})</option>`;
+    return `<option value="${esc(id)}"${id === cfg.prototype ? " selected" : ""}>${esc(agentName(p.system))} (${esc(id)}, ${esc(p.model)}, prompt ${esc(p.prompt_version)})</option>`;
   }).join("");
   const signedOut = Boolean(signInHref);
   return page("Live run", `<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <div class="live">
-${explain(`A live run needs sign-in and the demo passcode. It runs one prototype on one deal with real model calls: ${cfg.b_enabled ? "B (the submission) by default, or A" : "A (live B is switched off on this deployment)"}.`)}
+${explain(`A live run needs sign-in and the demo passcode. It runs one prototype on one deal with real model calls: ${cfg.b_enabled ? "the submitted Deal Monitor agent by default, or a comparison agent without policy search" : "a comparison agent without policy search (the submitted agent is switched off for live runs on this deployment)"}.`)}
 <form method="post" action="/live/run" class="panel" aria-labelledby="start" id="live-form"><div class="panel-head"><h2 id="start">Start a live run</h2>${pill("on", "ok")}</div>
 <div class="pad stack" style="gap:16px">
 <label class="field"><span>Prototype</span><select name="prototype"${signedOut ? " disabled" : ""}>${options}</select></label>
@@ -275,7 +276,7 @@ ${signInHref ? `<p class="small" style="margin:0">Sign in with your email to sta
 ${liveStatus()}
 ${limits}
 <p class="small muted" style="margin:0">Recorded runs need no passcode: <a href="/b/queue">open the approval queue</a>.</p>
-${sandbox ? `<p class="small" style="margin:0"><a href="/sandbox">Try a twist on a test deal</a>: change one thing on a visible-test deal and run B on it (deal sandbox, not part of the evaluation).</p>\n` : ""}</div></form>
+${sandbox ? `<p class="small" style="margin:0"><a href="/sandbox">Try a twist on a test deal</a>: change one thing on a visible-test deal and run the agent on it (deal sandbox, not part of the evaluation).</p>\n` : ""}</div></form>
 </div>${LIVE_SCRIPT}`, 200);
 }
 
@@ -489,8 +490,8 @@ export async function liveRun(req: Request, db: Db, env: DemoEnv, deps: LiveDeps
       const protoId = String(form.get("prototype") ?? "") || cfg.prototype!;
       const make = Object.hasOwn(LIVE_PROTOTYPES, protoId) ? LIVE_PROTOTYPES[protoId] : null;
       if (!make) return refuse(400, "Unknown prototype.");
-      if (protoId === LIVE_B_ID && !cfg.b_enabled) return refuse(403, "Live B is switched off on this deployment; recorded B runs still replay.");
-      if (make === liveB && !(await bIndexSeeded(db, world))) return refuse(503, "The demo database is not seeded: B's clause index (policy_sections) is missing. Run the seed (docs/deploy.md step 2.5).");
+      if (protoId === LIVE_B_ID && !cfg.b_enabled) return refuse(403, "Live runs of the Deal Monitor agent are switched off on this deployment; its recorded runs still replay.");
+      if (make === liveB && !(await bIndexSeeded(db, world))) return refuse(503, "The demo database is not seeded: the agent's clause index (policy_sections) is missing. Run the seed (docs/deploy.md step 2.5).");
       return { world, entity: `deal:${dealId}`, proto: make(db), clef: cfg.clef_enabled && make === liveB };
     },
     consume: async () => (await tryConsumeDaily(db, LIVE_COUNTER, cfg.daily_limit)) === null ? refuse(429, `Today's ${cfg.daily_limit} live runs are used up. Recorded runs still replay.`) : null,
@@ -510,5 +511,5 @@ export async function demoWriteAllowed(db: Db, env: DemoEnv, ownerEmail?: string
 
 export function demoPrelude(env: DemoEnv): string {
   const cfg = liveConfig(env);
-  return `<div class="banner"><b>Demo.</b> Recorded runs replay from saved results: no model calls, no cost. Start with the <a href="/how-to-read">guide</a> or the <a href="/b/queue">B approval queue</a>. ${cfg.on ? `A <a href="/live">live run</a> needs the demo passcode.` : "Live runs are off."} Synthetic data only; nothing is ever sent.</div>`;
+  return `<div class="banner"><b>Demo.</b> Recorded runs replay from saved results: no model calls, no cost. Start with the <a href="/how-to-read">guide</a> or the <a href="/b/queue">approval queue</a>. ${cfg.on ? `A <a href="/live">live run</a> needs the demo passcode.` : "Live runs are off."} Synthetic data only; nothing is ever sent.</div>`;
 }

@@ -107,7 +107,7 @@ describe("demo replay", () => {
     const home = await (await handle(new Request("http://x/"), liveEnv(db), spyDeps().deps)).text();
     expect(home).toMatch(/Demo\./);
     const queue = await (await handle(new Request("http://x/b/queue?run=run-20261129T022041-80a548"), liveEnv(db), spyDeps().deps)).text();
-    expect(queue).toMatch(/B approval queue/);
+    expect(queue).toMatch(/<title>Approval queue/);
     expect(queue).toMatch(/deal:D-|D-0/);
   });
 });
@@ -268,7 +268,7 @@ describe("live-run gate", () => {
     expect(page).toMatch(/id="live-status" role="status" aria-live="polite" hidden/);
     expect(page).toContain("Usually 20 to 60 seconds. You'll land on the run's trace when it finishes.");
     expect(page).toContain("What it does");
-    expect(page).toMatch(/<option value="proto-a" selected>A \(proto-a,/); // the status line takes the system from the option text
+    expect(page).toMatch(/<option value="proto-a" selected>Agent without policy search \(comparison\) \(proto-a,/); // the status line takes the system from the option text
   });
 
   it("refuses an unknown deal, the daily run limit and the monthly spend cap without calling the model", async () => {

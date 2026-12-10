@@ -150,7 +150,7 @@ describe("live gate runs B", () => {
     const b = deps();
     const refused = await handle(post({ prototype: "proto-b" }), off, b.deps);
     expect(refused.status).toBe(403);
-    expect(await refused.text()).toMatch(/live B is switched off/i);
+    expect(await refused.text()).toMatch(/live runs of the Deal Monitor agent are switched off/i);
     expect(b.keys).toEqual([]);
     expect(await dailyCount(db, LIVE_COUNTER)).toBe(0);
     const system = async (r: Response) => (await db.prepare("SELECT system FROM runs WHERE run_id = ?").bind(r.headers.get("location")!.slice("/runs/".length)).first<{ system: string }>())!.system;
