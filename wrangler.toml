@@ -61,11 +61,9 @@ migrations_dir = "migrations"
 [[env.demo.d1_databases]]
 binding = "SANDBOX_DB"
 database_name = "clarity-sandbox"
-# PLACEHOLDER, NOT A REAL DATABASE: the clarity-sandbox database has not been created yet. Before
-# the next deploy of the demo, create it and replace this id with the one
-# `npx wrangler d1 create clarity-sandbox` prints (docs/deploy.md, "Deal sandbox").
-# Do not deploy the demo with this placeholder.
-database_id = "00000000-0000-0000-0000-000000000000"
+# The demo's clarity-sandbox database, created 2026-12-09. For another account, create one with
+# `npx wrangler d1 create clarity-sandbox` and put its id here (docs/deploy.md, "Deal sandbox").
+database_id = "359af6ae-a8af-4fff-a6bc-bbb44bdef8bd"
 migrations_dir = "migrations"
 
 # The id of the demo's page cache; for another account, replace it with the id `npx wrangler kv namespace create PAGE_CACHE --env demo` prints.
@@ -111,7 +109,7 @@ DAILY_DEMO_WRITE_LIMIT = "5000"
 LATENCY_P95_BUDGET_MS = "60000"
 # Deal sandbox kill switch: "on" or "off" (docs/deal-sandbox.md). On also needs LIVE_RUNS = "on",
 # live B on, every live secret and the SANDBOX_DB binding. Off: /sandbox shows "The sandbox is off".
-# Left off until the clarity-sandbox database exists and the author turns it on for rehearsal.
+# Left off here; turning it on is a deploy-time choice (docs/deploy.md, "Deal sandbox").
 SANDBOX = "off"
 # B's budget for one sandbox run, and sandbox runs per UTC day (demo-wide and per signed-in email).
 # Sandbox spend counts toward MONTHLY_SPEND_CAP_USD with live runs.

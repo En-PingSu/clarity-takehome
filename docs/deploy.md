@@ -266,13 +266,13 @@ More details:
 
 ## Deal sandbox
 
-The deal sandbox (docs/deal-sandbox.md) records its deals and runs in a second D1 database, `clarity-sandbox`, bound as `SANDBOX_DB`. **That database does not exist yet.** `wrangler.toml` holds a placeholder id (`00000000-0000-0000-0000-000000000000`) for it under `[[env.demo.d1_databases]]`, and `SANDBOX` is `"off"`. Do not deploy the demo with the placeholder. Set the database up once, before the next deploy:
+The deal sandbox (docs/deal-sandbox.md) records its deals and runs in a second D1 database, `clarity-sandbox`, bound as `SANDBOX_DB`. The demo's database was created on 2026-12-09 and migrated (`0001` to `0007`); its id, `359af6ae-a8af-4fff-a6bc-bbb44bdef8bd`, is the `database_id` of the `SANDBOX_DB` entry under `[[env.demo.d1_databases]]` in `wrangler.toml`. `SANDBOX` is `"off"` there. To set the sandbox up on another account, do this once, before deploying there:
 
-1. **Create it.** Run `npx wrangler d1 create clarity-sandbox`. Replace the placeholder `database_id` of the `SANDBOX_DB` entry in `wrangler.toml` with the id it prints. The id is not a secret.
+1. **Create it.** Run `npx wrangler d1 create clarity-sandbox`. Replace the `database_id` of the `SANDBOX_DB` entry under `[[env.demo.d1_databases]]` in `wrangler.toml` with the id it prints. The id is not a secret.
 2. **Migrate it.** Run `npx wrangler d1 migrations apply clarity-sandbox --env demo --remote`. It applies every migration in `migrations/`, the same set as the main database, so it can hold sandbox runs' traces as well as `sandbox_deals`. Do not seed it: it stays empty until the first sandbox run.
 3. **Migrate the main database** (step 2.5) so it has `0007` and `0008` too.
 4. **Deploy** (step 2.7). The sandbox is still off: `/sandbox` says "The sandbox is off" and `/live` has no link to it.
-5. **Turn it on** when the author is ready to rehearse: set `SANDBOX = "on"` under `[env.demo.vars]` and redeploy. It also needs live runs on, with every secret, and live B on.
+5. **Turn it on** when the author is ready to rehearse: set `SANDBOX = "on"` under `[env.demo.vars]` and redeploy, or leave `wrangler.toml` as it is and add `--var SANDBOX:on` to the deploy command in step 2.7 (the live demo currently runs this way). It also needs live runs on, with every secret, and live B on.
 6. **Check it.** Sign in, open `/live` and follow "Try a twist on a test deal". Open `/sandbox?twist=4`: the preview must say "Valid deal." and show `rofr_watch` going from needs policy to attention, with no model call. A run costs real money (up to $0.25), so start one only when you mean to. Afterwards, check that the main database did not get it:
    ```
    npx wrangler d1 execute clarity-demo --env demo --remote --command "SELECT COUNT(*) AS n FROM runs WHERE run_id IN (SELECT run_id FROM entity_runs WHERE entity LIKE 'deal:D-SBX-%')"
