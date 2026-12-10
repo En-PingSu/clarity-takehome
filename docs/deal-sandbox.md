@@ -91,14 +91,14 @@ Then B runs with `SANDBOX_RUN_CAP_USD` ($0.25) as its cap. Pinning takes a unit 
 
 | Setting | Default | |
 |---|---|---|
-| `SANDBOX` | `"off"` in `wrangler.toml` | the kill switch |
+| `SANDBOX` | `"on"` under `[env.demo.vars]` in `wrangler.toml`; unset (off) for local dev | the kill switch |
 | `SANDBOX_RUN_CAP_USD` | `0.25` | B's cap for one sandbox run |
 | `SANDBOX_DAILY_LIMIT` | `10` | sandbox runs per UTC day, demo-wide |
 | `SANDBOX_VISITOR_DAILY_LIMIT` | `5` | sandbox runs per UTC day, per email |
 
 Worst case with these defaults: 10 runs at $0.25, so $2.50 a day, inside the shared $25 monthly cap. The monitor's "Spend this month" tile reads only the main database, so it does not include sandbox spend; the `/live` meter and the cap do.
 
-To switch the sandbox off: set `SANDBOX = "off"` and redeploy. Switching live runs off (any of the ways in docs/deploy.md) also switches the sandbox off.
+To switch the sandbox off: set `SANDBOX = "off"` under `[env.demo.vars]` in `wrangler.toml` and redeploy. Switching live runs off (any of the ways in docs/deploy.md) also switches the sandbox off.
 
 ## Out of scope for this version
 
@@ -110,7 +110,7 @@ The demo's `clarity-sandbox` database was created and migrated on 2026-12-09, an
 
 ## Post-deploy checklist
 
-So far these checks have run only in-process: requests went to the Worker's `handle()`, with `node:sqlite` standing in for D1 and with Turnstile and the model stubbed. They have not run against a deployed Worker. Run them on the demo, either just before or just after `SANDBOX` is turned on. Checks 6 and 7 start a real sandbox run (up to $0.25), so run them only with the author's go-ahead.
+So far these checks have run only in-process: requests went to the Worker's `handle()`, with `node:sqlite` standing in for D1 and with Turnstile and the model stubbed. They have not run against a deployed Worker yet. Run them on the demo now that `SANDBOX` is `"on"` there; the checks that need it off (1, 4 and 8) need a deploy with `SANDBOX = "off"`, or a local or preview deployment. Checks 6 and 7 start a real sandbox run (up to $0.25), so run them only with the author's go-ahead.
 
 1. **The link on `/live`.** With `SANDBOX = "off"`, sign in and open `/live`: there is no "Try a twist on a test deal" link. With `SANDBOX = "on"`, the link is there and opens `/sandbox`.
 2. **One-click twists and the free preview.** Open `/sandbox?twist=1` to `?twist=4` in turn. Each loads its twist with nothing else to fill in, and its preview says "Valid deal." and shows the plan change listed under "The four rehearsed twists". The preview makes no model call and stores nothing: `sandbox_deals` and `runs` in `clarity-sandbox` keep the same row counts.
