@@ -504,11 +504,12 @@ export async function gatedRun<T extends GateTarget>(req: Request, db: Db, env: 
   try {
     const limited = await spec.consume();
     if (limited) return limited;
-    started = true;
 
     const base = target.proto;
     const proto: Prototype = { ...base, budget: { ...base.budget, max_usd: Math.min(base.budget?.max_usd ?? Infinity, spec.run_cap_usd) } };
+    // The sandbox's deal insert comes before any paid work: if it fails, the reservation is given back.
     await spec.started?.(target);
+    started = true; // from here a model call or the shadow call may start, so the reservation is settled, never released
     // The shadow call starts with the prototype and never waits for it or holds it up.
     const shadow = spec.shadow?.(target) ?? null;
     const shadowReserved = Object.hasOwn(reservation.parts, "shadow");

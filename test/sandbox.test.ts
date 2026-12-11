@@ -510,6 +510,23 @@ describe("sandbox run: the gate", () => {
     expect(body.replaceAll("&#39;", "'")).toContain(quoted);
   });
 
+  it("gives back the whole reservation when the deal's insert fails before any model call", async () => {
+    const { main, sbx, env, cookie } = await setup({ MONTHLY_SPEND_CAP_USD: "25" });
+    await sbx.exec("CREATE TRIGGER fail_deal_insert BEFORE INSERT ON sandbox_deals BEGIN SELECT RAISE(ABORT, 'disk full'); END;");
+    let d = depsFor(sbx);
+    const failed = await handle(post("/sandbox/run", runFields("4"), cookie), env, d.deps).catch((e: Error) => e);
+    expect(failed instanceof Response ? failed.status : 500).toBe(500);
+    expect(d.calls.model).toEqual([]);
+    // Nothing was spent, so nothing stays reserved (the fifth review saw $0.25 left open).
+    expect(await ledgerSpendSince(main, "2000-01-01T00:00:00.000Z")).toBe(0);
+    // With $24.60 of other spend, the next sandbox run still fits under the $25 threshold.
+    await sbx.exec("DROP TRIGGER fail_deal_insert;");
+    await recordSpend(main, { source: "script", ref: "other-spend", cost_usd: 24.6, note: "other spend" });
+    d = depsFor(sbx);
+    const r = await handle(post("/sandbox/run", runFields("4"), cookie), env, d.deps);
+    expect(r.status).toBe(303);
+  });
+
   it("refuses a second run while one of yours is in progress (409), across live and sandbox", async () => {
     const { main, sbx, env, cookie } = await setup();
     expect(await claimLiveInFlight(main, "ana@example.test")).not.toBeNull(); // a live run of Ana's is going
