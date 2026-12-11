@@ -7,7 +7,7 @@
  * exists (gen_ai.*, error.type); project-specific keys use the `clarity.` prefix.
  * Trace shape (research section 2.1):
  *
- *   run                      run.start / run.end (run.aborted when a hard cap stops it)
+ *   run                      run.start / run.end (run.aborted when a run cap stops it)
  *     entity (deal or msg)   entity.start / entity.end
  *       model_call           gen_ai.operation.name = chat
  *       tool_call            gen_ai.operation.name = execute_tool

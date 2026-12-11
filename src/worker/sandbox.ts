@@ -245,7 +245,7 @@ ${limits.spend_readable ? "" : SPEND_UNAVAILABLE}
 <label class="field"><span>Demo passcode</span><input type="password" name="passcode" autocomplete="off" required${off}></label>
 <div class="cf-turnstile" data-sitekey="${esc(env.TURNSTILE_SITE_KEY)}" data-action="${TURNSTILE_ACTION}"></div>
 <button type="submit" class="btn teal" style="align-self:flex-start"${off}><span>Run the agent on this deal</span><i aria-hidden="true">→</i></button>
-<p class="small muted" style="margin:0">Real model calls, capped at $${cfg.run_cap_usd.toFixed(2)} for this run. A wrong passcode counts toward the same daily lock as live runs.</p>
+<p class="small muted" style="margin:0">Real model calls, stopped at about $${cfg.run_cap_usd.toFixed(2)} for this run (the app's spend threshold; the last call can pass it slightly). A wrong passcode counts toward the same daily lock as live runs.</p>
 ${liveStatus("this deal's result page", "Drafts kept in the sandbox (never queued)")}
 ${limits.html}
 </form>`;

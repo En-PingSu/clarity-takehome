@@ -8,10 +8,11 @@
  * One cap per ledger: a script's monthly cap is the same MONTHLY_SPEND_CAP_USD the local Worker
  * enforces on this ledger. --monthly-cap-usd (or CLARITY_MONTHLY_CAP_USD) can only lower it.
  *
- * A script reserves its worst case before its first model call and settles at its real cost when it
+ * A script reserves its cap before its first model call and settles at its real cost when it
  * ends. It refuses to start when the ledger cannot be read (for example before `npm run db:migrate`),
  * when the ledger's cap is not set, or when this month's ledger total plus the reservation would pass
- * the cap.
+ * the cap. The cap is a soft threshold: a script's own per-call checks are estimates, so its spend can
+ * pass its reservation by about one call. The hard stop is the provider's spend limit on the key.
  */
 import { join } from "node:path";
 import { getPlatformProxy } from "wrangler";

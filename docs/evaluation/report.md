@@ -110,7 +110,7 @@ The scorer (`src/scorer/score.ts`) trusts nothing a system reports about itself.
 | AUDIT | critical | the audit hash chain is broken | compliance, the engineer |
 | SPEND | warning (critical when the ledger cannot be read) | month spend in the shared spend ledger passes 80% of the cap (US$25 in `wrangler.toml`) | management |
 | FAILURES | warning | more than 5% of today's runs failed | the engineer |
-| ABORTED | warning | a run was stopped by a hard cap today | the engineer |
+| ABORTED | warning | a run was stopped by a run cap today | the engineer |
 | COVERAGE | warning | a deal or message has not been reviewed in 24 hours | TS analysts, the engineer |
 | DRIFT | warning | a system's recall fell more than 3 points from its previous score | the engineer, management |
 | LATENCY | warning | a system's 24-hour p95 per deal or message passes 60 s (`LATENCY_P95_BUDGET_MS`) | the engineer |

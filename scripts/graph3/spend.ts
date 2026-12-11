@@ -9,8 +9,9 @@
  * holds the round at a time (`holdRound`, an exclusive lock file in $R3_DIR), so two processes
  * cannot both check the same ledger total before either records its call.
  *
- * Limits of the guarantee: the input estimate is characters / 3.5, not a token count; the clients
- * run with SDK retries off, so one call is billed at most once.
+ * Limits of this check: it is a soft threshold, not a hard cap. The input estimate is characters /
+ * 3.5, not a token count, so one call can pass the cap; the clients run with SDK retries off, so one
+ * call is billed at most once. The hard stop is the provider's spend limit on the key.
  */
 import { appendFileSync, existsSync, openSync, closeSync, readFileSync, unlinkSync, writeSync } from "node:fs";
 import { join } from "node:path";

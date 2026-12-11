@@ -96,7 +96,7 @@ Then B runs with `SANDBOX_RUN_CAP_USD` ($0.25) as its cap. Pinning takes a unit 
 | `SANDBOX_DAILY_LIMIT` | `10` | sandbox runs per UTC day, demo-wide |
 | `SANDBOX_VISITOR_DAILY_LIMIT` | `5` | sandbox runs per UTC day, per email |
 
-Worst case with these defaults: 10 runs at $0.25, so $2.50 a day, inside the shared $25 monthly cap. The monitor's "Spend this month" meter and SPEND alert, the `/live` meter and the cap all read the shared spend ledger in the main database (docs/deploy.md, "Spend ledger"), where each sandbox run reserves its cap and settles at its real cost, so sandbox spend shows on the monitor although the sandbox's runs do not.
+With these defaults the sandbox aims at 10 runs at $0.25, so $2.50 a day, within the shared $25 monthly cap. Both are soft application thresholds that can overshoot by about one call, or by calls in flight at once; the hard stop is the Anthropic Console spend limit on the model key's workspace (docs/deploy.md, step 1.4 and "Soft, not hard"). The monitor's "Spend this month" meter and SPEND alert, the `/live` meter and the cap all read the shared spend ledger in the main database (docs/deploy.md, "Spend ledger"), where each sandbox run reserves its cap and settles at its real cost, so sandbox spend shows on the monitor although the sandbox's runs do not.
 
 To switch the sandbox off: set `SANDBOX = "off"` under `[env.demo.vars]` in `wrangler.toml` and redeploy. Switching live runs off (any of the ways in docs/deploy.md) also switches the sandbox off.
 

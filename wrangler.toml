@@ -111,6 +111,8 @@ CLEF_ENABLED = "true"
 # enpingsu555.workers.dev). The secret key goes in
 # `wrangler secret put TURNSTILE_SECRET --env demo`, never here.
 TURNSTILE_SITE_KEY = "0x4AAAAAAGYGkI3rNBDctPji"
+# The spend caps are soft application thresholds (a run can pass its cap by about one call). The hard
+# stop is the $100 Anthropic Console spend limit on the key's workspace (docs/deploy.md step 1.4).
 DAILY_LIVE_RUN_LIMIT = "20"
 MONTHLY_SPEND_CAP_USD = "25"
 RUN_SPEND_CAP_USD = "0.50"
@@ -204,7 +206,8 @@ binding = "CF_VERSION_METADATA"
 [env.preview.vars]
 DEMO_MODE = "1"
 # Live runs start off on the preview: the author turns them on after setting the preview's own
-# secrets, including a model key with a provider-side spend limit (docs/deploy.md, "Preview environment").
+# secrets, including a model key whose Anthropic Console workspace has a spend limit: that limit is the
+# hard stop, and the caps below are soft thresholds (docs/deploy.md, "Preview environment").
 LIVE_RUNS = "off"
 LIVE_PROTOTYPE = "proto-b"
 LIVE_B_ENABLED = "true"

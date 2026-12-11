@@ -160,7 +160,7 @@ export class ToolRegistry {
 
   async call(name: string, args: unknown, ctx: ToolContext, toolCallId: string | null = null): Promise<ToolResult> {
     const started = Date.now();
-    ctx.span.run.budget.beforeToolCall(); // throws BudgetExceeded at the hard cap
+    ctx.span.run.budget.beforeToolCall(); // throws BudgetExceeded at the tool-call cap
     const def = this.tools.get(name);
     const effect = def?.effect ?? "unknown";
     const log = async (r: ToolResult, resources: string[], error_type: string | null = null) => {

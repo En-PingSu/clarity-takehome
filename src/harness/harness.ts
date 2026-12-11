@@ -5,7 +5,7 @@
  *   - one run per invocation, one entity span per deal or message;
  *   - a grant per entity built from the prototype's tool list (scope = that entity);
  *   - every tool call through the permission layer, every model call through callModel;
- *   - hard caps: BudgetExceeded aborts the run (run.aborted) and the remaining
+ *   - run caps: BudgetExceeded aborts the run (run.aborted) and the remaining
  *     entities are logged as skipped, so coverage gaps are visible, never silent;
  *   - an exception in one entity marks that span failed and the run continues.
  */

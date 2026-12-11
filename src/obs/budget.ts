@@ -3,6 +3,13 @@
  * calls. Hitting any cap throws `BudgetExceeded`; the run then ends with status
  * `budget_stop` and a `run.aborted` event naming the cap (see RunRecorder.abort).
  * Plus a daily counter for live runs and a monthly spend check, both over D1.
+ *
+ * The turn and tool-call caps are exact counts. The spend cap is a soft application threshold:
+ * planModelCall stops a call whose estimated cost does not fit, but the estimate is not a bound
+ * (a changed prompt, tool list or model, or an output schema, is not covered by the previous
+ * call's count), and calls in flight at once each plan against the same remaining allowance. A run
+ * can therefore pass max_usd by about one call. The hard stop is the provider's spend limit on the
+ * key (the Anthropic Console workspace limit, docs/deploy.md step 1.4).
  */
 import type { Db } from "./db.js";
 import { PRICES } from "./pricing.js";
@@ -32,11 +39,11 @@ export interface CallRequest {
 }
 
 export interface BudgetLimits {
-  /** Hard ceiling on model spend for the whole run, USD. */
+  /** Soft threshold on model spend for the whole run, USD: can be passed by about one call (see the file comment). */
   max_usd?: number;
-  /** Hard ceiling on model calls (turns) for the whole run. */
+  /** Cap on model calls (turns) for the whole run, an exact count. */
   max_model_calls?: number;
-  /** Hard ceiling on tool calls for the whole run (allowed or denied). */
+  /** Cap on tool calls for the whole run (allowed or denied), an exact count. */
   max_tool_calls?: number;
   /** Per-entity ceiling on model turns (one deal or message). */
   max_turns_per_entity?: number;
@@ -81,7 +88,8 @@ export class BudgetGuard {
   }
 
   /**
-   * Plans one call so that it cannot take the run past max_usd. The input is bounded by the entity's
+   * Plans one call so that its estimated cost fits in what is left of max_usd. The estimate is not a
+   * hard bound (see the file comment), so a call can still overshoot. The input is estimated from the entity's
    * last answered call (its exact input tokens, plus one token per byte the request has grown since),
    * or for a first call by one token per request byte plus the API's tool-use prompt; it is priced at
    * the cache-write rate, the dearest input rate. The output is bounded by the allowance. If the bound

@@ -30,7 +30,7 @@ import { B_TOOLS, bRegistry, CLAUSE_RETRIEVAL, toolDescriptions, type Reflection
 export const B_MODEL = "claude-sonnet-5-5";
 /** B stops its own loop here, below the harness cap, so one long deal never aborts the run. */
 export const MAX_TURNS = 8;
-/** Per-run hard caps. max_usd was 1.6 for visible-test repeat 1, which stopped that run on deal 28 of 30; a 30-deal run costs about $1.75. */
+/** Per-run caps (max_usd is a soft threshold, src/obs/budget.ts). max_usd was 1.6 for visible-test repeat 1, which stopped that run on deal 28 of 30; a 30-deal run costs about $1.75. */
 export const BUDGET = { max_usd: 2.0, max_model_calls: 300, max_tool_calls: 2_000, max_turns_per_entity: MAX_TURNS + 2 };
 export const LATENCY_BUDGET_MS = 60_000;
 

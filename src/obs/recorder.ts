@@ -227,7 +227,7 @@ export class RunRecorder {
   }
 
   /**
-   * Stop the run because a hard cap was hit (spend, model turns, tool calls) or a
+   * Stop the run because a run cap was hit (spend, a soft threshold; model turns and tool calls, exact counts) or a
    * fatal error: logs `run.aborted` with the reason, then ends the run.
    */
   async abort(reason: string, cap: string | null = null): Promise<void> {

@@ -42,7 +42,7 @@ function greedy() {
 }
 
 describe("model calls: the run cap is a ceiling", () => {
-  it("lowers the output allowance so the call's bound fits in what is left, and never passes the cap", async () => {
+  it("lowers the output allowance so the call's estimate fits in what is left, and stays within the cap when the estimate holds", async () => {
     const s = await span(0.5);
     const { client, seen } = greedy();
     let stopped: unknown = null;

@@ -9,12 +9,16 @@
  *
  * Amounts are stored as integer microdollars, so sums and the cap check are exact.
  *
- * A run reserves its worst case before it starts, one row per part. `reserveSpend` checks the cap
+ * A run reserves its cap before it starts, one row per part. `reserveSpend` checks the cap
  * and writes every part in one statement, so two runs that start together cannot both pass a cap
  * that only one of them fits under. Once a part's real cost is known, `settleSpend` writes the
  * difference, computed in SQL from the reserve row. Each (reservation, part) settles at most once:
  * the database refuses a second settlement, so a retried write cannot drive the balance down. A
  * part that never settles keeps its whole reservation.
+ *
+ * Soft, not hard: the ledger is the application's own count. A run can spend past its reservation
+ * by about one call (budget.ts), so the monthly cap is a soft threshold. The hard stop is the
+ * provider's spend limit on the key (the Anthropic Console workspace limit, docs/deploy.md step 1.4).
  *
  * Identity. Each reservation's ref is a fresh UUID (`newReservationRef`). A retry of the same
  * reservation (same ref) succeeds only when the rows on record are that reservation: the same

@@ -1,7 +1,8 @@
 /**
- * The one way prototypes call the model: plans the call against the run's caps first (an upper
- * bound on its cost must fit in what is left of max_usd; the output allowance is lowered to fit, or
- * the call is not sent), times the call, records tokens (every usage field), cost and stop reason as
+ * The one way prototypes call the model: plans the call against the run's caps first (an estimate
+ * of its largest cost must fit in what is left of max_usd; the output allowance is lowered to fit, or
+ * the call is not sent; the estimate is not a hard bound, so max_usd is a soft threshold, see
+ * budget.ts), times the call, records tokens (every usage field), cost and stop reason as
  * a model_call event, and charges the budget. Errors are recorded too, then re-thrown.
  *
  * Billing certainty: an answered call is charged at its usage, once every usage field checks out

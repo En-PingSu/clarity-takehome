@@ -322,7 +322,7 @@ describe("live-run gate", () => {
     expect(await ledgerSpendSince(db, "2000-01-01T00:00:00.000Z")).toBeCloseTo(cost, 6);
   });
 
-  it("never passes the run's cap or the monthly cap, even with a model that uses every token it is allowed", async () => {
+  it("stays within the run's cap and the monthly cap with a model that uses every token it is allowed (same prompt and model on each call; the caps are soft thresholds otherwise)", async () => {
     const db = freshDb();
     await recordSpend(db, { source: "live", ref: "earlier", cost_usd: 24.5 });
     const allowed: number[] = [];
@@ -528,5 +528,28 @@ describe("preview environment (wrangler.toml [env.preview])", () => {
     const signin = unstable_readConfig({ config: "wrangler.signin.toml", env: "preview" });
     expect(signin.name).toBe("clarity-takehome-signin-preview");
     expect((signin.vars as Record<string, string>).MAIN_ORIGIN).toBe(`https://${preview.name}.enpingsu555.workers.dev`);
+  });
+});
+
+describe("spend limits are described as soft thresholds, with the Anthropic Console limit as the hard stop", () => {
+  const files = ["README.md", "docs/deploy.md", "docs/deal-sandbox.md", "wrangler.toml", "src/obs/budget.ts", "src/obs/model.ts", "src/obs/spend-ledger.ts", "src/worker/live.ts", "src/worker/sandbox.ts", "src/worker/queries.ts", "scripts/lib/spend-ledger.ts"];
+
+  it("makes no hard-cap or guarantee claim about the app's own spend caps", () => {
+    for (const f of files) {
+      const text = readFileSync(f, "utf8");
+      expect(text, f).not.toMatch(/hard (cap|ceiling)|cannot spend past|holds even if every limit|Each run is capped at/i);
+    }
+  });
+
+  it("tells the operator to set and verify a $100 Console spend limit before going live", () => {
+    const doc = readFileSync("docs/deploy.md", "utf8");
+    const accounts = doc.slice(doc.indexOf("## 1. Author"), doc.indexOf("## 2. Operator"));
+    expect(accounts).toMatch(/Required before going live: a dedicated Anthropic key with a \$100 Console spend limit/);
+    expect(accounts).toMatch(/\*\*hard stop\*\*/);
+    expect(accounts).toMatch(/Verify it before live runs are turned on/);
+    expect(doc.slice(doc.indexOf("## 4. Author"), doc.indexOf("## 5. Smoke"))).toMatch(/\$100 monthly spend limit set/);
+    expect(doc.slice(doc.indexOf("## 6. Post-deploy"), doc.indexOf("### Check Clef"))).toMatch(/First, the hard stop/);
+    expect(doc).toMatch(/\*\*Soft, not hard\.\*\*/);
+    expect(doc).toMatch(/\| Hard stop \| the Anthropic Console spend limit/);
   });
 });

@@ -20,6 +20,9 @@
  *      in the shared spend ledger (src/obs/spend-ledger.ts, in the main database) only if this
  *      month's ledger total plus the reservation stays within MONTHLY_SPEND_CAP_USD (429); the
  *      check and the reservation are one statement. A ledger that cannot be read refuses (503).
+ *      These caps are soft application thresholds: a run can pass its cap by about one call, and
+ *      calls in flight at once can pass the monthly figure (src/obs/budget.ts). The hard stop is
+ *      the Anthropic Console spend limit on the key's workspace (docs/deploy.md step 1.4).
  *      The ledger holds live runs, deal-sandbox runs, Clef's calls and the scripts' runs alike;
  *      a refusal after this step releases the reservation, and the run settles it at its real cost;
  *   7. the visitor (signed-in email, or a hash of the client IP without sign-in) has no
@@ -228,7 +231,7 @@ export async function livePage(db: Db, env: DemoEnv, signInHref?: string, sandbo
   const spend = await monthlyLiveSpendOrNull(db, day);
   const deals = bundledWorld().deals().map((d) => d.deal_id);
   const facts = `<ul class="facts">
-<li><span class="label">Cost</span><span>Each run is capped at $${cfg.run_cap_usd.toFixed(2)}. At most ${cfg.daily_limit} live runs a day (UTC) and $${cfg.monthly_cap_usd} a month; then live runs stop and replay carries on.</span></li>
+<li><span class="label">Cost</span><span>Each run stops at about $${cfg.run_cap_usd.toFixed(2)}: the app's own spend threshold, which the last call can pass slightly. At most ${cfg.daily_limit} live runs a day (UTC) and about $${cfg.monthly_cap_usd} a month; then live runs stop and replay carries on.</span></li>
 <li><span class="label">Time</span><span>Up to a minute for one deal. The trace opens when the run ends.</span></li>
 <li><span class="label">Safe</span><span>Synthetic data. Drafts go to the approval queue; nothing is ever sent (the outbox is a mock).</span></li>
 </ul>`;
@@ -240,7 +243,7 @@ ${spendMeter("Live spend this month", spend, cfg.monthly_cap_usd)}
 <li><b>Sign in with your email (Cloudflare Access one-time code)</b>. A signed-in email is required before a live run can start.</li>
 <li><b>Bot check.</b> The check's token is verified on the server before anything else.</li>
 <li><b>Passcode.</b> Compared in constant time; after ${cfg.auth_fail_limit} wrong passcodes in a day, live runs lock until the next UTC day.</li>
-<li><b>Caps.</b> This month's live spend plus this run's cap must stay within $${cfg.monthly_cap_usd}, and one of today's ${cfg.daily_limit} runs is taken.</li>
+<li><b>Caps.</b> This month's live spend plus this run's cap must stay within the $${cfg.monthly_cap_usd} monthly threshold, and one of today's ${cfg.daily_limit} runs is taken.</li>
 <li><b>The run.</b> The agent reads the deal's record, documents, email thread and issuer policy, and records its findings and drafts, every call logged.${cfg.clef_enabled && cfg.b_enabled ? " On a run of the Deal Monitor agent, a cheap second model (Clef) gives a second opinion in parallel, shown beside the agent's findings in the queue; it never skips or changes the agent's review." : ""}</li>
 <li><b>The trace.</b> You land on the run's trace; a run of the Deal Monitor agent also opens in the queue at <code>/b/queue?run=&lt;run id&gt;</code>.</li>
 </ol>`;
@@ -471,7 +474,7 @@ export async function gatedRun<T extends GateTarget>(req: Request, db: Db, env: 
   } catch {
     return spec.refuse(503, "This month's live spend could not be read, so no live run can start. Recorded runs still replay.");
   }
-  if (!reserved.ok && reserved.reason === "cap") return spec.refuse(429, `This month's live spend ($${reserved.spent_usd.toFixed(2)}) plus one run's cap would pass the $${cfg.monthly_cap_usd} monthly cap.`);
+  if (!reserved.ok && reserved.reason === "cap") return spec.refuse(429, `This month's live spend ($${reserved.spent_usd.toFixed(2)}) plus one run's cap would pass the $${cfg.monthly_cap_usd} monthly cap (the app's spend threshold).`);
   if (!reserved.ok) {
     console.log(JSON.stringify({ level: "error", path: new URL(req.url).pathname, error: `spend reservation refused: ${reserved.detail}` }));
     return spec.refuse(503, "This run's spend could not be reserved, so it did not start. Recorded runs still replay.");
