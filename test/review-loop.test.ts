@@ -61,7 +61,7 @@ describe("review-loop report", () => {
     expect(r.approvals.changed).toEqual({ n: 3, share: 0.75 });
     expect(r.approvals.against_truth).toEqual({ drafts_with_truth: 4, known: 3, warranted_sent: 1, warranted_rejected: 1, unwarranted_sent: 0, unwarranted_rejected: 1 });
     expect(r.approvals.edits_and_rules).toEqual({ edits: 1, removed_problem: 0, introduced_problem: 0 });
-    expect(r.verdict).toMatch(/^4 draft decisions \(3 changed the outcome\) and 0 overrides recorded\. Against the truth: 1 warranted drafts rejected, 0 unwarranted drafts sent\.$/);
+    expect(r.verdict).toMatch(/^4 draft decisions \(3 changed the outcome\) and 0 override rows, resolving to 0 final decisions \(0 changed the agent's action\)\. Against the truth: 1 warranted drafts rejected, 0 unwarranted drafts sent\.$/);
   });
 
   it("flags an edit that introduces an outbound-rule problem", async () => {
@@ -87,6 +87,41 @@ describe("review-loop report", () => {
     expect(r.overrides.transitions).toEqual({ [`${flagged[0].action} -> pass`]: 1, "pass -> flag": 1 });
     expect(r.overrides.time_to_override_ms).toMatchObject({ n: 2, p50: 3_600_000, p90: 7_200_000 });
     expect(r.overrides.against_truth).toEqual({ known: 2, human_right_agent_wrong: 1, human_wrong_agent_right: 1, both_right: 0, both_wrong: 0 });
+    expect(r.overrides).toMatchObject({ finals: 2, finals_changed: 2, final_transitions: { [`${flagged[0].action} -> pass`]: 1, "pass -> flag": 1 } });
+  });
+
+  it("resolves a chain of overrides to the agent's decision: the final row counts once, against the agent's action", async () => {
+    const { db } = await seeded();
+    const { results } = await db.prepare("SELECT decision_id, entity, action, reviewed_at FROM decisions WHERE reviewer_type = 'agent' AND action = 'pass' ORDER BY entity").all<{ decision_id: string; entity: string; action: string; reviewed_at: string }>();
+    const a = results[0];
+    const h1 = await overrideDecision(db, a.decision_id, "Pat", "flag", "Promises a return.", after(a.reviewed_at, 1_000));
+    await overrideDecision(db, h1, "Pat", "pass", "On reflection, quoting the client.", after(a.reviewed_at, 2_000));
+    const r = await reviewLoopReport(db, { entityTruth: new Map([[a.entity, "clean" as const]]) });
+    expect(r.overrides.human_overrides).toBe(2); // activity
+    expect(r.overrides.transitions).toEqual({ "pass -> flag": 1, "flag -> pass": 1 });
+    expect(r.overrides.finals).toBe(1); // outcome: back where the agent was
+    expect(r.overrides.finals_changed).toBe(0);
+    expect(r.overrides.overridden_share).toBe(0);
+    expect(r.overrides.final_transitions).toEqual({ "pass -> pass": 1 });
+    expect(r.overrides.time_to_override_ms).toMatchObject({ n: 1, p50: 2_000 });
+    expect(r.overrides.against_truth).toEqual({ known: 1, human_right_agent_wrong: 0, human_wrong_agent_right: 0, both_right: 1, both_wrong: 0 });
+  });
+
+  it("never reports more than all agent decisions overridden: same-action and parallel visitor overrides", async () => {
+    const { db } = await seeded();
+    const { results } = await db.prepare("SELECT decision_id, action, reviewed_at FROM decisions WHERE reviewer_type = 'agent' ORDER BY entity").all<{ decision_id: string; action: string; reviewed_at: string }>();
+    const flip = (x: string) => (x === "pass" ? "flag" : "pass");
+    // Every agent decision: two demo visitors override it in their own views, and one confirms it (same action).
+    for (const d of results) {
+      await overrideDecision(db, d.decision_id, "A", flip(d.action), "x", after(d.reviewed_at, 1_000), { ownerEmail: "a@example.test" });
+      await overrideDecision(db, d.decision_id, "B", flip(d.action), "x", after(d.reviewed_at, 2_000), { ownerEmail: "b@example.test" });
+      await overrideDecision(db, d.decision_id, "C", d.action === "pass" ? "pass" : d.action, "x", after(d.reviewed_at, 3_000), { ownerEmail: "c@example.test" });
+    }
+    const r = await reviewLoopReport(db);
+    expect(r.overrides.human_overrides).toBe(3 * results.length);
+    expect(r.overrides.finals).toBe(3 * results.length);
+    expect(r.overrides.finals_changed).toBe(2 * results.length);
+    expect(r.overrides.overridden_share).toBe(1);
   });
 
   it("reads a database from before owner_email (migration 0005)", async () => {

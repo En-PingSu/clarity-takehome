@@ -29,10 +29,13 @@ none recorded.
 | Measure | Value |
 |---|---|
 | Agent decisions | 135 |
-| Human overrides | 0 (0.0% of agent decisions overridden) |
-| Transitions | none |
-| Time from the agent's decision to the override | none |
-| Against the truth (0 overrides): corrected the agent / made it wrong / both right / both wrong | 0 / 0 / 0 / 0 |
+| Override rows (activity) | 0 |
+| Steps between rows (activity) | none |
+| Final decisions (one per agent decision and reviewer scope) | 0, of which 0 changed the agent's action |
+| Agent decisions changed by a final | 0.0% |
+| Agent action -> final action | none |
+| Time from the agent's decision to the final | none |
+| Against the truth (0 finals): corrected the agent / made it wrong / both right / both wrong | 0 / 0 / 0 / 0 |
 
 ## Findings
 

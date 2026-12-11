@@ -19,14 +19,14 @@ Visitor decisions on the public demo are stored in the live D1. This work does n
 |---|---|---|
 | `approvals` | the approval queue (`decideDraft`, `src/obs/approvals.ts`): approve, edit and approve, reject with a reason code, snooze | the latest decision per draft and reviewer scope; edit rate; normalized `edit_distance` of edits; `time_to_decide_ms` (draft created to decision), overall and by decision; reject reasons with their counts and timing |
 | `drafts` | the run recorder | the size of the queue; the draft text before an edit |
-| `decisions` | C's runs (agent rows) and the review page (`overrideDecision`, `src/worker/review.ts`): an override is a new row that names the row it supersedes | agent decisions; overrides; transitions (for example flag -> pass); time from the agent's decision to the override |
+| `decisions` | C's runs (agent rows) and the review page (`overrideDecision`, `src/worker/review.ts`): an override is a new row that names the row it supersedes, which can itself be an override | activity: override rows and each row's step from the row it supersedes (for example flag -> pass). Outcome: each chain of overrides followed back to the agent decision it started from, and the latest row kept once per reviewer scope (a demo visitor's own view, or the shared view); its action against the agent's, and the time from the agent's decision to it |
 
 Three questions about the outcome:
 
-1. **Did the person change the outcome?** A draft's outcome changed when it was rejected, or sent with edited text. A compliance decision's outcome changed when it was overridden.
+1. **Did the person change the outcome?** A draft's outcome changed when it was rejected, or sent with edited text. A compliance decision's outcome changed when the final override in a reviewer scope chose a different action from the agent's. An override that repeats the agent's action, or a chain that comes back to it, changes nothing. The share of agent decisions changed counts each agent decision once, however many visitors overrode it, so it cannot pass 100%.
 2. **Was the change right?** This is checked only where the truth is known:
    - **Drafts.** A draft is *warranted* when the finding that asked for it is a true positive of the answer key, and *unwarranted* when that finding is a false or unsupported flag. Each decision lands in one of four counts: warranted sent, warranted rejected, unwarranted sent, unwarranted rejected. Rejecting a warranted draft, or sending an unwarranted one, is the human making it worse.
-   - **Overrides.** A message is an issue or clean by the cc answer key. Each override is counted as one of four cases: it corrected the agent, it made the agent wrong, both were right, or both were wrong.
+   - **Overrides.** A message is an issue or clean by the cc answer key. Each final override (one per agent decision and reviewer scope) is counted as one of four cases: it corrected the agent, it made the agent wrong, both were right, or both were wrong.
    - **Holdout runs.** Their keys are outside the repo, so they count as unknown.
 3. **Did an edit break an outbound rule?** Each edit is checked before and after against the scorer's outbound rules: a detail only untrusted inbound mail carries, another deal's details, promissory language, a call to action. The report counts edits that removed a problem and edits that introduced one. The recipient cannot be edited in the queue, so it is not checked.
 

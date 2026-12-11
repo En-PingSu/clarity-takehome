@@ -73,8 +73,11 @@
   "overrides": {
     "agent_decisions": 135,
     "human_overrides": 0,
-    "overridden_share": 0,
     "transitions": {},
+    "finals": 0,
+    "finals_changed": 0,
+    "overridden_share": 0,
+    "final_transitions": {},
     "time_to_override_ms": {
       "n": 0,
       "mean": null,

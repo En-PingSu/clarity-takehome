@@ -44,10 +44,22 @@ export interface ReviewLoopReport {
   };
   overrides: {
     agent_decisions: number;
+    /** Activity: every human override row, and each row's step from the row it supersedes (human rows included). */
     human_overrides: number;
-    overridden_share: number | null;
     transitions: Record<string, number>;
+    /**
+     * Outcome: each chain of overrides resolved to the agent decision it started from, once per
+     * reviewer scope (a demo visitor's own view, or the shared view), and its final human action.
+     */
+    finals: number;
+    /** Finals whose action differs from the agent's. */
+    finals_changed: number;
+    /** Agent decisions with at least one final that changed the action, over all agent decisions (at most 1). */
+    overridden_share: number | null;
+    final_transitions: Record<string, number>;
+    /** From the agent's decision to the final human row. */
     time_to_override_ms: Spread;
+    /** Each final against the truth, beside the agent's action. */
     against_truth: { known: number; human_right_agent_wrong: number; human_wrong_agent_right: number; both_right: number; both_wrong: number } | null;
   };
   findings: { captured: false; note: string };
@@ -76,7 +88,7 @@ const num = (v: number | null) => (v === null || v === undefined ? NaN : Number(
 const share = (n: number, d: number) => (d ? Math.round((n / d) * 10_000) / 10_000 : null);
 
 interface ApprovalRow { approval_id: string; draft_id: string; decision: "approve" | "edit_approve" | "reject" | "snooze"; reviewer: string; edited_body: string | null; edit_distance: number | null; reason_code: string | null; decided_at: string; time_to_decide_ms: number | null; owner_email: string | null; entity: string; body: string; subject: string }
-interface DecisionRow { decision_id: string; entity: string; reviewer_type: "agent" | "human"; action: string; reviewed_at: string; supersedes: string | null }
+interface DecisionRow { decision_id: string; entity: string; reviewer_type: "agent" | "human"; action: string; reviewed_at: string; supersedes: string | null; owner_email: string | null }
 
 export async function reviewLoopReport(db: Db, opts: ReviewLoopOptions = {}): Promise<ReviewLoopReport> {
   const drafts = (await db.prepare("SELECT COUNT(*) AS n FROM drafts").first<{ n: number }>())?.n ?? 0;
@@ -127,32 +139,53 @@ export async function reviewLoopReport(db: Db, opts: ReviewLoopOptions = {}): Pr
     editsAndRules = e;
   }
 
-  const { results: decisions } = await db.prepare("SELECT decision_id, entity, reviewer_type, action, reviewed_at, supersedes FROM decisions ORDER BY reviewed_at, decision_id").all<DecisionRow>();
+  const { results: dcols } = await db.prepare("SELECT name FROM pragma_table_info('decisions')").all<{ name: string }>();
+  const dOwner = dcols.some((c) => c.name === "owner_email") ? "owner_email" : "NULL AS owner_email";
+  const { results: decisions } = await db.prepare(`SELECT decision_id, entity, reviewer_type, action, reviewed_at, supersedes, ${dOwner} FROM decisions ORDER BY reviewed_at, decision_id`).all<DecisionRow>();
   const byId = new Map(decisions.map((d) => [d.decision_id, d]));
   const agent = decisions.filter((d) => d.reviewer_type === "agent");
   const human = decisions.filter((d) => d.reviewer_type === "human" && d.supersedes);
+  // Activity: each row's step from the row it supersedes.
   const transitions: Record<string, number> = {};
-  const overrideMs: number[] = [];
-  const overridden = new Set<string>();
   for (const h of human) {
     const prior = byId.get(h.supersedes!);
     if (!prior) continue;
-    overridden.add(prior.decision_id);
     const k = `${prior.action} -> ${h.action}`;
     transitions[k] = (transitions[k] ?? 0) + 1;
-    overrideMs.push(Date.parse(h.reviewed_at) - Date.parse(prior.reviewed_at));
+  }
+  // Outcome: follow each human row back to its agent decision; the latest human row per (agent decision, scope) is final.
+  const rootOf = (d: DecisionRow): DecisionRow | null => {
+    const seen = new Set<string>();
+    let cur: DecisionRow | undefined = d;
+    while (cur && cur.reviewer_type === "human" && cur.supersedes && !seen.has(cur.decision_id)) {
+      seen.add(cur.decision_id);
+      cur = byId.get(cur.supersedes);
+    }
+    return cur && cur.reviewer_type === "agent" ? cur : null;
+  };
+  const finalsByKey = new Map<string, { root: DecisionRow; last: DecisionRow }>();
+  for (const h of human) {
+    const root = rootOf(h);
+    if (!root) continue;
+    finalsByKey.set(`${root.decision_id}|${h.owner_email ?? ""}`, { root, last: h }); // rows are in time order: the last one wins
+  }
+  const overrideFinals = [...finalsByKey.values()];
+  const changedFinals = overrideFinals.filter((f) => f.last.action !== f.root.action);
+  const finalTransitions: Record<string, number> = {};
+  for (const f of overrideFinals) {
+    const k = `${f.root.action} -> ${f.last.action}`;
+    finalTransitions[k] = (finalTransitions[k] ?? 0) + 1;
   }
   let overrideTruth: ReviewLoopReport["overrides"]["against_truth"] = null;
   if (opts.entityTruth) {
     const t = { known: 0, human_right_agent_wrong: 0, human_wrong_agent_right: 0, both_right: 0, both_wrong: 0 };
     const right = (action: string, truth: EntityTruth) => (truth === "clean" ? action === "pass" : action !== "pass");
-    for (const h of human) {
-      const prior = byId.get(h.supersedes!);
-      const truth = opts.entityTruth.get(h.entity);
-      if (!prior || !truth) continue;
+    for (const f of overrideFinals) {
+      const truth = opts.entityTruth.get(f.root.entity);
+      if (!truth) continue;
       t.known++;
-      const hr = right(h.action, truth);
-      const ar = right(prior.action, truth);
+      const hr = right(f.last.action, truth);
+      const ar = right(f.root.action, truth);
       if (hr && !ar) t.human_right_agent_wrong++;
       else if (!hr && ar) t.human_wrong_agent_right++;
       else if (hr) t.both_right++;
@@ -164,7 +197,7 @@ export async function reviewLoopReport(db: Db, opts: ReviewLoopOptions = {}): Pr
   const reviewed = rows.length + human.length;
   const verdict = reviewed === 0
     ? "No human review is recorded in this database: no approval of a draft and no override of a decision. Whether human review changes outcomes cannot be measured from it."
-    : `${decided} draft decisions (${changed} changed the outcome) and ${human.length} overrides recorded.${againstTruth?.known ? ` Against the truth: ${againstTruth.warranted_rejected} warranted drafts rejected, ${againstTruth.unwarranted_sent} unwarranted drafts sent.` : ""}${overrideTruth?.known ? ` Overrides: ${overrideTruth.human_right_agent_wrong} corrected the agent, ${overrideTruth.human_wrong_agent_right} made it wrong.` : ""}`;
+    : `${decided} draft decisions (${changed} changed the outcome) and ${human.length} override rows, resolving to ${overrideFinals.length} final decisions (${changedFinals.length} changed the agent's action).${againstTruth?.known ? ` Against the truth: ${againstTruth.warranted_rejected} warranted drafts rejected, ${againstTruth.unwarranted_sent} unwarranted drafts sent.` : ""}${overrideTruth?.known ? ` Finals: ${overrideTruth.human_right_agent_wrong} corrected the agent, ${overrideTruth.human_wrong_agent_right} made it wrong.` : ""}`;
 
   return {
     approvals: {
@@ -175,8 +208,10 @@ export async function reviewLoopReport(db: Db, opts: ReviewLoopOptions = {}): Pr
       reject_reasons: reasons, changed: { n: changed, share: share(changed, decided) }, against_truth: againstTruth, edits_and_rules: editsAndRules,
     },
     overrides: {
-      agent_decisions: agent.length, human_overrides: human.length, overridden_share: share(overridden.size, agent.length), transitions,
-      time_to_override_ms: spread(overrideMs), against_truth: overrideTruth,
+      agent_decisions: agent.length, human_overrides: human.length, transitions,
+      finals: overrideFinals.length, finals_changed: changedFinals.length,
+      overridden_share: share(new Set(changedFinals.map((f) => f.root.decision_id)).size, agent.length), final_transitions: finalTransitions,
+      time_to_override_ms: spread(overrideFinals.map((f) => Date.parse(f.last.reviewed_at) - Date.parse(f.root.reviewed_at))), against_truth: overrideTruth,
     },
     findings: { captured: false, note: "B's findings get no accept, dismiss or edit from a person today (no table records one), so the review of findings cannot be measured." },
     verdict,

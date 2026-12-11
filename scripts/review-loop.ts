@@ -112,10 +112,13 @@ function markdown(r: ReviewLoopReport, label: string): string {
   L.push("", "Reject reasons:", "", reasons.length ? ["| Reason | Rejects | Time to decide |", "|---|---|---|", ...reasons.map(([k, v]) => `| ${k} | ${v.n} | ${ms(v.time_to_decide_ms)} |`)].join("\n") : "none recorded.");
   L.push("", "## Compliance decisions (decisions table)", "", "| Measure | Value |", "|---|---|",
     `| Agent decisions | ${o.agent_decisions} |`,
-    `| Human overrides | ${o.human_overrides} (${pct(o.overridden_share)} of agent decisions overridden) |`,
-    `| Transitions | ${Object.entries(o.transitions).map(([k, v]) => `${k}: ${v}`).join(", ") || "none"} |`,
-    `| Time from the agent's decision to the override | ${ms(o.time_to_override_ms)} |`);
-  if (o.against_truth) L.push(`| Against the truth (${o.against_truth.known} overrides): corrected the agent / made it wrong / both right / both wrong | ${o.against_truth.human_right_agent_wrong} / ${o.against_truth.human_wrong_agent_right} / ${o.against_truth.both_right} / ${o.against_truth.both_wrong} |`);
+    `| Override rows (activity) | ${o.human_overrides} |`,
+    `| Steps between rows (activity) | ${Object.entries(o.transitions).map(([k, v]) => `${k}: ${v}`).join(", ") || "none"} |`,
+    `| Final decisions (one per agent decision and reviewer scope) | ${o.finals}, of which ${o.finals_changed} changed the agent's action |`,
+    `| Agent decisions changed by a final | ${pct(o.overridden_share)} |`,
+    `| Agent action -> final action | ${Object.entries(o.final_transitions).map(([k, v]) => `${k}: ${v}`).join(", ") || "none"} |`,
+    `| Time from the agent's decision to the final | ${ms(o.time_to_override_ms)} |`);
+  if (o.against_truth) L.push(`| Against the truth (${o.against_truth.known} finals): corrected the agent / made it wrong / both right / both wrong | ${o.against_truth.human_right_agent_wrong} / ${o.against_truth.human_wrong_agent_right} / ${o.against_truth.both_right} / ${o.against_truth.both_wrong} |`);
   L.push("", "## Findings", "", r.findings.note, "");
   return L.join("\n");
 }
