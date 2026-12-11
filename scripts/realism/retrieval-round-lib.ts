@@ -33,9 +33,11 @@ export function ledgerSpend(): number {
   const p = ledgerPath();
   return existsSync(p) ? readFileSync(p, "utf8").split("\n").filter(Boolean).reduce((a, l) => a + Number(JSON.parse(l).cost_usd ?? 0), 0) : 0;
 }
-/** Worst case of one call: input at 3.5 characters per token plus 10%, times 1.25 when it may write a cache; output at max_tokens. */
+/** Measured on these agreements in the smoke run: about 2.5 characters per token (the pre-registration said 3.5; 2.4 is stricter). */
+export const CHARS_PER_TOKEN = 2.4;
+/** Worst case of one call: input at CHARS_PER_TOKEN characters per token plus 10%, times 1.25 when it may write a cache; output at max_tokens. */
 export function worstCase(model: string, inputChars: number, maxTokens: number, cacheWrite: boolean): number {
-  return worstCaseUsd(model, (inputChars / 3.5) * 1.1 * (cacheWrite ? 1.25 : 1), maxTokens);
+  return worstCaseUsd(model, (inputChars / CHARS_PER_TOKEN) * 1.1 * (cacheWrite ? 1.25 : 1), maxTokens);
 }
 /** Throws CapReached when the round's spend so far plus this call's worst case would pass the cap. */
 export function guard(model: string, inputChars: number, maxTokens: number, cacheWrite: boolean): void {
