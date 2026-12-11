@@ -4,6 +4,8 @@
  * not sent), a call that may have been billed without an answer keeps its bound as unknown spend,
  * and only answers that are not billed are retried.
  */
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
 import { describe, expect, it } from "vitest";
 import { BudgetExceeded, MIN_OUTPUT_TOKENS } from "../src/obs/budget.js";
@@ -215,11 +217,11 @@ describe("the reflection builder shares the billing rules (scripts/memo/build-re
   const typed = (status: number, type: string) => new Anthropic.APIError(status, { type: "error", error: { type, message: "x" } }, "x", new Headers());
   const schema = { type: "object" as const, properties: { pairs: { type: "array" } } };
   const answer = { id: "m", type: "message", role: "assistant", model: "claude-haiku-5-5", content: [{ type: "tool_use", id: "t", name: "emit", input: { pairs: [] } }], stop_reason: "tool_use", stop_sequence: null, usage: { input_tokens: 1000, output_tokens: 100 } } as unknown as Anthropic.Message;
-  const builder = async (create: () => Promise<Anthropic.Message>) => {
+  const builder = async (create: () => Promise<Anthropic.Message>, opts: { maxUsd?: number; rawDir?: string } = {}) => {
     const { newBuildSpend, reflectionCaller } = await import("../scripts/memo/reflection-call.js");
     const spend = newBuildSpend();
     let sent = 0;
-    const call = reflectionCaller({ client: { messages: { create: () => { sent++; return create(); } } }, model: "claude-haiku-5-5", maxTokens: 16_000, maxUsd: 1, spend, rawDir: null, sleep: async () => {} });
+    const call = reflectionCaller({ client: { messages: { create: () => { sent++; return create(); } } }, model: "claude-haiku-5-5", maxTokens: 16_000, maxUsd: opts.maxUsd ?? 1, spend, rawDir: opts.rawDir ?? null, sleep: async () => {} });
     return { spend, call: () => call("direct", "system", schema, "user", "ISS-01"), sent: () => sent };
   };
 
@@ -253,6 +255,27 @@ describe("the reflection builder shares the billing rules (scripts/memo/build-re
       expect(thenOk.spend.unknown, type).toBe(0);
       expect(thenOk.spend.usd, type).toBeCloseTo(costUsd("claude-haiku-5-5", normalizeUsage({ input_tokens: 1000, output_tokens: 100 })), 12);
     }
+  });
+
+  it("counts unknown spend against --max-usd, so a call that may have been billed is not reused as headroom", async () => {
+    // Size --max-usd from the first call's estimate: room for two calls only if unknown spend is ignored.
+    const probe = await builder(async () => { throw new Anthropic.APIError(502, undefined, "bad gateway", new Headers()); });
+    await expect(probe.call()).rejects.toBeDefined();
+    const estimate = probe.spend.unknown;
+    expect(estimate).toBeGreaterThan(0);
+    const b = await builder(async () => { throw new Anthropic.APIError(502, undefined, "bad gateway", new Headers()); }, { maxUsd: estimate * 1.5 });
+    await expect(b.call()).rejects.toBeInstanceOf(Anthropic.APIError);
+    expect(b.sent()).toBe(1);
+    await expect(b.call()).rejects.toThrow(/would pass --max-usd/);
+    expect(b.sent()).toBe(1); // the second call is never sent
+  });
+
+  it("a priced answer whose raw-output write fails keeps its real cost and adds no unknown spend", async () => {
+    const b = await builder(async () => answer, { rawDir: join(tmpdir(), "no-such-dir-for-raw-output", String(process.pid)) });
+    await expect(b.call()).rejects.toThrow(/ENOENT/);
+    expect(b.spend.usd).toBeCloseTo(costUsd("claude-haiku-5-5", normalizeUsage({ input_tokens: 1000, output_tokens: 100 })), 12);
+    expect(b.spend.unknown).toBe(0);
+    expect(b.spend.reserved).toBe(0);
   });
 
   it("an answered call cut off at max_tokens keeps its priced cost and adds no unknown spend", async () => {
