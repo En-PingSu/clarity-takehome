@@ -252,8 +252,8 @@ export type ProseResult = "stated" | "missing" | "undecided";
 
 /**
  * Grades the prose of an answer (saved runs: the summary) against one gold term, in code. A limit whose
- * keyword has a negation or broadening near it (broadens) goes to the judge (the whole summary shown as one
- * field); without a verdict it is undecided.
+ * keyword has a negation or broadening near it, or a term whose consent qualifier is flipped (broadens),
+ * goes to the judge (the whole summary shown as one field); without a verdict it is undecided.
  */
 export function gradeProseTerm(term: Term, prose: string, judge?: Judge, asks?: JudgeAsk[], qid = ""): ProseResult {
   if (term.period) return durations(prose).some((d) => sameDuration(d, term.period!)) && carries(prose, term.period.from) ? "stated" : "missing";

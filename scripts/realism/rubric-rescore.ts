@@ -3,10 +3,11 @@
  * settled key's strict and clause-level citation grades and the scope-disputed questions reported apart.
  *
  * 1. Saved runs (every draw settled-key-rescore.ts reads), offline and in code, no model calls. Their
- *    records keep only a prose summary (under 40 words), so each graded term is graded against that prose
+ *    records keep only a short prose summary, so each graded term is graded against that prose
  *    (gradeProse): a period counts when its length, and where graded its trigger, appear in the summary. A
- *    limit with a negation or broadening near its keyword ("vested or unvested", "not unvested") goes to the
- *    judge like a structured field's; without a cached verdict it is undecided.
+ *    limit with a negation or broadening near its keyword ("vested or unvested", "not unvested"), or a term
+ *    whose consent qualifier is flipped ("may be unreasonably withheld"), goes to the judge like a structured
+ *    field's; without a cached verdict it is undecided.
  * 2. Structured runs (eval/realism/rubric/structured-*.json, from real-rules-eval.ts --structured), field
  *    by field (gradeStructured), with the model judge for the terms code cannot decide. Judge calls are
  *    cached in eval/realism/rubric/judge-cache.json, so a re-grade is free and repeatable; --judge makes
@@ -166,7 +167,7 @@ async function main() {
   const file = join(REALISM_REPO_DIR, "rubric-rescore.json");
   writeFileSync(file, `${JSON.stringify({
     schema: "clarity-realism-rubric-rescore/v1", rubric_version: rubric.version, settled_key_version: key.version,
-    note: "Every saved citation draw and every structured run graded on the terms rubric (scripts/realism/rubric-rescore.ts), beside the settled key's strict and clause-level grades on its 53 graded positives. prose: graded terms stated in the answer's summary (under 40 words), in code. structured: graded terms stated by an answer field with a faithful citation, in code or by the cached model judge. complete: every graded term of the question stated. terms_undecided and undecided: terms code grades neither way (a limit with a negation or broadening near its keyword, or a structured field code cannot decide) that the cached judge has not answered; they are not stated, and listed apart from missing. The 5 scope-disputed and 5 \"none\" questions have no terms; their grades are in settled-key-rescore.json.",
+    note: "Every saved citation draw and every structured run graded on the terms rubric (scripts/realism/rubric-rescore.ts), beside the settled key's strict and clause-level grades on its 53 graded positives. prose: graded terms stated in the answer's short summary, in code. structured: graded terms stated by an answer field with a faithful citation, in code or by the cached model judge. complete: every graded term of the question stated. terms_undecided and undecided: terms code grades neither way (a limit with a negation or broadening near its keyword, a flipped consent qualifier, or a structured field code cannot decide) that the cached judge has not answered; they are not stated, and listed apart from missing. The 5 scope-disputed and 5 \"none\" questions have no terms; their grades are in settled-key-rescore.json.",
     draws: out,
   }, null, 1)}\n`);
   console.log(lines.join("\n"));

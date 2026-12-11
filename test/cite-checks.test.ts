@@ -55,6 +55,7 @@ describe("runFlagProblem: a subset run never overwrites the committed full-run r
     expect(runFlagProblem({ cite: true, only: "REAL-C06" })).toMatch(/not overwritten/);
     expect(runFlagProblem({ cite: true, only: "REAL-C06", "results-name": "real-rules-results.json" })).toMatch(/not overwritten/);
     expect(runFlagProblem({ cite: true, only: "REAL-C06", "results-name": "./real-rules-results.json" })).toMatch(/--results-name must be/);
+    expect(runFlagProblem({ cite: true, half: "tune", "results-name": "Real-Rules-Results.json" })).toMatch(/not overwritten/);
     expect(runFlagProblem({ cite: true, half: "tune", stage: true })).toMatch(/not overwritten/);
   });
   it("runs a --half or --only subset written elsewhere, and the full run as before", () => {

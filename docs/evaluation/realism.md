@@ -616,7 +616,7 @@ The settled key grades which sections an answer cites, not what it says. The ter
   - a limit negated or broadened near its keyword (above).
 
   Verdicts are cached in `eval/realism/rubric/judge-cache.json` and spot-checked by the author.
-- **Prose.** Saved runs keep no fields, only a short summary (the prompt asks for under 40 words; the median is 40 and half run over, up to 58), so their terms are graded against that summary, in code. The judge is asked only about a limit with a negation or broadening near its keyword, and no saved summary has one.
+- **Prose.** Saved runs keep no fields, only a short summary (the prompt asks for under 40 words; the median is 40 and half run over, up to 58), so their terms are graded against that summary, in code. The judge is asked only about a limit with a negation or broadening near its keyword, or a flipped consent qualifier, and no saved summary has either.
 - **Tests.** `test/rubric.test.ts` covers the normaliser, the grader, the two cases the reviews found, the graded rule and the rubric file.
 
 **Amendment after the run: rubric-v1 -> v1.1 (2026-12-11).** Code review after the structured run found two faults in the grader, both fixed (`rubric-prereg.md` has the amendment):
@@ -746,6 +746,7 @@ Strict and clause are of 53 on the settled key. Terms complete and partly right 
 - **Keyword grading's residual risk.** Code grades most terms by keywords, and reviews of this pull request found faults in that three times. The rules now in place send the known traps to the judge: a limit negated or broadened near its keyword, and a flipped consent qualifier. Two risks remain, and the judge is the backstop for both:
   - **Negation and qualification** worded in a way the rules do not list (for example "subject to the Company's discretion" against a limit) is still credited by code.
   - **Paraphrase** outside a term's keywords counts as not stated, unless a field cites the term's clause, which sends it to the judge. Prose has no judge unless one is enabled.
+  - **The double "not" of the flipped-qualifier rule** can mark a correct "may not assign ... without consent, not unreasonably withheld" as undecided, which offline counts as not stated. It can only understate, never overstate. No committed number moves, and the judge settles it when run.
 - **The same readers.** The rubric comes from the two model readings that settled the key, not from a lawyer.
   - The grading rule asks only for terms both readers name, so a term only one reader saw is never graded.
   - The keyword groups are the author's. Three were loosened after reading saved summaries and before the pre-registration: C06 and C05 ROFR's triggers, and C09's over-allotment.

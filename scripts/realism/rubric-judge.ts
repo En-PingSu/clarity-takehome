@@ -1,8 +1,9 @@
 /**
  * The model judge for the terms rubric (rubric-lib.ts): asked only where code cannot decide whether an
  * answer states a gold term, that is a field with a period of the right length whose start is worded
- * differently, a term whose keywords no field carries although a field cites the term's clause, or a limit
- * whose keyword has a negation or broadening near it, in a field or in the prose summary.
+ * differently, a term whose keywords no field carries although a field cites the term's clause, a limit
+ * whose keyword has a negation or broadening near it, or a term whose consent qualifier is flipped, in a
+ * field or in the prose summary.
  * Haiku, one call per undecided term, at the default temperature. Every call is logged in the realism
  * ledger ($CLARITY_REALISM_DIR/ledger.jsonl, counted against CLARITY_REALISM_CAP_USD) and reserved in the
  * shared spend ledger; rubric-rescore.ts caches the verdicts in eval/realism/rubric/judge-cache.json.
