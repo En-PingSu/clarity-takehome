@@ -92,9 +92,21 @@
       "both_wrong": 0
     }
   },
-  "findings": {
-    "captured": false,
-    "note": "B's findings get no accept, dismiss or edit from a person today (no table records one), so the review of findings cannot be measured."
+  "checks": {
+    "items": 13,
+    "runs": 3,
+    "rows": 0,
+    "finals": 0,
+    "resolved": 0,
+    "dismissed": 0,
+    "reviewed_share": 0,
+    "time_to_resolve_ms": {
+      "n": 0,
+      "mean": null,
+      "p50": null,
+      "p90": null
+    },
+    "note": "Whether a resolution was right is not measured: the answer key labels deals, not the checks the agent could not settle. B's recorded findings still get no accept or dismiss from a person."
   },
-  "verdict": "No human review is recorded in this database: no approval of a draft and no override of a decision. Whether human review changes outcomes cannot be measured from it."
+  "verdict": "No human review is recorded in this database: no approval of a draft, no override of a decision and no resolution of a deal check. Whether human review changes outcomes cannot be measured from it."
 }

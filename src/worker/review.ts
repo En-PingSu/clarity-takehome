@@ -1,14 +1,16 @@
 /**
- * Prototype C's review queue: the latest decision per rep communication, with the action,
- * rule cited, rationale and evidence, and a reviewer override. An override never edits a row:
- * it appends a human decision that names the decision it supersedes, and an audit entry.
+ * The review queue. First the Deal Monitor agent's checks that need a person (check-review.ts),
+ * then prototype C's latest decision per rep communication, with the action, rule cited,
+ * rationale and evidence, and a reviewer override. An override never edits a row: it appends a
+ * human decision that names the decision it supersedes, and an audit entry.
  */
 import { appendAudit } from "../obs/audit.js";
 import type { Db } from "../obs/db.js";
 import { esc } from "../scorer/html.js";
 import { emptyState, layout, pageHead, pill, stat, stats, type ReviewerUi } from "./ui.js";
-import { agentName } from "./run-labels.js";
+import { agentName, runIdentities } from "./run-labels.js";
 import { formatTimestamp } from "./queue-format.js";
+import { needsPersonSection, needsPersonView } from "./check-review.js";
 
 export const OVERRIDE_ACTIONS = ["pass", "flag", "escalate"] as const;
 export type OverrideAction = (typeof OVERRIDE_ACTIONS)[number];
@@ -81,13 +83,21 @@ async function findingsFor(db: Db, d: DecisionRow): Promise<Record<string, strin
   return results;
 }
 
-export async function reviewPage(db: Db, identity?: ReviewerUi): Promise<string> {
+/**
+ * The review queue: the Deal Monitor agent's checks that need a person (check-review.ts) first,
+ * then C's latest decision per communication, escalations first. `bRunId` names the B run whose
+ * checks are shown (the demo's pinned run); without it, the latest real B run.
+ */
+export async function reviewPage(db: Db, identity?: ReviewerUi, opts: { bRunId?: string | null } = {}): Promise<string> {
   const rows = await latestDecisions(db, identity?.email);
   const cards = await Promise.all(rows.map(async (d) => decisionCard(d, await findingsFor(db, d), "", identity)));
   const n = (a: string) => rows.filter((r) => r.action === a).length;
-  return layout("Review queue", `${pageHead({ label: agentName("C"), title: "Compliance review queue", lede: "The latest decision per rep communication, escalations first. The decision log is append-only: an override adds a human decision that supersedes the agent's, and an audit entry." })}
-${rows.length ? stats([stat(String(rows.length), "Communications reviewed"), stat(String(n("escalate")), "Escalated", n("escalate") ? "crit" : ""), stat(String(n("flag")), "Flagged", n("flag") ? "warn" : ""), stat(String(n("pass")), "Passed", "good")]) : ""}
-<div class="section" style="max-width:920px">${cards.join("") || emptyState(`No decisions yet. Run <code>npm run agent -- --prototype proto-c --split dev</code> and <code>npm run db:load</code>.`)}</div>`, { htmx: true, nav: "review" });
+  const b = await needsPersonView(db, opts.bRunId, identity?.email);
+  const bSection = await needsPersonSection(db, b, b.run ? await runIdentities(db) : [], identity);
+  const bStat = b.run ? [stat(String(b.open.length), "Deal checks needing a person", b.open.length ? "crit" : "good")] : [];
+  return layout("Review queue", `${pageHead({ label: agentName("C"), title: "Compliance review queue", lede: "The deal checks the Deal Monitor agent handed to a person, then the latest compliance decision per rep communication, escalations first. Both logs are append-only: an override or a resolution adds a reviewer row that supersedes the last one, and an audit entry." })}
+${rows.length || b.run ? stats([...bStat, ...(rows.length ? [stat(String(rows.length), "Communications reviewed"), stat(String(n("escalate")), "Escalated", n("escalate") ? "crit" : ""), stat(String(n("flag")), "Flagged", n("flag") ? "warn" : ""), stat(String(n("pass")), "Passed", "good")] : [])]) : ""}
+<div class="section" style="max-width:920px">${bSection}${bSection && cards.length ? `<h2 style="font-size:22px">Compliance decisions on rep communications</h2>` : ""}${cards.join("") || emptyState(`No decisions yet. Run <code>npm run agent -- --prototype proto-c --split dev</code> and <code>npm run db:load</code>.`)}</div>`, { htmx: true, nav: "review" });
 }
 
 export async function reviewCardAfterOverride(db: Db, priorId: string, newId: string, identity?: ReviewerUi): Promise<string> {

@@ -98,7 +98,7 @@ export function homePage(counts: { deals: number; messages: number; data_version
     ["/monitor", "All systems", "Safety gates, runs and coverage, spend against caps, latency, approvals and alerts."],
     ["/runs", "Runs and traces", "Every model call, tool call, finding and draft per deal or message."],
     ["/replay", "Replay", "Saved results stepped event by event, with no model calls or cost."],
-    ["/review", "Compliance review", `${agentName("C")}, with reviewer override.`],
+    ["/review", "Compliance review", "Deal checks the Deal Monitor handed to a person, to resolve or dismiss. Then the compliance reviewer's decisions (a separate experiment), with reviewer override."],
     ["/scorecard", "Scorecard", "The submitted agent and its comparisons on the test sets and holdouts."],
     ["/live", "Live run", "One deal with real model calls, behind a passcode and spend caps."],
   ];

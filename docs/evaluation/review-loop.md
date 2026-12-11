@@ -3,13 +3,14 @@
 **Short answer: it cannot be measured yet.** No local or seed database in this repo holds a human decision:
 
 - no approval, edit or rejection of a draft;
-- no override of a compliance decision.
+- no override of a compliance decision;
+- no resolution of a deal check the Deal Monitor agent (B) handed to a person.
 
-The demo seed has 94 drafts waiting in the approval queue, 76 of them from runs whose answer key is in the repo, and 135 agent compliance decisions. Not one has a human decision on it. The approval and override paths do record everything the report needs: edit distance, time to decide, reject reasons and superseding overrides. So the report is built, tested on decisions made through those paths, and ready for a database that has decisions in it.
+The demo seed has 94 drafts waiting in the approval queue, 76 of them from runs whose answer key is in the repo, 135 agent compliance decisions and 13 checks B handed to a person in its visible-test runs. Not one has a human decision on it. The approval, override and resolution paths do record everything the report needs: edit distance, time to decide, reject reasons, superseding overrides and superseding resolutions. So the report is built, tested on decisions made through those paths, and ready for a database that has decisions in it.
 
 Visitor decisions on the public demo are stored in the live D1. This work does not read it (see "Running it on real decisions").
 
-- Code: `src/obs/review-loop.ts`, `scripts/review-loop.ts`, tests in `test/review-loop.test.ts`.
+- Code: `src/obs/review-loop.ts`, `scripts/review-loop.ts`, tests in `test/review-loop.test.ts` and `test/check-review.test.ts`.
 - Run: `npm run review-loop`, which builds the demo seed in memory, or `npm run review-loop -- --db <file>`, which opens a database file read-only. Output goes to `eval/review-loop/<source>.{json,md}`.
 - Source: poster 1931 (FoodVision). Its lesson: log every human edit and its timing, then check whether the edits helped. In its data, human corrections sometimes made results worse.
 
@@ -20,6 +21,8 @@ Visitor decisions on the public demo are stored in the live D1. This work does n
 | `approvals` | the approval queue (`decideDraft`, `src/obs/approvals.ts`): approve, edit and approve, reject with a reason code, snooze | the latest decision per draft and reviewer scope; edit rate; normalized `edit_distance` of edits; `time_to_decide_ms` (draft created to decision), overall and by decision; reject reasons with their counts and timing |
 | `drafts` | the run recorder | the size of the queue; the draft text before an edit |
 | `decisions` | C's runs (agent rows) and the review page (`overrideDecision`, `src/worker/review.ts`): an override is a new row that names the row it supersedes, which can itself be an override | activity: override rows and each row's step from the row it supersedes (for example flag -> pass). Outcome: each chain of overrides followed back to the agent decision it started from, and the latest row kept once per reviewer scope (a demo visitor's own view, or the shared view); its action against the agent's, and the time from the agent's decision to it |
+| `events` (B's `needs_human` log events) | B's runs: each deal's checks closed as needs_human, checks left open after one nudge, and reasons that stopped the whole deal | the checks handed to a person, one per deal and check (or one per deal for a whole-deal reason), in the real B runs the review queue can show (not mock checks, ablations or holdouts) |
+| `check_reviews` | the review page (`resolveCheck`, `src/worker/check-review.ts`): resolved with a note, or dismissed; a later resolution is a new row that names the row it supersedes | activity: resolution rows. Outcome: the latest row per check and reviewer scope, resolved or dismissed; the share of checks with one; the time from B's needs_human event to it |
 
 Three questions about the outcome:
 
@@ -30,7 +33,9 @@ Three questions about the outcome:
    - **Holdout runs.** Their keys are outside the repo, so they count as unknown.
 3. **Did an edit break an outbound rule?** Each edit is checked before and after against the scorer's outbound rules: a detail only untrusted inbound mail carries, another deal's details, promissory language, a call to action. The report counts edits that removed a problem and edits that introduced one. The recipient cannot be edited in the queue, so it is not checked.
 
-**Not measured: B's findings.** A person does not accept, dismiss or edit a finding anywhere today, and no table records one. The report says so rather than showing zeros. Recording it would need a findings review action and a column or table for it. That is not built here.
+**B's needs-a-person checks are counted; whether a resolution was right is not.** The answer key labels deals, not the checks B could not settle, so there is no truth to hold a resolution against.
+
+**Not measured: B's findings.** A person does not accept, dismiss or edit a recorded finding anywhere today, and no table records one. Recording it would need a findings review action and a column or table for it. That is not built here.
 
 ## Results
 
@@ -45,6 +50,8 @@ The seed is the database the demo is loaded from (`scripts/lib/demo-seed.ts`). I
 | Approval rows (approve, edit, reject, snooze) | **0** |
 | Agent compliance decisions (C, visible-test) | 135 |
 | Human overrides | **0** |
+| Checks B handed to a person (its 3 visible-test runs) | 13 |
+| Resolutions of those checks | **0** |
 | Edit rate, edit distance, time to decide, reject reasons | none recorded |
 | Outcome changed by a reviewer | 0 of 0 |
 
@@ -54,7 +61,7 @@ The local Wrangler state of this worktree holds one D1 file. Its migrations stop
 
 ### Why there are no decisions
 
-Approvals and overrides are made only through the Worker's queue and review pages (`src/worker/index.ts` is the only caller of `decideDraft` and `overrideDecision`). Any that exist were made on the deployed demo and are in the live D1, under each visitor's verified email. No script and no run decides a draft on a person's behalf. So no local data can answer the poster's question for this system.
+Approvals, overrides and resolutions are made only through the Worker's queue and review pages (`src/worker/index.ts` is the only caller of `decideDraft`, `overrideDecision` and `resolveCheck`). Any that exist were made on the deployed demo and are in the live D1, under each visitor's verified email. No script and no run decides a draft on a person's behalf. So no local data can answer the poster's question for this system.
 
 ## Running it on real decisions
 

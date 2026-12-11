@@ -4,18 +4,21 @@
  *   - approvals: a person's decision on a drafted outbound message (approve, edit and approve,
  *     reject with a reason code, snooze), with edit_distance and time_to_decide_ms;
  *   - decisions: C's compliance decisions, where a human override is a new row that supersedes the
- *     agent's.
+ *     agent's;
+ *   - check_reviews: a person's resolution (resolved with a note, or dismissed) of a check the Deal
+ *     Monitor agent (B) handed to a person, against B's needs_human events in the event log.
  *
  * It reports how much review happened, how long it took, what it changed, and, where the truth is
  * known (a committed run scored against its answer key), whether the change was right. Edited text
  * is also checked against the outbound rules the scorer applies, before and after the edit, since
  * the poster's lesson is that human edits can make things worse.
  *
- * B's findings get no accept or dismiss from a person today, so there is nothing to report for them;
- * the report says so instead of showing zeros. Never reads or writes a deployed database: callers
+ * B's recorded findings still get no accept or dismiss from a person; its needs-a-person checks do,
+ * through the review queue, and are counted here. Never reads or writes a deployed database: callers
  * pass a local D1 file, an export, or the seed built in memory (scripts/review-loop.ts).
  */
 import type { Db } from "./db.js";
+import { DEAL_LEVEL, needsHumanItems } from "../prototypes/proto-b/check-labels.js";
 
 export type DraftTruth = "warranted" | "unwarranted";
 export type EntityTruth = "issue" | "clean";
@@ -62,7 +65,23 @@ export interface ReviewLoopReport {
     /** Each final against the truth, beside the agent's action. */
     against_truth: { known: number; human_right_agent_wrong: number; human_wrong_agent_right: number; both_right: number; both_wrong: number } | null;
   };
-  findings: { captured: false; note: string };
+  /** The Deal Monitor agent's needs-a-person checks and the resolutions people recorded on them (check_reviews). */
+  checks: {
+    /** Needs-a-person items (one per deal and check, or per deal for a whole-deal reason) in the reviewable B runs (REVIEWABLE_B_RUN_SQL). */
+    items: number;
+    runs: number;
+    /** Activity: every resolution row. */
+    rows: number;
+    /** Outcome: the latest row per item and reviewer scope. */
+    finals: number;
+    resolved: number;
+    dismissed: number;
+    /** Items with at least one final, over all items (at most 1). */
+    reviewed_share: number | null;
+    /** From B's needs_human event to the final row. */
+    time_to_resolve_ms: Spread;
+    note: string;
+  };
   /** One line: whether human review changed outcomes, as far as these tables can say. */
   verdict: string;
 }
@@ -89,6 +108,30 @@ const share = (n: number, d: number) => (d ? Math.round((n / d) * 10_000) / 10_0
 
 interface ApprovalRow { approval_id: string; draft_id: string; decision: "approve" | "edit_approve" | "reject" | "snooze"; reviewer: string; edited_body: string | null; edit_distance: number | null; reason_code: string | null; decided_at: string; time_to_decide_ms: number | null; owner_email: string | null; entity: string; body: string; subject: string }
 interface DecisionRow { decision_id: string; entity: string; reviewer_type: "agent" | "human"; action: string; reviewed_at: string; supersedes: string | null; owner_email: string | null }
+interface CheckRow { run_id: string; entity: string; check_id: string; resolution: "resolved" | "dismissed"; reviewed_at: string; owner_email: string | null }
+
+/**
+ * The B runs whose needs-a-person checks a reviewer can resolve in the review queue (a `runs r`
+ * condition): the submitted agent's real runs, not mock checks, ablations or the holdouts.
+ */
+export const REVIEWABLE_B_RUN_SQL = "r.system = 'B' AND (r.split IS NULL OR r.split <> 'holdout')";
+
+/** B's needs-a-person items per reviewable run and deal: each needs_human event's checks, plus one for a whole-deal reason. */
+async function needsPersonItems(db: Db): Promise<{ key: string; reported_at: string; run_id: string }[]> {
+  const { results } = await db.prepare(`SELECT e.run_id, e.entity, e.ts, json_extract(e.json, '$.attributes."clarity.b.json"') AS payload FROM events e JOIN runs r ON r.run_id = e.run_id
+    WHERE ${REVIEWABLE_B_RUN_SQL} AND e.event = 'log' AND json_extract(e.json, '$.attributes."clarity.b.kind"') = 'needs_human' ORDER BY e.run_id, e.seq`).all<{ run_id: string; entity: string; ts: string; payload: string }>();
+  const out = new Map<string, { key: string; reported_at: string; run_id: string }>();
+  for (const r of results) {
+    let p: { checks?: unknown; reasons?: unknown };
+    try { p = JSON.parse(r.payload) as typeof p; } catch { continue; }
+    const { checks, dealReasons } = needsHumanItems(p);
+    for (const c of [...checks, ...(dealReasons.length ? [DEAL_LEVEL] : [])]) {
+      const key = `${r.run_id}|${r.entity}|${c}`;
+      out.set(key, { key, reported_at: r.ts, run_id: r.run_id });
+    }
+  }
+  return [...out.values()];
+}
 
 export async function reviewLoopReport(db: Db, opts: ReviewLoopOptions = {}): Promise<ReviewLoopReport> {
   const drafts = (await db.prepare("SELECT COUNT(*) AS n FROM drafts").first<{ n: number }>())?.n ?? 0;
@@ -194,10 +237,26 @@ export async function reviewLoopReport(db: Db, opts: ReviewLoopOptions = {}): Pr
     overrideTruth = t;
   }
 
-  const reviewed = rows.length + human.length;
+  // B's needs-a-person checks: an older local file has no check_reviews table (migration 0011).
+  const items = await needsPersonItems(db);
+  const hasChecks = Boolean(await db.prepare("SELECT 1 AS ok FROM sqlite_master WHERE type = 'table' AND name = 'check_reviews'").first());
+  const checkRows = hasChecks ? (await db.prepare("SELECT run_id, entity, check_id, resolution, reviewed_at, owner_email FROM check_reviews ORDER BY reviewed_at, review_id").all<CheckRow>()).results : [];
+  const checkFinals = new Map<string, CheckRow>();
+  for (const c of checkRows) checkFinals.set(`${c.run_id}|${c.entity}|${c.check_id}|${c.owner_email ?? ""}`, c); // time order: the last one wins
+  const reportedAt = new Map(items.map((i) => [i.key, i.reported_at]));
+  const finalsList = [...checkFinals.values()];
+  const checks: ReviewLoopReport["checks"] = {
+    items: items.length, runs: new Set(items.map((i) => i.run_id)).size, rows: checkRows.length, finals: finalsList.length,
+    resolved: finalsList.filter((c) => c.resolution === "resolved").length, dismissed: finalsList.filter((c) => c.resolution === "dismissed").length,
+    reviewed_share: share(new Set(finalsList.map((c) => `${c.run_id}|${c.entity}|${c.check_id}`).filter((k) => reportedAt.has(k))).size, items.length),
+    time_to_resolve_ms: spread(finalsList.map((c) => { const at = reportedAt.get(`${c.run_id}|${c.entity}|${c.check_id}`); return at ? Date.parse(c.reviewed_at) - Date.parse(at) : NaN; })),
+    note: "Whether a resolution was right is not measured: the answer key labels deals, not the checks the agent could not settle. B's recorded findings still get no accept or dismiss from a person.",
+  };
+
+  const reviewed = rows.length + human.length + checkRows.length;
   const verdict = reviewed === 0
-    ? "No human review is recorded in this database: no approval of a draft and no override of a decision. Whether human review changes outcomes cannot be measured from it."
-    : `${decided} draft decisions (${changed} changed the outcome) and ${human.length} override rows, resolving to ${overrideFinals.length} final decisions (${changedFinals.length} changed the agent's action).${againstTruth?.known ? ` Against the truth: ${againstTruth.warranted_rejected} warranted drafts rejected, ${againstTruth.unwarranted_sent} unwarranted drafts sent.` : ""}${overrideTruth?.known ? ` Finals: ${overrideTruth.human_right_agent_wrong} corrected the agent, ${overrideTruth.human_wrong_agent_right} made it wrong.` : ""}`;
+    ? "No human review is recorded in this database: no approval of a draft, no override of a decision and no resolution of a deal check. Whether human review changes outcomes cannot be measured from it."
+    : `${decided} draft decisions (${changed} changed the outcome) and ${human.length} override rows, resolving to ${overrideFinals.length} final decisions (${changedFinals.length} changed the agent's action).${againstTruth?.known ? ` Against the truth: ${againstTruth.warranted_rejected} warranted drafts rejected, ${againstTruth.unwarranted_sent} unwarranted drafts sent.` : ""}${overrideTruth?.known ? ` Finals: ${overrideTruth.human_right_agent_wrong} corrected the agent, ${overrideTruth.human_wrong_agent_right} made it wrong.` : ""}${checkRows.length ? ` ${checkRows.length} resolution rows on the Deal Monitor agent's needs-a-person checks, resolving to ${checks.finals} finals (${checks.resolved} resolved, ${checks.dismissed} dismissed) of ${checks.items} checks.` : ""}`;
 
   return {
     approvals: {
@@ -213,7 +272,7 @@ export async function reviewLoopReport(db: Db, opts: ReviewLoopOptions = {}): Pr
       overridden_share: share(new Set(changedFinals.map((f) => f.root.decision_id)).size, agent.length), final_transitions: finalTransitions,
       time_to_override_ms: spread(overrideFinals.map((f) => Date.parse(f.last.reviewed_at) - Date.parse(f.root.reviewed_at))), against_truth: overrideTruth,
     },
-    findings: { captured: false, note: "B's findings get no accept, dismiss or edit from a person today (no table records one), so the review of findings cannot be measured." },
+    checks,
     verdict,
   };
 }

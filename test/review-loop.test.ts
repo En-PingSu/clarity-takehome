@@ -33,7 +33,7 @@ describe("review-loop report", () => {
     expect(r.overrides.human_overrides).toBe(0);
     expect(r.overrides.agent_decisions).toBeGreaterThan(0);
     expect(r.verdict).toMatch(/No human review is recorded/);
-    expect(r.findings.captured).toBe(false);
+    expect(r.checks).toMatchObject({ items: 0, rows: 0, finals: 0 });
   });
 
   it("counts outcomes, edits, timing and reject reasons from the approvals table", async () => {
