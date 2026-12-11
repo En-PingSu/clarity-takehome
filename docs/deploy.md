@@ -334,7 +334,50 @@ Nothing in this section has been run. These are the author's steps, in the autho
    npx wrangler secret put SIGNIN_SECRET --env preview
    npx wrangler secret put SIGNIN_SECRET --config wrangler.signin.toml --env preview   # the same value
    ```
-8. **Live runs on, when wanted.** Set `LIVE_RUNS = "on"` under `[env.preview.vars]` and redeploy. Run the smoke tests in sections 3, 5 and 6 with `BASE=https://clarity-takehome-preview.enpingsu555.workers.dev`.
+8. **Live runs on, when wanted.** Set `LIVE_RUNS = "on"` under `[env.preview.vars]` and redeploy (step 6). Then run the preview smoke test below. Do not run sections 3, 5 and 6 against the preview: their database, secret and deploy commands name the demo (`clarity-demo`, `--env demo`), and its limits differ.
+
+### Preview smoke test
+
+Every command here names a preview target: the `clarity-preview` database, `--env preview`, and the preview's sign-in Worker. None of them reaches the demo. The preview's limits are 5 live runs a day, a $5 monthly cap, a $0.50 run cap, and 10 wrong passcodes before the daily lock (`[env.preview.vars]`). Nothing in this subsection has been run.
+
+```
+PBASE=https://clarity-takehome-preview.enpingsu555.workers.dev
+qp() { npx wrangler d1 execute clarity-preview --env preview --remote --command "$1"; }
+```
+
+1. **Replay.** It makes no model calls:
+   ```
+   curl -fsS $PBASE/healthz                                             # ok
+   for p in / /b/queue /b /monitor /runs /scorecard /live /runs/run-20261129T022041-80a548; do
+     curl -fsS -o /dev/null -w "%{http_code} $p\n" "$PBASE$p"; done    # every line 200
+   curl -fsS $PBASE/api/monitor | grep -o '"audit":{"ok":true'         # audit chain intact
+   qp "SELECT (SELECT COUNT(*) FROM runs) AS runs, (SELECT MAX(seq) FROM audit_log) AS audit_head"   # 18 and 594
+   ```
+2. **Sign-in goes to the preview.** Use the **Sign in** link on `$PBASE`. It must go to `clarity-takehome-signin-preview` and come back to `$PBASE`, never to the demo. Copy the `clarity_session` cookie from dev tools and set `C="Cookie: clarity_session=<value>"`.
+3. **A live run.** Open `$PBASE/live`, pick a deal, enter the preview's passcode, pass Turnstile and start. The browser lands on `/runs/run-...` with `mode live`. Then:
+   ```
+   qp "SELECT name, day, count FROM daily_counters WHERE day = date('now')"   # live_runs 1
+   qp "SELECT source, kind, ref, cost_micro FROM spend_ledger ORDER BY id DESC LIMIT 4"   # the run's reserve and settle rows
+   ```
+   `$PBASE/monitor` shows "Live runs today 1 of 5".
+4. **Refusals without a model call.**
+   ```
+   curl -s -o /dev/null -w "%{http_code}\n" -X POST -d deal=D-002 $PBASE/live/run                                          # 401, no session
+   curl -s -o /dev/null -w "%{http_code}\n" -H "$C" -X POST -d deal=D-002 -d passcode=x $PBASE/live/run                      # 403, no Turnstile token
+   ```
+   In the browser, one wrong passcode after Turnstile gives 403 "Wrong passcode.", and `qp "SELECT count FROM daily_counters WHERE name = 'live_auth_fail' AND day = date('now')"` shows 1.
+5. **The kill switch, on the preview's own secret.** This changes only the preview Worker:
+   ```
+   npx wrangler secret delete DEMO_PASSCODE --env preview
+   curl -s -o /dev/null -w "%{http_code}\n" -H "$C" -X POST -d deal=D-002 -d passcode=x -d cf-turnstile-response=x $PBASE/live/run   # 503
+   curl -s $PBASE/live | grep -o 'Live runs are <b>off</b>'
+   npx wrangler secret put DEMO_PASSCODE --env preview          # the preview's passcode again
+   ```
+6. **Optional: the passcode lock, at the preview's 10.** This locks the preview's live runs until the next UTC day. In the browser, enter a wrong passcode 10 times; the right one then gets 429 "Too many failed attempts today". To unlock early: `qp "DELETE FROM daily_counters WHERE name = 'live_auth_fail' AND day = date('now')"`.
+7. **Optional: the daily limit.** Run four more live runs (five in all). The sixth gets 429 "live runs are used up". Each run can cost up to $0.50, so this spends up to $2.50 of the preview's $5.
+8. **Optional: the sandbox.** Only if `SANDBOX = "on"` was set under `[env.preview.vars]` and redeployed. Its rows go to `clarity-preview-sandbox`: `npx wrangler d1 execute clarity-preview-sandbox --env preview --remote --command "SELECT COUNT(*) FROM sandbox_deals"`.
+
+Put any var you changed back under `[env.preview.vars]` and redeploy with `npx wrangler deploy --env preview --var GIT_SHA:$(git rev-parse HEAD)`.
 
 To take the preview down: `npx wrangler delete --env preview`, `npx wrangler delete --config wrangler.signin.toml --env preview`, then delete its two databases and its KV namespace. None of this touches the demo.
 

@@ -18,4 +18,3 @@ workers_dev = true
 ACCESS_AUD = "FILL-IN-preview-access-aud"
 MAIN_ORIGIN = "https://clarity-takehome-preview.enpingsu555.workers.dev"
 # Set SIGNIN_SECRET with `wrangler secret put SIGNIN_SECRET --config wrangler.signin.toml --env preview`.
-

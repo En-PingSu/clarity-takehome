@@ -4,6 +4,7 @@
  * kill switch) refuses before any model client exists, and the D1 seed is idempotent
  * and draws only on committed results.
  */
+import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { unstable_readConfig } from "wrangler";
 import { verifyAudit } from "../src/obs/audit.js";
@@ -460,6 +461,19 @@ describe("rate limits: fail closed where a request spends money, open elsewhere"
 });
 
 describe("preview environment (wrangler.toml [env.preview])", () => {
+  it("has a runbook whose commands never target the demo", () => {
+    const doc = readFileSync("docs/deploy.md", "utf8");
+    const section = doc.slice(doc.indexOf("## Preview environment"), doc.indexOf("## Deal sandbox"));
+    const commands = section.split("\n").filter((l) => /npx wrangler|qp |curl /.test(l));
+    expect(commands.length).toBeGreaterThan(10);
+    for (const c of commands) {
+      expect(c, c).not.toMatch(/clarity-demo\b|--env demo\b|clarity-takehome-demo|\$BASE\b/);
+      if (/npx wrangler (?:d1|secret|deploy|kv)/.test(c) && !c.includes("d1 create")) expect(c, c).toMatch(/--env preview/);
+    }
+    expect(section).toMatch(/### Preview smoke test/);
+    expect(section).not.toMatch(/Run the smoke tests in sections 3, 5 and 6 with/);
+  });
+
   it("is a separate Worker that shares no database, cache, rate-limit namespace or sign-in with the demo, and starts with live runs off", () => {
     const demo = unstable_readConfig({ config: "wrangler.toml", env: "demo" });
     const preview = unstable_readConfig({ config: "wrangler.toml", env: "preview" });
