@@ -1,8 +1,10 @@
-import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { CapReached, RoundLedgerUnreadable, guard, holdRound, ledgerSpend, record, worstCase } from "../scripts/graph3/spend.js";
+import { REPO_ROOT } from "../src/world/load-node.js";
 
 describe("round-3 spend guard", () => {
   it("prices a worst case as a positive finite number for both models", () => {
@@ -54,12 +56,23 @@ describe("round-3 decisions: the done set is read under the round's lock", () =>
     expect([...second.done]).toEqual(["R3-001|graph"]);
     second.release();
   });
-  it("decide.ts takes its done set from openDecisions, not from a read before the lock", async () => {
-    const { readFileSync } = await import("node:fs");
-    const src = readFileSync(join(__dirname, "..", "scripts", "graph3", "decide.ts"), "utf8");
-    const main = src.slice(src.indexOf("if (import.meta.url"));
-    expect(main).toContain("openDecisions(dir)");
-    expect(main).not.toMatch(/readFileSync\(out/);
-    expect(main).not.toMatch(/holdRound\(/);
+  it("scripts/graph3/decide.ts refuses while another invocation holds the round, writing nothing", () => {
+    const dir = mkdtempSync(join(tmpdir(), "r3-decide-held-"));
+    for (const f of ["fixture.json", "llm-edges.json"]) copyFileSync(join(REPO_ROOT, "eval/graph/round3", f), join(dir, f));
+    writeFileSync(join(dir, "anthropic.env"), "ANTHROPIC_API_KEY=sk-test-not-a-key\n");
+    const ledger = `${JSON.stringify({ step: "decide", cost_usd: 0.5 })}\n`;
+    const decisions = `${JSON.stringify({ case_id: "R3-001", arm: "graph" })}\n`;
+    writeFileSync(join(dir, "ledger.jsonl"), ledger);
+    writeFileSync(join(dir, "decisions.jsonl"), decisions);
+    const release = holdRound(dir);
+    try {
+      const r = spawnSync("npx", ["tsx", "scripts/graph3/decide.ts", "--split", "test", "--arms", "base"], { cwd: REPO_ROOT, encoding: "utf8", env: { ...process.env, R3_DIR: dir, CLARITY_ENV_FILE: join(dir, "anthropic.env") } });
+      expect(r.status).not.toBe(0);
+      expect(r.stderr).toMatch(/another round 3 invocation holds the round/);
+      expect(readFileSync(join(dir, "ledger.jsonl"), "utf8")).toBe(ledger);
+      expect(readFileSync(join(dir, "decisions.jsonl"), "utf8")).toBe(decisions);
+    } finally {
+      release();
+    }
   });
 });
