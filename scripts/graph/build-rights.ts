@@ -43,9 +43,15 @@ export function graphDir(): string {
   return abs;
 }
 
+/** A ledger line's cost: a finite, non-negative number, or the ledger is refused (never counted as zero). */
+export function checkedCost(v: unknown, file: string): number {
+  if (typeof v !== "number" || !Number.isFinite(v) || v < 0) throw new Error(`${file}: cost_usd ${JSON.stringify(v)} is not a finite amount of US dollars; refusing`);
+  return v;
+}
+
 export function ledgerSpend(dir = graphDir()): number {
   const p = join(dir, "ledger.jsonl");
-  return existsSync(p) ? readFileSync(p, "utf8").split("\n").filter(Boolean).reduce((a, l) => a + Number(JSON.parse(l).cost_usd ?? 0), 0) : 0;
+  return existsSync(p) ? readFileSync(p, "utf8").split("\n").filter(Boolean).reduce((a, l) => a + checkedCost(JSON.parse(l).cost_usd, p), 0) : 0;
 }
 
 const SYSTEM = `You read sections of one legal agreement and list, for each section, the rights it gives a party and the events that trigger them.
@@ -109,7 +115,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const ledger = join(dir, "ledger.jsonl");
   const policies = (JSON.parse(readFileSync(join(realismDir(), "real-rules", "policies.json"), "utf8")) as IssuerPolicy[])
     .filter((p) => typeof flags.only !== "string" || flags.only.split(",").includes(p.issuer_id));
-  const client = new Anthropic({ apiKey });
+  const client = new Anthropic({ apiKey, maxRetries: 0 });
   const runId = `rights-${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}`;
   const kept: ModelEdge[] = [];
   const dropped: Record<string, number> = {};

@@ -14,7 +14,7 @@ import { parseArgs } from "../lib/common.js";
 import { apiKeyFromEnvFile } from "../lib/env-file.js";
 import type { Fixture } from "./fixture.js";
 import { renderContext, Retrievers, Sources, type Edge, type Variant } from "./lib.js";
-import { CapReached, ROUND_CAP_USD, guard, ledgerSpend, record } from "./spend.js";
+import { CapReached, ROUND_CAP_USD, guard, holdRound, ledgerSpend, record } from "./spend.js";
 import { reserveShared } from "../lib/spend-ledger.js";
 
 export const MAX_TOKENS = 6_000;
@@ -56,7 +56,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const out = join(dir, "decisions.jsonl");
   const done = new Set(existsSync(out) ? readFileSync(out, "utf8").split("\n").filter(Boolean).map((l) => { const x = JSON.parse(l); return `${x.case_id}|${x.arm}`; }) : []);
   const cases = fx.cases.filter((c) => c.split === split).slice(0, limit);
-  const client = new Anthropic({ apiKey });
+  const client = new Anthropic({ apiKey, maxRetries: 0 });
+  holdRound(dir); // one paid invocation per round at a time
   const startSpend = ledgerSpend(dir);
   const shared = await reserveShared("graph3-decide", ROUND_CAP_USD - startSpend, flags["monthly-cap-usd"]);
   try {

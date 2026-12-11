@@ -10,6 +10,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { listBundles } from "../lib/common.js";
 import { realismDir } from "./lib.js";
+import { checkedCost } from "../graph/build-rights.js";
 
 /** The task cap from CLARITY_REALISM_CAP_USD: unset is US$4; anything else must be a finite number above 0. */
 export function parseCap(v: string | undefined): number {
@@ -24,7 +25,7 @@ export const TASK_CAP_USD = parseCap(process.env.CLARITY_REALISM_CAP_USD);
 export function realismSpend(): { ledger: number; runs: number; total: number } {
   const dir = realismDir();
   const lp = join(dir, "ledger.jsonl");
-  const ledger = existsSync(lp) ? readFileSync(lp, "utf8").split("\n").filter(Boolean).reduce((a, l) => a + Number(JSON.parse(l).cost_usd ?? 0), 0) : 0;
+  const ledger = existsSync(lp) ? readFileSync(lp, "utf8").split("\n").filter(Boolean).reduce((a, l) => a + checkedCost(JSON.parse(l).cost_usd, lp), 0) : 0;
   let runs = 0;
   for (const d of listBundles(join(dir, "runs"))) {
     try { runs += Number(JSON.parse(readFileSync(join(d, "run.json"), "utf8")).totals?.cost_usd ?? 0); } catch { /* unreadable bundle */ }

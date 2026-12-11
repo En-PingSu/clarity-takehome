@@ -162,7 +162,7 @@ if (flags.cite) {
   const before = realismSpend().total;
   const stage = typeof flags.stage === "string" ? flags.stage : null;
   if (before + maxUsd > TASK_CAP_USD) { console.error(`refusing: realism spend $${before.toFixed(4)} + this cap $${maxUsd} would pass the $${TASK_CAP_USD} task cap`); process.exit(3); }
-  const client = new Anthropic({ apiKey });
+  const client = new Anthropic({ apiKey, maxRetries: 0 });
   const ledger = join(realismDir(), "ledger.jsonl");
   const runId = `rr-${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}`;
   let spent = 0;

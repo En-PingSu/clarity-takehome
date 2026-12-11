@@ -3,23 +3,45 @@
  * Before each call: ledger spend plus a worst case (input at 3.5 characters per token plus 10%,
  * output at max_tokens), priced through normalizeUsage and costUsd by worstCaseUsd, which throws
  * on a non-finite or non-positive estimate. Stops the run if the sum would pass the cap.
+ *
+ * Every ledger line must parse and carry a finite, non-negative cost_usd, or the ledger is
+ * unreadable and the guard refuses (a malformed line never counts as zero). One paid invocation
+ * holds the round at a time (`holdRound`, an exclusive lock file in $R3_DIR), so two processes
+ * cannot both check the same ledger total before either records its call.
+ *
+ * Limits of the guarantee: the input estimate is characters / 3.5, not a token count; the clients
+ * run with SDK retries off, so one call is billed at most once.
  */
-import { appendFileSync, existsSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, openSync, closeSync, readFileSync, unlinkSync, writeSync } from "node:fs";
 import { join } from "node:path";
 import { worstCaseUsd } from "../../src/graph/round2.js";
 import { costUsd, normalizeUsage, type ApiUsage } from "../../src/obs/pricing.js";
 
 export const ROUND_CAP_USD = 4.0;
 export class CapReached extends Error {}
+export class RoundLedgerUnreadable extends Error {}
 
 export function ledgerSpend(dir: string): number {
   const p = join(dir, "ledger.jsonl");
-  return existsSync(p) ? readFileSync(p, "utf8").split("\n").filter(Boolean).reduce((a, l) => a + Number(JSON.parse(l).cost_usd ?? 0), 0) : 0;
+  if (!existsSync(p)) return 0;
+  let total = 0;
+  readFileSync(p, "utf8").split("\n").forEach((l, i) => {
+    if (!l.trim()) return;
+    let cost: unknown;
+    try {
+      cost = (JSON.parse(l) as { cost_usd?: unknown }).cost_usd;
+    } catch {
+      throw new RoundLedgerUnreadable(`${p} line ${i + 1} is not JSON`);
+    }
+    if (typeof cost !== "number" || !Number.isFinite(cost) || cost < 0) throw new RoundLedgerUnreadable(`${p} line ${i + 1}: cost_usd ${JSON.stringify(cost)} is not a finite amount of US dollars`);
+    total += cost;
+  });
+  return total;
 }
 export function worstCase(model: string, inputChars: number, maxTokens: number): number {
   return worstCaseUsd(model, (inputChars / 3.5) * 1.1, maxTokens);
 }
-/** Throws CapReached when spend so far plus this call's worst case would pass the cap. */
+/** Throws CapReached when spend so far plus this call's worst case would pass the cap, RoundLedgerUnreadable on a malformed ledger. */
 export function guard(dir: string, model: string, inputChars: number, maxTokens: number, cap = ROUND_CAP_USD): { spent: number; worst: number } {
   const spent = ledgerSpend(dir);
   const worst = worstCase(model, inputChars, maxTokens);
@@ -31,4 +53,29 @@ export function record(dir: string, entry: { step: string; model: string; usage:
   if (!Number.isFinite(cost)) throw new Error(`cost of a ${entry.model} call is ${cost}`);
   appendFileSync(join(dir, "ledger.jsonl"), `${JSON.stringify({ ts: new Date().toISOString(), ...entry, cost_usd: cost })}\n`);
   return cost;
+}
+
+/**
+ * Takes the round's lock ($R3_DIR/round.lock, created exclusively) for this process; throws when
+ * another invocation holds it. Returns the release function, also run when the process exits. A
+ * lock left by a process that died must be removed by hand, after checking no round 3 run is active.
+ */
+export function holdRound(dir: string): () => void {
+  const p = join(dir, "round.lock");
+  let fd: number;
+  try {
+    fd = openSync(p, "wx");
+  } catch {
+    throw new Error(`${p} exists: another round 3 invocation holds the round. If none is running, remove the file and start again.`);
+  }
+  writeSync(fd, `${process.pid}\n`);
+  closeSync(fd);
+  let held = true;
+  const release = () => {
+    if (!held) return;
+    held = false;
+    try { unlinkSync(p); } catch { /* already gone */ }
+  };
+  process.once("exit", release);
+  return release;
 }

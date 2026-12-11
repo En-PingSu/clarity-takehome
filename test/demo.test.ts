@@ -369,6 +369,18 @@ describe("live-run gate", () => {
     expect(calls.create).toBe(0);
   });
 
+  it("renders /live when the ledger cannot be read: the meter says unavailable and the start control is off", async () => {
+    const db = freshDb();
+    await db.exec("DROP TRIGGER spend_ledger_no_delete; DROP TABLE spend_ledger;");
+    for (const env of [liveEnv(db), liveEnv(db, { LIVE_RUNS: "off" })]) {
+      const r = await handle(new Request("http://x/live"), env, spyDeps().deps);
+      expect(r.status).toBe(200);
+      const body = await r.text();
+      expect(body).toMatch(/unavailable \(the spend ledger could not be read\)/);
+      if (env.LIVE_RUNS === "on") expect(body).toMatch(/<button type="submit" class="btn teal" style="align-self:flex-start" disabled>/);
+    }
+  });
+
   it("records RUN_SPEND_CAP_USD as the live run's budget", async () => {
     const db = freshDb();
     const r = await handle(post(good), liveEnv(db, { RUN_SPEND_CAP_USD: "0.07" }), spyDeps().deps);

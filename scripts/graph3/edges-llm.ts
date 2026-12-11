@@ -13,7 +13,7 @@ import { quoteProblems } from "../../src/findings/evidence.js";
 import { apiKeyFromEnvFile } from "../lib/env-file.js";
 import type { Fixture, StatementType } from "./fixture.js";
 import { norm, Sources, type Edge } from "./lib.js";
-import { CapReached, ROUND_CAP_USD, guard, ledgerSpend, record } from "./spend.js";
+import { CapReached, ROUND_CAP_USD, guard, holdRound, ledgerSpend, record } from "./spend.js";
 import { reserveShared } from "../lib/spend-ledger.js";
 
 export const EDGE_MODEL = "claude-haiku-5-5";
@@ -51,7 +51,8 @@ const records = [
   ...fx.orgs.filter((o) => o.lines.length).map((o) => `org:${o.org_id}`),
   ...fx.cases.filter((c) => !c.party_text.includes("affiliation: none")).map((c) => c.party_id),
 ];
-const client = new Anthropic({ apiKey });
+const client = new Anthropic({ apiKey, maxRetries: 0 });
+holdRound(dir); // one paid invocation per round at a time
 const startSpend = ledgerSpend(dir);
 const shared = await reserveShared("graph3-edges", ROUND_CAP_USD - startSpend);
 const kept: Edge[] = [];

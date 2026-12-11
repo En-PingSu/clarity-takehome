@@ -101,7 +101,7 @@ const hitsOf = (issuer: string, sections: string[]): ClauseHit[] => {
   return sections.map((s) => { const sec = p.sections.find((x) => x.section === s)!; return { doc_id: p.doc_id, issuer_id: issuer, section: s, heading: sec.heading, text: sec.text, score: 0 }; });
 };
 
-const client = new Anthropic({ apiKey });
+const client = new Anthropic({ apiKey, maxRetries: 0 });
 const runId = `gcite-${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}`;
 const MAX_TOKENS = 8_000;
 /** Estimate for one question before it starts: up to 5 turns, each re-sending the growing conversation, each at full max_tokens out. */

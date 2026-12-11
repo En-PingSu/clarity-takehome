@@ -662,6 +662,18 @@ describe("sandbox run: rate limit", () => {
     expect(preview.status).toBe(200);
   });
 
+  it("renders the sandbox page when the ledger cannot be read, with the run control off", async () => {
+    const main = await seededMain();
+    await main.exec("DROP TRIGGER spend_ledger_no_delete; DROP TABLE spend_ledger;");
+    const sbx = freshDb();
+    const env = envFor(main, sbx);
+    const r = await handle(get("/sandbox?twist=1", await cookieFor("ana@example.test")), env, depsFor(sbx).deps);
+    expect(r.status).toBe(200);
+    const body = await r.text();
+    expect(body).toMatch(/unavailable \(the spend ledger could not be read\)/);
+    expect(body).toMatch(/<button type="submit" class="btn teal" style="align-self:flex-start" disabled><span>Run the agent on this deal/);
+  });
+
   it("refuses a sandbox run (503, no Turnstile, no model call) when no rate-limit binding is configured", async () => {
     const main = await seededMain();
     const sbx = freshDb();

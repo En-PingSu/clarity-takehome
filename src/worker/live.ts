@@ -47,7 +47,7 @@
  */
 import Anthropic from "@anthropic-ai/sdk";
 import { tryConsumeDaily, dailyCount, utcDay } from "../obs/budget.js";
-import { ledgerSpendSince, releaseSpend, reserveSpend, settleSpend, type Reservation, type SpendSource } from "../obs/spend-ledger.js";
+import { SpendLedgerUnreadable, ledgerSpendSince, releaseSpend, reserveSpend, settleSpend, type Reservation, type SpendSource } from "../obs/spend-ledger.js";
 import type { Db } from "../obs/db.js";
 import type { MessagesClient } from "../obs/model.js";
 import { D1Sink, Recorder, type RunRecorder } from "../obs/recorder.js";
@@ -225,7 +225,7 @@ export async function livePage(db: Db, env: DemoEnv, signInHref?: string, sandbo
   const cfg = liveConfig(env);
   const day = utcDay();
   const runsToday = await dailyCount(db, LIVE_COUNTER, day);
-  const spend = await monthlyLiveSpend(db, day);
+  const spend = await monthlyLiveSpendOrNull(db, day);
   const deals = bundledWorld().deals().map((d) => d.deal_id);
   const facts = `<ul class="facts">
 <li><span class="label">Cost</span><span>Each run is capped at $${cfg.run_cap_usd.toFixed(2)}. At most ${cfg.daily_limit} live runs a day (UTC) and $${cfg.monthly_cap_usd} a month; then live runs stop and replay carries on.</span></li>
@@ -234,7 +234,7 @@ export async function livePage(db: Db, env: DemoEnv, signInHref?: string, sandbo
 </ul>`;
   const limits = `<div class="stack" style="gap:14px">
 ${meter("Live runs today", `${runsToday} of ${cfg.daily_limit}`, runsToday, cfg.daily_limit)}
-${meter("Live spend this month", `$${spend.toFixed(4)} of $${cfg.monthly_cap_usd}`, spend, cfg.monthly_cap_usd)}
+${spendMeter("Live spend this month", spend, cfg.monthly_cap_usd)}
 </div>`;
   const steps = `<ol class="steps-list">
 <li><b>Sign in with your email (Cloudflare Access one-time code)</b>. A signed-in email is required before a live run can start.</li>
@@ -266,17 +266,20 @@ ${limits}
     return `<option value="${esc(id)}"${id === cfg.prototype ? " selected" : ""}>${esc(agentName(p.system))} (${esc(id)}, ${esc(p.model)}, prompt ${esc(p.prompt_version)})</option>`;
   }).join("");
   const signedOut = Boolean(signInHref);
+  // A ledger that cannot be read refuses every paid start (503), so the control is off too.
+  const blocked = signedOut || spend === null;
   return page("Live run", `<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <div class="live">
 ${explain(`A live run needs sign-in and the demo passcode. It runs one prototype on one deal with real model calls: ${cfg.b_enabled ? "the submitted Deal Monitor agent by default, or a comparison agent without policy search" : "a comparison agent without policy search (the submitted agent is switched off for live runs on this deployment)"}.`)}
 <form method="post" action="/live/run" class="panel" aria-labelledby="start" id="live-form"><div class="panel-head"><h2 id="start">Start a live run</h2>${pill("on", "ok")}</div>
 <div class="pad stack" style="gap:16px">
-<label class="field"><span>Prototype</span><select name="prototype"${signedOut ? " disabled" : ""}>${options}</select></label>
-<label class="field"><span>Deal</span><select name="deal"${signedOut ? " disabled" : ""}>${deals.map((d) => `<option>${esc(d)}</option>`).join("")}</select></label>
+<label class="field"><span>Prototype</span><select name="prototype"${blocked ? " disabled" : ""}>${options}</select></label>
+<label class="field"><span>Deal</span><select name="deal"${blocked ? " disabled" : ""}>${deals.map((d) => `<option>${esc(d)}</option>`).join("")}</select></label>
 ${signInHref ? `<p class="small" style="margin:0">Sign in with your email to start a live run. <a href="${esc(signInHref)}">Sign in with your email</a>.</p>` : ""}
-<label class="field"><span>Demo passcode</span><input type="password" name="passcode" autocomplete="off" required${signedOut ? " disabled" : ""}></label>
+${spend === null ? SPEND_UNAVAILABLE : ""}
+<label class="field"><span>Demo passcode</span><input type="password" name="passcode" autocomplete="off" required${blocked ? " disabled" : ""}></label>
 <div class="cf-turnstile" data-sitekey="${esc(env.TURNSTILE_SITE_KEY)}" data-action="${TURNSTILE_ACTION}"></div>
-<button type="submit" class="btn teal" style="align-self:flex-start"${signedOut ? " disabled" : ""}><span>Start live run</span><i aria-hidden="true">→</i></button>
+<button type="submit" class="btn teal" style="align-self:flex-start"${blocked ? " disabled" : ""}><span>Start live run</span><i aria-hidden="true">→</i></button>
 ${liveStatus()}
 ${limits}
 <p class="small muted" style="margin:0">Recorded runs need no passcode: <a href="/b/queue">open the approval queue</a>.</p>
@@ -419,6 +422,23 @@ async function settlePart(db: Db, r: Reservation, part: string, costUsd: number,
  * calls, scripts run against this database, and reservations not yet settled.
  * Throws SpendLedgerUnreadable when it cannot be read.
  */
+/** For the read-only pages: this month's spend, or null when the ledger cannot be read (the page renders; starts are refused). */
+export async function monthlyLiveSpendOrNull(db: Db, day = utcDay()): Promise<number | null> {
+  try {
+    return await monthlyLiveSpend(db, day);
+  } catch (e) {
+    if (!(e instanceof SpendLedgerUnreadable)) throw e;
+    console.log(JSON.stringify({ level: "error", error: `spend meter unavailable: ${e.message}` }));
+    return null;
+  }
+}
+
+/** The month's spend meter, or a plain "unavailable" line when the ledger cannot be read. */
+export const spendMeter = (label: string, spend: number | null, cap: number) =>
+  spend === null ? `<p class="small bad" style="margin:0"><b>${esc(label)}:</b> unavailable (the spend ledger could not be read).</p>` : meter(label, `$${spend.toFixed(4)} of $${cap}`, spend, cap);
+
+export const SPEND_UNAVAILABLE = `<p class="small bad" role="alert" style="margin:0">This month's spend could not be read, so no run can start now. Recorded runs still replay.</p>`;
+
 export async function monthlyLiveSpend(db: Db, day = utcDay()): Promise<number> {
   return ledgerSpendSince(db, monthStart(day));
 }

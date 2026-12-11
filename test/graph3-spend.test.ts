@@ -1,8 +1,8 @@
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { CapReached, guard, ledgerSpend, record, worstCase } from "../scripts/graph3/spend.js";
+import { CapReached, RoundLedgerUnreadable, guard, holdRound, ledgerSpend, record, worstCase } from "../scripts/graph3/spend.js";
 
 describe("round-3 spend guard", () => {
   it("prices a worst case as a positive finite number for both models", () => {
@@ -21,5 +21,20 @@ describe("round-3 spend guard", () => {
     const c = record(dir, { step: "t", model: "claude-sonnet-5-5", usage: { input_tokens: 1000, output_tokens: 100 }, ms: 1 });
     expect(c).toBeCloseTo(0.003, 6);
     expect(ledgerSpend(dir)).toBeCloseTo(0.973, 6);
+  });
+  it("refuses a malformed ledger instead of counting it as zero", () => {
+    for (const line of [`{"cost_usd":"unknown"}`, `{"cost_usd":-1}`, `{"cost_usd":null}`, `{}`, `not json`]) {
+      const dir = mkdtempSync(join(tmpdir(), "r3-bad-"));
+      writeFileSync(join(dir, "ledger.jsonl"), `${JSON.stringify({ cost_usd: 0.1 })}\n${line}\n`);
+      expect(() => guard(dir, "claude-sonnet-5-5", 100, 100, 4), line).toThrow(RoundLedgerUnreadable);
+    }
+  });
+  it("lets one invocation hold the round at a time", () => {
+    const dir = mkdtempSync(join(tmpdir(), "r3-lock-"));
+    const release = holdRound(dir);
+    expect(() => holdRound(dir)).toThrow(/holds the round/);
+    release();
+    expect(existsSync(join(dir, "round.lock"))).toBe(false);
+    holdRound(dir)();
   });
 });
