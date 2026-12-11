@@ -31,6 +31,29 @@ export function parseMaxTotalUsd(v: string | true | undefined): number | null {
   return n;
 }
 
+/**
+ * The spend a run bundle's run.json accounts for: its known cost plus its unknown cost (calls that
+ * may have been billed without an answer, at their bound). A bundle with no totals never reached
+ * run.end (it threw, or is still running), so its real cost is not known: it counts at its budget,
+ * as the shared ledger keeps that run's whole reservation.
+ */
+export function bundleSpendUsd(run: { totals?: { cost_usd?: unknown; cost_unknown_usd?: unknown } | null; budget_usd?: unknown }): number {
+  const n = (v: unknown) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+  if (!run.totals) return n(run.budget_usd);
+  return n(run.totals.cost_usd) + n(run.totals.cost_unknown_usd);
+}
+
+/** The summed bundleSpendUsd of the bundles under `root` that `match` selects; an unreadable run.json is skipped. */
+export function loggedSpendUsd(root: string, match: (run: Record<string, unknown>) => boolean): number {
+  let usd = 0;
+  for (const dir of listBundles(root)) {
+    let run: Record<string, unknown>;
+    try { run = JSON.parse(readFileSync(join(dir, "run.json"), "utf8")); } catch { continue; }
+    if (run && match(run)) usd += bundleSpendUsd(run);
+  }
+  return usd;
+}
+
 /** Minimal flag parser: --key value, --flag, and positional arguments. */
 export function parseArgs(argv = process.argv.slice(2)): { flags: Record<string, string | true>; multi: Record<string, string[]>; positional: string[] } {
   const flags: Record<string, string | true> = {};

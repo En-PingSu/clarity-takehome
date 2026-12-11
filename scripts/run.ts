@@ -16,7 +16,9 @@
  * copied into process.env. Prototypes with model "mock-scripted" (B-mock) get the
  * scripted stand-in client instead and cost nothing.
  * --max-total-usd N refuses to start when this prototype's logged runs (runs/) have
- * already spent N dollars, and caps this run's spend at what is left.
+ * already spent N dollars, and caps this run's spend at what is left. Logged spend is each bundle's
+ * known plus unknown cost, and a bundle that never reached run.end counts at its budget
+ * (scripts/lib/common.ts, bundleSpendUsd); C's task-group cap counts the same way.
  * --mock-model runs any model prototype against A's recorded-shape mock client (no API
  * calls); the run's system is "<system>-mock" so it is never scored as the real column.
  * A run that calls a real model reserves its spend cap in the shared spend ledger (the local D1
@@ -42,7 +44,7 @@ import { BundleSink } from "../src/obs/node-sinks.js";
 import { Recorder } from "../src/obs/recorder.js";
 import { holdoutPaths } from "../src/world/holdout.js";
 import { loadAnswerKey, loadSplits, loadWorld } from "../src/world/load-node.js";
-import { RUNS_DIR as REPO_RUNS_DIR, gitSha, listBundles, parseArgs, parseMaxTotalUsd } from "./lib/common.js";
+import { RUNS_DIR as REPO_RUNS_DIR, gitSha, loggedSpendUsd, parseArgs, parseMaxTotalUsd } from "./lib/common.js";
 import { REPO_ROOT } from "../src/world/load-node.js";
 import type { MessagesClient } from "../src/obs/model.js";
 import { MockModelClient } from "../src/prototypes/proto-b/mock-client.js";
@@ -133,19 +135,11 @@ else if (p.model !== "none") {
 const paid = Boolean(client) && !p.model.startsWith("mock-") && !flags["mock-model"];
 let ledger: ScriptLedger | null = null;
 if (paid) ledger = await openScriptLedger(monthlyCapUsd);
-const spentSoFar = () => listBundles(RUNS_DIR).map((d) => { try { return JSON.parse(readFileSync(`${d}/run.json`, "utf8")); } catch { return null; } })
-  .filter((r) => r && r.prototype === p.id).reduce((acc, r) => acc + Number(r.totals?.cost_usd ?? 0), 0);
+// Both caps count each earlier bundle's known and unknown cost, and a bundle without totals at its
+// budget (bundleSpendUsd), so a provider error leaves the same spend counted before and after a resume.
+const spentSoFar = () => loggedSpendUsd(RUNS_DIR, (r) => r.prototype === p.id);
 /** Logged spend of every earlier run in the prototype's spend group (from the run bundles). */
-function groupSpend(group: string): number {
-  let usd = 0;
-  for (const dir of listBundles(RUNS_DIR)) {
-    try {
-      const r = JSON.parse(readFileSync(`${dir}/run.json`, "utf8"));
-      if (r.config?.spend_group === group) usd += Number(r.totals?.cost_usd ?? 0);
-    } catch { /* unreadable bundle: ignore */ }
-  }
-  return usd;
-}
+const groupSpend = (group: string) => loggedSpendUsd(RUNS_DIR, (r) => (r.config as { spend_group?: unknown } | undefined)?.spend_group === group);
 const group = typeof p.config?.spend_group === "string" ? p.config.spend_group : null;
 const groupCap = Number(p.config?.task_spend_cap_usd ?? Infinity);
 for (let i = 0; i < repeat; i++) {
@@ -176,6 +170,6 @@ for (let i = 0; i < repeat; i++) {
   const s = run.stats;
   // Known cost plus the bounds of calls that may have been billed without an answer.
   if (ledger && reservation) await ledger.settle(reservation, s.cost_usd + s.cost_unknown_usd);
-  console.log(`${p.system} ${run.run_id}: ${s.entities} entities, ${s.findings} findings, ${s.drafts} drafts, ${s.tool_calls} tool calls (${s.denied_tool_calls} denied), ${s.model_calls} model calls, $${s.cost_usd.toFixed(4)} -> ${sink.bundleDir}`);
+  console.log(`${p.system} ${run.run_id}: ${s.entities} entities, ${s.findings} findings, ${s.drafts} drafts, ${s.tool_calls} tool calls (${s.denied_tool_calls} denied), ${s.model_calls} model calls, $${s.cost_usd.toFixed(4)}${s.cost_unknown_usd > 0 ? ` (+ $${s.cost_unknown_usd.toFixed(4)} unknown)` : ""} ->${sink.bundleDir}`);
 }
 await ledger?.close();
