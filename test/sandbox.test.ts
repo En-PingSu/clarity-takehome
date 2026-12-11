@@ -491,8 +491,23 @@ describe("sandbox run: the gate", () => {
     expect(await r.text()).toMatch(/live spend could not be read/);
     const s = await handle(post("/sandbox/run", runFields("4"), cookie), brokenEnv, d.deps);
     expect(s.status).toBe(503);
+    const body = await s.text();
+    expect(body).toMatch(/live spend could not be read/);
     expect(d.calls.model).toEqual([]);
     expect(await dailyCount(main, LIVE_COUNTER)).toBe(0);
+    // The setup is the sandbox on with a migrated SANDBOX_DB: with it off, the route returns 503 before the ledger read.
+    expect(env.SANDBOX).toBe("on");
+    const off = await handle(post("/sandbox/run", runFields("4"), cookie), { ...env, SANDBOX: "off" }, d.deps);
+    expect(off.status).toBe(503);
+    expect(await off.text()).not.toMatch(/live spend could not be read/);
+    // The checklist's outage check (docs/deal-sandbox.md) runs with the sandbox on and quotes this body.
+    const { readFileSync } = await import("node:fs");
+    const doc = readFileSync(new URL("../docs/deal-sandbox.md", import.meta.url), "utf8");
+    const check = doc.slice(doc.indexOf("**A ledger outage.**"), doc.indexOf("\n", doc.indexOf("**A ledger outage.**")));
+    expect(check).toMatch(/With `SANDBOX = "on"`[^.]*migrated `SANDBOX_DB`/);
+    const quoted = /the body "([^"]+)"/.exec(check)?.[1];
+    expect(quoted).toBeTruthy();
+    expect(body.replaceAll("&#39;", "'")).toContain(quoted);
   });
 
   it("refuses a second run while one of yours is in progress (409), across live and sandbox", async () => {
