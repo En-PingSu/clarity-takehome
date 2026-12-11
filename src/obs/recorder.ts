@@ -84,6 +84,8 @@ export interface ModelCallRecord {
   max_tokens?: number | null;
   usage: NormalizedUsage;
   cost_usd: number;
+  /** The bound of a call that may have been billed but has no usage (sent and never answered). */
+  cost_unknown_usd?: number;
   latency_ms: number;
   error_type?: string | null;
 }
@@ -152,6 +154,8 @@ export interface RunStats {
   findings: number;
   drafts: number;
   cost_usd: number;
+  /** Bounds of calls sent but never answered (or answered without usable usage): they may have been billed. */
+  cost_unknown_usd: number;
   input_tokens: number;
   output_tokens: number;
 }
@@ -187,7 +191,7 @@ export class RunRecorder {
   readonly budget: BudgetGuard;
   readonly findings: Finding[] = [];
   readonly drafts: DraftRecord[] = [];
-  readonly stats: RunStats = { entities: 0, model_calls: 0, tool_calls: 0, denied_tool_calls: 0, findings: 0, drafts: 0, cost_usd: 0, input_tokens: 0, output_tokens: 0 };
+  readonly stats: RunStats = { entities: 0, model_calls: 0, tool_calls: 0, denied_tool_calls: 0, findings: 0, drafts: 0, cost_usd: 0, cost_unknown_usd: 0, input_tokens: 0, output_tokens: 0 };
   private seq = 0;
   private ended = false;
 
@@ -244,6 +248,7 @@ export class RunRecorder {
       "clarity.run.entities": this.stats.entities, "clarity.run.model_calls": this.stats.model_calls,
       "clarity.run.tool_calls": this.stats.tool_calls, "clarity.run.denied_tool_calls": this.stats.denied_tool_calls,
       "clarity.run.findings": this.stats.findings, "clarity.run.drafts": this.stats.drafts,
+      ...(this.stats.cost_unknown_usd > 0 ? { "clarity.run.cost_unknown_usd": round6(this.stats.cost_unknown_usd) } : {}),
     });
     for (const s of this.recorder.opts.sinks) await s.flush();
   }
@@ -260,8 +265,10 @@ export class EntityRecorder {
 
   async modelCall(m: ModelCallRecord): Promise<void> {
     this.run.budget.afterModelCall(this.entity, m.cost_usd);
+    if (m.cost_unknown_usd) this.run.budget.chargeUnknown(m.cost_unknown_usd);
     this.run.stats.model_calls++;
     this.run.stats.cost_usd += m.cost_usd;
+    this.run.stats.cost_unknown_usd += m.cost_unknown_usd ?? 0;
     this.run.stats.input_tokens += m.usage.input_tokens;
     this.run.stats.output_tokens += m.usage.output_tokens;
     await this.run.emit("model_call", this.child(), this.span_id, this.entity, {
@@ -270,6 +277,7 @@ export class EntityRecorder {
       [A.inputTokens]: m.usage.input_tokens, [A.outputTokens]: m.usage.output_tokens, [A.cacheRead]: m.usage.cache_read_input_tokens,
       [A.cacheWrite]: m.usage.cache_write_input_tokens, [A.uncachedInput]: m.usage.uncached_input_tokens, [A.cacheWrite1h]: m.usage.cache_write_1h_input_tokens,
       [A.costUsd]: round6(m.cost_usd), [A.latencyMs]: Math.round(m.latency_ms), [A.errorType]: m.error_type ?? null,
+      ...(m.cost_unknown_usd ? { "clarity.cost_unknown_usd": round6(m.cost_unknown_usd) } : {}),
     });
   }
 

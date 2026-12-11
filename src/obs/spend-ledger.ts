@@ -7,10 +7,14 @@
  * Fail closed: every read throws `SpendLedgerUnreadable` when the table cannot be read (a missing
  * table included), and callers refuse to start a run. Nothing here treats an error as zero spend.
  *
- * A run reserves its worst case before it starts. `reserveSpend` checks the cap and writes the
- * reservation in one statement, so two runs that start together cannot both pass a cap that only
- * one of them fits under. Once the run's real cost is known, `settleSpend` writes the difference.
- * A run that never settles keeps its whole reservation.
+ * Amounts are stored as integer microdollars, so sums and the cap check are exact.
+ *
+ * A run reserves its worst case before it starts, one row per part. `reserveSpend` checks the cap
+ * and writes every part in one statement, so two runs that start together cannot both pass a cap
+ * that only one of them fits under. Once a part's real cost is known, `settleSpend` writes the
+ * difference, computed in SQL from the reserve row. Each (reservation, part) settles at most once:
+ * the database refuses a second settlement, so a retried write cannot drive the balance down. A
+ * part that never settles keeps its whole reservation.
  */
 import type { Db } from "./db.js";
 
@@ -28,6 +32,7 @@ export interface Reservation {
   ref: string;
   ts: string;
   source: SpendSource;
+  /** US dollars per part, as reserved (rounded to the microdollar). */
   parts: Record<string, number>;
 }
 
@@ -36,58 +41,80 @@ export type ReserveResult = { ok: true; reservation: Reservation } | { ok: false
 /** The first day of `iso`'s UTC month, as an ISO time: the start of a monthly cap's window. */
 export const monthStartIso = (iso = new Date().toISOString()) => `${iso.slice(0, 7)}-01T00:00:00.000Z`;
 
-function usd(v: number, what: string): number {
+/** US dollars to integer microdollars; refuses anything that is not a finite number. */
+export function toMicro(v: number, what: string): number {
   if (typeof v !== "number" || !Number.isFinite(v)) throw new Error(`spend ledger: ${what} must be a finite number of US dollars, got ${String(v)}`);
-  return Math.round(v * 1e6) / 1e6;
+  return Math.round(v * 1e6);
 }
+const fromMicro = (m: number) => m / 1e6;
 
-/** Spend in the ledger since an ISO time (reservations not yet settled count in full). Throws SpendLedgerUnreadable. */
-export async function ledgerSpendSince(db: Db, sinceIso: string): Promise<number> {
-  let row: { usd: number | null } | null;
+async function readMicro(db: Db, sql: string, ...args: unknown[]): Promise<number> {
+  let row: { micro: number | null } | null;
   try {
-    row = await db.prepare("SELECT COALESCE(SUM(cost_usd), 0) AS usd FROM spend_ledger WHERE ts >= ?").bind(sinceIso).first<{ usd: number | null }>();
+    row = await db.prepare(sql).bind(...args).first<{ micro: number | null }>();
   } catch (e) {
     throw new SpendLedgerUnreadable(e);
   }
-  const n = Number(row?.usd ?? NaN);
-  if (!Number.isFinite(n)) throw new SpendLedgerUnreadable(new Error(`sum is ${String(row?.usd)}`));
+  const n = Number(row?.micro ?? NaN);
+  if (!Number.isFinite(n)) throw new SpendLedgerUnreadable(new Error(`sum is ${String(row?.micro)}`));
   return n;
 }
 
+/** Spend in the ledger since an ISO time (parts not yet settled count in full). Throws SpendLedgerUnreadable. */
+export async function ledgerSpendSince(db: Db, sinceIso: string): Promise<number> {
+  return fromMicro(await readMicro(db, "SELECT COALESCE(SUM(cost_micro), 0) AS micro FROM spend_ledger WHERE ts >= ?", sinceIso));
+}
+
 /**
- * Reserves `parts` (summed) under `cap_usd` for the window starting at `since`. The cap check and
- * the insert are one statement. Throws SpendLedgerUnreadable when the ledger cannot be read or written.
+ * Reserves `parts` under `cap_usd` for the window starting at `since`. The cap check and the insert
+ * of every part are one statement. A retry of a reservation that was written but not acknowledged
+ * finds its rows and succeeds. Throws SpendLedgerUnreadable when the ledger cannot be read or written.
  */
 export async function reserveSpend(db: Db, o: { source: SpendSource; ref: string; parts: Record<string, number>; cap_usd: number; since?: string; now?: Date; note?: string }): Promise<ReserveResult> {
-  const parts = Object.fromEntries(Object.entries(o.parts).map(([k, v]) => [k, usd(v, `reservation part ${k}`)]));
-  const total = usd(Object.values(parts).reduce((a, b) => a + b, 0), "reservation");
-  if (total < 0) throw new Error("spend ledger: a reservation cannot be negative");
-  const cap = o.cap_usd === Infinity ? Number.MAX_SAFE_INTEGER : usd(o.cap_usd, "cap");
+  const entries = Object.entries(o.parts).map(([k, v]) => [k, toMicro(v, `reservation part ${k}`)] as const);
+  if (!entries.length) throw new Error("spend ledger: a reservation needs at least one part");
+  if (entries.some(([k, v]) => v < 0 || !k)) throw new Error("spend ledger: a reservation part needs a name and cannot be negative");
+  const total = entries.reduce((a, [, v]) => a + v, 0);
+  const cap = o.cap_usd === Infinity ? Number.MAX_SAFE_INTEGER : toMicro(o.cap_usd, "cap");
   const ts = (o.now ?? new Date()).toISOString();
   const since = o.since ?? monthStartIso(ts);
-  let row: { id: number } | null;
+  const values = entries.map(() => "(?, ?)").join(", ");
+  let rows: { id: number }[];
   try {
-    row = await db.prepare(`INSERT INTO spend_ledger (ts, source, kind, ref, cost_usd, note)
-      SELECT ?, ?, 'reserve', ?, ?, ? WHERE (SELECT COALESCE(SUM(cost_usd), 0) FROM spend_ledger WHERE ts >= ?) + ? <= ? RETURNING id`)
-      .bind(ts, o.source, o.ref, total, o.note ?? JSON.stringify(parts), since, total, cap).first<{ id: number }>();
+    const r = await db.prepare(`INSERT INTO spend_ledger (ts, source, kind, ref, part, cost_micro, note)
+      SELECT ?, ?, 'reserve', ?, v.column1, v.column2, ? FROM (VALUES ${values}) AS v
+      WHERE (SELECT COALESCE(SUM(cost_micro), 0) FROM spend_ledger WHERE ts >= ?) + ? <= ?
+      ON CONFLICT(ref, part, kind) DO NOTHING RETURNING id`)
+      .bind(ts, o.source, o.ref, o.note ?? null, ...entries.flat(), since, total, cap).all<{ id: number }>();
+    rows = r.results;
   } catch (e) {
     throw new SpendLedgerUnreadable(e);
   }
-  if (row) return { ok: true, reservation: { ref: o.ref, ts, source: o.source, parts } };
+  const parts = Object.fromEntries(entries.map(([k, v]) => [k, fromMicro(v)]));
+  if (rows.length === entries.length) return { ok: true, reservation: { ref: o.ref, ts, source: o.source, parts } };
+  // Nothing written: either the cap refused, or a retry found this reservation already written.
+  const existing = await readMicro(db, "SELECT COUNT(*) AS micro FROM spend_ledger WHERE ref = ? AND kind = 'reserve'", o.ref);
+  if (existing === entries.length) {
+    const first = await db.prepare("SELECT ts FROM spend_ledger WHERE ref = ? AND kind = 'reserve' LIMIT 1").bind(o.ref).first<{ ts: string }>();
+    return { ok: true, reservation: { ref: o.ref, ts: first?.ts ?? ts, source: o.source, parts } };
+  }
   return { ok: false, spent_usd: await ledgerSpendSince(db, since) };
 }
 
 /**
- * Settles one part of a reservation at its real cost: writes (actual - reserved) under the
- * reservation's ts. Pass actual 0 to release a part that never ran. Refuses a non-finite cost.
+ * Settles one part of a reservation at its real cost: writes (actual - reserved), computed from the
+ * reserve row, under the reservation's ts. Pass actual 0 to release a part that never ran. A second
+ * settlement of the same part writes nothing. Refuses a non-finite or negative cost, and a part the
+ * reservation does not hold.
  */
 export async function settleSpend(db: Db, r: Reservation, part: string, actualUsd: number): Promise<void> {
   if (!Object.hasOwn(r.parts, part)) throw new Error(`spend ledger: reservation ${r.ref} has no part ${part}`);
-  const actual = usd(actualUsd, `actual cost of ${part}`);
+  const actual = toMicro(actualUsd, `actual cost of ${part}`);
   if (actual < 0) throw new Error(`spend ledger: actual cost of ${part} cannot be negative`);
-  const delta = usd(actual - r.parts[part], "settlement");
-  await db.prepare("INSERT INTO spend_ledger (ts, source, kind, ref, cost_usd, note) VALUES (?, ?, 'settle', ?, ?, ?)")
-    .bind(r.ts, r.source, r.ref, delta, `${part}: actual ${actual}, reserved ${r.parts[part]}`).run();
+  await db.prepare(`INSERT INTO spend_ledger (ts, source, kind, ref, part, cost_micro, note)
+    SELECT ts, source, 'settle', ref, part, ? - cost_micro, ? FROM spend_ledger WHERE ref = ? AND part = ? AND kind = 'reserve'
+    ON CONFLICT(ref, part, kind) DO NOTHING`)
+    .bind(actual, `actual ${fromMicro(actual)}`, r.ref, part).run();
 }
 
 /** Releases every part of a reservation that never ran (a refusal after the reservation). */
@@ -95,19 +122,19 @@ export async function releaseSpend(db: Db, r: Reservation): Promise<void> {
   for (const part of Object.keys(r.parts)) await settleSpend(db, r, part, 0);
 }
 
-/** Records spend already made, with no reservation (for example a script's call it could not reserve ahead). */
+/** Records spend already made, with no reservation. `ref` must be unique per spend: a retry with the same ref writes nothing. */
 export async function recordSpend(db: Db, o: { source: SpendSource; ref: string; cost_usd: number; now?: Date; note?: string }): Promise<void> {
-  const cost = usd(o.cost_usd, "cost");
+  const cost = toMicro(o.cost_usd, "cost");
   if (cost < 0) throw new Error("spend ledger: a spend cannot be negative");
-  await db.prepare("INSERT INTO spend_ledger (ts, source, kind, ref, cost_usd, note) VALUES (?, ?, 'spend', ?, ?, ?)")
+  await db.prepare("INSERT INTO spend_ledger (ts, source, kind, ref, part, cost_micro, note) VALUES (?, ?, 'spend', ?, '', ?, ?) ON CONFLICT(ref, part, kind) DO NOTHING")
     .bind((o.now ?? new Date()).toISOString(), o.source, o.ref, cost, o.note ?? null).run();
 }
 
 /** Spend since an ISO time by source, for reports. Throws SpendLedgerUnreadable. */
 export async function ledgerBySource(db: Db, sinceIso: string): Promise<Record<string, number>> {
   try {
-    const { results } = await db.prepare("SELECT source, COALESCE(SUM(cost_usd), 0) AS usd FROM spend_ledger WHERE ts >= ? GROUP BY source ORDER BY source").bind(sinceIso).all<{ source: string; usd: number }>();
-    return Object.fromEntries(results.map((r) => [r.source, Number(r.usd)]));
+    const { results } = await db.prepare("SELECT source, COALESCE(SUM(cost_micro), 0) AS micro FROM spend_ledger WHERE ts >= ? GROUP BY source ORDER BY source").bind(sinceIso).all<{ source: string; micro: number }>();
+    return Object.fromEntries(results.map((r) => [r.source, fromMicro(Number(r.micro))]));
   } catch (e) {
     throw new SpendLedgerUnreadable(e);
   }

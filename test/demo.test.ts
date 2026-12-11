@@ -307,10 +307,46 @@ describe("live-run gate", () => {
     expect(r.status).toBe(303);
     const runId = r.headers.get("location")!.replace("/runs/", "");
     const cost = (await db.prepare("SELECT COALESCE(SUM(cost_usd), 0) AS usd FROM model_calls WHERE run_id = ?").bind(runId).first<{ usd: number }>())!.usd;
-    const rows = (await db.prepare("SELECT source, kind, cost_usd FROM spend_ledger ORDER BY id").all<{ source: string; kind: string; cost_usd: number }>()).results;
+    const rows = (await db.prepare("SELECT source, kind, cost_micro / 1000000.0 AS cost_usd FROM spend_ledger ORDER BY id").all<{ source: string; kind: string; cost_usd: number }>()).results;
     expect(rows.map((x) => [x.source, x.kind])).toEqual([["live", "reserve"], ["live", "settle"]]);
     expect(rows[0].cost_usd).toBeCloseTo(0.5, 6); // RUN_SPEND_CAP_USD
     expect(await ledgerSpendSince(db, "2000-01-01T00:00:00.000Z")).toBeCloseTo(cost, 6);
+  });
+
+  it("never passes the run's cap or the monthly cap, even with a model that uses every token it is allowed", async () => {
+    const db = freshDb();
+    await recordSpend(db, { source: "live", ref: "earlier", cost_usd: 24.5 });
+    const allowed: number[] = [];
+    const greedyDeps: LiveDeps = { ...spyDeps().deps, modelClient: () => {
+      const inner = mockMessagesClient();
+      return { messages: { create: async (p) => {
+        allowed.push(p.max_tokens);
+        const m = await inner.messages.create(p);
+        return { ...m, model: "claude-opus-5-5", usage: { ...m.usage, input_tokens: JSON.stringify(p.messages).length + 4000, output_tokens: p.max_tokens, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 } };
+      } } } as MessagesClient;
+    } };
+    const r = await handle(post(good), liveEnv(db, { RUN_SPEND_CAP_USD: "0.12" }), greedyDeps);
+    expect(r.status).toBe(303);
+    const runId = r.headers.get("location")!.replace("/runs/", "");
+    const cost = (await db.prepare("SELECT COALESCE(SUM(cost_usd), 0) AS usd FROM model_calls WHERE run_id = ?").bind(runId).first<{ usd: number }>())!.usd;
+    // A full 16,000-token allowance would cost $0.16 on its own: the call goes out with less.
+    expect(allowed[0]).toBeLessThan(16_000);
+    expect(cost).toBeGreaterThan(0);
+    expect(cost).toBeLessThanOrEqual(0.12);
+    expect(await ledgerSpendSince(db, "2000-01-01T00:00:00.000Z")).toBeLessThanOrEqual(24.62);
+  });
+
+  it("keeps a call's bound in the ledger when the model never answers: it may have been billed", async () => {
+    const db = freshDb();
+    const silent: LiveDeps = { ...spyDeps().deps, modelClient: () => ({ messages: { create: async () => { throw new Error("Request timed out."); } } }) };
+    const r = await handle(post(good), liveEnv(db), silent);
+    expect(r.status).toBe(303); // the trace opens, with the deal failed
+    const runId = r.headers.get("location")!.replace("/runs/", "");
+    const status = await db.prepare("SELECT status FROM entity_runs WHERE run_id = ?").bind(runId).first<{ status: string }>();
+    expect(status?.status).toBe("failed");
+    const spent = await ledgerSpendSince(db, "2000-01-01T00:00:00.000Z");
+    expect(spent).toBeGreaterThan(0);
+    expect(spent).toBeLessThanOrEqual(0.5);
   });
 
   it("gives the reservation back when a later step refuses (the daily limit)", async () => {

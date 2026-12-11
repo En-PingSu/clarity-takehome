@@ -84,24 +84,28 @@ describe("runClef never throws", () => {
     expect(o.label?.messages.map((m) => m.msg_id)).toEqual(clefInboundIds(world, "D-002"));
   });
 
-  it("turns an error into a failed outcome", async () => {
+  it("turns an error after sending into a failed outcome whose billing is unknown: the most one call can cost", async () => {
     const { ai } = fakeAi(async () => { throw new Error("3040: capacity exceeded"); });
     const o = await runClef(ai, world, "D-002");
-    expect(o).toMatchObject({ status: "failed", label: null, cost_usd: 0, error: "3040: capacity exceeded" });
+    expect(o).toMatchObject({ status: "failed", label: null, billing: "unknown", cost_usd: CLEF_MAX_CALL_USD, error: "3040: capacity exceeded" });
   });
 
-  it("turns a malformed answer into a failed outcome", async () => {
-    const { ai } = fakeAi(async () => ({ answers: {} }));
-    expect((await runClef(ai, world, "D-002")).status).toBe("failed");
+  it("turns a malformed answer into a failed outcome, charged at its token count when it has one", async () => {
+    const { ai } = fakeAi(async () => ({ answers: {}, usage: { input_tokens: 5000 } }));
+    expect(await runClef(ai, world, "D-002")).toMatchObject({ status: "failed", billing: "known", input_tokens: 5000, cost_usd: expect.closeTo(0.0012, 10) });
   });
 
-  it("gives up after the timeout and charges the request's estimated size", async () => {
+  it("an answer without a token count keeps its labels but its billing is unknown", async () => {
+    const { ai } = fakeAi(async (_m, input) => { const a = answerFor(input, { tokens: 10_000 }) as { usage?: unknown }; delete a.usage; return a; });
+    const o = await runClef(ai, world, "D-002");
+    expect(o).toMatchObject({ status: "ok", billing: "unknown", input_tokens: 0, cost_usd: CLEF_MAX_CALL_USD });
+    expect(o.label).not.toBeNull();
+  });
+
+  it("gives up after the timeout, and keeps the most one call can cost: it may still be billed", async () => {
     const { ai } = fakeAi(() => new Promise(() => {}));
     const o = await runClef(ai, world, "D-002", { timeoutMs: 20 });
-    expect(o.status).toBe("timeout");
-    expect(o.label).toBeNull();
-    expect(o.cost_usd).toBeGreaterThan(0);
-    expect(o.cost_usd).toBeLessThan(CLEF_MAX_CALL_USD);
+    expect(o).toMatchObject({ status: "timeout", label: null, billing: "unknown", cost_usd: CLEF_MAX_CALL_USD });
   });
 });
 
@@ -179,7 +183,10 @@ describe("live run: Clef in parallel with B, never gating it", () => {
     const id = runIdOf(r);
     expect((await db.prepare("SELECT status FROM runs WHERE run_id = ?").bind(id).first<{ status: string }>())!.status).toBe("ok");
     expect((await db.prepare("SELECT COUNT(*) AS n FROM findings WHERE run_id = ?").bind(id).first<{ n: number }>())!.n).toBeGreaterThan(0);
-    expect(await clefRow(db, id)).toMatchObject({ status: "failed", review_p: null, cost_usd: 0, error: "AiError: 5007: no such model" });
+    expect(await clefRow(db, id)).toMatchObject({ status: "failed", review_p: null, cost_usd: CLEF_MAX_CALL_USD, error: "AiError: 5007: no such model" });
+    // The failed call may have been billed: the ledger keeps Clef's whole reservation.
+    const shadow = await db.prepare("SELECT COALESCE(SUM(cost_micro), 0) AS m FROM spend_ledger WHERE part = 'shadow'").first<{ m: number }>();
+    expect(shadow!.m).toBe(Math.round(CLEF_MAX_CALL_USD * 1e6));
     const pane = await (await handle(new Request(`http://x/b/queue/deal?run=${id}&entity=deal:D-002`), env(db), deps())).text();
     expect(pane).toContain("Clef did not answer");
     expect(pane).toContain("The agent's review is unaffected");

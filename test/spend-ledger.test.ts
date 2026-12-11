@@ -79,9 +79,39 @@ describe("spend ledger", () => {
   it("is append-only", async () => {
     const db = freshDb();
     await recordSpend(db, { source: "script", ref: "run-x", cost_usd: 1.5 });
-    await expect(db.prepare("UPDATE spend_ledger SET cost_usd = 0").run()).rejects.toThrow(/append-only/);
+    await expect(db.prepare("UPDATE spend_ledger SET cost_micro = 0").run()).rejects.toThrow(/append-only/);
     await expect(db.prepare("DELETE FROM spend_ledger").run()).rejects.toThrow(/append-only/);
     expect(await ledgerSpendSince(db, EPOCH)).toBe(1.5);
+  });
+
+  it("settles each part once: a retried settlement or release cannot drive the balance below the spend", async () => {
+    const db = freshDb();
+    const r = await reserveSpend(db, { source: "live", ref: "res-retry", parts: { run: 0.5 }, cap_usd: 25 });
+    if (!r.ok) throw new Error("reservation refused");
+    await settleSpend(db, r.reservation, "run", 0.1);
+    await settleSpend(db, r.reservation, "run", 0.1);
+    await releaseSpend(db, r.reservation);
+    expect(await ledgerSpendSince(db, EPOCH)).toBeCloseTo(0.1, 9);
+  });
+
+  it("refuses a settlement with no reservation, and a retried reservation finds its rows", async () => {
+    const db = freshDb();
+    await expect(db.prepare("INSERT INTO spend_ledger (ts, source, kind, ref, part, cost_micro) VALUES ('2026-12-01T00:00:00Z', 'live', 'settle', 'ghost', 'run', -500000)").run()).rejects.toThrow(/needs its reservation/);
+    const a = await reserveSpend(db, { source: "live", ref: "res-once", parts: { run: 0.5, shadow: 0.1 }, cap_usd: 0.6 });
+    const again = await reserveSpend(db, { source: "live", ref: "res-once", parts: { run: 0.5, shadow: 0.1 }, cap_usd: 0.6 });
+    expect(a.ok && again.ok).toBe(true);
+    expect(await ledgerSpendSince(db, EPOCH)).toBeCloseTo(0.6, 9);
+    await recordSpend(db, { source: "script", ref: "spend-1", cost_usd: 0.2 });
+    await recordSpend(db, { source: "script", ref: "spend-1", cost_usd: 0.2 });
+    expect(await ledgerSpendSince(db, EPOCH)).toBeCloseTo(0.8, 9);
+  });
+
+  it("sums exactly in microdollars", async () => {
+    const db = freshDb();
+    for (let i = 0; i < 10; i++) await recordSpend(db, { source: "script", ref: `tenth-${i}`, cost_usd: 0.1 });
+    expect(await ledgerSpendSince(db, EPOCH)).toBe(1);
+    const r = await reserveSpend(db, { source: "live", ref: "exact", parts: { run: 24 }, cap_usd: 25 });
+    expect(r.ok).toBe(true);
   });
 
   it("backfills spend recorded before the migration: live model calls and Clef, never eval runs", async () => {
@@ -99,5 +129,21 @@ describe("spend ledger", () => {
     for (const f of files.filter((f) => f >= "0009")) await db.exec(readFileSync(join(dir, f), "utf8"));
     expect(await ledgerSpendSince(db, EPOCH)).toBeCloseTo(0.0712, 9);
     expect(await ledgerBySource(db, EPOCH)).toEqual({ backfill: expect.closeTo(0.0712, 9) });
+
+    // Run again after more spend from the old code (a cutover window): only the new rows are added.
+    await db.prepare("INSERT INTO model_calls (span_id, parent_span_id, run_id, ts, request_model, cost_usd) VALUES ('s3', 'p', 'run-live', ?, 'claude-sonnet-5-5', 0.05)").bind(now).run();
+    const again = readFileSync(join(REPO_ROOT, "scripts/sql/spend-ledger-backfill.sql"), "utf8");
+    await db.exec(again);
+    await db.exec(again);
+    expect(await ledgerSpendSince(db, EPOCH)).toBeCloseTo(0.1212, 9);
+
+    // Once the new code has written to the ledger, runs that started after it are its own: the backfill leaves them out.
+    const r = await reserveSpend(db, { source: "live", ref: "res-new", parts: { run: 0.5 }, cap_usd: 25, now: new Date("2026-12-06T00:00:00.000Z") });
+    if (!r.ok) throw new Error("reservation refused");
+    await settleSpend(db, r.reservation, "run", 0.03);
+    await db.prepare("INSERT INTO runs (run_id, trace_id, system, prototype, mode, trigger, as_of, git_sha, prompt_version, data_version, model, started_at, status) VALUES ('run-new', 't', 'B', 'proto-b', 'live', 'http', 'x', 'x', 'x', 'x', 'x', '2026-12-06T00:00:01.000Z', 'ok')").run();
+    await db.prepare("INSERT INTO model_calls (span_id, parent_span_id, run_id, ts, request_model, cost_usd) VALUES ('s4', 'p', 'run-new', '2026-12-06T00:00:02.000Z', 'claude-sonnet-5-5', 0.03)").run();
+    await db.exec(again);
+    expect(await ledgerSpendSince(db, EPOCH)).toBeCloseTo(0.1512, 9);
   });
 });

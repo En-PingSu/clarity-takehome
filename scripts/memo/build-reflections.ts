@@ -34,7 +34,7 @@ import { loadReflections, reflectionsPath } from "../../src/prototypes/proto-b/r
 import { loadWorld } from "../../src/world/load-node.js";
 import type { IssuerPolicy } from "../../src/world/types.js";
 import { parseArgs } from "../lib/common.js";
-import { openScriptLedger, scriptCapUsd } from "../lib/spend-ledger.js";
+import { openScriptLedger, scriptCapOverride } from "../lib/spend-ledger.js";
 import { apiKeyFromEnvFile } from "../lib/env-file.js";
 
 const { flags } = parseArgs();
@@ -46,9 +46,9 @@ const only = typeof flags.issuers === "string" ? new Set(flags.issuers.split(","
 const policies = world.data.policies.filter((p) => !only || only.has(p.issuer_id));
 const apiKey = apiKeyFromEnvFile();
 if (!apiKey) { console.error("no ANTHROPIC_API_KEY in the file named by CLARITY_ENV_FILE"); process.exit(2); }
-const client = new Anthropic({ apiKey });
+const client = new Anthropic({ apiKey, maxRetries: 0 }); // callOnce retries only answers that are not billed
 // The build's whole --max-usd is reserved in the shared spend ledger before the first call and settled at the end.
-const ledger = await openScriptLedger(scriptCapUsd(flags["monthly-cap-usd"]));
+const ledger = await openScriptLedger(scriptCapOverride(flags["monthly-cap-usd"]));
 const reservation = await ledger.reserve(`memo-build-${only ? "partial" : "full"}`, MAX_USD);
 
 // ---- prompts --------------------------------------------------------------------------
@@ -90,7 +90,7 @@ const SCHEMAS: Record<string, Anthropic.Tool["input_schema"]> = {
 // ---- model calls with cost accounting ---------------------------------------------------
 
 const MAX_TOKENS = 16_000;
-const spend = { usd: 0, reserved: 0, calls: 0, input_tokens: 0, output_tokens: 0 };
+const spend = { usd: 0, reserved: 0, unknown: 0, calls: 0, input_tokens: 0, output_tokens: 0 };
 /** Upper bound on one call's cost: about two characters per input token and a full max_tokens output. */
 function worstCaseUsd(step: keyof typeof PROMPTS, user: string): number {
   const chars = PROMPTS[step].length + user.length + JSON.stringify(SCHEMAS[step]).length;
@@ -101,7 +101,15 @@ async function call(step: keyof typeof PROMPTS, user: string, issuer: string): P
   const reserve = worstCaseUsd(step, user);
   if (spend.usd + spend.reserved + reserve > MAX_USD) throw new Error(`stopping: build spend $${spend.usd.toFixed(4)} plus $${(spend.reserved + reserve).toFixed(4)} reserved for in-flight and next calls would pass --max-usd ${MAX_USD}`);
   spend.reserved += reserve;
-  try { return await callOnce(step, user, issuer); } finally { spend.reserved -= reserve; }
+  try {
+    return await callOnce(step, user, issuer);
+  } catch (e) {
+    // Sent and never answered with a status: it may have been billed, so its worst case stays spent.
+    if (typeof (e as { status?: unknown }).status !== "number" && !(e as { answered?: boolean }).answered) spend.unknown += reserve;
+    throw e;
+  } finally {
+    spend.reserved -= reserve;
+  }
 }
 async function callOnce(step: keyof typeof PROMPTS, user: string, issuer: string): Promise<Record<string, unknown>> {
   for (let attempt = 1; ; attempt++) {
@@ -116,8 +124,8 @@ async function callOnce(step: keyof typeof PROMPTS, user: string, issuer: string
       spend.usd += usd; spend.calls++; spend.input_tokens += u.input_tokens; spend.output_tokens += u.output_tokens;
       const out = msg.content.find((b) => b.type === "tool_use")?.input as Record<string, unknown> | undefined;
       if (rawDir) writeFileSync(join(rawDir, `${issuer}-${step}.json`), JSON.stringify({ stop_reason: msg.stop_reason, usage: u, cost_usd: usd, output: out }, null, 1));
-      if (msg.stop_reason === "max_tokens") throw new Error(`${issuer} ${step}: output cut off at max_tokens`);
-      if (!out) throw new Error(`${issuer} ${step}: no tool output`);
+      if (msg.stop_reason === "max_tokens") throw Object.assign(new Error(`${issuer} ${step}: output cut off at max_tokens`), { answered: true });
+      if (!out) throw Object.assign(new Error(`${issuer} ${step}: no tool output`), { answered: true });
       return out;
     } catch (e) {
       const status = (e as { status?: number }).status;
@@ -258,7 +266,7 @@ else if (only) {
 if (rawDir) writeFileSync(join(rawDir, `summary-${only ? "partial" : "full"}.json`), JSON.stringify({ ...out, failures: failuresOut }, null, 1));
 kept = reflections.length;
 } finally {
-  await ledger.settle(reservation, spend.usd);
+  await ledger.settle(reservation, spend.usd + spend.unknown);
   await ledger.close();
   console.log(`${kept === null ? "build stopped" : `${kept} reflections`}; ${spend.calls} calls; $${spend.usd.toFixed(4)}; ${Math.round((Date.now() - started) / 1000)} s`);
 }

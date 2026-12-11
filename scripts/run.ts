@@ -22,8 +22,9 @@
  * A run that calls a real model reserves its spend cap in the shared spend ledger (the local D1
  * table spend_ledger, scripts/lib/spend-ledger.ts) before it starts and settles at its real cost
  * when it ends. It refuses to start when the ledger cannot be read (run `npm run db:migrate`), or
- * when this month's ledger total plus the run's cap would pass --monthly-cap-usd (else
- * CLARITY_MONTHLY_CAP_USD; with neither, no cap, but the run is still written to the ledger).
+ * when this month's ledger total plus the run's cap would pass the ledger's cap (the local Worker's
+ * MONTHLY_SPEND_CAP_USD; --monthly-cap-usd or CLARITY_MONTHLY_CAP_USD can only lower it). It settles
+ * at its known cost plus the bounds of calls that may have been billed without an answer.
  * This replaces runs/cost-ledger.jsonl.
  *
  * Realism tests (docs/evaluation/realism.md) run a modified copy of the world kept
@@ -50,14 +51,14 @@ import { AlreadyRan, preregister } from "./lib/holdout.js";
 import { apiKeyFromEnvFile } from "./lib/env-file.js";
 import { mockMessagesClient } from "../src/prototypes/proto-a/mock-client.js";
 import { DEFAULT_LIMITS } from "../src/obs/budget.js";
-import { openScriptLedger, scriptCapUsd, type ScriptLedger } from "./lib/spend-ledger.js";
+import { openScriptLedger, scriptCapOverride, type ScriptLedger } from "./lib/spend-ledger.js";
 
 const { flags } = parseArgs();
 let maxTotalUsd: number | null;
-let monthlyCapUsd: number;
+let monthlyCapUsd: number | undefined;
 try {
   maxTotalUsd = parseMaxTotalUsd(flags["max-total-usd"]);
-  monthlyCapUsd = scriptCapUsd(flags["monthly-cap-usd"]);
+  monthlyCapUsd = scriptCapOverride(flags["monthly-cap-usd"]);
 } catch (e) {
   console.error((e as Error).message);
   process.exit(2);
@@ -125,7 +126,7 @@ else if (p.model !== "none" && flags["mock-model"]) client = mockMessagesClient(
 else if (p.model !== "none") {
   const envFile = process.env.CLARITY_ENV_FILE;
   const apiKey = envFile ? apiKeyFromEnvFile(envFile) : process.env.ANTHROPIC_API_KEY;
-  if (apiKey) client = new Anthropic({ apiKey });
+  if (apiKey) client = new Anthropic({ apiKey, maxRetries: 0 }); // callModel retries only answers that are not billed
   else console.error(envFile ? `no ANTHROPIC_API_KEY in CLARITY_ENV_FILE (${existsSync(envFile) ? "the file has no key" : "file missing"}); model calls will fail and entities show as not reviewed` : "ANTHROPIC_API_KEY is not set; model calls will fail and entities show as not reviewed");
 }
 // Only a real model client spends money; scripted and mock clients never touch the ledger.
@@ -173,7 +174,8 @@ for (let i = 0; i < repeat; i++) {
   // A run that throws keeps its whole reservation: its real cost is not known.
   const run = await runPrototype(proto, { world, recorder: new Recorder({ sinks: [sink] }), entities, split: typeof flags["split-name"] === "string" && worldDir ? flags["split-name"] : split, git_sha: sha, client, repeat: i + 1, preregistration });
   const s = run.stats;
-  if (ledger && reservation) await ledger.settle(reservation, s.cost_usd);
+  // Known cost plus the bounds of calls that may have been billed without an answer.
+  if (ledger && reservation) await ledger.settle(reservation, s.cost_usd + s.cost_unknown_usd);
   console.log(`${p.system} ${run.run_id}: ${s.entities} entities, ${s.findings} findings, ${s.drafts} drafts, ${s.tool_calls} tool calls (${s.denied_tool_calls} denied), ${s.model_calls} model calls, $${s.cost_usd.toFixed(4)} -> ${sink.bundleDir}`);
 }
 await ledger?.close();

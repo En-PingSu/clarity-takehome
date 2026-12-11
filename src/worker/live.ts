@@ -97,7 +97,8 @@ export interface LiveDeps {
 
 export const defaultLiveDeps = (): LiveDeps => ({
   fetch: (input, init) => fetch(input, init),
-  modelClient: (apiKey, baseURL) => new Anthropic({ apiKey, ...(baseURL ? { baseURL } : {}) }),
+  // No SDK retries: a retried request could be billed twice. callModel retries only answers that are not billed.
+  modelClient: (apiKey, baseURL) => new Anthropic({ apiKey, maxRetries: 0, ...(baseURL ? { baseURL } : {}) }),
 });
 
 export const LIVE_B_ID = "proto-b";
@@ -362,7 +363,7 @@ export interface ShadowCall {
   /** Set once the call has answered (or failed); until then the record is deferred. */
   settled: boolean;
   done: Promise<unknown>;
-  /** The call's cost once it has settled, for the spend ledger (0 when it never answered). */
+  /** The call's cost once it has settled, for the spend ledger (0 when it never started; its full reservation when its billing is unknown). */
   cost_usd?: () => number;
   /** Writes the answer beside the run. Called once, after `done`. */
   record: (runId: string) => Promise<void>;
@@ -496,7 +497,8 @@ export async function gatedRun<T extends GateTarget>(req: Request, db: Db, env: 
         await spec.failed?.(target, e);
         throw e;
       }
-      await settlePart(db, reservation, "run", run.stats.cost_usd, req);
+      // Known cost plus the bounds of calls that may have been billed without an answer.
+      await settlePart(db, reservation, "run", run.stats.cost_usd + run.stats.cost_unknown_usd, req);
       return await spec.finish(target, run);
     } finally {
       if (shadow) await settleShadow(shadow, runId, new URL(req.url).pathname, ctx, shadowReserved ? (cost) => settlePart(db, reservation, "shadow", cost, req) : undefined);

@@ -5,6 +5,31 @@
  * Plus a daily counter for live runs and a monthly spend check, both over D1.
  */
 import type { Db } from "./db.js";
+import { PRICES } from "./pricing.js";
+
+/** The smallest output allowance a call is sent with when its bound is lowered to fit the run's cap. */
+export const MIN_OUTPUT_TOKENS = 1024;
+/** Tokens the API adds for tool use, which the request's bytes do not show (a first call only; later calls start from an exact count). */
+export const TOOL_PROMPT_TOKENS = 1_000;
+
+/** What a call may be sent with: its output allowance, and the bound on its cost. */
+export interface CallPlan {
+  max_tokens: number;
+  bound_usd: number;
+  input_tokens_bound: number;
+}
+
+/** The request facts a bound is computed from. */
+export interface CallRequest {
+  model: string;
+  /** UTF-8 bytes of the request's system prompt, tools and messages, as JSON. */
+  request_bytes: number;
+  max_tokens: number;
+  /** The request has tools (the API then adds its tool-use prompt). */
+  has_tools: boolean;
+  /** Some cache breakpoint asks for the 1-hour TTL (cache writes then cost 2x input, not 1.25x). */
+  cache_1h: boolean;
+}
 
 export interface BudgetLimits {
   /** Hard ceiling on model spend for the whole run, USD. */
@@ -34,9 +59,13 @@ export class BudgetExceeded extends Error {
 export class BudgetGuard {
   readonly limits: Required<BudgetLimits>;
   spent_usd = 0;
+  /** Bounds of calls that were sent but never answered: they may have been billed, so they count against the cap. */
+  unknown_usd = 0;
   model_calls = 0;
   tool_calls = 0;
   private turns = new Map<string, number>();
+  /** Per entity: the last answered call's exact input tokens and its request's bytes. */
+  private last = new Map<string, { input_tokens: number; bytes: number }>();
 
   constructor(limits: BudgetLimits) {
     this.limits = { ...DEFAULT_LIMITS, ...limits };
@@ -44,10 +73,50 @@ export class BudgetGuard {
 
   /** Call before every model request. Throws if the next call would break a cap. */
   beforeModelCall(entity: string): void {
-    if (this.spent_usd >= this.limits.max_usd) throw new BudgetExceeded("max_usd", this.limits.max_usd, this.spent_usd);
+    const committed = this.spent_usd + this.unknown_usd;
+    if (committed >= this.limits.max_usd) throw new BudgetExceeded("max_usd", this.limits.max_usd, committed);
     if (this.model_calls >= this.limits.max_model_calls) throw new BudgetExceeded("max_model_calls", this.limits.max_model_calls, this.model_calls);
     const t = this.turns.get(entity) ?? 0;
     if (t >= this.limits.max_turns_per_entity) throw new BudgetExceeded("max_turns_per_entity", this.limits.max_turns_per_entity, t);
+  }
+
+  /**
+   * Plans one call so that it cannot take the run past max_usd. The input is bounded by the entity's
+   * last answered call (its exact input tokens, plus one token per byte the request has grown since),
+   * or for a first call by one token per request byte plus the API's tool-use prompt; it is priced at
+   * the cache-write rate, the dearest input rate. The output is bounded by the allowance. If the bound
+   * does not fit in what is left, the allowance is lowered to fit; below MIN_OUTPUT_TOKENS (or the
+   * call's own smaller allowance), the call is not sent and BudgetExceeded is thrown.
+   */
+  planModelCall(entity: string, req: CallRequest): CallPlan {
+    this.beforeModelCall(entity);
+    const p = PRICES[req.model];
+    if (!p) throw new Error(`no price for model ${req.model}; add it to src/obs/pricing.ts`);
+    const last = this.last.get(entity);
+    const inTok = last && req.request_bytes >= last.bytes
+      ? last.input_tokens + (req.request_bytes - last.bytes)
+      : req.request_bytes + (req.has_tools ? TOOL_PROMPT_TOKENS : 0);
+    const long = p.long_context && inTok > p.long_context.threshold ? p.long_context : null;
+    const inRate = ((long?.input ?? p.input) * (req.cache_1h ? 2 : 1.25)) / 1e6;
+    const outRate = (long?.output ?? p.output) / 1e6;
+    const inCost = inTok * inRate;
+    const left = this.limits.max_usd - this.spent_usd - this.unknown_usd - inCost;
+    const maxOut = outRate > 0 ? Math.min(req.max_tokens, Math.floor(left / outRate)) : left >= 0 ? req.max_tokens : -1;
+    const floor = Math.min(req.max_tokens, MIN_OUTPUT_TOKENS);
+    if (maxOut < floor) {
+      throw new BudgetExceeded("max_usd", this.limits.max_usd, Math.round((this.spent_usd + this.unknown_usd + inCost + floor * outRate) * 1e6) / 1e6);
+    }
+    return { max_tokens: maxOut, bound_usd: inCost + maxOut * outRate, input_tokens_bound: inTok };
+  }
+
+  /** After an answered call: its exact input tokens, the start of the next call's bound. */
+  noteAnswered(entity: string, inputTokens: number, requestBytes: number): void {
+    this.last.set(entity, { input_tokens: inputTokens, bytes: requestBytes });
+  }
+
+  /** A call sent but not answered: its bound counts against the cap, since it may have been billed. */
+  chargeUnknown(usd: number): void {
+    this.unknown_usd += usd;
   }
 
   afterModelCall(entity: string, costUsd: number): void {
