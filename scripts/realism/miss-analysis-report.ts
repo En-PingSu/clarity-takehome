@@ -10,7 +10,8 @@
  * pre-registered stopping rule says (prereg section 8). A run that did not stop must be complete, and
  * repeated or unexpected records are refused (completeSets in retrieval-round-lib.ts).
  *
- * Known gap, kept as registered: the period check (periodOk) passes an answer when each period it
+ * Retired check, kept as registered: the terms rubric (rubric-lib.ts, docs/evaluation/realism.md) replaces
+ * periodOk in the headline numbers on 2026-12-11. Its known gap: the period check passes an answer when each period it
  * states appears somewhere in the labelled or cited text. It credits an answer that omits the initial
  * exercise period but states a later window (Pretzel Time, REAL-C06-rofr), treats business, calendar
  * and unqualified days alike, accepts uncited label text, and does not parse "one hundred and eighty-
