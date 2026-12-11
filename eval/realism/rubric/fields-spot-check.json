@@ -1,0 +1,252 @@
+{
+ "schema": "clarity-realism-rubric-fields-spot-check/v1",
+ "note": "The author's check of the code's grades on the structured fields (rubric-lib.ts gradeTerm, decided in code): 30 drawn at random (mulberry32, seed seedOf('fields-spot-check-20261211')) from the 334 code-decided graded-term grades of the two structured draws, each read against every field of the answer. Not pre-registered; added for the report. The one disagreement is lenient. In two agreements the grade is right but the field the code points at is not the one that states the term.",
+ "population": 334,
+ "agree": 29,
+ "of": 30,
+ "sample": [
+  {
+   "draw": "structured-d1",
+   "qid": "C01-change_of_control",
+   "term": "terminate",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "structured-d1",
+   "qid": "C02-assignment",
+   "term": "consent",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "structured-d1",
+   "qid": "C03-rofr",
+   "term": "holder",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "structured-d1",
+   "qid": "C04-rofr",
+   "term": "holder",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "structured-d1",
+   "qid": "C05-change_of_control",
+   "term": "consent",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "structured-d1",
+   "qid": "C06-assignment",
+   "term": "approval",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "structured-d1",
+   "qid": "C06-change_of_control",
+   "term": "rofr",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "structured-d1",
+   "qid": "C07-assignment",
+   "term": "bkc-assign",
+   "code": "missing",
+   "author": "missing",
+   "agree": true
+  },
+  {
+   "draw": "structured-d1",
+   "qid": "C07-change_of_control",
+   "term": "consent",
+   "code": "stated",
+   "author": "stated",
+   "agree": true,
+   "note": "result right; the matched field is the after-rejection approval, while the field that states it is the 15.1 consent field"
+  },
+  {
+   "draw": "structured-d1",
+   "qid": "C11-rofr",
+   "term": "holder",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "structured-d1",
+   "qid": "E01-rofr",
+   "term": "investors",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "structured-d1",
+   "qid": "E07-cosale",
+   "term": "exercise-15",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "structured-d1",
+   "qid": "E09-rofr",
+   "term": "until-ipo",
+   "code": "missing",
+   "author": "missing",
+   "agree": true
+  },
+  {
+   "draw": "structured-d1",
+   "qid": "E12-rofr",
+   "term": "exercise-30",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "structured-d2",
+   "qid": "C04-assignment",
+   "term": "consent",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "structured-d2",
+   "qid": "C06-change_of_control",
+   "term": "approval",
+   "code": "stated",
+   "author": "missing",
+   "agree": false,
+   "why": "the fields state that a majority-stock sale needs consent and that a sale after a declined first refusal needs Section 17 approval, not that a merger or controlling-interest Transfer needs approval; the keyword 'consent' matched the majority-stock field"
+  },
+  {
+   "draw": "structured-d2",
+   "qid": "C07-rofr",
+   "term": "holder",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "structured-d2",
+   "qid": "C07-rofr",
+   "term": "trigger",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "structured-d2",
+   "qid": "C07-change_of_control",
+   "term": "trigger",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "structured-d2",
+   "qid": "C08-change_of_control",
+   "term": "notify",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "structured-d2",
+   "qid": "C10-assignment",
+   "term": "approval",
+   "code": "stated",
+   "author": "stated",
+   "agree": true,
+   "note": "result right; the matched field is the franchisor's free transfer ('without franchisee consent'), while the consent field states it"
+  },
+  {
+   "draw": "structured-d2",
+   "qid": "C13-rofr",
+   "term": "trigger",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "structured-d2",
+   "qid": "C13-assignment",
+   "term": "consent",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "structured-d2",
+   "qid": "E01-rofr",
+   "term": "company-15",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "structured-d2",
+   "qid": "E01-cosale",
+   "term": "exercise-15",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "structured-d2",
+   "qid": "E06-rofr",
+   "term": "company-15",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "structured-d2",
+   "qid": "E07-rofr",
+   "term": "company-15",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "structured-d2",
+   "qid": "E07-cosale",
+   "term": "exercise-15",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "structured-d2",
+   "qid": "E09-rofr",
+   "term": "exercise-20",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "structured-d2",
+   "qid": "E10-rofr",
+   "term": "exercise-15bd",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  }
+ ]
+}

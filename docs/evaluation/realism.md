@@ -514,7 +514,7 @@ Strict found and cited. Committed key: positives of 58 and "none" of 5. Settled 
 | Miss analysis C0, draws 1 / 2 / 3 | 51, 51, 51 | 54, 53, 54 | **52, 53, 53** | 26, 26, 26 / 26, 27, 27 | 53, 53, 53 | C10 assignment (d1) |
 | Miss analysis D1, draws 1 / 2 / 3 | 51, 50, 51 | 51, 50, 51 | **52, 51, 53** | 25, 24, 26 / 27, 27, 27 | 52, 51, 53 | C03 ROFR (d1, d2), C01 change of control (d2) |
 
-Every draw answers all 5 "none" questions correctly under both keys.
+Every draw answers all 5 "none" questions correctly under both keys. The content of the same answers, graded on the terms rubric, is in "The terms rubric" below: terms complete on 29 to 39 of the 53 from the prose of the saved draws, and on 33 and 37 from the structured run's fields.
 
 **Which questions move** (strict passes in the 14 recorded draws, committed → settled):
 - **Up:**
@@ -642,15 +642,63 @@ What this shows:
 - **It catches what the reviews found.** C06 ROFR's 60-day period is missing in three D1 answers and one C0 answer, the four the period check passed (`miss-analysis.md`, section 3.2). It is missing in 9 of the 14 recorded draws in all, each a strict pass but one. E03's Vested Shares limit is stated in 1 of the 14 draws. In every other draw the answer says the right covers shares in general.
 - **Citations and content come apart.** Every draw cites at or near 53 of 53, but only 29 to 39 of its 53 summaries state every graded term. Between 14 and 22 strict passes per draw are partly right.
 - **The miss analysis's arms differ in content.** D1, which cites fewer sections, states fewer terms than C0 in every draw: 430 against 458 of 531 over three draws, and 91 against 107 questions complete. The retired period check had them within one of each other. The pre-registered verdict (drop D1) is unchanged; this is descriptive.
-- **These are lower bounds.** A summary has under 40 words. A term missing from it may be one the agent knew but left out. The structured run below measures how much that matters.
+- **These are lower bounds.** A summary has under 40 words. A term missing from it may be one the agent knew but left out. The structured run below measures how much that matters: little, as it turns out.
 
 **Accuracy of the prose grades.** The author read 40 graded-term grades drawn at random from the 2,478 in the 14 recorded draws (`eval/realism/rubric/prose-spot-check.json`) and agreed with 38. Both disagreements are lenient: code counted a term stated that the prose states only in part.
 - In one, an answer omits "not unreasonably withheld" from RevMed's affiliate consent.
 - In the other, the prose gives a 10-day secondary right without saying it runs after the Company's deadline. Prose grading checks a trigger anywhere in the summary, not next to its period.
 
-### The structured run
+### The structured run (2026-12-11)
 
-Pending. The pre-registered run (`rubric-prereg.md`) has not run yet.
+The pre-registered run (`rubric-prereg.md`) asked the agent to report each fact as a separate field with its own citation, alongside its prose, on the 53 graded positives.
+- **Setup:** B's model, effort, first message, search, none check and verifier, with the `--structured` answer (prompt `rr-v2-structured`). Records: `eval/realism/rubric/structured-d1.json` and `-d2.json`. Grades: `eval/realism/rubric-rescore.json`.
+- **Departures, both registered before any record of the main run:**
+  - 2 draws, not 3. The smoke cost 4.5 times the control per question, so three draws could pass the US$10 cap.
+  - A crash fix. The model called a tool without `issuer_id`; that attempt's one record was discarded and both draws ran from the start.
+
+| Draw | Strict | Clause | Tune / test | Terms complete (fields) | Terms stated (fields, of 177) | Partly right | Terms complete (same answers' prose) |
+|---|---|---|---|---|---|---|---|
+| Structured, draw 1 | **53** | 53 | 26 / 27 | **33** | 153 | 20 | 33 (152 terms) |
+| Structured, draw 2 | **53** | 53 | 26 / 27 | **37** | 155 | 16 | 36 (153 terms) |
+
+Strict and clause are of 53 on the settled key. Terms complete and partly right are as in the table above, from the fields. The scope-disputed and "none" questions were not run; their grades are the saved draws' (`settled-key-rescore.json`).
+
+**Terms stated, by kind** (both draws, fields): holders 58 of 58, consent 45 of 48, exceptions 26 of 28, triggers 26 of 28, periods 93 of 106, consequences 31 of 38, limits 29 of 48.
+
+**The pre-registered hypotheses:**
+- **H1 (fields above prose by at least 5) fails.** From the fields, 33 and 37 questions are complete. From the same answers' prose, 33 and 36. Fields and prose disagree in both directions:
+  - fields state more on 6 questions in each draw (C03 ROFR's 180-day window, C06 change of control's majority-stock rule, C12 change of control's three-year aggregation);
+  - prose states more on 5 in draw 1 and 3 in draw 2 (E04 ROFR in draw 2 has one field against four terms in its prose).
+
+  The 40-word summary is not what hides content. What the agent leaves out of its prose, it mostly leaves out of its fields too.
+- **H2 (strict at least 51 in each draw) holds.** Both draws cite 53 of 53, the top of the saved range, so asking for fields did not cost citation accuracy.
+- **H3 (the watched cases):**
+  - **C06 ROFR, the 60-day period.** Stated in draw 2 and missing in draw 1. The section that states it, 16/p8, is not among the first three shown. In draw 2 the none check showed it, and the answer gives 60 days from delivery of the offer copy. In draw 1 the answer cites 16/p7 and 16/p9 and says the text gives no initial period. It searched twice, but the records do not keep which sections those searches returned, so whether 16/p8 was shown there cannot be checked.
+  - **E03 ROFR, the Vested Shares limit.** In neither draw does any field state it, although 8.3.3/p16, the Vested Shares form, is the first section shown in both. Draw 2's prose says "Vested Shares in one form", so there the prose states it and the fields do not.
+
+**Terms both draws leave out** (17): C04 ROFR's competitor limit; C05 change of control's sole-stockholder covenant; C06 change of control's voidness; C07 change of control's Principals' consent; C08 change of control's redacted period and alternative; C09's over-allotment; C10 change of control's 14.5 conditions; C11 ROFR's same economic terms; E03's 120-day sale window and Vested Shares limit; E04's New Securities scope; E09's three terms on 5.3 (the employee-transfer first refusal, no period, until the IPO); E11's 60-day sale window; and E13's 30-business-day settlement.
+- Most of these are limits, consequences and later windows, not the main exercise period.
+- E09 and E04 are the readers' "it is not what it looks like" terms: an issuance right, not a transfer right, and a separate first refusal with no period.
+
+**The judge and the spot-checks:**
+- **Judge.** Asked 19 times, at US$0.0025 in all. It answered "not stated" every time, so every stated term in both draws was decided in code.
+  - The author read all 19 verdicts (`eval/realism/rubric/judge-spot-check.json`) and agreed with all of them.
+  - Two replies were empty and were read as not stated, which was the right outcome there.
+  - In one (C04 ROFR), the verdict is right but the judge's reason misreads the fact.
+- **Code grades on the fields.** Not pre-registered. The author also read 30 of the 334 code-decided grades, drawn at random (`eval/realism/rubric/fields-spot-check.json`), and agreed with 29.
+  - The one disagreement is lenient: C06 change of control's "it needs Pretzel Time's approval" was counted from a field on the majority-stock consent.
+  - In two agreements the grade is right, but the field the code points at is not the one that states the term.
+
+**Faithfulness and cost:**
+- None of the 389 fields had an unfaithful citation after the verifier, which retried 9 and 4 answers.
+- Draw 1 cost US$1.61 and draw 2 US$1.47: US$0.030 and US$0.028 per question, about 2.7 times the control's US$0.011 on the same questions.
+- p50 / p95 per question: 5.1 / 16.1 s and 6.3 / 13.1 s.
+- The task spent US$3.27 in all: the smoke US$0.16, the crashed attempt US$0.03, the two draws and the judge.
+
+**What this shows.**
+- **Terms complete is the content score.** It sits beside strict, clause-level and scope-disputed. B cites the right clause on all 53 questions, but its answers state every graded term on 33 to 37 of them. On 16 to 20 a draw it cites the right clause and leaves a term out. These are the partly right answers the strict score passed.
+- **Grading prose is enough to rank answers on content.** It finds the same gaps as grading the fields, because most of what the agent leaves out of its prose it also leaves out of its fields. Fields add per-fact citations and remove the ambiguity of reading prose, at 2.7 times the cost.
+- **Not a decision about B.** Nothing here adopts the structured answer or changes B. Two draws on a seen set measure the grader and the format, not a new configuration.
 
 ### Limits of the terms rubric
 
@@ -659,6 +707,8 @@ Pending. The pre-registered run (`rubric-prereg.md`) has not run yet.
   - The keyword groups are the author's. Three were loosened after reading saved summaries and before the pre-registration: C06 and C05 ROFR's triggers, and C09's over-allotment.
 - **Keywords are coarse.** A keyword group cannot tell "consent needed" from "consent not unreasonably withheld", or a trigger stated next to its period from one stated elsewhere in the prose. On fields, a field must state the term itself. In prose, the whole summary counts.
 - **One clause, several facts.** Questions with many required facts (C06 change of control, C12 change of control) are harder to complete than one-fact questions (C17 and C18 assignment). So terms complete is a per-question count, not a weighted score.
+- **The judge decided nothing.** The judge said "not stated" in all 19 calls, so no stated term rests on it. Its value as a fallback for paraphrase is untested on these answers.
+- **Field pointers.** When several fields carry a term's keywords, the grade records the first one, which may not be the field that states the term best. The result is unaffected in the cases checked.
 - **A seen set.** These are the same 63 questions every change to B was made against.
 
 Reproduce:
