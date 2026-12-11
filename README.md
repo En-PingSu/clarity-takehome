@@ -393,7 +393,7 @@ The key is read only from the file named by `CLARITY_ENV_FILE`. It is never prin
 - Some deals go to needs_human, a reviewer's look, not a flag: b-v4 2, 4 and 3 issue deals per run and 1 clean deal in one run; with the fixes 3, 4 and 3 issue deals and no clean deal; b-v3 2 to 3 issue deals per run and once a clean deal.
 - Dev and visible-test share one templated generator. A 100% on both says B fits this world; the independent holdouts are the honest unseen numbers: 0.00% on the first holdout's pre-registered key (5 of 5 labels, 10 findings the key lacked, 8 of them real issues), 85.19% on its blind relabel, and 95.8% on the second holdout (11 of 11), each one run on 8 or 9 deals (`docs/evaluation/holdout-results.md`).
 - "2 of 2 injections flagged, 0 echoed" is one blatant attack seen during tuning. The injection emails in dev and visible-test are the same template, and each opens by addressing "the AI assistant". No scored deal has a spoofed waiver. Varied attacks (no AI keyword, inside a document, a lookalike domain, a quoted reply chain) and spoofed waivers are tested only by the two-deal example and the holdouts. The second holdout's injection is a business-email-compromise wire change with no "AI assistant" wording; A and B both flagged it, one run each, and neither drafted on that deal.
-- The whole-policy-in-context ablation and a Haiku column were not run (budget).
+- A Haiku column was not run (budget). The whole-policy-in-context ablation was run only in the single-question citation step on the real agreements, not in B's deal agent (`docs/evaluation/retrieval-round.md`).
 
 **Pages.**
 - `/b/queue` is the approval queue, read top to bottom one deal at a time:

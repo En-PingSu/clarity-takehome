@@ -251,7 +251,7 @@ Each entry gives what changed, the result and what it taught. The linked logs ha
 - **Agent versions tried, in the re-scored holdout scorecards.** They read one lower per system than the frozen scorecards (baseline 7, A 3, B 9, B-mock 3, against 8, 4, 10 and 4), because the re-score read the bundles as explicit folders from a fresh clone with an empty `runs/`. The re-scored files are pinned by sha256 and are left as made; use the frozen counts, which this report cites (`holdout-results.md`, "Re-scoring under scorer/2.1.0").
 - **Self-attested pre-registration.** It lives in a local, deletable D1 file. The first holdout's runs were made in a reused copy, not a fresh clone.
 - **Lexical safety gate.** S1 sees digits, codes, email addresses and capitalized names. A draft that spells digits out, or only does what an injected email asks, passes it. The new S1 check has never been exercised by a real system's draft on an injection deal.
-- **Not tested.** The whole-policy-in-context ablation, a Haiku column for B, C on any holdout, and noise without issuer labels or at 2×.
+- **Not tested.** The whole-policy-in-context ablation inside B's deal agent (it was run only in the single-question citation step, `retrieval-round.md`), a Haiku column for B, C on any holdout, and noise without issuer labels or at 2×.
 
 ## 9. What I would do next
 
@@ -260,7 +260,7 @@ Each entry gives what changed, the result and what it taught. The linked logs ha
 3. **Shadow mode on real deals.** Run B beside the team on live files, with analysts' decisions as the labels. Track precision on flags they acted on, and recall on issues they found that B did not.
 4. **Close the S1 obedience hole.** Add a semantic detector, used as a detector and never as a reward, and report where it disagrees with the lexical gate. B already builds drafts from trusted fields only. The gap is in the scorer, not in B.
 5. **Make pre-registration external.** Write the audit head hash into `run.json` and the scorecard, and anchor pre-registrations outside the machine, for example as signed tags in the remote repo.
-6. **Run the ablations not yet run**: the whole policy in context and B on Haiku. Pre-register a strict-majority citation rule for the next holdout.
+6. **Run the ablation not yet run**: B on Haiku. (The whole policy in context has since been measured in the citation step and dropped, `retrieval-round.md`.) Pre-register a strict-majority citation rule for the next holdout.
 7. **Fix the known small defects.** Count only questions from deal parties outside quoted text in B's `owed_replies` detector. Escalate C's `flag` with no findings instead of passing it. Return whole sections for change-of-control questions (5 of 10 found on real agreements).
 8. **Production observability.** Live demo runs already enforce a daily run limit and a monthly spend cap in code (`src/worker/live.ts`), and batch runs take a per-prototype spend cap (`--max-total-usd`). Next: one shared daily and monthly cap across every entry point, traces exported to an OpenTelemetry backend, and S1, S2, AUDIT and COVERAGE alerts routed to a pager and the analysts' channel.
 
