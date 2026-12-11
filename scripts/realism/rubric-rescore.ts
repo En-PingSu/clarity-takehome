@@ -4,7 +4,8 @@
  *
  * 1. Saved runs (every draw settled-key-rescore.ts reads), offline and in code, no model calls. Their
  *    records keep only a prose summary (under 40 words), so each graded term is graded against that prose
- *    (gradeProse): a period counts when its length, and where graded its trigger, appear in the summary.
+ *    (gradeProse): a period counts when its length, and where graded its trigger, appear in the summary. A
+ *    limit the summary broadens ("vested or unvested") goes to the judge like a structured field's.
  * 2. Structured runs (eval/realism/rubric/structured-*.json, from real-rules-eval.ts --structured), field
  *    by field (gradeStructured), with the model judge for the terms code cannot decide. Judge calls are
  *    cached in eval/realism/rubric/judge-cache.json, so a re-grade is free and repeatable; --judge makes
@@ -58,7 +59,7 @@ export function gradeDraw(key: SettledRow[], rubric: RubricFileRow[], records: S
     const label = settledLabel(rows.get(row.qid)!);
     const strict = passes(grade(r, label, "strict"), true);
     const clause = passes(grade(r, label, "clause"), true);
-    const prose = gradeProse(row, r.summary);
+    const prose = gradeProse(row, r.summary, judge, asks);
     const structured: QuestionTerms | null = Array.isArray(r.terms) ? gradeStructured(row, r.terms, judge, asks) : null;
     return [{ qid: row.qid, half: row.half, strict, clause, prose, structured }];
   });
@@ -112,11 +113,16 @@ async function main() {
   const cache = loadCache();
   const cached: Judge = (a) => (a.key in cache ? cache[a.key].field : undefined);
 
-  // Structured runs: collect the judge questions code could not settle, and answer the uncached ones if asked.
   const structured = loadStructured();
-  if (flags.judge && structured.length) {
+  const draws: { id: string; group: string; source: string; records: StructuredRec[] }[] = [
+    ...loadDraws().map((d: Draw) => ({ id: d.id, group: d.group, source: d.source, records: d.records as StructuredRec[] })),
+    ...structured.map((s) => ({ id: s.id, group: "structured run", source: s.source, records: s.records })),
+  ];
+
+  // Collect the judge questions code could not settle (structured fields, and broadened limits in prose), and answer the uncached ones if asked.
+  if (flags.judge) {
     const asks: JudgeAsk[] = [];
-    for (const s of structured) gradeDraw(key.questions, rows, s.records, cached, asks);
+    for (const d of draws) gradeDraw(key.questions, rows, d.records, cached, asks);
     const pending = [...new Map(asks.map((a) => [a.key, a])).values()];
     if (pending.length) {
       const { askJudge } = await import("./rubric-judge.js");
@@ -130,10 +136,6 @@ async function main() {
 
   const out: Record<string, unknown> = {};
   const lines: string[] = [];
-  const draws: { id: string; group: string; source: string; records: StructuredRec[] }[] = [
-    ...loadDraws().map((d: Draw) => ({ id: d.id, group: d.group, source: d.source, records: d.records as StructuredRec[] })),
-    ...structured.map((s) => ({ id: s.id, group: "structured run", source: s.source, records: s.records })),
-  ];
   let undecided = 0;
   for (const d of draws) {
     const asks: JudgeAsk[] = [];

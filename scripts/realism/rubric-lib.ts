@@ -132,13 +132,14 @@ export function carries(text: string, groups: Groups | undefined): boolean {
   return (groups ?? []).every((g) => g.some((alt) => altRe(alt).test(t)));
 }
 
-const NEGATES = /\b(?:un-?vested|non-?vested|vested,? or|whether or not vested)\b/g;
+const NEGATES = /\b(?:(?<!\b(?:not|excluding|except|other than) )(?:un-?vested|non-?vested)|vested,? or|whether or not vested)\b/g;
 const BROADENS_WHAT_FOLLOWS = /\b(?:not limited to|regardless of)\b/g;
 const NEAR_WORDS = 4;
 /**
  * Whether a limit term's keywords, where the text carries them, are negated or broadened within a few words in
  * the same sentence: "vested or unvested", "non-vested" and "whether or not vested" on either side of a keyword,
- * "not limited to" and "regardless of" before one. Code does not credit such a text.
+ * "not limited to" and "regardless of" before one. A contrast that states the limit ("not unvested", "excluding",
+ * "except" or "other than" unvested or non-vested) does not count. Code does not credit such a text.
  */
 export function broadens(term: Pick<Term, "kind" | "match">, text: string): boolean {
   if (term.kind !== "limit") return false;
@@ -226,10 +227,20 @@ export function gradeTerm(qid: string, term: Term, fields: CheckedTerm[], judge?
   return { id: term.id, kind: term.kind, result: "missing", by: "code", field: null };
 }
 
-/** Grades the prose of an answer (saved runs: the summary) against one gold term, in code only. */
-export function gradeProseTerm(term: Term, prose: string): boolean {
+/**
+ * Grades the prose of an answer (saved runs: the summary) against one gold term, in code. A limit whose
+ * keywords the prose carries but broadens goes to the judge when one is given (the whole summary shown as one
+ * field), and otherwise counts as not stated.
+ */
+export function gradeProseTerm(term: Term, prose: string, judge?: Judge, asks?: JudgeAsk[], qid = ""): boolean {
   if (term.period) return durations(prose).some((d) => sameDuration(d, term.period!)) && carries(prose, term.period.from);
-  return carries(prose, term.match) && !broadens(term, prose);
+  if (!carries(prose, term.match)) return false;
+  if (!broadens(term, prose)) return true;
+  const fields = [{ index: 0, field: { kind: "prose", text: prose, section: "", quote: "" } }];
+  const a: JudgeAsk = { key: judgeKey(qid, term.id, "prose", fields), qid, term, fields, ask: "term" };
+  const v = judge?.(a);
+  if (v === undefined) { if (judge) asks?.push(a); return false; }
+  return v === 0;
 }
 
 export type QuestionTerms = { graded: number; stated: number; complete: boolean; terms: TermGrade[] };
@@ -242,9 +253,9 @@ export function gradeStructured(row: RubricRow, fields: CheckedTerm[], judge?: J
 }
 
 /** Grades every graded term of one question against prose. */
-export function gradeProse(row: RubricRow, prose: string | null): { graded: number; stated: number; complete: boolean; missing: string[] } {
+export function gradeProse(row: RubricRow, prose: string | null, judge?: Judge, asks?: JudgeAsk[]): { graded: number; stated: number; complete: boolean; missing: string[] } {
   const g = row.terms.filter((t) => t.graded);
-  const missing = g.filter((t) => !gradeProseTerm(t, prose ?? "")).map((t) => t.id);
+  const missing = g.filter((t) => !gradeProseTerm(t, prose ?? "", judge, asks, row.qid)).map((t) => t.id);
   return { graded: g.length, stated: g.length - missing.length, complete: missing.length === 0, missing };
 }
 

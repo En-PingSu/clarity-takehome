@@ -152,6 +152,28 @@ describe("gradeStructured and gradeProse", () => {
     expect(gradeProseTerm(vested, "Turo's ROFR covers Vested Shares; transfers include but are not limited to gifts.")).toBe(true);
     expect(gradeProseTerm(vested, "It covers Shares not limited to Vested Shares.")).toBe(false);
   });
+  const contrasts = ["covers Vested Shares only, not unvested Shares", "covers Vested Shares, excluding unvested Shares", "covers Vested Shares other than unvested ones", "covers Vested Shares except unvested Shares", "covers Vested Shares but not non-vested Shares"];
+  const broadened = ["covers Shares, vested or unvested", "covers vested and unvested Shares", "covers Shares whether or not vested", "covers, but is not limited to, Vested Shares"];
+  it("credits a contrast that states the limit, in prose and on a field, and not a conjunctive broadening", () => {
+    for (const t of contrasts) {
+      expect(gradeProseTerm(vested, `${t}.`), t).toBe(true);
+      expect(gradeTerm("E03", vested, [f({ kind: "limit", text: t, section: "8.3.3/p16" })]), t).toMatchObject({ result: "stated", by: "code" });
+    }
+    for (const t of broadened) {
+      expect(gradeProseTerm(vested, `${t}.`), t).toBe(false);
+      expect(gradeTerm("E03", vested, [f({ kind: "limit", text: t, section: "8.3.3/p16" })]), t).toMatchObject({ result: "undecided" });
+    }
+  });
+  it("sends a broadened prose limit to the judge when one is given, and counts it not stated otherwise", () => {
+    const p = "Turo may buy all Shares, vested or unvested.";
+    const asks: JudgeAsk[] = [];
+    expect(gradeProseTerm(vested, p, () => undefined, asks, "REAL-E03-rofr")).toBe(false);
+    expect(asks).toHaveLength(1);
+    expect(asks[0]).toMatchObject({ qid: "REAL-E03-rofr", ask: "term", fields: [{ index: 0, field: { kind: "prose", text: p } }] });
+    expect(gradeProseTerm(vested, p, () => 0)).toBe(true);
+    expect(gradeProseTerm(vested, p, () => null)).toBe(false);
+    expect(gradeProseTerm(vested, "covers Vested Shares only.", () => { throw new Error("judge asked"); })).toBe(true);
+  });
 });
 
 describe("structured answer shape", () => {
