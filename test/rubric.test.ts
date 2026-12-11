@@ -151,6 +151,9 @@ describe("gradeTerm (field by field)", () => {
     expect(citesTermClause({ sections: ["15.4"] }, "15.4.1")).toBe(true);
     expect(citesTermClause({ sections: ["16/p8"] }, "section 16/p7")).toBe(true);
     expect(citesTermClause({ sections: ["12.3"] }, "12.30")).toBe(false);
+    expect(citesTermClause({ sections: ["12.3"] }, "12")).toBe(false);
+    expect(citesTermClause({ sections: ["8.3.3/p16"] }, "8.3")).toBe(false);
+    expect(gradeTerm("C03", sale180, [f({ text: "the issuer has 180 days to sell", period: "180 days", section: "12" })])).toMatchObject({ result: "missing", by: "code" });
   });
   it("keys a judge question to the exact fields shown", () => {
     const a = [{ index: 0, field: f({ text: "x" }) }];

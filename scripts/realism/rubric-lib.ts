@@ -21,6 +21,7 @@
  * judge (the summary shown as one field); without a verdict it is undecided, reported apart from missing.
  * It shows what the prose says, not what the agent knew.
  */
+import { underClause } from "./settled-key-lib.js";
 
 export const RUBRIC_SCHEMA = "clarity-realism-rubric/v1";
 export const RUBRIC_VERSION = "rubric-v1.2";
@@ -184,11 +185,9 @@ export type JudgeAsk = { key: string; qid: string; term: Term; fields: { index: 
 /** A judge's verdict: the index of a field that states the term, or null. */
 export type Judge = (a: JudgeAsk) => number | null | undefined;
 
-const clauseOf = (s: string) => s.replace(/\/p\d+$/, "");
-/** Whether a field's cited section is in one of the term's own clauses: the same clause, or one inside the other ("16/p8" and "16"; "15.4.1" and "15.4"). */
+/** Whether a field's cited section is in one of the term's own clauses: the same clause or a sub-clause of it ("16/p7" for "16/p8"; "15.4.1" for "15.4"; not "12" for "12.3"). */
 export function citesTermClause(term: Pick<Term, "sections">, section: string): boolean {
-  const c = clauseOf(section.replace(/^section\s+/i, ""));
-  return term.sections.some((s) => { const l = clauseOf(s); return c === l || c.startsWith(`${l}.`) || l.startsWith(`${c}.`); });
+  return term.sections.some((s) => underClause(section.replace(/^section\s+/i, ""), s));
 }
 
 /** A stable cache key for a judge question: the question, the term and the exact fields shown. */

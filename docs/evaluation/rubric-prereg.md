@@ -35,7 +35,7 @@ Re-graded offline (`npx tsx scripts/realism/rubric-rescore.ts`, no judge calls).
 
 A review of the pull request, after the run and after v1.1, found four faults in the grader and two in the report. All are fixed. The rubric's version is now `rubric-v1.2`, and the file keeps its name.
 
-- **A term's value comes from its own clause (a matching-rule change).** On fields, a term may now be stated, by code or by the judge, only by a field citing the term's own clause: the same clause, or one inside the other. Before, C03 ROFR draw 1 got the 12.3 transfer right's 180-day sale window from a field citing Article XII's separate issuance right.
+- **A term's value comes from its own clause (a matching-rule change).** On fields, a term may now be stated, by code or by the judge, only by a field citing the term's own clause: the same clause or a sub-clause of it. Before, C03 ROFR draw 1 got the 12.3 transfer right's 180-day sale window from a field citing Article XII's separate issuance right.
 - **C08 assignment's RevMed exception needs its qualifier (a keyword change, the only one).** "with consent not unreasonably withheld" is named by both readers ("qualified Sanofi consent" for the second). The term now also needs "unreasonabl", "reasonabl" or "qualified". Before, "RevMed needs Sanofi's consent" passed.
 - **The broadening window spans brackets and colons.** "covers Vested Shares (and unvested Shares)" was credited by code because v1.1 ended its window at a bracket. Now only a sentence end ends it.
 - **Durations.** "1,015 days" is 1,015 days (was 15); "60–day" with any dash is 60 days (was none); a section number such as 8.3.3 gives none.

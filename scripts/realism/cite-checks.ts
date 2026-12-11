@@ -65,6 +65,6 @@ export function runFlagProblem(f: RunFlags): string | null {
   const name = typeof f["results-name"] === "string" ? f["results-name"] : null;
   if (f.structured && (!f.cite || !name?.startsWith("rubric/") || f.stage || f.tag)) return "--structured needs --cite and --results-name rubric/<name>.json (and no --stage or --tag)";
   const subset = (f.half !== undefined && f.half !== "all") || f.only !== undefined || f["settled-positives"];
-  if (subset && f.cite && !f.stage && typeof f.tag !== "string" && (!name || name.replace(/^\.\//, "") === "real-rules-results.json")) return "--cite with --half, --only or --settled-positives runs a subset of the 63 questions: give --results-name <another name>.json (or --tag), so the committed real-rules-results.json is not overwritten";
+  if (subset && f.cite && typeof f.stage !== "string" && typeof f.tag !== "string" && (!name || name.replace(/^\.\//, "") === "real-rules-results.json")) return "--cite with --half, --only or --settled-positives runs a subset of the 63 questions: give --results-name <another name>.json (or --tag), so the committed real-rules-results.json is not overwritten";
   return null;
 }
