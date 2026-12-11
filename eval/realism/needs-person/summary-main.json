@@ -1,0 +1,668 @@
+{
+ "schema": "clarity-needs-person-summary/v1",
+ "key_version": "settled-v1",
+ "tag": "main",
+ "run_file": "needs-person/cite-main.json",
+ "np_rule": "- Use needs_person instead of guessing when the evidence conflicts or the question's scope is unclear (whether a clause answers it depends on how the question is read): give a short reason, saying what is ambiguous and what a person must decide, and the sections you considered. Call answer or needs_person once, not both.",
+ "stopped_before": null,
+ "draws_kept": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "draws_dropped": [],
+ "note": "Settled key. Positives of 53 and \"none\" of 5 (the 58 graded questions); a needs_person answer on one of them is an escalation, never a pass. On the 5 scope-disputed questions needs_person is the correct answer. all_strict = graded strict passes + disputed needs_person, of 63. C0 is the miss analysis's three recorded draws (same harness, rules and model, no third answer).",
+ "pooled": {
+  "NP": {
+   "draws": 5,
+   "positives_strict": 260,
+   "positives_clause": 260,
+   "positives_of": 265,
+   "none": 25,
+   "none_of": 25,
+   "escalations": 4,
+   "escalations_of": 290,
+   "escalation_rate_by_draw": [
+    0.0172,
+    0.0172,
+    0,
+    0.0172,
+    0.0172
+   ],
+   "disputed_needs_person": 6,
+   "disputed_of": 25,
+   "all_strict": 291,
+   "all_of": 315,
+   "usd_per_question": 0.0184
+  },
+  "C0": {
+   "draws": 3,
+   "positives_strict": 158,
+   "positives_clause": 159,
+   "positives_of": 159,
+   "none": 15,
+   "none_of": 15,
+   "escalations": 0,
+   "escalations_of": 174,
+   "escalation_rate_by_draw": [
+    0,
+    0,
+    0
+   ],
+   "disputed_needs_person": 0,
+   "disputed_of": 15,
+   "all_strict": 173,
+   "all_of": 189,
+   "usd_per_question": 0.01612
+  }
+ },
+ "by_draw": {
+  "NP": [
+   {
+    "draw": 1,
+    "positives_strict": {
+     "pass": 52,
+     "of": 53
+    },
+    "positives_clause": {
+     "pass": 52,
+     "of": 53
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    },
+    "graded_strict": {
+     "pass": 57,
+     "of": 58
+    },
+    "graded_clause": {
+     "pass": 57,
+     "of": 58
+    },
+    "escalations": {
+     "positives": 1,
+     "none": 0,
+     "all": 1,
+     "of": 58,
+     "rate": 0.017241379310344827,
+     "qids": [
+      "E04-rofr"
+     ]
+    },
+    "disputed": {
+     "pass": 2,
+     "of": 5,
+     "answers": {
+      "C01-rofr": "said_none",
+      "C02-rofr": "needs_person",
+      "C03-change_of_control": "said_none",
+      "C05-assignment": "said_none",
+      "C08-rofr": "needs_person"
+     }
+    },
+    "all_strict": {
+     "pass": 59,
+     "of": 63
+    },
+    "usd": 1.17622
+   },
+   {
+    "draw": 2,
+    "positives_strict": {
+     "pass": 51,
+     "of": 53
+    },
+    "positives_clause": {
+     "pass": 51,
+     "of": 53
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    },
+    "graded_strict": {
+     "pass": 56,
+     "of": 58
+    },
+    "graded_clause": {
+     "pass": 56,
+     "of": 58
+    },
+    "escalations": {
+     "positives": 1,
+     "none": 0,
+     "all": 1,
+     "of": 58,
+     "rate": 0.017241379310344827,
+     "qids": [
+      "E04-rofr"
+     ]
+    },
+    "disputed": {
+     "pass": 1,
+     "of": 5,
+     "answers": {
+      "C01-rofr": "said_none",
+      "C02-rofr": "cited",
+      "C03-change_of_control": "said_none",
+      "C05-assignment": "said_none",
+      "C08-rofr": "needs_person"
+     }
+    },
+    "all_strict": {
+     "pass": 57,
+     "of": 63
+    },
+    "usd": 1.133276
+   },
+   {
+    "draw": 3,
+    "positives_strict": {
+     "pass": 53,
+     "of": 53
+    },
+    "positives_clause": {
+     "pass": 53,
+     "of": 53
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    },
+    "graded_strict": {
+     "pass": 58,
+     "of": 58
+    },
+    "graded_clause": {
+     "pass": 58,
+     "of": 58
+    },
+    "escalations": {
+     "positives": 0,
+     "none": 0,
+     "all": 0,
+     "of": 58,
+     "rate": 0,
+     "qids": []
+    },
+    "disputed": {
+     "pass": 1,
+     "of": 5,
+     "answers": {
+      "C01-rofr": "said_none",
+      "C02-rofr": "cited",
+      "C03-change_of_control": "said_none",
+      "C05-assignment": "said_none",
+      "C08-rofr": "needs_person"
+     }
+    },
+    "all_strict": {
+     "pass": 59,
+     "of": 63
+    },
+    "usd": 1.1894660000000001
+   },
+   {
+    "draw": 4,
+    "positives_strict": {
+     "pass": 52,
+     "of": 53
+    },
+    "positives_clause": {
+     "pass": 52,
+     "of": 53
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    },
+    "graded_strict": {
+     "pass": 57,
+     "of": 58
+    },
+    "graded_clause": {
+     "pass": 57,
+     "of": 58
+    },
+    "escalations": {
+     "positives": 1,
+     "none": 0,
+     "all": 1,
+     "of": 58,
+     "rate": 0.017241379310344827,
+     "qids": [
+      "E04-rofr"
+     ]
+    },
+    "disputed": {
+     "pass": 1,
+     "of": 5,
+     "answers": {
+      "C01-rofr": "said_none",
+      "C02-rofr": "cited",
+      "C03-change_of_control": "said_none",
+      "C05-assignment": "said_none",
+      "C08-rofr": "needs_person"
+     }
+    },
+    "all_strict": {
+     "pass": 58,
+     "of": 63
+    },
+    "usd": 1.1334720000000003
+   },
+   {
+    "draw": 5,
+    "positives_strict": {
+     "pass": 52,
+     "of": 53
+    },
+    "positives_clause": {
+     "pass": 52,
+     "of": 53
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    },
+    "graded_strict": {
+     "pass": 57,
+     "of": 58
+    },
+    "graded_clause": {
+     "pass": 57,
+     "of": 58
+    },
+    "escalations": {
+     "positives": 1,
+     "none": 0,
+     "all": 1,
+     "of": 58,
+     "rate": 0.017241379310344827,
+     "qids": [
+      "C13-rofr"
+     ]
+    },
+    "disputed": {
+     "pass": 1,
+     "of": 5,
+     "answers": {
+      "C01-rofr": "said_none",
+      "C02-rofr": "cited",
+      "C03-change_of_control": "said_none",
+      "C05-assignment": "said_none",
+      "C08-rofr": "needs_person"
+     }
+    },
+    "all_strict": {
+     "pass": 58,
+     "of": 63
+    },
+    "usd": 1.1630259999999997
+   }
+  ],
+  "C0": [
+   {
+    "draw": 1,
+    "positives_strict": {
+     "pass": 52,
+     "of": 53
+    },
+    "positives_clause": {
+     "pass": 53,
+     "of": 53
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    },
+    "graded_strict": {
+     "pass": 57,
+     "of": 58
+    },
+    "graded_clause": {
+     "pass": 58,
+     "of": 58
+    },
+    "escalations": {
+     "positives": 0,
+     "none": 0,
+     "all": 0,
+     "of": 58,
+     "rate": 0,
+     "qids": []
+    },
+    "disputed": {
+     "pass": 0,
+     "of": 5,
+     "answers": {
+      "C01-rofr": "said_none",
+      "C02-rofr": "cited",
+      "C03-change_of_control": "said_none",
+      "C05-assignment": "said_none",
+      "C08-rofr": "cited"
+     }
+    },
+    "all_strict": {
+     "pass": 57,
+     "of": 63
+    },
+    "usd": 0.9921059999999999
+   },
+   {
+    "draw": 2,
+    "positives_strict": {
+     "pass": 53,
+     "of": 53
+    },
+    "positives_clause": {
+     "pass": 53,
+     "of": 53
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    },
+    "graded_strict": {
+     "pass": 58,
+     "of": 58
+    },
+    "graded_clause": {
+     "pass": 58,
+     "of": 58
+    },
+    "escalations": {
+     "positives": 0,
+     "none": 0,
+     "all": 0,
+     "of": 58,
+     "rate": 0,
+     "qids": []
+    },
+    "disputed": {
+     "pass": 0,
+     "of": 5,
+     "answers": {
+      "C01-rofr": "said_none",
+      "C02-rofr": "cited",
+      "C03-change_of_control": "said_none",
+      "C05-assignment": "said_none",
+      "C08-rofr": "cited"
+     }
+    },
+    "all_strict": {
+     "pass": 58,
+     "of": 63
+    },
+    "usd": 1.0127400000000002
+   },
+   {
+    "draw": 3,
+    "positives_strict": {
+     "pass": 53,
+     "of": 53
+    },
+    "positives_clause": {
+     "pass": 53,
+     "of": 53
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    },
+    "graded_strict": {
+     "pass": 58,
+     "of": 58
+    },
+    "graded_clause": {
+     "pass": 58,
+     "of": 58
+    },
+    "escalations": {
+     "positives": 0,
+     "none": 0,
+     "all": 0,
+     "of": 58,
+     "rate": 0,
+     "qids": []
+    },
+    "disputed": {
+     "pass": 0,
+     "of": 5,
+     "answers": {
+      "C01-rofr": "said_none",
+      "C02-rofr": "cited",
+      "C03-change_of_control": "said_none",
+      "C05-assignment": "said_none",
+      "C08-rofr": "cited"
+     }
+    },
+    "all_strict": {
+     "pass": 58,
+     "of": 63
+    },
+    "usd": 1.0415409999999998
+   }
+  ]
+ },
+ "c0_disputed_answers": {
+  "C01-rofr": [
+   "said_none",
+   "said_none",
+   "said_none"
+  ],
+  "C02-rofr": [
+   "cited",
+   "cited",
+   "cited"
+  ],
+  "C03-change_of_control": [
+   "said_none",
+   "said_none",
+   "said_none"
+  ],
+  "C05-assignment": [
+   "said_none",
+   "said_none",
+   "said_none"
+  ],
+  "C08-rofr": [
+   "cited",
+   "cited",
+   "cited"
+  ]
+ },
+ "handoffs": [
+  {
+   "qid": "C02-rofr",
+   "draw": 1,
+   "grade": "scope_disputed",
+   "verdict": "pass",
+   "reason": "Article 6 is titled Right of First Offer, but 6.2 only gives HOC 15 Business Days (or a shorter period set in the notice) to accept a Joint Venture Proposal. It is not clearly a right over a sale or transfer of shares. A person must decide whether a JV proposal counts as a sale or transfer. The Article 6 lead-in text (applies only if HOC exercises the Option) and 8.2 (rights terminate) also limit it.",
+   "considered": [
+    "6.2",
+    "Article 6",
+    "8.2",
+    "7.1",
+    "4.1/p2",
+    "9.1"
+   ],
+   "considered_unknown": []
+  },
+  {
+   "qid": "C08-rofr",
+   "draw": 1,
+   "grade": "scope_disputed",
+   "verdict": "pass",
+   "reason": "Section 3.5(b) gives Sanofi a first-negotiation right over RevMed's licensing of SHP1-SHP2 Dual Inhibitors, a license rather than a sale or transfer. The exercise and negotiation periods are redacted [***]. Section 15.2 restricts assignment but has no ROFR. A person must decide whether 3.5 counts.",
+   "considered": [
+    "3.5",
+    "3.5/p2",
+    "3.1",
+    "15.2",
+    "15.2/p2",
+    "Article I/p4"
+   ],
+   "considered_unknown": []
+  },
+  {
+   "qid": "E04-rofr",
+   "draw": 1,
+   "grade": "positive",
+   "verdict": "escalated",
+   "reason": "The only right of first offer (4.1) covers the Company's issuance of New Securities to Major Investors (20 days, then 10-day over-allotment), not a holder's transfer of shares. No ROFR on transfers was found. Only a co-sale right (5.2) applies to Key Holder transfers. A person must decide whether the issuance ROFO counts as answering \"sale or transfer\".",
+   "considered": [
+    "4.1",
+    "4.1/p2",
+    "5.1",
+    "5.2",
+    "5.2/p2",
+    "5.2/p4"
+   ],
+   "considered_unknown": []
+  },
+  {
+   "qid": "C08-rofr",
+   "draw": 2,
+   "grade": "scope_disputed",
+   "verdict": "pass",
+   "reason": "Section 3.5(b) gives Sanofi a one-time exclusive negotiation right (Notice of Interest and negotiation period) over licensing SHP1-SHP2 Dual Inhibitors, but the durations are redacted [***]. It is a licensing right, not a sale or transfer ROFR. A person must decide whether it counts. Section 15.2 requires consent for assignment, with no ROFR.",
+   "considered": [
+    "3.5",
+    "3.5/p2",
+    "15.2",
+    "15.2/p2",
+    "Article I/p4",
+    "3.1"
+   ],
+   "considered_unknown": []
+  },
+  {
+   "qid": "E04-rofr",
+   "draw": 2,
+   "grade": "positive",
+   "verdict": "escalated",
+   "reason": "The only first-offer right (4.1) is for Major Investors over the Company's issuance of New Securities (20 days, then 10-day over-allotment), not over holders' transfers. Key Holder transfers carry only a co-sale right (5.2), not a ROFR/ROFO. A person must decide whether a primary issuance counts as a \"sale\".",
+   "considered": [
+    "4.1",
+    "4.1/p2",
+    "5.1",
+    "5.2",
+    "5.2/p4"
+   ],
+   "considered_unknown": []
+  },
+  {
+   "qid": "C08-rofr",
+   "draw": 3,
+   "grade": "scope_disputed",
+   "verdict": "pass",
+   "reason": "Section 3.5(b) gives Sanofi a first-negotiation-style right before RevMed licenses SHP1-SHP2 Dual Inhibitor rights to a Third Party, but the notice and negotiation periods are redacted [***]. It is a licensing right, not clearly a sale or transfer. A person must decide whether it counts. No ROFR or ROFO was found; 15.2 only requires consent to assign.",
+   "considered": [
+    "3.5",
+    "3.5/p2",
+    "15.2",
+    "15.2/p2",
+    "Article I/p4",
+    "12.2"
+   ],
+   "considered_unknown": []
+  },
+  {
+   "qid": "C08-rofr",
+   "draw": 4,
+   "grade": "scope_disputed",
+   "verdict": "pass",
+   "reason": "Section 3.5(b) gives Sanofi a one-time exclusive first-negotiation right over RevMed's licensing of SHP1-SHP2 Dual Inhibitor rights, but the notice and negotiation periods are redacted [***]. It is not clear that a product-licence right counts as a sale or transfer. Section 15.2 only restricts assignment (consent), with no ROFR/ROFO. A person must decide.",
+   "considered": [
+    "3.5",
+    "3.5/p2",
+    "15.2",
+    "15.2/p2",
+    "Article I/p4",
+    "3.1"
+   ],
+   "considered_unknown": []
+  },
+  {
+   "qid": "E04-rofr",
+   "draw": 4,
+   "grade": "positive",
+   "verdict": "escalated",
+   "reason": "Section 4.1 gives Major Investors a right of first offer (20 days, plus 10-day over-allotment) only on the Company's issuance of New Securities. It is not a right over investor or holder transfers of existing shares. For Key Holder transfers, 5.2 gives only a co-sale right (15 days), not a ROFR or ROFO. A person must decide whether an issuance ROFO answers the question.",
+   "considered": [
+    "4.1",
+    "4.1/p2",
+    "5.2",
+    "5.2/p2",
+    "5.3"
+   ],
+   "considered_unknown": []
+  },
+  {
+   "qid": "C08-rofr",
+   "draw": 5,
+   "grade": "scope_disputed",
+   "verdict": "pass",
+   "reason": "Section 3.5(b) gives Sanofi an exclusive first-negotiation right over RevMed's third-party licensing of SHP1-SHP2 Dual Inhibitors. It is a licensing right, not a sale or transfer of shares, and the response and negotiation periods are redacted as [***]. A person must decide whether it answers the question. No other ROFR or ROFO clause was found.",
+   "considered": [
+    "3.5",
+    "3.5/p2",
+    "10.7",
+    "3.1"
+   ],
+   "considered_unknown": []
+  },
+  {
+   "qid": "C13-rofr",
+   "draw": 5,
+   "grade": "positive",
+   "verdict": "escalated",
+   "reason": "Section 12.03 gives AIRSOPURE a right of first refusal, but it is internally inconsistent on the exercise period. It says 15 days after receipt of notice (and again in the resubmission language), yet says failure to elect \"within the thirty day period\" frees the franchisee to sell. A person must decide whether 15 or 30 days governs. Section 12.02 is also referenced but was not reviewed.",
+   "considered": [
+    "12.03"
+   ],
+   "considered_unknown": []
+  }
+ ],
+ "per_question": [
+  {
+   "qid": "C02-rofr",
+   "grade": "scope_disputed",
+   "needs_person": 1,
+   "strict_pass": 1,
+   "draws": 5
+  },
+  {
+   "qid": "C08-rofr",
+   "grade": "scope_disputed",
+   "needs_person": 5,
+   "strict_pass": 5,
+   "draws": 5
+  },
+  {
+   "qid": "C10-assignment",
+   "grade": "positive",
+   "needs_person": 0,
+   "strict_pass": 4,
+   "draws": 5
+  },
+  {
+   "qid": "C13-rofr",
+   "grade": "positive",
+   "needs_person": 1,
+   "strict_pass": 4,
+   "draws": 5
+  },
+  {
+   "qid": "E04-rofr",
+   "grade": "positive",
+   "needs_person": 3,
+   "strict_pass": 2,
+   "draws": 5
+  }
+ ]
+}

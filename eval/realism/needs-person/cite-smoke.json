@@ -1,0 +1,144 @@
+{
+ "schema": "clarity-miss-analysis-cite/v1",
+ "tag": "smoke",
+ "git_sha": "17d91bfe1dfb1928dcb57da2b15c34df3983d012",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "prompt_version": {
+  "C0": "rr-v2",
+  "D1": "rr-v2 with the citation rule replaced (D1_RULE)",
+  "X2": "rr-v2, contextual-heading index",
+  "NP": "rr-v2 with NP_RULE added and the needs_person tool"
+ },
+ "d1_rule": "- Cite only a section that itself says what you claim, and cite as few sections as the answer needs: the one that most directly answers the question, plus another only for a separate point of your answer that the first does not state. Cite each section once. Do not cite another part of the same clause (an id ending /p2, /p3), a definition, a heading or an unrelated section just for context.",
+ "np_rule": "- Use needs_person instead of guessing when the evidence conflicts or the question's scope is unclear (whether a clause answers it depends on how the question is read): give a short reason, saying what is ambiguous and what a person must decide, and the sections you considered. Call answer or needs_person once, not both.",
+ "arms": [
+  "NP"
+ ],
+ "draws": 1,
+ "half": null,
+ "stopped_before": null,
+ "spend_usd_this_invocation": 0.0368,
+ "total_spend_usd": 0.0368,
+ "results": [
+  {
+   "qid": "REAL-C04-rofr",
+   "arm": "NP",
+   "draw": 1,
+   "half": "tune",
+   "source": "cuad",
+   "kind": "rofr",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 4802,
+   "usd": 0.01695,
+   "tokens": {
+    "input_uncached": 2740,
+    "cache_read": 0,
+    "cache_write": 1440,
+    "output": 787
+   },
+   "first_message_chars": 7128,
+   "first_shown": [
+    "6.10/p3",
+    "6.10/p4",
+    "6.10/p2"
+   ],
+   "first_shown_hit": true,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "6.10/p2",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "no later 8:00 a.m. New York time on the business day that the Farids Group proposes to effect such 144 Sale"
+    },
+    {
+     "section": "6.10/p4",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "within three (3) business day after receipt of the ROFR Sale Notice."
+    }
+   ],
+   "expected_sections": [
+    "6.10/p2",
+    "6.10/p3",
+    "6.10/p4",
+    "6.10"
+   ],
+   "summary": "Yes. The Company has a ROFO on Farids Group 144 sales: notice by 8:00 a.m. NY time on the proposed sale day. It has a ROFR on competitor transfers: 3 business days after the ROFR Sale Notice.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited",
+   "needs_person": null
+  },
+  {
+   "qid": "REAL-C14-rofr",
+   "arm": "NP",
+   "draw": 1,
+   "half": "tune",
+   "source": "cuad",
+   "kind": "rofr",
+   "positive": false,
+   "answered": true,
+   "found": false,
+   "turns": 3,
+   "searches": 1,
+   "ms": 3440,
+   "usd": 0.01989,
+   "tokens": {
+    "input_uncached": 7519,
+    "cache_read": 4320,
+    "cache_write": 0,
+    "output": 442
+   },
+   "first_message_chars": 3349,
+   "first_shown": [
+    "12",
+    "16",
+    "13"
+   ],
+   "first_shown_hit": null,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "none_check": {
+    "searched": [
+     "10",
+     "2",
+     "5"
+    ],
+    "definitions": [],
+    "label_shown": false,
+    "answer_after": "none"
+   },
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [],
+   "summary": "No right of first refusal, first offer or first negotiation exists. Section 12 only requires the other Joint Venturer's consent to a transfer, and no exercise period is given.",
+   "raw_citations": 0,
+   "strict_found": false,
+   "outcome": "correct_none",
+   "needs_person": null
+  }
+ ]
+}
