@@ -1,0 +1,26 @@
+REAL-C01-rofr                tune fixed   1/74  broader   2/96  question   1/88  label 9.1.6 matches [transfer purchase notice exercise days] lacks [right first refusal offer negotiation same terms]
+    + "put option call option purchase shares" -> 1/67
+    + "option to purchase shares exercise notice" -> 1/68
+REAL-C03-change_of_control   tune fixed  39/60  broader  36/62  question  14/63  label 8.2/p4 matches [sale] lacks [change control merger acquisition substantially all asset stock]
+    + "termination terminate agreement" -> 2/54
+    + "terminate sale transfer interests cease to hold" -> 1/62
+    + "change in ownership termination right" -> 6/46
+    + "control controlling interest ownership consent" -> 46/49
+    + "change of control" -> -/24
+    + "merger consolidation" -> -/2
+REAL-C05-assignment          tune fixed   6/9  broader   1/9  question   5/15  label 8/p2 matches [transfer] lacks [assign assignment consent prior written approval]
+    + "assign this agreement successors permitted assigns" -> 10/15
+    + "sale transfer conveyance void" -> 1/7
+    + "transfer stock assets consent" -> 2/7
+REAL-C07-change_of_control   test fixed  19/89  broader  17/117  question  19/101  label 15.4.4 matches [sale] lacks [change control merger acquisition substantially all asset stock]
+    + "consent transfer conditions sale" -> 1/55
+    + "BKC consent assignment sale" -> 1/116
+    + "change in ownership controlling interest consent" -> 16/40
+    + "merger consolidation transfer ownership" -> 21/26
+    + "change of control" -> -/9
+REAL-C11-change_of_control   tune fixed  24/69  broader   3/74  question  14/76  label 8.2.2/p2 matches [control all] lacks [change merger acquisition sale substantially asset stock]
+    + "control direct management affairs consent" -> 1/38
+    + "change in ownership controlling interest consent" -> 4/43
+    + "operated managed controlled by any other person" -> 1/75
+    + "voting trust management agreement control" -> 1/64
+    + "change of control" -> 13/24
