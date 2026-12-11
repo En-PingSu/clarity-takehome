@@ -4,15 +4,18 @@
  * the call is not sent), times the call, records tokens (every usage field), cost and stop reason as
  * a model_call event, and charges the budget. Errors are recorded too, then re-thrown.
  *
- * Billing certainty: an answered call is charged at its usage. A call the API refused with a status
- * (4xx, 5xx) was not billed. A call that was sent and never answered (a timeout, a dropped
- * connection, any other error), or answered without usable usage, may have been billed: its bound is
- * charged as unknown spend (budget.unknown_usd, run.stats.cost_unknown_usd), which callers settle as
- * spent.
+ * Billing certainty: an answered call is charged at its usage, once every usage field checks out
+ * (normalizeUsage refuses a negative, fractional or missing count, and cache subtotals that do not
+ * add up). A call is taken as not billed only when the provider refused it before inference: a 4xx
+ * status (429 included) or 529 (overloaded). Everything else may have been billed and is charged its
+ * bound as unknown spend (budget.unknown_usd, run.stats.cost_unknown_usd), which callers settle as
+ * spent: a 5xx other than 529 (it can come from a gateway after the request reached the model), a
+ * timeout, a dropped connection, any other error or rejection value, and an answer without usable
+ * usage. The unknown spend is recorded before the error is described, so no error shape skips it.
  *
  * Retries: the client's own retries must be off (maxRetries: 0), because a retried request could be
- * billed twice. A call refused with 429, 529 or a 5xx status, which is not billed, is retried here up
- * to MAX_ATTEMPTS times, each attempt planned again.
+ * billed twice. Only a refusal that is not billed (429, 529) is retried here, up to MAX_ATTEMPTS
+ * times, each attempt planned again.
  *
  * The groundwork itself makes no model calls; tests use a fake client.
  */
@@ -26,15 +29,30 @@ export interface MessagesClient {
 }
 
 export const MAX_ATTEMPTS = 3;
-const RETRY_STATUSES = new Set([429, 500, 502, 503, 504, 529]);
+/** Refused before inference: retried, never charged. */
+const RETRY_STATUSES = new Set([429, 529]);
+
+/** A status that means the provider refused the request before inference, so it was not billed. */
+export const notBilledStatus = (status: number) => (status >= 400 && status < 500) || status === 529;
 
 /** UTF-8 bytes of what the request sends as prompt: system, tools, tool choice and messages. */
 export function requestBytes(params: Anthropic.MessageCreateParamsNonStreaming): number {
   return new TextEncoder().encode(JSON.stringify({ system: params.system ?? null, tools: params.tools ?? null, tool_choice: params.tool_choice ?? null, messages: params.messages })).length;
 }
 
-/** An error that came back with an HTTP status: the API answered, and a refused request is not billed. */
+/** An error that came back with an HTTP status. */
 const answeredWithStatus = (e: unknown): e is APIError => e instanceof Anthropic.APIError && typeof e.status === "number";
+
+/** A name for any thrown value, never throwing itself (a client can reject with null or a string). */
+export function errorTypeOf(e: unknown): string {
+  try {
+    if (e instanceof Anthropic.APIError) return `${e.constructor.name}${e.status ? `:${e.status}` : ""}`;
+    if (e instanceof Error) return e.name || "Error";
+    return e === null ? "null" : typeof e;
+  } catch {
+    return "unknown";
+  }
+}
 
 function retryDelayMs(e: APIError, attempt: number): number {
   const h = (e.headers as { get?: (k: string) => string | null } | undefined)?.get?.("retry-after");
@@ -67,8 +85,9 @@ export async function callModel(
         await sleep(retryDelayMs(e, attempt));
         continue;
       }
-      const unknown = answeredWithStatus(e) ? 0 : plan.bound_usd;
-      const errorType = e instanceof Anthropic.APIError ? `${e.constructor.name}${e.status ? `:${e.status}` : ""}` : (e as Error).name || "Error";
+      const unknown = answeredWithStatus(e) && notBilledStatus(e.status as number) ? 0 : plan.bound_usd;
+      // Charged before anything else can throw: the recorder charges the budget first.
+      const errorType = errorTypeOf(e);
       await span.modelCall({
         request_model: params.model, max_tokens: sent.max_tokens, usage: normalizeUsage({ input_tokens: 0, output_tokens: 0 }),
         cost_usd: 0, cost_unknown_usd: unknown, latency_ms: Date.now() - started, error_type: errorType,
@@ -88,7 +107,7 @@ export async function callModel(
         usage: normalizeUsage({ input_tokens: 0, output_tokens: 0 }), cost_usd: 0, cost_unknown_usd: plan.bound_usd,
         latency_ms: Date.now() - started, error_type: "UsageUnreadable",
       });
-      throw new Error(`model answered without usable usage: ${(e as Error).message}`);
+      throw new Error(`model answered without usable usage: ${String((e as Error)?.message ?? e)}`);
     }
     budget.noteAnswered(span.entity, usage.input_tokens, bytes);
     // Charged before it is written, so a recorder failure cannot lose a known cost.

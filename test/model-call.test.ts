@@ -112,6 +112,51 @@ describe("model calls: billing certainty", () => {
     expect(s.run.stats.cost_unknown_usd).toBeGreaterThan(0);
   });
 
+  it("charges the bound when the client rejects with a value that is not an Error (null, a string)", async () => {
+    for (const value of [null, undefined, "boom", 42]) {
+      const s = await span(0.5);
+      const client: MessagesClient = { messages: { create: () => Promise.reject(value) } };
+      await expect(callModel(client, params(), s)).rejects.toBe(value);
+      expect(s.run.stats.model_calls, String(value)).toBe(1);
+      expect(s.run.stats.cost_unknown_usd, String(value)).toBeGreaterThan(0.16);
+    }
+  });
+
+  it("charges the bound for a 5xx other than 529, without retrying: a gateway 5xx can follow inference", async () => {
+    for (const status of [500, 502, 503, 504]) {
+      const s = await span(0.5);
+      let n = 0;
+      const client: MessagesClient = { messages: { create: async () => { n++; throw new Anthropic.APIError(status, { type: "error" }, "upstream", new Headers()); } } };
+      await expect(callModel(client, params(), s, { sleep: async () => {} })).rejects.toThrow();
+      expect(n, String(status)).toBe(1);
+      expect(s.run.stats.cost_unknown_usd, String(status)).toBeGreaterThan(0.16);
+    }
+    // 429 and 529 are refused before inference: retried, and never charged.
+    const s = await span(0.5);
+    const client: MessagesClient = { messages: { create: async () => { throw new Anthropic.APIError(429, { type: "error" }, "rate limited", new Headers({ "retry-after": "0" })); } } };
+    await expect(callModel(client, params(), s, { sleep: async () => {} })).rejects.toThrow();
+    expect(s.run.stats.cost_unknown_usd).toBe(0);
+  });
+
+  it("refuses malformed usage: a negative, fractional or missing count, or cache subtotals that do not add up", async () => {
+    const bad = [
+      { input_tokens: -1, output_tokens: 1 },
+      { input_tokens: 10, output_tokens: 1.5 },
+      { input_tokens: 10 },
+      { input_tokens: 10, output_tokens: 1, cache_read_input_tokens: -5 },
+      { input_tokens: 10, output_tokens: 1, cache_creation_input_tokens: 100, cache_creation: { ephemeral_5m_input_tokens: 10, ephemeral_1h_input_tokens: 0 } },
+    ];
+    for (const usage of bad) {
+      const s = await span(0.5);
+      const client: MessagesClient = { messages: { create: async (p) => ({ id: "m", model: p.model, content: [], stop_reason: "end_turn", usage }) as unknown as Anthropic.Message } };
+      await expect(callModel(client, params(), s), JSON.stringify(usage)).rejects.toThrow(/usable usage/);
+      expect(s.run.stats.cost_usd).toBe(0);
+      expect(s.run.stats.cost_unknown_usd, JSON.stringify(usage)).toBeGreaterThan(0.16);
+    }
+    expect(normalizeUsage({ input_tokens: 10, output_tokens: 1, cache_creation_input_tokens: 30, cache_creation: { ephemeral_5m_input_tokens: 10, ephemeral_1h_input_tokens: 20 } }).cache_write_1h_input_tokens).toBe(20);
+    expect(normalizeUsage({ input_tokens: 10, output_tokens: 1, cache_creation_input_tokens: null, cache_read_input_tokens: null }).input_tokens).toBe(10);
+  });
+
   it("a recorder failure after an answer keeps the known cost, charged once", async () => {
     const failing: Sink = { write: (e: ObsEvent) => { if (e.event === "model_call") throw new Error("sink down"); }, flush: async () => {} };
     const s = await span(0.5, [failing]);

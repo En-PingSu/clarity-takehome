@@ -357,6 +357,18 @@ describe("live-run gate", () => {
     expect(spent).toBeLessThanOrEqual(0.5);
   });
 
+  it("keeps the bound too when the client rejects with null (the review's probe)", async () => {
+    const db = freshDb();
+    const nullish: LiveDeps = { ...spyDeps().deps, modelClient: () => ({ messages: { create: () => Promise.reject(null) } }) };
+    const r = await handle(post(good), liveEnv(db), nullish);
+    expect(r.status).toBe(303);
+    const runId = r.headers.get("location")!.replace("/runs/", "");
+    expect((await db.prepare("SELECT COUNT(*) AS n FROM model_calls WHERE run_id = ?").bind(runId).first<{ n: number }>())?.n).toBe(1);
+    const spent = await ledgerSpendSince(db, "2000-01-01T00:00:00.000Z");
+    expect(spent).toBeGreaterThan(0);
+    expect(spent).toBeLessThanOrEqual(0.5);
+  });
+
   it("gives the reservation back when a later step refuses (the daily limit)", async () => {
     const db = freshDb();
     const env = { ...liveEnv(db), DAILY_LIVE_RUN_LIMIT: "1" };

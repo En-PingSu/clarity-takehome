@@ -113,7 +113,7 @@ export async function runPrototype(p: Prototype, o: RunOptions): Promise<RunReco
         await span.budgetStop(e.message);
         await span.end("budget_stop", e.message);
       } else {
-        await span.end("failed", (e as Error).message);
+        await span.end("failed", String((e as Error)?.message ?? e));
       }
     }
   }
