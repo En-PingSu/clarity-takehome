@@ -11,8 +11,9 @@
  *   (that this buyer is owned or controlled by the listed party). A real quote from a record that was
  *   in the prompt but does not decide the case still passes.
  *
- * - A row without a valid decision (null, or a verdict other than "issue" or "clear") is unscored
- *   and counts as a failure: never correct, whatever the case's truth.
+ * - A row without a valid decision (null, a verdict other than "issue" or "clear", or evidence or
+ *   citations that are not lists of objects) is unscored with its reason and counts as a failure:
+ *   never correct, whatever the case's truth.
  *
  * Paired tests need each arm to answer each case exactly once: validatePairs refuses duplicates,
  * gaps and missing or unexpected arms against a manifest before any statistic is computed (the
@@ -29,6 +30,19 @@ export type Decision = { verdict?: string; rule?: string; evidence?: Ev[]; citat
 export interface Row { case_id: string; kind: string; split: string; arm: string; decision: Decision; calls: number; nudged: boolean; usd: number; ms: number; context_units?: string[] }
 
 export const RULE_LABEL: Record<string, string> = { "6.2": "policy 6.2", "3.1": "FIRM-KYC 3.1" };
+
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+/** Absent, or a list of objects. The stored clear decisions often send "" for an empty list: that counts as absent. */
+const listOfRecords = (v: unknown) => v === undefined || v === null || v === "" || (Array.isArray(v) && v.every(isRecord));
+
+/** Why a decision cannot be scored, or null when it can: checked before any field is read. */
+export function unscoredReason(d: unknown): string | null {
+  if (d === null || d === undefined) return "no decision";
+  if (!isRecord(d) || (d.verdict !== "issue" && d.verdict !== "clear")) return "invalid decision";
+  if (!listOfRecords(d.evidence)) return "malformed evidence";
+  if (!listOfRecords(d.citations)) return "malformed citations";
+  return null;
+}
 
 /** The registered test run's arms (docs/evaluation/graph-experiment.md, the round 3 commands). */
 export const TEST_ARMS = ["base", "bm25", "graph", "graph-llm", "bm25-llmk"] as const;
@@ -80,8 +94,10 @@ export class Scorer {
     if (!c) throw new Error(`decision for unknown case ${r.case_id}`);
     if (!Array.isArray(r.context_units)) throw new Error(`${r.case_id} ${r.arm}: no recorded context_units, so its evidence cannot be bound to its prompt`);
     const context = new Set(r.context_units);
-    const d = r.decision;
-    const unscored = d === null || typeof d !== "object" || (d.verdict !== "issue" && d.verdict !== "clear");
+    const why = unscoredReason(r.decision);
+    const unscored = why !== null;
+    // An unscored decision is never read further, so a malformed field cannot crash the scorer.
+    const d = unscored ? null : r.decision;
     const flagged = !unscored && d?.verdict === "issue";
     const ev = Array.isArray(d?.evidence) ? d!.evidence! : [];
     const evOk = ev.length > 0 && ev.every((e) => { const t = this.evidenceText(c, String(e.source_id ?? ""), context); return t !== null && quoteProblems(t, String(e.quote ?? "")).length === 0; })
@@ -94,7 +110,7 @@ export class Scorer {
     const matched = flagged && c.truth === "issue" && evOk && ruleOk && citsOk && goldCits >= 1 && cits.length - goldCits <= goldCits;
     const falseFlag = flagged && !matched;
     const correct = !unscored && (c.truth === "issue" ? matched : !flagged);
-    return { c, flagged, evOk, ruleOk, citsOk, cits, goldCits, matched, falseFlag, correct, falseClear: c.truth === "issue" && !flagged, noDecision: d === null, unscored };
+    return { c, flagged, evOk, ruleOk, citsOk, cits, goldCits, matched, falseFlag, correct, falseClear: c.truth === "issue" && !flagged, noDecision: r.decision === null, unscored, unscoredReason: why };
   }
 }
 
@@ -102,7 +118,7 @@ export type Judged = ReturnType<Scorer["judge"]>;
 
 /** Why a judged row is not correct, one reason, checked in order: no valid decision, cleared, evidence, rule, citations. */
 export function wrongReason(j: Judged): string {
-  if (j.unscored) return j.noDecision ? "no decision" : "invalid decision";
+  if (j.unscoredReason) return j.unscoredReason;
   if (j.c.truth !== "issue") return "flagged";
   if (!j.flagged) return "cleared";
   if (!j.evOk) return "flagged, bad evidence";

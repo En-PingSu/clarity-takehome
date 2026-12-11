@@ -72,6 +72,27 @@ describe("round 3 scorer", () => {
     expect(wrongReason(scorer.judge(invalid))).toBe("invalid decision");
   });
 
+  it("scores a decision with malformed evidence or citations as unscored, with its reason, instead of crashing", () => {
+    const clean = row("R3-007", "graph");
+    const cases: [unknown, string][] = [
+      [{ ...clean.decision!, evidence: [null] }, "malformed evidence"],
+      [{ ...clean.decision!, evidence: "org:x" }, "malformed evidence"],
+      [{ ...clean.decision!, citations: [null] }, "malformed citations"],
+      [{ ...clean.decision!, citations: [42] }, "malformed citations"],
+      [{ ...clean.decision!, verdict: "maybe" }, "invalid decision"],
+      ["issue", "invalid decision"],
+    ];
+    for (const [decision, reason] of cases) {
+      const j = scorer.judge({ ...clean, decision: decision as Row["decision"] });
+      expect(j, JSON.stringify(decision)).toMatchObject({ unscored: true, correct: false, unscoredReason: reason });
+      expect(wrongReason(j)).toBe(reason);
+    }
+    expect(scorer.judge(clean)).toMatchObject({ unscored: false, unscoredReason: null });
+    // The stored clear decisions send "" for an empty list: absent, not malformed.
+    const clear = rows.find((r) => r.split === "test" && r.decision?.verdict === "clear" && (r.decision as { evidence?: unknown }).evidence === "")!;
+    expect(scorer.judge(clear).unscoredReason).toBeNull();
+  });
+
   it("names a rule-only mismatch as a wrong rule, not a citation problem", () => {
     const r = row("R3-007", "graph");
     r.decision!.rule = "none";
