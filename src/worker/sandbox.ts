@@ -228,7 +228,7 @@ async function limitsBlock(db: Db, sdb: Db | null, env: SandboxEnv, cfg: Sandbox
   const day = utcDay();
   const today = sdb ? await dailyCount(sdb, SANDBOX_COUNTER, day) : 0;
   const mine = sdb ? await dailyCount(sdb, sandboxVisitorCounter(owner), day) : 0;
-  const spend = await monthlyLiveSpend(db, env, day);
+  const spend = await monthlyLiveSpend(db, day);
   return `<div class="stack" style="gap:14px">
 ${meter("Sandbox runs today", `${today} of ${cfg.daily_limit}`, today, cfg.daily_limit)}
 ${meter("Yours today", `${mine} of ${cfg.visitor_daily_limit}`, mine, cfg.visitor_daily_limit)}
@@ -336,7 +336,7 @@ export async function sandboxRun(req: Request, ctx: SandboxCtx, deps: LiveDeps):
       }
       return null;
     },
-    sink: sdb!, run_cap_usd: cfg.run_cap_usd,
+    sink: sdb!, run_cap_usd: cfg.run_cap_usd, ledger_source: "sandbox",
     started: async (t) => { await insertDeal(sdb!, owner, t.input, t.built); },
     finish: async (t, run) => {
       const span = await sdb!.prepare("SELECT status FROM entity_runs WHERE run_id = ? AND entity = ?").bind(run.run_id, t.entity).first<{ status: string }>();

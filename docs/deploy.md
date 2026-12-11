@@ -243,26 +243,86 @@ Holdout runs are not in the approval queue (`/b/queue?run=<holdout run id>` is a
 | One run at a time | a claim row in `daily_counters` (day `in-flight`, name `live_inflight:<email>`, or `live_inflight:ip:<hashed IP>` when sign-in is not configured), deleted when the run ends | 1 per signed-in email (per client IP without sign-in); a claim lapses after 5 minutes | A second live run while the first is still running is refused (409) before today's counter is taken |
 | Live runs | `DAILY_LIVE_RUN_LIMIT`, an atomic D1 counter | 20 per UTC day | Refused (429); the monitor shows `LIVE_CAP` |
 | Per run | `RUN_SPEND_CAP_USD`, below B's and A's own `max_usd` of 2 | $0.50 | The harness stops the run (`budget_stop`) |
-| Per month | `MONTHLY_SPEND_CAP_USD` | $25 of live spend, Clef's included | Refused when this month's live spend plus one run's cap, plus, for a B run while Clef is on, Clef's largest possible call (about $0.016), would pass $25 |
+| Per month | `MONTHLY_SPEND_CAP_USD`, over the shared spend ledger (section "Spend ledger") | $25 of live and sandbox spend, Clef's included | Refused (429) when this month's ledger total plus one run's cap, plus, for a B run while Clef is on, Clef's largest possible call (about $0.016), would pass $25. The check and the reservation are one statement. A ledger that cannot be read refuses (503) |
 | Clef per call | `CLEF_TIMEOUT_MS` in `src/worker/clef.ts` | 20 s | A Clef call with no answer by then is recorded as a timeout and charged at the request's estimated size; B is never held for it |
 | Deal sandbox | `SANDBOX` (kill switch), `SANDBOX_RUN_CAP_USD`, `SANDBOX_DAILY_LIMIT`, `SANDBOX_VISITOR_DAILY_LIMIT`, counters in the sandbox database | on for the demo; $0.25 a run, 10 a UTC day, 5 per email | Same gate, lock, monthly cap and one-run-at-a-time claim as live runs; see docs/deal-sandbox.md |
 | Sign-in | `SIGNIN_URL` and the `SIGNIN_SECRET` secret on both Workers | a 12-hour session | Without a session, decisions and live runs are refused (401); until both are set, they are refused with 503 |
 | Visitor decisions | `DAILY_VISITOR_WRITE_LIMIT` per signed-in email, and `DAILY_DEMO_WRITE_LIMIT` demo-wide, atomic D1 counters (decisions, overrides and resets each take one) | 200 per email and 5000 in total per UTC day | Further approvals, overrides and resets are refused |
-| Decision and live-run posts | `DECISION_RATE_LIMIT` binding, per signed-in email | 30 a minute | Refused (429) |
+| Decision and live-run posts | `DECISION_RATE_LIMIT` binding, per signed-in email | 30 a minute | Refused (429). On the routes that spend money (`POST /live/run`, `POST /sandbox/run`) a binding error refuses too (503); decisions, previews and pins fail open on a binding error, since they spend nothing |
 | Queue pages | `PAGE_RATE_LIMIT` binding, per hashed client IP, on `/approvals`, `/review` and `/b/queue` | 120 a minute | Refused (429) |
 | Outer limit | the Anthropic workspace limit (step 1.4) | your choice | Holds whatever the Worker does |
 
 With these defaults the worst case is 20 runs at $0.50, so $10 a day, and about $25 a month (see Concurrency below). One deal has cost about $0.06 for B and $0.01 to $0.03 for A so far. The visible-test runs cost $1.73 to $1.76 (B) and $0.49 to $0.76 (A) for 30 deals.
 
 More details:
-- **Recorded runs do not count.** The monthly cap counts only live runs (`runs.mode = 'live'`) and Clef's live calls (`clef_labels`), so the seeded runs never use it up. The monitor's "Spend this month" tile adds up every model call in the table by its timestamp. In November 2026 it therefore also shows the recorded runs, about $9.
-- **Concurrency.** The daily run counter is atomic. The monthly check is not: two runs that start at the same moment can each pass it. The overshoot is at most one run's cap per run in flight.
+- **Recorded runs do not count.** The monthly cap reads the shared spend ledger, which only gated runs (live and sandbox), Clef's calls and scripts write to, so the seeded runs never use it up. The monitor's "Spend this month" tile adds up every model call in the table by its timestamp. In November 2026 it therefore also shows the recorded runs, about $9.
+- **Concurrency.** The daily run counter is atomic, and so is the monthly check: each run reserves its cap in the spend ledger with one conditional insert, so two runs that start at the same moment cannot both pass a cap only one of them fits under. (Before the ledger, the monthly check was a read followed by the run, and two runs could each pass it.)
 - **Cloudflare plan.** The demo runs on the Workers Paid plan ($5 a month), which allows 30 s of CPU per request.
   - The largest pages, such as a 1,300-event trace, can pass the free plan's 10 ms of CPU per request; on the free plan they may return error 1102.
   - The free plan's daily limits (100,000 Worker requests; 5 million D1 rows read and 100,000 written) would also fit the demo's traffic.
   - The seed writes about 25,000 rows, plus index and FTS writes, once.
 - **Clef on a live run.** Clef runs only beside live B runs; A runs (`proto-a`, `proto-a-haiku`) make no Clef call and reserve nothing for it. Clef (`@cf/cloudflare/clef` on Workers AI, through the `[env.demo.ai]` binding) starts with B and labels the deal with the frozen design in `docs/evaluation/clef-triage.md`: one call of about 7,000 input tokens, about $0.002. Its row in `clef_labels` is written when the prototype ends, or in the background if Clef is still running then, so a Clef failure or a slow answer never fails or delays B's run. Workers AI is billed to the Cloudflare account, outside the Anthropic workspace limit.
 - **Which prototype runs live.** `LIVE_PROTOTYPE` sets only the form's default, `proto-b`. The form also offers `proto-a` and `proto-a-haiku`. `LIVE_B_ENABLED = "false"` takes `proto-b` off the form and the gate; the default then falls back to `proto-a`. Every choice goes through the same gate and caps.
+
+## Spend ledger
+
+One table, `spend_ledger` (`migrations/0009_spend_ledger.sql`, `src/obs/spend-ledger.ts`), records the spend of every entry point that can call a model:
+
+| Writer | Source | Where |
+|---|---|---|
+| Live runs (`POST /live/run`) | `live` | the main database (`DB`) |
+| Deal-sandbox runs (`POST /sandbox/run`) | `sandbox` | the main database too, although the runs themselves are recorded in `SANDBOX_DB` |
+| Clef's shadow call beside a live B run | part of the live run's reservation | the main database |
+| `npm run agent` and the reflection build, with a real model | `script` | the local D1 that `wrangler dev` serves (`.wrangler/`) |
+
+How it is used:
+- **Reserve, then settle.** Before a run starts, the gate reserves the run's cap (plus Clef's largest call, when the run asks Clef), only if this month's ledger total plus the reservation stays within `MONTHLY_SPEND_CAP_USD`. When the run ends, it settles at its real cost. A refusal after the reservation (another run in progress, the daily limit) gives it back. A run that never settles, for example a Worker stopped mid-run, keeps its whole reservation, so the ledger over-counts rather than under-counts.
+- **Fail closed.** A ledger that cannot be read, a missing table included, refuses the run (503 on the Worker; exit 3 for scripts). Nothing treats an error as zero spend. Amounts that are not finite numbers are refused.
+- **Append-only.** Triggers refuse `UPDATE` and `DELETE`, as for `audit_log` and `decisions`.
+- **Scripts.** `npm run agent` with a real model reserves the run's `max_usd` and settles at the end. It refuses when the local ledger cannot be read (run `npm run db:migrate` first) and, when `--monthly-cap-usd` or `CLARITY_MONTHLY_CAP_USD` is set, when the month's total plus the run's cap would pass it. Scripts never write the deployed databases; their ledger is the local one, which local live and sandbox runs share.
+
+**Before the next redeploy of the demo** (not before the author approves it):
+1. Apply `0009` to both databases: `npx wrangler d1 migrations apply clarity-demo --env demo --remote` and `npx wrangler d1 migrations apply clarity-sandbox --env demo --remote`.
+2. The migration backfills the main database's ledger with the spend it already recorded for live runs and Clef. The sandbox's spend recorded before the migration is not moved: its rows land in the sandbox database's own ledger, which nobody reads. A redeploy mid-month therefore leaves that month's earlier sandbox spend (at most $2.50 a day at the demo's caps) out of the cap. Redeploy on the first of a month, or rely on the provider-side limit (step 1.4) for that month.
+3. To read the ledger: `npx wrangler d1 execute clarity-demo --env demo --remote --command "SELECT source, ROUND(SUM(cost_usd), 4) AS usd FROM spend_ledger WHERE ts >= strftime('%Y-%m-01T00:00:00.000Z', 'now') GROUP BY source"`.
+
+## Preview environment
+
+The revamp is deployed, when the author decides to, to a **separate preview Worker**, `clarity-takehome-preview`, defined under `[env.preview]` in `wrangler.toml`. It has its own main and sandbox D1 databases (`clarity-preview`, `clarity-preview-sandbox`), its own page cache, its own rate-limit namespaces, its own sign-in Worker and Access application, and its own secrets. It shares nothing with the demo, which stays at its deployed commit until the author approves a redeploy. Workers version uploads and preview URLs are not used for this, because they share the demo's bindings, its D1 database included.
+
+`[env.preview]` starts safe: every resource id is a placeholder (marked `PLACEHOLDER`), so a deploy fails before anything is created; `LIVE_RUNS` and `SANDBOX` are `"off"`; the Turnstile site key and the Access AUD are `FILL-IN` values, which keep live runs and sign-in off; and the caps are lower than the demo's (5 live runs a day, $5 a month).
+
+Nothing in this section has been run. These are the author's steps, in the author's Cloudflare and Anthropic accounts, from a shell logged in with `npx wrangler login`:
+
+1. **A model key for the preview.** In the Anthropic Console, create a workspace for the preview, give it a low monthly spend limit (for example $5), and create a key in it. Never reuse the demo's key.
+2. **Databases and cache.** Run these and put each printed id in place of its placeholder under `[env.preview]`:
+   ```
+   npx wrangler d1 create clarity-preview
+   npx wrangler d1 create clarity-preview-sandbox
+   npx wrangler kv namespace create PAGE_CACHE --env preview
+   ```
+3. **Migrate and seed.**
+   ```
+   npx wrangler d1 migrations apply clarity-preview --env preview --remote
+   npx wrangler d1 migrations apply clarity-preview-sandbox --env preview --remote
+   npm run demo:seed -- --out .wrangler/demo-seed.sql
+   npx wrangler d1 execute clarity-preview --env preview --remote --file .wrangler/demo-seed.sql
+   ```
+   Check the seed as in step 2.6, with `clarity-preview` and `--env preview`.
+4. **Sign-in.** Deploy the preview's sign-in Worker: `npx wrangler deploy --config wrangler.signin.toml --env preview`. In Cloudflare Zero Trust, create a second **Workers** Access application with destination `clarity-takehome-signin-preview` and an **Allow** policy (One-time PIN, or only the author's email). Put its AUD tag in `ACCESS_AUD` under `[env.preview.vars]` in `wrangler.signin.toml`. `MAIN_ORIGIN` there already names the preview Worker, so passes go only to the preview, never to the demo.
+5. **Turnstile.** Create a widget for the preview's hostname (or add `clarity-takehome-preview.enpingsu555.workers.dev` to a widget) and put its site key in `TURNSTILE_SITE_KEY` under `[env.preview.vars]`.
+6. **Deploy.** `npx wrangler deploy --env preview --var GIT_SHA:$(git rev-parse HEAD)`, and redeploy the sign-in Worker after setting its vars. The preview now serves replay only.
+7. **Secrets**, the preview's own values, typed only into wrangler's hidden prompts:
+   ```
+   npx wrangler secret put DEMO_PASSCODE --env preview
+   npx wrangler secret put TURNSTILE_SECRET --env preview
+   npx wrangler secret put ANTHROPIC_API_KEY --env preview        # the key from step 1
+   npx wrangler secret put SIGNIN_SECRET --env preview
+   npx wrangler secret put SIGNIN_SECRET --config wrangler.signin.toml --env preview   # the same value
+   ```
+8. **Live runs on, when wanted.** Set `LIVE_RUNS = "on"` under `[env.preview.vars]` and redeploy. Run the smoke tests in sections 3, 5 and 6 with `BASE=https://clarity-takehome-preview.enpingsu555.workers.dev`.
+
+To take the preview down: `npx wrangler delete --env preview`, `npx wrangler delete --config wrangler.signin.toml --env preview`, then delete its two databases and its KV namespace. None of this touches the demo.
 
 ## Deal sandbox
 

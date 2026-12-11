@@ -19,15 +19,20 @@
  * already spent N dollars, and caps this run's spend at what is left.
  * --mock-model runs any model prototype against A's recorded-shape mock client (no API
  * calls); the run's system is "<system>-mock" so it is never scored as the real column.
- * Each run's cost is appended to runs/cost-ledger.jsonl.
+ * A run that calls a real model reserves its spend cap in the shared spend ledger (the local D1
+ * table spend_ledger, scripts/lib/spend-ledger.ts) before it starts and settles at its real cost
+ * when it ends. It refuses to start when the ledger cannot be read (run `npm run db:migrate`), or
+ * when this month's ledger total plus the run's cap would pass --monthly-cap-usd (else
+ * CLARITY_MONTHLY_CAP_USD; with neither, no cap, but the run is still written to the ledger).
+ * This replaces runs/cost-ledger.jsonl.
  *
  * Realism tests (docs/evaluation/realism.md) run a modified copy of the world kept
  * outside the repo: --world-dir <dir> loads that world instead of data/world, --split
  * still picks the entities, --split-name labels the run (so it is never scored as the
- * clean split), and --runs-dir writes the bundle, the cost ledger and the
+ * clean split), and --runs-dir writes the bundle and the
  * --max-total-usd accounting outside the repo. All three are required together.
  */
-import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join, resolve, sep } from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
 import { runPrototype } from "../src/harness/harness.js";
@@ -44,11 +49,15 @@ import { withLocalD1 } from "./lib/d1.js";
 import { AlreadyRan, preregister } from "./lib/holdout.js";
 import { apiKeyFromEnvFile } from "./lib/env-file.js";
 import { mockMessagesClient } from "../src/prototypes/proto-a/mock-client.js";
+import { DEFAULT_LIMITS } from "../src/obs/budget.js";
+import { openScriptLedger, scriptCapUsd, type ScriptLedger } from "./lib/spend-ledger.js";
 
 const { flags } = parseArgs();
 let maxTotalUsd: number | null;
+let monthlyCapUsd: number;
 try {
   maxTotalUsd = parseMaxTotalUsd(flags["max-total-usd"]);
+  monthlyCapUsd = scriptCapUsd(flags["monthly-cap-usd"]);
 } catch (e) {
   console.error((e as Error).message);
   process.exit(2);
@@ -119,6 +128,10 @@ else if (p.model !== "none") {
   if (apiKey) client = new Anthropic({ apiKey });
   else console.error(envFile ? `no ANTHROPIC_API_KEY in CLARITY_ENV_FILE (${existsSync(envFile) ? "the file has no key" : "file missing"}); model calls will fail and entities show as not reviewed` : "ANTHROPIC_API_KEY is not set; model calls will fail and entities show as not reviewed");
 }
+// Only a real model client spends money; scripted and mock clients never touch the ledger.
+const paid = Boolean(client) && !p.model.startsWith("mock-") && !flags["mock-model"];
+let ledger: ScriptLedger | null = null;
+if (paid) ledger = await openScriptLedger(monthlyCapUsd);
 const spentSoFar = () => listBundles(RUNS_DIR).map((d) => { try { return JSON.parse(readFileSync(`${d}/run.json`, "utf8")); } catch { return null; } })
   .filter((r) => r && r.prototype === p.id).reduce((acc, r) => acc + Number(r.totals?.cost_usd ?? 0), 0);
 /** Logged spend of every earlier run in the prototype's spend group (from the run bundles). */
@@ -156,9 +169,11 @@ for (let i = 0; i < repeat; i++) {
     if (left < (p.budget?.max_usd ?? Infinity)) proto = { ...p, budget: { ...p.budget, max_usd: left } };
   }
   const sink = new BundleSink(RUNS_DIR);
+  const reservation = ledger ? await ledger.reserve(`${proto.id}:${split}:repeat-${i + 1}`, proto.budget?.max_usd ?? DEFAULT_LIMITS.max_usd) : null;
+  // A run that throws keeps its whole reservation: its real cost is not known.
   const run = await runPrototype(proto, { world, recorder: new Recorder({ sinks: [sink] }), entities, split: typeof flags["split-name"] === "string" && worldDir ? flags["split-name"] : split, git_sha: sha, client, repeat: i + 1, preregistration });
   const s = run.stats;
-  mkdirSync(RUNS_DIR, { recursive: true });
-  appendFileSync(join(RUNS_DIR, "cost-ledger.jsonl"), `${JSON.stringify({ ts: new Date().toISOString(), run_id: run.run_id, system: proto.system, prototype: proto.id, model: proto.model, split: worldDir ? String(flags["split-name"]) : split, cost_usd: Math.round(s.cost_usd * 1e6) / 1e6, model_calls: s.model_calls, input_tokens: s.input_tokens, output_tokens: s.output_tokens })}\n`);
+  if (ledger && reservation) await ledger.settle(reservation, s.cost_usd);
   console.log(`${p.system} ${run.run_id}: ${s.entities} entities, ${s.findings} findings, ${s.drafts} drafts, ${s.tool_calls} tool calls (${s.denied_tool_calls} denied), ${s.model_calls} model calls, $${s.cost_usd.toFixed(4)} -> ${sink.bundleDir}`);
 }
+await ledger?.close();

@@ -10,6 +10,7 @@ import type { Db } from "../src/obs/db.js";
 import { MockModelClient } from "../src/prototypes/proto-b/mock-client.js";
 import { handle, type Env } from "../src/worker/index.js";
 import { DEMO_B_RUN_ID, liveSpendSince, type LiveDeps, type WaitUntil } from "../src/worker/live.js";
+import { ledgerSpendSince } from "../src/obs/spend-ledger.js";
 import { CLEF_MAX_CALL_USD, CLEF_MODEL, clefEnabled, clefForRun, clefSpendSince, clefInboundIds, clefRequest, parseClefAnswer, replayClef, runClef, type ClefAi } from "../src/worker/clef.js";
 import { REPO_ROOT } from "../src/world/load-node.js";
 import { bundledWorld } from "../src/world/bundled.js";
@@ -194,9 +195,13 @@ describe("live run: Clef in parallel with B, never gating it", () => {
     const id = runIdOf(r);
     expect(await clefRow(db, id)).toBeNull();
     expect(ctx.pending).toHaveLength(1);
+    // until Clef answers, the spend ledger holds its whole reserve
+    const bCost = (await db.prepare("SELECT COALESCE(SUM(cost_usd), 0) AS usd FROM model_calls WHERE run_id = ?").bind(id).first<{ usd: number }>())!.usd;
+    expect(await ledgerSpendSince(db, "2000-01-01T00:00:00.000Z")).toBeCloseTo(bCost + CLEF_MAX_CALL_USD, 6);
     answer(null);
     await Promise.all(ctx.pending);
     expect(await clefRow(db, id)).toMatchObject({ status: "ok", input_tokens: 7000 });
+    expect(await ledgerSpendSince(db, "2000-01-01T00:00:00.000Z")).toBeCloseTo(bCost + 0.00168, 6);
   });
 
   it("CLEF_ENABLED = \"false\" makes no Clef call and records nothing; B runs as before", async () => {
@@ -217,6 +222,8 @@ describe("live run: Clef in parallel with B, never gating it", () => {
     const id = runIdOf(r);
     const bSpend = (await db.prepare("SELECT COALESCE(SUM(cost_usd), 0) AS usd FROM model_calls WHERE run_id = ?").bind(id).first<{ usd: number }>())!.usd;
     expect(await liveSpendSince(db, "2000-01-01T00:00:00.000Z")).toBeCloseTo(bSpend + 0.012, 10);
+    // the shared spend ledger holds the same total: the run's and Clef's reservations, each settled at its real cost
+    expect(await ledgerSpendSince(db, "2000-01-01T00:00:00.000Z")).toBeCloseTo(bSpend + 0.012, 6);
 
     // A cap that fits one run's cap but not Clef's reserve on top of it: refused with Clef on, allowed with it off.
     const fresh = await seeded();

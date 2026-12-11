@@ -6,3 +6,16 @@ workers_dev = true
 [vars]
 ACCESS_AUD = "3144c83b90ec61a4cdf87da6e1090dd1be7109e2404df4f90f8104ce4e462650"
 # Set SIGNIN_SECRET with `wrangler secret put SIGNIN_SECRET --config wrangler.signin.toml`.
+
+# The preview's own sign-in Worker (clarity-takehome-signin-preview), for the [env.preview] main
+# Worker in wrangler.toml: its own Access application (its AUD tag below) and its own SIGNIN_SECRET.
+# Deploy with `--config wrangler.signin.toml --env preview` (docs/deploy.md, "Preview environment").
+[env.preview]
+workers_dev = true
+
+[env.preview.vars]
+# PLACEHOLDER: the Audience (AUD) tag of the preview's Access application. A FILL-IN value refuses every sign-in (503).
+ACCESS_AUD = "FILL-IN-preview-access-aud"
+MAIN_ORIGIN = "https://clarity-takehome-preview.enpingsu555.workers.dev"
+# Set SIGNIN_SECRET with `wrangler secret put SIGNIN_SECRET --config wrangler.signin.toml --env preview`.
+

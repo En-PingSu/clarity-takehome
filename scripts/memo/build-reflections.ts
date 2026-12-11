@@ -21,10 +21,11 @@
  *   5  cross-clause synthesis: converging clues and parallel properties (per policy), code check
  * The generator sees only the policies: never deals, answer keys or test sets.
  * Output: data/reflections/<version>/reflections.json (reflections with source clause ids,
- * counts and cost). Cost is also appended to runs/cost-ledger.jsonl.
+ * counts and cost). The build reserves --max-usd in the shared spend ledger (scripts/lib/spend-ledger.ts)
+ * before its first call and settles it at its real cost at the end.
  */
 import { createHash } from "node:crypto";
-import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
 import { costUsd, normalizeUsage } from "../../src/obs/pricing.js";
@@ -32,7 +33,8 @@ import { checkReflection, REFLECTIONS_VERSION, type Reflection, type ReflectionF
 import { loadReflections, reflectionsPath } from "../../src/prototypes/proto-b/reflections-file.js";
 import { loadWorld } from "../../src/world/load-node.js";
 import type { IssuerPolicy } from "../../src/world/types.js";
-import { RUNS_DIR, parseArgs } from "../lib/common.js";
+import { parseArgs } from "../lib/common.js";
+import { openScriptLedger, scriptCapUsd } from "../lib/spend-ledger.js";
 import { apiKeyFromEnvFile } from "../lib/env-file.js";
 
 const { flags } = parseArgs();
@@ -45,6 +47,9 @@ const policies = world.data.policies.filter((p) => !only || only.has(p.issuer_id
 const apiKey = apiKeyFromEnvFile();
 if (!apiKey) { console.error("no ANTHROPIC_API_KEY in the file named by CLARITY_ENV_FILE"); process.exit(2); }
 const client = new Anthropic({ apiKey });
+// The build's whole --max-usd is reserved in the shared spend ledger before the first call and settled at the end.
+const ledger = await openScriptLedger(scriptCapUsd(flags["monthly-cap-usd"]));
+const reservation = await ledger.reserve(`memo-build-${only ? "partial" : "full"}`, MAX_USD);
 
 // ---- prompts --------------------------------------------------------------------------
 
@@ -253,7 +258,7 @@ else if (only) {
 if (rawDir) writeFileSync(join(rawDir, `summary-${only ? "partial" : "full"}.json`), JSON.stringify({ ...out, failures: failuresOut }, null, 1));
 kept = reflections.length;
 } finally {
-  mkdirSync(RUNS_DIR, { recursive: true });
-  appendFileSync(join(RUNS_DIR, "cost-ledger.jsonl"), `${JSON.stringify({ ts: new Date().toISOString(), run_id: `memo-build-${only ? "partial" : "full"}`, system: "memo-build", prototype: "build-reflections", model: MODEL, split: "policies", cost_usd: Math.round(spend.usd * 1e6) / 1e6, model_calls: spend.calls, input_tokens: spend.input_tokens, output_tokens: spend.output_tokens })}\n`);
+  await ledger.settle(reservation, spend.usd);
+  await ledger.close();
   console.log(`${kept === null ? "build stopped" : `${kept} reflections`}; ${spend.calls} calls; $${spend.usd.toFixed(4)}; ${Math.round((Date.now() - started) / 1000)} s`);
 }

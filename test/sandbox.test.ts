@@ -8,6 +8,7 @@
 import { describe, expect, it } from "vitest";
 import type Anthropic from "@anthropic-ai/sdk";
 import { dailyCount } from "../src/obs/budget.js";
+import { ledgerSpendSince, recordSpend } from "../src/obs/spend-ledger.js";
 import type { Db } from "../src/obs/db.js";
 import type { MessagesClient } from "../src/obs/model.js";
 import { MockModelClient } from "../src/prototypes/proto-b/mock-client.js";
@@ -432,23 +433,29 @@ describe("sandbox run: the gate", () => {
     expect(d.calls.model).toEqual([]);
   });
 
-  it("counts both databases toward the monthly cap (429)", async () => {
+  it("counts sandbox and live runs in one spend ledger, in the main database (429)", async () => {
     const { main, sbx, env, cookie } = await setup({ MONTHLY_SPEND_CAP_USD: "25" });
-    const now = new Date().toISOString();
-    await sbx.prepare("INSERT INTO runs (run_id, trace_id, system, prototype, mode, trigger, as_of, git_sha, prompt_version, data_version, model, started_at, status) VALUES ('run-sbx-old', 't', 'B', 'proto-b', 'live', 'http', 'x', 'x', 'x', 'x', 'x', ?, 'ok')").bind(now).run();
-    await sbx.prepare("INSERT INTO model_calls (span_id, parent_span_id, run_id, ts, request_model, cost_usd) VALUES ('s1', 'p', 'run-sbx-old', ?, 'claude-sonnet-5-5', 24.9)").bind(now).run();
     const d = depsFor(sbx);
+    // a sandbox run reserves and settles in the main database's ledger, never in SANDBOX_DB
+    const ok = await handle(post("/sandbox/run", runFields("4"), cookie), env, d.deps);
+    expect(ok.status).toBe(303);
+    const rows = (await main.prepare("SELECT source, kind FROM spend_ledger ORDER BY id").all<{ source: string; kind: string }>()).results;
+    expect(rows).toEqual([{ source: "sandbox", kind: "reserve" }, { source: "sandbox", kind: "settle" }]);
+    expect((await sbx.prepare("SELECT COUNT(*) AS n FROM spend_ledger").first<{ n: number }>())!.n).toBe(0);
+    const sbxCost = (await sbx.prepare("SELECT COALESCE(SUM(cost_usd), 0) AS usd FROM model_calls").first<{ usd: number }>())!.usd;
+    expect(await ledgerSpendSince(main, "2000-01-01T00:00:00.000Z")).toBeCloseTo(sbxCost, 6);
+    // with the month nearly spent, both routes refuse before any model call
+    await recordSpend(main, { source: "script", ref: "run-script", cost_usd: 24.9 - sbxCost });
+    const calls = d.calls.model.length;
     const r = await handle(post("/sandbox/run", runFields("4"), cookie), env, d.deps);
     expect(r.status).toBe(429);
     expect(await r.text()).toMatch(/monthly cap/);
-    // a live run is refused too: its gate sums the sandbox's spend
     const live = await handle(post("/live/run", { deal: "D-002", passcode: "pass phrase", "cf-turnstile-response": "t" }, cookie), env, d.deps);
     expect(live.status).toBe(429);
     expect(await live.text()).toMatch(/\$24\.90/);
-    expect(d.calls.model).toEqual([]);
+    expect(d.calls.model).toHaveLength(calls);
     // the live page's meter shows the same sum
     expect(await (await handle(get("/live", cookie), env, d.deps)).text()).toContain("$24.9000 of $25");
-    void main;
   });
 
   it("treats an unmigrated SANDBOX_DB as no spend: /live renders and a live run passes the monthly cap while the sandbox is off", async () => {
@@ -467,15 +474,17 @@ describe("sandbox run: the gate", () => {
     expect(keys).toEqual(["sk-test"]);
   });
 
-  it("refuses a live or sandbox run, with no model client, when SANDBOX_DB fails with any other error", async () => {
+  it("refuses a live or sandbox run, with no model client, when the main database's spend ledger cannot be read", async () => {
     const main = await seededMain();
-    const broken = { prepare: () => { throw new Error("D1_ERROR: Network connection lost."); }, batch: async () => { throw new Error("D1_ERROR: Network connection lost."); }, exec: async () => { throw new Error("D1_ERROR: Network connection lost."); } } as unknown as Db;
-    const env = envFor(main, broken, { SANDBOX: "off" });
-    const cookie = await cookieFor("ana@example.test");
-    const d = depsFor(freshDb());
-    const r = await handle(post("/live/run", { deal: "D-002", passcode: "pass phrase", "cf-turnstile-response": "t" }, cookie), env, d.deps);
+    await main.exec("DROP TRIGGER spend_ledger_no_delete; DROP TABLE spend_ledger;");
+    const { sbx, env, cookie } = await setup();
+    const brokenEnv = { ...env, DB: main };
+    const d = depsFor(sbx);
+    const r = await handle(post("/live/run", { deal: "D-002", passcode: "pass phrase", "cf-turnstile-response": "t" }, cookie), brokenEnv, d.deps);
     expect(r.status).toBe(503);
     expect(await r.text()).toMatch(/live spend could not be read/);
+    const s = await handle(post("/sandbox/run", runFields("4"), cookie), brokenEnv, d.deps);
+    expect(s.status).toBe(503);
     expect(d.calls.model).toEqual([]);
     expect(await dailyCount(main, LIVE_COUNTER)).toBe(0);
   });
@@ -635,5 +644,21 @@ describe("sandbox config", () => {
     const sandbox = demo.d1_databases.find((d) => d.binding === "SANDBOX_DB")!;
     expect(sandbox.database_id).not.toBe(main.database_id);
     expect(sandbox.database_name).not.toBe(main.database_name);
+  });
+});
+
+describe("sandbox run: rate limit", () => {
+  it("fails closed for a sandbox run (503, no model call) and stays open for a preview, which spends nothing", async () => {
+    const main = await seededMain();
+    const sbx = freshDb();
+    const env = envFor(main, sbx, { DECISION_RATE_LIMIT: { limit: async () => { throw new Error("rate limiter unavailable"); } } });
+    const cookie = await cookieFor("ana@example.test");
+    const d = depsFor(sbx);
+    const r = await handle(post("/sandbox/run", runFields("4"), cookie), env, d.deps);
+    expect(r.status).toBe(503);
+    expect(await r.text()).toMatch(/request limit could not be checked/);
+    expect(d.calls).toEqual({ fetch: 0, model: [] });
+    const preview = await handle(post("/sandbox/preview", runFields("4"), cookie), env, d.deps);
+    expect(preview.status).toBe(200);
   });
 });

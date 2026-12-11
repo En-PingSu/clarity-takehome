@@ -1,9 +1,13 @@
-# Two configurations in one file:
+# Three configurations in one file:
 #   - top level: local development (`npm run dev`, `--local`), with a placeholder D1 id;
 #   - [env.demo]: the deployed demo (`--env demo`), a separate Worker
 #     (clarity-takehome-demo) with its own remote D1 database. Runbook: docs/deploy.md.
-# Wrangler does not inherit bindings or vars into an environment, so [env.demo] repeats
-# everything it needs; changing a top-level var never changes the demo.
+#   - [env.preview]: the revamp's preview (`--env preview`), a third Worker
+#     (clarity-takehome-preview) with its own D1 databases, page cache, rate-limit namespaces,
+#     sign-in and secrets. It shares nothing with the demo. Its ids are placeholders until the
+#     author creates the resources (docs/deploy.md, "Preview environment").
+# Wrangler does not inherit bindings or vars into an environment, so each environment repeats
+# everything it needs; changing a top-level var never changes the demo or the preview.
 name = "clarity-takehome"
 main = "src/worker/index.ts"
 compatibility_date = "2026-11-01"
@@ -143,5 +147,94 @@ namespace_id = "41001"
 name = "PAGE_RATE_LIMIT"
 namespace_id = "41002"
   [env.demo.ratelimits.simple]
+  limit = 120
+  period = 60
+
+# ---- [env.preview]: the revamp's preview Worker ------------------------------------------------
+# Every id below marked PLACEHOLDER is replaced by the author after creating the resource in their
+# account (docs/deploy.md, "Preview environment"). With a placeholder id, a deploy fails before
+# anything is created or changed; nothing here can reach the demo's databases or cache.
+[env.preview]
+account_id = "56f040327d270360d070c9ee8b3c39a1"
+workers_dev = true
+preview_urls = false
+
+[env.preview.observability]
+enabled = true
+head_sampling_rate = 1.0
+
+[env.preview.observability.logs]
+enabled = true
+
+[env.preview.observability.traces]
+enabled = true
+head_sampling_rate = 1.0
+
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "clarity-preview"
+# PLACEHOLDER: replace with the id `npx wrangler d1 create clarity-preview` prints.
+database_id = "00000000-0000-0000-0000-00000000p001"
+migrations_dir = "migrations"
+
+[[env.preview.d1_databases]]
+binding = "SANDBOX_DB"
+database_name = "clarity-preview-sandbox"
+# PLACEHOLDER: replace with the id `npx wrangler d1 create clarity-preview-sandbox` prints.
+database_id = "00000000-0000-0000-0000-00000000p002"
+migrations_dir = "migrations"
+
+# PLACEHOLDER: replace with the id `npx wrangler kv namespace create PAGE_CACHE --env preview` prints.
+[[env.preview.kv_namespaces]]
+binding = "PAGE_CACHE"
+id = "00000000000000000000000000preview"
+
+[env.preview.version_metadata]
+binding = "CF_VERSION_METADATA"
+
+[env.preview.vars]
+DEMO_MODE = "1"
+# Live runs start off on the preview: the author turns them on after setting the preview's own
+# secrets, including a model key with a provider-side spend limit (docs/deploy.md, "Preview environment").
+LIVE_RUNS = "off"
+LIVE_PROTOTYPE = "proto-b"
+LIVE_B_ENABLED = "true"
+CLEF_ENABLED = "true"
+# PLACEHOLDER: the public site key of a Turnstile widget for the preview's hostname. A FILL-IN value keeps live runs off.
+TURNSTILE_SITE_KEY = "FILL-IN-preview-turnstile-site-key"
+# Lower caps than the demo: the preview is for the author's own checks.
+DAILY_LIVE_RUN_LIMIT = "5"
+MONTHLY_SPEND_CAP_USD = "5"
+RUN_SPEND_CAP_USD = "0.50"
+LIVE_AUTH_FAIL_LIMIT = "10"
+DAILY_VISITOR_WRITE_LIMIT = "200"
+DAILY_DEMO_WRITE_LIMIT = "1000"
+LATENCY_P95_BUDGET_MS = "60000"
+SANDBOX = "off"
+SANDBOX_RUN_CAP_USD = "0.25"
+SANDBOX_DAILY_LIMIT = "5"
+SANDBOX_VISITOR_DAILY_LIMIT = "5"
+# PLACEHOLDER: the preview's own sign-in Worker (wrangler.signin.toml, [env.preview]). Until it and
+# SIGNIN_SECRET are set, decisions and live runs on the preview fail closed.
+SIGNIN_URL = "https://clarity-takehome-signin-preview.enpingsu555.workers.dev"
+AI_GATEWAY_URL = ""
+# Secrets, the preview's own (set with `wrangler secret put <NAME> --env preview`; never the demo's values):
+#   DEMO_PASSCODE, TURNSTILE_SECRET, ANTHROPIC_API_KEY, SIGNIN_SECRET
+
+[env.preview.ai]
+binding = "AI"
+
+# Own rate-limit namespaces, so the preview's traffic never counts against the demo's.
+[[env.preview.ratelimits]]
+name = "DECISION_RATE_LIMIT"
+namespace_id = "41003"
+  [env.preview.ratelimits.simple]
+  limit = 30
+  period = 60
+
+[[env.preview.ratelimits]]
+name = "PAGE_RATE_LIMIT"
+namespace_id = "41004"
+  [env.preview.ratelimits.simple]
   limit = 120
   period = 60

@@ -14,6 +14,7 @@ import { AUTH_FAIL_COUNTER, LIVE_COUNTER, LIVE_INFLIGHT_DAY, LIVE_INFLIGHT_TIMEO
 import { mockMessagesClient } from "../src/prototypes/proto-a/mock-client.js";
 import { DEMO_RUNS, DEMO_SCORECARDS, assertSeedSource, buildSeedDb, guardSql, seedSql } from "../scripts/lib/demo-seed.js";
 import { dailyCount } from "../src/obs/budget.js";
+import { ledgerSpendSince, recordSpend } from "../src/obs/spend-ledger.js";
 import { freshDb } from "./helpers.js";
 
 const SMALL = DEMO_RUNS.filter((r) => /5fbc75|80a548|5bd3dc|b73d7f/.test(r.path)); // baseline, B b-v4, C, holdout B
@@ -284,19 +285,52 @@ describe("live-run gate", () => {
     expect(await third.text()).toMatch(/live runs are used up/);
     expect(calls.model).toHaveLength(0);
 
+    // The monthly cap reads the shared spend ledger (src/obs/spend-ledger.ts), not the run tables.
     const db2 = freshDb();
-    const now = new Date().toISOString();
-    await db2.prepare("INSERT INTO runs (run_id, trace_id, system, prototype, mode, trigger, as_of, git_sha, prompt_version, data_version, model, started_at, status) VALUES ('run-live-old', 't', 'A', 'proto-a', 'live', 'http', 'x', 'x', 'x', 'x', 'x', ?, 'ok')").bind(now).run();
-    await db2.prepare("INSERT INTO model_calls (span_id, parent_span_id, run_id, ts, request_model, cost_usd) VALUES ('s1', 'p', 'run-live-old', ?, 'claude-sonnet-5-5', 24.8)").bind(now).run();
-    await db2.prepare("INSERT INTO runs (run_id, trace_id, system, prototype, mode, trigger, as_of, git_sha, prompt_version, data_version, model, started_at, status) VALUES ('run-eval-old', 't', 'B', 'proto-b', 'eval', 'cli', 'x', 'x', 'x', 'x', 'x', ?, 'ok')").bind(now).run();
+    await recordSpend(db2, { source: "live", ref: "run-live-old", cost_usd: 24.8 });
     ({ deps, calls } = spyDeps());
     const capped = await handle(post(good), liveEnv(db2), deps);
     expect(capped.status).toBe(429);
     expect(await capped.text()).toMatch(/monthly cap/);
     expect(calls.model).toHaveLength(0);
-    // recorded (eval) spend never counts toward the live cap
-    await db2.prepare("UPDATE model_calls SET run_id = 'run-eval-old'").run();
-    expect((await handle(post(good), liveEnv(db2), spyDeps().deps)).status).toBe(303);
+    // the refused run reserved nothing
+    expect(await ledgerSpendSince(db2, "2000-01-01T00:00:00.000Z")).toBeCloseTo(24.8, 6);
+    // spend from an earlier month never counts toward this month's cap
+    const db3 = freshDb();
+    await recordSpend(db3, { source: "live", ref: "run-live-older", cost_usd: 24.8, now: new Date("2000-01-15T00:00:00Z") });
+    expect((await handle(post(good), liveEnv(db3), spyDeps().deps)).status).toBe(303);
+  });
+
+  it("writes each live run to the spend ledger: a reservation at the run's cap, settled at its real cost", async () => {
+    const db = freshDb();
+    const r = await handle(post(good), liveEnv(db), spyDeps().deps);
+    expect(r.status).toBe(303);
+    const runId = r.headers.get("location")!.replace("/runs/", "");
+    const cost = (await db.prepare("SELECT COALESCE(SUM(cost_usd), 0) AS usd FROM model_calls WHERE run_id = ?").bind(runId).first<{ usd: number }>())!.usd;
+    const rows = (await db.prepare("SELECT source, kind, cost_usd FROM spend_ledger ORDER BY id").all<{ source: string; kind: string; cost_usd: number }>()).results;
+    expect(rows.map((x) => [x.source, x.kind])).toEqual([["live", "reserve"], ["live", "settle"]]);
+    expect(rows[0].cost_usd).toBeCloseTo(0.5, 6); // RUN_SPEND_CAP_USD
+    expect(await ledgerSpendSince(db, "2000-01-01T00:00:00.000Z")).toBeCloseTo(cost, 6);
+  });
+
+  it("gives the reservation back when a later step refuses (the daily limit)", async () => {
+    const db = freshDb();
+    const env = { ...liveEnv(db), DAILY_LIVE_RUN_LIMIT: "1" };
+    expect((await handle(post(good), env, spyDeps().deps)).status).toBe(303);
+    const before = await ledgerSpendSince(db, "2000-01-01T00:00:00.000Z");
+    expect((await handle(post(good), env, spyDeps().deps)).status).toBe(429);
+    expect(await ledgerSpendSince(db, "2000-01-01T00:00:00.000Z")).toBeCloseTo(before, 6);
+  });
+
+  it("refuses with 503 and no model client when the spend ledger cannot be read", async () => {
+    const db = freshDb();
+    await db.exec("DROP TRIGGER spend_ledger_no_delete; DROP TABLE spend_ledger;");
+    const { deps, calls } = spyDeps();
+    const r = await handle(post(good), liveEnv(db), deps);
+    expect(r.status).toBe(503);
+    expect(await r.text()).toMatch(/live spend could not be read/);
+    expect(calls.model).toHaveLength(0);
+    expect(calls.create).toBe(0);
   });
 
   it("records RUN_SPEND_CAP_USD as the live run's budget", async () => {
@@ -326,5 +360,60 @@ describe("live-run gate", () => {
     expect(await (await decide(results[0].draft_id, liveEnv(db, { DAILY_DEMO_WRITE_LIMIT: "1" }))).text()).toMatch(/approve recorded/);
     expect(await (await decide(results[1].draft_id, liveEnv(db, { DAILY_DEMO_WRITE_LIMIT: "1" }))).text()).toMatch(/daily limit of visitor decisions/);
     expect(await (await decide(results[2].draft_id, { DB: db })).text()).toMatch(/approve recorded/);
+  });
+});
+
+describe("rate limits: fail closed where a request spends money, open elsewhere", () => {
+  const throwing = { limit: async () => { throw new Error("rate limiter unavailable"); } };
+  const refusing = { limit: async () => ({ success: false }) };
+
+  it("refuses a live run with 503 and no model client when the rate-limit binding errors", async () => {
+    const db = freshDb();
+    const { deps, calls } = spyDeps();
+    const r = await handle(post(good), liveEnv(db, { DECISION_RATE_LIMIT: throwing }), deps);
+    expect(r.status).toBe(503);
+    expect(await r.text()).toMatch(/request limit could not be checked/);
+    expect(calls.model).toHaveLength(0);
+    expect(calls.fetch).toHaveLength(0); // refused before Turnstile
+    expect(await dailyCount(db, LIVE_COUNTER)).toBe(0);
+    expect(await ledgerSpendSince(db, "2000-01-01T00:00:00.000Z")).toBe(0);
+  });
+
+  it("refuses a live run with 429 when the limit is reached, and lets it through when the binding allows it", async () => {
+    const db = freshDb();
+    expect((await handle(post(good), liveEnv(db, { DECISION_RATE_LIMIT: refusing }), spyDeps().deps)).status).toBe(429);
+    expect((await handle(post(good), liveEnv(db, { DECISION_RATE_LIMIT: { limit: async () => ({ success: true }) } }), spyDeps().deps)).status).toBe(303);
+  });
+
+  it("keeps read-only pages open when the page rate limit errors", async () => {
+    const db = freshDb();
+    const r = await handle(new Request("http://x/approvals"), liveEnv(db, { PAGE_RATE_LIMIT: throwing }), spyDeps().deps);
+    expect(r.status).toBe(200);
+  });
+});
+
+describe("preview environment (wrangler.toml [env.preview])", () => {
+  it("is a separate Worker that shares no database, cache, rate-limit namespace or sign-in with the demo, and starts with live runs off", () => {
+    const demo = unstable_readConfig({ config: "wrangler.toml", env: "demo" });
+    const preview = unstable_readConfig({ config: "wrangler.toml", env: "preview" });
+    expect(preview.name).toBe("clarity-takehome-preview");
+    expect(preview.name).not.toBe(demo.name);
+    expect(preview.d1_databases.map((d) => d.binding).sort()).toEqual(["DB", "SANDBOX_DB"]);
+    for (const d of preview.d1_databases) {
+      expect(demo.d1_databases.map((x) => x.database_name)).not.toContain(d.database_name);
+      expect(demo.d1_databases.map((x) => x.database_id)).not.toContain(d.database_id);
+    }
+    expect(demo.kv_namespaces.map((k) => k.id)).not.toContain(preview.kv_namespaces[0].id);
+    const ns = (c: typeof demo) => (c.ratelimits ?? []).map((r) => r.namespace_id);
+    expect(ns(preview)).toHaveLength(2);
+    for (const id of ns(preview)) expect(ns(demo)).not.toContain(id);
+    const vars = wranglerVars("preview");
+    expect(vars.LIVE_RUNS).toBe("off");
+    expect(vars.SANDBOX).toBe("off");
+    expect(vars.SIGNIN_URL).not.toBe(wranglerVars("demo").SIGNIN_URL);
+    expect(liveConfig(vars).on).toBe(false);
+    const signin = unstable_readConfig({ config: "wrangler.signin.toml", env: "preview" });
+    expect(signin.name).toBe("clarity-takehome-signin-preview");
+    expect((signin.vars as Record<string, string>).MAIN_ORIGIN).toBe(`https://${preview.name}.enpingsu555.workers.dev`);
   });
 });

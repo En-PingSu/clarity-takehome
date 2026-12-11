@@ -80,10 +80,34 @@ const notFound = (title: string) => layout("Not found", `${pageHead({ label: "40
 const demoWriteRefused = () => html(`<p class="bad">Not recorded: the demo's daily limit of visitor decisions is reached. Try again tomorrow (UTC).</p>`);
 const signInRefused = (configured: boolean) => html(`<p class="bad">${configured ? "Sign in with your email to record a decision." : "Sign-in not configured yet."}</p>`, configured ? 401 : 503);
 const limited = () => html(`<p class="bad">Too many requests. Please try again shortly.</p>`, 429);
+const limitUnchecked = () => html(`<p class="bad">The request limit could not be checked, so nothing was started. Please try again shortly.</p>`, 503);
 
-async function rateLimit(req: Request, binding: Env["DECISION_RATE_LIMIT"], key: string): Promise<boolean> {
-  if (!binding) return true;
-  try { return (await binding.limit({ key })).success; } catch { return true; }
+/**
+ * The rate-limit binding's answer for `key`: "ok", "limited", or "error" when the binding threw.
+ * A missing binding (local dev and tests; the deployed environments declare one) is "ok".
+ */
+async function rateLimitCheck(binding: Env["DECISION_RATE_LIMIT"], key: string): Promise<"ok" | "limited" | "error"> {
+  if (!binding) return "ok";
+  try { return (await binding.limit({ key })).success ? "ok" : "limited"; } catch { return "error"; }
+}
+
+/**
+ * Pages and decisions fail open: a binding error lets the request through, since none of them
+ * spends money. Use `spendLimit` for routes that can.
+ */
+async function rateLimit(_req: Request, binding: Env["DECISION_RATE_LIMIT"], key: string): Promise<boolean> {
+  return (await rateLimitCheck(binding, key)) !== "limited";
+}
+
+/**
+ * Routes that spend money (POST /live/run, POST /sandbox/run) fail closed: a binding error
+ * refuses with 503 instead of letting the run through. Returns the refusal, or null to go on.
+ */
+export async function spendLimit(binding: Env["DECISION_RATE_LIMIT"], key: string): Promise<Response | null> {
+  const r = await rateLimitCheck(binding, key);
+  if (r === "ok") return null;
+  if (r === "error") console.log(JSON.stringify({ level: "error", error: "rate limit binding failed on a route that spends money; refused" }));
+  return r === "limited" ? limited() : limitUnchecked();
 }
 
 function formTooLarge(form: FormData): boolean {
@@ -127,7 +151,10 @@ async function sandboxRoute(req: Request, env: Env, deps: LiveDeps, db: Db, url:
   const write = req.method === "POST";
   if (write) {
     if (!validOrigin(req)) return html("<p class=\"bad\">Invalid request origin.</p>", 403);
-    if (!(await rateLimit(req, env.DECISION_RATE_LIMIT, ctx.owner))) return limited();
+    if (path === "/sandbox/run") {
+      const refused = await spendLimit(env.DECISION_RATE_LIMIT, ctx.owner);
+      if (refused) return refused;
+    } else if (!(await rateLimit(req, env.DECISION_RATE_LIMIT, ctx.owner))) return limited();
   }
   if (write && path === "/sandbox/run") return await sandboxRun(req, ctx, deps);
   const m = /^\/sandbox\/d\/([\w-]+)(\/trace|\/pin)?$/.exec(path);
@@ -194,7 +221,8 @@ async function route(req: Request, env: Env, deps: LiveDeps, ctx?: WaitUntil): P
     if (req.method === "POST" && path === "/live/run") {
       if (signInDeclared(env) && !signedIn) return liveSignInRefused(signInConfigured(env));
       if (!validOrigin(req)) return html("<p class=\"bad\">Invalid request origin.</p>", 403);
-      if (!(await rateLimit(req, env.DECISION_RATE_LIMIT, signedIn?.email ?? await requestKey(req)))) return limited();
+      const refused = await spendLimit(env.DECISION_RATE_LIMIT, signedIn?.email ?? await requestKey(req));
+      if (refused) return refused;
       return await liveRun(req, db, env, deps, signedIn?.email, ctx);
     }
     if (req.method === "GET" && path === "/healthz") return new Response("ok");

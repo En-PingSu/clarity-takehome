@@ -16,10 +16,12 @@
  *   5. the deal is one of the bundled world's deals and the prototype is one of
  *      LIVE_PROTOTYPES (400); for B, live B is on (LIVE_B_ENABLED, 403) and the seeded
  *      D1 clause index is present (503);
- *   6. this month's live spend (live runs here, Clef's calls included, plus deal-sandbox runs in
- *      SANDBOX_DB, when that binding exists; an unmigrated SANDBOX_DB counts as no spend) plus
- *      this run's cap, plus Clef's largest possible call when a live B run asks Clef, stays within
- *      MONTHLY_SPEND_CAP_USD (429); a spend that cannot be read refuses (503);
+ *   6. this run's cap, plus Clef's largest possible call when a live B run asks Clef, is reserved
+ *      in the shared spend ledger (src/obs/spend-ledger.ts, in the main database) only if this
+ *      month's ledger total plus the reservation stays within MONTHLY_SPEND_CAP_USD (429); the
+ *      check and the reservation are one statement. A ledger that cannot be read refuses (503).
+ *      The ledger holds live runs, deal-sandbox runs, Clef's calls and the scripts' runs alike;
+ *      a refusal after this step releases the reservation, and the run settles it at its real cost;
  *   7. the visitor (signed-in email, or a hash of the client IP without sign-in) has no
  *      other live run still in progress (409);
  *   8. one unit of today's live-run counter is taken, within DAILY_LIVE_RUN_LIMIT (429).
@@ -41,11 +43,12 @@
  * `gatedRun` holds the gate so the deal sandbox (sandbox.ts, docs/deal-sandbox.md) can reuse it:
  * the sandbox adds its own kill switch to step 1, resolves a sandbox deal in step 5, takes its
  * own daily counters in step 8 and records the run in SANDBOX_DB instead of DB. Steps 2, 4, 6
- * and 7 are shared with live runs: one lock, one monthly cap, one run in progress per visitor.
+ * and 7 are shared with live runs: one lock, one monthly cap and spend ledger, one run in progress per visitor.
  */
 import Anthropic from "@anthropic-ai/sdk";
 import { tryConsumeDaily, dailyCount, utcDay } from "../obs/budget.js";
-import { asDb, type Db } from "../obs/db.js";
+import { ledgerSpendSince, releaseSpend, reserveSpend, settleSpend, type Reservation, type SpendSource } from "../obs/spend-ledger.js";
+import type { Db } from "../obs/db.js";
 import type { MessagesClient } from "../obs/model.js";
 import { D1Sink, Recorder, type RunRecorder } from "../obs/recorder.js";
 import { runPrototype, type Prototype } from "../harness/harness.js";
@@ -221,7 +224,7 @@ export async function livePage(db: Db, env: DemoEnv, signInHref?: string, sandbo
   const cfg = liveConfig(env);
   const day = utcDay();
   const runsToday = await dailyCount(db, LIVE_COUNTER, day);
-  const spend = await monthlyLiveSpend(db, env, day);
+  const spend = await monthlyLiveSpend(db, day);
   const deals = bundledWorld().deals().map((d) => d.deal_id);
   const facts = `<ul class="facts">
 <li><span class="label">Cost</span><span>Each run is capped at $${cfg.run_cap_usd.toFixed(2)}. At most ${cfg.daily_limit} live runs a day (UTC) and $${cfg.monthly_cap_usd} a month; then live runs stop and replay carries on.</span></li>
@@ -345,6 +348,8 @@ export interface GateSpec<T extends GateTarget> {
   failed?: (t: T, error: unknown) => Promise<void>;
   /** Spend set aside on top of run_cap_usd in step 6 for the resolved target (Clef's largest call, when the run asks Clef). */
   reserve_usd?: (t: T) => number;
+  /** The source the run's reservation is written under in the spend ledger (default "live"). */
+  ledger_source?: SpendSource;
   /**
    * A shadow call started with the prototype and never awaited before it (Clef on a live run).
    * It must not throw. Its result is recorded under the run's id once the prototype ends.
@@ -357,6 +362,8 @@ export interface ShadowCall {
   /** Set once the call has answered (or failed); until then the record is deferred. */
   settled: boolean;
   done: Promise<unknown>;
+  /** The call's cost once it has settled, for the spend ledger (0 when it never answered). */
+  cost_usd?: () => number;
   /** Writes the answer beside the run. Called once, after `done`. */
   record: (runId: string) => Promise<void>;
 }
@@ -370,6 +377,7 @@ export function clefShadow(env: DemoEnv, db: Db, world: World, dealId: string): 
   const call: ShadowCall = {
     settled: false,
     done: runClef(env.AI!, world, dealId).then((o) => { outcome = o; call.settled = true; }),
+    cost_usd: () => (outcome as ClefOutcome | null)?.cost_usd ?? 0,
     record: async (runId) => { if (outcome) await recordClef(db, runId, dealId, outcome); },
   };
   return call;
@@ -380,8 +388,10 @@ export function clefShadow(env: DemoEnv, db: Db, world: World, dealId: string): 
  * show it when the trace opens. Still running: written in the background, never awaited. A failed
  * write is logged and never fails the run.
  */
-async function settleShadow(call: ShadowCall, runId: string | null, path: string, ctx?: WaitUntil): Promise<void> {
+async function settleShadow(call: ShadowCall, runId: string | null, path: string, ctx?: WaitUntil, settle?: (costUsd: number) => Promise<void>): Promise<void> {
   const write = async () => {
+    // The ledger is settled at the call's cost even when the run has no id to record it under.
+    if (settle) await settle(call.cost_usd?.() ?? 0);
     if (!runId) return;
     try {
       await call.record(runId);
@@ -394,23 +404,22 @@ async function settleShadow(call: ShadowCall, runId: string | null, path: string
   if (ctx) ctx.waitUntil(later);
 }
 
-/**
- * This month's model spend of live runs across both databases that record them: the main one
- * and, when it is bound, the deal sandbox's (SANDBOX_DB). Both draw on one monthly cap.
- */
-export async function monthlyLiveSpend(db: Db, env: DemoEnv, day = utcDay()): Promise<number> {
-  const since = monthStart(day);
-  return (await liveSpendSince(db, since)) + (env.SANDBOX_DB ? await sandboxSpendSince(asDb(env.SANDBOX_DB), since) : 0);
+/** Settles one part of a run's reservation; a failed write is logged and leaves the reservation counted in full. */
+async function settlePart(db: Db, r: Reservation, part: string, costUsd: number, req: Request): Promise<void> {
+  try {
+    await settleSpend(db, r, part, costUsd);
+  } catch (e) {
+    console.log(JSON.stringify({ level: "error", path: new URL(req.url).pathname, error: `spend settlement failed (the reservation stays counted): ${String((e as Error).message)}` }));
+  }
 }
 
-/** An unmigrated sandbox database has recorded no runs, so no spend; any other error is thrown. */
-async function sandboxSpendSince(sdb: Db, since: string): Promise<number> {
-  try {
-    return await liveSpendSince(sdb, since);
-  } catch (e) {
-    if (/no such table/i.test(String((e as Error)?.message ?? e))) return 0;
-    throw e;
-  }
+/**
+ * This month's spend in the shared ledger (main database): live runs, deal-sandbox runs, Clef's
+ * calls, scripts run against this database, and reservations not yet settled.
+ * Throws SpendLedgerUnreadable when it cannot be read.
+ */
+export async function monthlyLiveSpend(db: Db, day = utcDay()): Promise<number> {
+  return ledgerSpendSince(db, monthStart(day));
 }
 
 /** The gate every route that can call a model goes through (steps in this file's header). `db` is the main database. */
@@ -428,25 +437,51 @@ export async function gatedRun<T extends GateTarget>(req: Request, db: Db, env: 
   }
   const target = await spec.resolve(form);
   if (target instanceof Response) return target;
-  let spent: number;
+  const shadowReserve = spec.reserve_usd?.(target) ?? 0;
+  let reserved;
   try {
-    spent = await monthlyLiveSpend(db, env, day);
+    reserved = await reserveSpend(db, {
+      source: spec.ledger_source ?? "live", ref: randomIds.shortId("res"),
+      parts: { run: spec.run_cap_usd, ...(shadowReserve > 0 ? { shadow: shadowReserve } : {}) }, cap_usd: cfg.monthly_cap_usd, since: monthStart(day),
+    });
   } catch {
     return spec.refuse(503, "This month's live spend could not be read, so no live run can start. Recorded runs still replay.");
   }
-  if (spent + spec.run_cap_usd + (spec.reserve_usd?.(target) ?? 0) > cfg.monthly_cap_usd) return spec.refuse(429, `This month's live spend ($${spent.toFixed(2)}) plus one run's cap would pass the $${cfg.monthly_cap_usd} monthly cap.`);
+  if (!reserved.ok) return spec.refuse(429, `This month's live spend ($${reserved.spent_usd.toFixed(2)}) plus one run's cap would pass the $${cfg.monthly_cap_usd} monthly cap.`);
+  const reservation = reserved.reservation;
+  // Until the run starts, any way out of this function gives the reservation back.
+  let started = false;
+  const release = async () => {
+    try {
+      await releaseSpend(db, reservation);
+    } catch (e) {
+      console.log(JSON.stringify({ level: "error", path: new URL(req.url).pathname, error: `spend reservation release failed (it stays counted): ${String((e as Error).message)}` }));
+    }
+  };
   const who = owner || `ip:${await requestKey(req)}`;
-  const claimed = await claimLiveInFlight(db, who);
-  if (claimed === null) return spec.refuse(409, "A live run you started is still running. It usually ends within a minute and opens its trace; start another one after that.");
+  let claimed: number | null;
+  try {
+    claimed = await claimLiveInFlight(db, who);
+  } catch (e) {
+    await release();
+    throw e;
+  }
+  if (claimed === null) {
+    await release();
+    return spec.refuse(409, "A live run you started is still running. It usually ends within a minute and opens its trace; start another one after that.");
+  }
   try {
     const limited = await spec.consume();
     if (limited) return limited;
+    started = true;
 
     const base = target.proto;
     const proto: Prototype = { ...base, budget: { ...base.budget, max_usd: Math.min(base.budget?.max_usd ?? Infinity, spec.run_cap_usd) } };
     await spec.started?.(target);
     // The shadow call starts with the prototype and never waits for it or holds it up.
     const shadow = spec.shadow?.(target) ?? null;
+    const shadowReserved = Object.hasOwn(reservation.parts, "shadow");
+    if (!shadow && shadowReserved) await settlePart(db, reservation, "shadow", 0, req);
     let runId: string | null = null; // known once the prototype's run starts, so the shadow call is recorded even if the prototype throws
     const ids = { ...randomIds, runId: (now: Date) => (runId = randomIds.runId(now)) };
     try {
@@ -457,14 +492,17 @@ export async function gatedRun<T extends GateTarget>(req: Request, db: Db, env: 
           git_sha: env.GIT_SHA?.trim() || "unknown", mode: "live", trigger: "http", client: deps.modelClient(env.ANTHROPIC_API_KEY!, env.AI_GATEWAY_URL?.trim() || undefined),
         });
       } catch (e) {
+        // The run's real cost is unknown: its reservation stays counted in full.
         await spec.failed?.(target, e);
         throw e;
       }
+      await settlePart(db, reservation, "run", run.stats.cost_usd, req);
       return await spec.finish(target, run);
     } finally {
-      if (shadow) await settleShadow(shadow, runId, new URL(req.url).pathname, ctx);
+      if (shadow) await settleShadow(shadow, runId, new URL(req.url).pathname, ctx, shadowReserved ? (cost) => settlePart(db, reservation, "shadow", cost, req) : undefined);
     }
   } finally {
+    if (!started) await release();
     try {
       await releaseLiveInFlight(db, who, claimed);
     } catch (e) {

@@ -1,0 +1,103 @@
+/**
+ * The shared spend ledger (src/obs/spend-ledger.ts, migrations/0009_spend_ledger.sql): reservations
+ * checked against the cap in one statement, settlements, fail-closed reads, append-only rows and
+ * the migration's backfill of spend recorded before it.
+ */
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { openNodeDb } from "../src/obs/node-db.js";
+import { SpendLedgerUnreadable, ledgerBySource, ledgerSpendSince, monthStartIso, recordSpend, releaseSpend, reserveSpend, settleSpend } from "../src/obs/spend-ledger.js";
+import { REPO_ROOT } from "../src/world/load-node.js";
+import { freshDb } from "./helpers.js";
+
+const EPOCH = "2000-01-01T00:00:00.000Z";
+
+describe("spend ledger", () => {
+  it("reserves only within the cap, in one statement, and reports the month's spend when it refuses", async () => {
+    const db = freshDb();
+    const a = await reserveSpend(db, { source: "live", ref: "res-a", parts: { run: 0.5 }, cap_usd: 1 });
+    const b = await reserveSpend(db, { source: "sandbox", ref: "res-b", parts: { run: 0.4 }, cap_usd: 1 });
+    expect(a.ok && b.ok).toBe(true);
+    const c = await reserveSpend(db, { source: "live", ref: "res-c", parts: { run: 0.2 }, cap_usd: 1 });
+    expect(c).toEqual({ ok: false, spent_usd: 0.9 });
+    expect(await ledgerSpendSince(db, EPOCH)).toBeCloseTo(0.9, 9);
+  });
+
+  it("lets two runs started together through only as far as the cap allows", async () => {
+    const db = freshDb();
+    const results = await Promise.all([1, 2, 3, 4].map((n) => reserveSpend(db, { source: "live", ref: `res-${n}`, parts: { run: 0.3 }, cap_usd: 1 })));
+    expect(results.filter((r) => r.ok)).toHaveLength(3);
+    expect(await ledgerSpendSince(db, EPOCH)).toBeLessThanOrEqual(1);
+  });
+
+  it("settles each part at its real cost and releases parts that never ran", async () => {
+    const db = freshDb();
+    const r = await reserveSpend(db, { source: "live", ref: "res-1", parts: { run: 0.5, shadow: 0.0157 }, cap_usd: 25 });
+    if (!r.ok) throw new Error("reservation refused");
+    expect(await ledgerSpendSince(db, EPOCH)).toBeCloseTo(0.5157, 9);
+    await settleSpend(db, r.reservation, "run", 0.061234);
+    await settleSpend(db, r.reservation, "shadow", 0.0012);
+    expect(await ledgerSpendSince(db, EPOCH)).toBeCloseTo(0.062434, 9);
+    const r2 = await reserveSpend(db, { source: "sandbox", ref: "res-2", parts: { run: 0.25 }, cap_usd: 25 });
+    if (!r2.ok) throw new Error("reservation refused");
+    await releaseSpend(db, r2.reservation);
+    expect(await ledgerSpendSince(db, EPOCH)).toBeCloseTo(0.062434, 9);
+    expect(await ledgerBySource(db, EPOCH)).toEqual({ live: expect.closeTo(0.062434, 9), sandbox: 0 });
+  });
+
+  it("dates a settlement with its reservation, so both fall in the same month", async () => {
+    const db = freshDb();
+    const r = await reserveSpend(db, { source: "live", ref: "res-m", parts: { run: 0.5 }, cap_usd: 25, now: new Date("2026-11-30T23:59:59.000Z") });
+    if (!r.ok) throw new Error("reservation refused");
+    await settleSpend(db, r.reservation, "run", 0.1);
+    expect(await ledgerSpendSince(db, monthStartIso("2026-11-15T00:00:00.000Z"))).toBeCloseTo(0.1, 9);
+    expect(await ledgerSpendSince(db, monthStartIso("2026-12-01T00:00:00.000Z"))).toBe(0);
+  });
+
+  it("refuses non-finite or negative amounts and unknown parts, so a bad price can never disarm the cap", async () => {
+    const db = freshDb();
+    await expect(reserveSpend(db, { source: "live", ref: "x", parts: { run: NaN }, cap_usd: 25 })).rejects.toThrow(/finite/);
+    await expect(reserveSpend(db, { source: "live", ref: "x", parts: { run: 0.5 }, cap_usd: NaN })).rejects.toThrow(/finite/);
+    await expect(reserveSpend(db, { source: "live", ref: "x", parts: { run: -1 }, cap_usd: 25 })).rejects.toThrow(/negative/);
+    await expect(recordSpend(db, { source: "script", ref: "x", cost_usd: Infinity })).rejects.toThrow(/finite/);
+    await expect(recordSpend(db, { source: "script", ref: "x", cost_usd: -0.1 })).rejects.toThrow(/negative/);
+    const r = await reserveSpend(db, { source: "live", ref: "x", parts: { run: 0.5 }, cap_usd: 25 });
+    if (!r.ok) throw new Error("reservation refused");
+    await expect(settleSpend(db, r.reservation, "run", NaN)).rejects.toThrow(/finite/);
+    await expect(settleSpend(db, r.reservation, "nope", 0.1)).rejects.toThrow(/no part/);
+    expect(await ledgerSpendSince(db, EPOCH)).toBeCloseTo(0.5, 9);
+  });
+
+  it("fails closed: a missing table is unreadable, never zero spend", async () => {
+    const db = openNodeDb(":memory:");
+    await expect(ledgerSpendSince(db, EPOCH)).rejects.toBeInstanceOf(SpendLedgerUnreadable);
+    await expect(reserveSpend(db, { source: "live", ref: "x", parts: { run: 0.5 }, cap_usd: 25 })).rejects.toBeInstanceOf(SpendLedgerUnreadable);
+    await expect(ledgerBySource(db, EPOCH)).rejects.toBeInstanceOf(SpendLedgerUnreadable);
+  });
+
+  it("is append-only", async () => {
+    const db = freshDb();
+    await recordSpend(db, { source: "script", ref: "run-x", cost_usd: 1.5 });
+    await expect(db.prepare("UPDATE spend_ledger SET cost_usd = 0").run()).rejects.toThrow(/append-only/);
+    await expect(db.prepare("DELETE FROM spend_ledger").run()).rejects.toThrow(/append-only/);
+    expect(await ledgerSpendSince(db, EPOCH)).toBe(1.5);
+  });
+
+  it("backfills spend recorded before the migration: live model calls and Clef, never eval runs", async () => {
+    const dir = join(REPO_ROOT, "migrations");
+    const files = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort();
+    const db = openNodeDb(":memory:");
+    for (const f of files.filter((f) => f < "0009")) await db.exec(readFileSync(join(dir, f), "utf8"));
+    const now = "2026-12-05T10:00:00.000Z";
+    const run = (id: string, mode: string) => db.prepare("INSERT INTO runs (run_id, trace_id, system, prototype, mode, trigger, as_of, git_sha, prompt_version, data_version, model, started_at, status) VALUES (?, 't', 'B', 'proto-b', ?, 'http', 'x', 'x', 'x', 'x', 'x', ?, 'ok')").bind(id, mode, now).run();
+    await run("run-live", "live");
+    await run("run-eval", "eval");
+    await db.prepare("INSERT INTO model_calls (span_id, parent_span_id, run_id, ts, request_model, cost_usd) VALUES ('s1', 'p', 'run-live', ?, 'claude-sonnet-5-5', 0.07)").bind(now).run();
+    await db.prepare("INSERT INTO model_calls (span_id, parent_span_id, run_id, ts, request_model, cost_usd) VALUES ('s2', 'p', 'run-eval', ?, 'claude-sonnet-5-5', 1.7)").bind(now).run();
+    await db.prepare("INSERT INTO clef_labels (run_id, deal_id, ts, model, status, latency_ms, input_tokens, cost_usd) VALUES ('run-live', 'D-002', ?, 'clef', 'ok', 900, 5000, 0.0012)").bind(now).run();
+    for (const f of files.filter((f) => f >= "0009")) await db.exec(readFileSync(join(dir, f), "utf8"));
+    expect(await ledgerSpendSince(db, EPOCH)).toBeCloseTo(0.0712, 9);
+    expect(await ledgerBySource(db, EPOCH)).toEqual({ backfill: expect.closeTo(0.0712, 9) });
+  });
+});
