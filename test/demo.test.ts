@@ -15,7 +15,7 @@ import { AUTH_FAIL_COUNTER, LIVE_COUNTER, LIVE_INFLIGHT_DAY, LIVE_INFLIGHT_TIMEO
 import { mockMessagesClient } from "../src/prototypes/proto-a/mock-client.js";
 import { DEMO_RUNS, DEMO_SCORECARDS, assertSeedSource, buildSeedDb, guardSql, seedSql } from "../scripts/lib/demo-seed.js";
 import { dailyCount } from "../src/obs/budget.js";
-import { ledgerSpendSince, recordSpend } from "../src/obs/spend-ledger.js";
+import { ledgerSpendSince, recordSpend, toMicro } from "../src/obs/spend-ledger.js";
 import { CLEF_MAX_CALL_USD } from "../src/worker/clef.js";
 import { freshDb, allowLimiter } from "./helpers.js";
 
@@ -500,9 +500,11 @@ describe("preview environment (wrangler.toml [env.preview])", () => {
     const vars = wranglerVars("preview");
     expect(vars.CLEF_ENABLED).toBe("true");
     const runs = Number(vars.DAILY_LIVE_RUN_LIMIT);
-    const perRun = Number(vars.RUN_SPEND_CAP_USD) + CLEF_MAX_CALL_USD;
-    expect(smoke).toContain(`$${CLEF_MAX_CALL_USD}`);
-    expect(smoke).toContain(`$${Number((runs * perRun).toFixed(8))}`);
+    // The ledger stores each part rounded to the microdollar (toMicro), so the stated total is the rounded one.
+    const perRunMicro = toMicro(Number(vars.RUN_SPEND_CAP_USD), "run") + toMicro(CLEF_MAX_CALL_USD, "shadow");
+    expect(smoke).toContain(`$${toMicro(CLEF_MAX_CALL_USD, "shadow") / 1e6}`);
+    expect(smoke).toContain(`$${(runs * perRunMicro) / 1e6}`);
+    expect(smoke).not.toContain("$2.5786432");
     expect(smoke).not.toMatch(/spends up to \$2\.50/);
   });
 
