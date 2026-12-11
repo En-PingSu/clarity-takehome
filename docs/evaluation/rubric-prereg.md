@@ -31,6 +31,22 @@ Code review after the structured run found two faults in the frozen grader (`scr
 
 Re-graded offline (`npx tsx scripts/realism/rubric-rescore.ts`, no judge calls). The new limit rule changes no grade and adds no judge question: no saved summary or structured field uses those words. The normaliser fix changes two saved draws, both on C13 ROFR's 30-day period ("The text also mentions a thirty day period"): retrieval round A1 and miss analysis D1 draw 2 each gain one complete question and one stated term. The structured run's numbers, the hypotheses and the watched cases do not change. `realism.md`, "The terms rubric", lists what moved.
 
+## Amendment after an outside review: rubric-v1.1 -> v1.2 (2026-12-11)
+
+A review of the pull request, after the run and after v1.1, found four faults in the grader and two in the report. All are fixed. The rubric's version is now `rubric-v1.2`, and the file keeps its name.
+
+- **A term's value comes from its own clause (a matching-rule change).** On fields, a term may now be stated, by code or by the judge, only by a field citing the term's own clause: the same clause, or one inside the other. Before, C03 ROFR draw 1 got the 12.3 transfer right's 180-day sale window from a field citing Article XII's separate issuance right.
+- **C08 assignment's RevMed exception needs its qualifier (a keyword change, the only one).** "with consent not unreasonably withheld" is named by both readers ("qualified Sanofi consent" for the second). The term now also needs "unreasonabl", "reasonabl" or "qualified". Before, "RevMed needs Sanofi's consent" passed.
+- **The broadening window spans brackets and colons.** "covers Vested Shares (and unvested Shares)" was credited by code because v1.1 ended its window at a bracket. Now only a sentence end ends it.
+- **Durations.** "1,015 days" is 1,015 days (was 15); "60–day" with any dash is 60 days (was none); a section number such as 8.3.3 gives none.
+- **Report.** A missing question record or field array now counts against the full denominators, and is reported (`no_record`, `no_terms`), instead of being dropped. The runner refuses a `--cite --settled-positives` run that would overwrite the committed 63-question results.
+
+Re-graded offline, with no judge calls:
+- Every prose grade loses C08's exception, since no summary states the qualifier: one complete question and one term per draw.
+- On the fields, C03 draw 1 loses its 180-day window. C08's exception is undecided in both draws: the judge was not called, and the author read the fields as not stating it.
+- Fields complete is 31 and 36 (was 33 and 37). Prose complete is 32 and 35 (was 33 and 36).
+- The hypotheses' outcomes do not change: H1 fails, H2 holds, and H3's cases are as reported. `realism.md` has every number.
+
 ## Question
 
 The settled key grades which sections an answer cites, not what it says. The reviews found answers that cite the right clause and leave out what it says: Pretzel Time's 60-day first-refusal period (C06 ROFR), and the Vested Shares limit on Turo's early-exercise form (E03 ROFR). The miss analysis's period check (`periodOk`) passes an answer when each period it states appears somewhere in the labelled or cited text, so it passed the first case.
@@ -108,7 +124,7 @@ Per draw and over the 3 draws:
 - judge calls, the judge's share of stated terms, and spot-check agreement;
 - cost per question and in all.
 
-Saved draws (stages s0 to s3, the retrieval round, the miss analysis) are graded on prose only, because their records keep no fields. That is a lower bound on what those answers state, not a measure of the fields.
+Saved draws (stages s0 to s3, the retrieval round, the miss analysis) are graded on prose only, because their records keep no fields. That is not a measure of the fields. It is not a bound either: a 40-word summary can leave out a term the agent knew, and code can credit a term the summary states only loosely.
 
 ## What each outcome would mean
 

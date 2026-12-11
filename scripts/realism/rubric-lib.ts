@@ -23,7 +23,7 @@
  */
 
 export const RUBRIC_SCHEMA = "clarity-realism-rubric/v1";
-export const RUBRIC_VERSION = "rubric-v1.1";
+export const RUBRIC_VERSION = "rubric-v1.2";
 
 export type Unit = "day" | "business_day" | "trading_day" | "week" | "month" | "year" | "hour";
 export type Duration = { n: number; unit: Unit; raw: string };
@@ -71,7 +71,7 @@ const SMALL: Record<string, number> = {
 const NUMBER_WORD = `(?:${[...Object.keys(SMALL), "hundred", "thousand", "a"].join("|")})`;
 const WORDS = `${NUMBER_WORD}(?:(?:\\s+|-)(?:and(?:\\s+|-))?${NUMBER_WORD})*`;
 const DURATION_RE = new RegExp(
-  `\\b(\\d+|${WORDS})(?:\\s*-?\\s*\\(\\s*(\\d+)\\s*-?\\s*\\))?[\\s-]*(?:(?:more|further|additional|consecutive|full|extra)[\\s-]+)?(?:(calendar|business|working|trading)[\\s-]*)?(day|week|month|year|hour)s?\\b`,
+  `(?<![\\d,.])\\b(\\d{1,3}(?:,\\d{3})+|\\d+|${WORDS})(?:\\s*-?\\s*\\(\\s*(\\d+)\\s*-?\\s*\\))?[\\s-]*(?:(?:more|further|additional|consecutive|full|extra)[\\s-]+)?(?:(calendar|business|working|trading)[\\s-]*)?(day|week|month|year|hour)s?\\b`,
   "gi",
 );
 
@@ -99,9 +99,9 @@ export function wordsToNumber(s: string): number | null {
  */
 export function durations(text: string): Duration[] {
   const out: Duration[] = [];
-  for (const m of text.replace(/ /g, " ").matchAll(DURATION_RE)) {
+  for (const m of text.replace(/ /g, " ").replace(/[\u2010-\u2015]/g, "-").matchAll(DURATION_RE)) {
     const [raw, num, paren, qual, unit] = m;
-    const n = paren !== undefined ? Number(paren) : /^\d+$/.test(num) ? Number(num) : wordsToNumber(num);
+    const n = paren !== undefined ? Number(paren) : /^[\d,]+$/.test(num) ? Number(num.replace(/,/g, "")) : wordsToNumber(num);
     if (n === null || !Number.isFinite(n)) continue;
     const q = qual?.toLowerCase();
     const u = unit.toLowerCase();
@@ -140,14 +140,14 @@ const BROADENS_WHAT_FOLLOWS = /\b(?:not limited to|regardless of)\b/g;
 const NEAR_WORDS = 5;
 /**
  * Whether a limit term's keywords, where the text carries them, are negated or broadened within a few words in
- * the same sentence: "vested or unvested", "non-vested" and "whether or not vested" on either side of a keyword,
+ * the same sentence (brackets and colons do not end it; "8.3.3" does not either): "vested or unvested", "non-vested" and "whether or not vested" on either side of a keyword,
  * "not limited to" and "regardless of" before one. Code grades such a text neither way: it goes to the judge,
  * whether it broadens the limit ("vested or unvested") or contrasts with it ("not unvested Shares").
  */
 export function broadens(term: Pick<Term, "kind" | "match">, text: string): boolean {
   if (term.kind !== "limit") return false;
   const alts = (term.match ?? []).flat();
-  return plain(text).split(/[;.:()]/).some((clause) => {
+  return plain(text).split(/[.;](?:\s|$)/).some((clause) => {
     const word = (pos: number) => (clause.slice(0, pos).match(/\s+/g) ?? []).length;
     const spans = (re: RegExp) => [...clause.matchAll(re)].map((m) => [word(m.index), word(m.index + m[0].length - 1)] as const);
     const keys = alts.flatMap((alt) => spans(new RegExp(`(?<![a-z0-9])(?:${alt})`, "g")));
@@ -185,7 +185,11 @@ export type JudgeAsk = { key: string; qid: string; term: Term; fields: { index: 
 export type Judge = (a: JudgeAsk) => number | null | undefined;
 
 const clauseOf = (s: string) => s.replace(/\/p\d+$/, "");
-const sameClause = (a: string, b: string) => clauseOf(a) === clauseOf(b);
+/** Whether a field's cited section is in one of the term's own clauses: the same clause, or one inside the other ("16/p8" and "16"; "15.4.1" and "15.4"). */
+export function citesTermClause(term: Pick<Term, "sections">, section: string): boolean {
+  const c = clauseOf(section.replace(/^section\s+/i, ""));
+  return term.sections.some((s) => { const l = clauseOf(s); return c === l || c.startsWith(`${l}.`) || l.startsWith(`${c}.`); });
+}
 
 /** A stable cache key for a judge question: the question, the term and the exact fields shown. */
 export function judgeKey(qid: string, termId: string, ask: string, fields: { index: number; field: AnswerTerm }[]): string {
@@ -201,10 +205,13 @@ export function judgeKey(qid: string, termId: string, ask: string, fields: { ind
  * trigger, its wording carries the trigger groups (code) or the judge says it names that trigger. A field
  * states another term when its wording carries the term's groups (code), or, failing that, the judge says
  * one of the fields citing the term's clause states it. A limit field that carries the groups but negates
- * or broadens the limit (broadens) goes to the judge too. Faithful fields are tried first.
+ * or broadens the limit (broadens) goes to the judge too. Only fields citing the term's own clause
+ * (citesTermClause) are read at all. Faithful fields are tried first.
  */
 export function gradeTerm(qid: string, term: Term, fields: CheckedTerm[], judge?: Judge, asks?: JudgeAsk[]): TermGrade {
-  const order = fields.map((f, index) => ({ f, index })).sort((a, b) => Number(b.f.faithful) - Number(a.f.faithful));
+  // Only a field that cites the term's own clause can state it: a value from another right (an issuance
+  // window cited to Article XII for a transfer right in 12.3) is not this term's value.
+  const order = fields.map((f, index) => ({ f, index })).filter(({ f }) => citesTermClause(term, f.section)).sort((a, b) => Number(b.f.faithful) - Number(a.f.faithful));
   const done = (index: number, by: "code" | "judge"): TermGrade => ({ id: term.id, kind: term.kind, result: fields[index].faithful ? "stated" : "unsupported", by, field: index });
   const ask = (kind: "trigger" | "term", cands: { f: CheckedTerm; index: number }[]): TermGrade | null => {
     const shown = cands.map(({ f, index }) => ({ index, field: { kind: f.kind, text: f.text, period: f.period, starts: f.starts, section: f.section, quote: f.quote } }));
@@ -225,7 +232,7 @@ export function gradeTerm(qid: string, term: Term, fields: CheckedTerm[], judge?
   const hits = order.filter(({ f }) => carries(fieldText(f), term.match));
   const byCode = hits.find(({ f }) => !broadens(term, fieldText(f)));
   if (byCode) return done(byCode.index, "code");
-  const near = order.filter((o) => hits.includes(o) || term.sections.some((s) => sameClause(s, o.f.section.replace(/^section\s+/i, ""))));
+  const near = order;
   if (near.length) return ask("term", near) ?? { id: term.id, kind: term.kind, result: "missing", by: "judge", field: null };
   return { id: term.id, kind: term.kind, result: "missing", by: "code", field: null };
 }

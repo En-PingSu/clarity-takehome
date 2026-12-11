@@ -3,7 +3,7 @@
  * real-rules-eval.ts on both its default and its --structured path.
  */
 import { describe, expect, it } from "vitest";
-import { answerShapeProblems, searchInput, structuredProblems } from "../scripts/realism/cite-checks.js";
+import { answerShapeProblems, runFlagProblem, searchInput, structuredProblems } from "../scripts/realism/cite-checks.js";
 
 describe("searchInput", () => {
   it("runs a well-formed search of the question's issuer, with the default limit", () => {
@@ -41,5 +41,23 @@ describe("the structured path's answer checks", () => {
     expect(answerShapeProblems({ found: true, summary: "s", citations: "not json" })).toContain("citations must be an array of {doc_id, section, quote}");
     expect(answerShapeProblems({ found: true, summary: "s", citations: '[{"section":"1","quote":"q"}]' })).toEqual([]);
     expect(answerShapeProblems({ found: true, citations: [{ section: "1" }] })).toEqual(["every citation needs a section and a quote", "summary must be text"]);
+  });
+});
+
+describe("runFlagProblem: a subset run never overwrites the committed full-run results", () => {
+  it("refuses --cite --settled-positives without another results name", () => {
+    expect(runFlagProblem({ cite: true, "settled-positives": true })).toMatch(/results-name/);
+    expect(runFlagProblem({ cite: true, "settled-positives": true, "results-name": "real-rules-results.json" })).toMatch(/not overwritten/);
+  });
+  it("runs a settled-positives subset written elsewhere", () => {
+    expect(runFlagProblem({ cite: true, "settled-positives": true, "results-name": "rubric/structured-d3.json", structured: true })).toBeNull();
+    expect(runFlagProblem({ cite: true, "settled-positives": true, "results-name": "subset.json" })).toBeNull();
+    expect(runFlagProblem({ cite: true, "settled-positives": true, tag: "check" })).toBeNull();
+    expect(runFlagProblem({ "settled-positives": true })).toBeNull();
+    expect(runFlagProblem({ cite: true })).toBeNull();
+  });
+  it("keeps the --structured rule", () => {
+    expect(runFlagProblem({ structured: true, cite: true })).toMatch(/--structured needs/);
+    expect(runFlagProblem({ structured: true, cite: true, "results-name": "rubric/x.json", tag: "t" })).toMatch(/--structured needs/);
   });
 });

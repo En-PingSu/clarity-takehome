@@ -54,7 +54,7 @@ import { TASK_CAP_USD, realismSpend } from "./spend.js";
 import type { Question } from "./build-real-rules.js";
 import { SETTLED_KEY_PATH } from "./build-settled-key.js";
 import { ANSWER_TERM_KINDS, termsOf } from "./rubric-lib.js";
-import { structuredProblems, searchInput } from "./cite-checks.js";
+import { runFlagProblem, structuredProblems, searchInput } from "./cite-checks.js";
 
 const { flags } = parseArgs();
 const dir = join(realismDir(), "real-rules");
@@ -62,7 +62,8 @@ const policies = JSON.parse(readFileSync(join(dir, "policies.json"), "utf8")) as
 // --half tune|test: only that half of the committed split (eval/realism/real-rules-split.json); default all 63.
 const half = typeof flags.half === "string" ? flags.half : "all";
 const STRUCTURED = Boolean(flags.structured);
-if (STRUCTURED && (!flags.cite || typeof flags["results-name"] !== "string" || !flags["results-name"].startsWith("rubric/") || flags.stage || flags.tag)) { console.error("--structured needs --cite and --results-name rubric/<name>.json (and no --stage or --tag)"); process.exit(2); }
+const flagProblem = runFlagProblem(flags);
+if (flagProblem) { console.error(flagProblem); process.exit(2); }
 // --settled-positives: only the settled key's graded positives (eval/realism/real-rules-settled-key-v1.json).
 const settledPositives = flags["settled-positives"] ? new Set((JSON.parse(readFileSync(SETTLED_KEY_PATH, "utf8")) as { questions: { qid: string; grade: string }[] }).questions.filter((r) => r.grade === "positive").map((r) => r.qid)) : null;
 if (!["tune", "test", "all"].includes(half)) { console.error("--half is tune, test or all"); process.exit(2); }

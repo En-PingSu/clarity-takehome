@@ -51,3 +51,19 @@ export function structuredProblems(a: RawAnswer, citeProblems: (section: string,
   if (shape.length) return { shape, terms: [] };
   return { shape, terms: termsOf(a.terms).flatMap((t, i) => citeProblems(t.section, t.quote).map((p) => `term ${i + 1}: ${p}`)) };
 }
+
+/** The run options real-rules-eval.ts reads before it starts, as parseArgs gives them. */
+export type RunFlags = { cite?: unknown; structured?: unknown; "settled-positives"?: unknown; "results-name"?: unknown; stage?: unknown; tag?: unknown };
+
+/**
+ * Why the runner's options cannot run, or null. The committed full-run results file
+ * (eval/realism/real-rules-results.json) holds all 63 questions, so a subset run must write elsewhere:
+ * --structured needs --results-name rubric/<name>.json, and a --cite run over --settled-positives (53
+ * questions) needs a --results-name other than real-rules-results.json, a --tag or a --stage.
+ */
+export function runFlagProblem(f: RunFlags): string | null {
+  const name = typeof f["results-name"] === "string" ? f["results-name"] : null;
+  if (f.structured && (!f.cite || !name?.startsWith("rubric/") || f.stage || f.tag)) return "--structured needs --cite and --results-name rubric/<name>.json (and no --stage or --tag)";
+  if (f["settled-positives"] && f.cite && !f.stage && typeof f.tag !== "string" && (!name || name.replace(/^\.\//, "") === "real-rules-results.json")) return "--cite --settled-positives runs 53 of the 63 questions: give --results-name <another name>.json (or --tag), so the committed real-rules-results.json is not overwritten";
+  return null;
+}

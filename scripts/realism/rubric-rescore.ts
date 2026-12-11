@@ -50,20 +50,31 @@ export function loadStructured(): { id: string; source: string; records: Structu
 
 /**
  * Grades one draw: the settled key's strict and clause-level citation grade on the 53 graded positives,
- * and the terms, from prose (every draw) and from structured fields (structured runs).
+ * and the terms, from prose (every draw) and from structured fields (structured runs: `structuredRun`).
+ * The denominators are always the rubric's: a question the draw has no record of fails strict and clause
+ * and states none of its terms, and in a structured run a record without a terms array states none from
+ * fields. Both are counted (`no_record`, `no_terms`), never dropped.
  */
-export function gradeDraw(key: SettledRow[], rubric: RubricFileRow[], records: StructuredRec[], judge?: Judge, asks?: JudgeAsk[]) {
+export function gradeDraw(key: SettledRow[], rubric: RubricFileRow[], records: StructuredRec[], judge?: Judge, asks?: JudgeAsk[], structuredRun = records.some((r) => Array.isArray(r.terms))) {
   const recs = new Map(records.map((r) => [r.qid, r]));
   const rows = new Map(key.map((r) => [r.qid, r]));
-  const per = rubric.flatMap((row) => {
+  const none = (row: RubricFileRow) => { const g = row.terms.filter((t) => t.graded); return { graded: g.length, stated: 0, complete: g.length === 0 }; };
+  const noRecord: string[] = [], noTerms: string[] = [];
+  const per = rubric.map((row) => {
     const r = recs.get(row.qid);
-    if (!r) return [];
+    if (!r) {
+      noRecord.push(short(row.qid));
+      const prose = { ...none(row), missing: row.terms.filter((t) => t.graded).map((t) => t.id), undecided: [] as string[] };
+      const structured: QuestionTerms | null = structuredRun ? { ...none(row), terms: row.terms.filter((t) => t.graded).map((t) => ({ id: t.id, kind: t.kind, result: "missing" as const, by: null, field: null, note: "no record" })) } : null;
+      return { qid: row.qid, half: row.half, strict: false, clause: false, prose, structured };
+    }
     const label = settledLabel(rows.get(row.qid)!);
     const strict = passes(grade(r, label, "strict"), true);
     const clause = passes(grade(r, label, "clause"), true);
     const prose = gradeProse(row, r.summary, judge, asks);
-    const structured: QuestionTerms | null = Array.isArray(r.terms) ? gradeStructured(row, r.terms, judge, asks) : null;
-    return [{ qid: row.qid, half: row.half, strict, clause, prose, structured }];
+    if (structuredRun && !Array.isArray(r.terms)) noTerms.push(short(row.qid));
+    const structured: QuestionTerms | null = structuredRun ? gradeStructured(row, Array.isArray(r.terms) ? r.terms : [], judge, asks) : null;
+    return { qid: row.qid, half: row.half, strict, clause, prose, structured };
   });
   const sum = (xs: { graded: number; stated: number }[]) => ({ stated: xs.reduce((a, x) => a + x.stated, 0), of: xs.reduce((a, x) => a + x.graded, 0) });
   const st = per.filter((p) => p.structured);
@@ -79,6 +90,8 @@ export function gradeDraw(key: SettledRow[], rubric: RubricFileRow[], records: S
   };
   return {
     questions: per.length,
+    no_record: noRecord,
+    ...(structuredRun ? { no_terms: noTerms } : {}),
     strict: tally(per.map((p) => p.strict)),
     clause: tally(per.map((p) => p.clause)),
     prose: terms((p) => p.prose, (p) => p.prose.undecided.length),
@@ -125,7 +138,7 @@ async function main() {
   // Collect the judge questions code could not settle (structured fields, and broadened limits in prose), and answer the uncached ones if asked.
   if (flags.judge) {
     const asks: JudgeAsk[] = [];
-    for (const d of draws) gradeDraw(key.questions, rows, d.records, cached, asks);
+    for (const d of draws) gradeDraw(key.questions, rows, d.records, cached, asks, d.group === "structured run");
     const pending = [...new Map(asks.map((a) => [a.key, a])).values()];
     if (pending.length) {
       const { askJudge } = await import("./rubric-judge.js");
@@ -142,11 +155,12 @@ async function main() {
   let undecided = 0;
   for (const d of draws) {
     const asks: JudgeAsk[] = [];
-    const g = gradeDraw(key.questions, rows, d.records, cached, asks);
+    const g = gradeDraw(key.questions, rows, d.records, cached, asks, d.group === "structured run");
     undecided += asks.length;
     out[d.id] = { group: d.group, source: d.source, ...g, watched: watched(g), undecided_judge_questions: asks.length };
     const f = (t: Tally) => `${t.pass}/${t.of}`;
     lines.push(`${d.id.padEnd(22)} strict ${f(g.strict)}  clause ${f(g.clause)}  prose terms complete ${f(g.prose.complete)} (${g.prose.terms_stated.stated}/${g.prose.terms_stated.of} terms, ${g.prose.terms_undecided} undecided)` +
+      (g.no_record.length ? `  NO RECORD for ${g.no_record.length} (counted as failed, no terms)` : "") + (g.no_terms?.length ? `  NO FIELDS for ${g.no_terms.length} (no terms from fields)` : "") +
       (g.structured ? `  structured terms complete ${f(g.structured.complete)} (${g.structured.terms_stated.stated}/${g.structured.terms_stated.of} terms, ${g.structured.terms_undecided} undecided)` : ""));
   }
   const file = join(REALISM_REPO_DIR, "rubric-rescore.json");

@@ -1,6 +1,6 @@
 {
  "schema": "clarity-realism-rubric-rescore/v1",
- "rubric_version": "rubric-v1.1",
+ "rubric_version": "rubric-v1.2",
  "settled_key_version": "settled-v1",
  "note": "Every saved citation draw and every structured run graded on the terms rubric (scripts/realism/rubric-rescore.ts), beside the settled key's strict and clause-level grades on its 53 graded positives. prose: graded terms stated in the answer's summary (under 40 words), in code. structured: graded terms stated by an answer field with a faithful citation, in code or by the cached model judge. complete: every graded term of the question stated. terms_undecided and undecided: terms code grades neither way (a limit with a negation or broadening near its keyword, or a structured field code cannot decide) that the cached judge has not answered; they are not stated, and listed apart from missing. The 5 scope-disputed and 5 \"none\" questions have no terms; their grades are in settled-key-rescore.json.",
  "draws": {
@@ -8,6 +8,7 @@
    "group": "historical",
    "source": "stages/s0-before-all.json",
    "questions": 53,
+   "no_record": [],
    "strict": {
     "pass": 52,
     "of": 53
@@ -18,15 +19,15 @@
    },
    "prose": {
     "complete": {
-     "pass": 31,
+     "pass": 30,
      "of": 53
     },
     "terms_stated": {
-     "stated": 146,
+     "stated": 145,
      "of": 177
     },
     "terms_undecided": 0,
-    "strict_and_complete": 31,
+    "strict_and_complete": 30,
     "strict_but_incomplete": [
      "C03-rofr",
      "C04-rofr",
@@ -37,6 +38,7 @@
      "C06-change_of_control",
      "C07-rofr",
      "C07-assignment",
+     "C08-assignment",
      "C08-change_of_control",
      "C09-rofr",
      "C10-change_of_control",
@@ -229,9 +231,11 @@
      "strict": true,
      "clause": true,
      "prose": {
-      "stated": 4,
+      "stated": 3,
       "of": 4,
-      "missing": []
+      "missing": [
+       "revmed-affiliates"
+      ]
      }
     },
     {
@@ -655,6 +659,7 @@
    "group": "historical",
    "source": "stages/s1-addresses-test.json, stages/s1-addresses-tune.json",
    "questions": 53,
+   "no_record": [],
    "strict": {
     "pass": 52,
     "of": 53
@@ -665,15 +670,15 @@
    },
    "prose": {
     "complete": {
-     "pass": 32,
+     "pass": 31,
      "of": 53
     },
     "terms_stated": {
-     "stated": 147,
+     "stated": 146,
      "of": 177
     },
     "terms_undecided": 0,
-    "strict_and_complete": 32,
+    "strict_and_complete": 31,
     "strict_but_incomplete": [
      "C05-rofr",
      "C05-change_of_control",
@@ -682,6 +687,7 @@
      "C06-change_of_control",
      "C07-rofr",
      "C07-assignment",
+     "C08-assignment",
      "C08-change_of_control",
      "C09-rofr",
      "C10-change_of_control",
@@ -870,9 +876,11 @@
      "strict": true,
      "clause": true,
      "prose": {
-      "stated": 4,
+      "stated": 3,
       "of": 4,
-      "missing": []
+      "missing": [
+       "revmed-affiliates"
+      ]
      }
     },
     {
@@ -1299,6 +1307,7 @@
    "group": "historical",
    "source": "stages/s2-none-check-test.json, stages/s2-none-check-tune.json",
    "questions": 53,
+   "no_record": [],
    "strict": {
     "pass": 53,
     "of": 53
@@ -1309,15 +1318,15 @@
    },
    "prose": {
     "complete": {
-     "pass": 32,
+     "pass": 31,
      "of": 53
     },
     "terms_stated": {
-     "stated": 147,
+     "stated": 146,
      "of": 177
     },
     "terms_undecided": 0,
-    "strict_and_complete": 32,
+    "strict_and_complete": 31,
     "strict_but_incomplete": [
      "C05-rofr",
      "C05-change_of_control",
@@ -1326,6 +1335,7 @@
      "C06-change_of_control",
      "C07-rofr",
      "C07-assignment",
+     "C08-assignment",
      "C08-change_of_control",
      "C09-rofr",
      "C10-assignment",
@@ -1515,9 +1525,11 @@
      "strict": true,
      "clause": true,
      "prose": {
-      "stated": 4,
+      "stated": 3,
       "of": 4,
-      "missing": []
+      "missing": [
+       "revmed-affiliates"
+      ]
      }
     },
     {
@@ -1944,6 +1956,7 @@
    "group": "historical",
    "source": "stages/s3-hybrid-test.json, stages/s3-hybrid-tune.json",
    "questions": 53,
+   "no_record": [],
    "strict": {
     "pass": 53,
     "of": 53
@@ -1954,15 +1967,15 @@
    },
    "prose": {
     "complete": {
-     "pass": 35,
+     "pass": 34,
      "of": 53
     },
     "terms_stated": {
-     "stated": 152,
+     "stated": 151,
      "of": 177
     },
     "terms_undecided": 0,
-    "strict_and_complete": 35,
+    "strict_and_complete": 34,
     "strict_but_incomplete": [
      "C05-rofr",
      "C05-change_of_control",
@@ -1971,6 +1984,7 @@
      "C07-rofr",
      "C07-assignment",
      "C07-change_of_control",
+     "C08-assignment",
      "C08-change_of_control",
      "C09-rofr",
      "C10-change_of_control",
@@ -2156,9 +2170,11 @@
      "strict": true,
      "clause": true,
      "prose": {
-      "stated": 4,
+      "stated": 3,
       "of": 4,
-      "missing": []
+      "missing": [
+       "revmed-affiliates"
+      ]
      }
     },
     {
@@ -2578,6 +2594,7 @@
    "group": "retrieval round",
    "source": "retrieval-round/cite.json",
    "questions": 53,
+   "no_record": [],
    "strict": {
     "pass": 53,
     "of": 53
@@ -2588,15 +2605,15 @@
    },
    "prose": {
     "complete": {
-     "pass": 34,
+     "pass": 33,
      "of": 53
     },
     "terms_stated": {
-     "stated": 153,
+     "stated": 152,
      "of": 177
     },
     "terms_undecided": 0,
-    "strict_and_complete": 34,
+    "strict_and_complete": 33,
     "strict_but_incomplete": [
      "C05-rofr",
      "C05-change_of_control",
@@ -2606,6 +2623,7 @@
      "C07-rofr",
      "C07-assignment",
      "C07-change_of_control",
+     "C08-assignment",
      "C08-change_of_control",
      "C09-rofr",
      "C10-change_of_control",
@@ -2794,9 +2812,11 @@
      "strict": true,
      "clause": true,
      "prose": {
-      "stated": 4,
+      "stated": 3,
       "of": 4,
-      "missing": []
+      "missing": [
+       "revmed-affiliates"
+      ]
      }
     },
     {
@@ -3213,6 +3233,7 @@
    "group": "retrieval round",
    "source": "retrieval-round/cite.json",
    "questions": 53,
+   "no_record": [],
    "strict": {
     "pass": 52,
     "of": 53
@@ -3223,15 +3244,15 @@
    },
    "prose": {
     "complete": {
-     "pass": 36,
+     "pass": 35,
      "of": 53
     },
     "terms_stated": {
-     "stated": 154,
+     "stated": 153,
      "of": 177
     },
     "terms_undecided": 0,
-    "strict_and_complete": 36,
+    "strict_and_complete": 35,
     "strict_but_incomplete": [
      "C03-rofr",
      "C05-rofr",
@@ -3240,6 +3261,7 @@
      "C06-change_of_control",
      "C07-rofr",
      "C07-change_of_control",
+     "C08-assignment",
      "C08-change_of_control",
      "C09-rofr",
      "C11-rofr",
@@ -3428,9 +3450,11 @@
      "strict": true,
      "clause": true,
      "prose": {
-      "stated": 4,
+      "stated": 3,
       "of": 4,
-      "missing": []
+      "missing": [
+       "revmed-affiliates"
+      ]
      }
     },
     {
@@ -3842,6 +3866,7 @@
    "group": "retrieval round",
    "source": "retrieval-round/cite.json",
    "questions": 53,
+   "no_record": [],
    "strict": {
     "pass": 53,
     "of": 53
@@ -3852,15 +3877,15 @@
    },
    "prose": {
     "complete": {
-     "pass": 39,
+     "pass": 38,
      "of": 53
     },
     "terms_stated": {
-     "stated": 157,
+     "stated": 156,
      "of": 177
     },
     "terms_undecided": 0,
-    "strict_and_complete": 39,
+    "strict_and_complete": 38,
     "strict_but_incomplete": [
      "C05-rofr",
      "C05-change_of_control",
@@ -3869,6 +3894,7 @@
      "C07-rofr",
      "C07-assignment",
      "C07-change_of_control",
+     "C08-assignment",
      "C08-change_of_control",
      "C11-rofr",
      "E02-cosale",
@@ -4051,9 +4077,11 @@
      "strict": true,
      "clause": true,
      "prose": {
-      "stated": 4,
+      "stated": 3,
       "of": 4,
-      "missing": []
+      "missing": [
+       "revmed-affiliates"
+      ]
      }
     },
     {
@@ -4463,6 +4491,7 @@
    "group": "retrieval round",
    "source": "retrieval-round/cite-p2.json",
    "questions": 53,
+   "no_record": [],
    "strict": {
     "pass": 53,
     "of": 53
@@ -4473,15 +4502,15 @@
    },
    "prose": {
     "complete": {
-     "pass": 36,
+     "pass": 35,
      "of": 53
     },
     "terms_stated": {
-     "stated": 154,
+     "stated": 153,
      "of": 177
     },
     "terms_undecided": 0,
-    "strict_and_complete": 36,
+    "strict_and_complete": 35,
     "strict_but_incomplete": [
      "C04-rofr",
      "C05-rofr",
@@ -4491,6 +4520,7 @@
      "C07-rofr",
      "C07-assignment",
      "C07-change_of_control",
+     "C08-assignment",
      "C08-change_of_control",
      "C09-rofr",
      "C10-change_of_control",
@@ -4677,9 +4707,11 @@
      "strict": true,
      "clause": true,
      "prose": {
-      "stated": 4,
+      "stated": 3,
       "of": 4,
-      "missing": []
+      "missing": [
+       "revmed-affiliates"
+      ]
      }
     },
     {
@@ -5093,6 +5125,7 @@
    "group": "retrieval round",
    "source": "retrieval-round/cite.json (C0, A1 where C0 said none)",
    "questions": 53,
+   "no_record": [],
    "strict": {
     "pass": 53,
     "of": 53
@@ -5103,15 +5136,15 @@
    },
    "prose": {
     "complete": {
-     "pass": 34,
+     "pass": 33,
      "of": 53
     },
     "terms_stated": {
-     "stated": 153,
+     "stated": 152,
      "of": 177
     },
     "terms_undecided": 0,
-    "strict_and_complete": 34,
+    "strict_and_complete": 33,
     "strict_but_incomplete": [
      "C05-rofr",
      "C05-change_of_control",
@@ -5121,6 +5154,7 @@
      "C07-rofr",
      "C07-assignment",
      "C07-change_of_control",
+     "C08-assignment",
      "C08-change_of_control",
      "C09-rofr",
      "C10-change_of_control",
@@ -5309,9 +5343,11 @@
      "strict": true,
      "clause": true,
      "prose": {
-      "stated": 4,
+      "stated": 3,
       "of": 4,
-      "missing": []
+      "missing": [
+       "revmed-affiliates"
+      ]
      }
     },
     {
@@ -5728,6 +5764,7 @@
    "group": "miss analysis",
    "source": "miss-analysis/cite-main.json",
    "questions": 53,
+   "no_record": [],
    "strict": {
     "pass": 52,
     "of": 53
@@ -5738,15 +5775,15 @@
    },
    "prose": {
     "complete": {
-     "pass": 34,
+     "pass": 33,
      "of": 53
     },
     "terms_stated": {
-     "stated": 152,
+     "stated": 151,
      "of": 177
     },
     "terms_undecided": 0,
-    "strict_and_complete": 34,
+    "strict_and_complete": 33,
     "strict_but_incomplete": [
      "C05-rofr",
      "C05-change_of_control",
@@ -5755,6 +5792,7 @@
      "C06-change_of_control",
      "C07-rofr",
      "C07-assignment",
+     "C08-assignment",
      "C08-change_of_control",
      "C09-rofr",
      "C10-change_of_control",
@@ -5941,9 +5979,11 @@
      "strict": true,
      "clause": true,
      "prose": {
-      "stated": 4,
+      "stated": 3,
       "of": 4,
-      "missing": []
+      "missing": [
+       "revmed-affiliates"
+      ]
      }
     },
     {
@@ -6363,6 +6403,7 @@
    "group": "miss analysis",
    "source": "miss-analysis/cite-main.json",
    "questions": 53,
+   "no_record": [],
    "strict": {
     "pass": 53,
     "of": 53
@@ -6373,15 +6414,15 @@
    },
    "prose": {
     "complete": {
-     "pass": 35,
+     "pass": 34,
      "of": 53
     },
     "terms_stated": {
-     "stated": 151,
+     "stated": 150,
      "of": 177
     },
     "terms_undecided": 0,
-    "strict_and_complete": 35,
+    "strict_and_complete": 34,
     "strict_but_incomplete": [
      "C05-rofr",
      "C05-change_of_control",
@@ -6390,6 +6431,7 @@
      "C07-rofr",
      "C07-assignment",
      "C07-change_of_control",
+     "C08-assignment",
      "C08-change_of_control",
      "C09-rofr",
      "C10-change_of_control",
@@ -6576,9 +6618,11 @@
      "strict": true,
      "clause": true,
      "prose": {
-      "stated": 4,
+      "stated": 3,
       "of": 4,
-      "missing": []
+      "missing": [
+       "revmed-affiliates"
+      ]
      }
     },
     {
@@ -6998,6 +7042,7 @@
    "group": "miss analysis",
    "source": "miss-analysis/cite-main.json",
    "questions": 53,
+   "no_record": [],
    "strict": {
     "pass": 53,
     "of": 53
@@ -7008,15 +7053,15 @@
    },
    "prose": {
     "complete": {
-     "pass": 38,
+     "pass": 37,
      "of": 53
     },
     "terms_stated": {
-     "stated": 155,
+     "stated": 154,
      "of": 177
     },
     "terms_undecided": 0,
-    "strict_and_complete": 38,
+    "strict_and_complete": 37,
     "strict_but_incomplete": [
      "C05-rofr",
      "C05-change_of_control",
@@ -7025,6 +7070,7 @@
      "C07-rofr",
      "C07-assignment",
      "C07-change_of_control",
+     "C08-assignment",
      "C08-change_of_control",
      "C09-rofr",
      "C10-change_of_control",
@@ -7208,9 +7254,11 @@
      "strict": true,
      "clause": true,
      "prose": {
-      "stated": 4,
+      "stated": 3,
       "of": 4,
-      "missing": []
+      "missing": [
+       "revmed-affiliates"
+      ]
      }
     },
     {
@@ -7623,6 +7671,7 @@
    "group": "miss analysis",
    "source": "miss-analysis/cite-main.json",
    "questions": 53,
+   "no_record": [],
    "strict": {
     "pass": 52,
     "of": 53
@@ -7633,15 +7682,15 @@
    },
    "prose": {
     "complete": {
-     "pass": 31,
+     "pass": 30,
      "of": 53
     },
     "terms_stated": {
-     "stated": 144,
+     "stated": 143,
      "of": 177
     },
     "terms_undecided": 0,
-    "strict_and_complete": 31,
+    "strict_and_complete": 30,
     "strict_but_incomplete": [
      "C05-rofr",
      "C05-change_of_control",
@@ -7651,6 +7700,7 @@
      "C07-rofr",
      "C07-assignment",
      "C07-change_of_control",
+     "C08-assignment",
      "C08-change_of_control",
      "C09-rofr",
      "C10-change_of_control",
@@ -7844,9 +7894,11 @@
      "strict": true,
      "clause": true,
      "prose": {
-      "stated": 4,
+      "stated": 3,
       "of": 4,
-      "missing": []
+      "missing": [
+       "revmed-affiliates"
+      ]
      }
     },
     {
@@ -8272,6 +8324,7 @@
    "group": "miss analysis",
    "source": "miss-analysis/cite-main.json",
    "questions": 53,
+   "no_record": [],
    "strict": {
     "pass": 51,
     "of": 53
@@ -8282,15 +8335,15 @@
    },
    "prose": {
     "complete": {
-     "pass": 30,
+     "pass": 29,
      "of": 53
     },
     "terms_stated": {
-     "stated": 142,
+     "stated": 141,
      "of": 177
     },
     "terms_undecided": 0,
-    "strict_and_complete": 30,
+    "strict_and_complete": 29,
     "strict_but_incomplete": [
      "C05-rofr",
      "C05-change_of_control",
@@ -8300,6 +8353,7 @@
      "C07-rofr",
      "C07-assignment",
      "C07-change_of_control",
+     "C08-assignment",
      "C08-change_of_control",
      "C09-rofr",
      "C10-change_of_control",
@@ -8497,9 +8551,11 @@
      "strict": true,
      "clause": true,
      "prose": {
-      "stated": 4,
+      "stated": 3,
       "of": 4,
-      "missing": []
+      "missing": [
+       "revmed-affiliates"
+      ]
      }
     },
     {
@@ -8924,6 +8980,7 @@
    "group": "miss analysis",
    "source": "miss-analysis/cite-main.json",
    "questions": 53,
+   "no_record": [],
    "strict": {
     "pass": 53,
     "of": 53
@@ -8934,15 +8991,15 @@
    },
    "prose": {
     "complete": {
-     "pass": 31,
+     "pass": 30,
      "of": 53
     },
     "terms_stated": {
-     "stated": 145,
+     "stated": 144,
      "of": 177
     },
     "terms_undecided": 0,
-    "strict_and_complete": 31,
+    "strict_and_complete": 30,
     "strict_but_incomplete": [
      "C03-rofr",
      "C05-rofr",
@@ -8953,6 +9010,7 @@
      "C07-rofr",
      "C07-assignment",
      "C07-change_of_control",
+     "C08-assignment",
      "C08-change_of_control",
      "C09-rofr",
      "C10-change_of_control",
@@ -9145,9 +9203,11 @@
      "strict": true,
      "clause": true,
      "prose": {
-      "stated": 4,
+      "stated": 3,
       "of": 4,
-      "missing": []
+      "missing": [
+       "revmed-affiliates"
+      ]
      }
     },
     {
@@ -9573,6 +9633,8 @@
    "group": "structured run",
    "source": "rubric/structured-d1.json",
    "questions": 53,
+   "no_record": [],
+   "no_terms": [],
    "strict": {
     "pass": 53,
     "of": 53
@@ -9583,15 +9645,15 @@
    },
    "prose": {
     "complete": {
-     "pass": 33,
+     "pass": 32,
      "of": 53
     },
     "terms_stated": {
-     "stated": 152,
+     "stated": 151,
      "of": 177
     },
     "terms_undecided": 0,
-    "strict_and_complete": 33,
+    "strict_and_complete": 32,
     "strict_but_incomplete": [
      "C03-rofr",
      "C05-rofr",
@@ -9602,6 +9664,7 @@
      "C07-rofr",
      "C07-assignment",
      "C07-change_of_control",
+     "C08-assignment",
      "C08-change_of_control",
      "C09-rofr",
      "C10-change_of_control",
@@ -9617,16 +9680,17 @@
    },
    "structured": {
     "complete": {
-     "pass": 33,
+     "pass": 31,
      "of": 53
     },
     "terms_stated": {
-     "stated": 153,
+     "stated": 151,
      "of": 177
     },
-    "terms_undecided": 0,
-    "strict_and_complete": 33,
+    "terms_undecided": 1,
+    "strict_and_complete": 31,
     "strict_but_incomplete": [
+     "C03-rofr",
      "C04-rofr",
      "C05-change_of_control",
      "C06-rofr",
@@ -9635,6 +9699,7 @@
      "C07-rofr",
      "C07-assignment",
      "C07-change_of_control",
+     "C08-assignment",
      "C08-change_of_control",
      "C09-rofr",
      "C10-change_of_control",
@@ -9710,9 +9775,11 @@
       ]
      },
      "structured": {
-      "stated": 4,
+      "stated": 3,
       "of": 4,
-      "not_stated": [],
+      "not_stated": [
+       "sale-180:missing"
+      ],
       "judged": []
      }
     },
@@ -9940,14 +10007,18 @@
      "strict": true,
      "clause": true,
      "prose": {
-      "stated": 4,
+      "stated": 3,
       "of": 4,
-      "missing": []
+      "missing": [
+       "revmed-affiliates"
+      ]
      },
      "structured": {
-      "stated": 4,
+      "stated": 3,
       "of": 4,
-      "not_stated": [],
+      "not_stated": [
+       "revmed-affiliates:undecided"
+      ],
       "judged": []
      }
     },
@@ -10621,12 +10692,14 @@
      "strict": true
     }
    },
-   "undecided_judge_questions": 0
+   "undecided_judge_questions": 1
   },
   "structured-d2": {
    "group": "structured run",
    "source": "rubric/structured-d2.json",
    "questions": 53,
+   "no_record": [],
+   "no_terms": [],
    "strict": {
     "pass": 53,
     "of": 53
@@ -10637,15 +10710,15 @@
    },
    "prose": {
     "complete": {
-     "pass": 36,
+     "pass": 35,
      "of": 53
     },
     "terms_stated": {
-     "stated": 153,
+     "stated": 152,
      "of": 177
     },
     "terms_undecided": 0,
-    "strict_and_complete": 36,
+    "strict_and_complete": 35,
     "strict_but_incomplete": [
      "C03-rofr",
      "C05-rofr",
@@ -10653,6 +10726,7 @@
      "C06-change_of_control",
      "C07-rofr",
      "C07-change_of_control",
+     "C08-assignment",
      "C08-change_of_control",
      "C09-rofr",
      "C10-change_of_control",
@@ -10668,21 +10742,22 @@
    },
    "structured": {
     "complete": {
-     "pass": 37,
+     "pass": 36,
      "of": 53
     },
     "terms_stated": {
-     "stated": 155,
+     "stated": 154,
      "of": 177
     },
-    "terms_undecided": 0,
-    "strict_and_complete": 37,
+    "terms_undecided": 1,
+    "strict_and_complete": 36,
     "strict_but_incomplete": [
      "C04-rofr",
      "C05-rofr",
      "C05-change_of_control",
      "C06-change_of_control",
      "C07-change_of_control",
+     "C08-assignment",
      "C08-change_of_control",
      "C09-rofr",
      "C10-change_of_control",
@@ -10974,14 +11049,18 @@
      "strict": true,
      "clause": true,
      "prose": {
-      "stated": 4,
+      "stated": 3,
       "of": 4,
-      "missing": []
+      "missing": [
+       "revmed-affiliates"
+      ]
      },
      "structured": {
-      "stated": 4,
+      "stated": 3,
       "of": 4,
-      "not_stated": [],
+      "not_stated": [
+       "revmed-affiliates:undecided"
+      ],
       "judged": []
      }
     },
@@ -11654,7 +11733,7 @@
      "strict": true
     }
    },
-   "undecided_judge_questions": 0
+   "undecided_judge_questions": 1
   }
  }
 }

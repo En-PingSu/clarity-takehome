@@ -514,7 +514,7 @@ Strict found and cited. Committed key: positives of 58 and "none" of 5. Settled 
 | Miss analysis C0, draws 1 / 2 / 3 | 51, 51, 51 | 54, 53, 54 | **52, 53, 53** | 26, 26, 26 / 26, 27, 27 | 53, 53, 53 | C10 assignment (d1) |
 | Miss analysis D1, draws 1 / 2 / 3 | 51, 50, 51 | 51, 50, 51 | **52, 51, 53** | 25, 24, 26 / 27, 27, 27 | 52, 51, 53 | C03 ROFR (d1, d2), C01 change of control (d2) |
 
-Every draw answers all 5 "none" questions correctly under both keys. The content of the same answers, graded on the terms rubric, is in "The terms rubric" below: terms complete on 30 to 39 of the 53 from the prose of the saved draws, and on 33 and 37 from the structured run's fields.
+Every draw answers all 5 "none" questions correctly under both keys. The content of the same answers, graded on the terms rubric, is in "The terms rubric" below: terms complete on 29 to 38 of the 53 from the prose of the saved draws, and on 31 and 36 from the structured run's fields.
 
 **Which questions move** (strict passes in the 14 recorded draws, committed → settled):
 - **Up:**
@@ -585,7 +585,7 @@ The settled key grades which sections an answer cites, not what it says. The ter
 
 ### The rubric
 
-- **File:** `eval/realism/real-rules-rubric-v1.json`, version `rubric-v1.1`, beside the settled key. The terms are authored in `scripts/realism/rubric-terms.ts`. `npx tsx scripts/realism/build-rubric.ts --check` re-derives every term from that file and the readings the rubric holds.
+- **File:** `eval/realism/real-rules-rubric-v1.json`, version `rubric-v1.2`, beside the settled key. The terms are authored in `scripts/realism/rubric-terms.ts`. `npx tsx scripts/realism/build-rubric.ts --check` re-derives every term from that file and the readings the rubric holds.
 - **What a term states.** One of:
   - a time period with what starts it (C06 ROFR: 60 days from delivery of the copy of the offer);
   - who holds the right;
@@ -605,12 +605,12 @@ The settled key grades which sections an answer cites, not what it says. The ter
 - **Durations are normalised.**
   - "one hundred and eighty (180) days" and "one hundred and eighty- (180-) days" are 180 days;
   - "sixty (60) days", "60-day" and "60 more days" are 60 days;
-  - "a thirty day period" is 30 days;
+  - "a thirty day period" is 30 days, and "1,015 days" is 1,015 days;
   - "three weeks" is 21 days;
   - business days are not calendar days; calendar and unqualified days are the same.
 - **Periods.** A period term matches a field that states the same length. Where both readers name what starts the period, the field must also name that trigger. So a "120 days" field never stands in for C06's 60 days.
 - **Other terms.** These match by keyword groups written for paraphrase ("vested" for E03's limit). A limit whose keyword is negated or broadened within five words in the same sentence ("vested or unvested", "non-vested", "whether or not vested" on either side; "not limited to", "regardless of" before it) is graded neither way by code, whether the words broaden the limit or contrast with it ("Vested Shares only, not unvested Shares"). It goes to the judge, for a field or for prose (the summary shown as one field). Without a verdict it is undecided: not stated, and counted per draw apart from missing (`terms_undecided` in `rubric-rescore.json`).
-- **Field by field.** On a structured answer (below), each gold term is matched against each field. A matched field needs a faithful citation: its quote verbatim in its section. A model judge (Haiku, `rubric-judge.ts`) is asked only where code cannot decide:
+- **Field by field.** On a structured answer (below), each gold term is matched against each field that cites the term's own clause (from v1.2). A matched field needs a faithful citation: its quote verbatim in its section. A model judge (Haiku, `rubric-judge.ts`) is asked only where code cannot decide:
   - a field with the right length that words the trigger differently;
   - a term no field's keywords carry, although a field cites the term's clause;
   - a limit negated or broadened near its keyword (above).
@@ -625,6 +625,25 @@ The settled key grades which sections an answer cites, not what it says. The ter
 
 The terms and keyword groups are unchanged. Re-graded offline, with no new judge question. **What moved:** C13 ROFR's 30-day period now counts in retrieval round A1 and miss analysis D1 draw 2, whose summaries say "a thirty day period". A1 goes from 35 to 36 complete, 153 to 154 terms and 17 to 16 partly right; D1 draw 2 from 29 to 30, 141 to 142 and 22 to 21. So the prose range is now 30 to 39 complete (was 29 to 39), and D1's three-draw totals are 431 terms and 92 questions complete (were 430 and 91). **What did not move:** every other draw, the structured run's figures and hypotheses, the watched C06 and E03 cases, the spot checks and the judge's 19 cached verdicts. The broadened-limit rule changes no grade: no saved summary or structured field uses those words. Later reviews settled its final form: a contrast such as "Vested Shares only, not unvested Shares" is not credited or failed by code but sent to the judge like a broadening, in prose as on fields, and a term without a verdict is reported as undecided rather than not stated. Re-graded offline again: no number moved, and every draw has 0 undecided terms.
 
+**Amendment after an outside review: rubric-v1.1 -> v1.2 (2026-12-11).** A review of the pull request found four faults in the grader. All are fixed and recorded in `rubric-prereg.md`:
+- **A term's value must come from its own clause.** On fields, code read every field for every term. So C03 ROFR draw 1 got its 180-day sale window for the 12.3 transfer right from a field citing Article XII's separate issuance right. Now only a field citing the term's own clause (the same clause, or one inside the other) can state the term, by code or by the judge.
+- **C08 assignment's RevMed exception needs its qualifier.** The term "RevMed may assign to its Affiliates with consent not unreasonably withheld" matched on "RevMed" and "affiliate" alone. Both readers name the qualifier ("not unreasonably withheld"; "qualified Sanofi consent"), so the term now also needs "unreasonabl", "reasonabl" or "qualified". This is the only change to a keyword group.
+- **Brackets and colons.** The v1.1 window stopped at brackets and colons, so "covers Vested Shares (and unvested Shares)" was credited by code. The window now ends only at the end of a sentence.
+- **Durations.** "1,015 days" was read as 15 days, and "60–day" with an en dash as no duration. Both are read correctly now, and a section number such as 8.3.3 gives no duration.
+
+Two report faults were fixed with them:
+- A draw that lacks a question, or a structured record without fields, now counts against the full 53 questions and 177 terms instead of shrinking the denominator (`no_record` and `no_terms` in `rubric-rescore.json`). None of the 17 draws lacks one.
+- The runner refuses a `--cite --settled-positives` run that would overwrite the committed 63-question results file.
+
+Re-graded offline, with no judge calls. **What moved:**
+- **C08 assignment's RevMed exception is now missing in every prose grade.** No summary states the qualifier, so every saved draw loses one complete question and one stated term:
+  - the prose range is now 29 to 38 complete;
+  - the miss analysis's C0 and D1 totals are 455 and 428 terms, and 104 and 89 questions complete;
+  - the structured run's prose is 32 and 35 complete.
+- **On the fields, C03 ROFR draw 1 loses its 180-day window.** C08's exception now needs the judge in both draws. The judge was not called, so the term is undecided (counted as not stated, and reported apart). The author read both answers' fields, and neither states the qualifier. Fields complete: 31 and 36 (were 33 and 37).
+
+**What did not move:** strict and clause, the watched C06 and E03 cases, the hypotheses' outcomes and the spot checks.
+
 ### The saved runs, graded from their prose
 
 `npx tsx scripts/realism/rubric-rescore.ts` writes `eval/realism/rubric-rescore.json`, offline. The columns:
@@ -635,25 +654,25 @@ The terms and keyword groups are unchanged. Re-graded offline, with no new judge
 
 | Draw | Strict | Clause | Terms complete (prose) | Terms stated (prose) | Partly right | C06 60 days | E03 Vested only |
 |---|---|---|---|---|---|---|---|
-| s0 before | 52 | 52 | 31 | 146 | 21 | – | – |
-| s1 section addresses | 52 | 53 | 32 | 147 | 20 | – | – |
-| s2 second check (B as shipped) | 53 | 53 | 32 | 147 | 21 | – | – |
-| s3 hybrid search | 53 | 53 | 35 | 152 | 18 | yes | – |
-| Retrieval round C0 | 53 | 53 | 34 | 153 | 19 | – | – |
-| Retrieval round A1 | 52 | 52 | 36 | 154 | 16 | – | – |
-| Retrieval round A2 | 53 | 53 | 39 | 157 | 14 | yes | yes |
-| Retrieval round P2 (post hoc) | 53 | 53 | 36 | 154 | 17 | yes | – |
-| Miss analysis C0, draws 1 / 2 / 3 | 52, 53, 53 | 53, 53, 53 | 34, 35, 38 | 152, 151, 155 | 18, 18, 15 | –, yes, yes | – |
-| Miss analysis D1, draws 1 / 2 / 3 | 52, 51, 53 | 52, 51, 53 | 31, 30, 31 | 144, 142, 145 | 21, 21, 22 | – | – |
+| s0 before | 52 | 52 | 30 | 145 | 22 | – | – |
+| s1 section addresses | 52 | 53 | 31 | 146 | 21 | – | – |
+| s2 second check (B as shipped) | 53 | 53 | 31 | 146 | 22 | – | – |
+| s3 hybrid search | 53 | 53 | 34 | 151 | 19 | yes | – |
+| Retrieval round C0 | 53 | 53 | 33 | 152 | 20 | – | – |
+| Retrieval round A1 | 52 | 52 | 35 | 153 | 17 | – | – |
+| Retrieval round A2 | 53 | 53 | 38 | 156 | 15 | yes | yes |
+| Retrieval round P2 (post hoc) | 53 | 53 | 35 | 153 | 18 | yes | – |
+| Miss analysis C0, draws 1 / 2 / 3 | 52, 53, 53 | 53, 53, 53 | 33, 34, 37 | 151, 150, 154 | 19, 19, 16 | –, yes, yes | – |
+| Miss analysis D1, draws 1 / 2 / 3 | 52, 51, 53 | 52, 51, 53 | 30, 29, 30 | 143, 141, 144 | 22, 22, 23 | – | – |
 
 What this shows:
 - **It catches what the reviews found.** C06 ROFR's 60-day period is missing in three D1 answers and one C0 answer, the four the period check passed (`miss-analysis.md`, section 3.2). It is missing in 9 of the 14 recorded draws in all, each a strict pass but one. E03's Vested Shares limit is stated in 1 of the 14 draws. In every other draw the answer says the right covers shares in general.
-- **Citations and content come apart.** Every draw cites at or near 53 of 53, but only 30 to 39 of its 53 summaries state every graded term. Between 14 and 22 strict passes per draw are partly right.
-- **The miss analysis's arms differ in content.** D1, which cites fewer sections, states fewer terms than C0 in every draw: 431 against 458 of 531 over three draws, and 92 against 107 questions complete. The retired period check had them within one of each other. The pre-registered verdict (drop D1) is unchanged; this is descriptive.
-- **These are lower bounds.** A summary has under 40 words. A term missing from it may be one the agent knew but left out. The structured run below measures how much that matters: little, as it turns out.
+- **Citations and content come apart.** Every draw cites at or near 53 of 53, but only 29 to 38 of its 53 summaries state every graded term. Between 15 and 23 strict passes per draw are partly right.
+- **The miss analysis's arms differ in content.** D1, which cites fewer sections, states fewer terms than C0 in every draw: 428 against 455 of 531 over three draws, and 89 against 104 questions complete. The retired period check had them within one of each other. The pre-registered verdict (drop D1) is unchanged; this is descriptive.
+- **Not a bound either way.** A summary has under 40 words, so a term missing from it may be one the agent knew but left out: that makes the score too low. Code can also credit a term the summary states only loosely (the spot check below found 2 such grades in 40), which makes it too high. The structured run below measures how much the 40 words hide: little, as it turns out.
 
 **Accuracy of the prose grades.** The author read 40 graded-term grades drawn at random from the 2,478 in the 14 recorded draws (`eval/realism/rubric/prose-spot-check.json`) and agreed with 38. Both disagreements are lenient: code counted a term stated that the prose states only in part.
-- In one, an answer omits "not unreasonably withheld" from RevMed's affiliate consent.
+- In one, an answer omits "not unreasonably withheld" from RevMed's affiliate consent. Rubric v1.2 fixes this one: the term now needs its qualifier.
 - In the other, the prose gives a 10-day secondary right without saying it runs after the Company's deadline. Prose grading checks a trigger anywhere in the summary, not next to its period.
 
 ### The structured run (2026-12-11)
@@ -666,16 +685,16 @@ The pre-registered run (`rubric-prereg.md`) asked the agent to report each fact 
 
 | Draw | Strict | Clause | Tune / test | Terms complete (fields) | Terms stated (fields, of 177) | Partly right | Terms complete (same answers' prose) |
 |---|---|---|---|---|---|---|---|
-| Structured, draw 1 | **53** | 53 | 26 / 27 | **33** | 153 | 20 | 33 (152 terms) |
-| Structured, draw 2 | **53** | 53 | 26 / 27 | **37** | 155 | 16 | 36 (153 terms) |
+| Structured, draw 1 | **53** | 53 | 26 / 27 | **31** | 151 (1 undecided) | 22 | 32 (151 terms) |
+| Structured, draw 2 | **53** | 53 | 26 / 27 | **36** | 154 (1 undecided) | 17 | 35 (152 terms) |
 
 Strict and clause are of 53 on the settled key. Terms complete and partly right are as in the table above, from the fields. The scope-disputed and "none" questions were not run; their grades are the saved draws' (`settled-key-rescore.json`).
 
-**Terms stated, by kind** (both draws, fields): holders 58 of 58, consent 45 of 48, exceptions 26 of 28, triggers 26 of 28, periods 93 of 106, consequences 31 of 38, limits 29 of 48.
+**Terms stated, by kind** (both draws, fields): holders 58 of 58, consent 45 of 48, exceptions 24 of 28, triggers 26 of 28, periods 92 of 106, consequences 31 of 38, limits 29 of 48.
 
 **The pre-registered hypotheses:**
-- **H1 (fields above prose by at least 5) fails.** From the fields, 33 and 37 questions are complete. From the same answers' prose, 33 and 36. Fields and prose disagree in both directions:
-  - fields state more on 6 questions in each draw (C03 ROFR's 180-day window, C06 change of control's majority-stock rule, C12 change of control's three-year aggregation);
+- **H1 (fields above prose by at least 5) fails.** From the fields, 31 and 36 questions are complete. From the same answers' prose, 32 and 35. Fields and prose disagree in both directions:
+  - fields state more on 5 questions in draw 1 and 6 in draw 2 (C06 change of control's majority-stock rule and C12 change of control's three-year aggregation in both; C03 ROFR's 180-day window in draw 2);
   - prose states more on 5 in draw 1 and 3 in draw 2 (E04 ROFR in draw 2 has one field against four terms in its prose).
 
   The 40-word summary is not what hides content. What the agent leaves out of its prose, it mostly leaves out of its fields too.
@@ -684,12 +703,12 @@ Strict and clause are of 53 on the settled key. Terms complete and partly right 
   - **C06 ROFR, the 60-day period.** Stated in draw 2 and missing in draw 1. The section that states it, 16/p8, is not among the first three shown. In draw 2 the none check showed it, and the answer gives 60 days from delivery of the offer copy. In draw 1 the answer cites 16/p7 and 16/p9 and says the text gives no initial period. It searched twice, but the records do not keep which sections those searches returned, so whether 16/p8 was shown there cannot be checked.
   - **E03 ROFR, the Vested Shares limit.** In neither draw does any field state it, although 8.3.3/p16, the Vested Shares form, is the first section shown in both. Draw 2's prose says "Vested Shares in one form", so there the prose states it and the fields do not.
 
-**Terms both draws leave out** (17): C04 ROFR's competitor limit; C05 change of control's sole-stockholder covenant; C06 change of control's voidness; C07 change of control's Principals' consent; C08 change of control's redacted period and alternative; C09's over-allotment; C10 change of control's 14.5 conditions; C11 ROFR's same economic terms; E03's 120-day sale window and Vested Shares limit; E04's New Securities scope; E09's three terms on 5.3 (the employee-transfer first refusal, no period, until the IPO); E11's 60-day sale window; and E13's 30-business-day settlement.
+**Terms both draws leave out** (18): C04 ROFR's competitor limit; C08 assignment's "not unreasonably withheld" on RevMed's affiliate consent; C05 change of control's sole-stockholder covenant; C06 change of control's voidness; C07 change of control's Principals' consent; C08 change of control's redacted period and alternative; C09's over-allotment; C10 change of control's 14.5 conditions; C11 ROFR's same economic terms; E03's 120-day sale window and Vested Shares limit; E04's New Securities scope; E09's three terms on 5.3 (the employee-transfer first refusal, no period, until the IPO); E11's 60-day sale window; and E13's 30-business-day settlement.
 - Most of these are limits, consequences and later windows, not the main exercise period.
 - E09 and E04 are the readers' "it is not what it looks like" terms: an issuance right, not a transfer right, and a separate first refusal with no period.
 
 **The judge and the spot-checks:**
-- **Judge.** Asked 19 times, at US$0.0025 in all. It answered "not stated" every time, so every stated term in both draws was decided in code.
+- **Judge.** Asked 19 times, at US$0.0025 in all. It answered "not stated" every time, so every stated term in both draws was decided in code. Under v1.2, C08 assignment's RevMed exception needs it once per draw. Those two calls were not made, so the term is undecided in both draws (counted as not stated).
   - The author read all 19 verdicts (`eval/realism/rubric/judge-spot-check.json`) and agreed with all of them.
   - Two replies were empty and were read as not stated, which was the right outcome there.
   - In one (C04 ROFR), the verdict is right but the judge's reason misreads the fact.
@@ -704,7 +723,7 @@ Strict and clause are of 53 on the settled key. Terms complete and partly right 
 - The task spent US$3.27 in all: the smoke US$0.16, the crashed attempt US$0.03, the two draws and the judge.
 
 **What this shows.**
-- **Terms complete is the content score.** It sits beside strict, clause-level and scope-disputed. B cites the right clause on all 53 questions, but its answers state every graded term on 33 to 37 of them. On 16 to 20 a draw it cites the right clause and leaves a term out. These are the partly right answers the strict score passed.
+- **Terms complete is the content score.** It sits beside strict, clause-level and scope-disputed. B cites the right clause on all 53 questions, but its answers state every graded term on 31 to 36 of them. On 17 to 22 a draw it cites the right clause and leaves a term out. These are the partly right answers the strict score passed.
 - **Grading prose is enough to rank answers on content.** It finds the same gaps as grading the fields, because most of what the agent leaves out of its prose it also leaves out of its fields. Fields add per-fact citations and remove the ambiguity of reading prose, at 2.7 times the cost.
 - **Not a decision about B.** Nothing here adopts the structured answer or changes B. Two draws on a seen set measure the grader and the format, not a new configuration.
 
@@ -713,7 +732,7 @@ Strict and clause are of 53 on the settled key. Terms complete and partly right 
 - **The same readers.** The rubric comes from the two model readings that settled the key, not from a lawyer.
   - The grading rule asks only for terms both readers name, so a term only one reader saw is never graded.
   - The keyword groups are the author's. Three were loosened after reading saved summaries and before the pre-registration: C06 and C05 ROFR's triggers, and C09's over-allotment.
-- **Keywords are coarse.** A keyword group cannot tell "consent needed" from "consent not unreasonably withheld", or a trigger stated next to its period from one stated elsewhere in the prose. On fields, a field must state the term itself. In prose, the whole summary counts.
+- **Keywords are coarse.** A keyword group cannot tell "consent needed" from "consent not unreasonably withheld" unless the term names the qualifier (only C08 assignment's does, from v1.2), or a trigger stated next to its period from one stated elsewhere in the prose. On fields, a field must state the term itself. In prose, the whole summary counts.
 - **One clause, several facts.** Questions with many required facts (C06 change of control, C12 change of control) are harder to complete than one-fact questions (C17 and C18 assignment). So terms complete is a per-question count, not a weighted score.
 - **The judge decided nothing.** The judge said "not stated" in all 19 calls, so no stated term rests on it. Its value as a fallback for paraphrase is untested on these answers.
 - **Field pointers.** When several fields carry a term's keywords, the grade records the first one, which may not be the field that states the term best. The result is unaffected in the cases checked.

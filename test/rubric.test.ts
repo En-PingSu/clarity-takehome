@@ -7,8 +7,10 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { RUBRIC_PATH, checkRubric, gradedOf, provenanceProblems, type Readings } from "../scripts/realism/build-rubric.js";
 import { judgePrompt, parseVerdict } from "../scripts/realism/rubric-judge.js";
+import { gradeDraw } from "../scripts/realism/rubric-rescore.js";
+import { SETTLED_KEY_PATH } from "../scripts/realism/build-settled-key.js";
 import {
-  carries, durations, gradeProse, gradeProseTerm, gradeStructured, gradeTerm, judgeKey, sameDuration, termShapeProblems, termsOf, wordsToNumber,
+  carries, citesTermClause, durations, gradeProse, gradeProseTerm, gradeStructured, gradeTerm, judgeKey, sameDuration, termShapeProblems, termsOf, wordsToNumber,
   type CheckedTerm, type JudgeAsk, type RubricRow, type Term,
 } from "../scripts/realism/rubric-lib.js";
 
@@ -30,6 +32,14 @@ describe("durations (the normaliser)", () => {
     expect(d("within a sixty-day window")).toEqual(["60 day"]);
     expect(d("for a hundred and eighty days")).toEqual(["180 day"]);
     expect(d("within a day")).toEqual(["1 day"]);
+  });
+  it("reads thousands separators and any dash, and takes no number from a section reference", () => {
+    expect(d("1,015 days")).toEqual(["1015 day"]);
+    expect(d("10,000 days")).toEqual(["10000 day"]);
+    expect(d("a 60–day window")).toEqual(["60 day"]);
+    expect(d("a 60—day window")).toEqual(["60 day"]);
+    expect(d("sixty–day notice")).toEqual(["60 day"]);
+    expect(d("under 8.3.3 days")).toEqual([]);
   });
   it("keeps business days apart from calendar and unqualified days", () => {
     expect(d("fifteen (15) Business Days")).toEqual(["15 business_day"]);
@@ -115,16 +125,32 @@ describe("gradeTerm (field by field)", () => {
   });
   it("does not credit in code a limit field that negates or broadens it: it goes to the judge", () => {
     for (const text of ["covers all Shares, vested or unvested", "covers non-vested Shares", "covers vested and unvested Shares", "covers, but is not limited to, Vested Shares", "covers Shares whether or not vested", "covers Shares regardless of vesting, including vested ones"]) {
-      const fields = [f({ kind: "limit", text, section: "5.3/p29" })];
+      const fields = [f({ kind: "limit", text, section: "8.3.3/p16" })];
       const asks: JudgeAsk[] = [];
       expect(gradeTerm("E03", vested, fields, undefined, asks), text).toMatchObject({ result: "undecided" });
       expect(asks.map((a) => [a.ask, a.fields.map((x) => x.index)]), text).toEqual([["term", [0]]]);
       expect(gradeTerm("E03", vested, fields, () => null), text).toMatchObject({ result: "missing", by: "judge" });
     }
-    expect(gradeTerm("E03", vested, [f({ kind: "limit", text: "covers vested or unvested Shares", section: "5.3/p29" }), f({ kind: "limit", text: "covers Vested Shares only", section: "5.3/p29" })])).toMatchObject({ result: "stated", by: "code", field: 1 });
+    expect(gradeTerm("E03", vested, [f({ kind: "limit", text: "covers vested or unvested Shares", section: "8.3.3/p16" }), f({ kind: "limit", text: "covers Vested Shares only", section: "8.3.3/p16" })])).toMatchObject({ result: "stated", by: "code", field: 1 });
     for (const text of ["covers Vested Shares only, regardless of the transferee", "covers Vested Shares only; transfers include but are not limited to gifts"]) {
       expect(gradeTerm("E03", vested, [f({ kind: "limit", text, section: "8.3.3/p16" })]), text).toMatchObject({ result: "stated", by: "code" });
     }
+  });
+  it("reads the negation across brackets and colons, not across sentences", () => {
+    for (const text of ["covers Vested Shares (and unvested Shares)", "covers Vested Shares (including unvested Shares)", "Vested Shares: vested or unvested"]) {
+      expect(gradeTerm("E03", vested, [f({ kind: "limit", text, section: "8.3.3/p16" })]), text).toMatchObject({ result: "undecided" });
+      expect(gradeProseTerm(vested, text), text).toBe("undecided");
+    }
+    expect(gradeProseTerm(vested, "The form covers Vested Shares only. Unvested shares are repurchased at cost under 8.3.3.")).toBe("stated");
+  });
+  it("takes a term's value only from a field citing the term's own clause", () => {
+    const sale180 = term({ id: "sale-180", kind: "period", sections: ["12.3"], period: { n: 180, unit: "day" } });
+    const issuance = f({ text: "After the 10 days, the issuer has 180 days to sell", period: "180 days", section: "Article XII" });
+    expect(gradeTerm("C03", sale180, [issuance])).toMatchObject({ result: "missing", by: "code" });
+    expect(gradeTerm("C03", sale180, [issuance, f({ text: "the seller has 180 days to sell", period: "180 days", section: "12.3/p2" })])).toMatchObject({ result: "stated", by: "code", field: 1 });
+    expect(citesTermClause({ sections: ["15.4"] }, "15.4.1")).toBe(true);
+    expect(citesTermClause({ sections: ["16/p8"] }, "section 16/p7")).toBe(true);
+    expect(citesTermClause({ sections: ["12.3"] }, "12.30")).toBe(false);
   });
   it("keys a judge question to the exact fields shown", () => {
     const a = [{ index: 0, field: f({ text: "x" }) }];
@@ -134,7 +160,7 @@ describe("gradeTerm (field by field)", () => {
 });
 
 describe("gradeStructured and gradeProse", () => {
-  const row: RubricRow = { qid: "REAL-C06-rofr", half: "tune", kind: "rofr", required: ["16/p8"], terms: [sixty, term({ id: "holder", kind: "holder", match: [["pretzel"]] }), term({ id: "opt", graded: false, why_optional: "only one reader", match: [["never"]] })] };
+  const row: RubricRow = { qid: "REAL-C06-rofr", half: "tune", kind: "rofr", required: ["16/p8"], terms: [sixty, term({ id: "holder", kind: "holder", sections: ["16/p8"], match: [["pretzel"]] }), term({ id: "opt", graded: false, why_optional: "only one reader", match: [["never"]] })] };
   it("grades only the graded terms, and counts a right citation with a missing period as incomplete", () => {
     const g = gradeStructured(row, [f({ kind: "holder", text: "Pretzel Time holds it" }), f({ text: "later window", period: "120 days" })]);
     expect(g).toMatchObject({ graded: 2, stated: 1, complete: false });
@@ -228,5 +254,32 @@ describe("the graded rule and provenance", () => {
     expect(c06).toMatchObject({ graded: true, period: { n: 60, unit: "day" } });
     const e03 = file.questions.find((q: { qid: string }) => q.qid === "REAL-E03-rofr").terms.find((x: Term) => x.id === "vested-only");
     expect(e03.graded).toBe(true);
+  });
+});
+
+describe("the committed rubric on recorded answers", () => {
+  const rubric = JSON.parse(readFileSync(RUBRIC_PATH, "utf8")).questions;
+  const key = JSON.parse(readFileSync(SETTLED_KEY_PATH, "utf8")).questions;
+  it("does not credit RevMed's affiliate exception without its consent qualifier (C08 assignment)", () => {
+    const row = rubric.find((r: RubricRow) => r.qid === "REAL-C08-assignment");
+    const without = [f({ kind: "exception", text: "Sanofi may assign to its Affiliates without consent; RevMed needs Sanofi's consent for its Affiliates.", section: "15.2" })];
+    const g = gradeStructured(row, without).terms.find((t) => t.id === "revmed-affiliates");
+    expect(g?.by).not.toBe("code");
+    expect(g?.result).not.toBe("stated");
+    const withQ = [f({ kind: "exception", text: "RevMed may assign to its Affiliates with Sanofi's consent, not unreasonably withheld.", section: "15.2" })];
+    expect(gradeStructured(row, withQ).terms.find((t) => t.id === "revmed-affiliates")).toMatchObject({ result: "stated", by: "code" });
+  });
+  it("keeps the rubric's denominators when a draw lacks records or fields", () => {
+    const g = gradeDraw(key, rubric, [], undefined, [], true);
+    expect(g.questions).toBe(53);
+    expect(g.no_record).toHaveLength(53);
+    expect(g.strict).toEqual({ pass: 0, of: 53 });
+    expect(g.prose.complete).toEqual({ pass: 0, of: 53 });
+    expect(g.prose.terms_stated).toEqual({ stated: 0, of: 177 });
+    expect(g.structured?.terms_stated).toEqual({ stated: 0, of: 177 });
+    const one = { qid: "REAL-C06-rofr", summary: "Pretzel Time has 60 days from the offer copy.", cited_sections: ["16/p8"], outcome: "found_and_cited" } as never;
+    const h = gradeDraw(key, rubric, [one], undefined, [], true);
+    expect(h.no_terms).toEqual(["C06-rofr"]);
+    expect(h.structured?.terms_stated.of).toBe(177);
   });
 });
