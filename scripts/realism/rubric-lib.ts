@@ -132,10 +132,25 @@ export function carries(text: string, groups: Groups | undefined): boolean {
   return (groups ?? []).every((g) => g.some((alt) => altRe(alt).test(t)));
 }
 
-const BROADENED = /\b(?:un-?vested|non-?vested|vested,? or|not limited to|whether or not vested|regardless of)\b/;
-/** Whether a text that carries a limit term's keywords also negates or broadens the limit ("vested or unvested", "not limited to"): code does not credit it. */
-export function broadens(term: Pick<Term, "kind">, text: string): boolean {
-  return term.kind === "limit" && BROADENED.test(plain(text));
+const NEGATES = /\b(?:un-?vested|non-?vested|vested,? or|whether or not vested)\b/g;
+const BROADENS_WHAT_FOLLOWS = /\b(?:not limited to|regardless of)\b/g;
+const NEAR_WORDS = 4;
+/**
+ * Whether a limit term's keywords, where the text carries them, are negated or broadened within a few words in
+ * the same sentence: "vested or unvested", "non-vested" and "whether or not vested" on either side of a keyword,
+ * "not limited to" and "regardless of" before one. Code does not credit such a text.
+ */
+export function broadens(term: Pick<Term, "kind" | "match">, text: string): boolean {
+  if (term.kind !== "limit") return false;
+  const alts = (term.match ?? []).flat();
+  return plain(text).split(/[;.:()]/).some((clause) => {
+    const word = (pos: number) => (clause.slice(0, pos).match(/\s+/g) ?? []).length;
+    const spans = (re: RegExp) => [...clause.matchAll(re)].map((m) => [word(m.index), word(m.index + m[0].length - 1)] as const);
+    const keys = alts.flatMap((alt) => spans(new RegExp(`(?<![a-z0-9])(?:${alt})`, "g")));
+    return keys.some(([ks, ke]) =>
+      spans(NEGATES).some(([bs, be]) => Math.max(0, bs - ke, ks - be) <= NEAR_WORDS) ||
+      spans(BROADENS_WHAT_FOLLOWS).some(([, be]) => ks > be && ks - be <= NEAR_WORDS));
+  });
 }
 
 // ---- structured answers ------------------------------------------------------------------------------

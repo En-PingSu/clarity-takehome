@@ -122,6 +122,9 @@ describe("gradeTerm (field by field)", () => {
       expect(gradeTerm("E03", vested, fields, () => null), text).toMatchObject({ result: "missing", by: "judge" });
     }
     expect(gradeTerm("E03", vested, [f({ kind: "limit", text: "covers vested or unvested Shares", section: "5.3/p29" }), f({ kind: "limit", text: "covers Vested Shares only", section: "5.3/p29" })])).toMatchObject({ result: "stated", by: "code", field: 1 });
+    for (const text of ["covers Vested Shares only, regardless of the transferee", "covers Vested Shares only; transfers include but are not limited to gifts"]) {
+      expect(gradeTerm("E03", vested, [f({ kind: "limit", text, section: "8.3.3/p16" })]), text).toMatchObject({ result: "stated", by: "code" });
+    }
   });
   it("keys a judge question to the exact fields shown", () => {
     const a = [{ index: 0, field: f({ text: "x" }) }];
@@ -145,6 +148,9 @@ describe("gradeStructured and gradeProse", () => {
   it("counts a prose limit that negates or broadens it as not stated", () => {
     for (const p of ["Turo may buy all Shares, vested or unvested.", "The right covers non-vested Shares.", "The right covers unvested Shares.", "It covers, but is not limited to, Vested Shares.", "It covers Shares whether or not vested."]) expect(gradeProseTerm(vested, p), p).toBe(false);
     expect(gradeProseTerm(vested, "In the early-exercise form the right covers Vested Shares only.")).toBe(true);
+    expect(gradeProseTerm(vested, "Turo's ROFR covers Vested Shares only, regardless of the transferee.")).toBe(true);
+    expect(gradeProseTerm(vested, "Turo's ROFR covers Vested Shares; transfers include but are not limited to gifts.")).toBe(true);
+    expect(gradeProseTerm(vested, "It covers Shares not limited to Vested Shares.")).toBe(false);
   });
 });
 
