@@ -295,7 +295,9 @@ describe("sandbox run: isolation", () => {
     const env = envFor(main, sbx);
     const cookie = await cookieFor("ana@example.test");
     const pages = ["/approvals", "/runs", "/monitor", "/api/monitor", "/b/queue", "/b", "/scorecard", "/replay", "/"];
-    const render = async () => Promise.all(pages.map(async (p) => (await (await handle(get(p), env)).text()).replace(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z/g, "<now>").replace(/(title="<now>">)[^<]*/g, "$1")));
+    // The month's spend is the shared ledger, which the sandbox run writes to by design: it is masked here and checked below.
+    const maskSpend = (t: string) => t.replace(/("spend_month_usd":)[0-9.]+/g, "$1<spend>").replace(/(Spend this month[^<]*<\/span><code>)[^<]*(<\/code><\/div>\n<div class="track"[^>]*><span class="fill [^"]*" style="width:)[0-9.]+%/g, "$1<spend>$2<w>");
+    const render = async () => Promise.all(pages.map(async (p) => maskSpend((await (await handle(get(p), env)).text()).replace(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z/g, "<now>").replace(/(title="<now>">)[^<]*/g, "$1"))));
     const beforeRows = await counts(main);
     const beforePages = await render();
 
@@ -308,6 +310,10 @@ describe("sandbox run: isolation", () => {
 
     expect(await counts(main)).toEqual(beforeRows);
     expect(await render()).toEqual(beforePages);
+    const ledger = await ledgerSpendSince(main, "2000-01-01T00:00:00.000Z");
+    expect(ledger).toBeGreaterThan(0);
+    expect(((await (await handle(get("/api/monitor"), env)).json()) as { spend_month_usd: number }).spend_month_usd).toBeCloseTo(ledger, 9);
+    expect(await (await handle(get("/monitor"), env)).text()).toContain(`$${ledger.toFixed(4)} of $25`);
     expect(await main.prepare("SELECT COUNT(*) AS n FROM daily_counters WHERE day = ?").bind(LIVE_INFLIGHT_DAY).first()).toEqual({ n: 0 }); // the claim was released
     expect(await dailyCount(main, LIVE_COUNTER)).toBe(0); // live runs' daily counter untouched
     expect(await dailyCount(sbx, SANDBOX_COUNTER)).toBe(1);

@@ -183,10 +183,10 @@ describe("visual system", () => {
     expect(scorecard).toContain("Deal Monitor agent at a glance");
     expect(scorecard).toContain("blind relabel (11 labels) scored 85.2%, 11 of 11 found, 4 false flags");
     expect(home).toContain("10 false flags; 8 of the 10 judged real on review");
-    expect(b).toContain("Live spend this month");
+    expect(b).toContain("Spend this month (ledger)");
     expect(b).not.toContain("task cap");
     expect(b).toContain("Recorded evaluation runs cost");
-    expect(monitor).toContain("Live spend this month");
+    expect(monitor).toContain("Spend this month (ledger: live, sandbox, Clef, scripts)");
     expect(monitor).not.toContain("<b>COVERAGE</b>");
     // The replay note sits with the alerts, above the counters it explains, not at the foot of the page.
     const note = safety.indexOf("<b>Replay demo.</b>");

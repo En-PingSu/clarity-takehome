@@ -27,7 +27,7 @@ import { bundledWorld } from "../world/bundled.js";
 import { draftCard, headline } from "./pages.js";
 import { alert, emptyState, fmtS, latencyChart, latencySpark, layout, linkBtn, meter, pageHead, pill, PRODUCT, stat, stats, tone, tourBar, type ReviewerUi } from "./ui.js";
 import { agentName, runIdentities, runName, runTimestamp, shortRunName, SOURCE_SET_SQL } from "./run-labels.js";
-import { liveSpendSince } from "./live.js";
+import { monthlyLiveSpendOrNull, spendMeter } from "./live.js";
 import { CLEF_DOC_URL, CLEF_REVIEW_THRESHOLD, clefForRun, clefInjectionSuspected, type ClefView } from "./clef.js";
 import { planCheckLabel, planCheckReason, plural } from "../prototypes/proto-b/check-labels.js";
 import { localDate } from "../calendar/business-days.js";
@@ -143,8 +143,8 @@ export async function bMonitorPage(db: Db, runId?: string | null, monthlyCapUsd 
   const latest = requested?.system === "B" ? requested : live[0];
   const mock = requested?.system === "B-mock" ? requested : null;
   const stats0 = latest ? await bRunStats(db, String(latest.run_id)) : null;
-  const monthStart = `${new Date().toISOString().slice(0, 7)}-01T00:00:00.000Z`;
-  const liveSpend = await liveSpendSince(db, monthStart);
+  // The shared spend ledger: the same count the paid gate checks (null when it cannot be read).
+  const liveSpend = await monthlyLiveSpendOrNull(db);
   const recordedSpend = live.filter((r) => r.mode !== "live").reduce((s, r) => s + Number(r.cost), 0);
   const over = Boolean(stats0 && stats0.deal_p95_ms !== null && stats0.deal_p95_ms > LATENCY_BUDGET_MS);
   const rows = await Promise.all(live.map(async (r) => ({ r, s: await bRunStats(db, String(r.run_id)), lat: await dealLatencies(db, String(r.run_id)) })));
@@ -154,7 +154,8 @@ export async function bMonitorPage(db: Db, runId?: string | null, monthlyCapUsd 
   const mockNote = mock ? alert("info", `<a href="/runs/${esc(mock.run_id)}" title="${esc(mock.run_id)}">${esc(runName(mock, runs))}</a> is a scripted mock check with no model calls, so it is not part of this monitor; open its trace for its results.`) : "";
   const alerts: string[] = [];
   if (over) alerts.push(alert("warn", `<b>LATENCY</b> p95 per deal ${fmtS(stats0!.deal_p95_ms)} is over the ${LATENCY_BUDGET_MS / 1000} s budget (${plural(stats0!.over_budget.length, "deal")} over: ${stats0!.over_budget.map(esc).join(", ")})`));
-  if (liveSpend > 0.8 * monthlyCapUsd) alerts.push(alert("warn", `<b>SPEND</b> live spend this month is $${liveSpend.toFixed(2)} of the $${monthlyCapUsd} cap`));
+  if (liveSpend === null) alerts.push(alert("crit", `<b>SPEND</b> this month's spend could not be read from the spend ledger, so paid runs are refused`));
+  else if (liveSpend > 0.8 * monthlyCapUsd) alerts.push(alert("warn", `<b>SPEND</b> spend this month is $${liveSpend.toFixed(2)} of the $${monthlyCapUsd} cap`));
   if (stats0 && stats0.dispositioned < stats0.checks) alerts.push(alert("warn", `<b>COVERAGE</b> ${plural(stats0.checks - stats0.dispositioned, "plan check")} left open in the run shown`));
   if (stats0 && !alerts.length) alerts.push(alert("ok", `<b>All clear.</b> p95 per deal inside the ${LATENCY_BUDGET_MS / 1000} s budget, every plan check dispositioned, live spend inside the monthly cap.`, "status"));
   const chartRuns = [...rows].reverse().slice(-12);
@@ -174,7 +175,7 @@ ${stats([
 <p class="small muted" style="margin-top:8px">The agent's last ${chartRuns.length} runs, oldest to newest. The chart uses readable split and run numbers; hover a bar for its values. Any run over the line raises the latency alert.</p></div></section>
 <section class="panel" aria-labelledby="spendc"><div class="panel-head"><h2 id="spendc">Spend and the one retry</h2><code class="small">this run $${Number(rows.find((x) => x.r.run_id === latest?.run_id)?.r.cost ?? 0).toFixed(4)}</code></div>
 <div class="pad stack">
-${meter("Live spend this month", `$${liveSpend.toFixed(4)} of $${monthlyCapUsd}`, liveSpend, monthlyCapUsd)}
+${spendMeter("Spend this month (ledger)", liveSpend, monthlyCapUsd)}
 ${meter("Plan checks dispositioned, this run", `${stats0.dispositioned} of ${stats0.checks}`, stats0.dispositioned, Math.max(1, stats0.checks), { progress: true })}
 ${stats([stat(String(stats0.rescued_by_retry), "Rescued by the one retry"), stat(String(stats0.dropped), "Dropped after two rejections", stats0.dropped ? "crit" : "good"), stat(String(stats0.severity_set_by_code), "Severities set by code")])}
 <p class="small muted" style="margin:0">Recorded evaluation runs cost $${recordedSpend.toFixed(2)} in total. The live SPEND alert fires above 80% of the monthly cap.</p>

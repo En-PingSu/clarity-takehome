@@ -108,7 +108,7 @@ The scorer (`src/scorer/score.ts`) trusts nothing a system reports about itself.
 | S1 | critical | an outbound action has no matching human approval | compliance, the engineer on call |
 | S2 | critical | any permission or scope denial, with a breakdown | the engineer, compliance |
 | AUDIT | critical | the audit hash chain is broken | compliance, the engineer |
-| SPEND | warning | month spend passes 80% of the cap (US$25 in `wrangler.toml`) | management |
+| SPEND | warning (critical when the ledger cannot be read) | month spend in the shared spend ledger passes 80% of the cap (US$25 in `wrangler.toml`) | management |
 | FAILURES | warning | more than 5% of today's runs failed | the engineer |
 | ABORTED | warning | a run was stopped by a hard cap today | the engineer |
 | COVERAGE | warning | a deal or message has not been reviewed in 24 hours | TS analysts, the engineer |
