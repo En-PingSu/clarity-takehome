@@ -23,12 +23,13 @@
  */
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { REALISM_REPO_DIR } from "./lib.js";
 import { checkKey, SETTLED_KEY_PATH } from "./build-settled-key.js";
 import { citationsOf, committedLabel, grade, passes, settledLabel, yesReadingLabel, type CiteRecord, type Counting, type Label, type SettledRow } from "./settled-key-lib.js";
 
-type Rec = CiteRecord & { expected_sections: string[]; strict_found?: boolean; outcome?: string };
-type Draw = { id: string; group: "historical" | "retrieval round" | "miss analysis"; arm: string; source: string; records: Rec[] };
+export type Rec = CiteRecord & { expected_sections: string[]; strict_found?: boolean; outcome?: string };
+export type Draw = { id: string; group: "historical" | "retrieval round" | "miss analysis"; arm: string; source: string; records: Rec[] };
 
 type Published = { tune: number; test: number; none: number; clause?: number };
 const readJson = (...p: string[]) => JSON.parse(readFileSync(join(REALISM_REPO_DIR, ...p), "utf8"));
@@ -48,7 +49,7 @@ function published(d: Draw): Published {
   return { tune: v.strict_tune, test: v.strict_test, none: v.correct_none, clause: v.clause_level };
 }
 
-function loadDraws(): Draw[] {
+export function loadDraws(): Draw[] {
   const draws: Draw[] = [];
   const stageDir = join(REALISM_REPO_DIR, "stages");
   const stageName: Record<string, string> = { "s0-before": "s0", "s1-addresses": "s1", "s2-none-check": "s2", "s3-hybrid": "s3" };
@@ -135,14 +136,15 @@ function main() {
       return [short(row.qid), { answer: none ? "none" : total ? "cited" : "other", cited: faithful, committed_strict_pass: g(r, old(row), "strict"), yes_reading_strict_pass: g(r, yesReadingLabel(row), "strict") }];
     }));
     // A grade that rests on a section only the audit's non-blind revision accepts.
-    const restsOnNonBlind = [...nonBlindOnly].filter(([qid, extra]) => extra.length && g(recs.get(qid)!, settledLabel(rows.get(qid)!), "strict") && !g(recs.get(qid)!, { ...settledLabel(rows.get(qid)!), accepted: rows.get(qid)!.accepted.filter((s) => !extra.includes(s)) }, "strict")).map(([qid]) => short(qid));
+    const restsOnNonBlind = (c: Counting) => [...nonBlindOnly].filter(([qid, extra]) => extra.length && g(recs.get(qid)!, settledLabel(rows.get(qid)!), c) && !g(recs.get(qid)!, { ...settledLabel(rows.get(qid)!), accepted: rows.get(qid)!.accepted.filter((s) => !extra.includes(s)) }, c)).map(([qid]) => short(qid));
     out[d.id] = {
       ...summary,
       missed: { committed_strict: misses(old, "strict", all), settled_strict: misses(settled, "strict", isGraded), settled_clause: misses(settled, "clause", isGraded) },
       committed_pass_settled_fail: graded.filter((row) => g(recs.get(row.qid)!, old(row), "strict") && !g(recs.get(row.qid)!, settled(row), "strict")).map((row) => short(row.qid)),
       committed_fail_settled_pass: graded.filter((row) => !g(recs.get(row.qid)!, old(row), "strict") && g(recs.get(row.qid)!, settled(row), "strict")).map((row) => short(row.qid)),
       scope_disputed: disputedReport,
-      rests_on_non_blind_section: restsOnNonBlind,
+      rests_on_non_blind_section: restsOnNonBlind("strict"),
+      rests_on_non_blind_section_clause: restsOnNonBlind("clause"),
     };
     // Per-question counts cover the 14 recorded draws; the SR-none composite reuses C0's and A1's records.
     if (d.id !== "rr-SR-none") for (const row of key.questions) {
@@ -186,4 +188,4 @@ function main() {
   console.log(`\nwrote ${file}`);
 }
 
-main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

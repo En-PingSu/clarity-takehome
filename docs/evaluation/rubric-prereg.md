@@ -1,0 +1,109 @@
+# Terms rubric: pre-registration of the structured-answer run
+
+Written and committed on 2026-12-11 (UTC), before any structured answer existed. Starting commit: `9c36743` (main, with the settled key). This page fixes the rubric, the grader, the run's configuration, its draws and spend, and what each outcome would mean. The shipped agent, its prompt and its recorded runs do not change: the structured answer is an option of the realism citation test only (`scripts/realism/real-rules-eval.ts --structured`).
+
+## Question
+
+The settled key grades which sections an answer cites, not what it says. The reviews found answers that cite the right clause and leave out what it says: Pretzel Time's 60-day first-refusal period (C06 ROFR), and the Vested Shares limit on Turo's early-exercise form (E03 ROFR). The miss analysis's period check (`periodOk`) passes an answer when each period it states appears somewhere in the labelled or cited text, so it passed the first case.
+
+This round replaces that check with a rubric grader and asks:
+
+1. **Terms complete.** When the agent reports each fact as a separate field with its own citation, how many of the 53 graded questions have every graded term stated, beside strict and clause-level on the settled key?
+2. **Prose against fields.** How far does grading the 40-word prose summary of the saved runs understate what the agent states?
+3. **Cost to citations.** Does asking for the fields change the citation score?
+
+## The rubric (frozen here)
+
+- File: `eval/realism/real-rules-rubric-v1.json`, version `rubric-v1`, sha256 `bf34e42d94ab61894581880568e7e5eef9951b889780cac8297a0f3f4b7a1c12`. Terms: `scripts/realism/rubric-terms.ts` (sha256 `8ea70c1465554ea97476eaa3c8c7e5b820d8e7e9af475c8a2522560512f03d20`). Built and checked by `scripts/realism/build-rubric.ts` (`--check`).
+- Written from the two blind readings behind the settled key (the question audit's facts and period, the second reader's key terms). Each term quotes the words of each reader that names it, and each row keeps both readings.
+- **Graded:** both readers name the term, and one of its sections is in a required clause of the settled key (the same clause or a sub-section of it). **Optional:** one reader names it, or both name it outside the required clauses. Optional terms are listed, not graded.
+- 53 questions, 205 terms: 177 graded, 28 optional. Graded by kind: 53 periods, 29 holders, 24 consent, 24 limits, 19 consequences, 14 exceptions, 14 triggers.
+- The scope-disputed (5) and "none" (5) questions have no terms. Their grades stay in `settled-key-rescore.json`.
+- **Disclosed:** three keyword groups were loosened after reading saved summaries, before this page: C06 and C05 ROFR's trigger also accepts "sale", "sell" or "transfer"; C09's over-allotment stopped accepting "unaccepted". The rubric is frozen from here.
+
+## The grader (frozen here)
+
+`scripts/realism/rubric-lib.ts` (sha256 `21f23a6767680bfc87a4c949673bc3570d3fbaa9f693d4bdcc8cd4326c7c589d`), in code:
+- **Durations are normalised.** "one hundred and eighty (180) days" and "one hundred and eighty- (180-) days" become 180 days, "sixty (60) days" and "60-day" become 60 days, and "three weeks" equals 21 days. Business days are not calendar days; calendar and unqualified days are the same.
+- **A period term** matches a field whose stated length is the term's. Where both readers name what starts the period, the field's wording must also name that trigger (keyword groups).
+- **Any other term** matches a field whose wording carries every keyword group of the term.
+- **Citations count.** A matched field must have a faithful citation: its quote verbatim in the section it names. A field with an unfaithful citation is "unsupported" and does not count.
+- **Judge, only where code cannot decide.** A model judge (`scripts/realism/rubric-judge.ts`, Haiku 5.5, prompt frozen in that file) is asked in two cases:
+  - a field has the right length but words the trigger differently;
+  - no field's keywords match, but a field cites the term's clause.
+
+  Its verdicts are cached in `eval/realism/rubric/judge-cache.json`. Everywhere else, code decides and the judge is not asked.
+- **Terms complete:** every graded term of the question is stated. Also reported:
+  - terms stated out of 177;
+  - "partly right": a strict pass with terms incomplete.
+- **Prose grade:** the same terms against the summary, in code with no judge, for every saved draw and for this run.
+
+## The run
+
+- **Arm S (structured).** B's model and effort (`claude-sonnet-5-5`, effort medium, `max_tokens` 8,000), BM25 top 3 in the first message, the search tool, the none check, and the verifier with address hints and one retry. It differs from the citation step of stage s2 (B as shipped) in five ways:
+  - the answer tool also takes `terms` (kind, text, period, starts, section, quote);
+  - the `rr-v2` prompt gains one rule, `TERMS_RULE` in `real-rules-eval.ts` (prompt `rr-v2-structured`);
+  - the verifier also checks the answer's shape and every field's citation;
+  - a second answer call in one response is refused;
+  - a malformed answer after the retry is not recorded.
+
+  The last two are the miss analysis's harness fixes.
+- **Questions:** the settled key's 53 graded positives (`--settled-positives`), tune and test together.
+- **Draws:** 3, run as three invocations, one after the other.
+- **Smoke first:** two scope-disputed questions (C02 and C08 ROFR), for plumbing only. The smoke records are kept outside the repo and are not part of any result.
+- **Commands** (corpus `CLARITY_REALISM_DIR` with `policies.json` sha256 `ef9dc9a2…3b5d` and `questions.json` sha256 `b74eb79d…eaf1`, as in every earlier round; task cap `CLARITY_REALISM_CAP_USD=10`):
+
+  ```
+  real-rules-eval.ts --cite --structured --only REAL-C02-rofr,REAL-C08-rofr --results-name rubric/smoke.json --max-usd 0.3
+  real-rules-eval.ts --cite --structured --settled-positives --results-name rubric/structured-d1.json --max-usd 2.0
+  real-rules-eval.ts --cite --structured --settled-positives --results-name rubric/structured-d2.json --max-usd 2.0
+  real-rules-eval.ts --cite --structured --settled-positives --results-name rubric/structured-d3.json --max-usd 2.0
+  rubric-rescore.ts --judge --judge-max-usd 0.5
+  ```
+
+- **No tuning.** Nothing in the rubric, the grader, the prompt rule or the judge changes after the first structured record. A crash fix is allowed and disclosed. A grader bug found afterwards is fixed only with both numbers reported, before and after.
+
+## Judge spot-check
+
+The author reads every judge call if there are at most 40, else a random 40 (seed 20261211), and records agree or disagree with the reason in `eval/realism/rubric/judge-spot-check.json`. Agreement is reported. If it is under 90%, terms complete is also reported two other ways: with judge-decided terms counted as not stated, and with the author's verdicts in place of the judge's.
+
+## Measures
+
+Per draw and over the 3 draws:
+- strict and clause-level found and cited on the settled key (of 53), and tune and test;
+- **terms complete** from the fields, of 53;
+- terms stated, of 177, by kind;
+- partly right: a strict pass with terms incomplete;
+- terms complete from prose (the summary), of 53, for comparison with the saved runs;
+- the two watched cases: C06 ROFR's 60-day period, and E03 ROFR's Vested Shares limit, stated in how many of the 3 draws;
+- judge calls, the judge's share of stated terms, and spot-check agreement;
+- cost per question and in all.
+
+Saved draws (stages s0 to s3, the retrieval round, the miss analysis) are graded on prose only, because their records keep no fields. That is a lower bound on what those answers state, not a measure of the fields.
+
+## What each outcome would mean
+
+- **H1 (fields against prose).** Terms complete from the fields is above terms complete from the same answers' prose, by at least 5 questions per draw. If it is, the 40-word summary hides content, and content should be graded on fields. If it is not, the content gaps the reviews found are in what the agent says, not only in how much room it has.
+- **H2 (citations unchanged).** Strict on the settled key is at least 51 of 53 in every draw, the lowest of the 14 saved draws. If any draw falls below 51, the fields cost citation accuracy. Then terms complete is still reported, but the structured answer is not a drop-in for the citation test.
+- **H3 (the watched cases).** On C06 ROFR the answer states 60 days whenever 16/p8 was among the sections shown, and misses it only when it was not shown. On E03 ROFR the Vested Shares limit is stated in fewer than all 3 draws. Either way, the per-draw records show which.
+- **Not a decision about B.** This is a measurement of a grader and of an answer format on a seen set. It adopts nothing into B.
+
+## Reporting
+
+- "Terms complete" becomes a score beside strict, clause-level and scope-disputed in `realism.md`.
+- The period check (`periodOk`) is retired from the headline numbers. Its registered results stay in `miss-analysis.md`, labelled as the retired check.
+
+## Spend
+
+- **Cap for this task: US$10**, every model call included. Calls go through the realism runner's spend tracking:
+  - the realism ledger, `ledger.jsonl` in `CLARITY_REALISM_DIR`, against `CLARITY_REALISM_CAP_USD`;
+  - each call's soft estimate against `--max-usd`;
+  - the shared spend ledger (local D1), reserved before the first call and settled at the real cost.
+- **Expected:** stage C0 cost US$0.0137 per positive question, with about 400 output tokens. The fields add about 600 output tokens (US$0.006), and some answers need a retry. That gives about US$0.022 per question: about US$1.2 per draw and US$3.5 for three. The judge (Haiku, about 100 short calls) costs under US$0.10, and the smoke under US$0.10. **Total about US$3.7**, with a ceiling of US$6.8 from the caps.
+
+## Records
+
+- Results: `eval/realism/rubric/structured-d1.json` to `-d3.json`, holding per-question records with fields, quotes up to 400 characters as sent, and verifier results.
+- Grades: `eval/realism/rubric-rescore.json`.
+- Agreement text stays outside the repo.
+- Any departure from this page is listed in the report, with its reason.

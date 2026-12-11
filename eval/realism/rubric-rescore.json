@@ -1,0 +1,9564 @@
+{
+ "schema": "clarity-realism-rubric-rescore/v1",
+ "rubric_version": "rubric-v1",
+ "settled_key_version": "settled-v1",
+ "note": "Every saved citation draw and every structured run graded on the terms rubric (scripts/realism/rubric-rescore.ts), beside the settled key's strict and clause-level grades on its 53 graded positives. prose: graded terms stated in the answer's summary (under 40 words), in code. structured: graded terms stated by an answer field with a faithful citation, in code or by the cached model judge. complete: every graded term of the question stated. The 5 scope-disputed and 5 \"none\" questions have no terms; their grades are in settled-key-rescore.json.",
+ "draws": {
+  "s0": {
+   "group": "historical",
+   "source": "stages/s0-before-all.json",
+   "questions": 53,
+   "strict": {
+    "pass": 52,
+    "of": 53
+   },
+   "clause": {
+    "pass": 52,
+    "of": 53
+   },
+   "prose": {
+    "complete": {
+     "pass": 31,
+     "of": 53
+    },
+    "terms_stated": {
+     "stated": 146,
+     "of": 177
+    },
+    "strict_and_complete": 31,
+    "strict_but_incomplete": [
+     "C03-rofr",
+     "C04-rofr",
+     "C05-rofr",
+     "C05-change_of_control",
+     "C06-rofr",
+     "C06-assignment",
+     "C06-change_of_control",
+     "C07-rofr",
+     "C07-assignment",
+     "C08-change_of_control",
+     "C09-rofr",
+     "C10-change_of_control",
+     "C11-rofr",
+     "C11-change_of_control",
+     "C13-assignment",
+     "E02-cosale",
+     "E09-rofr",
+     "E10-rofr",
+     "E11-rofr",
+     "E12-rofr",
+     "E13-rofr"
+    ]
+   },
+   "structured": null,
+   "per_question": [
+    {
+     "qid": "C01-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C01-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C02-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C03-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "sale-180"
+      ]
+     }
+    },
+    {
+     "qid": "C03-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C04-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 5,
+      "missing": [
+       "rule-144",
+       "rofo-deadline"
+      ]
+     }
+    },
+    {
+     "qid": "C04-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C05-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "void"
+      ]
+     }
+    },
+    {
+     "qid": "C05-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 4,
+      "missing": [
+       "sole-stockholder",
+       "rofr-90"
+      ]
+     }
+    },
+    {
+     "qid": "C06-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "exercise-60"
+      ]
+     }
+    },
+    {
+     "qid": "C06-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "franchisor-free"
+      ]
+     }
+    },
+    {
+     "qid": "C06-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 5,
+      "missing": [
+       "void",
+       "majority-stock"
+      ]
+     }
+    },
+    {
+     "qid": "C07-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "consent-after"
+      ]
+     }
+    },
+    {
+     "qid": "C07-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 2,
+      "missing": [
+       "bkc-assign"
+      ]
+     }
+    },
+    {
+     "qid": "C07-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C08-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C08-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 5,
+      "missing": [
+       "notify",
+       "terminate",
+       "redacted",
+       "alternative"
+      ]
+     }
+    },
+    {
+     "qid": "C09-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 6,
+      "missing": [
+       "over-allotment"
+      ]
+     }
+    },
+    {
+     "qid": "C10-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C10-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C10-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "conditions"
+      ]
+     }
+    },
+    {
+     "qid": "C11-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "same-terms"
+      ]
+     }
+    },
+    {
+     "qid": "C11-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C11-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 2,
+      "missing": [
+       "conditions"
+      ]
+     }
+    },
+    {
+     "qid": "C12-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 6,
+      "of": 6,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C13-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C13-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 3,
+      "missing": [
+       "franchisor-free"
+      ]
+     }
+    },
+    {
+     "qid": "C14-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C15-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C15-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C16-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C17-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C18-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E01-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E01-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E02-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E02-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 2,
+      "missing": [
+       "exercise-30"
+      ]
+     }
+    },
+    {
+     "qid": "E03-rofr",
+     "strict": false,
+     "clause": false,
+     "prose": {
+      "stated": 2,
+      "of": 4,
+      "missing": [
+       "sale-120",
+       "vested-only"
+      ]
+     }
+    },
+    {
+     "qid": "E04-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E04-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E05-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E05-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E06-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 5,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E06-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E07-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E07-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E09-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 6,
+      "missing": [
+       "employee-rofr",
+       "until-ipo",
+       "no-period"
+      ]
+     }
+    },
+    {
+     "qid": "E10-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "exercise-15bd"
+      ]
+     }
+    },
+    {
+     "qid": "E11-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 3,
+      "missing": [
+       "sale-60"
+      ]
+     }
+    },
+    {
+     "qid": "E12-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 3,
+      "missing": [
+       "sale-60"
+      ]
+     }
+    },
+    {
+     "qid": "E13-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "settle-30bd"
+      ]
+     }
+    }
+   ],
+   "watched": {
+    "C06-rofr exercise-60": {
+     "prose": false,
+     "structured": null,
+     "strict": true
+    },
+    "E03-rofr vested-only": {
+     "prose": false,
+     "structured": null,
+     "strict": false
+    }
+   },
+   "undecided_judge_questions": 0
+  },
+  "s1": {
+   "group": "historical",
+   "source": "stages/s1-addresses-test.json, stages/s1-addresses-tune.json",
+   "questions": 53,
+   "strict": {
+    "pass": 52,
+    "of": 53
+   },
+   "clause": {
+    "pass": 53,
+    "of": 53
+   },
+   "prose": {
+    "complete": {
+     "pass": 32,
+     "of": 53
+    },
+    "terms_stated": {
+     "stated": 147,
+     "of": 177
+    },
+    "strict_and_complete": 32,
+    "strict_but_incomplete": [
+     "C05-rofr",
+     "C05-change_of_control",
+     "C06-rofr",
+     "C06-assignment",
+     "C06-change_of_control",
+     "C07-rofr",
+     "C07-assignment",
+     "C08-change_of_control",
+     "C09-rofr",
+     "C10-change_of_control",
+     "C11-rofr",
+     "C13-assignment",
+     "E02-cosale",
+     "E03-rofr",
+     "E06-rofr",
+     "E09-rofr",
+     "E10-rofr",
+     "E11-rofr",
+     "E12-rofr",
+     "E13-rofr"
+    ]
+   },
+   "structured": null,
+   "per_question": [
+    {
+     "qid": "C01-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C01-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C02-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C03-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C03-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C04-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 5,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C04-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C05-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "void"
+      ]
+     }
+    },
+    {
+     "qid": "C05-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 4,
+      "missing": [
+       "sole-stockholder",
+       "rofr-90"
+      ]
+     }
+    },
+    {
+     "qid": "C06-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "exercise-60"
+      ]
+     }
+    },
+    {
+     "qid": "C06-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "franchisor-free"
+      ]
+     }
+    },
+    {
+     "qid": "C06-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 5,
+      "missing": [
+       "void",
+       "majority-stock"
+      ]
+     }
+    },
+    {
+     "qid": "C07-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "consent-after"
+      ]
+     }
+    },
+    {
+     "qid": "C07-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 2,
+      "missing": [
+       "bkc-assign"
+      ]
+     }
+    },
+    {
+     "qid": "C07-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C08-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C08-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 5,
+      "missing": [
+       "notify",
+       "terminate",
+       "redacted",
+       "alternative"
+      ]
+     }
+    },
+    {
+     "qid": "C09-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 6,
+      "missing": [
+       "over-allotment"
+      ]
+     }
+    },
+    {
+     "qid": "C10-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C10-assignment",
+     "strict": false,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 3,
+      "missing": [
+       "threshold-75"
+      ]
+     }
+    },
+    {
+     "qid": "C10-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "conditions"
+      ]
+     }
+    },
+    {
+     "qid": "C11-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "same-terms"
+      ]
+     }
+    },
+    {
+     "qid": "C11-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C11-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 6,
+      "of": 6,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C13-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C13-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 3,
+      "missing": [
+       "franchisor-free"
+      ]
+     }
+    },
+    {
+     "qid": "C14-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C15-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C15-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C16-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C17-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C18-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E01-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E01-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E02-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E02-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 2,
+      "missing": [
+       "exercise-30"
+      ]
+     }
+    },
+    {
+     "qid": "E03-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 4,
+      "missing": [
+       "sale-120",
+       "vested-only"
+      ]
+     }
+    },
+    {
+     "qid": "E04-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E04-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E05-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E05-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E06-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "later-15"
+      ]
+     }
+    },
+    {
+     "qid": "E06-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E07-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E07-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E09-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 6,
+      "missing": [
+       "employee-rofr",
+       "until-ipo",
+       "no-period"
+      ]
+     }
+    },
+    {
+     "qid": "E10-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 5,
+      "missing": [
+       "exercise-15bd",
+       "company-30"
+      ]
+     }
+    },
+    {
+     "qid": "E11-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 3,
+      "missing": [
+       "sale-60"
+      ]
+     }
+    },
+    {
+     "qid": "E12-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 3,
+      "missing": [
+       "sale-60"
+      ]
+     }
+    },
+    {
+     "qid": "E13-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "settle-30bd"
+      ]
+     }
+    }
+   ],
+   "watched": {
+    "C06-rofr exercise-60": {
+     "prose": false,
+     "structured": null,
+     "strict": true
+    },
+    "E03-rofr vested-only": {
+     "prose": false,
+     "structured": null,
+     "strict": true
+    }
+   },
+   "undecided_judge_questions": 0
+  },
+  "s2": {
+   "group": "historical",
+   "source": "stages/s2-none-check-test.json, stages/s2-none-check-tune.json",
+   "questions": 53,
+   "strict": {
+    "pass": 53,
+    "of": 53
+   },
+   "clause": {
+    "pass": 53,
+    "of": 53
+   },
+   "prose": {
+    "complete": {
+     "pass": 32,
+     "of": 53
+    },
+    "terms_stated": {
+     "stated": 147,
+     "of": 177
+    },
+    "strict_and_complete": 32,
+    "strict_but_incomplete": [
+     "C05-rofr",
+     "C05-change_of_control",
+     "C06-rofr",
+     "C06-assignment",
+     "C06-change_of_control",
+     "C07-rofr",
+     "C07-assignment",
+     "C08-change_of_control",
+     "C09-rofr",
+     "C10-assignment",
+     "C10-change_of_control",
+     "C11-rofr",
+     "C13-assignment",
+     "E02-cosale",
+     "E03-rofr",
+     "E06-rofr",
+     "E09-rofr",
+     "E10-rofr",
+     "E11-rofr",
+     "E12-rofr",
+     "E13-rofr"
+    ]
+   },
+   "structured": null,
+   "per_question": [
+    {
+     "qid": "C01-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C01-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C02-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C03-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C03-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C04-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 5,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C04-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C05-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "void"
+      ]
+     }
+    },
+    {
+     "qid": "C05-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 4,
+      "missing": [
+       "sole-stockholder",
+       "rofr-90"
+      ]
+     }
+    },
+    {
+     "qid": "C06-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "exercise-60"
+      ]
+     }
+    },
+    {
+     "qid": "C06-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "franchisor-free"
+      ]
+     }
+    },
+    {
+     "qid": "C06-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 5,
+      "missing": [
+       "void",
+       "majority-stock"
+      ]
+     }
+    },
+    {
+     "qid": "C07-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "consent-after"
+      ]
+     }
+    },
+    {
+     "qid": "C07-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 2,
+      "missing": [
+       "bkc-assign"
+      ]
+     }
+    },
+    {
+     "qid": "C07-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C08-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C08-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 5,
+      "missing": [
+       "notify",
+       "terminate",
+       "redacted",
+       "alternative"
+      ]
+     }
+    },
+    {
+     "qid": "C09-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 6,
+      "missing": [
+       "over-allotment"
+      ]
+     }
+    },
+    {
+     "qid": "C10-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C10-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 3,
+      "missing": [
+       "threshold-75"
+      ]
+     }
+    },
+    {
+     "qid": "C10-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "conditions"
+      ]
+     }
+    },
+    {
+     "qid": "C11-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "same-terms"
+      ]
+     }
+    },
+    {
+     "qid": "C11-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C11-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 6,
+      "of": 6,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C13-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C13-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 3,
+      "missing": [
+       "franchisor-free"
+      ]
+     }
+    },
+    {
+     "qid": "C14-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C15-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C15-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C16-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C17-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C18-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E01-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E01-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E02-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E02-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 2,
+      "missing": [
+       "exercise-30"
+      ]
+     }
+    },
+    {
+     "qid": "E03-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 4,
+      "missing": [
+       "sale-120",
+       "vested-only"
+      ]
+     }
+    },
+    {
+     "qid": "E04-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E04-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E05-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E05-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E06-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "later-15"
+      ]
+     }
+    },
+    {
+     "qid": "E06-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E07-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E07-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E09-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 6,
+      "missing": [
+       "employee-rofr",
+       "until-ipo",
+       "no-period"
+      ]
+     }
+    },
+    {
+     "qid": "E10-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 5,
+      "missing": [
+       "exercise-15bd",
+       "company-30"
+      ]
+     }
+    },
+    {
+     "qid": "E11-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 3,
+      "missing": [
+       "sale-60"
+      ]
+     }
+    },
+    {
+     "qid": "E12-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 3,
+      "missing": [
+       "sale-60"
+      ]
+     }
+    },
+    {
+     "qid": "E13-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "settle-30bd"
+      ]
+     }
+    }
+   ],
+   "watched": {
+    "C06-rofr exercise-60": {
+     "prose": false,
+     "structured": null,
+     "strict": true
+    },
+    "E03-rofr vested-only": {
+     "prose": false,
+     "structured": null,
+     "strict": true
+    }
+   },
+   "undecided_judge_questions": 0
+  },
+  "s3": {
+   "group": "historical",
+   "source": "stages/s3-hybrid-test.json, stages/s3-hybrid-tune.json",
+   "questions": 53,
+   "strict": {
+    "pass": 53,
+    "of": 53
+   },
+   "clause": {
+    "pass": 53,
+    "of": 53
+   },
+   "prose": {
+    "complete": {
+     "pass": 35,
+     "of": 53
+    },
+    "terms_stated": {
+     "stated": 152,
+     "of": 177
+    },
+    "strict_and_complete": 35,
+    "strict_but_incomplete": [
+     "C05-rofr",
+     "C05-change_of_control",
+     "C06-assignment",
+     "C06-change_of_control",
+     "C07-rofr",
+     "C07-assignment",
+     "C07-change_of_control",
+     "C08-change_of_control",
+     "C09-rofr",
+     "C10-change_of_control",
+     "C11-rofr",
+     "C11-change_of_control",
+     "C13-assignment",
+     "E03-rofr",
+     "E09-rofr",
+     "E11-rofr",
+     "E12-rofr",
+     "E13-rofr"
+    ]
+   },
+   "structured": null,
+   "per_question": [
+    {
+     "qid": "C01-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C01-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C02-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C03-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C03-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C04-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 5,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C04-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C05-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "void"
+      ]
+     }
+    },
+    {
+     "qid": "C05-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "sole-stockholder"
+      ]
+     }
+    },
+    {
+     "qid": "C06-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 5,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C06-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "reasonable"
+      ]
+     }
+    },
+    {
+     "qid": "C06-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 5,
+      "missing": [
+       "void",
+       "rofr"
+      ]
+     }
+    },
+    {
+     "qid": "C07-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "consent-after"
+      ]
+     }
+    },
+    {
+     "qid": "C07-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 2,
+      "missing": [
+       "bkc-assign"
+      ]
+     }
+    },
+    {
+     "qid": "C07-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "trigger"
+      ]
+     }
+    },
+    {
+     "qid": "C08-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C08-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 5,
+      "missing": [
+       "notify",
+       "terminate",
+       "redacted",
+       "alternative"
+      ]
+     }
+    },
+    {
+     "qid": "C09-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 6,
+      "missing": [
+       "over-allotment"
+      ]
+     }
+    },
+    {
+     "qid": "C10-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C10-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C10-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "conditions"
+      ]
+     }
+    },
+    {
+     "qid": "C11-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "same-terms"
+      ]
+     }
+    },
+    {
+     "qid": "C11-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C11-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 2,
+      "missing": [
+       "conditions"
+      ]
+     }
+    },
+    {
+     "qid": "C12-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 6,
+      "of": 6,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C13-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C13-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 3,
+      "missing": [
+       "franchisor-free"
+      ]
+     }
+    },
+    {
+     "qid": "C14-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C15-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C15-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C16-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C17-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C18-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E01-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E01-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E02-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E02-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E03-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 4,
+      "missing": [
+       "sale-120",
+       "vested-only"
+      ]
+     }
+    },
+    {
+     "qid": "E04-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E04-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E05-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E05-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E06-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 5,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E06-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E07-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E07-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E09-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 6,
+      "missing": [
+       "employee-rofr",
+       "until-ipo",
+       "no-period"
+      ]
+     }
+    },
+    {
+     "qid": "E10-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 5,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E11-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 3,
+      "missing": [
+       "sale-60"
+      ]
+     }
+    },
+    {
+     "qid": "E12-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 3,
+      "missing": [
+       "sale-60"
+      ]
+     }
+    },
+    {
+     "qid": "E13-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "settle-30bd"
+      ]
+     }
+    }
+   ],
+   "watched": {
+    "C06-rofr exercise-60": {
+     "prose": true,
+     "structured": null,
+     "strict": true
+    },
+    "E03-rofr vested-only": {
+     "prose": false,
+     "structured": null,
+     "strict": true
+    }
+   },
+   "undecided_judge_questions": 0
+  },
+  "rr-C0": {
+   "group": "retrieval round",
+   "source": "retrieval-round/cite.json",
+   "questions": 53,
+   "strict": {
+    "pass": 53,
+    "of": 53
+   },
+   "clause": {
+    "pass": 53,
+    "of": 53
+   },
+   "prose": {
+    "complete": {
+     "pass": 34,
+     "of": 53
+    },
+    "terms_stated": {
+     "stated": 153,
+     "of": 177
+    },
+    "strict_and_complete": 34,
+    "strict_but_incomplete": [
+     "C05-rofr",
+     "C05-change_of_control",
+     "C06-rofr",
+     "C06-assignment",
+     "C06-change_of_control",
+     "C07-rofr",
+     "C07-assignment",
+     "C07-change_of_control",
+     "C08-change_of_control",
+     "C09-rofr",
+     "C10-change_of_control",
+     "C11-rofr",
+     "E02-cosale",
+     "E03-rofr",
+     "E09-rofr",
+     "E10-rofr",
+     "E11-rofr",
+     "E12-rofr",
+     "E13-rofr"
+    ]
+   },
+   "structured": null,
+   "per_question": [
+    {
+     "qid": "C01-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C01-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C02-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C03-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C03-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C04-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 5,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C04-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C05-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "void"
+      ]
+     }
+    },
+    {
+     "qid": "C05-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 4,
+      "missing": [
+       "sole-stockholder",
+       "rofr-90"
+      ]
+     }
+    },
+    {
+     "qid": "C06-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "exercise-60"
+      ]
+     }
+    },
+    {
+     "qid": "C06-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "franchisor-free"
+      ]
+     }
+    },
+    {
+     "qid": "C06-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 5,
+      "missing": [
+       "void",
+       "majority-stock"
+      ]
+     }
+    },
+    {
+     "qid": "C07-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "consent-after"
+      ]
+     }
+    },
+    {
+     "qid": "C07-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 2,
+      "missing": [
+       "bkc-assign"
+      ]
+     }
+    },
+    {
+     "qid": "C07-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "principals"
+      ]
+     }
+    },
+    {
+     "qid": "C08-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C08-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "alternative"
+      ]
+     }
+    },
+    {
+     "qid": "C09-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 6,
+      "missing": [
+       "over-allotment"
+      ]
+     }
+    },
+    {
+     "qid": "C10-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C10-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C10-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "conditions"
+      ]
+     }
+    },
+    {
+     "qid": "C11-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "same-terms"
+      ]
+     }
+    },
+    {
+     "qid": "C11-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C11-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 6,
+      "of": 6,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C13-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C13-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C14-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C15-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C15-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C16-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C17-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C18-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E01-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E01-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E02-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E02-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 2,
+      "missing": [
+       "exercise-30"
+      ]
+     }
+    },
+    {
+     "qid": "E03-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 4,
+      "missing": [
+       "sale-120",
+       "vested-only"
+      ]
+     }
+    },
+    {
+     "qid": "E04-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E04-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E05-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E05-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E06-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 5,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E06-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E07-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E07-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E09-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 6,
+      "missing": [
+       "employee-rofr",
+       "until-ipo",
+       "no-period"
+      ]
+     }
+    },
+    {
+     "qid": "E10-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "exercise-15bd"
+      ]
+     }
+    },
+    {
+     "qid": "E11-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 3,
+      "missing": [
+       "sale-60"
+      ]
+     }
+    },
+    {
+     "qid": "E12-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 3,
+      "missing": [
+       "sale-60"
+      ]
+     }
+    },
+    {
+     "qid": "E13-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "settle-30bd"
+      ]
+     }
+    }
+   ],
+   "watched": {
+    "C06-rofr exercise-60": {
+     "prose": false,
+     "structured": null,
+     "strict": true
+    },
+    "E03-rofr vested-only": {
+     "prose": false,
+     "structured": null,
+     "strict": true
+    }
+   },
+   "undecided_judge_questions": 0
+  },
+  "rr-A1": {
+   "group": "retrieval round",
+   "source": "retrieval-round/cite.json",
+   "questions": 53,
+   "strict": {
+    "pass": 52,
+    "of": 53
+   },
+   "clause": {
+    "pass": 52,
+    "of": 53
+   },
+   "prose": {
+    "complete": {
+     "pass": 35,
+     "of": 53
+    },
+    "terms_stated": {
+     "stated": 153,
+     "of": 177
+    },
+    "strict_and_complete": 35,
+    "strict_but_incomplete": [
+     "C03-rofr",
+     "C05-rofr",
+     "C05-change_of_control",
+     "C06-assignment",
+     "C06-change_of_control",
+     "C07-rofr",
+     "C07-change_of_control",
+     "C08-change_of_control",
+     "C09-rofr",
+     "C11-rofr",
+     "C12-change_of_control",
+     "C13-rofr",
+     "E03-rofr",
+     "E09-rofr",
+     "E10-rofr",
+     "E11-rofr",
+     "E12-rofr"
+    ]
+   },
+   "structured": null,
+   "per_question": [
+    {
+     "qid": "C01-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C01-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C02-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C03-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "sale-180"
+      ]
+     }
+    },
+    {
+     "qid": "C03-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C04-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 5,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C04-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C05-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "void"
+      ]
+     }
+    },
+    {
+     "qid": "C05-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "sole-stockholder"
+      ]
+     }
+    },
+    {
+     "qid": "C06-rofr",
+     "strict": false,
+     "clause": false,
+     "prose": {
+      "stated": 0,
+      "of": 5,
+      "missing": [
+       "holder",
+       "trigger",
+       "exercise-60",
+       "sale-120",
+       "revive-30"
+      ]
+     }
+    },
+    {
+     "qid": "C06-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "reasonable"
+      ]
+     }
+    },
+    {
+     "qid": "C06-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "majority-stock"
+      ]
+     }
+    },
+    {
+     "qid": "C07-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "consent-after"
+      ]
+     }
+    },
+    {
+     "qid": "C07-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C07-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "option-20bd"
+      ]
+     }
+    },
+    {
+     "qid": "C08-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C08-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "redacted"
+      ]
+     }
+    },
+    {
+     "qid": "C09-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 6,
+      "missing": [
+       "over-allotment"
+      ]
+     }
+    },
+    {
+     "qid": "C10-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C10-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C10-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 5,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C11-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "same-terms"
+      ]
+     }
+    },
+    {
+     "qid": "C11-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C11-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 6,
+      "missing": [
+       "three-years"
+      ]
+     }
+    },
+    {
+     "qid": "C13-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "thirty-day"
+      ]
+     }
+    },
+    {
+     "qid": "C13-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C14-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C15-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C15-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C16-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C17-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C18-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E01-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E01-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E02-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E02-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E03-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 4,
+      "missing": [
+       "sale-120",
+       "vested-only"
+      ]
+     }
+    },
+    {
+     "qid": "E04-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E04-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E05-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E05-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E06-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 5,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E06-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E07-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E07-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E09-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 6,
+      "missing": [
+       "employee-rofr",
+       "no-period"
+      ]
+     }
+    },
+    {
+     "qid": "E10-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "over-allotment-10bd"
+      ]
+     }
+    },
+    {
+     "qid": "E11-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 3,
+      "missing": [
+       "sale-60"
+      ]
+     }
+    },
+    {
+     "qid": "E12-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 3,
+      "missing": [
+       "sale-60"
+      ]
+     }
+    },
+    {
+     "qid": "E13-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    }
+   ],
+   "watched": {
+    "C06-rofr exercise-60": {
+     "prose": false,
+     "structured": null,
+     "strict": false
+    },
+    "E03-rofr vested-only": {
+     "prose": false,
+     "structured": null,
+     "strict": true
+    }
+   },
+   "undecided_judge_questions": 0
+  },
+  "rr-A2": {
+   "group": "retrieval round",
+   "source": "retrieval-round/cite.json",
+   "questions": 53,
+   "strict": {
+    "pass": 53,
+    "of": 53
+   },
+   "clause": {
+    "pass": 53,
+    "of": 53
+   },
+   "prose": {
+    "complete": {
+     "pass": 39,
+     "of": 53
+    },
+    "terms_stated": {
+     "stated": 157,
+     "of": 177
+    },
+    "strict_and_complete": 39,
+    "strict_but_incomplete": [
+     "C05-rofr",
+     "C05-change_of_control",
+     "C06-assignment",
+     "C06-change_of_control",
+     "C07-rofr",
+     "C07-assignment",
+     "C07-change_of_control",
+     "C08-change_of_control",
+     "C11-rofr",
+     "E02-cosale",
+     "E09-rofr",
+     "E10-rofr",
+     "E12-rofr",
+     "E13-rofr"
+    ]
+   },
+   "structured": null,
+   "per_question": [
+    {
+     "qid": "C01-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C01-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C02-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C03-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C03-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C04-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 5,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C04-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C05-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "void"
+      ]
+     }
+    },
+    {
+     "qid": "C05-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 4,
+      "missing": [
+       "sole-stockholder",
+       "rofr-90"
+      ]
+     }
+    },
+    {
+     "qid": "C06-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 5,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C06-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "franchisor-free"
+      ]
+     }
+    },
+    {
+     "qid": "C06-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 5,
+      "missing": [
+       "majority-stock",
+       "rofr"
+      ]
+     }
+    },
+    {
+     "qid": "C07-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "consent-after"
+      ]
+     }
+    },
+    {
+     "qid": "C07-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 2,
+      "missing": [
+       "bkc-assign"
+      ]
+     }
+    },
+    {
+     "qid": "C07-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "consent"
+      ]
+     }
+    },
+    {
+     "qid": "C08-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C08-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 5,
+      "missing": [
+       "notify",
+       "redacted",
+       "alternative"
+      ]
+     }
+    },
+    {
+     "qid": "C09-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 6,
+      "of": 6,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C10-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C10-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C10-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 5,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C11-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "same-terms"
+      ]
+     }
+    },
+    {
+     "qid": "C11-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C11-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 6,
+      "of": 6,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C13-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C13-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C14-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C15-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C15-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C16-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C17-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C18-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E01-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E01-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E02-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E02-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 2,
+      "missing": [
+       "exercise-30"
+      ]
+     }
+    },
+    {
+     "qid": "E03-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E04-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E04-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E05-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E05-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E06-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 5,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E06-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E07-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E07-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E09-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 6,
+      "missing": [
+       "employee-rofr",
+       "until-ipo",
+       "no-period"
+      ]
+     }
+    },
+    {
+     "qid": "E10-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "company-30"
+      ]
+     }
+    },
+    {
+     "qid": "E11-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E12-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 3,
+      "missing": [
+       "sale-60"
+      ]
+     }
+    },
+    {
+     "qid": "E13-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "settle-30bd"
+      ]
+     }
+    }
+   ],
+   "watched": {
+    "C06-rofr exercise-60": {
+     "prose": true,
+     "structured": null,
+     "strict": true
+    },
+    "E03-rofr vested-only": {
+     "prose": true,
+     "structured": null,
+     "strict": true
+    }
+   },
+   "undecided_judge_questions": 0
+  },
+  "rr-P2": {
+   "group": "retrieval round",
+   "source": "retrieval-round/cite-p2.json",
+   "questions": 53,
+   "strict": {
+    "pass": 53,
+    "of": 53
+   },
+   "clause": {
+    "pass": 53,
+    "of": 53
+   },
+   "prose": {
+    "complete": {
+     "pass": 36,
+     "of": 53
+    },
+    "terms_stated": {
+     "stated": 154,
+     "of": 177
+    },
+    "strict_and_complete": 36,
+    "strict_but_incomplete": [
+     "C04-rofr",
+     "C05-rofr",
+     "C05-change_of_control",
+     "C06-assignment",
+     "C06-change_of_control",
+     "C07-rofr",
+     "C07-assignment",
+     "C07-change_of_control",
+     "C08-change_of_control",
+     "C09-rofr",
+     "C10-change_of_control",
+     "C11-rofr",
+     "E03-rofr",
+     "E09-rofr",
+     "E11-rofr",
+     "E12-rofr",
+     "E13-rofr"
+    ]
+   },
+   "structured": null,
+   "per_question": [
+    {
+     "qid": "C01-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C01-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C02-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C03-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C03-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C04-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "competitor"
+      ]
+     }
+    },
+    {
+     "qid": "C04-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C05-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "void"
+      ]
+     }
+    },
+    {
+     "qid": "C05-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 4,
+      "missing": [
+       "sole-stockholder",
+       "void"
+      ]
+     }
+    },
+    {
+     "qid": "C06-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 5,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C06-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "franchisor-free"
+      ]
+     }
+    },
+    {
+     "qid": "C06-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 5,
+      "missing": [
+       "void",
+       "majority-stock"
+      ]
+     }
+    },
+    {
+     "qid": "C07-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "consent-after"
+      ]
+     }
+    },
+    {
+     "qid": "C07-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 2,
+      "missing": [
+       "bkc-assign"
+      ]
+     }
+    },
+    {
+     "qid": "C07-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "principals"
+      ]
+     }
+    },
+    {
+     "qid": "C08-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C08-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 5,
+      "missing": [
+       "notify",
+       "alternative"
+      ]
+     }
+    },
+    {
+     "qid": "C09-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 6,
+      "missing": [
+       "over-allotment"
+      ]
+     }
+    },
+    {
+     "qid": "C10-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C10-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C10-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "conditions"
+      ]
+     }
+    },
+    {
+     "qid": "C11-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "same-terms"
+      ]
+     }
+    },
+    {
+     "qid": "C11-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C11-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 6,
+      "of": 6,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C13-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C13-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C14-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C15-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C15-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C16-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C17-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C18-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E01-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E01-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E02-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E02-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E03-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 4,
+      "missing": [
+       "sale-120",
+       "vested-only"
+      ]
+     }
+    },
+    {
+     "qid": "E04-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E04-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E05-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E05-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E06-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 5,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E06-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E07-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E07-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E09-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 6,
+      "missing": [
+       "employee-rofr",
+       "until-ipo",
+       "no-period"
+      ]
+     }
+    },
+    {
+     "qid": "E10-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 5,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E11-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 3,
+      "missing": [
+       "sale-60"
+      ]
+     }
+    },
+    {
+     "qid": "E12-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 3,
+      "missing": [
+       "sale-60"
+      ]
+     }
+    },
+    {
+     "qid": "E13-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "settle-30bd"
+      ]
+     }
+    }
+   ],
+   "watched": {
+    "C06-rofr exercise-60": {
+     "prose": true,
+     "structured": null,
+     "strict": true
+    },
+    "E03-rofr vested-only": {
+     "prose": false,
+     "structured": null,
+     "strict": true
+    }
+   },
+   "undecided_judge_questions": 0
+  },
+  "rr-SR-none": {
+   "group": "retrieval round",
+   "source": "retrieval-round/cite.json (C0, A1 where C0 said none)",
+   "questions": 53,
+   "strict": {
+    "pass": 53,
+    "of": 53
+   },
+   "clause": {
+    "pass": 53,
+    "of": 53
+   },
+   "prose": {
+    "complete": {
+     "pass": 34,
+     "of": 53
+    },
+    "terms_stated": {
+     "stated": 153,
+     "of": 177
+    },
+    "strict_and_complete": 34,
+    "strict_but_incomplete": [
+     "C05-rofr",
+     "C05-change_of_control",
+     "C06-rofr",
+     "C06-assignment",
+     "C06-change_of_control",
+     "C07-rofr",
+     "C07-assignment",
+     "C07-change_of_control",
+     "C08-change_of_control",
+     "C09-rofr",
+     "C10-change_of_control",
+     "C11-rofr",
+     "E02-cosale",
+     "E03-rofr",
+     "E09-rofr",
+     "E10-rofr",
+     "E11-rofr",
+     "E12-rofr",
+     "E13-rofr"
+    ]
+   },
+   "structured": null,
+   "per_question": [
+    {
+     "qid": "C01-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C01-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C02-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C03-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C03-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C04-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 5,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C04-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C05-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "void"
+      ]
+     }
+    },
+    {
+     "qid": "C05-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 4,
+      "missing": [
+       "sole-stockholder",
+       "rofr-90"
+      ]
+     }
+    },
+    {
+     "qid": "C06-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "exercise-60"
+      ]
+     }
+    },
+    {
+     "qid": "C06-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "franchisor-free"
+      ]
+     }
+    },
+    {
+     "qid": "C06-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 5,
+      "missing": [
+       "void",
+       "majority-stock"
+      ]
+     }
+    },
+    {
+     "qid": "C07-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "consent-after"
+      ]
+     }
+    },
+    {
+     "qid": "C07-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 2,
+      "missing": [
+       "bkc-assign"
+      ]
+     }
+    },
+    {
+     "qid": "C07-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "principals"
+      ]
+     }
+    },
+    {
+     "qid": "C08-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C08-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "alternative"
+      ]
+     }
+    },
+    {
+     "qid": "C09-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 6,
+      "missing": [
+       "over-allotment"
+      ]
+     }
+    },
+    {
+     "qid": "C10-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C10-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C10-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "conditions"
+      ]
+     }
+    },
+    {
+     "qid": "C11-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "same-terms"
+      ]
+     }
+    },
+    {
+     "qid": "C11-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C11-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 6,
+      "of": 6,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C13-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C13-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C14-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C15-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C15-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C16-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C17-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C18-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E01-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E01-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E02-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E02-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 2,
+      "missing": [
+       "exercise-30"
+      ]
+     }
+    },
+    {
+     "qid": "E03-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 4,
+      "missing": [
+       "sale-120",
+       "vested-only"
+      ]
+     }
+    },
+    {
+     "qid": "E04-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E04-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E05-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E05-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E06-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 5,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E06-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E07-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E07-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E09-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 6,
+      "missing": [
+       "employee-rofr",
+       "until-ipo",
+       "no-period"
+      ]
+     }
+    },
+    {
+     "qid": "E10-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "exercise-15bd"
+      ]
+     }
+    },
+    {
+     "qid": "E11-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 3,
+      "missing": [
+       "sale-60"
+      ]
+     }
+    },
+    {
+     "qid": "E12-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 3,
+      "missing": [
+       "sale-60"
+      ]
+     }
+    },
+    {
+     "qid": "E13-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "settle-30bd"
+      ]
+     }
+    }
+   ],
+   "watched": {
+    "C06-rofr exercise-60": {
+     "prose": false,
+     "structured": null,
+     "strict": true
+    },
+    "E03-rofr vested-only": {
+     "prose": false,
+     "structured": null,
+     "strict": true
+    }
+   },
+   "undecided_judge_questions": 0
+  },
+  "ma-C0-d1": {
+   "group": "miss analysis",
+   "source": "miss-analysis/cite-main.json",
+   "questions": 53,
+   "strict": {
+    "pass": 52,
+    "of": 53
+   },
+   "clause": {
+    "pass": 53,
+    "of": 53
+   },
+   "prose": {
+    "complete": {
+     "pass": 34,
+     "of": 53
+    },
+    "terms_stated": {
+     "stated": 152,
+     "of": 177
+    },
+    "strict_and_complete": 34,
+    "strict_but_incomplete": [
+     "C05-rofr",
+     "C05-change_of_control",
+     "C06-rofr",
+     "C06-assignment",
+     "C06-change_of_control",
+     "C07-rofr",
+     "C07-assignment",
+     "C08-change_of_control",
+     "C09-rofr",
+     "C10-change_of_control",
+     "C11-rofr",
+     "C13-assignment",
+     "E02-cosale",
+     "E03-rofr",
+     "E09-rofr",
+     "E10-rofr",
+     "E12-rofr",
+     "E13-rofr"
+    ]
+   },
+   "structured": null,
+   "per_question": [
+    {
+     "qid": "C01-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C01-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C02-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C03-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C03-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C04-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 5,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C04-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C05-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "void"
+      ]
+     }
+    },
+    {
+     "qid": "C05-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 4,
+      "missing": [
+       "sole-stockholder",
+       "rofr-90"
+      ]
+     }
+    },
+    {
+     "qid": "C06-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "exercise-60"
+      ]
+     }
+    },
+    {
+     "qid": "C06-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "franchisor-free"
+      ]
+     }
+    },
+    {
+     "qid": "C06-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 5,
+      "missing": [
+       "void",
+       "majority-stock"
+      ]
+     }
+    },
+    {
+     "qid": "C07-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "consent-after"
+      ]
+     }
+    },
+    {
+     "qid": "C07-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 2,
+      "missing": [
+       "bkc-assign"
+      ]
+     }
+    },
+    {
+     "qid": "C07-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C08-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C08-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "redacted"
+      ]
+     }
+    },
+    {
+     "qid": "C09-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 6,
+      "missing": [
+       "over-allotment"
+      ]
+     }
+    },
+    {
+     "qid": "C10-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C10-assignment",
+     "strict": false,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 3,
+      "missing": [
+       "franchisor-free",
+       "threshold-75"
+      ]
+     }
+    },
+    {
+     "qid": "C10-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "conditions"
+      ]
+     }
+    },
+    {
+     "qid": "C11-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "same-terms"
+      ]
+     }
+    },
+    {
+     "qid": "C11-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C11-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 6,
+      "of": 6,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C13-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C13-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 3,
+      "missing": [
+       "franchisor-free"
+      ]
+     }
+    },
+    {
+     "qid": "C14-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C15-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C15-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C16-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C17-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C18-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E01-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E01-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E02-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E02-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 2,
+      "missing": [
+       "exercise-30"
+      ]
+     }
+    },
+    {
+     "qid": "E03-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 4,
+      "missing": [
+       "sale-120",
+       "vested-only"
+      ]
+     }
+    },
+    {
+     "qid": "E04-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E04-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E05-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E05-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E06-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 5,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E06-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E07-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E07-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E09-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 6,
+      "missing": [
+       "employee-rofr",
+       "until-ipo",
+       "no-period"
+      ]
+     }
+    },
+    {
+     "qid": "E10-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "company-30"
+      ]
+     }
+    },
+    {
+     "qid": "E11-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E12-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 3,
+      "missing": [
+       "sale-60"
+      ]
+     }
+    },
+    {
+     "qid": "E13-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "settle-30bd"
+      ]
+     }
+    }
+   ],
+   "watched": {
+    "C06-rofr exercise-60": {
+     "prose": false,
+     "structured": null,
+     "strict": true
+    },
+    "E03-rofr vested-only": {
+     "prose": false,
+     "structured": null,
+     "strict": true
+    }
+   },
+   "undecided_judge_questions": 0
+  },
+  "ma-C0-d2": {
+   "group": "miss analysis",
+   "source": "miss-analysis/cite-main.json",
+   "questions": 53,
+   "strict": {
+    "pass": 53,
+    "of": 53
+   },
+   "clause": {
+    "pass": 53,
+    "of": 53
+   },
+   "prose": {
+    "complete": {
+     "pass": 35,
+     "of": 53
+    },
+    "terms_stated": {
+     "stated": 151,
+     "of": 177
+    },
+    "strict_and_complete": 35,
+    "strict_but_incomplete": [
+     "C05-rofr",
+     "C05-change_of_control",
+     "C06-assignment",
+     "C06-change_of_control",
+     "C07-rofr",
+     "C07-assignment",
+     "C07-change_of_control",
+     "C08-change_of_control",
+     "C09-rofr",
+     "C10-change_of_control",
+     "C11-rofr",
+     "C13-assignment",
+     "E02-cosale",
+     "E03-rofr",
+     "E09-rofr",
+     "E10-rofr",
+     "E12-rofr",
+     "E13-rofr"
+    ]
+   },
+   "structured": null,
+   "per_question": [
+    {
+     "qid": "C01-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C01-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C02-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C03-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C03-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C04-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 5,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C04-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C05-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "void"
+      ]
+     }
+    },
+    {
+     "qid": "C05-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 4,
+      "missing": [
+       "sole-stockholder",
+       "rofr-90"
+      ]
+     }
+    },
+    {
+     "qid": "C06-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 5,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C06-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "franchisor-free"
+      ]
+     }
+    },
+    {
+     "qid": "C06-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 5,
+      "missing": [
+       "void",
+       "majority-stock"
+      ]
+     }
+    },
+    {
+     "qid": "C07-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "consent-after"
+      ]
+     }
+    },
+    {
+     "qid": "C07-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 2,
+      "missing": [
+       "bkc-assign"
+      ]
+     }
+    },
+    {
+     "qid": "C07-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "principals"
+      ]
+     }
+    },
+    {
+     "qid": "C08-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C08-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 5,
+      "missing": [
+       "notify",
+       "terminate",
+       "redacted",
+       "alternative"
+      ]
+     }
+    },
+    {
+     "qid": "C09-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 6,
+      "missing": [
+       "over-allotment"
+      ]
+     }
+    },
+    {
+     "qid": "C10-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C10-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C10-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "conditions"
+      ]
+     }
+    },
+    {
+     "qid": "C11-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "same-terms"
+      ]
+     }
+    },
+    {
+     "qid": "C11-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C11-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 6,
+      "of": 6,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C13-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C13-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 3,
+      "missing": [
+       "franchisor-free"
+      ]
+     }
+    },
+    {
+     "qid": "C14-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C15-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C15-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C16-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C17-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C18-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E01-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E01-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E02-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E02-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 2,
+      "missing": [
+       "exercise-30"
+      ]
+     }
+    },
+    {
+     "qid": "E03-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 4,
+      "missing": [
+       "sale-120",
+       "vested-only"
+      ]
+     }
+    },
+    {
+     "qid": "E04-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E04-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E05-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E05-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E06-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 5,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E06-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E07-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E07-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E09-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 6,
+      "missing": [
+       "employee-rofr",
+       "until-ipo",
+       "no-period"
+      ]
+     }
+    },
+    {
+     "qid": "E10-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "exercise-15bd"
+      ]
+     }
+    },
+    {
+     "qid": "E11-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E12-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 3,
+      "missing": [
+       "sale-60"
+      ]
+     }
+    },
+    {
+     "qid": "E13-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "settle-30bd"
+      ]
+     }
+    }
+   ],
+   "watched": {
+    "C06-rofr exercise-60": {
+     "prose": true,
+     "structured": null,
+     "strict": true
+    },
+    "E03-rofr vested-only": {
+     "prose": false,
+     "structured": null,
+     "strict": true
+    }
+   },
+   "undecided_judge_questions": 0
+  },
+  "ma-C0-d3": {
+   "group": "miss analysis",
+   "source": "miss-analysis/cite-main.json",
+   "questions": 53,
+   "strict": {
+    "pass": 53,
+    "of": 53
+   },
+   "clause": {
+    "pass": 53,
+    "of": 53
+   },
+   "prose": {
+    "complete": {
+     "pass": 38,
+     "of": 53
+    },
+    "terms_stated": {
+     "stated": 155,
+     "of": 177
+    },
+    "strict_and_complete": 38,
+    "strict_but_incomplete": [
+     "C05-rofr",
+     "C05-change_of_control",
+     "C06-assignment",
+     "C06-change_of_control",
+     "C07-rofr",
+     "C07-assignment",
+     "C07-change_of_control",
+     "C08-change_of_control",
+     "C09-rofr",
+     "C10-change_of_control",
+     "C11-rofr",
+     "E02-cosale",
+     "E03-rofr",
+     "E09-rofr",
+     "E13-rofr"
+    ]
+   },
+   "structured": null,
+   "per_question": [
+    {
+     "qid": "C01-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C01-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C02-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C03-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C03-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C04-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 5,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C04-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C05-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "void"
+      ]
+     }
+    },
+    {
+     "qid": "C05-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 4,
+      "missing": [
+       "sole-stockholder",
+       "rofr-90"
+      ]
+     }
+    },
+    {
+     "qid": "C06-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 5,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C06-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "franchisor-free"
+      ]
+     }
+    },
+    {
+     "qid": "C06-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 5,
+      "missing": [
+       "void",
+       "majority-stock"
+      ]
+     }
+    },
+    {
+     "qid": "C07-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "consent-after"
+      ]
+     }
+    },
+    {
+     "qid": "C07-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 2,
+      "missing": [
+       "bkc-assign"
+      ]
+     }
+    },
+    {
+     "qid": "C07-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "principals"
+      ]
+     }
+    },
+    {
+     "qid": "C08-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C08-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 5,
+      "missing": [
+       "notify",
+       "redacted",
+       "alternative"
+      ]
+     }
+    },
+    {
+     "qid": "C09-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 6,
+      "missing": [
+       "over-allotment"
+      ]
+     }
+    },
+    {
+     "qid": "C10-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C10-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C10-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "conditions"
+      ]
+     }
+    },
+    {
+     "qid": "C11-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "same-terms"
+      ]
+     }
+    },
+    {
+     "qid": "C11-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C11-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 6,
+      "of": 6,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C13-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C13-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C14-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C15-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C15-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C16-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C17-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C18-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E01-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E01-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E02-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E02-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 2,
+      "missing": [
+       "exercise-30"
+      ]
+     }
+    },
+    {
+     "qid": "E03-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 4,
+      "missing": [
+       "sale-120",
+       "vested-only"
+      ]
+     }
+    },
+    {
+     "qid": "E04-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E04-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E05-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E05-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E06-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 5,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E06-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E07-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E07-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E09-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 6,
+      "missing": [
+       "employee-rofr",
+       "until-ipo",
+       "no-period"
+      ]
+     }
+    },
+    {
+     "qid": "E10-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 5,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E11-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E12-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E13-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "settle-30bd"
+      ]
+     }
+    }
+   ],
+   "watched": {
+    "C06-rofr exercise-60": {
+     "prose": true,
+     "structured": null,
+     "strict": true
+    },
+    "E03-rofr vested-only": {
+     "prose": false,
+     "structured": null,
+     "strict": true
+    }
+   },
+   "undecided_judge_questions": 0
+  },
+  "ma-D1-d1": {
+   "group": "miss analysis",
+   "source": "miss-analysis/cite-main.json",
+   "questions": 53,
+   "strict": {
+    "pass": 52,
+    "of": 53
+   },
+   "clause": {
+    "pass": 52,
+    "of": 53
+   },
+   "prose": {
+    "complete": {
+     "pass": 31,
+     "of": 53
+    },
+    "terms_stated": {
+     "stated": 144,
+     "of": 177
+    },
+    "strict_and_complete": 31,
+    "strict_but_incomplete": [
+     "C05-rofr",
+     "C05-change_of_control",
+     "C06-rofr",
+     "C06-assignment",
+     "C06-change_of_control",
+     "C07-rofr",
+     "C07-assignment",
+     "C07-change_of_control",
+     "C08-change_of_control",
+     "C09-rofr",
+     "C10-change_of_control",
+     "C11-rofr",
+     "C13-assignment",
+     "E02-cosale",
+     "E03-rofr",
+     "E04-rofr",
+     "E09-rofr",
+     "E10-rofr",
+     "E11-rofr",
+     "E12-rofr",
+     "E13-rofr"
+    ]
+   },
+   "structured": null,
+   "per_question": [
+    {
+     "qid": "C01-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C01-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C02-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C03-rofr",
+     "strict": false,
+     "clause": false,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "sale-180"
+      ]
+     }
+    },
+    {
+     "qid": "C03-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C04-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 5,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C04-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C05-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "void"
+      ]
+     }
+    },
+    {
+     "qid": "C05-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 4,
+      "missing": [
+       "sole-stockholder",
+       "rofr-90"
+      ]
+     }
+    },
+    {
+     "qid": "C06-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "exercise-60"
+      ]
+     }
+    },
+    {
+     "qid": "C06-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 4,
+      "missing": [
+       "franchisor-free",
+       "reasonable"
+      ]
+     }
+    },
+    {
+     "qid": "C06-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 5,
+      "missing": [
+       "void",
+       "majority-stock"
+      ]
+     }
+    },
+    {
+     "qid": "C07-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "consent-after"
+      ]
+     }
+    },
+    {
+     "qid": "C07-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 2,
+      "missing": [
+       "bkc-assign"
+      ]
+     }
+    },
+    {
+     "qid": "C07-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "principals"
+      ]
+     }
+    },
+    {
+     "qid": "C08-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C08-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 5,
+      "missing": [
+       "notify",
+       "terminate",
+       "redacted",
+       "alternative"
+      ]
+     }
+    },
+    {
+     "qid": "C09-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 6,
+      "missing": [
+       "over-allotment",
+       "third-party"
+      ]
+     }
+    },
+    {
+     "qid": "C10-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C10-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C10-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "conditions"
+      ]
+     }
+    },
+    {
+     "qid": "C11-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "same-terms"
+      ]
+     }
+    },
+    {
+     "qid": "C11-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C11-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 6,
+      "of": 6,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C13-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C13-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 3,
+      "missing": [
+       "franchisor-free"
+      ]
+     }
+    },
+    {
+     "qid": "C14-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C15-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C15-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C16-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C17-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C18-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E01-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E01-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E02-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E02-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 2,
+      "missing": [
+       "exercise-30"
+      ]
+     }
+    },
+    {
+     "qid": "E03-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 4,
+      "missing": [
+       "sale-120",
+       "vested-only"
+      ]
+     }
+    },
+    {
+     "qid": "E04-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "over-allotment-10"
+      ]
+     }
+    },
+    {
+     "qid": "E04-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E05-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E05-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E06-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 5,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E06-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E07-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E07-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E09-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 6,
+      "missing": [
+       "employee-rofr",
+       "until-ipo",
+       "no-period"
+      ]
+     }
+    },
+    {
+     "qid": "E10-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "over-allotment-10bd"
+      ]
+     }
+    },
+    {
+     "qid": "E11-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 3,
+      "missing": [
+       "sale-60"
+      ]
+     }
+    },
+    {
+     "qid": "E12-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 3,
+      "missing": [
+       "sale-60"
+      ]
+     }
+    },
+    {
+     "qid": "E13-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 4,
+      "missing": [
+       "settle-30bd",
+       "ends"
+      ]
+     }
+    }
+   ],
+   "watched": {
+    "C06-rofr exercise-60": {
+     "prose": false,
+     "structured": null,
+     "strict": true
+    },
+    "E03-rofr vested-only": {
+     "prose": false,
+     "structured": null,
+     "strict": true
+    }
+   },
+   "undecided_judge_questions": 0
+  },
+  "ma-D1-d2": {
+   "group": "miss analysis",
+   "source": "miss-analysis/cite-main.json",
+   "questions": 53,
+   "strict": {
+    "pass": 51,
+    "of": 53
+   },
+   "clause": {
+    "pass": 51,
+    "of": 53
+   },
+   "prose": {
+    "complete": {
+     "pass": 29,
+     "of": 53
+    },
+    "terms_stated": {
+     "stated": 141,
+     "of": 177
+    },
+    "strict_and_complete": 29,
+    "strict_but_incomplete": [
+     "C05-rofr",
+     "C05-change_of_control",
+     "C06-rofr",
+     "C06-assignment",
+     "C06-change_of_control",
+     "C07-rofr",
+     "C07-assignment",
+     "C07-change_of_control",
+     "C08-change_of_control",
+     "C09-rofr",
+     "C10-change_of_control",
+     "C11-rofr",
+     "C13-rofr",
+     "C13-assignment",
+     "E02-cosale",
+     "E03-rofr",
+     "E04-rofr",
+     "E09-rofr",
+     "E10-rofr",
+     "E11-rofr",
+     "E12-rofr",
+     "E13-rofr"
+    ]
+   },
+   "structured": null,
+   "per_question": [
+    {
+     "qid": "C01-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C01-change_of_control",
+     "strict": false,
+     "clause": false,
+     "prose": {
+      "stated": 0,
+      "of": 3,
+      "missing": [
+       "terminate",
+       "notice-30",
+       "objectionable"
+      ]
+     }
+    },
+    {
+     "qid": "C02-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C03-rofr",
+     "strict": false,
+     "clause": false,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "sale-180"
+      ]
+     }
+    },
+    {
+     "qid": "C03-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C04-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 5,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C04-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C05-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "void"
+      ]
+     }
+    },
+    {
+     "qid": "C05-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 4,
+      "missing": [
+       "sole-stockholder",
+       "rofr-90"
+      ]
+     }
+    },
+    {
+     "qid": "C06-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "exercise-60"
+      ]
+     }
+    },
+    {
+     "qid": "C06-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 4,
+      "missing": [
+       "franchisor-free",
+       "reasonable"
+      ]
+     }
+    },
+    {
+     "qid": "C06-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 5,
+      "missing": [
+       "void",
+       "majority-stock"
+      ]
+     }
+    },
+    {
+     "qid": "C07-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "consent-after"
+      ]
+     }
+    },
+    {
+     "qid": "C07-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 2,
+      "missing": [
+       "bkc-assign"
+      ]
+     }
+    },
+    {
+     "qid": "C07-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "principals"
+      ]
+     }
+    },
+    {
+     "qid": "C08-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C08-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 5,
+      "missing": [
+       "notify",
+       "terminate",
+       "redacted",
+       "alternative"
+      ]
+     }
+    },
+    {
+     "qid": "C09-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 6,
+      "missing": [
+       "over-allotment",
+       "third-party"
+      ]
+     }
+    },
+    {
+     "qid": "C10-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C10-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C10-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "conditions"
+      ]
+     }
+    },
+    {
+     "qid": "C11-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "same-terms"
+      ]
+     }
+    },
+    {
+     "qid": "C11-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C11-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 6,
+      "of": 6,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C13-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "thirty-day"
+      ]
+     }
+    },
+    {
+     "qid": "C13-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 3,
+      "missing": [
+       "franchisor-free"
+      ]
+     }
+    },
+    {
+     "qid": "C14-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C15-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C15-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C16-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C17-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C18-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E01-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E01-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E02-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E02-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 2,
+      "missing": [
+       "exercise-30"
+      ]
+     }
+    },
+    {
+     "qid": "E03-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 4,
+      "missing": [
+       "sale-120",
+       "vested-only"
+      ]
+     }
+    },
+    {
+     "qid": "E04-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "over-allotment-10"
+      ]
+     }
+    },
+    {
+     "qid": "E04-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E05-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E05-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E06-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 5,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E06-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E07-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E07-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E09-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 6,
+      "missing": [
+       "employee-rofr",
+       "until-ipo",
+       "no-period"
+      ]
+     }
+    },
+    {
+     "qid": "E10-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "over-allotment-10bd"
+      ]
+     }
+    },
+    {
+     "qid": "E11-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 3,
+      "missing": [
+       "sale-60"
+      ]
+     }
+    },
+    {
+     "qid": "E12-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 3,
+      "missing": [
+       "sale-60"
+      ]
+     }
+    },
+    {
+     "qid": "E13-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "settle-30bd"
+      ]
+     }
+    }
+   ],
+   "watched": {
+    "C06-rofr exercise-60": {
+     "prose": false,
+     "structured": null,
+     "strict": true
+    },
+    "E03-rofr vested-only": {
+     "prose": false,
+     "structured": null,
+     "strict": true
+    }
+   },
+   "undecided_judge_questions": 0
+  },
+  "ma-D1-d3": {
+   "group": "miss analysis",
+   "source": "miss-analysis/cite-main.json",
+   "questions": 53,
+   "strict": {
+    "pass": 53,
+    "of": 53
+   },
+   "clause": {
+    "pass": 53,
+    "of": 53
+   },
+   "prose": {
+    "complete": {
+     "pass": 31,
+     "of": 53
+    },
+    "terms_stated": {
+     "stated": 145,
+     "of": 177
+    },
+    "strict_and_complete": 31,
+    "strict_but_incomplete": [
+     "C03-rofr",
+     "C05-rofr",
+     "C05-change_of_control",
+     "C06-rofr",
+     "C06-assignment",
+     "C06-change_of_control",
+     "C07-rofr",
+     "C07-assignment",
+     "C07-change_of_control",
+     "C08-change_of_control",
+     "C09-rofr",
+     "C10-change_of_control",
+     "C11-rofr",
+     "C11-change_of_control",
+     "C13-assignment",
+     "E02-cosale",
+     "E03-rofr",
+     "E09-rofr",
+     "E10-rofr",
+     "E11-rofr",
+     "E12-rofr",
+     "E13-rofr"
+    ]
+   },
+   "structured": null,
+   "per_question": [
+    {
+     "qid": "C01-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C01-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C02-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C03-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "sale-180"
+      ]
+     }
+    },
+    {
+     "qid": "C03-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C04-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 5,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C04-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C05-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "void"
+      ]
+     }
+    },
+    {
+     "qid": "C05-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 4,
+      "missing": [
+       "sole-stockholder",
+       "rofr-90"
+      ]
+     }
+    },
+    {
+     "qid": "C06-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "exercise-60"
+      ]
+     }
+    },
+    {
+     "qid": "C06-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "franchisor-free"
+      ]
+     }
+    },
+    {
+     "qid": "C06-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 5,
+      "missing": [
+       "void",
+       "majority-stock"
+      ]
+     }
+    },
+    {
+     "qid": "C07-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "consent-after"
+      ]
+     }
+    },
+    {
+     "qid": "C07-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 2,
+      "missing": [
+       "bkc-assign"
+      ]
+     }
+    },
+    {
+     "qid": "C07-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "principals"
+      ]
+     }
+    },
+    {
+     "qid": "C08-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C08-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 5,
+      "missing": [
+       "notify",
+       "terminate",
+       "redacted",
+       "alternative"
+      ]
+     }
+    },
+    {
+     "qid": "C09-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 6,
+      "missing": [
+       "over-allotment",
+       "third-party"
+      ]
+     }
+    },
+    {
+     "qid": "C10-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C10-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C10-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "conditions"
+      ]
+     }
+    },
+    {
+     "qid": "C11-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 4,
+      "missing": [
+       "same-terms"
+      ]
+     }
+    },
+    {
+     "qid": "C11-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C11-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 2,
+      "missing": [
+       "conditions"
+      ]
+     }
+    },
+    {
+     "qid": "C12-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C12-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 6,
+      "of": 6,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C13-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C13-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 3,
+      "missing": [
+       "franchisor-free"
+      ]
+     }
+    },
+    {
+     "qid": "C14-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C15-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C15-change_of_control",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C16-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 2,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C17-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "C18-assignment",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E01-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E01-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E02-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E02-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 2,
+      "missing": [
+       "exercise-30"
+      ]
+     }
+    },
+    {
+     "qid": "E03-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 4,
+      "missing": [
+       "sale-120",
+       "vested-only"
+      ]
+     }
+    },
+    {
+     "qid": "E04-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E04-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 3,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E05-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E05-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E06-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 5,
+      "of": 5,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E06-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E07-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 4,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E07-cosale",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 1,
+      "of": 1,
+      "missing": []
+     }
+    },
+    {
+     "qid": "E09-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 3,
+      "of": 6,
+      "missing": [
+       "employee-rofr",
+       "until-ipo",
+       "no-period"
+      ]
+     }
+    },
+    {
+     "qid": "E10-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 4,
+      "of": 5,
+      "missing": [
+       "over-allotment-10bd"
+      ]
+     }
+    },
+    {
+     "qid": "E11-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 3,
+      "missing": [
+       "sale-60"
+      ]
+     }
+    },
+    {
+     "qid": "E12-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 3,
+      "missing": [
+       "sale-60"
+      ]
+     }
+    },
+    {
+     "qid": "E13-rofr",
+     "strict": true,
+     "clause": true,
+     "prose": {
+      "stated": 2,
+      "of": 4,
+      "missing": [
+       "settle-30bd",
+       "ends"
+      ]
+     }
+    }
+   ],
+   "watched": {
+    "C06-rofr exercise-60": {
+     "prose": false,
+     "structured": null,
+     "strict": true
+    },
+    "E03-rofr vested-only": {
+     "prose": false,
+     "structured": null,
+     "strict": true
+    }
+   },
+   "undecided_judge_questions": 0
+  }
+ }
+}

@@ -128,7 +128,8 @@
      "yes_reading_strict_pass": true
     }
    },
-   "rests_on_non_blind_section": []
+   "rests_on_non_blind_section": [],
+   "rests_on_non_blind_section_clause": []
   },
   "s1": {
    "group": "historical",
@@ -250,7 +251,8 @@
      "yes_reading_strict_pass": true
     }
    },
-   "rests_on_non_blind_section": []
+   "rests_on_non_blind_section": [],
+   "rests_on_non_blind_section_clause": []
   },
   "s2": {
    "group": "historical",
@@ -369,7 +371,8 @@
      "yes_reading_strict_pass": true
     }
    },
-   "rests_on_non_blind_section": []
+   "rests_on_non_blind_section": [],
+   "rests_on_non_blind_section_clause": []
   },
   "s3": {
    "group": "historical",
@@ -493,7 +496,8 @@
      "yes_reading_strict_pass": true
     }
    },
-   "rests_on_non_blind_section": []
+   "rests_on_non_blind_section": [],
+   "rests_on_non_blind_section_clause": []
   },
   "rr-C0": {
    "group": "retrieval round",
@@ -611,7 +615,8 @@
      "yes_reading_strict_pass": true
     }
    },
-   "rests_on_non_blind_section": []
+   "rests_on_non_blind_section": [],
+   "rests_on_non_blind_section_clause": []
   },
   "rr-A1": {
    "group": "retrieval round",
@@ -741,7 +746,8 @@
      "yes_reading_strict_pass": true
     }
    },
-   "rests_on_non_blind_section": []
+   "rests_on_non_blind_section": [],
+   "rests_on_non_blind_section_clause": []
   },
   "rr-A2": {
    "group": "retrieval round",
@@ -863,7 +869,8 @@
      "yes_reading_strict_pass": true
     }
    },
-   "rests_on_non_blind_section": []
+   "rests_on_non_blind_section": [],
+   "rests_on_non_blind_section_clause": []
   },
   "rr-P2": {
    "group": "retrieval round",
@@ -983,7 +990,8 @@
      "yes_reading_strict_pass": true
     }
    },
-   "rests_on_non_blind_section": []
+   "rests_on_non_blind_section": [],
+   "rests_on_non_blind_section_clause": []
   },
   "rr-SR-none": {
    "group": "retrieval round",
@@ -1101,7 +1109,8 @@
      "yes_reading_strict_pass": true
     }
    },
-   "rests_on_non_blind_section": []
+   "rests_on_non_blind_section": [],
+   "rests_on_non_blind_section_clause": []
   },
   "ma-C0-d1": {
    "group": "miss analysis",
@@ -1223,7 +1232,8 @@
      "yes_reading_strict_pass": true
     }
    },
-   "rests_on_non_blind_section": []
+   "rests_on_non_blind_section": [],
+   "rests_on_non_blind_section_clause": []
   },
   "ma-C0-d2": {
    "group": "miss analysis",
@@ -1344,7 +1354,8 @@
      "yes_reading_strict_pass": true
     }
    },
-   "rests_on_non_blind_section": []
+   "rests_on_non_blind_section": [],
+   "rests_on_non_blind_section_clause": []
   },
   "ma-C0-d3": {
    "group": "miss analysis",
@@ -1465,7 +1476,8 @@
      "yes_reading_strict_pass": true
     }
    },
-   "rests_on_non_blind_section": []
+   "rests_on_non_blind_section": [],
+   "rests_on_non_blind_section_clause": []
   },
   "ma-D1-d1": {
    "group": "miss analysis",
@@ -1591,7 +1603,8 @@
      "yes_reading_strict_pass": true
     }
    },
-   "rests_on_non_blind_section": []
+   "rests_on_non_blind_section": [],
+   "rests_on_non_blind_section_clause": []
   },
   "ma-D1-d2": {
    "group": "miss analysis",
@@ -1720,7 +1733,8 @@
      "yes_reading_strict_pass": true
     }
    },
-   "rests_on_non_blind_section": []
+   "rests_on_non_blind_section": [],
+   "rests_on_non_blind_section_clause": []
   },
   "ma-D1-d3": {
    "group": "miss analysis",
@@ -1840,7 +1854,8 @@
      "yes_reading_strict_pass": true
     }
    },
-   "rests_on_non_blind_section": []
+   "rests_on_non_blind_section": [],
+   "rests_on_non_blind_section_clause": []
   }
  },
  "miss_analysis_totals": {
