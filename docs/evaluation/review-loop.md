@@ -60,7 +60,7 @@ Approvals and overrides are made only through the Worker's queue and review page
 
 These are author steps. Nothing here was run against a deployed database.
 
-1. Export the database you want to study to a local file. Use whatever export your account allows, for example `wrangler d1 export` to SQL, then load that into SQLite. For the demo, a copy of the live database is the only source of human decisions. Copy it only if the visitors' emails may be processed that way, and keep the copy out of the repo.
+1. Export the database you want to study to a local file. Use whatever export your account allows, for example `wrangler d1 export` to SQL, then load that into SQLite. A whole-database export of a migrated database fails on its FTS5 virtual tables, so name the tables to export with `--table`. For the demo, a copy of the live database is the only source of human decisions. Copy it only if the visitors' emails may be processed that way, and keep the copy out of the repo.
 2. Run `npm run review-loop -- --db <file.sqlite> --out <dir outside the repo>`. The file is opened read-only.
 3. Read the verdict line and the "Against the truth" rows. Two counts mean that human review made things worse: warranted drafts rejected, and unwarranted drafts sent. Read "Edits that introduced an outbound-rule problem" the same way.
 

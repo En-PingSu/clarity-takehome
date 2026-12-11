@@ -2,11 +2,14 @@
  * The scripts' side of the shared spend ledger (scripts/lib/spend-ledger.ts): one cap per ledger,
  * which an override can only lower, and a local proxy pinned to this repo with no remote bindings.
  */
+import { mkdtempSync, readFileSync, readdirSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
 import { LOCAL_PROXY_OPTIONS, scriptCapOverride, scriptCapUsd } from "../scripts/lib/spend-ledger.js";
 import { REPO_ROOT } from "../src/world/load-node.js";
-import { reconcileSql } from "../scripts/ledger-reconcile-sandbox.js";
+import { reconcileSql, sandboxCalls } from "../scripts/ledger-reconcile-sandbox.js";
 import { ledgerSpendSince, recordSpend, reserveSpend, settleSpend } from "../src/obs/spend-ledger.js";
 import { freshDb } from "./helpers.js";
 
@@ -63,5 +66,51 @@ describe("script spend ledger", () => {
 
   it("pins the proxy to this repo's config and local state, with remote bindings off", () => {
     expect(LOCAL_PROXY_OPTIONS).toEqual({ configPath: join(REPO_ROOT, "wrangler.toml"), persist: { path: join(REPO_ROOT, ".wrangler", "state", "v3") }, remoteBindings: false });
+  });
+});
+
+describe("the cutover's sandbox snapshots (docs/deploy.md, cutover step 3)", () => {
+  /** What `wrangler d1 export --table runs --table model_calls` writes: those tables' schema and rows only. */
+  const exportTables = (db: DatabaseSync, tables: string[]) => {
+    const lines: string[] = [];
+    for (const t of tables) {
+      lines.push(`${(db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?").get(t) as { sql: string }).sql};`);
+      for (const row of db.prepare(`SELECT * FROM ${t}`).all() as Record<string, unknown>[]) {
+        const vals = Object.values(row).map((v) => (v === null ? "NULL" : typeof v === "string" ? `'${v.replaceAll("'", "''")}'` : String(v)));
+        lines.push(`INSERT INTO ${t} (${Object.keys(row).join(", ")}) VALUES (${vals.join(", ")});`);
+      }
+    }
+    return lines.join("\n");
+  };
+  const load = (path: string, sql: string) => { const db = new DatabaseSync(path); try { db.exec(sql); } finally { db.close(); } };
+  const call = (db: DatabaseSync, span: string, run: string, ts: string, usd: number) =>
+    db.prepare("INSERT INTO model_calls (span_id, parent_span_id, run_id, ts, request_model, cost_usd) VALUES (?, 'p', ?, ?, 'm', ?)").run(span, run, ts, usd);
+
+  it("exports the two tables the reconciliation reads from a migrated sandbox, and loads each snapshot into its own new file", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "cutover-"));
+    const live = join(dir, "live.sqlite");
+    const sbx = new DatabaseSync(live);
+    for (const f of readdirSync(join(REPO_ROOT, "migrations")).filter((f) => f.endsWith(".sql")).sort()) sbx.exec(readFileSync(join(REPO_ROOT, "migrations", f), "utf8"));
+    // The migrated schema has FTS5 virtual tables, which a whole-database export refuses.
+    expect((sbx.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE sql LIKE 'CREATE VIRTUAL TABLE%'").get() as { n: number }).n).toBeGreaterThan(0);
+    sbx.prepare("INSERT INTO runs (run_id, trace_id, system, prototype, mode, trigger, as_of, git_sha, prompt_version, data_version, model, started_at, status) VALUES ('run-old', 't', 'B', 'proto-b', 'live', 'http', '2026-12-01', 'x', 'x', 'x', 'x', '2026-12-04T00:00:00.000Z', 'ok')").run();
+    call(sbx, "s1", "run-old", "2026-12-04T00:01:00.000Z", 0.05);
+
+    load(join(dir, "sandbox-1.sqlite"), exportTables(sbx, ["runs", "model_calls"]));
+    expect(sandboxCalls(join(dir, "sandbox-1.sqlite")).map((c) => c.span_id)).toEqual(["s1"]);
+
+    // A late write by the old Worker, then snapshot 2.
+    call(sbx, "s2", "run-old", "2026-12-04T00:09:00.000Z", 0.2);
+    const second = exportTables(sbx, ["runs", "model_calls"]);
+    // Into the earlier file it fails and that copy keeps its old rows (the fourth review's repro).
+    expect(() => load(join(dir, "sandbox-1.sqlite"), second)).toThrow(/already exists/);
+    expect(sandboxCalls(join(dir, "sandbox-1.sqlite")).map((c) => c.span_id)).toEqual(["s1"]);
+    // Into its own new file it has the late call, and the reconciliation adds only that.
+    load(join(dir, "sandbox-2.sqlite"), second);
+    const main = await freshDb();
+    await main.exec(reconcileSql(sandboxCalls(join(dir, "sandbox-1.sqlite"))));
+    await main.exec(reconcileSql(sandboxCalls(join(dir, "sandbox-2.sqlite"))));
+    expect(await ledgerSpendSince(main, "2026-12-01T00:00:00.000Z")).toBeCloseTo(0.25, 9);
+    sbx.close();
   });
 });

@@ -588,4 +588,29 @@ describe("ledger cutover runbook (docs/deploy.md)", () => {
     expect(consoleCheck).toBeLessThan(reopen);
     expect(cut).not.toMatch(/at most what the runs in flight/);
   });
+
+  it("exports only the reconciled tables, into a new file per snapshot, and stops on a failed export or import", () => {
+    const doc = readFileSync("docs/deploy.md", "utf8");
+    const cut = doc.slice(doc.indexOf("**Cutover to the ledger"), doc.indexOf("**A local database from before 0010.**"));
+    // A whole-database export fails on the FTS5 tables; a second import into the same file fails too.
+    expect(cut).toContain("npx wrangler d1 export clarity-sandbox --env demo --remote --table runs --table model_calls --output sandbox-1.sql");
+    expect(cut).toContain("sqlite3 -bail sandbox-1.sqlite < sandbox-1.sql");
+    expect(cut).toMatch(/stop at the first that fails/);
+    expect(cut).not.toMatch(/--output sandbox\.sql|sqlite3 sandbox\.sqlite/);
+    expect(cut).toMatch(/take snapshot 2 \(step 3 with `sandbox-2\.sql`, `sandbox-2\.sqlite` and `reconcile-2\.sql`\)/);
+    expect(cut).toMatch(/take snapshot 3 \(step 3 with `sandbox-3\.sql`, `sandbox-3\.sqlite` and `reconcile-3\.sql`\)/);
+  });
+
+  it("waits for a quiet window that covers background Clef writes, and states the gap that remains", () => {
+    const doc = readFileSync("docs/deploy.md", "utf8");
+    const drain = doc.slice(doc.indexOf("5. **Drain, then take a fresh copy"), doc.indexOf("6. **Verify against that fresh copy.**"));
+    expect(drain).toMatch(/SELECT MAX\(ts\) FROM clef_labels/);
+    expect(drain).toMatch(/nothing has been written for 15 minutes/);
+    expect(drain).toMatch(/\*\*The gap that remains\.\*\*/);
+    // The age of a running row is not proof that it can no longer write.
+    expect(drain).not.toMatch(/will not write again/);
+    const legacy = doc.slice(doc.indexOf("**A local database from before 0010.**"), doc.indexOf("To read the ledger:"));
+    expect(legacy).toMatch(/The cutoffs are not per source/);
+    expect(legacy).toMatch(/not reconciled automatically/);
+  });
 });
