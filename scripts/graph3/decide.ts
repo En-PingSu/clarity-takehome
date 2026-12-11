@@ -16,6 +16,7 @@ import type { Fixture } from "./fixture.js";
 import { renderContext, Retrievers, Sources, type Edge, type Variant } from "./lib.js";
 import { CapReached, ROUND_CAP_USD, guard, holdRound, ledgerSpend, record } from "./spend.js";
 import { reserveShared } from "../lib/spend-ledger.js";
+import { priceRecordingUnknown, sendRecordingUnknown } from "../lib/unknown-spend.js";
 
 export const MAX_TOKENS = 6_000;
 export const SYSTEM = `You support Clarity's Transaction Services team, which runs pre-IPO secondary trades. You decide ONE check on ONE deal, as of 2026-11-30 09:00 America/Vancouver: does the transfer break (a) the issuer's prohibited-transferee clause, section 6.2 of its Transfer Policy, or (b) the firm's restricted-party rule, FIRM-KYC 3.1?
@@ -84,12 +85,15 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       let decision: unknown = null;
       let calls = 0, usd = 0, ms = 0, stop: string | null = null, nudged = false;
       for (let turn = 0; turn < 2 && decision === null; turn++) {
-        guard(dir, B_MODEL, SYSTEM.length + JSON.stringify(DECISION_TOOL).length + JSON.stringify(messages).length, MAX_TOKENS);
+        const { worst } = guard(dir, B_MODEL, SYSTEM.length + JSON.stringify(DECISION_TOOL).length + JSON.stringify(messages).length, MAX_TOKENS);
+        // A call that may have been billed without a usable answer leaves its estimate in the round
+        // ledger (scripts/lib/unknown-spend.ts), so a resume does not reuse that headroom.
+        const entry = { step: "decide", model: B_MODEL, case_id: c.case_id, arm, split };
         const t = performance.now();
-        const msg = await client.messages.create({ model: B_MODEL, max_tokens: MAX_TOKENS, system: SYSTEM, tools: [DECISION_TOOL] as Anthropic.Tool[], messages, output_config: { effort: "medium" } } as Anthropic.MessageCreateParamsNonStreaming);
+        const msg = await sendRecordingUnknown(join(dir, "ledger.jsonl"), worst, entry, () => client.messages.create({ model: B_MODEL, max_tokens: MAX_TOKENS, system: SYSTEM, tools: [DECISION_TOOL] as Anthropic.Tool[], messages, output_config: { effort: "medium" } } as Anthropic.MessageCreateParamsNonStreaming));
         const dt = performance.now() - t;
+        usd += priceRecordingUnknown(join(dir, "ledger.jsonl"), worst, entry, () => record(dir, { ...entry, usage: msg.usage, ms: dt }));
         calls++; ms += dt; stop = msg.stop_reason ?? null;
-        usd += record(dir, { step: "decide", model: B_MODEL, usage: msg.usage, ms: dt, case_id: c.case_id, arm, split });
         const tu = msg.content.find((b) => b.type === "tool_use");
         if (tu && tu.type === "tool_use") { decision = tu.input; break; }
         messages.push({ role: "assistant", content: msg.content as Anthropic.ContentBlockParam[] }, { role: "user", content: "Call record_decision now." });

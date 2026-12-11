@@ -34,6 +34,8 @@ import type { IssuerPolicy, WorldData } from "../../src/world/types.js";
 import { World, normalizeText } from "../../src/world/world.js";
 import { parseArgs } from "../lib/common.js";
 import { reserveShared } from "../lib/spend-ledger.js";
+import { priceRecordingUnknown, sendRecordingUnknown } from "../lib/unknown-spend.js";
+import { worstCaseUsd } from "../../src/graph/round2.js";
 import { apiKeyFromEnvFile } from "../lib/env-file.js";
 import { REALISM_REPO_DIR, realismDir } from "./lib.js";
 import { quoteProblems } from "../../src/findings/evidence.js";
@@ -170,6 +172,12 @@ if (flags.cite) {
   // --resume <partial results file>: keep the questions already answered (their cost is already in the ledger).
   const results: Record<string, unknown>[] = typeof flags.resume === "string" ? JSON.parse(readFileSync(flags.resume, "utf8")) : [];
   const done = new Set(results.map((r) => r.qid));
+  // Before each turn, a soft estimate of that call's largest cost (input at 3.5 characters per token
+  // plus 10%, the whole 8,000-token output allowance) must fit in what is left of --max-usd; if it
+  // does not, the run stops before the question, which is not recorded. It is an estimate, so the
+  // cap is a soft threshold.
+  const turnEstimate = (params: object) => worstCaseUsd(B_MODEL, (JSON.stringify(params).length / 3.5) * 1.1, 8_000);
+  let capStop: string | null = null;
   for (const q of questions) {
     if (done.has(q.qid)) continue;
     if (spent > maxUsd - 0.06) { console.error(`stopping before ${q.qid}: $${spent.toFixed(4)} of the $${maxUsd} cap spent`); break; }
@@ -189,11 +197,16 @@ if (flags.cite) {
     const budget = () => 4 + (retried ? 1 : 0) + (noneCheck ? 1 : 0);
     while (turns < budget() && !answer) {
       turns++;
-      const msg = await client.messages.create({
+      const params = {
         model: B_MODEL, max_tokens: 8_000, system: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }], tools: [SEARCH_TOOL, ANSWER_TOOL] as Anthropic.Tool[], messages,
         output_config: { effort: "medium" },
-      } as Anthropic.MessageCreateParamsNonStreaming);
-      const usage = normalizeUsage(msg.usage as never);
+      } as Anthropic.MessageCreateParamsNonStreaming;
+      const estimate = turnEstimate(params);
+      if (spent + estimate > maxUsd) { capStop = `stopping in ${q.qid}, turn ${turns}: $${spent.toFixed(4)} spent + this turn's estimate $${estimate.toFixed(4)} would pass the $${maxUsd} cap`; break; }
+      // A call that may have been billed without a usable answer leaves its estimate in the task ledger.
+      const entry = { run_id: runId, qid: q.qid, model: B_MODEL };
+      const msg = await sendRecordingUnknown(ledger, estimate, entry, () => client.messages.create(params));
+      const usage = priceRecordingUnknown(ledger, estimate, entry, () => normalizeUsage(msg.usage as never));
       const usd = costUsd(B_MODEL, usage);
       spent += usd;
       qUsd += usd;
@@ -236,6 +249,7 @@ if (flags.cite) {
       if (!results2.length) { messages.push({ role: "user", content: "Call answer now." }); continue; }
       messages.push({ role: "user", content: [...results2, ...last] });
     }
+    if (capStop) { console.error(capStop); break; }
     const malformed = answer !== null && !Array.isArray(citationsOf(answer));
     const cits = scoreCitations(q, answer);
     const first = retried ? scoreCitations(q, firstPass) : cits;

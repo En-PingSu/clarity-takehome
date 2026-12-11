@@ -21,6 +21,7 @@ import type { Fixture, StatementType } from "./fixture.js";
 import { norm, Sources, type Edge } from "./lib.js";
 import { CapReached, ROUND_CAP_USD, guard, holdRound, ledgerSpend, record } from "./spend.js";
 import { reserveShared } from "../lib/spend-ledger.js";
+import { priceRecordingUnknown, sendRecordingUnknown } from "../lib/unknown-spend.js";
 
 export const EDGE_MODEL = "claude-haiku-5-5";
 const MAX_TOKENS = 8_000;
@@ -69,12 +70,14 @@ try {
   for (let i = 0; i < records.length; i += BATCH) {
     const batch = records.slice(i, i + BATCH);
     const user = batch.map((id) => `[${id}]\n${src.text(id)}`).join("\n\n");
-    guard(dir, EDGE_MODEL, SYSTEM.length + JSON.stringify(EMIT).length + user.length, MAX_TOKENS);
+    const { worst } = guard(dir, EDGE_MODEL, SYSTEM.length + JSON.stringify(EMIT).length + user.length, MAX_TOKENS);
+    // A call that may have been billed without a usable answer leaves its estimate in the round ledger.
+    const entry = { step: "edges-llm", model: EDGE_MODEL, batch: i / BATCH };
     const t = performance.now();
-    const msg = await client.messages.create({ model: EDGE_MODEL, max_tokens: MAX_TOKENS, system: SYSTEM, tools: [EMIT] as Anthropic.Tool[], tool_choice: { type: "tool", name: "emit" }, messages: [{ role: "user", content: user }] });
+    const msg = await sendRecordingUnknown(join(dir, "ledger.jsonl"), worst, entry, () => client.messages.create({ model: EDGE_MODEL, max_tokens: MAX_TOKENS, system: SYSTEM, tools: [EMIT] as Anthropic.Tool[], tool_choice: { type: "tool", name: "emit" }, messages: [{ role: "user", content: user }] }));
     const ms = performance.now() - t;
+    priceRecordingUnknown(join(dir, "ledger.jsonl"), worst, entry, () => record(dir, { ...entry, usage: msg.usage, ms }));
     calls++;
-    record(dir, { step: "edges-llm", model: EDGE_MODEL, usage: msg.usage, ms, batch: i / BATCH });
     const tu = msg.content.find((b) => b.type === "tool_use");
     const edges = ((tu?.type === "tool_use" ? (tu.input as { edges?: unknown }).edges : []) ?? []) as { record_id: string; owner: string; owned: string; kind: StatementType; pct?: number | null; date?: string | null; quote: string }[];
     for (const e of Array.isArray(edges) ? edges : []) {
