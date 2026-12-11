@@ -5,6 +5,8 @@ Pre-registration: `needs-person-prereg.md` (committed before any run). Records:
 - `cite-smoke.json`: 2 questions, excluded from every measure;
 - `summary-main.json`: the measures, from `npx tsx scripts/realism/needs-person-report.ts --tag main`.
 
+Both run records give `git_sha` 17d91bf: the pre-registration commit as made before the branch was rebased onto main, with the same content as the branch's pre-registration commit. The `-dirty` suffix on `cite-main.json` comes from the smoke run's records, which were uncommitted in the worktree during the main run (`gitSha` counts untracked files).
+
 The deployed agent (B), its prompt and its recorded runs are unchanged, and so are the committed answer key and the settled key.
 
 ## 1. What was run

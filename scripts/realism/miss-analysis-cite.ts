@@ -289,7 +289,7 @@ async function runArm(q: Question, arm: Arm, draw: number): Promise<Record<strin
 // ---- run ----------------------------------------------------------------------------------------
 const OUT = join(REPO_ROOT, "eval/realism", OUT_NAME);
 mkdirSync(OUT, { recursive: true });
-const partial = join(realismDir(), `cite-${tag}.partial.json`);
+const partial = join(realismDir(), OUT_NAME === "miss-analysis" ? `cite-${tag}.partial.json` : `cite-${OUT_NAME}-${tag}.partial.json`);
 const results: Record<string, unknown>[] = flags.resume && existsSync(partial) ? JSON.parse(readFileSync(partial, "utf8")) : [];
 const done = new Set(results.map((r) => `${r.qid}/${r.arm}/${r.draw}`));
 const startSpend = ledgerSpend();
