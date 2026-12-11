@@ -13,6 +13,8 @@ import { MemorySink, Recorder, type Sink } from "../src/obs/recorder.js";
 import type { ObsEvent } from "../src/obs/events.js";
 
 const MODEL = "claude-sonnet-5-5";
+/** The body the Anthropic API sends with an error: the SDK reads its type into APIError.type. */
+const providerBody = (type: string) => ({ type: "error", error: { type, message: "x" } });
 
 async function span(maxUsd: number, sinks: Sink[] = [new MemorySink()]) {
   const run = await new Recorder({ sinks }).startRun({
@@ -86,7 +88,7 @@ describe("model calls: billing certainty", () => {
 
   it("charges nothing for a request the API refused with a status (not billed)", async () => {
     const s = await span(0.5);
-    const client: MessagesClient = { messages: { create: async () => { throw new Anthropic.APIError(400, { type: "error" }, "bad request", new Headers()); } } };
+    const client: MessagesClient = { messages: { create: async () => { throw new Anthropic.APIError(400, providerBody("invalid_request_error"), "bad request", new Headers()); } } };
     await expect(callModel(client, params(), s)).rejects.toThrow();
     expect(s.run.stats.cost_unknown_usd).toBe(0);
   });
@@ -97,7 +99,7 @@ describe("model calls: billing certainty", () => {
     const { client: ok } = greedy();
     let n = 0;
     const sleeps: number[] = [];
-    const client: MessagesClient = { messages: { create: async (p) => (++n === 1 ? Promise.reject(new Anthropic.APIError(529, { type: "error" }, "overloaded", new Headers({ "retry-after": "0" }))) : ok.messages.create(p)) } };
+    const client: MessagesClient = { messages: { create: async (p) => (++n === 1 ? Promise.reject(new Anthropic.APIError(529, providerBody("overloaded_error"), "overloaded", new Headers({ "retry-after": "0" }))) : ok.messages.create(p)) } };
     await callModel(client, params(), s, { sleep: async (ms) => { sleeps.push(ms); } });
     expect(n).toBe(2);
     expect(sleeps).toEqual([0]);
@@ -133,7 +135,7 @@ describe("model calls: billing certainty", () => {
     }
     // 429 and 529 are refused before inference: retried, and never charged.
     const s = await span(0.5);
-    const client: MessagesClient = { messages: { create: async () => { throw new Anthropic.APIError(429, { type: "error" }, "rate limited", new Headers({ "retry-after": "0" })); } } };
+    const client: MessagesClient = { messages: { create: async () => { throw new Anthropic.APIError(429, providerBody("rate_limit_error"), "rate limited", new Headers({ "retry-after": "0" })); } } };
     await expect(callModel(client, params(), s, { sleep: async () => {} })).rejects.toThrow();
     expect(s.run.stats.cost_unknown_usd).toBe(0);
   });
@@ -157,6 +159,39 @@ describe("model calls: billing certainty", () => {
     expect(normalizeUsage({ input_tokens: 10, output_tokens: 1, cache_creation_input_tokens: null, cache_read_input_tokens: null }).input_tokens).toBe(10);
   });
 
+  it("skips the charge only with the provider's own refusal: a 408, or a 4xx without the provider's error type, is charged and not retried", async () => {
+    const cases: [number, object][] = [
+      [408, providerBody("timeout_error")], // a request timeout: the model may have run
+      [429, { type: "error" }], // a gateway's own 429, without the provider's error type
+      [400, { type: "error" }],
+      [429, providerBody("invalid_request_error")], // a type that does not match the status
+    ];
+    for (const [status, body] of cases) {
+      const s = await span(0.5);
+      let n = 0;
+      const client: MessagesClient = { messages: { create: async () => { n++; throw new Anthropic.APIError(status, body, "x", new Headers({ "retry-after": "0" })); } } };
+      await expect(callModel(client, params(), s, { sleep: async () => {} })).rejects.toThrow();
+      expect(n, `${status} ${JSON.stringify(body)}`).toBe(1);
+      expect(s.run.stats.cost_unknown_usd, `${status} ${JSON.stringify(body)}`).toBeGreaterThan(0.16);
+    }
+  });
+
+  it("charges the bound when the client resolves with null or a reply without metadata", async () => {
+    for (const reply of [null, undefined, 42, {}]) {
+      const s = await span(0.5);
+      const client: MessagesClient = { messages: { create: async () => reply as unknown as Anthropic.Message } };
+      await expect(callModel(client, params(), s), String(reply)).rejects.toThrow(/usable usage/);
+      expect(s.run.stats.model_calls, String(reply)).toBe(1);
+      expect(s.run.stats.cost_unknown_usd, String(reply)).toBeGreaterThan(0.16);
+    }
+  });
+
+  it("refuses a cache_creation detail that is not an object", () => {
+    for (const cc of ["5", 5, ["x"], true]) {
+      expect(() => normalizeUsage({ input_tokens: 10, output_tokens: 1, cache_creation: cc } as never), JSON.stringify(cc)).toThrow(/cache_creation/);
+    }
+  });
+
   it("a recorder failure after an answer keeps the known cost, charged once", async () => {
     const failing: Sink = { write: (e: ObsEvent) => { if (e.event === "model_call") throw new Error("sink down"); }, flush: async () => {} };
     const s = await span(0.5, [failing]);
@@ -166,5 +201,18 @@ describe("model calls: billing certainty", () => {
     expect(s.run.stats.cost_usd).toBeCloseTo(expected, 12);
     expect(s.run.stats.model_calls).toBe(1);
     expect(s.run.stats.cost_unknown_usd).toBe(0);
+  });
+});
+
+describe("the reflection builder shares the billing rules (scripts/memo/build-reflections.ts)", () => {
+  it("retries and skips the charge only through refusedBeforeInference, never on a bare status", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync(new URL("../scripts/memo/build-reflections.ts", import.meta.url), "utf8");
+    expect(src).toMatch(/!retryableRefusal\(e\)/);
+    expect(src).toMatch(/!refusedBeforeInference\(e\)/);
+    expect(src).not.toMatch(/\.status\b/);
+    const rights = readFileSync(new URL("../scripts/graph/build-rights.ts", import.meta.url), "utf8");
+    expect(rights).toMatch(/!retryableRefusal\(e\)/);
+    expect(rights).not.toMatch(/status === 429/);
   });
 });

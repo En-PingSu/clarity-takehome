@@ -65,6 +65,7 @@ export function normalizeUsage(u: ApiUsage): NormalizedUsage {
   const write = count(u.cache_creation_input_tokens, "cache_creation_input_tokens", true);
   const read = count(u.cache_read_input_tokens, "cache_read_input_tokens", true);
   const cc = u.cache_creation as { ephemeral_5m_input_tokens?: unknown; ephemeral_1h_input_tokens?: unknown } | null | undefined;
+  if (cc !== null && cc !== undefined && (typeof cc !== "object" || Array.isArray(cc))) throw new Error(`usage cache_creation is ${JSON.stringify(cc)}, not an object`);
   const w1h = cc ? count(cc.ephemeral_1h_input_tokens, "cache_creation.ephemeral_1h_input_tokens", true) : 0;
   const w5m = cc ? count(cc.ephemeral_5m_input_tokens, "cache_creation.ephemeral_5m_input_tokens", true) : 0;
   if (cc && w5m + w1h !== write) throw new Error(`usage cache_creation subtotals (${w5m} + ${w1h}) do not add up to cache_creation_input_tokens (${write})`);

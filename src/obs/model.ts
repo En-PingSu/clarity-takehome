@@ -7,15 +7,16 @@
  *
  * Billing certainty: an answered call is charged at its usage, once every usage field checks out
  * (normalizeUsage refuses a negative, fractional or missing count, and cache subtotals that do not
- * add up). A call is taken as not billed only when the provider refused it before inference: a 4xx
- * status (429 included) or 529 (overloaded). Everything else may have been billed and is charged its
- * bound as unknown spend (budget.unknown_usd, run.stats.cost_unknown_usd), which callers settle as
- * spent: a 5xx other than 529 (it can come from a gateway after the request reached the model), a
- * timeout, a dropped connection, any other error or rejection value, and an answer without usable
- * usage. The unknown spend is recorded before the error is described, so no error shape skips it.
+ * add up). A call is taken as not billed only when the provider refused it before inference: a
+ * status from PRE_INFERENCE_REFUSALS whose body carries the Anthropic API's own error type for it
+ * (refusedBeforeInference). Everything else may have been billed and is charged its bound as unknown
+ * spend (budget.unknown_usd, run.stats.cost_unknown_usd), which callers settle as spent: a 5xx other
+ * than an overloaded 529, a 408, a status without the provider's error type (a gateway's own), a
+ * timeout, a dropped connection, any other error or rejection value, a null reply, and an answer
+ * without usable usage. The unknown spend is recorded before the error is described, so no error shape skips it.
  *
  * Retries: the client's own retries must be off (maxRetries: 0), because a retried request could be
- * billed twice. Only a refusal that is not billed (429, 529) is retried here, up to MAX_ATTEMPTS
+ * billed twice. Only a pre-inference refusal (rate_limit_error 429, overloaded_error 529) is retried here, up to MAX_ATTEMPTS
  * times, each attempt planned again.
  *
  * The groundwork itself makes no model calls; tests use a fake client.
@@ -33,8 +34,27 @@ export const MAX_ATTEMPTS = 3;
 /** Refused before inference: retried, never charged. */
 const RETRY_STATUSES = new Set([429, 529]);
 
-/** A status that means the provider refused the request before inference, so it was not billed. */
-export const notBilledStatus = (status: number) => (status >= 400 && status < 500) || status === 529;
+/**
+ * The Anthropic API's own error type for each status that means it refused the request before
+ * inference (docs.anthropic.com, errors). A status alone is not evidence: a gateway in between can
+ * return a 4xx or 5xx of its own, and a 408 is a timeout after which the model may have run.
+ */
+const PRE_INFERENCE_REFUSALS: Record<number, string> = {
+  400: "invalid_request_error", 401: "authentication_error", 403: "permission_error", 404: "not_found_error",
+  413: "request_too_large", 429: "rate_limit_error", 529: "overloaded_error",
+};
+
+/** The provider refused before inference, so the call was not billed: its status and its own error type agree. */
+export function refusedBeforeInference(e: unknown): boolean {
+  try {
+    return answeredWithStatus(e) && PRE_INFERENCE_REFUSALS[e.status as number] === e.type;
+  } catch {
+    return false;
+  }
+}
+
+/** A pre-inference refusal worth retrying (rate limit, overloaded). */
+export const retryableRefusal = (e: unknown): boolean => refusedBeforeInference(e) && RETRY_STATUSES.has((e as APIError).status as number);
 
 /** UTF-8 bytes of what the request sends as prompt: system, tools, tool choice and messages. */
 export function requestBytes(params: Anthropic.MessageCreateParamsNonStreaming): number {
@@ -82,11 +102,11 @@ export async function callModel(
     try {
       msg = await client.messages.create(sent);
     } catch (e) {
-      if (answeredWithStatus(e) && RETRY_STATUSES.has(e.status as number) && attempt < MAX_ATTEMPTS) {
-        await sleep(retryDelayMs(e, attempt));
+      if (retryableRefusal(e) && attempt < MAX_ATTEMPTS) {
+        await sleep(retryDelayMs(e as APIError, attempt));
         continue;
       }
-      const unknown = answeredWithStatus(e) && notBilledStatus(e.status as number) ? 0 : plan.bound_usd;
+      const unknown = refusedBeforeInference(e) ? 0 : plan.bound_usd;
       // Charged before anything else can throw: the recorder charges the budget first.
       const errorType = errorTypeOf(e);
       await span.modelCall({
@@ -98,13 +118,15 @@ export async function callModel(
     let usage: NormalizedUsage;
     let cost: number;
     try {
-      usage = normalizeUsage(msg.usage);
+      usage = normalizeUsage((msg as Partial<Anthropic.Message> | null)?.usage as Anthropic.Usage);
       cost = costUsd(params.model, usage);
       if (!Number.isFinite(cost) || cost < 0) throw new Error(`cost is ${cost}`);
     } catch (e) {
-      // Answered, but the usage cannot be read: the call may have been billed up to its bound.
+      // Answered, but the usage cannot be read: the call may have been billed up to its bound. The
+      // reply may be null or carry no metadata, so nothing is read from it unguarded.
+      const meta = (msg && typeof msg === "object" ? msg : {}) as Partial<Anthropic.Message>;
       await span.modelCall({
-        request_model: params.model, response_model: msg.model, response_id: msg.id, max_tokens: sent.max_tokens,
+        request_model: params.model, response_model: typeof meta.model === "string" ? meta.model : undefined, response_id: typeof meta.id === "string" ? meta.id : undefined, max_tokens: sent.max_tokens,
         usage: normalizeUsage({ input_tokens: 0, output_tokens: 0 }), cost_usd: 0, cost_unknown_usd: plan.bound_usd,
         latency_ms: Date.now() - started, error_type: "UsageUnreadable",
       });

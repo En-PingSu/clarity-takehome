@@ -29,6 +29,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
 import { costUsd, normalizeUsage } from "../../src/obs/pricing.js";
+import { refusedBeforeInference, retryableRefusal } from "../../src/obs/model.js";
 import { checkReflection, REFLECTIONS_VERSION, type Reflection, type ReflectionFile, type ReflectionStep } from "../../src/prototypes/proto-b/reflections.js";
 import { loadReflections, reflectionsPath } from "../../src/prototypes/proto-b/reflections-file.js";
 import { loadWorld } from "../../src/world/load-node.js";
@@ -46,7 +47,7 @@ const only = typeof flags.issuers === "string" ? new Set(flags.issuers.split(","
 const policies = world.data.policies.filter((p) => !only || only.has(p.issuer_id));
 const apiKey = apiKeyFromEnvFile();
 if (!apiKey) { console.error("no ANTHROPIC_API_KEY in the file named by CLARITY_ENV_FILE"); process.exit(2); }
-const client = new Anthropic({ apiKey, maxRetries: 0 }); // callOnce retries only answers that are not billed
+const client = new Anthropic({ apiKey, maxRetries: 0 }); // callOnce retries only pre-inference refusals, which are not billed
 // The build's whole --max-usd is reserved in the shared spend ledger before the first call and settled at the end.
 const ledger = await openScriptLedger(scriptCapOverride(flags["monthly-cap-usd"]));
 const reservation = await ledger.reserve(`memo-build-${only ? "partial" : "full"}`, MAX_USD);
@@ -91,7 +92,7 @@ const SCHEMAS: Record<string, Anthropic.Tool["input_schema"]> = {
 
 const MAX_TOKENS = 16_000;
 const spend = { usd: 0, reserved: 0, unknown: 0, calls: 0, input_tokens: 0, output_tokens: 0 };
-/** Upper bound on one call's cost: about two characters per input token and a full max_tokens output. */
+/** An estimate of one call's largest cost, not a bound: about two characters per input token and a full max_tokens output. --max-usd is a soft threshold. */
 function worstCaseUsd(step: keyof typeof PROMPTS, user: string): number {
   const chars = PROMPTS[step].length + user.length + JSON.stringify(SCHEMAS[step]).length;
   const input = Math.ceil(chars / 2) + 1_000;
@@ -104,8 +105,9 @@ async function call(step: keyof typeof PROMPTS, user: string, issuer: string): P
   try {
     return await callOnce(step, user, issuer);
   } catch (e) {
-    // Sent and never answered with a status: it may have been billed, so its worst case stays spent.
-    if (typeof (e as { status?: unknown }).status !== "number" && !(e as { answered?: boolean }).answered) spend.unknown += reserve;
+    // Unless the provider refused it before inference (src/obs/model.ts) or its answer was already
+    // priced, the call may have been billed: its estimate stays spent. A null rejection is unknown too.
+    if (!refusedBeforeInference(e) && !(e as { answered?: boolean } | null)?.answered) spend.unknown += reserve;
     throw e;
   } finally {
     spend.reserved -= reserve;
@@ -128,8 +130,8 @@ async function callOnce(step: keyof typeof PROMPTS, user: string, issuer: string
       if (!out) throw Object.assign(new Error(`${issuer} ${step}: no tool output`), { answered: true });
       return out;
     } catch (e) {
-      const status = (e as { status?: number }).status;
-      if (attempt >= 3 || !(status === 429 || status === 529 || (status ?? 0) >= 500)) throw e;
+      // Retried only after the provider's own rate-limit or overloaded refusal, which is not billed.
+      if (attempt >= 3 || !retryableRefusal(e)) throw e;
       await new Promise((r) => setTimeout(r, 2_000 * attempt));
     }
   }

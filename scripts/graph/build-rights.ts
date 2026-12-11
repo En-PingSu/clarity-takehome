@@ -21,6 +21,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } fr
 import { join, resolve, sep } from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
 import { modelEdgeProblems, rightsEdgesFile, worstCaseUsd, type ModelEdge } from "../../src/graph/round2.js";
+import { retryableRefusal } from "../../src/obs/model.js";
 import { costUsd, normalizeUsage } from "../../src/obs/pricing.js";
 import { REPO_ROOT } from "../../src/world/load-node.js";
 import type { IssuerPolicy } from "../../src/world/types.js";
@@ -133,8 +134,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         try {
           msg = await client.messages.create({ model: RIGHTS_MODEL, max_tokens: MAX_TOKENS, system: SYSTEM, tools: [EMIT] as Anthropic.Tool[], tool_choice: { type: "tool", name: "emit" }, messages: [{ role: "user", content: user }] });
         } catch (e) {
-          const status = (e as { status?: number }).status;
-          if (attempt >= 3 || !(status === 429 || status === 529 || (status ?? 0) >= 500)) throw e;
+          // Retried only after the provider's own rate-limit or overloaded refusal (src/obs/model.ts),
+          // which is not billed; a 5xx may follow inference, so retrying it could bill twice.
+          if (attempt >= 3 || !retryableRefusal(e)) throw e;
           await new Promise((r) => setTimeout(r, 2_000 * attempt));
         }
       }
