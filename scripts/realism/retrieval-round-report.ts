@@ -5,7 +5,7 @@
  *
  *   npx tsx scripts/realism/retrieval-round-report.ts
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { OUT_DIR, mcnemarExact, quantile } from "./retrieval-round-lib.js";
 
@@ -19,6 +19,21 @@ const firstRerank = new Map(ledger.filter((l) => l.step === "a2-rerank-retrieval
 for (const r of cite.results) if (r.arm === "A2") { const f = firstRerank.get(r.qid); if (f) { r.usd += f.cost_usd; r.rerank_usd += f.cost_usd; r.ms += f.ms; } }
 const by = (arm: string) => new Map(cite.results.filter((r) => r.arm === arm).map((r) => [r.qid, r]));
 const C0 = by("C0"), A1 = by("A1"), A2 = by("A2");
+// Post hoc P2 (pointwise Haiku rerank over BM25's top 30), its own invocation, paired with the same C0 records.
+const p2File = join(OUT_DIR, "cite-p2.json");
+const P2 = existsSync(p2File) ? new Map((JSON.parse(readFileSync(p2File, "utf8")).results as Rec[]).map((r) => [r.qid, r])) : null;
+// P2's first-message judgements ran in the retrieval-only probe (8 calls at a time, then cached): add their
+// cost back, and their wall time as the sum over each batch of 8 of its slowest call (an estimate).
+if (P2) {
+  const probe = ledger.filter((l) => l.step === "p2-pointwise" && l.qid);
+  for (const r of P2.values()) {
+    const ls = probe.filter((l) => l.qid === r.qid);
+    if (!ls.length) continue;
+    r.usd += ls.reduce((a, l) => a + l.cost_usd, 0);
+    r.rerank_usd += ls.reduce((a, l) => a + l.cost_usd, 0);
+    for (let i = 0; i < ls.length; i += 8) r.ms += Math.max(...ls.slice(i, i + 8).map((l) => l.ms));
+  }
+}
 const saidNone = (r: Rec) => r.found === false || r.citations === 0;
 // Post hoc P1, Self-Route on B's own "none": C0, and A1 where C0's final answer was none.
 type Routed = Rec & { routed: boolean };
@@ -27,7 +42,7 @@ const SR = new Map<string, Routed>([...C0].map(([qid, r]): [string, Routed] => {
   const a = A1.get(qid)!;
   return [qid, { ...a, arm: "SR-none", routed: true, usd: r.usd + a.usd, ms: r.ms + a.ms }];
 }));
-const arms: [string, Map<string, Rec>][] = [["C0", C0], ["A1", A1], ["A2", A2], ["SR-none (post hoc)", SR]];
+const arms: [string, Map<string, Rec>][] = [["C0", C0], ["A1", A1], ["A2", A2], ["SR-none (post hoc)", SR], ...(P2 ? [["P2 (post hoc)", P2] as [string, Map<string, Rec>]] : [])];
 const qids = [...C0.keys()];
 for (const [n, m] of arms) if (m.size !== qids.length || qids.some((q) => !m.has(q))) throw new Error(`arm ${n} is not complete: ${m.size} of ${qids.length}`);
 
