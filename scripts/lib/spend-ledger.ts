@@ -16,7 +16,7 @@
 import { join } from "node:path";
 import { getPlatformProxy } from "wrangler";
 import type { Db } from "../../src/obs/db.js";
-import { SpendLedgerUnreadable, reserveSpend, settleSpend, type Reservation } from "../../src/obs/spend-ledger.js";
+import { SpendLedgerUnreadable, newReservationRef, reserveSpend, settleSpend, type Reservation } from "../../src/obs/spend-ledger.js";
 import { randomIds } from "../../src/obs/recorder.js";
 import { REPO_ROOT } from "../../src/world/load-node.js";
 
@@ -77,7 +77,7 @@ export async function openScriptLedger(override?: number): Promise<ScriptLedger>
     async reserve(label, usd) {
       let r;
       try {
-        r = await reserveSpend(db, { source: "script", ref: `${label}:${randomIds.shortId("res")}`, parts: { run: usd }, cap_usd: capUsd });
+        r = await reserveSpend(db, { source: "script", ref: newReservationRef(label), parts: { run: usd }, cap_usd: capUsd });
       } catch (e) {
         if (!(e instanceof SpendLedgerUnreadable)) throw e;
         console.error(`${e.message}\nthe shared spend ledger is the local D1 table spend_ledger; run \`npm run db:migrate\` first. Not starting.`);
@@ -85,7 +85,7 @@ export async function openScriptLedger(override?: number): Promise<ScriptLedger>
         process.exit(3);
       }
       if (!r.ok) {
-        console.error(`this month's shared spend ledger total ($${r.spent_usd.toFixed(4)}) plus this run's $${usd.toFixed(2)} would pass the $${capUsd} cap; not starting`);
+        console.error(r.reason === "cap" ? `this month's shared spend ledger total ($${r.spent_usd.toFixed(4)}) plus this run's $${usd.toFixed(2)} would pass the $${capUsd} cap; not starting` : `spend reservation refused: ${r.detail}; not starting`);
         await proxy.dispose();
         process.exit(3);
       }

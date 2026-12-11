@@ -47,7 +47,7 @@
  */
 import Anthropic from "@anthropic-ai/sdk";
 import { tryConsumeDaily, dailyCount, utcDay } from "../obs/budget.js";
-import { SpendLedgerUnreadable, ledgerSpendSince, releaseSpend, reserveSpend, settleSpend, type Reservation, type SpendSource } from "../obs/spend-ledger.js";
+import { SpendLedgerUnreadable, ledgerSpendSince, newReservationRef, releaseSpend, reserveSpend, settleSpend, type Reservation, type SpendSource } from "../obs/spend-ledger.js";
 import type { Db } from "../obs/db.js";
 import type { MessagesClient } from "../obs/model.js";
 import { D1Sink, Recorder, type RunRecorder } from "../obs/recorder.js";
@@ -459,16 +459,23 @@ export async function gatedRun<T extends GateTarget>(req: Request, db: Db, env: 
   const target = await spec.resolve(form);
   if (target instanceof Response) return target;
   const shadowReserve = spec.reserve_usd?.(target) ?? 0;
+  // The run's id is chosen now, so its reservation names it: the backfill (migrations/0010) leaves
+  // out every run the ledger already accounts for, by this id.
+  const plannedRunId = randomIds.runId(new Date());
   let reserved;
   try {
     reserved = await reserveSpend(db, {
-      source: spec.ledger_source ?? "live", ref: randomIds.shortId("res"),
+      source: spec.ledger_source ?? "live", ref: newReservationRef("res"), run_id: plannedRunId,
       parts: { run: spec.run_cap_usd, ...(shadowReserve > 0 ? { shadow: shadowReserve } : {}) }, cap_usd: cfg.monthly_cap_usd, since: monthStart(day),
     });
   } catch {
     return spec.refuse(503, "This month's live spend could not be read, so no live run can start. Recorded runs still replay.");
   }
-  if (!reserved.ok) return spec.refuse(429, `This month's live spend ($${reserved.spent_usd.toFixed(2)}) plus one run's cap would pass the $${cfg.monthly_cap_usd} monthly cap.`);
+  if (!reserved.ok && reserved.reason === "cap") return spec.refuse(429, `This month's live spend ($${reserved.spent_usd.toFixed(2)}) plus one run's cap would pass the $${cfg.monthly_cap_usd} monthly cap.`);
+  if (!reserved.ok) {
+    console.log(JSON.stringify({ level: "error", path: new URL(req.url).pathname, error: `spend reservation refused: ${reserved.detail}` }));
+    return spec.refuse(503, "This run's spend could not be reserved, so it did not start. Recorded runs still replay.");
+  }
   const reservation = reserved.reservation;
   // Until the run starts, any way out of this function gives the reservation back.
   let started = false;
@@ -504,7 +511,7 @@ export async function gatedRun<T extends GateTarget>(req: Request, db: Db, env: 
     const shadowReserved = Object.hasOwn(reservation.parts, "shadow");
     if (!shadow && shadowReserved) await settlePart(db, reservation, "shadow", 0, req);
     let runId: string | null = null; // known once the prototype's run starts, so the shadow call is recorded even if the prototype throws
-    const ids = { ...randomIds, runId: (now: Date) => (runId = randomIds.runId(now)) };
+    const ids = { ...randomIds, runId: () => (runId = plannedRunId) };
     try {
       let run: RunRecorder;
       try {

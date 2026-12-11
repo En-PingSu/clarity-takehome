@@ -312,6 +312,13 @@ describe("live-run gate", () => {
     expect(rows.map((x) => [x.source, x.kind])).toEqual([["live", "reserve"], ["live", "settle"]]);
     expect(rows[0].cost_usd).toBeCloseTo(0.5, 6); // RUN_SPEND_CAP_USD
     expect(await ledgerSpendSince(db, "2000-01-01T00:00:00.000Z")).toBeCloseTo(cost, 6);
+    // The reservation names the run it pays for, under a UUID ref, so the backfill leaves this run out.
+    const ids = (await db.prepare("SELECT DISTINCT ref, run_id FROM spend_ledger").all<{ ref: string; run_id: string }>()).results;
+    expect(ids).toHaveLength(1);
+    expect(ids[0].run_id).toBe(runId);
+    expect(ids[0].ref).toMatch(/^res-[0-9a-f-]{36}$/);
+    await db.exec(readFileSync("scripts/sql/spend-ledger-backfill.sql", "utf8"));
+    expect(await ledgerSpendSince(db, "2000-01-01T00:00:00.000Z")).toBeCloseTo(cost, 6);
   });
 
   it("never passes the run's cap or the monthly cap, even with a model that uses every token it is allowed", async () => {

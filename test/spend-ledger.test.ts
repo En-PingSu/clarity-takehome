@@ -1,5 +1,5 @@
 /**
- * The shared spend ledger (src/obs/spend-ledger.ts, migrations/0009_spend_ledger.sql): reservations
+ * The shared spend ledger (src/obs/spend-ledger.ts, migrations/0009 and 0010): reservations
  * checked against the cap in one statement, settlements, fail-closed reads, append-only rows and
  * the migration's backfill of spend recorded before it.
  */
@@ -7,7 +7,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { openNodeDb } from "../src/obs/node-db.js";
-import { SpendLedgerUnreadable, ledgerBySource, ledgerSpendSince, monthStartIso, recordSpend, releaseSpend, reserveSpend, settleSpend } from "../src/obs/spend-ledger.js";
+import { NoOpenReservation, SpendLedgerUnreadable, ledgerBySource, ledgerSpendSince, monthStartIso, newReservationRef, recordSpend, releaseSpend, reserveSpend, settleSpend } from "../src/obs/spend-ledger.js";
 import { REPO_ROOT } from "../src/world/load-node.js";
 import { freshDb } from "./helpers.js";
 
@@ -20,7 +20,7 @@ describe("spend ledger", () => {
     const b = await reserveSpend(db, { source: "sandbox", ref: "res-b", parts: { run: 0.4 }, cap_usd: 1 });
     expect(a.ok && b.ok).toBe(true);
     const c = await reserveSpend(db, { source: "live", ref: "res-c", parts: { run: 0.2 }, cap_usd: 1 });
-    expect(c).toEqual({ ok: false, spent_usd: 0.9 });
+    expect(c).toEqual({ ok: false, reason: "cap", spent_usd: 0.9 });
     expect(await ledgerSpendSince(db, EPOCH)).toBeCloseTo(0.9, 9);
   });
 
@@ -137,13 +137,81 @@ describe("spend ledger", () => {
     await db.exec(again);
     expect(await ledgerSpendSince(db, EPOCH)).toBeCloseTo(0.1212, 9);
 
-    // Once the new code has written to the ledger, runs that started after it are its own: the backfill leaves them out.
-    const r = await reserveSpend(db, { source: "live", ref: "res-new", parts: { run: 0.5 }, cap_usd: 25, now: new Date("2026-12-06T00:00:00.000Z") });
+    // A run the new code reserved names its run id: the backfill leaves it out, whenever it runs.
+    const r = await reserveSpend(db, { source: "live", ref: "res-new", run_id: "run-new", parts: { run: 0.5 }, cap_usd: 25, now: new Date("2026-12-06T00:00:00.000Z") });
     if (!r.ok) throw new Error("reservation refused");
     await settleSpend(db, r.reservation, "run", 0.03);
     await db.prepare("INSERT INTO runs (run_id, trace_id, system, prototype, mode, trigger, as_of, git_sha, prompt_version, data_version, model, started_at, status) VALUES ('run-new', 't', 'B', 'proto-b', 'live', 'http', 'x', 'x', 'x', 'x', 'x', '2026-12-06T00:00:01.000Z', 'ok')").run();
     await db.prepare("INSERT INTO model_calls (span_id, parent_span_id, run_id, ts, request_model, cost_usd) VALUES ('s4', 'p', 'run-new', '2026-12-06T00:00:02.000Z', 'claude-sonnet-5-5', 0.03)").run();
     await db.exec(again);
     expect(await ledgerSpendSince(db, EPOCH)).toBeCloseTo(0.1512, 9);
+
+    // A late write from an old Worker, after the new code and a script wrote to the ledger, is still picked up.
+    await recordSpend(db, { source: "script", ref: "script-1", cost_usd: 0.01, now: new Date("2026-12-06T01:00:00.000Z") });
+    await db.prepare("INSERT INTO runs (run_id, trace_id, system, prototype, mode, trigger, as_of, git_sha, prompt_version, data_version, model, started_at, status) VALUES ('run-old-late', 't', 'B', 'proto-b', 'live', 'http', 'x', 'x', 'x', 'x', 'x', '2026-12-06T02:00:00.000Z', 'ok')").run();
+    await db.prepare("INSERT INTO model_calls (span_id, parent_span_id, run_id, ts, request_model, cost_usd) VALUES ('s5', 'p', 'run-old-late', '2026-12-06T02:00:01.000Z', 'claude-sonnet-5-5', 0.2)").run();
+    await db.exec(again);
+    expect(await ledgerSpendSince(db, EPOCH)).toBeCloseTo(0.3612, 9);
+  });
+
+  it("upgrades a database that applied the first form of 0009: its spend is kept once, and the new code can reserve", async () => {
+    const dir = join(REPO_ROOT, "migrations");
+    const files = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort();
+    const db = openNodeDb(":memory:");
+    for (const f of files.filter((f) => f < "0010")) await db.exec(readFileSync(join(dir, f), "utf8"));
+    // Rows the first form's code wrote: a $0.50 reservation settled at $0.20, and a script spend.
+    for (const [ts, source, kind, ref, usd] of [["2026-12-02T00:00:00.000Z", "live", "reserve", "res-old", 0.5], ["2026-12-02T00:00:00.000Z", "live", "settle", "res-old", -0.3], ["2026-12-02T01:00:00.000Z", "script", "spend", "graph:1", 0.04]] as const)
+      await db.prepare("INSERT INTO spend_ledger (ts, source, kind, ref, cost_usd) VALUES (?, ?, ?, ?, ?)").bind(ts, source, kind, ref, usd).run();
+    // That run's model calls: the old code counted them already, so the upgrade must not add them again.
+    await db.prepare("INSERT INTO runs (run_id, trace_id, system, prototype, mode, trigger, as_of, git_sha, prompt_version, data_version, model, started_at, status) VALUES ('run-old', 't', 'B', 'proto-b', 'live', 'http', 'x', 'x', 'x', 'x', 'x', '2026-12-02T00:00:01.000Z', 'ok')").run();
+    await db.prepare("INSERT INTO model_calls (span_id, parent_span_id, run_id, ts, request_model, cost_usd) VALUES ('s1', 'p', 'run-old', '2026-12-02T00:00:02.000Z', 'claude-sonnet-5-5', 0.2)").run();
+    for (const f of files.filter((f) => f >= "0010")) await db.exec(readFileSync(join(dir, f), "utf8"));
+    expect(await ledgerSpendSince(db, EPOCH)).toBeCloseTo(0.24, 9);
+    const r = await reserveSpend(db, { source: "live", ref: newReservationRef("res"), run_id: "run-2", parts: { run: 0.5, shadow: 0.0157 }, cap_usd: 25 });
+    expect(r.ok).toBe(true);
+    await expect(db.exec("DELETE FROM spend_ledger")).rejects.toThrow(/append-only/);
+  });
+});
+
+describe("spend ledger: reservation identity", () => {
+  const at = (iso: string) => new Date(iso);
+  it("makes a fresh UUID ref for every reservation", () => {
+    const a = newReservationRef("res");
+    expect(a).toMatch(/^res-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+    expect(newReservationRef("res")).not.toBe(a);
+  });
+
+  it("accepts a retry only when the rows on record are this reservation, still open", async () => {
+    const db = freshDb();
+    const o = { source: "live" as const, ref: "res-x", run_id: "run-1", parts: { run: 0.5, shadow: 0.0157 }, cap_usd: 25, now: at("2026-12-05T10:00:00.000Z") };
+    expect((await reserveSpend(db, o)).ok).toBe(true);
+    expect(await reserveSpend(db, { ...o, now: at("2026-12-05T10:00:01.000Z") })).toMatchObject({ ok: true, retried: true });
+    // Same ref and part count, different payload: not a retry.
+    expect(await reserveSpend(db, { ...o, parts: { run: 0.5, other: 0.0157 } })).toMatchObject({ ok: false, reason: "conflict" });
+    expect(await reserveSpend(db, { ...o, parts: { run: 0.9, shadow: 0.0157 } })).toMatchObject({ ok: false, reason: "conflict" });
+    expect(await reserveSpend(db, { ...o, source: "sandbox" })).toMatchObject({ ok: false, reason: "conflict" });
+    expect(await reserveSpend(db, { ...o, run_id: "run-2" })).toMatchObject({ ok: false, reason: "conflict" });
+    // The same ref in a later month: not a retry either.
+    expect(await reserveSpend(db, { ...o, now: at("2027-01-01T00:00:01.000Z") })).toMatchObject({ ok: false, reason: "conflict" });
+    expect(await ledgerSpendSince(db, EPOCH)).toBeCloseTo(0.5157, 9);
+  });
+
+  it("refuses to reuse a settled reservation, even with the ledger at the cap", async () => {
+    const db = freshDb();
+    await recordSpend(db, { source: "script", ref: "fill", cost_usd: 24.5 });
+    const r = await reserveSpend(db, { source: "live", ref: "res-done", parts: { run: 0.5 }, cap_usd: 25 });
+    if (!r.ok) throw new Error("reservation refused");
+    await settleSpend(db, r.reservation, "run", 0.5);
+    expect(await ledgerSpendSince(db, EPOCH)).toBeCloseTo(25, 9);
+    // The review's probe: the settled run's ref, asking for a shadow part on another source.
+    const reused = await reserveSpend(db, { source: "sandbox", ref: "res-done", parts: { shadow: 0.9 }, cap_usd: 25 });
+    expect(reused).toMatchObject({ ok: false, reason: "conflict" });
+    // The same reservation again, once it has settled: the work has run.
+    expect(await reserveSpend(db, { source: "live", ref: "res-done", parts: { run: 0.5 }, cap_usd: 25 })).toMatchObject({ ok: false, reason: "settled" });
+    // A settlement of a part with no reserve row is an error, not a silent no-op.
+    await expect(settleSpend(db, { ref: "res-done", ts: r.reservation.ts, source: "sandbox", parts: { shadow: 0.9 } }, "shadow", 0.8)).rejects.toThrow(NoOpenReservation);
+    await expect(settleSpend(db, { ...r.reservation, source: "sandbox" }, "run", 0.1)).rejects.toThrow(NoOpenReservation);
+    expect(await settleSpend(db, r.reservation, "run", 0.1)).toBe("already_settled");
+    expect(await ledgerSpendSince(db, EPOCH)).toBeCloseTo(25, 9);
   });
 });
