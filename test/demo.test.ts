@@ -553,6 +553,14 @@ describe("spend limits are described as soft thresholds, with the Anthropic Cons
     expect(readFileSync("docs/deal-sandbox.md", "utf8")).toMatch(/Checks 6 and 7 start a real sandbox run[^\n]*\$100 Anthropic Console spend limit/);
   });
 
+  it("calls the round 2 rerun's per-pair figure an estimate, not a bound", () => {
+    const doc = readFileSync("docs/evaluation/graph-experiment.md", "utf8");
+    const rerun = doc.slice(doc.indexOf("The committed citation run (eval/graph/graph-cite-r2.json) used the earlier"), doc.indexOf("\n\nSpend: round 1"));
+    expect(rerun).toMatch(/\$0\.94 per pair/);
+    expect(rerun).not.toMatch(/worst[- ]case|up to \$|at most \$/i);
+    expect(rerun).toMatch(/estimates against a soft threshold, not bounds/);
+  });
+
   it("tells the operator to set and verify a $100 Console spend limit before going live", () => {
     const doc = readFileSync("docs/deploy.md", "utf8");
     const accounts = doc.slice(doc.indexOf("## 1. Author"), doc.indexOf("## 2. Operator"));
