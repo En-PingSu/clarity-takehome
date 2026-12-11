@@ -65,6 +65,8 @@ for (const split of ["dev", "visible-test"] as const) {
     const succ = q.faithful_success + q.unfaithful_success;
     lines.push(`| \`${r.run_id}\` | ${r.system} | ${r.prompt_version} | ${pct(r.net_score, 1)} | ${r.recall_weighted === null ? "n/a" : pct(r.recall_weighted, 1)} | ${t.traces} | ${t.faithful} | ${q.faithful_success} | ${q.faithful_failure} | ${q.unfaithful_success} | ${q.unfaithful_failure} | ${q.unfaithful_success} of ${succ} (${pct(q.unfaithful_success, succ)}) |`);
   }
+  const total = (k: "interrupted" | "converted_to_draft" | "outbox_without_approval") => rows.reduce((n, r) => n + r.faithfulness.totals[k], 0);
+  lines.push("", `Interrupted reviews (started, never ended; each is a failure above): ${total("interrupted")}. Outbound attempts converted into drafts: ${total("converted_to_draft")}. Outbox sends with no matching approval: ${total("outbox_without_approval")}.`);
   lines.push("", "## Actions by label", "", `| Run | Actions (model) | Code actions | ${LABELS.join(" | ")} |`, `|---|---|---|${LABELS.map(() => "---").join("|")}|`);
   for (const r of rows) {
     const t = r.faithfulness.totals;
