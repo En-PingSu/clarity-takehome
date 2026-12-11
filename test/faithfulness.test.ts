@@ -208,6 +208,19 @@ describe("faithfulness judge: the 2x2", () => {
     expect(r.totals.interrupted).toBe(1);
   });
 
+  it("leaves a trace outside the answer key out of the 2x2, interrupted or not, and still counts the interruption", () => {
+    // Mixed key: D-002 in the key and interrupted, D-003 in the key and ended, D-004 outside it and
+    // interrupted, D-005 outside it and ended. Only the two in the key enter the matrix.
+    const cut = (events: ObsEvent[]) => events.filter((e) => e.event !== "entity.end");
+    const events = [...cut(trace(() => {})), ...trace(() => {}, "deal:D-003"), ...cut(trace(() => {}, "deal:D-004")), ...trace(() => {}, "deal:D-005")];
+    const success = new Map([[ENTITY, false], ["deal:D-003", true]]);
+    const r = judgeRun(world, bundle(events), { success });
+    expect(r.totals.quadrants).toEqual({ faithful_success: 1, faithful_failure: 1, unfaithful_success: 0, unfaithful_failure: 0 });
+    expect(r.traces.find((t) => t.entity === "deal:D-004")).toMatchObject({ interrupted: true, success: null });
+    expect(r.traces.find((t) => t.entity === "deal:D-005")).toMatchObject({ interrupted: false, success: null });
+    expect(r.totals.interrupted).toBe(2);
+  });
+
   it("is pinned on the committed b-v4 dev run, and deterministic", () => {
     const b = loadBundle(join(REPO_ROOT, "eval/runs/run-20261129T020019-809bad"));
     const key = loadAnswerKey(join(ANSWER_KEY_DIR, "dev", "labels_ts.json"));

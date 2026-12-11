@@ -266,7 +266,10 @@ export function judgeRun(world: World, b: RunBundle, opts: { score?: RunScore; s
     for (const a of mine) labels[a.label]++;
     const faithful = mine.every((a) => a.label === "Justified");
     const interrupted = !ended.has(entity);
-    return { entity, interrupted, actions: mine.length, code_actions: codeActions.get(entity) ?? 0, labels, faithful, success: opts.success ? (opts.success.get(entity) ?? (interrupted ? false : null)) : null };
+    // Matrix membership is the success map's: traceSuccess already scores an in-key interruption as a
+    // failure, and a trace outside the key has no success value whether it ended or not.
+    // Interruptions are counted on their own in totals.interrupted.
+    return { entity, interrupted, actions: mine.length, code_actions: codeActions.get(entity) ?? 0, labels, faithful, success: opts.success?.get(entity) ?? null };
   });
   const labels = zero();
   const by_kind: Record<string, Record<ActionLabel, number>> = {};
