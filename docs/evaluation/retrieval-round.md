@@ -219,7 +219,7 @@ The review reproduced the registered tests, the drop verdicts, the retrieval and
 
 ## 10. Under the settled answer key (2026-12-11)
 
-The author settled the label questions on two blind readings of all 63 questions. One reader was the question audit; the other was a second, independent labeller from a different model family. Neither saw any agent answer. The settled key is `eval/realism/real-rules-settled-key-v1.json`, beside the committed labels, which are unchanged. Its method, rule and limits are in `realism.md`, "The settled answer key".
+The author settled the label questions on two blind readings of all 63 questions. One reader was the question audit; the other was a second, independent labeller from a different model family. Neither saw any agent answer in its initial reading. The audit later made one answer-aware revision (C11 change of control, 8.2.2/p2 made acceptable), and it is in the settled key. The settled key is `eval/realism/real-rules-settled-key-v1.json`, beside the committed labels, which are unchanged. Its method, rule and limits are in `realism.md`, "The settled answer key".
 
 In short:
 - **Required:** the sections both readers require.
@@ -242,4 +242,4 @@ Every record of this round was re-scored offline with the same `scoreOutcome` ru
   - A1's one miss is the malformed C06 ROFR answer (section 5.1).
   - A1's change-of-control losses to C0 under the committed key (C06 and C08) pass under the settled key.
 - **The scope-disputed questions.** In every arm, B answered "none" on C01 ROFR, C03 change of control and C05 assignment. It cited Article 6 (or 6.1, 6.2) on C02 ROFR and 3.5 on C08 ROFR, and both pass under the broader reading.
-- **The settled key cannot separate these arms on citations.** The off-label counts and precision in section 1 use the committed labels and were not recomputed.
+- **Under the settled key, citations separate these arms by at most one question:** A1 52 of 53, every other arm 53. The off-label counts and precision in section 1 use the committed labels and were not recomputed.

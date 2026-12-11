@@ -63,8 +63,8 @@ describe("grade (through scoreOutcome)", () => {
   });
   it("does not count a citation the verifier rejected", () => {
     expect(grade(rec({ cited_sections: ["1"], unfaithful: [{ section: "1" }] }), label, "strict").strict_found).toBe(false);
-    expect(citationsOf(rec({ cited_sections: ["1", "1", "2"], unfaithful: [{ section: "1" }] }))).toEqual({ faithful: ["1", "2"], total: 3 });
-    expect(citationsOf({ qid: "Q1", answered: true, found: true, cited: [{ section: "1", faithful: true }, { section: "2", faithful: false }] })).toEqual({ faithful: ["1"], total: 2 });
+    expect(citationsOf(rec({ cited_sections: ["1", "1", "2"], unfaithful: [{ section: "1" }] }))).toEqual({ faithful: ["1", "2"], rejected: ["1"], total: 3 });
+    expect(citationsOf({ qid: "Q1", answered: true, found: true, cited: [{ section: "1", faithful: true }, { section: "2", faithful: false }] })).toEqual({ faithful: ["1"], rejected: ["2"], total: 2 });
   });
   it("counts parts of one clause once and a sub-section with a labelled parent at clause level", () => {
     expect(clauseOf("14.7/p2")).toBe("14.7");
@@ -74,6 +74,17 @@ describe("grade (through scoreOutcome)", () => {
     expect(grade(parts, label, "strict").strict_found).toBe(false);
     expect(grade(parts, label, "clause").strict_found).toBe(true);
     expect(grade(rec({ cited_sections: ["1.2"] }), label, "clause").strict_found).toBe(true);
+  });
+  it("counts rejected parts of one clause once at clause level", () => {
+    // One faithful required citation against rejected 9/p2 and 9/p3: clause 9 is one off-label clause, a 1-1 tie, which passes.
+    const r = rec({ cited_sections: ["1", "9/p2", "9/p3"], unfaithful: [{ section: "9/p2" }, { section: "9/p3" }] });
+    expect(grade(r, label, "strict").strict_found).toBe(false);
+    expect(grade(r, label, "clause")).toEqual({ strict_found: true, outcome: "found_and_cited" });
+    // A clause cited both faithfully and in a rejected citation counts once, as the faithful citation does.
+    expect(grade(rec({ cited_sections: ["1", "1/p2"], unfaithful: [{ section: "1/p2" }] }), label, "clause").strict_found).toBe(true);
+    // Miss-analysis records carry the verifier result per citation; the same rule applies.
+    const cited = [{ section: "1", faithful: true }, { section: "9/p2", faithful: false }, { section: "9/p3", faithful: false }];
+    expect(grade({ qid: "Q1", answered: true, found: true, cited }, label, "clause").strict_found).toBe(true);
   });
   it("keeps scoreOutcome's malformed and negative outcomes", () => {
     expect(grade(rec({ raw_citations: 2 }), label, "strict").outcome).toBe("malformed");

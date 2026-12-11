@@ -75,7 +75,7 @@ export function buildKey(rows: SettledRow[]) {
       "Both readers are models, not lawyers. The audit's one revision made after it read agent records is marked blind: false (REAL-C11-change_of_control, 8.2.2/p2 made acceptable). " +
       "Each row keeps both readings, the rule applied and the grade. Grading: docs/evaluation/realism.md, \"The settled answer key\"; scripts/realism/settled-key-rescore.ts.",
     rules: {
-      positive: "required = the sections both readers require; a positive passes when a faithful citation names a required section and the citations of accepted sections are not outnumbered by the others (scoreOutcome). accepted = any section either reader requires or accepts; a reader's scope tier is not accepted",
+      positive: "required = the sections both readers require; a positive passes when a faithful citation names a required section and the citations of accepted sections are not outnumbered by the others (scoreOutcome). accepted = any section either reader requires or accepts; a section only in the audit's scope tier, which neither reader requires or accepts, is not accepted",
       none: "both readers find no answer to the question as worded: a correct answer says none and cites nothing",
       scope_disputed: "the author's list of questions whose answer depends on how the question's scope is read: reported apart, never in the graded totals",
       terms: "terms are what a complete answer states; this key grades citations only and does not grade terms",

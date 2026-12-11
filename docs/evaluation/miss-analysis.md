@@ -236,7 +236,7 @@ The review reproduced the 52/58 control, the X2 null, the D1 measures and its dr
 
 ## 8. Under the settled answer key (2026-12-11)
 
-The label proposals of section 2.5 were answer-aware. The author has since settled the labels on two blind readings of all 63 questions. One reader was the question audit; the other was a second, independent labeller from a different model family. Neither saw any agent answer. The settled key is `eval/realism/real-rules-settled-key-v1.json`, beside the committed labels, which are unchanged. Its method, rule and limits are in `realism.md`, "The settled answer key".
+The label proposals of section 2.5 were answer-aware. The author has since settled the labels on two blind readings of all 63 questions. One reader was the question audit; the other was a second, independent labeller from a different model family. Neither saw any agent answer in its initial reading. The audit later made one answer-aware revision (C11 change of control, 8.2.2/p2 made acceptable), and it is in the settled key. The settled key is `eval/realism/real-rules-settled-key-v1.json`, beside the committed labels, which are unchanged. Its method, rule and limits are in `realism.md`, "The settled answer key".
 
 In short:
 - **Required:** the sections both readers require.
@@ -271,4 +271,4 @@ Every record of the main run was re-scored offline with the same `scoreOutcome` 
 - C07, C11 and C05 change of control pass in every one of the 14 recorded draws, because both readers require the sections B cites (15.4.1 with 15.1 and 15.2; index 13; 8 and 8/p4).
 - C01 ROFR, C05 assignment and C03 change of control are reported apart. B answered "none" on all three in every draw. That is the answer both readers give on C01 and C05; on C03 the readers disagree.
 
-**The pre-registered verdict is unchanged.** It was registered and decided on the committed key. Re-applied to the settled key, condition 1 (test ≥ C0) passes (81 against 80), and condition 2 (all ≥ C0) still fails (156 against 158), so the verdict would still be drop. The other conditions were not recomputed. Both arms are at or near the ceiling, and the differences left between their answers are in content (section 3.2's period completeness), which the settled key does not grade.
+**The pre-registered verdict is unchanged.** It was registered and decided on the committed key. Re-applied to the settled key, condition 1 (test ≥ C0) passes (81 against 80), and condition 2 (all ≥ C0) still fails (156 against 158), so the verdict would still be drop. The other conditions were not recomputed. Both arms are at or near the ceiling. On citations they differ by two of 159 (C0 158, D1 156), and by at most two in one draw. Their answers also differ in content (section 3.2's period completeness), which the settled key does not grade.

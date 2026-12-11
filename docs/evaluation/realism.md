@@ -466,7 +466,7 @@ The author settled the open label questions on 2026-12-11, on two blind readings
 
 ### Method
 
-- **Two blind readers.** Each labelled every question from the question and the agreement text. Neither saw any agent answer while labelling.
+- **Two blind readers.** Each labelled every question from the question and the agreement text. Neither saw any agent answer while making its initial reading. The audit later made one answer-aware revision, after reading agent records: on C11 change of control it made 8.2.2/p2 acceptable, not required. That revision is in the settled key, marked `blind: false`.
   - **The question audit.** For each question it gave required sections, acceptable ones (continuations and supporting text) and a scope tier (sections that answer only under a broader reading).
   - **A second, independent labeller from a different model family.** For each question it gave a verdict (yes, none as worded, or ambiguous), required sections and also-acceptable ones. It did not see the committed labels or the audit's work.
 - **Agreement.** The readers agree on 54 of 63 questions: the same verdict, and each reader's required sections are acceptable to the other. The 9 differences are:
@@ -475,7 +475,8 @@ The author settled the open label questions on 2026-12-11, on two blind readings
   - C02, C08 and C13 ROFR (the second reader calls them ambiguous).
 - **The settlement rule.**
   - **Required:** the sections both readers require. A positive passes only if a faithful citation names one of them.
-  - **Accepted:** any section either reader requires or accepts. Citations of accepted sections count as on-label. So the five sections above are accepted but not required. A reader's scope tier is never accepted.
+  - **Accepted:** any section either reader requires or accepts. Citations of accepted sections count as on-label. So the five sections above are accepted but not required.
+  - **Scope tier:** a section that appears only in the audit's scope tier, and that neither reader requires or accepts, is not accepted. A section in the audit's scope tier that the second reader accepts is accepted, because that reader accepts it: C01 assignment 8.2 and C07 assignment 15.4.4. C11 change of control's 8.2.2/p2 is in the audit's scope tier and also acceptable under its revision, so it is accepted too.
   - **Scope-disputed, reported apart (5):**
     - C01 ROFR and C05 assignment: both readers find no answer to the question as worded, but the committed CUAD label holds a broader reading;
     - C03 change of control: the readers disagree on whether there is an answer;
@@ -487,7 +488,11 @@ The author settled the open label questions on 2026-12-11, on two blind readings
   - **Strict:** the published rule. Every citation counts, and on-label citations must not be outnumbered by the others.
   - **Clause-level:** parts of one clause count once (`14.7/p2` is `14.7`), and a sub-section counts with a labelled parent.
   - A "none" question is correct when the answer says none and cites nothing.
-  - The committed key's strict scores reproduce every published number; the script refuses to run if one does not. Its clause-level totals for the miss analysis also match that page's (161 and 152).
+  - The committed key is graded from the committed labels file, `real-rules-questions.json`. The script refuses to run unless:
+    - every saved record's expected sections equal that file's, question by question;
+    - its strict grade equals the grade each retrieval-round and miss-analysis record stored at run time, question by question;
+    - its strict scores equal the published ones by half (tune and test) in each round's committed summary file (`real-rules-stages.json`, `retrieval-round/summary.json`, `miss-analysis/summary-main.json`), with the miss analysis's clause-level count per draw.
+  - Rejected citations also count once per clause at clause level: a clause cited only in rejected citations is one off-label clause. On the saved records this moves no number.
 
 ### Results: the committed key and the settled key side by side
 
@@ -522,7 +527,7 @@ Every draw answers all 5 "none" questions correctly under both keys.
 - **Down:** C03 ROFR, 14 → 12. In two D1 draws B cited only Article XII, printed 12.2, a first-refusal right over newly issued units. Both readers accept it, but only the audit requires it; both require 12.3.
 - **Apart:** C01 ROFR, C03 change of control and C05 assignment were 0 of 14 under the committed key. B answered "none" on them in all 14 draws, the answer both readers give on C01 and C05. C02 ROFR and C08 ROFR were 14 of 14. B cited Article 6, 6.1 or 6.2, and 3.5, in all 14 draws, which passes under the broader reading.
 
-**The six remaining settled misses, across all 14 draws:**
+**The settled strict misses: seven across the 14 draws, on five questions:**
 - E03 ROFR in s0: the verifier rejected the only citation (the address error that stage 1 fixed).
 - C10 assignment in s1 and miss-analysis C0 draw 1: B cited 14.3/p2, which the second reader requires and the audit does not.
 - C06 ROFR in A1: a malformed answer (`retrieval-round.md`, section 5).
@@ -530,8 +535,10 @@ Every draw answers all 5 "none" questions correctly under both keys.
 - C01 change of control in D1 draw 2: B cited 4.7, the joint venture company's board rule, alone. Only the second reader requires 4.7; both readers require 7.3.1.
 
 **What this shows.**
-- **The citation score is at or near its ceiling under the settled key.** Eight of the 14 draws score 53 of 53, and none scores below 51. It no longer separates B's configurations: the retrieval round's arms are 52 or 53, and the miss analysis's arms are 158 and 156 of 159.
-- **The differences between answers that remain are in their content,** which this key does not grade:
+- **The citation score is at or near its ceiling under the settled key.** Eight of the 14 draws score 53 of 53, and none scores below 51. Citations now separate B's configurations by little:
+  - the retrieval round's arms by one question (A1 52 of 53, the others 53);
+  - the miss analysis's arms by two of 159 over three draws (C0 158, D1 156), and by at most two in one draw.
+- **Answers also differ in their content,** which this key does not grade:
   - an initial exercise period left out (C06 ROFR's 60 days);
   - one party's position only, on assignment;
   - a consequence omitted (C08's termination option, C05's sole-stockholder covenant).
@@ -549,7 +556,7 @@ Every draw answers all 5 "none" questions correctly under both keys.
 
   Any score that included C03 would depend on which reading was chosen, so it is reported apart. C02 and C08 turn in the same way on whether an issuance, a joint-venture proposal or a licence is a "sale or transfer".
 - **Blindness has edges.**
-  - The audit's brief named C01 ROFR as a disagreement, and the committed sections were visible to it while it labelled. Its one later revision is marked in the key (`blind: false`).
+  - The audit's brief named C01 ROFR as a disagreement, and the committed sections were visible to it while it labelled. Its one later revision (C11 change of control, 8.2.2/p2) was answer-aware, and it is in the settled key, marked `blind: false`. No settled grade rests on it.
   - The second reader saw aggregate historical context and a flagged prior disagreement in the pre-registration, but no committed label, none of the audit's work and no answer.
   - Which questions go apart was settled by the author after the earlier rounds had published B's misses. Three of the five apart (C01 ROFR, C03 change of control, C05 assignment) are questions B missed in every draw. The other two (C02, C08 ROFR) are questions it passed in every draw.
 - **The rule cuts both ways.** Taking the sections both readers require is stricter where the readers differ on what is needed: it costs D1 C03 ROFR twice and C01 change of control once. Accepting any section either reader accepts is looser than the committed key: more citations count as on-label.

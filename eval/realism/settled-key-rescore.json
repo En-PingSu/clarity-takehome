@@ -1,7 +1,7 @@
 {
  "schema": "clarity-realism-settled-key-rescore/v1",
  "key_version": "settled-v1",
- "note": "Every saved citation draw graded offline under the committed key and the settled key (scripts/realism/settled-key-rescore.ts). Strict counts every citation; clause counts parts of one clause once and a sub-section with a labelled parent. Settled positives are of 53 and \"none\" of 5; the 5 scope-disputed questions are reported apart. The committed key's strict numbers reproduce the published ones (checked).",
+ "note": "Every saved citation draw graded offline under the committed key and the settled key (scripts/realism/settled-key-rescore.ts). Strict counts every citation; clause counts parts of one clause once and a sub-section with a labelled parent. Settled positives are of 53 and \"none\" of 5; the 5 scope-disputed questions are reported apart. The committed key is graded from real-rules-questions.json; its strict scores reproduce the published ones by half and, where records store their run-time grade, question by question (checked).",
  "draws": {
   "s0": {
    "group": "historical",

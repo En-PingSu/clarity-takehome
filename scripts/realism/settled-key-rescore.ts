@@ -6,9 +6,18 @@
  * - the miss analysis's draws, C0 and D1 x 3 (eval/realism/miss-analysis/cite-main.json). Its development
  *   pass (cite-dev.json) is excluded here as it is from every measure of that round.
  *
- * Each draw is graded under the committed key (strict, which must reproduce every published number, and
- * clause-level) and under the settled key (strict and clause-level, 53 positives and 5 "none"), with the 5
+ * Each draw is graded under the committed key (strict and clause-level) and under the settled key (strict and clause-level, 53 positives and 5 "none"), with the 5
  * scope-disputed questions reported apart. Every grade goes through scoreOutcome (settled-key-lib.ts).
+ *
+ * The committed key is graded from the committed labels file (real-rules-questions.json). Before any
+ * number is written, the script refuses to run unless:
+ * - every record's archived expected sections equal that file's, question by question;
+ * - where a record stores its run-time grade (the retrieval round and the miss analysis), the committed
+ *   key's strict grade equals it, question by question;
+ * - the committed key's strict scores equal the published ones by half (tune and test positives, and
+ *   correct "none"), read from the committed summary files (real-rules-stages.json, the retrieval round's
+ *   summary.json, the miss analysis's summary-main.json), and, for the miss analysis, its clause-level
+ *   count per draw.
  *
  *   npx tsx scripts/realism/settled-key-rescore.ts            # writes eval/realism/settled-key-rescore.json
  */
@@ -18,15 +27,26 @@ import { REALISM_REPO_DIR } from "./lib.js";
 import { checkKey, SETTLED_KEY_PATH } from "./build-settled-key.js";
 import { citationsOf, committedLabel, grade, passes, settledLabel, yesReadingLabel, type CiteRecord, type Counting, type Label, type SettledRow } from "./settled-key-lib.js";
 
-type Rec = CiteRecord & { expected_sections: string[] };
+type Rec = CiteRecord & { expected_sections: string[]; strict_found?: boolean; outcome?: string };
 type Draw = { id: string; group: "historical" | "retrieval round" | "miss analysis"; arm: string; source: string; records: Rec[] };
 
-/** The published strict found-and-cited counts under the committed key (realism.md, retrieval-round.md, miss-analysis.md), positives of 58 and "none" of 5. */
-export const PUBLISHED: Record<string, [number, number]> = {
-  s0: [50, 5], s1: [51, 5], s2: [52, 5], s3: [50, 5],
-  "rr-C0": [52, 5], "rr-A1": [49, 5], "rr-A2": [51, 5], "rr-P2": [52, 5], "rr-SR-none": [52, 5],
-  "ma-C0-d1": [51, 5], "ma-C0-d2": [51, 5], "ma-C0-d3": [51, 5], "ma-D1-d1": [51, 5], "ma-D1-d2": [50, 5], "ma-D1-d3": [51, 5],
-};
+type Published = { tune: number; test: number; none: number; clause?: number };
+const readJson = (...p: string[]) => JSON.parse(readFileSync(join(REALISM_REPO_DIR, ...p), "utf8"));
+
+/** A draw's published committed-key scores, from the committed summary file its round wrote. */
+function published(d: Draw): Published {
+  if (d.group === "historical") {
+    const st = readJson("real-rules-stages.json").stages[d.arm] as Record<"tune" | "test", { found_and_cited: number; correct_none: number }>;
+    return { tune: st.tune.found_and_cited, test: st.test.found_and_cited, none: st.tune.correct_none + st.test.correct_none };
+  }
+  if (d.group === "retrieval round") {
+    const sm = readJson("retrieval-round", "summary.json").summary as Record<string, Record<"tune" | "test", { found_and_cited: number; correct_none: number }>>;
+    const v = sm[d.arm] ?? sm[`${d.arm} (post hoc)`];
+    return { tune: v.tune.found_and_cited, test: v.test.found_and_cited, none: v.tune.correct_none + v.test.correct_none };
+  }
+  const v = readJson("miss-analysis", "summary-main.json").by_arm[d.arm][`draw${d.id.slice(-1)}`] as { strict_tune: number; strict_test: number; correct_none: number; clause_level: number };
+  return { tune: v.strict_tune, test: v.strict_test, none: v.correct_none, clause: v.clause_level };
+}
 
 function loadDraws(): Draw[] {
   const draws: Draw[] = [];
@@ -67,6 +87,8 @@ function main() {
   const problems = checkKey(key as Parameters<typeof checkKey>[0]);
   if (problems.length) throw new Error(`the settled key does not match its own provenance:\n${problems.join("\n")}`);
   const rows = new Map(key.questions.map((r) => [r.qid, r]));
+  const committedExpected = new Map((readJson("real-rules-questions.json").questions as { qid: string; expected: string[] }[]).map((q) => [q.qid, q.expected]));
+  const sameSet = (a: string[], b: string[]) => [...a].sort().join("\u0000") === [...b].sort().join("\u0000");
   const graded = key.questions.filter((r) => r.grade !== "scope_disputed");
   const disputed = key.questions.filter((r) => r.grade === "scope_disputed");
   // Sections only the audit's non-blind revision adds: grades are also checked without them.
@@ -79,9 +101,16 @@ function main() {
     const recs = new Map(d.records.map((r) => [r.qid, r]));
     if (recs.size !== d.records.length || recs.size !== key.questions.length) throw new Error(`${d.id}: ${d.records.length} records for ${key.questions.length} questions`);
     const g = (r: Rec, label: Label, c: Counting) => passes(grade(r, label, c), label.positive);
+    for (const r of d.records) {
+      const exp = committedExpected.get(r.qid);
+      if (!exp || !sameSet(exp, r.expected_sections)) throw new Error(`${d.id} ${r.qid}: the record's expected sections differ from real-rules-questions.json`);
+      const mine = grade(r, committedLabel(exp), "strict");
+      if (r.strict_found !== undefined && mine.strict_found !== r.strict_found) throw new Error(`${d.id} ${r.qid}: the committed key's strict grade (${mine.strict_found}) differs from the record's run-time grade (${r.strict_found})`);
+      if (r.strict_found !== undefined && !exp.length && (mine.outcome === "correct_none") !== (r.outcome === "correct_none")) throw new Error(`${d.id} ${r.qid}: the committed key's "none" grade (${mine.outcome}) differs from the record's (${r.outcome})`);
+    }
     const res = (filter: (row: SettledRow) => boolean, label: (row: SettledRow, r: Rec) => Label, c: Counting, positive: boolean) =>
       tally(key.questions.filter(filter).filter((row) => label(row, recs.get(row.qid)!).positive === positive).map((row) => g(recs.get(row.qid)!, label(row, recs.get(row.qid)!), c)));
-    const old = (r: SettledRow, rec: Rec) => committedLabel(rec.expected_sections);
+    const old = (r: SettledRow) => committedLabel(committedExpected.get(r.qid)!);
     const settled = (r: SettledRow) => settledLabel(r);
     const isGraded = (r: SettledRow) => r.grade !== "scope_disputed";
     const half = (h: string) => (r: SettledRow) => isGraded(r) && r.half === h;
@@ -94,24 +123,24 @@ function main() {
       settled_clause: { positives: res(isGraded, settled, "clause", true), none: res(isGraded, settled, "clause", false) },
       committed_strict_by_half: { tune: res((r) => r.half === "tune", old, "strict", true), test: res((r) => r.half === "test", old, "strict", true) },
     };
-    const pub = PUBLISHED[d.id];
-    if (!pub || summary.committed_strict.positives.pass !== pub[0] || summary.committed_strict.none.pass !== pub[1])
-      throw new Error(`${d.id}: the committed key gives ${fmt(summary.committed_strict.positives)} + ${fmt(summary.committed_strict.none)}, but the published number is ${pub}`);
+    const pub = published(d);
+    const got: Published = { tune: summary.committed_strict_by_half.tune.pass, test: summary.committed_strict_by_half.test.pass, none: summary.committed_strict.none.pass, ...(pub.clause === undefined ? {} : { clause: summary.committed_clause.positives.pass }) };
+    if (JSON.stringify(got) !== JSON.stringify(pub)) throw new Error(`${d.id}: the committed key gives ${JSON.stringify(got)}, but the published scores are ${JSON.stringify(pub)}`);
     const misses = (label: (row: SettledRow, r: Rec) => Label, c: Counting, filter: (row: SettledRow) => boolean) =>
       key.questions.filter(filter).filter((row) => !g(recs.get(row.qid)!, label(row, recs.get(row.qid)!), c)).map((row) => short(row.qid));
     const disputedReport = Object.fromEntries(disputed.map((row) => {
       const r = recs.get(row.qid)!;
       const { faithful, total } = citationsOf(r);
       const none = grade(r, { positive: false, required: [], accepted: [] }, "strict").outcome === "correct_none";
-      return [short(row.qid), { answer: none ? "none" : total ? "cited" : "other", cited: faithful, committed_strict_pass: g(r, committedLabel(r.expected_sections), "strict"), yes_reading_strict_pass: g(r, yesReadingLabel(row), "strict") }];
+      return [short(row.qid), { answer: none ? "none" : total ? "cited" : "other", cited: faithful, committed_strict_pass: g(r, old(row), "strict"), yes_reading_strict_pass: g(r, yesReadingLabel(row), "strict") }];
     }));
     // A grade that rests on a section only the audit's non-blind revision accepts.
     const restsOnNonBlind = [...nonBlindOnly].filter(([qid, extra]) => extra.length && g(recs.get(qid)!, settledLabel(rows.get(qid)!), "strict") && !g(recs.get(qid)!, { ...settledLabel(rows.get(qid)!), accepted: rows.get(qid)!.accepted.filter((s) => !extra.includes(s)) }, "strict")).map(([qid]) => short(qid));
     out[d.id] = {
       ...summary,
       missed: { committed_strict: misses(old, "strict", all), settled_strict: misses(settled, "strict", isGraded), settled_clause: misses(settled, "clause", isGraded) },
-      committed_pass_settled_fail: graded.filter((row) => g(recs.get(row.qid)!, old(row, recs.get(row.qid)!), "strict") && !g(recs.get(row.qid)!, settled(row), "strict")).map((row) => short(row.qid)),
-      committed_fail_settled_pass: graded.filter((row) => !g(recs.get(row.qid)!, old(row, recs.get(row.qid)!), "strict") && g(recs.get(row.qid)!, settled(row), "strict")).map((row) => short(row.qid)),
+      committed_pass_settled_fail: graded.filter((row) => g(recs.get(row.qid)!, old(row), "strict") && !g(recs.get(row.qid)!, settled(row), "strict")).map((row) => short(row.qid)),
+      committed_fail_settled_pass: graded.filter((row) => !g(recs.get(row.qid)!, old(row), "strict") && g(recs.get(row.qid)!, settled(row), "strict")).map((row) => short(row.qid)),
       scope_disputed: disputedReport,
       rests_on_non_blind_section: restsOnNonBlind,
     };
@@ -120,7 +149,7 @@ function main() {
       const p = perQuestion.get(row.qid) ?? { old: 0, settled: 0, draws: 0 };
       const r = recs.get(row.qid)!;
       p.draws++;
-      if (g(r, old(row, r), "strict")) p.old++;
+      if (g(r, old(row), "strict")) p.old++;
       if (isGraded(row) && g(r, settled(row), "strict")) p.settled++;
       perQuestion.set(row.qid, p);
     }
@@ -147,7 +176,7 @@ function main() {
   const file = join(REALISM_REPO_DIR, "settled-key-rescore.json");
   writeFileSync(file, `${JSON.stringify({
     schema: "clarity-realism-settled-key-rescore/v1", key_version: key.version,
-    note: "Every saved citation draw graded offline under the committed key and the settled key (scripts/realism/settled-key-rescore.ts). Strict counts every citation; clause counts parts of one clause once and a sub-section with a labelled parent. Settled positives are of 53 and \"none\" of 5; the 5 scope-disputed questions are reported apart. The committed key's strict numbers reproduce the published ones (checked).",
+    note: "Every saved citation draw graded offline under the committed key and the settled key (scripts/realism/settled-key-rescore.ts). Strict counts every citation; clause counts parts of one clause once and a sub-section with a labelled parent. Settled positives are of 53 and \"none\" of 5; the 5 scope-disputed questions are reported apart. The committed key is graded from real-rules-questions.json; its strict scores reproduce the published ones by half and, where records store their run-time grade, question by question (checked).",
     draws: out, miss_analysis_totals: totals, questions,
   }, null, 1)}\n`);
   console.log(lines.join("\n"));

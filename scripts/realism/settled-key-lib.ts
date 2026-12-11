@@ -84,7 +84,8 @@ export function compareReadings(a: Reading, b: Reading): { agree: boolean; disag
  * - Both readers find no answer: a "none" question.
  * - Otherwise both readers must name required sections (an "ambiguous" verdict only when the author settled
  *   the question as graded): required = the sections both readers require; accepted = every section either
- *   reader requires or accepts. A reader's scope tier is never accepted.
+ *   reader requires or accepts. A section only in a reader's scope tier, which neither reader requires or
+ *   accepts, is not accepted; one the other reader accepts is.
  * Anything else has no settlement and throws.
  */
 export function settle(
@@ -132,16 +133,17 @@ export type CiteRecord = {
   cited?: { section: string; faithful: boolean }[];
 };
 
-/** A record's faithful cited sections (with repeats) and its total number of citations. */
-export function citationsOf(r: CiteRecord): { faithful: string[]; total: number } {
-  if (r.cited) return { faithful: r.cited.filter((c) => c.faithful).map((c) => c.section), total: r.cited.length };
+/** A record's faithful cited sections and the sections of the citations the verifier rejected (both with repeats), and its total number of citations. */
+export function citationsOf(r: CiteRecord): { faithful: string[]; rejected: string[]; total: number } {
+  if (r.cited) return { faithful: r.cited.filter((c) => c.faithful).map((c) => c.section), rejected: r.cited.filter((c) => !c.faithful).map((c) => c.section), total: r.cited.length };
   const all = r.cited_sections ?? [];
   const faithful = [...all];
+  const rejected: string[] = [];
   for (const u of r.unfaithful ?? []) {
     const i = faithful.indexOf(u.section);
-    if (i >= 0) faithful.splice(i, 1);
+    if (i >= 0) rejected.push(...faithful.splice(i, 1));
   }
-  return { faithful, total: all.length };
+  return { faithful, rejected, total: all.length };
 }
 
 /** A section's clause: the section without its part suffix ("14.7/p2" -> "14.7"). */
@@ -161,11 +163,13 @@ export type Label = { positive: boolean; required: string[]; accepted: string[] 
  *   accepted section; `correct` is the on-label count when some faithful citation is of a required section,
  *   and 0 otherwise (an answer that cites only accepted, not required, sections did not find the answer).
  * - clause: parts of one clause count once, and a sub-section counts with a labelled parent; the clause
- *   count replaces the citation count, and unfaithful citations count as off-label clauses.
+ *   count replaces the citation count. Rejected (unfaithful) citations count once per clause too: a clause
+ *   cited only in rejected citations is one off-label clause, and a clause also cited faithfully counts
+ *   once, as the faithful citation does.
  * The committed key is the same call with required = accepted = its expected sections.
  */
 export function grade(r: CiteRecord, label: Label, counting: Counting): { strict_found: boolean; outcome: string } {
-  const { faithful, total } = citationsOf(r);
+  const { faithful, rejected, total } = citationsOf(r);
   if (counting === "strict") {
     const hit = faithful.some((s) => label.required.includes(s));
     const on = faithful.filter((s) => label.accepted.includes(s)).length;
@@ -174,7 +178,8 @@ export function grade(r: CiteRecord, label: Label, counting: Counting): { strict
   const clauses = uniq(faithful.map(clauseOf));
   const hit = clauses.some((c) => label.required.some((l) => underClause(c, l)));
   const on = clauses.filter((c) => label.accepted.some((l) => underClause(c, l))).length;
-  const n = clauses.length + (total - faithful.length);
+  const rejectedOnly = uniq(rejected.map(clauseOf)).filter((c) => !clauses.includes(c));
+  const n = clauses.length + rejectedOnly.length;
   // scoreOutcome's malformed check compares the raw entry count with the scored count; carry that
   // check over to the clause count (a mismatch stays a mismatch, NaN never equals a count).
   const raw = r.raw_citations === undefined ? undefined : r.raw_citations === total ? n : r.raw_citations === null ? null : Number.NaN;
