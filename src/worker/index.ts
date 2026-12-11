@@ -13,6 +13,7 @@ import { monitorSnapshot } from "./queries.js";
 import { bDealPanes, bMonitorPage, bQueuePage, queueRunExists } from "./proto-b-pages.js";
 import { dealMapPage } from "./deal-map.js";
 import { overrideDecision, reviewCardAfterOverride, reviewPage } from "./review.js";
+import { needsPersonCardAfter, needsPersonSectionAfter, resolveCheck } from "./check-review.js";
 import { DEMO_B_RUN_ID, defaultLiveDeps, demoPrelude, demoWriteAllowed, isDemo, liveConfig, livePage, liveRun, type DemoEnv, type LiveDeps, type WaitUntil } from "./live.js";
 import { approvalsPage, draftCard, headline, homePage, howToReadPage, layout, monitorPage, replayIndex, replayPage, runsPage, scorecardIndex, tracePage } from "./pages.js";
 import { ACCOUNT_SLOT, BUILD_SLOT, buildLabel, HTMX_PATH, linkBtn, pageHead, type ReviewerUi } from "./ui.js";
@@ -288,6 +289,32 @@ async function route(req: Request, env: Env, deps: LiveDeps, ctx?: WaitUntil): P
       }
     }
     if (req.method === "GET" && path === "/review") return html(await reviewPage(db, ui(signedIn)));
+    if (req.method === "POST" && path === "/review/check") {
+      if (signInDeclared(env) && !signedIn) return signInRefused(signInConfigured(env));
+      if (!validOrigin(req)) return html("<p class=\"bad\">Invalid request origin.</p>", 403);
+      if (!(await rateLimit(req, env.DECISION_RATE_LIMIT, signedIn?.email ?? await requestKey(req)))) return limited();
+      if (!(await demoWriteAllowed(db, env, signedIn?.email))) return demoWriteRefused();
+      const form = await req.formData();
+      if (formTooLarge(form)) return html(`<p class="bad">Not recorded: submitted text is too long.</p>`, 400);
+      const item = { run_id: String(form.get("run") ?? ""), entity: String(form.get("entity") ?? ""), check_id: String(form.get("check") ?? "") };
+      const owner = signedIn ? { ownerEmail: signedIn.email } : {};
+      let message: string;
+      try {
+        const id = await resolveCheck(db, item, signedIn?.email ?? String(form.get("reviewer") ?? ""), String(form.get("resolution") ?? ""), String(form.get("note") ?? ""), new Date(), owner);
+        message = `${String(form.get("resolution"))} recorded (${id})`;
+      } catch (e) {
+        // HTMX swaps only 2xx responses by default, so a refusal comes back with 200: the card with
+        // its status line, or, for a check the queue does not list (a holdout run, say), only the refusal.
+        message = `Not recorded: ${(e as Error).message}`;
+        const card = await needsPersonCardAfter(db, item, message, signedIn?.email, ui(signedIn));
+        return html(card ?? `<p class="bad">${esc(message)}</p>`);
+      }
+      // Recorded: the whole section, so the card moves to the decided list, and the count out of band.
+      const res = html(await needsPersonSectionAfter(db, item, message, signedIn?.email, ui(signedIn)));
+      res.headers.set("HX-Retarget", "#needs-person-section");
+      res.headers.set("HX-Reswap", "outerHTML");
+      return res;
+    }
     m = /^\/review\/([\w-]+)$/.exec(path);
     if (req.method === "POST" && m) {
       if (signInDeclared(env) && !signedIn) return signInRefused(signInConfigured(env));
