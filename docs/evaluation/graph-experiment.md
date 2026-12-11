@@ -19,6 +19,10 @@ B's default retrieval and prompt are unchanged. The graph lives in new modules (
   - Neither did on the test half.
   - In the citation run the model cited the same clauses either way in 40 of 41 pairs; the graph only saved it a search on 3 questions.
   - Round 2 spent $2.0133, $0.013 over its $2 cap, because of a broken spend guard (now fixed).
+- **Round 3** (entry 5) built an entity graph for the transferee check (deal → buyer → owners and affiliates → a named competitor or restricted party → the policy section). It ran on a pre-registered stress set built by code, with 60 held-out cases.
+  - `graph` beat a same-size BM25 control: 14 against 20 false clears of 28 positives, no false flags, p = 0.031.
+  - With quote-checked Haiku edges, false clears fell to 1 of 28.
+  - The frozen world has one such chain, and B already catches it. So the design is adopted for when real ownership data exists, and it is not built into B.
 - **Recommendation:** do not add a graph to B before the freeze. If one is added later, the link table is enough at Clarity's scale, and the graph database is not worth its operational cost until the questions need variable-depth paths across many entities (see the hypothesis).
 
 ## 2026-11-28 (1): graph build, two stores, retrieval-only test
@@ -343,6 +347,213 @@ Fixed: `worstCaseUsd` in `src/graph/round2.ts` prices through `normalizeUsage` a
 - **The model-built layer works as an auditable store only because of the verifier.** 21% of what Haiku proposed failed the verbatim or section-id check. Without the check, those edges would have pointed the retriever at text that does not say what the edge claims.
 - **The round-1 recommendation stands:** do not add a graph to B before the freeze. The parts-of-a-section problem behind C06 is a segmentation problem. Returning whole sections trades two other questions for it at the same prompt size.
 
+## 2026-12-10 (5): round 3, an entity graph for the transferee check
+
+Rounds 1 and 2 linked clauses to clauses and added nothing at the same prompt size. Round 3 tests the other kind of graph: an **entity graph** for B's issuer-restriction check (T9). The chain it follows runs from the deal, through the buyer and its owners and affiliates, to a named competitor or a restricted party, and on to the policy section that bans it.
+
+**Short answer.**
+- **On a stress set built by code, the pre-registered adopt rule is met.**
+  - `graph` (code-built edges) beats a same-size BM25 control on held-out cases: 14 false clears of 28 positives against 20, no false flags in either arm, and McNemar p = 0.031.
+  - With model-built edges kept only if their quote passes the verifier (`graph-llm`), false clears fall to 1 of 28.
+- **The frozen world cannot show a gain.**
+  - It has one such chain in 40 deals: D-023, a buyer affiliated with a competitor that ISS-01 §6.2 names.
+  - That deal is in visible-test, and B already matches every T9 label there (`eval/scorecards/ts-visible-test-b.md`, 3 of 3).
+- **Recommendation: adopt the design, but do not build it into B until a real ownership and restricted-party source exists.** When it is built, use a D1 link table. Nothing in B reads the round 3 code, and B is unchanged.
+
+### Pre-registration and records
+
+- **Pre-registration.** `docs/evaluation/graph-round3-prereg.md` was committed before any fixture, retriever or result existed.
+  - Commit `932508a` on this branch, authored 2026-12-10T18:29:58-07:00.
+  - Its content is byte-identical to the original pre-registration commit `4b03785`, which was made in a separate worktree and applied here as a patch: sha256 `09bbb67a…0c1e`.
+- **Later work**, in order of authored time:
+
+  | Time | Commit | Content |
+  |---|---|---|
+  | 18:35 | `dfb9de0` | fixture, extractor, graph and the retrieval-only run |
+  | 18:44 | `afadb04` | spend guard, Haiku edges, decision harness, post-hoc BM25 sized to `graph-llm` |
+  | 18:50 | `d577a8a` | scorer, and the SQL store check |
+
+  `428485b` adds the run records under `eval/graph/round3/`:
+  - the fixture (sha256 `fecae73d…dc7e`);
+  - the retrieval-only results;
+  - both edge builds, including the discarded first one;
+  - the decisions, and the test-run console;
+  - the store check;
+  - the round's spend ledger.
+
+### Hypotheses and set
+
+- **H1, retrieval.** On held-out positives, `graph` puts the complete evidence chain in context more often than `base` and `bm25`.
+- **H2, decision.** With `graph`, the model wrongly clears fewer positives, without more false flags.
+- **Stress set** (`scripts/graph3/fixture.ts`; seed 20261210; as of 2026-11-30).
+  - **Size.** 15 kinds × 6 cases = 90 cases. 268 registry organisations, 10 restricted-list entries, 221 ownership statements.
+  - **Kinds:**
+    - C1–C4: a competitor at 1, 2 and 3 hops, and under common control;
+    - R1–R3: a restricted party directly, indirectly, and in aggregate. The aggregate case uses FIRM-KYC 3.1, a 50% rule written for the set;
+    - D1–D7, decoys: divested, minority, a look-alike name, another issuer's competitor, under 50%, a pending acquisition, delisted;
+    - N: clean.
+  - **Split.** 2 dev and 4 test per kind: 30 dev cases and 60 test cases. Test has 28 positives and 32 clean or decoy cases.
+  - **Phrasing.** Ownership statements come from two phrase pools. The code extractor was written against the dev pool only. Test cases draw each statement from the held-out pool with p = 0.5.
+- **Arms:**
+
+  | Arm | Context |
+  |---|---|
+  | `base` | B's transferee context today: the deal, the buyer's record, B's own T9 plan query over the issuer policy (top 4, `src/prototypes/proto-b/plan.ts`), and rule 3.1 |
+  | `bm25` | base, plus as many registry and list units as `graph` adds, chosen by FTS5 BM25 on the buyer's name and affiliation |
+  | `graph` | base, plus the units on the deciding path. The path search follows control edges up to 4 hops each way and runs the 50% fixpoint. With no path, it adds the buyer's 2-hop owners. It also adds one code-written path line |
+  | `graph-llm` | the same graph, with edges proposed by Claude Haiku 5.5. An edge is kept only if its quote passes the shared verifier's `quoteProblems` against its record and both names resolve |
+  | `graph-detector` | the graph's verdict alone, with no model |
+
+- **Decision run.**
+  - B's model and effort: `claude-sonnet-5-5`, effort medium, `max_tokens` 6,000.
+  - One call per case and arm, with one tool, `record_decision`.
+  - Scored with the shared verifier's quote check and the METRICS.md measures on the slice, plus false-clear rate and citation precision.
+  - Paired test: exact two-sided McNemar, α = 0.05.
+- **Adopt rule.**
+  - On test, `graph` must show fewer false clears than `bm25`, no more false flags, and a significant correctness difference against `bm25`.
+  - Better but not significant would mean: collect real ownership data first.
+  - Store: a D1 link table, unless the queries need more than a 4-hop recursive CTE or the fixpoint cannot run in SQL.
+- **Cap.** $4.00 for the round.
+
+**Departures from the pre-registration, all disclosed.**
+1. **A post-hoc arm, `bm25-llmk`.** It is BM25 sized to `graph-llm`'s unit count, which is 3.55 units a case against 2.32 for `graph`. It was added after the retrieval-only results and before any test decision. It is reported, but it is not part of the adopt rule.
+2. **A fix to the edge builder.** The first Haiku build wrote bare record ids (`ORG-012` for `org:ORG-012`) on 188 of 284 edges, and the batch check dropped them. The id matching was fixed and the build re-run. The first build's edges were never used for a result. They are kept as `llm-edges.run1-iddrop.json`, and their $0.022 is in the ledger.
+3. **The smoke run used all four pre-registered arms** on 3 dev cases. The pre-registration says "3-case dev smoke run" and does not name the arms.
+
+### Results: retrieval only ($0, all cases)
+
+- **Code extractor** (dev pool): 199 edges, none rejected by the quote check. **86 statement lines were not parsed.** By design, those are the held-out phrasings.
+- **Haiku edges:** 284 proposed and **284 kept**. None failed the quote check, none had an unresolved name, none had a bad kind. Both builds together took 36 calls and cost $0.0441.
+
+**Chain complete** means every gold unit is in context. On the 28 test positives:
+
+| Arm | C1 | C2 | C3 | C4 | R1 | R2 | R3 | Total | Units added (mean) | Chars (mean) | Query ms p50 / p95 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| base | 4/4 | 0/4 | 0/4 | 0/4 | 0/4 | 0/4 | 0/4 | **4/28** | 0 | 1,885 | 0.14 / 0.24 |
+| bm25 | 4/4 | 3/4 | 0/4 | 0/4 | 1/4 | 0/4 | 0/4 | **8/28** | 2.32 | 2,461 | 0.80 / 1.24 |
+| bm25-2r | 4/4 | 2/4 | 0/4 | 0/4 | 1/4 | 0/4 | 0/4 | 7/28 | 2.32 | 2,500 | 1.14 / 1.82 |
+| graph | 4/4 | 3/4 | 1/4 | 1/4 | 3/4 | 1/4 | 1/4 | **14/28** | 2.32 | 2,721 | 0.52 / 0.88 |
+| graph-llm | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | **28/28** | 3.55 | 2,983 | 1.14 / 1.41 |
+| bm25-llmk (post hoc) | 4/4 | 4/4 | 0/4 | 0/4 | 1/4 | 0/4 | 0/4 | 9/28 | 3.55 | 2,766 | — |
+
+- **Clearing evidence on the 28 test decoys** was in context for: base 8, bm25 22, graph 24, graph-llm 28, bm25-llmk 24.
+- **D7, delisted, is the hard decoy.** Its clearing evidence was found by bm25 0 of 4 times, by graph 2 of 4, and by graph-llm 4 of 4.
+- **Paired chain-complete counts** (exact McNemar; descriptive only, since the pre-registered test is on decisions):
+
+  | Comparison | Only the first arm complete | Only the second | p |
+  |---|---|---|---|
+  | graph vs bm25 | 6 | 0 | 0.031 |
+  | graph vs base | 10 | 0 | 0.002 |
+  | graph-llm vs bm25-llmk | 19 | 0 | < 0.001 |
+  | graph-llm vs graph | 14 | 0 | < 0.001 |
+
+- **H1 holds on retrieval.** The code graph helps only where its extractor parses the statement. On the held-out phrasings it fails toward "no path".
+- **The graph-detector alone** (no model):
+  - with code edges: 12 of 28 positives found, **16 false clears**, 0 false flags on the 32 clean cases. On dev it looked perfect (14 of 14), because the regex extractor misses exactly the held-out phrasings.
+  - with Haiku edges: **28 of 28 found, 0 false clears, 0 false flags**.
+
+### Results: decisions on the held-out test half (60 cases × 5 arms, 300 calls)
+
+Every call returned a decision: none needed the nudge, and none ended without a decision. Each positive weighs 3 (critical).
+
+| Measure | base | bm25 | **graph** | graph-llm | bm25-llmk (post hoc) |
+|---|---|---|---|---|---|
+| Matched (recall) | 4 of 28 | 8 of 28 | **14 of 28** | **27 of 28** | 9 of 28 |
+| **False clears** (positives judged clean) | 24 of 28 (86%) | 20 of 28 (71%) | **14 of 28 (50%)** | **1 of 28 (4%)** | 19 of 28 (68%) |
+| False flags (clean or decoy flagged, or unsupported) | 0 | 0 | 0 | 0 | 0 |
+| Net score | 14.3% | 28.6% | 50.0% | 96.4% | 32.1% |
+| Precision | 4 of 4 | 8 of 8 | 14 of 14 | 27 of 27 | 9 of 9 |
+| Evidence validity (verbatim, in scope, an entity source) | 4 of 4 | 8 of 8 | 14 of 14 | 27 of 27 | 9 of 9 |
+| Citation accuracy (gold section, verbatim) | 4 of 28 | 8 of 28 | 14 of 28 | 27 of 28 | 9 of 28 |
+| Citation precision (gold over all citations) | 4 of 4 | 8 of 8 | 15 of 15 | 28 of 28 | 9 of 9 |
+| Correct, all 60 | 36 | 40 | 46 | 59 | 41 |
+| Cost per case | $0.0071 | $0.0082 | $0.0086 | $0.0095 | $0.0085 |
+| Latency per call, p50 / p95 | 2.65 / 3.52 s | 2.83 / 4.02 s | 2.86 / 4.46 s | 2.91 / 6.04 s | 2.63 / 4.19 s |
+
+Correct cases by kind, of 4 each. Every arm got all 32 decoy and clean cases right.
+
+| Arm | C1 | C2 | C3 | C4 | R1 | R2 | R3 |
+|---|---|---|---|---|---|---|---|
+| base | 4 | 0 | 0 | 0 | 0 | 0 | 0 |
+| bm25 | 4 | 3 | 0 | 0 | 1 | 0 | 0 |
+| graph | 4 | 3 | 1 | 1 | 3 | 1 | 1 |
+| graph-llm | 4 | 4 | 4 | 4 | 4 | 3 | 4 |
+
+**Paired tests.** These are exact two-sided McNemar tests on per-case correctness. Every discordant pair went one way, so on this set the false-clear test gives the same numbers.
+
+| Comparison | Only the first right | Only the second right | p |
+|---|---|---|---|
+| **graph vs bm25** (pre-registered) | 6 | 0 | **0.031** |
+| **graph vs base** (pre-registered) | 10 | 0 | **0.002** |
+| graph-llm vs bm25 | 19 | 0 | < 0.001 |
+| graph-llm vs bm25-llmk (same size, post hoc) | 18 | 0 | < 0.001 |
+| graph-llm vs graph | 13 | 0 | < 0.001 |
+| bm25 vs base | 4 | 0 | 0.125 |
+
+Both pre-registered tests also survive a Holm correction across the pair: 0.002 × 2 = 0.004, and 0.031.
+
+**What the model did with the graph.**
+- **It followed the code-written path line almost every time.** Its verdict matched the graph-detector's on 58 of 60 cases with code edges, and on 59 of 60 with Haiku edges.
+- **The 2 departures with code edges were both right** (R3-007 and R3-009). The context held the full chain, but the path line said "no path", because the extractor missed a held-out phrasing.
+- **The 1 departure with Haiku edges** (R3-035) turns on wording. The registry says "56 percent of the **voting units**", and the model held that FIRM-KYC 3.1 counts **equity**. That is a fair reading: the generator's test pool used "voting units" for an equity holding. So this miss is a label ambiguity in the stress set, not clearly a model error.
+- **On this set, the decision comes from the quality of the edges, not from the model's reasoning.** The detector alone, with Haiku edges, scored 28 of 28 with 0 false flags.
+
+**Against the adopt rule.** `graph` against `bm25`:
+- fewer false clears: 14 against 20;
+- no more false flags: 0 against 0;
+- a significant correctness difference: p = 0.031.
+
+All three conditions are met. H1 and H2 hold on the stress set.
+
+### Latency, store and cost
+
+- **Graph query in process.** 0.52 / 0.88 ms (p50 / p95) with code edges, and 1.14 / 1.41 ms with Haiku edges.
+- **The same queries in SQL on a link table** (`scripts/graph3/store-check.ts`, `eval/graph/round3/store-check.json`):
+  - The verdicts agree with the in-code graph on 90 of 90 cases, for both edge sets.
+  - The 6.2 check is one recursive CTE, 4 hops each way.
+  - The 50% rule is an `INSERT … SELECT … GROUP BY … HAVING SUM(equity) >= 50`, repeated until it adds no row (at most 2 rounds here). SQLite forbids aggregates inside a recursive CTE, so the loop is in code and each step is SQL.
+  - 0.11 to 0.15 ms p50.
+- **Model latency.** p50 barely moves: 2.65 s for base, 2.86 s for graph. p95 rises by 0.9 s with graph and by 2.5 s with graph-llm, from the longer context.
+- **Model cost.** Over base, graph adds $0.0016 a case and graph-llm adds $0.0025, on this slice. B's whole review costs $0.058 a deal, so this is under 5%.
+- **Edge build.** $0.044 for 245 records, about $0.0002 a record. It is paid once per registry change, not once per review.
+- **Round spend: $2.6554 of the $4.00 cap, in 348 calls** (`eval/graph/round3/ledger.jsonl`):
+
+  | Step | Calls | Cost |
+  |---|---|---|
+  | Haiku edges, both builds | 36 | $0.0441 |
+  | Dev smoke run | 12 | $0.0984 |
+  | Test decision run | 300 | $2.5129 |
+
+  The guard never fired, and the retrieval-only work cost $0. Round 3 ran before the shared spend ledger existed (`docs/deploy.md`, "Spend ledger"), so its spend is in its own round ledger only. The round 3 scripts now reserve in the shared ledger as well.
+
+### Limits
+
+- **The set is synthetic, and one author wrote all of it in one session:**
+  - the generator, both phrase pools and the labels;
+  - the extractor, the Haiku edge prompt and the harness.
+
+  The test pool was held out from the extractor's rules, not from its author.
+- **The Haiku prompt is the weakest point.** Its kind definitions ("100%, all units, sole member", "passive or non-voting stake") were written by someone who knew both pools. So the 284-of-284 edge yield overstates what model-built edges would do on real registry text.
+- **The base rate is set for statistical power, not realism.** The set has 28 positives in 60 test cases. The frozen world has 1 such deal in 40, and B already catches it.
+- **This is a slice harness, not B's full loop.** Each case gets one call with a fixed context and no tools. In the full loop, B could search more and might close part of the bm25 gap. There is one run per arm, so there is no pass^k.
+- **There are no false flags anywhere.** So the "no more false flags" half of H2 passed without stress. The decoys did not tempt the model, even when the graph's two-hop neighbourhood showed minority, divested or pending edges.
+- **One label is ambiguous** (R3-035: voting units against equity).
+- **Prior deals are not linked.** Quoting another deal breaks S2.
+
+### Recommendation
+
+- **Adopt the design. Do not build it into B now, and do not touch the demo.** The adopt rule is met, but only on synthetic data. The frozen world has one such chain, and B already catches it. A production entity graph first needs a real ownership and restricted-party source: the firm's KYC or beneficial-ownership data, or a sanctions-and-ownership vendor feed.
+- **How to build it, once that data exists:**
+  - **A deterministic code check in B's plan for T9.** Extend the T9 facts in `src/prototypes/proto-b/plan.ts` with the path line and the path's registry units. The model verifies and cites; it does not search for the path.
+  - **Edges built by code where the source is structured.** Where the source is prose, use model-built edges, kept only if `quoteProblems` passes and both names resolve.
+  - **Registry and list records become global sources.** That means an S2 scope change in `src/obs/permissions.ts` and new T9 evidence kinds in `src/findings/evidence.ts`.
+- **Store: a link table in D1.** Neither store condition of the pre-registration applies: the queries fit a 4-hop recursive CTE, and the fixpoint runs in SQL with a loop in code. No graph database is needed, and LadybugDB cannot run in Workers anyway (round 2).
+- **Effort.** M for the check and the link table. L with ingestion of the ownership data.
+- **What to measure first on real data:**
+  - false clears on positives the analysts know;
+  - edge yield and quote-reject rate on real registry text;
+  - the p95 latency added.
+
 ## Hypothesis: which store fits which scale and complexity
 
 The options are:
@@ -399,8 +610,18 @@ CLARITY_ENV_FILE=/path/anthropic.env npx tsx scripts/graph/build-rights.ts --max
 npx tsx scripts/graph/graph-eval-r2.ts --half tune  # tune only, written to CLARITY_GRAPH_DIR
 npx tsx scripts/graph/graph-eval-r2.ts              # eval/graph/graph-retrieval-r2.json
 CLARITY_ENV_FILE=/path/anthropic.env npx tsx scripts/graph/graph-cite-r2.ts --max-total-usd 2
+# round 3 (R3_DIR outside the repo; eval/graph/round3/ holds the committed records)
+R3_DIR=/path/outside/repo npx tsx scripts/graph3/fixture.ts            # the stress set, $0
+R3_DIR=... npx tsx scripts/graph3/retrieval.ts [--llm-edges]           # retrieval only, $0
+R3_DIR=... CLARITY_ENV_FILE=/path/anthropic.env npx tsx scripts/graph3/edges-llm.ts   # Haiku edges, paid
+R3_DIR=... CLARITY_ENV_FILE=/path/anthropic.env npx tsx scripts/graph3/decide.ts --split test --arms base,bm25,graph,graph-llm,bm25-llmk   # paid
+R3_DIR=... npx tsx scripts/graph3/analyze.ts --split test               # scores the decisions, $0
+R3_DIR=... npx tsx scripts/graph3/store-check.ts                       # the SQL link-table check, $0
+npx vitest run test/graph3-spend.test.ts
 ```
+
+To re-score without a model call, copy `eval/graph/round3/` to a directory outside the repo and point `R3_DIR` at it. The paid scripts reserve in the shared spend ledger too (`docs/deploy.md`), so they need the local D1 migrated.
 
 The committed citation run (eval/graph/graph-cite-r2.json) used the earlier, broken guard. The stricter guard now prices each arm at 5 turns × 8,000 output tokens, about $0.47 per arm on Sonnet 5.5 with six 2,500-character sections (the longest section in the 31 agreements is 2,500 characters), so about $0.94 per pair. A rerun with `--max-total-usd 2` therefore stops after about 14 of the 41 pairs, not halfway. A full 41-pair rerun needs about `--max-total-usd 3`. Derivation: the guard's binding check is the last pair, where the spend logged before it is the $0.24 rights build plus $1.72 for the first 40 pairs (the $1.77 total less the last pair's $0.05), $1.96 in all. Add that pair's worst case of up to $0.94 and you get $2.90. Without the rights build on the same ledger, about $2.70 is enough. A run that stops early writes `eval/graph/graph-cite-r2.partial.json` and never overwrites the committed file.
 
-Spend: round 1 $0 (no model calls). Round 2 $2.0133 against a $2 cap (Haiku rights layer $0.24, tune citation run $1.77); entry 4 explains the $0.013 overrun.
+Spend: round 1 $0 (no model calls). Round 2 $2.0133 against a $2 cap (Haiku rights layer $0.24, tune citation run $1.77); entry 4 explains the $0.013 overrun. Round 3 $2.6554 against a $4 cap (entry 5).
