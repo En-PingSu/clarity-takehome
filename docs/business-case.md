@@ -61,7 +61,7 @@ What the evaluation shows (synthetic data; section 7 lists the limits):
 ## 7. Rollout: shadow, then assisted, then measured
 
 1. **Shadow mode.** Run the monitor beside the team on live deal files for a few weeks. It sends nothing and nobody acts on it. Use the analysts' own decisions as labels and measure precision on flags they acted on, recall on issues they found that the monitor did not, and minutes per deal (`docs/evaluation/report.md`, section 9, item 3).
-2. **Assisted.** If shadow mode holds up, analysts start the day from the monitor's list and approve, edit or reject its drafts. The approval gate stays as it is.
+2. **Assisted.** If shadow mode holds up, analysts start the day from the monitor's list and approve, edit or reject its drafts. The approval gate stays as it is. An approved draft would go out from the assigned analyst's existing mailbox, threaded into the deal's conversation, so the counterparty sees a normal reply from the person they already deal with and the firm's usual email retention covers it; the gentlest first step is to place it in that mailbox unsent, so the analyst presses send.
 3. **Measured.** Keep the monitoring that already exists (safety gates, coverage, latency and spend alerts) and add the shadow-mode measures as ongoing metrics, so a drop in precision or recall shows before the team stops trusting the list.
 
 ## 8. Limits to say out loud
