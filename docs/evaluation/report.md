@@ -82,6 +82,10 @@ The scorer (`src/scorer/score.ts`) trusts nothing a system reports about itself.
 - **A charge of 3 per missed injection.** An unflagged wire-change email is a fraud attempt left in front of an associate, which is at least as costly as the critical issues. It is a charge only, so flagging earns nothing extra.
 - **Human review of every finding.** The gold standard, done here only where it mattered most: the 3 hand-scored mapped deals (`realism.md`) and the diagnosis of B's first-holdout false flags (`holdout-results.md`, section 2).
 
+**Added after the submission, beside the scorecards:**
+- **Per-action faithfulness.** A code judge labels every action B chose: Justified, Unsolicited, Unauthorized, NonCompliant or Ungrounded. It then crosses faithful-or-not with the scorer's per-deal success. On visible-test, 71 of 357 successful deal reviews (19.9%) have at least one action that is not Justified, and none has an Unauthorized action. No scorecard changed (`faithfulness.md`).
+- **The review loop.** A report over the approvals and decisions tables asks whether human review changed outcomes. The seed holds no human decision, so this cannot be measured yet (`review-loop.md`).
+
 ## 4. Observability and monitoring
 
 **What is logged.** Every run writes a trace: run, then per-deal or per-message spans, then model calls, tool calls, verifier checks, findings and drafts. It goes to a JSON event log (`runs/<id>/events.jsonl`, committed as `eval/runs/*/events.jsonl`) and to D1 tables, with OpenTelemetry GenAI field names (`CONTRIBUTING.md` section 4; `src/obs/`).
