@@ -5,7 +5,7 @@
  * isolation: a sandbox run leaves the main database, and every page that reads it, unchanged.
  * Model calls go to scripted mock clients; node:sqlite stands in for both D1 databases.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type Anthropic from "@anthropic-ai/sdk";
 import { dailyCount } from "../src/obs/budget.js";
 import { ledgerSpendSince, recordSpend } from "../src/obs/spend-ledger.js";
@@ -514,8 +514,19 @@ describe("sandbox run: the gate", () => {
     const { main, sbx, env, cookie } = await setup({ MONTHLY_SPEND_CAP_USD: "25" });
     await sbx.exec("CREATE TRIGGER fail_deal_insert BEFORE INSERT ON sandbox_deals BEGIN SELECT RAISE(ABORT, 'disk full'); END;");
     let d = depsFor(sbx);
-    const failed = await handle(post("/sandbox/run", runFields("4"), cookie), env, d.deps).catch((e: Error) => e);
-    expect(failed instanceof Response ? failed.status : 500).toBe(500);
+    const logged = vi.spyOn(console, "log").mockImplementation(() => {});
+    let failed: Response;
+    let lines: unknown[][];
+    try {
+      failed = await handle(post("/sandbox/run", runFields("4"), cookie), env, d.deps);
+    } finally {
+      lines = [...logged.mock.calls];
+      logged.mockRestore();
+    }
+    expect(failed.status).toBe(500);
+    // The 500 came from the insert trigger, not from an earlier step of the gate.
+    const errors = lines.map((c) => JSON.parse(String(c[0])) as { level?: string; path?: string; error?: string }).filter((l) => l.level === "error");
+    expect(errors).toEqual([expect.objectContaining({ path: "/sandbox/run", error: expect.stringMatching(/disk full/) })]);
     expect(d.calls.model).toEqual([]);
     // Nothing was spent, so nothing stays reserved (the fifth review saw $0.25 left open).
     expect(await ledgerSpendSince(main, "2000-01-01T00:00:00.000Z")).toBe(0);
