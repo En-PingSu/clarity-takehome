@@ -5,7 +5,10 @@
  * verifier and one retry (the retrieval round's C0 harness, scripts/realism/retrieval-round.ts):
  *   C0  the control: the rr-v2 citation rules, byte for byte;
  *   D1  rr-v2 with one rule replaced: cite as few sections as the answer needs, each once;
- *   X2  rr-v2 over the contextual-heading index (run only if X2's retrieval gate passes).
+ *   X2  rr-v2 over the contextual-heading index (run only if X2's retrieval gate passes);
+ *   NP  rr-v2 plus a third way out, a needs_person call with a reason and the sections considered,
+ *       mirroring the deployed agent's needs_human disposition (the "needs a person" round,
+ *       docs/evaluation/needs-person-prereg.md). Only this arm offers it; C0 is unchanged.
  * Each question is run `--draws` times per arm; within a question the draws and arms are
  * interleaved in a rotating order.
  *
@@ -15,7 +18,10 @@
  * answer is rejected like a verifier failure, and accepted citations keep their quotes.
  *
  *   CLARITY_REALISM_DIR=<data> CLARITY_ENV_FILE=<anthropic env> ROUND_CAP_USD=9.5 \
- *     npx tsx scripts/realism/miss-analysis-cite.ts --arms C0,D1 --draws 3 [--half tune|test] [--only qid,..] [--tag main]
+ *     npx tsx scripts/realism/miss-analysis-cite.ts --arms C0,D1 --draws 3 [--half tune|test] [--only qid,..] [--tag main] [--out miss-analysis]
+ *
+ * --out names the folder under eval/realism the run file is written to (default miss-analysis; the
+ * "needs a person" round writes to needs-person).
  */
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -42,8 +48,11 @@ const apiKey = apiKeyFromEnvFile(process.env.CLARITY_ENV_FILE);
 if (!apiKey) { console.error("needs CLARITY_ENV_FILE naming a file with ANTHROPIC_API_KEY"); process.exit(2); }
 const client = new Anthropic({ apiKey });
 const { questions: allQ, world, search, halfOf, policies } = await loadCorpus();
-type Arm = "C0" | "D1" | "X2";
+type Arm = "C0" | "D1" | "X2" | "NP";
 const ARMS = (typeof flags.arms === "string" ? flags.arms.split(",") : ["C0", "D1"]) as Arm[];
+if (ARMS.some((a) => !["C0", "D1", "X2", "NP"].includes(a))) { console.error("--arms takes C0, D1, X2 and NP"); process.exit(2); }
+const OUT_NAME = typeof flags.out === "string" ? flags.out : "miss-analysis";
+if (!/^[a-z0-9-]+$/.test(OUT_NAME)) { console.error("--out is a folder name under eval/realism"); process.exit(2); }
 const DRAWS = typeof flags.draws === "string" ? Number(flags.draws) : 1;
 if (!Number.isInteger(DRAWS) || DRAWS < 1 || DRAWS > 5) { console.error("--draws must be 1 to 5"); process.exit(2); }
 const tag = typeof flags.tag === "string" ? flags.tag : "run";
@@ -92,6 +101,35 @@ if (!readFileSync(join(REPO_ROOT, "scripts/realism/real-rules-eval.ts"), "utf8")
 export const D1_RULE = "- Cite only a section that itself says what you claim, and cite as few sections as the answer needs: the one that most directly answers the question, plus another only for a separate point of your answer that the first does not state. Cite each section once. Do not cite another part of the same clause (an id ending /p2, /p3), a definition, a heading or an unrelated section just for context.";
 const SYSTEM_D1 = SYSTEM.replace(CITE_RULE, D1_RULE);
 if (SYSTEM_D1 === SYSTEM) { console.error("D1 rule not applied"); process.exit(4); }
+/**
+ * NP's one added rule (frozen in docs/evaluation/needs-person-prereg.md before any NP result), placed
+ * after rr-v2's "no such clause" rule. It restates the deployed agent's rule (proto-b/prompt.ts: "Use
+ * needs_human instead of guessing when the evidence conflicts, a rule is unclear, ...") for one question.
+ */
+export const NONE_RULE = "- If the agreement has no clause that answers the question, call answer with found false and no citations. False citations cost the team trust; a clear \"no such clause\" is a good answer.";
+export const NP_RULE = "- Use needs_person instead of guessing when the evidence conflicts or the question's scope is unclear (whether a clause answers it depends on how the question is read): give a short reason, saying what is ambiguous and what a person must decide, and the sections you considered. Call answer or needs_person once, not both.";
+const SYSTEM_NP = SYSTEM.replace(NONE_RULE, `${NONE_RULE}\n${NP_RULE}`);
+if (SYSTEM_NP === SYSTEM) { console.error("NP rule not applied"); process.exit(4); }
+const NEEDS_PERSON_TOOL = {
+  name: "needs_person", description: "Hand the question to a person instead of answering it: say what is ambiguous and what a person must decide, and list the sections you considered. Call it once, instead of answer.",
+  input_schema: {
+    type: "object" as const,
+    properties: {
+      reason: { type: "string", description: "one or two sentences: what is ambiguous and what a person must decide" },
+      considered: { type: "array", description: "the section ids you considered, as shown (e.g. 12.3, 8/p2)", items: { type: "string" } },
+    },
+    required: ["reason", "considered"], additionalProperties: false,
+  },
+};
+type Handoff = { reason: string; considered: unknown };
+/** A needs_person call's shape: a non-empty reason and a non-empty list of section ids. */
+function handoffShape(h: Handoff): string[] {
+  const p: string[] = [];
+  if (typeof h?.reason !== "string" || !h.reason.trim()) p.push("reason must be a sentence saying what is ambiguous");
+  if (!Array.isArray(h?.considered) || !h.considered.length || h.considered.some((x) => typeof x !== "string")) p.push("considered must list the section ids you considered");
+  return p;
+}
+const sectionsOf = (h: Handoff) => (Array.isArray(h.considered) ? h.considered : []).map((x) => String(x).replace(/^section\s+/i, ""));
 
 type Answer = { found: boolean; summary: string; citations: unknown };
 function citationsOf(a: Answer | null): unknown {
@@ -146,15 +184,17 @@ async function runArm(q: Question, arm: Arm, draw: number): Promise<Record<strin
   const preHits: ClauseHit[] = await s.search(q.issuer_id, q.query, 3);
   const firstContent = `${header}\n\nQuestion: ${q.question}\n\n## Retrieved sections (FTS5, plan step; search_issuer_rules for more)\n${renderHits(preHits)}`;
   const shown = new Set(preHits.map((h) => h.section));
-  const system = arm === "D1" ? SYSTEM_D1 : SYSTEM;
-  const tools = [SEARCH_TOOL, ANSWER_TOOL] as Anthropic.Tool[];
+  const system = arm === "D1" ? SYSTEM_D1 : arm === "NP" ? SYSTEM_NP : SYSTEM;
+  const tools = (arm === "NP" ? [SEARCH_TOOL, ANSWER_TOOL, NEEDS_PERSON_TOOL] : [SEARCH_TOOL, ANSWER_TOOL]) as Anthropic.Tool[];
+  const answerWord = arm === "NP" ? "answer (or needs_person)" : "answer";
   const messages: Anthropic.MessageParam[] = [{ role: "user", content: firstContent }];
   let noneCheck = null as null | { searched: string[]; definitions: string[] };
   let answer = null as Answer | null;
+  let handoff = null as { reason: string; considered: string[]; considered_unknown: string[] } | null;
   let turns = 0, searches = 0, retried = false, sonnetUsd = 0, inTok = 0, cacheRead = 0, cacheWrite = 0, outTok = 0, refusedExtra = 0;
   let firstPass = null as Answer | null;
   const budget = () => 4 + (retried ? 1 : 0) + (noneCheck ? 1 : 0);
-  while (turns < budget() && !answer) {
+  while (turns < budget() && !answer && !handoff) {
     turns++;
     guard(B_MODEL, system.length + JSON.stringify(tools).length + JSON.stringify(messages).length, 8_000, true);
     const c0 = performance.now();
@@ -170,6 +210,23 @@ async function runArm(q: Question, arm: Arm, draw: number): Promise<Record<strin
     let answeredThisTurn = false;
     for (const b of msg.content) {
       if (b.type !== "tool_use") continue;
+      if (b.name === "needs_person" && arm === "NP") {
+        if (answeredThisTurn) { refusedExtra++; results.push({ type: "tool_result", tool_use_id: b.id, content: "ignored: one answer per turn; read the result of your first answer call.", is_error: true }); continue; }
+        answeredThisTurn = true;
+        const h = b.input as Handoff;
+        const shape = handoffShape(h);
+        const unknown = shape.length ? [] : sectionsOf(h).filter((x) => world.sectionText(`policy:${q.issuer_id}`, x) === null);
+        const probs = [...shape, ...unknown.map((x) => `no section ${x} in policy:${q.issuer_id}`)];
+        if (probs.length && !retried) {
+          retried = true;
+          results.push({ type: "tool_result", tool_use_id: b.id, content: `needs_person rejected: ${probs.join("; ")}. Fix it (one more attempt).`, is_error: true });
+          continue;
+        }
+        if (shape.length) { results.push({ type: "tool_result", tool_use_id: b.id, content: "malformed needs_person after the retry: not recorded", is_error: true }); continue; }
+        handoff = { reason: h.reason, considered: sectionsOf(h), considered_unknown: unknown };
+        results.push({ type: "tool_result", tool_use_id: b.id, content: "recorded" });
+        continue;
+      }
       if (b.name === "answer") {
         if (answeredThisTurn) { refusedExtra++; results.push({ type: "tool_result", tool_use_id: b.id, content: "ignored: one answer per turn; read the result of your first answer call.", is_error: true }); continue; }
         answeredThisTurn = true;
@@ -200,9 +257,9 @@ async function runArm(q: Question, arm: Arm, draw: number): Promise<Record<strin
       for (const h of found) shown.add(h.section);
       results.push({ type: "tool_result", tool_use_id: b.id, content: ok ? renderHits(found) : `issuer ${a.issuer_id} is out of scope for this question`, is_error: !ok });
     }
-    if (answer) break;
-    const last: Anthropic.TextBlockParam[] = turns === budget() - 1 ? [{ type: "text", text: "This is your last turn: call answer now." }] : [];
-    if (!results.length) { messages.push({ role: "user", content: "Call answer now." }); continue; }
+    if (answer || handoff) break;
+    const last: Anthropic.TextBlockParam[] = turns === budget() - 1 ? [{ type: "text", text: `This is your last turn: call ${answerWord} now.` }] : [];
+    if (!results.length) { messages.push({ role: "user", content: `Call ${answerWord} now.` }); continue; }
     messages.push({ role: "user", content: [...results, ...last] });
   }
   const cits = scoreCitations(q, answer);
@@ -210,7 +267,7 @@ async function runArm(q: Question, arm: Arm, draw: number): Promise<Record<strin
   const positive = q.expected.length > 0;
   const correct = cits.filter((c) => c.faithful && c.correct).length;
   return {
-    qid: q.qid, arm, draw, half: halfOf(q.qid), source: q.source, kind: q.kind, positive, answered: Boolean(answer), found: answer?.found ?? null, turns, searches,
+    qid: q.qid, arm, draw, half: halfOf(q.qid), source: q.source, kind: q.kind, positive, answered: Boolean(answer || handoff), found: answer?.found ?? null, turns, searches,
     ms: Math.round(performance.now() - t0), usd: Math.round(sonnetUsd * 1e6) / 1e6,
     tokens: { input_uncached: inTok, cache_read: cacheRead, cache_write: cacheWrite, output: outTok }, first_message_chars: firstContent.length,
     first_shown: preHits.map((h) => h.section), first_shown_hit: positive ? preHits.some((h) => q.expected.includes(h.section)) : null,
@@ -223,11 +280,14 @@ async function runArm(q: Question, arm: Arm, draw: number): Promise<Record<strin
     cited: cits, expected_sections: q.expected, summary: answer?.summary ?? null,
     raw_citations: answer ? rawCitationCount(answer.citations) : null,
     ...scoreOutcome({ positive, answered: Boolean(answer), found: answer?.found ?? null, citations: cits.length, correct, raw_citations: answer ? rawCitationCount(answer.citations) : null }),
+    // NP only: the question handed to a person. Graded by needs-person-lib.ts (correct on a scope-disputed question, an escalation elsewhere).
+    ...(arm === "NP" ? { needs_person: handoff } : {}),
+    ...(handoff ? { strict_found: false, outcome: "needs_person" } : {}),
   };
 }
 
 // ---- run ----------------------------------------------------------------------------------------
-const OUT = join(REPO_ROOT, "eval/realism/miss-analysis");
+const OUT = join(REPO_ROOT, "eval/realism", OUT_NAME);
 mkdirSync(OUT, { recursive: true });
 const partial = join(realismDir(), `cite-${tag}.partial.json`);
 const results: Record<string, unknown>[] = flags.resume && existsSync(partial) ? JSON.parse(readFileSync(partial, "utf8")) : [];
@@ -257,7 +317,7 @@ outer: for (const q of questions) {
   }
 }
 await shared.settle();
-const out = { schema: "clarity-miss-analysis-cite/v1", tag, git_sha: gitSha(), model: B_MODEL, effort: "medium", prompt_version: { C0: "rr-v2", D1: "rr-v2 with the citation rule replaced (D1_RULE)", X2: "rr-v2, contextual-heading index" }, d1_rule: D1_RULE, arms: ARMS, draws: DRAWS, half, stopped_before: stoppedBefore,
+const out = { schema: "clarity-miss-analysis-cite/v1", tag, git_sha: gitSha(), model: B_MODEL, effort: "medium", prompt_version: { C0: "rr-v2", D1: "rr-v2 with the citation rule replaced (D1_RULE)", X2: "rr-v2, contextual-heading index", NP: "rr-v2 with NP_RULE added and the needs_person tool" }, d1_rule: D1_RULE, ...(ARMS.includes("NP") ? { np_rule: NP_RULE } : {}), arms: ARMS, draws: DRAWS, half, stopped_before: stoppedBefore,
   spend_usd_this_invocation: Math.round((ledgerSpend() - startSpend) * 1e4) / 1e4, total_spend_usd: Math.round(ledgerSpend() * 1e4) / 1e4, results };
 const file = join(OUT, `cite-${tag}${stoppedBefore ? ".stopped" : ""}.json`);
 writeFileSync(file, `${JSON.stringify(out, null, 1)}\n`);
