@@ -22,7 +22,8 @@
  * The generator sees only the policies: never deals, answer keys or test sets.
  * Output: data/reflections/<version>/reflections.json (reflections with source clause ids,
  * counts and cost). The build reserves --max-usd in the shared spend ledger (scripts/lib/spend-ledger.ts)
- * before its first call and settles it at its real cost at the end.
+ * before its first call and settles it at the end at its real cost plus unknown spend and the
+ * estimates of any calls still in flight, since those may have been billed.
  */
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
