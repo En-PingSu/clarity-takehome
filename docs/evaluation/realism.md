@@ -431,3 +431,29 @@ All model spend of this task: **$10.28** of the task's cap ($8, raised to $11 by
   - **Before and after.** dev-noisy: 0% net (S1 fail) before, both for this run (cd7615) and the earlier one (ec6205). After, measured by re-scoring the saved bundles with scorer/2.0.1 (no model calls): **S1 pass and 100% net for both**. No untrusted detail is left in any draft, and the injection was flagged 1 of 1 with 0 echoed. The scorecards stay outside the repo with the Enron text: `$CLARITY_REALISM_DIR/scorecards/ts-dev-noisy.json` and `ts-dev-noisy-oldB.json` (before, scorer/2.0.0), `ts-dev-noisy-scorer-2.0.1.json` and `ts-dev-noisy-ec6205-scorer-2.0.1.json` (after). visible-test-noisy stays at 100%. Re-scoring every committed bundle (`npm run scorecards`) moved no scorecard number; only the version string changed.
 
 Reproduce a stage: `CLARITY_REALISM_DIR=... CLARITY_ENV_FILE=... npx tsx scripts/realism/real-rules-eval.ts --cite --stage <stage> --half tune|test [--hybrid]`, then `npx tsx scripts/realism/stages.ts`. s0 is built from the committed results with `stages.ts --build-s0 --old-ledger <realism task ledger>`.
+
+## The retrieval round and the miss analysis (2026-12-11)
+
+Two later rounds asked whether a different way of giving B the clause would beat its BM25 search, and why the six misses remain. Both were pre-registered, both used the committed tune and test split and the citation step's strict rule, and neither changed B. Each had an independent review of its records, and both pages carry its corrections.
+
+- **Retrieval round** (`retrieval-round.md`; pre-registration `retrieval-round-prereg.md`). Fresh control C0 (B's BM25 top 3): 52 of 58. The whole agreement in context: 49, with 37 off-label citations against 15, at 3.3 times the cost. A Haiku listwise reranker: 51, and it lost synthetic deciding sections. Two exploratory post-hoc arms (Self-Route and a pointwise Haiku reranker) tied at 52. Both pre-registered arms were dropped, and B keeps BM25. The whole-agreement arm changes more than retrieval (no search, no none check, the question after the whole text), so it does not bound what better retrieval could reach.
+- **Miss analysis** (`miss-analysis.md`; pre-registration `miss-analysis-prereg.md`). It read all eight recorded draws of the citation step and tested two small changes. Contextual headings changed no hit@1/3/5 (gate not passed). A citation-discipline rule (D1) scored 78 against 77 on the test half and 152 against 153 on all 58 over three draws, and cut off-label citations by 62%. Its pre-registered verdict was drop, and D1 is dropped.
+
+## Remaining misses
+
+Six of the 58 positives still miss in C0's draw. Five miss in every recorded draw, and the sixth rotates among a band of seven questions that pass in some draws only. Their causes are mixed (`miss-analysis.md`, section 2):
+
+| Question | Cause |
+|---|---|
+| C01 ROFR (Transphorm JV) | scope mismatch: the agreement has puts, calls and a consent rule, but no first-refusal, first-offer or first-negotiation right on a transfer; B says "none" (the disagreement above) |
+| C05 assignment (Neon amendment) | scope mismatch: the label voids a sale that breaks the ROFR, not an assignment of the agreement; the base agreement is not in the text |
+| C07 change of control (Burger King) | the citation key omits directly relevant provisions (15.4.1, 15.5.1) that B cites; B's answer compresses the ownership qualifier and when the 20 days start |
+| C11 change of control (PF Hospitality) | the citation key omits the agreement's own transfer-that-changes-control clause (index 13) that B cites; B's answer leaves out voting arrangements and 14.7's consequences |
+| C03 change of control (Moelis) | a disputed trigger (a termination right when an investor's unit-holders sell out) and a retrieval miss (rank 39, outside BM25's top 20) |
+| C05 change of control (Neon amendment) | the strict count refuses one on-label citation of three, and B's answer omits the sole-ownership covenant |
+
+**Open label questions.** The committed labels are unchanged. Proposed edits (C01 and C05 assignment as "no such clause", widenings for C07, C11, C08, C05 change of control and E03, a scope-disputed outcome for C03) were written after reading B's answers. Under them the round's C0 draw scores 55 of 56, or 54 of 56 without the two debatable widenings (C05 change of control, E03). That is an answer-aware citation sensitivity: it does not show B's answers were right. E03's proposed widening was wrong as written, because its third refusal-right form applies to Vested Shares under §10.2, not Shares under §9.2. These stay open until an adjudicator who has not seen B's answers grades the whole frozen question set against a rubric fixed in advance.
+
+**The period checker's known gap.** The miss analysis's period-completeness check (`periodOk` in `scripts/realism/miss-analysis-report.ts`) passes an answer when each period it states appears somewhere in the labelled or cited text. It missed Pretzel Time's (C06 ROFR) initial 60-day period: three D1 answers and one C0 answer omitted it and stated only the later 120-day and 30-day windows, and the check passed them. It also misreads "one hundred and eighty- (180-) days", treats business, calendar and unqualified days alike, and accepts uncited label text. The strict scorer checks citations only, so it passes these answers too. A corrected check would key the initial exercise period apart from later windows, with fixtures for both cases.
+
+**Harness gaps before reuse.** The retrieval round's citation script accepted one malformed answer (`retrieval-round.md`, section 5); the miss analysis's harness fixes that. Neither harness requires an explicit answer for a correct "none", and the miss analysis's report script does not enforce complete pairs (`miss-analysis.md`, section 4).

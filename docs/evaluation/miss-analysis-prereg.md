@@ -92,3 +92,9 @@ Significance is not required, because it cannot be reached (section 6). No resul
 - It would show that a system matches these 58 labels, 52 of them from CUAD lawyers whose scope is broader than Clarity's question and 18 from one builder.
 - On the committed labels it is out of reach without fitting the labels: five questions have been missed in eight of eight draws by every arm, including the whole agreement in context.
 - After label adjudication it would still be one set of 58 questions that every design decision since the realism task has been tuned against. It would not show how B does on agreements it has not seen. That needs a larger held-out set fixed before any run: unused CUAD contracts (lawyer labels), ACORD's change-of-control queries (retrieval only), and EDGAR exhibits labelled blind by a second labeller.
+
+## Corrections after the run
+
+Added after the round and its independent review. The registered text above is unchanged.
+- **Section 9's corpus count is wrong.** The frozen corpus has 40 CUAD and 18 EDGAR positives, plus 5 CUAD negatives, not "52 of them from CUAD lawyers".
+- **Section 6 is stricter than the arithmetic.** On the test half, the actual C0 records fail only three questions, so the smallest two-sided sign-test p in D1's favour was 0.25. On all 58, nine questions ever fail C0, so nine favourable discordances would give p = 0.0039, and six would give 0.03125 before adjustment. "No result on this set can be significant" holds for the test half only. The results are in `miss-analysis.md`.

@@ -4,6 +4,10 @@
  * reranked by Haiku, keep 3), with B's model, effort, citation rules, answer tool, verifier and
  * one retry. The citation loop is real-rules-eval.ts's, parameterised by arm.
  *
+ * Known gap, kept as it ran: a rejected answer does not end the response, so a later answer call in
+ * the same response can be accepted unseen by the model, malformed or not (REAL-C06-rofr/A1;
+ * docs/evaluation/retrieval-round.md, section 5). miss-analysis-cite.ts carries the fixed harness.
+ *
  *   CLARITY_REALISM_DIR=<round data> CLARITY_ENV_FILE=<anthropic env> npx tsx scripts/realism/retrieval-round.ts [--only qid,qid] [--tag smoke] [--arms C0,A1,A2]
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
