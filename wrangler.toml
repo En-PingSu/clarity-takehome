@@ -37,6 +37,15 @@ RUN_SPEND_CAP_USD = "0.50"
 # p95 latency budget per deal or message; the monitor raises LATENCY when a system exceeds it.
 LATENCY_P95_BUDGET_MS = "60000"
 
+# Local development only (this top-level config is never deployed). The paid routes refuse without a
+# rate-limit binding, so `wrangler dev` declares one too; the deployed environments declare their own.
+[[ratelimits]]
+name = "DECISION_RATE_LIMIT"
+namespace_id = "41000"
+  [ratelimits.simple]
+  limit = 30
+  period = 60
+
 [env.demo]
 # The Cloudflare account the demo deploys to (an identifier, not a secret).
 account_id = "56f040327d270360d070c9ee8b3c39a1"

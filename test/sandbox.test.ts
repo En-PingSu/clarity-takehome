@@ -23,7 +23,7 @@ import { bundledWorld } from "../src/world/bundled.js";
 import { mergeWorld, World } from "../src/world/world.js";
 import { DEMO_RUNS, buildSeedDb, seedSql } from "../scripts/lib/demo-seed.js";
 import { openNodeDb } from "../src/obs/node-db.js";
-import { freshDb } from "./helpers.js";
+import { allowLimiter, freshDb } from "./helpers.js";
 
 const base = bundledWorld();
 const twist = (id: string) => DEMO_TWISTS.find((t) => t.id === id)!.input;
@@ -239,7 +239,7 @@ const seededMain = async () => {
 };
 
 const envFor = (main: Db, sbx: Db | undefined, over: Partial<Env> = {}): Env => ({
-  DB: main, SANDBOX_DB: sbx, DEMO_MODE: "1", LIVE_RUNS: "on", SANDBOX: "on", DEMO_PASSCODE: "pass phrase", TURNSTILE_SECRET: "s", TURNSTILE_SITE_KEY: "k",
+  DB: main, SANDBOX_DB: sbx, DECISION_RATE_LIMIT: allowLimiter, DEMO_MODE: "1", LIVE_RUNS: "on", SANDBOX: "on", DEMO_PASSCODE: "pass phrase", TURNSTILE_SECRET: "s", TURNSTILE_SITE_KEY: "k",
   ANTHROPIC_API_KEY: "sk-test", GIT_SHA: "abc", SIGNIN_URL: "https://signin.example", SIGNIN_SECRET: SECRET, ...over,
 });
 
@@ -660,5 +660,15 @@ describe("sandbox run: rate limit", () => {
     expect(d.calls).toEqual({ fetch: 0, model: [] });
     const preview = await handle(post("/sandbox/preview", runFields("4"), cookie), env, d.deps);
     expect(preview.status).toBe(200);
+  });
+
+  it("refuses a sandbox run (503, no Turnstile, no model call) when no rate-limit binding is configured", async () => {
+    const main = await seededMain();
+    const sbx = freshDb();
+    const env = envFor(main, sbx, { DECISION_RATE_LIMIT: undefined });
+    const d = depsFor(sbx);
+    const r = await handle(post("/sandbox/run", runFields("4"), await cookieFor("ana@example.test")), env, d.deps);
+    expect(r.status).toBe(503);
+    expect(d.calls).toEqual({ fetch: 0, model: [] });
   });
 });

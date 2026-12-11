@@ -3,7 +3,7 @@ import { buildDealMap, dealMapPage } from "../src/worker/deal-map.js";
 import { handle, type Env } from "../src/worker/index.js";
 import { MockModelClient } from "../src/prototypes/proto-b/mock-client.js";
 import { bundledWorld } from "../src/world/bundled.js";
-import { freshDb } from "./helpers.js";
+import { freshDb, allowLimiter } from "./helpers.js";
 import { DEMO_RUNS, buildSeedDb, seedSql } from "../scripts/lib/demo-seed.js";
 
 const RUN = "run-20261129T020312-d5400a";
@@ -252,7 +252,7 @@ describe("deal relationship map", () => {
     const seed = await buildSeedDb({ runs: [] });
     const db = freshDb();
     await db.exec(await seedSql(seed.db, seed.head));
-    const env: Env = { DB: db, LIVE_RUNS: "on", DEMO_PASSCODE: "pass phrase", TURNSTILE_SECRET: "s", TURNSTILE_SITE_KEY: "k", ANTHROPIC_API_KEY: "sk-test", GIT_SHA: "abc" };
+    const env: Env = { DB: db, DECISION_RATE_LIMIT: allowLimiter, LIVE_RUNS: "on", DEMO_PASSCODE: "pass phrase", TURNSTILE_SECRET: "s", TURNSTILE_SITE_KEY: "k", ANTHROPIC_API_KEY: "sk-test", GIT_SHA: "abc" };
     const deps = { fetch: (async () => Response.json({ success: true, action: "live-run" })) as typeof fetch, modelClient: () => new MockModelClient(bundledWorld()) };
     const live = await handle(new Request("http://x/live/run", { method: "POST", body: new URLSearchParams({ deal: "D-034", passcode: "pass phrase", "cf-turnstile-response": "t" }) }), env, deps);
     const run = live.headers.get("location")!.slice("/runs/".length);

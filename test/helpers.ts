@@ -14,3 +14,6 @@ export async function runToBundle(p: Prototype, entities: string[], extraSinks: 
   const run = await runPrototype(p, { world, recorder: new Recorder({ sinks: [mem, ...extraSinks], ids: sequentialIds(p.id.slice(0, 3)) }), entities, split, git_sha: "test" });
   return { run: { run_id: run.run_id, system: p.system, split, status: "ok" }, events: mem.events, findings: run.findings as Finding[], finding_errors: [] };
 }
+
+/** A rate limiter that allows every request: paid routes refuse without one. */
+export const allowLimiter = { limit: async () => ({ success: true }) };

@@ -15,7 +15,7 @@ import { mockMessagesClient } from "../src/prototypes/proto-a/mock-client.js";
 import { DEMO_RUNS, DEMO_SCORECARDS, assertSeedSource, buildSeedDb, guardSql, seedSql } from "../scripts/lib/demo-seed.js";
 import { dailyCount } from "../src/obs/budget.js";
 import { ledgerSpendSince, recordSpend } from "../src/obs/spend-ledger.js";
-import { freshDb } from "./helpers.js";
+import { freshDb, allowLimiter } from "./helpers.js";
 
 const SMALL = DEMO_RUNS.filter((r) => /5fbc75|80a548|5bd3dc|b73d7f/.test(r.path)); // baseline, B b-v4, C, holdout B
 
@@ -37,7 +37,7 @@ function spyDeps(turnstile: { success: boolean; action?: string } = { success: t
 }
 
 const liveEnv = (db: Db, over: Partial<Env> = {}): Env => ({
-  DB: db, DEMO_MODE: "1", LIVE_RUNS: "on", LIVE_PROTOTYPE: "proto-a", DEMO_PASSCODE: "correct horse battery", TURNSTILE_SECRET: "ts-secret",
+  DB: db, DECISION_RATE_LIMIT: allowLimiter, DEMO_MODE: "1", LIVE_RUNS: "on", LIVE_PROTOTYPE: "proto-a", DEMO_PASSCODE: "correct horse battery", TURNSTILE_SECRET: "ts-secret",
   TURNSTILE_SITE_KEY: "site-key", ANTHROPIC_API_KEY: "sk-test-key", DAILY_LIVE_RUN_LIMIT: "2", MONTHLY_SPEND_CAP_USD: "25", RUN_SPEND_CAP_USD: "0.50",
   LIVE_AUTH_FAIL_LIMIT: "5", GIT_SHA: "abc123", ...over,
 });
@@ -419,6 +419,25 @@ describe("rate limits: fail closed where a request spends money, open elsewhere"
     const db = freshDb();
     expect((await handle(post(good), liveEnv(db, { DECISION_RATE_LIMIT: refusing }), spyDeps().deps)).status).toBe(429);
     expect((await handle(post(good), liveEnv(db, { DECISION_RATE_LIMIT: { limit: async () => ({ success: true }) } }), spyDeps().deps)).status).toBe(303);
+  });
+
+  it("refuses a live run with 503 when no rate-limit binding is configured, and keeps decisions and pages open", async () => {
+    const db = freshDb();
+    const { deps, calls } = spyDeps();
+    const env = liveEnv(db, { DECISION_RATE_LIMIT: undefined });
+    const r = await handle(post(good), env, deps);
+    expect(r.status).toBe(503);
+    expect(calls.model).toHaveLength(0);
+    expect(calls.fetch).toHaveLength(0); // refused before Turnstile
+    expect(calls.create).toBe(0);
+    expect((await handle(new Request("http://x/approvals"), env, deps)).status).toBe(200);
+  });
+
+  it("declares the decision limiter in every config, the local one included", () => {
+    for (const e of [undefined, "demo", "preview"]) {
+      const names = unstable_readConfig({ config: "wrangler.toml", env: e }).ratelimits.map((r) => r.name);
+      expect(names, String(e)).toContain("DECISION_RATE_LIMIT");
+    }
   });
 
   it("keeps read-only pages open when the page rate limit errors", async () => {

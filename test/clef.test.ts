@@ -15,7 +15,7 @@ import { CLEF_MAX_CALL_USD, CLEF_MODEL, clefEnabled, clefForRun, clefSpendSince,
 import { REPO_ROOT } from "../src/world/load-node.js";
 import { bundledWorld } from "../src/world/bundled.js";
 import { DEMO_RUNS, buildSeedDb, seedSql } from "../scripts/lib/demo-seed.js";
-import { freshDb, world } from "./helpers.js";
+import { freshDb, world, allowLimiter } from "./helpers.js";
 
 const frozen = JSON.parse(readFileSync(join(REPO_ROOT, "eval/clef/schema-frozen-2026-11-29.json"), "utf8"));
 const stored = JSON.parse(readFileSync(join(REPO_ROOT, "eval/clef/visible-test.json"), "utf8"));
@@ -137,7 +137,7 @@ describe("live run: Clef in parallel with B, never gating it", () => {
     return d1;
   };
   const env = (db: Db, over: Partial<Env> = {}): Env => ({
-    DB: db, DEMO_MODE: "1", LIVE_RUNS: "on", DEMO_PASSCODE: "pass phrase", TURNSTILE_SECRET: "s", TURNSTILE_SITE_KEY: "k", ANTHROPIC_API_KEY: "sk-test", GIT_SHA: "abc", ...over,
+    DB: db, DECISION_RATE_LIMIT: allowLimiter, DEMO_MODE: "1", LIVE_RUNS: "on", DEMO_PASSCODE: "pass phrase", TURNSTILE_SECRET: "s", TURNSTILE_SITE_KEY: "k", ANTHROPIC_API_KEY: "sk-test", GIT_SHA: "abc", ...over,
   });
   /** B's mock client, with a hook that fires on B's first model call. */
   const deps = (onFirstBCall?: () => void): LiveDeps => ({
