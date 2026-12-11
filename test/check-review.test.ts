@@ -44,7 +44,7 @@ async function bRun(db: Db, entities: string[], client: MessagesClient, prefix: 
 }
 
 describe("the Deal Monitor agent's needs-a-person checks", () => {
-  it("reads each needs_human disposition of the recorded demo run with its note, codes, sections and dropped finding", async () => {
+  it("reads each needs_human disposition of the recorded demo run with its note, codes and sections", async () => {
     const db = await seed();
     const items = await needsPersonItems(db, DEMO_B_RUN_ID);
     expect(items.map((x) => `${x.entity} ${x.check_id} ${x.kind}`)).toEqual([
@@ -54,8 +54,6 @@ describe("the Deal Monitor agent's needs-a-person checks", () => {
     expect(stn.note).toMatch(/^Signed 10-13, sent 10-19: 3 business days elapsed/);
     expect(stn.issue_types).toEqual(["T1"]);
     expect(stn.note_sections).toEqual(["9.1"]);
-    expect(stn.dropped.map((d) => d.issue_type)).toEqual(["T1"]);
-    expect(stn.facts.length).toBeGreaterThan(0);
     expect(items[1].plan_sections).toEqual(["2.2", "3.2", "3.3", "3.4"]);
     expect(items[1].note_sections).toEqual(["9.1"]);
     expect(items[1].reported_at).toMatch(/^2026-/);
@@ -79,7 +77,8 @@ describe("the Deal Monitor agent's needs-a-person checks", () => {
     expect(main).toContain("<code>T1</code>");
     expect(main).toContain("Transfer notice delivered");
     expect(main).toContain("Issuer policy ISS-05 · §9.1");
-    expect(main).toContain("The verifier dropped a");
+    expect(main).not.toContain("The verifier dropped a");
+    expect(main).not.toContain("What the plan recorded for this check");
     expect(main).toContain(`<a href="/runs/${DEMO_B_RUN_ID}">trace</a>`);
     expect(main).toContain(`<a href="/b/queue?run=${DEMO_B_RUN_ID}&amp;entity=deal:D-025">deal</a>`);
     expect(main.match(/hx-post="\/review\/check"/g)).toHaveLength(3);

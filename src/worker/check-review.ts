@@ -6,8 +6,8 @@
  * (a refusal, a cut-off reply, the turn limit), in its needs_human event. Those stay in B's
  * events, unchanged. This module reads them back as one item per deal and check: what B said is
  * ambiguous and what a person must decide, the check's issue codes, the issuer policy sections
- * it is checked against and the sections B's note names, the plan's facts, any finding the
- * verifier dropped and any finding B linked, with links to the trace and the deal.
+ * it is checked against and the sections B's note names, and any finding B linked, with links to
+ * the trace and the deal.
  *
  * A reviewer resolves an item (with a note) or dismisses it (a note is optional). That never
  * edits a row: it appends a check_reviews row (migrations/0011_check_reviews.sql) that names the
@@ -42,10 +42,7 @@ export interface NeedsPersonItem {
   plan_sections: string[];
   /** Sections of the issuer's policy that B's note names. */
   note_sections: string[];
-  facts: string[];
   finding_ids: string[];
-  /** Findings for this check's issue codes that the verifier rejected twice. */
-  dropped: { issue_type: string; problems: string[] }[];
   /** When B reported it (the needs_human event). */
   reported_at: string | null;
 }
@@ -83,14 +80,13 @@ export async function needsPersonItems(db: Db, runId: string): Promise<NeedsPers
 function itemsFromLogs(runId: string, logs: BLogEntry[]): NeedsPersonItem[] {
   return needsPersonChecks(logs).map((c) => {
     const mine = logs.filter((l) => l.entity === c.entity);
-    const plan = (mine.find((l) => l.kind === "plan")?.data.checks ?? []) as { id: string; issue_types?: string[]; facts?: string[]; policy_sections?: string[] }[];
+    const plan = (mine.find((l) => l.kind === "plan")?.data.checks ?? []) as { id: string; issue_types?: string[]; policy_sections?: string[] }[];
     const check = c.kind === "deal" ? undefined : plan.find((x) => x.id === c.check_id);
     const issues = strings(check?.issue_types);
-    const dropped = mine.filter((l) => l.kind === "finding_dropped").map((l) => ({ issue_type: String(l.data.issue_type), problems: strings(l.data.problems) }));
     return {
       run_id: runId, entity: c.entity, check_id: c.check_id, kind: c.kind, note: c.note, issue_types: issues,
-      plan_sections: strings(check?.policy_sections), note_sections: sectionsNamed(c.note, policyDocOf(c.entity)), facts: strings(check?.facts),
-      finding_ids: strings(c.disposition?.finding_ids), dropped: dropped.filter((x) => issues.includes(x.issue_type)), reported_at: c.reported_at,
+      plan_sections: strings(check?.policy_sections), note_sections: sectionsNamed(c.note, policyDocOf(c.entity)),
+      finding_ids: strings(c.disposition?.finding_ids), reported_at: c.reported_at,
     };
   });
 }
@@ -192,10 +188,8 @@ export function needsPersonCard(item: NeedsPersonItem, opts: { run?: RunIdentity
 <div class="pad stack" style="gap:10px">
 <p class="small muted" style="margin:0">Check <b title="${esc(item.check_id)}">${esc(checkName)}</b> <code>${esc(item.check_id)}</code>${item.issue_types.length ? ` · issue codes ${item.issue_types.map((t) => `<code>${esc(t)}</code>`).join(" ")}` : ""}${opts.run ? ` · ${esc(runName(opts.run, opts.siblings))}` : ""}${item.reported_at ? ` · reported <span title="${esc(item.reported_at)}">${esc(formatTimestamp(item.reported_at))}</span>` : ""}</p>
 <div><span class="label">${esc(KIND_TEXT[item.kind])}</span><p style="margin:4px 0 0">${esc(item.note)}</p></div>
-${item.dropped.map((d) => `<p class="small" style="margin:0"><span class="bad">The verifier dropped a ${esc(issueLabel(d.issue_type))} finding</span> <code>${esc(d.issue_type)}</code>: ${esc(d.problems.join("; "))}</p>`).join("")}
 ${policyDoc && item.note_sections.length ? `<div class="stack" style="gap:8px"><span class="label">Sections the agent's note names</span>${item.note_sections.map((s) => clause(policyDoc, s)).join("")}</div>` : ""}
 ${policyDoc && planOnly.length ? `<details><summary class="small">Sections this check is read against: ${planOnly.map((s) => `§${esc(s)}`).join(", ")}</summary><div class="stack" style="gap:8px;margin-top:8px">${planOnly.map((s) => clause(policyDoc, s)).join("")}</div></details>` : ""}
-${item.facts.length ? `<details><summary class="small">What the plan recorded for this check (${item.facts.length})</summary><ul class="small" style="margin:8px 0 0">${item.facts.map((f) => `<li>${esc(f)}</li>`).join("")}</ul></details>` : ""}
 ${findings}
 ${latest ? `<p class="small" style="margin:0"><b>${esc(latest.resolution === "resolved" ? "Resolved" : "Dismissed")}</b> by <code>${esc(latest.reviewer)}</code> <span title="${esc(latest.reviewed_at)}">${esc(formatTimestamp(latest.reviewed_at))}</span>${latest.note ? `: ${esc(latest.note)}` : ""} <span class="muted">(<code>${esc(latest.review_id)}</code>${latest.supersedes ? `, supersedes <code>${esc(latest.supersedes)}</code>` : ""})</span></p>` : ""}
 ${opts.message ? `<p class="${/^Not recorded/.test(opts.message) ? "bad" : "ok"}" role="status" style="margin:0">${esc(opts.message)}</p>` : ""}

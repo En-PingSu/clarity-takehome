@@ -122,7 +122,7 @@ export const REVIEWABLE_B_RUN_SQL = "r.system = 'B' AND (r.split IS NULL OR r.sp
  * reads them too, so the queue and this report list the same checks.
  */
 export async function reviewableBLogs(db: Db, runId: string | null = null): Promise<Map<string, (BLogEntry & { run_id: string })[]>> {
-  const kinds = ["plan", "check_disposition", "needs_human", "finding_dropped"];
+  const kinds = ["plan", "check_disposition", "needs_human"];
   const { results } = await db.prepare(`SELECT e.run_id, e.entity, e.ts, json_extract(e.json, '$.attributes."clarity.b.kind"') AS kind, json_extract(e.json, '$.attributes."clarity.b.json"') AS payload
     FROM events e JOIN runs r ON r.run_id = e.run_id
     WHERE ${REVIEWABLE_B_RUN_SQL}${runId === null ? "" : " AND e.run_id = ?"} AND e.event = 'log' AND json_extract(e.json, '$.attributes."clarity.b.kind"') IN (${kinds.map(() => "?").join(", ")})
