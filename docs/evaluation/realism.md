@@ -612,7 +612,8 @@ The settled key grades which sections an answer cites, not what it says. The ter
 - **Other terms.** These match by keyword groups written for paraphrase ("vested" for E03's limit). A limit whose keyword is negated or broadened within five words in the same sentence ("vested or unvested", "non-vested", "whether or not vested" on either side; "not limited to", "regardless of" before it) is graded neither way by code, whether the words broaden the limit or contrast with it ("Vested Shares only, not unvested Shares"). It goes to the judge, for a field or for prose (the summary shown as one field). Without a verdict it is undecided: not stated, and counted per draw apart from missing (`terms_undecided` in `rubric-rescore.json`).
 - **Field by field.** On a structured answer (below), each gold term is matched against each field. A matched field needs a faithful citation: its quote verbatim in its section. A model judge (Haiku, `rubric-judge.ts`) is asked only where code cannot decide:
   - a field with the right length that words the trigger differently;
-  - a term no field's keywords carry, although a field cites the term's clause.
+  - a term no field's keywords carry, although a field cites the term's clause;
+  - a limit negated or broadened near its keyword (above).
 
   Verdicts are cached in `eval/realism/rubric/judge-cache.json` and spot-checked by the author.
 - **Prose.** Saved runs keep no fields, only a summary of under 40 words, so their terms are graded against that summary, in code. The judge is asked only about a limit with a negation or broadening near its keyword, and no saved summary has one.
