@@ -142,37 +142,36 @@ describe("gradeStructured and gradeProse", () => {
   it("grades prose in code: the length and the trigger must both appear", () => {
     expect(gradeProse(row, "Pretzel Time may match within 60 days of receiving the offer.")).toMatchObject({ graded: 2, stated: 2, complete: true });
     expect(gradeProse(row, "Pretzel Time has a right; a sale not completed within 120 days revives it for 30 days.")).toMatchObject({ stated: 1, complete: false, missing: ["exercise-60"] });
-    expect(gradeProseTerm(sixty, "within 60 days of the notice")).toBe(false);
+    expect(gradeProseTerm(sixty, "within 60 days of the notice")).toBe("missing");
     expect(gradeProse(row, null)).toMatchObject({ stated: 0 });
   });
-  it("counts a prose limit that negates or broadens it as not stated", () => {
-    for (const p of ["Turo may buy all Shares, vested or unvested.", "The right covers non-vested Shares.", "The right covers unvested Shares.", "It covers, but is not limited to, Vested Shares.", "It covers Shares whether or not vested."]) expect(gradeProseTerm(vested, p), p).toBe(false);
-    expect(gradeProseTerm(vested, "In the early-exercise form the right covers Vested Shares only.")).toBe(true);
-    expect(gradeProseTerm(vested, "Turo's ROFR covers Vested Shares only, regardless of the transferee.")).toBe(true);
-    expect(gradeProseTerm(vested, "Turo's ROFR covers Vested Shares; transfers include but are not limited to gifts.")).toBe(true);
-    expect(gradeProseTerm(vested, "It covers Shares not limited to Vested Shares.")).toBe(false);
+  it("leaves a prose limit with a negation or broadening near its keyword undecided, never not stated", () => {
+    for (const p of ["Turo may buy all Shares, vested or unvested.", "The right covers non-vested Shares.", "It covers, but is not limited to, Vested Shares.", "It covers Shares whether or not vested.", "It covers Shares not limited to Vested Shares."]) expect(gradeProseTerm(vested, p), p).toBe("undecided");
+    expect(gradeProseTerm(vested, "The right covers unvested Shares.")).toBe("missing");
+    expect(gradeProseTerm(vested, "In the early-exercise form the right covers Vested Shares only.")).toBe("stated");
+    expect(gradeProseTerm(vested, "Turo's ROFR covers Vested Shares only, regardless of the transferee.")).toBe("stated");
+    expect(gradeProseTerm(vested, "Turo's ROFR covers Vested Shares; transfers include but are not limited to gifts.")).toBe("stated");
+    expect(gradeProse({ qid: "REAL-E03-rofr", half: "test", kind: "rofr", required: ["8.3.3/p16"], terms: [vested] }, "It covers Shares whether or not vested.")).toMatchObject({ stated: 0, complete: false, missing: [], undecided: ["vested-only"] });
   });
-  const contrasts = ["covers Vested Shares only, not unvested Shares", "covers Vested Shares, excluding unvested Shares", "covers Vested Shares other than unvested ones", "covers Vested Shares except unvested Shares", "covers Vested Shares but not non-vested Shares"];
+  const contrasts = ["covers Vested Shares only, not unvested Shares", "covers Vested Shares, excluding unvested Shares", "covers Vested Shares, except for unvested Shares", "covers Vested Shares other than the unvested Shares", "covers Vested Shares but not non-vested Shares"];
   const broadened = ["covers Shares, vested or unvested", "covers vested and unvested Shares", "covers Shares whether or not vested", "covers, but is not limited to, Vested Shares"];
-  it("credits a contrast that states the limit, in prose and on a field, and not a conjunctive broadening", () => {
-    for (const t of contrasts) {
-      expect(gradeProseTerm(vested, `${t}.`), t).toBe(true);
-      expect(gradeTerm("E03", vested, [f({ kind: "limit", text: t, section: "8.3.3/p16" })]), t).toMatchObject({ result: "stated", by: "code" });
-    }
-    for (const t of broadened) {
-      expect(gradeProseTerm(vested, `${t}.`), t).toBe(false);
+  it("grades neither way, in prose or on a field, a contrast or a broadening near the keyword: both go to the judge", () => {
+    for (const t of [...contrasts, ...broadened]) {
+      const asks: JudgeAsk[] = [];
+      expect(gradeProseTerm(vested, `${t}.`, undefined, asks), t).toBe("undecided");
+      expect(asks, t).toHaveLength(1);
       expect(gradeTerm("E03", vested, [f({ kind: "limit", text: t, section: "8.3.3/p16" })]), t).toMatchObject({ result: "undecided" });
     }
   });
-  it("sends a broadened prose limit to the judge when one is given, and counts it not stated otherwise", () => {
+  it("sends a prose limit with a negation to the judge and uses its verdict", () => {
     const p = "Turo may buy all Shares, vested or unvested.";
     const asks: JudgeAsk[] = [];
-    expect(gradeProseTerm(vested, p, () => undefined, asks, "REAL-E03-rofr")).toBe(false);
+    expect(gradeProseTerm(vested, p, () => undefined, asks, "REAL-E03-rofr")).toBe("undecided");
     expect(asks).toHaveLength(1);
     expect(asks[0]).toMatchObject({ qid: "REAL-E03-rofr", ask: "term", fields: [{ index: 0, field: { kind: "prose", text: p } }] });
-    expect(gradeProseTerm(vested, p, () => 0)).toBe(true);
-    expect(gradeProseTerm(vested, p, () => null)).toBe(false);
-    expect(gradeProseTerm(vested, "covers Vested Shares only.", () => { throw new Error("judge asked"); })).toBe(true);
+    expect(gradeProseTerm(vested, p, () => 0)).toBe("stated");
+    expect(gradeProseTerm(vested, p, () => null)).toBe("missing");
+    expect(gradeProseTerm(vested, "covers Vested Shares only.", () => { throw new Error("judge asked"); })).toBe("stated");
   });
 });
 

@@ -5,12 +5,14 @@
  * 1. Saved runs (every draw settled-key-rescore.ts reads), offline and in code, no model calls. Their
  *    records keep only a prose summary (under 40 words), so each graded term is graded against that prose
  *    (gradeProse): a period counts when its length, and where graded its trigger, appear in the summary. A
- *    limit the summary broadens ("vested or unvested") goes to the judge like a structured field's.
+ *    limit with a negation or broadening near its keyword ("vested or unvested", "not unvested") goes to the
+ *    judge like a structured field's; without a cached verdict it is undecided.
  * 2. Structured runs (eval/realism/rubric/structured-*.json, from real-rules-eval.ts --structured), field
  *    by field (gradeStructured), with the model judge for the terms code cannot decide. Judge calls are
  *    cached in eval/realism/rubric/judge-cache.json, so a re-grade is free and repeatable; --judge makes
  *    the calls not yet cached (Haiku, logged in the realism ledger and the shared spend ledger), and
- *    without it those terms stay undecided and count as not stated. The prose of these runs is graded too.
+ *    without it those terms stay undecided: not stated, and counted apart from missing. The prose of these runs is
+ *    graded too.
  *
  *   npx tsx scripts/realism/rubric-rescore.ts                       # offline: cached judge calls only
  *   CLARITY_REALISM_DIR=<data> CLARITY_ENV_FILE=<anthropic env> npx tsx scripts/realism/rubric-rescore.ts --judge --judge-max-usd 0.5
@@ -65,11 +67,12 @@ export function gradeDraw(key: SettledRow[], rubric: RubricFileRow[], records: S
   });
   const sum = (xs: { graded: number; stated: number }[]) => ({ stated: xs.reduce((a, x) => a + x.stated, 0), of: xs.reduce((a, x) => a + x.graded, 0) });
   const st = per.filter((p) => p.structured);
-  const terms = (pick: (p: (typeof per)[number]) => { graded: number; stated: number; complete: boolean } | null) => {
+  const terms = (pick: (p: (typeof per)[number]) => { graded: number; stated: number; complete: boolean } | null, undecidedOf: (p: (typeof per)[number]) => number) => {
     const xs = per.map(pick).filter((x): x is { graded: number; stated: number; complete: boolean } => x !== null);
     return {
       complete: tally(xs.map((x) => x.complete)),
       terms_stated: sum(xs),
+      terms_undecided: per.filter((p) => pick(p)).reduce((a, p) => a + undecidedOf(p), 0),
       strict_and_complete: per.filter((p) => pick(p) && p.strict && pick(p)!.complete).length,
       strict_but_incomplete: per.filter((p) => pick(p) && p.strict && !pick(p)!.complete).map((p) => short(p.qid)),
     };
@@ -78,11 +81,11 @@ export function gradeDraw(key: SettledRow[], rubric: RubricFileRow[], records: S
     questions: per.length,
     strict: tally(per.map((p) => p.strict)),
     clause: tally(per.map((p) => p.clause)),
-    prose: terms((p) => p.prose),
-    structured: st.length ? terms((p) => p.structured) : null,
+    prose: terms((p) => p.prose, (p) => p.prose.undecided.length),
+    structured: st.length ? terms((p) => p.structured, (p) => p.structured!.terms.filter((t) => t.result === "undecided").length) : null,
     per_question: per.map((p) => ({
       qid: short(p.qid), strict: p.strict, clause: p.clause,
-      prose: { stated: p.prose.stated, of: p.prose.graded, missing: p.prose.missing },
+      prose: { stated: p.prose.stated, of: p.prose.graded, missing: p.prose.missing, ...(p.prose.undecided.length ? { undecided: p.prose.undecided } : {}) },
       ...(p.structured ? { structured: { stated: p.structured.stated, of: p.structured.graded, not_stated: p.structured.terms.filter((t) => t.result !== "stated").map((t) => `${t.id}:${t.result}`), judged: p.structured.terms.filter((t) => t.by === "judge").map((t) => `${t.id}:${t.result}`) } } : {}),
     })),
   };
@@ -94,7 +97,7 @@ function watched(g: ReturnType<typeof gradeDraw>) {
   const stated = (id: string, term: string) => {
     const p = q(id);
     if (!p) return null;
-    return { prose: !p.prose.missing.includes(term), structured: p.structured ? !p.structured.not_stated.some((x) => x.startsWith(`${term}:`)) : null, strict: p.strict };
+    return { prose: p.prose.missing.includes(term) ? false : p.prose.undecided?.includes(term) ? "undecided" : true, structured: p.structured ? (p.structured.not_stated.includes(`${term}:undecided`) ? "undecided" : !p.structured.not_stated.some((x) => x.startsWith(`${term}:`))) : null, strict: p.strict };
   };
   return { "C06-rofr exercise-60": stated("C06-rofr", "exercise-60"), "E03-rofr vested-only": stated("E03-rofr", "vested-only") };
 }
@@ -143,17 +146,17 @@ async function main() {
     undecided += asks.length;
     out[d.id] = { group: d.group, source: d.source, ...g, watched: watched(g), undecided_judge_questions: asks.length };
     const f = (t: Tally) => `${t.pass}/${t.of}`;
-    lines.push(`${d.id.padEnd(22)} strict ${f(g.strict)}  clause ${f(g.clause)}  prose terms complete ${f(g.prose.complete)} (${g.prose.terms_stated.stated}/${g.prose.terms_stated.of} terms)` +
-      (g.structured ? `  structured terms complete ${f(g.structured.complete)} (${g.structured.terms_stated.stated}/${g.structured.terms_stated.of} terms)` : ""));
+    lines.push(`${d.id.padEnd(22)} strict ${f(g.strict)}  clause ${f(g.clause)}  prose terms complete ${f(g.prose.complete)} (${g.prose.terms_stated.stated}/${g.prose.terms_stated.of} terms, ${g.prose.terms_undecided} undecided)` +
+      (g.structured ? `  structured terms complete ${f(g.structured.complete)} (${g.structured.terms_stated.stated}/${g.structured.terms_stated.of} terms, ${g.structured.terms_undecided} undecided)` : ""));
   }
   const file = join(REALISM_REPO_DIR, "rubric-rescore.json");
   writeFileSync(file, `${JSON.stringify({
     schema: "clarity-realism-rubric-rescore/v1", rubric_version: rubric.version, settled_key_version: key.version,
-    note: "Every saved citation draw and every structured run graded on the terms rubric (scripts/realism/rubric-rescore.ts), beside the settled key's strict and clause-level grades on its 53 graded positives. prose: graded terms stated in the answer's summary (under 40 words), in code. structured: graded terms stated by an answer field with a faithful citation, in code or by the cached model judge. complete: every graded term of the question stated. The 5 scope-disputed and 5 \"none\" questions have no terms; their grades are in settled-key-rescore.json.",
+    note: "Every saved citation draw and every structured run graded on the terms rubric (scripts/realism/rubric-rescore.ts), beside the settled key's strict and clause-level grades on its 53 graded positives. prose: graded terms stated in the answer's summary (under 40 words), in code. structured: graded terms stated by an answer field with a faithful citation, in code or by the cached model judge. complete: every graded term of the question stated. terms_undecided and undecided: terms code grades neither way (a limit with a negation or broadening near its keyword, or a structured field code cannot decide) that the cached judge has not answered; they are not stated, and listed apart from missing. The 5 scope-disputed and 5 \"none\" questions have no terms; their grades are in settled-key-rescore.json.",
     draws: out,
   }, null, 1)}\n`);
   console.log(lines.join("\n"));
-  if (undecided) console.log(`\n${undecided} judge questions are not cached: run with --judge to answer them (they count as not stated)`);
+  if (undecided) console.log(`\n${undecided} judge questions are not cached: run with --judge to answer them (their terms are undecided: not stated, and counted apart)`);
   console.log(`\nwrote ${file}`);
 }
 

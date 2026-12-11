@@ -10,13 +10,16 @@
  *   the rubric grades what starts the period, whose wording names that trigger;
  * - any other term matches a field whose wording carries every keyword group of the term.
  * A matched field must carry a faithful citation (the quote verbatim in the cited section). Where code
- * cannot decide (a period of the right length whose trigger is worded differently, or a term no field's
- * keywords match although a field cites one of the term's sections), the grader asks a model judge, whose
- * calls are cached and spot-checked; without a judge those terms stay undecided and count as not stated.
+ * cannot decide (a period of the right length whose trigger is worded differently, a term no field's
+ * keywords match although a field cites one of the term's sections, or a limit whose keyword has a negation
+ * or broadening near it, see broadens), the grader asks a model judge, whose calls are cached and
+ * spot-checked; without a judge those terms stay undecided and count as not stated.
  *
  * Saved runs have no structured terms, only a prose summary under 40 words. gradeProse grades the same
- * terms against that prose in code (no judge): a period counts as stated when its duration and, where
- * graded, a trigger keyword appear in the summary. It shows what the prose says, not what the agent knew.
+ * terms against that prose in code: a period counts as stated when its duration and, where graded, a
+ * trigger keyword appear in the summary. A limit with a negation or broadening near its keyword goes to the
+ * judge (the summary shown as one field); without a verdict it is undecided, reported apart from missing.
+ * It shows what the prose says, not what the agent knew.
  */
 
 export const RUBRIC_SCHEMA = "clarity-realism-rubric/v1";
@@ -132,14 +135,14 @@ export function carries(text: string, groups: Groups | undefined): boolean {
   return (groups ?? []).every((g) => g.some((alt) => altRe(alt).test(t)));
 }
 
-const NEGATES = /\b(?:(?<!\b(?:not|excluding|except|other than) )(?:un-?vested|non-?vested)|vested,? or|whether or not vested)\b/g;
+const NEGATES = /\b(?:un-?vested|non-?vested|vested,? or|whether or not vested)\b/g;
 const BROADENS_WHAT_FOLLOWS = /\b(?:not limited to|regardless of)\b/g;
-const NEAR_WORDS = 4;
+const NEAR_WORDS = 5;
 /**
  * Whether a limit term's keywords, where the text carries them, are negated or broadened within a few words in
  * the same sentence: "vested or unvested", "non-vested" and "whether or not vested" on either side of a keyword,
- * "not limited to" and "regardless of" before one. A contrast that states the limit ("not unvested", "excluding",
- * "except" or "other than" unvested or non-vested) does not count. Code does not credit such a text.
+ * "not limited to" and "regardless of" before one. Code grades such a text neither way: it goes to the judge,
+ * whether it broadens the limit ("vested or unvested") or contrasts with it ("not unvested Shares").
  */
 export function broadens(term: Pick<Term, "kind" | "match">, text: string): boolean {
   if (term.kind !== "limit") return false;
@@ -227,20 +230,22 @@ export function gradeTerm(qid: string, term: Term, fields: CheckedTerm[], judge?
   return { id: term.id, kind: term.kind, result: "missing", by: "code", field: null };
 }
 
+export type ProseResult = "stated" | "missing" | "undecided";
+
 /**
  * Grades the prose of an answer (saved runs: the summary) against one gold term, in code. A limit whose
- * keywords the prose carries but broadens goes to the judge when one is given (the whole summary shown as one
- * field), and otherwise counts as not stated.
+ * keyword has a negation or broadening near it (broadens) goes to the judge (the whole summary shown as one
+ * field); without a verdict it is undecided.
  */
-export function gradeProseTerm(term: Term, prose: string, judge?: Judge, asks?: JudgeAsk[], qid = ""): boolean {
-  if (term.period) return durations(prose).some((d) => sameDuration(d, term.period!)) && carries(prose, term.period.from);
-  if (!carries(prose, term.match)) return false;
-  if (!broadens(term, prose)) return true;
+export function gradeProseTerm(term: Term, prose: string, judge?: Judge, asks?: JudgeAsk[], qid = ""): ProseResult {
+  if (term.period) return durations(prose).some((d) => sameDuration(d, term.period!)) && carries(prose, term.period.from) ? "stated" : "missing";
+  if (!carries(prose, term.match)) return "missing";
+  if (!broadens(term, prose)) return "stated";
   const fields = [{ index: 0, field: { kind: "prose", text: prose, section: "", quote: "" } }];
   const a: JudgeAsk = { key: judgeKey(qid, term.id, "prose", fields), qid, term, fields, ask: "term" };
   const v = judge?.(a);
-  if (v === undefined) { if (judge) asks?.push(a); return false; }
-  return v === 0;
+  if (v === undefined) { asks?.push(a); return "undecided"; }
+  return v === 0 ? "stated" : "missing";
 }
 
 export type QuestionTerms = { graded: number; stated: number; complete: boolean; terms: TermGrade[] };
@@ -252,11 +257,12 @@ export function gradeStructured(row: RubricRow, fields: CheckedTerm[], judge?: J
   return { graded: terms.length, stated, complete: stated === terms.length, terms };
 }
 
-/** Grades every graded term of one question against prose. */
-export function gradeProse(row: RubricRow, prose: string | null, judge?: Judge, asks?: JudgeAsk[]): { graded: number; stated: number; complete: boolean; missing: string[] } {
-  const g = row.terms.filter((t) => t.graded);
-  const missing = g.filter((t) => !gradeProseTerm(t, prose ?? "", judge, asks, row.qid)).map((t) => t.id);
-  return { graded: g.length, stated: g.length - missing.length, complete: missing.length === 0, missing };
+/** Grades every graded term of one question against prose: missing and undecided terms are listed apart. */
+export function gradeProse(row: RubricRow, prose: string | null, judge?: Judge, asks?: JudgeAsk[]): { graded: number; stated: number; complete: boolean; missing: string[]; undecided: string[] } {
+  const g = row.terms.filter((t) => t.graded).map((t) => ({ id: t.id, r: gradeProseTerm(t, prose ?? "", judge, asks, row.qid) }));
+  const ids = (r: ProseResult) => g.filter((x) => x.r === r).map((x) => x.id);
+  const stated = ids("stated").length;
+  return { graded: g.length, stated, complete: stated === g.length, missing: ids("missing"), undecided: ids("undecided") };
 }
 
 /** The structured fields of an answer, as sent: any non-array or malformed entry is dropped (the run's shape check refuses those before recording). */
