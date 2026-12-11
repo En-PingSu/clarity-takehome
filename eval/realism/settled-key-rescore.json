@@ -1,0 +1,2450 @@
+{
+ "schema": "clarity-realism-settled-key-rescore/v1",
+ "key_version": "settled-v1",
+ "note": "Every saved citation draw graded offline under the committed key and the settled key (scripts/realism/settled-key-rescore.ts). Strict counts every citation; clause counts parts of one clause once and a sub-section with a labelled parent. Settled positives are of 53 and \"none\" of 5; the 5 scope-disputed questions are reported apart. The committed key's strict numbers reproduce the published ones (checked).",
+ "draws": {
+  "s0": {
+   "group": "historical",
+   "arm": "s0-before",
+   "source": "stages/s0-before-all.json",
+   "committed_strict": {
+    "positives": {
+     "pass": 50,
+     "of": 58
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "committed_clause": {
+    "positives": {
+     "pass": 52,
+     "of": 58
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "settled_strict": {
+    "positives": {
+     "pass": 52,
+     "of": 53
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    },
+    "tune": {
+     "pass": 25,
+     "of": 26
+    },
+    "test": {
+     "pass": 27,
+     "of": 27
+    }
+   },
+   "settled_clause": {
+    "positives": {
+     "pass": 52,
+     "of": 53
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "committed_strict_by_half": {
+    "tune": {
+     "pass": 24,
+     "of": 30
+    },
+    "test": {
+     "pass": 26,
+     "of": 28
+    }
+   },
+   "missed": {
+    "committed_strict": [
+     "C01-rofr",
+     "C03-change_of_control",
+     "C05-assignment",
+     "C06-change_of_control",
+     "C07-change_of_control",
+     "C08-change_of_control",
+     "C11-change_of_control",
+     "E03-rofr"
+    ],
+    "settled_strict": [
+     "E03-rofr"
+    ],
+    "settled_clause": [
+     "E03-rofr"
+    ]
+   },
+   "committed_pass_settled_fail": [],
+   "committed_fail_settled_pass": [
+    "C06-change_of_control",
+    "C07-change_of_control",
+    "C08-change_of_control",
+    "C11-change_of_control"
+   ],
+   "scope_disputed": {
+    "C01-rofr": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C02-rofr": {
+     "answer": "cited",
+     "cited": [
+      "Article 6",
+      "6.2"
+     ],
+     "committed_strict_pass": true,
+     "yes_reading_strict_pass": true
+    },
+    "C03-change_of_control": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C05-assignment": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C08-rofr": {
+     "answer": "cited",
+     "cited": [
+      "3.5",
+      "3.5/p2"
+     ],
+     "committed_strict_pass": true,
+     "yes_reading_strict_pass": true
+    }
+   },
+   "rests_on_non_blind_section": []
+  },
+  "s1": {
+   "group": "historical",
+   "arm": "s1-addresses",
+   "source": "stages/s1-addresses-test.json, stages/s1-addresses-tune.json",
+   "committed_strict": {
+    "positives": {
+     "pass": 51,
+     "of": 58
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "committed_clause": {
+    "positives": {
+     "pass": 53,
+     "of": 58
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "settled_strict": {
+    "positives": {
+     "pass": 52,
+     "of": 53
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    },
+    "tune": {
+     "pass": 26,
+     "of": 26
+    },
+    "test": {
+     "pass": 26,
+     "of": 27
+    }
+   },
+   "settled_clause": {
+    "positives": {
+     "pass": 53,
+     "of": 53
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "committed_strict_by_half": {
+    "tune": {
+     "pass": 26,
+     "of": 30
+    },
+    "test": {
+     "pass": 25,
+     "of": 28
+    }
+   },
+   "missed": {
+    "committed_strict": [
+     "C01-rofr",
+     "C03-change_of_control",
+     "C05-assignment",
+     "C07-change_of_control",
+     "C08-change_of_control",
+     "C10-assignment",
+     "C11-change_of_control"
+    ],
+    "settled_strict": [
+     "C10-assignment"
+    ],
+    "settled_clause": []
+   },
+   "committed_pass_settled_fail": [],
+   "committed_fail_settled_pass": [
+    "C07-change_of_control",
+    "C08-change_of_control",
+    "C11-change_of_control"
+   ],
+   "scope_disputed": {
+    "C01-rofr": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C02-rofr": {
+     "answer": "cited",
+     "cited": [
+      "Article 6",
+      "6.2"
+     ],
+     "committed_strict_pass": true,
+     "yes_reading_strict_pass": true
+    },
+    "C03-change_of_control": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C05-assignment": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C08-rofr": {
+     "answer": "cited",
+     "cited": [
+      "3.5"
+     ],
+     "committed_strict_pass": true,
+     "yes_reading_strict_pass": true
+    }
+   },
+   "rests_on_non_blind_section": []
+  },
+  "s2": {
+   "group": "historical",
+   "arm": "s2-none-check",
+   "source": "stages/s2-none-check-test.json, stages/s2-none-check-tune.json",
+   "committed_strict": {
+    "positives": {
+     "pass": 52,
+     "of": 58
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "committed_clause": {
+    "positives": {
+     "pass": 53,
+     "of": 58
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "settled_strict": {
+    "positives": {
+     "pass": 53,
+     "of": 53
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    },
+    "tune": {
+     "pass": 26,
+     "of": 26
+    },
+    "test": {
+     "pass": 27,
+     "of": 27
+    }
+   },
+   "settled_clause": {
+    "positives": {
+     "pass": 53,
+     "of": 53
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "committed_strict_by_half": {
+    "tune": {
+     "pass": 26,
+     "of": 30
+    },
+    "test": {
+     "pass": 26,
+     "of": 28
+    }
+   },
+   "missed": {
+    "committed_strict": [
+     "C01-rofr",
+     "C03-change_of_control",
+     "C05-assignment",
+     "C07-change_of_control",
+     "C08-change_of_control",
+     "C11-change_of_control"
+    ],
+    "settled_strict": [],
+    "settled_clause": []
+   },
+   "committed_pass_settled_fail": [],
+   "committed_fail_settled_pass": [
+    "C07-change_of_control",
+    "C08-change_of_control",
+    "C11-change_of_control"
+   ],
+   "scope_disputed": {
+    "C01-rofr": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C02-rofr": {
+     "answer": "cited",
+     "cited": [
+      "6.2",
+      "6.1"
+     ],
+     "committed_strict_pass": true,
+     "yes_reading_strict_pass": true
+    },
+    "C03-change_of_control": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C05-assignment": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C08-rofr": {
+     "answer": "cited",
+     "cited": [
+      "3.5"
+     ],
+     "committed_strict_pass": true,
+     "yes_reading_strict_pass": true
+    }
+   },
+   "rests_on_non_blind_section": []
+  },
+  "s3": {
+   "group": "historical",
+   "arm": "s3-hybrid",
+   "source": "stages/s3-hybrid-test.json, stages/s3-hybrid-tune.json",
+   "committed_strict": {
+    "positives": {
+     "pass": 50,
+     "of": 58
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "committed_clause": {
+    "positives": {
+     "pass": 52,
+     "of": 58
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "settled_strict": {
+    "positives": {
+     "pass": 53,
+     "of": 53
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    },
+    "tune": {
+     "pass": 26,
+     "of": 26
+    },
+    "test": {
+     "pass": 27,
+     "of": 27
+    }
+   },
+   "settled_clause": {
+    "positives": {
+     "pass": 53,
+     "of": 53
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "committed_strict_by_half": {
+    "tune": {
+     "pass": 25,
+     "of": 30
+    },
+    "test": {
+     "pass": 25,
+     "of": 28
+    }
+   },
+   "missed": {
+    "committed_strict": [
+     "C01-rofr",
+     "C03-change_of_control",
+     "C05-assignment",
+     "C05-change_of_control",
+     "C07-change_of_control",
+     "C08-change_of_control",
+     "C11-change_of_control",
+     "C12-change_of_control"
+    ],
+    "settled_strict": [],
+    "settled_clause": []
+   },
+   "committed_pass_settled_fail": [],
+   "committed_fail_settled_pass": [
+    "C05-change_of_control",
+    "C07-change_of_control",
+    "C08-change_of_control",
+    "C11-change_of_control",
+    "C12-change_of_control"
+   ],
+   "scope_disputed": {
+    "C01-rofr": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C02-rofr": {
+     "answer": "cited",
+     "cited": [
+      "6.2",
+      "6.2",
+      "6.1"
+     ],
+     "committed_strict_pass": true,
+     "yes_reading_strict_pass": true
+    },
+    "C03-change_of_control": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C05-assignment": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C08-rofr": {
+     "answer": "cited",
+     "cited": [
+      "3.5"
+     ],
+     "committed_strict_pass": true,
+     "yes_reading_strict_pass": true
+    }
+   },
+   "rests_on_non_blind_section": []
+  },
+  "rr-C0": {
+   "group": "retrieval round",
+   "arm": "C0",
+   "source": "retrieval-round/cite.json",
+   "committed_strict": {
+    "positives": {
+     "pass": 52,
+     "of": 58
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "committed_clause": {
+    "positives": {
+     "pass": 54,
+     "of": 58
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "settled_strict": {
+    "positives": {
+     "pass": 53,
+     "of": 53
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    },
+    "tune": {
+     "pass": 26,
+     "of": 26
+    },
+    "test": {
+     "pass": 27,
+     "of": 27
+    }
+   },
+   "settled_clause": {
+    "positives": {
+     "pass": 53,
+     "of": 53
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "committed_strict_by_half": {
+    "tune": {
+     "pass": 25,
+     "of": 30
+    },
+    "test": {
+     "pass": 27,
+     "of": 28
+    }
+   },
+   "missed": {
+    "committed_strict": [
+     "C01-rofr",
+     "C03-change_of_control",
+     "C05-assignment",
+     "C05-change_of_control",
+     "C07-change_of_control",
+     "C11-change_of_control"
+    ],
+    "settled_strict": [],
+    "settled_clause": []
+   },
+   "committed_pass_settled_fail": [],
+   "committed_fail_settled_pass": [
+    "C05-change_of_control",
+    "C07-change_of_control",
+    "C11-change_of_control"
+   ],
+   "scope_disputed": {
+    "C01-rofr": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C02-rofr": {
+     "answer": "cited",
+     "cited": [
+      "6.2"
+     ],
+     "committed_strict_pass": true,
+     "yes_reading_strict_pass": true
+    },
+    "C03-change_of_control": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C05-assignment": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C08-rofr": {
+     "answer": "cited",
+     "cited": [
+      "3.5"
+     ],
+     "committed_strict_pass": true,
+     "yes_reading_strict_pass": true
+    }
+   },
+   "rests_on_non_blind_section": []
+  },
+  "rr-A1": {
+   "group": "retrieval round",
+   "arm": "A1",
+   "source": "retrieval-round/cite.json",
+   "committed_strict": {
+    "positives": {
+     "pass": 49,
+     "of": 58
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "committed_clause": {
+    "positives": {
+     "pass": 51,
+     "of": 58
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "settled_strict": {
+    "positives": {
+     "pass": 52,
+     "of": 53
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    },
+    "tune": {
+     "pass": 25,
+     "of": 26
+    },
+    "test": {
+     "pass": 27,
+     "of": 27
+    }
+   },
+   "settled_clause": {
+    "positives": {
+     "pass": 52,
+     "of": 53
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "committed_strict_by_half": {
+    "tune": {
+     "pass": 23,
+     "of": 30
+    },
+    "test": {
+     "pass": 26,
+     "of": 28
+    }
+   },
+   "missed": {
+    "committed_strict": [
+     "C01-rofr",
+     "C03-change_of_control",
+     "C05-assignment",
+     "C05-change_of_control",
+     "C06-rofr",
+     "C06-change_of_control",
+     "C07-change_of_control",
+     "C08-change_of_control",
+     "C11-change_of_control"
+    ],
+    "settled_strict": [
+     "C06-rofr"
+    ],
+    "settled_clause": [
+     "C06-rofr"
+    ]
+   },
+   "committed_pass_settled_fail": [],
+   "committed_fail_settled_pass": [
+    "C05-change_of_control",
+    "C06-change_of_control",
+    "C07-change_of_control",
+    "C08-change_of_control",
+    "C11-change_of_control"
+   ],
+   "scope_disputed": {
+    "C01-rofr": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C02-rofr": {
+     "answer": "cited",
+     "cited": [
+      "Article 6",
+      "6.1",
+      "6.2"
+     ],
+     "committed_strict_pass": true,
+     "yes_reading_strict_pass": true
+    },
+    "C03-change_of_control": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C05-assignment": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C08-rofr": {
+     "answer": "cited",
+     "cited": [
+      "3.5",
+      "3.5/p2"
+     ],
+     "committed_strict_pass": true,
+     "yes_reading_strict_pass": true
+    }
+   },
+   "rests_on_non_blind_section": []
+  },
+  "rr-A2": {
+   "group": "retrieval round",
+   "arm": "A2",
+   "source": "retrieval-round/cite.json",
+   "committed_strict": {
+    "positives": {
+     "pass": 51,
+     "of": 58
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "committed_clause": {
+    "positives": {
+     "pass": 52,
+     "of": 58
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "settled_strict": {
+    "positives": {
+     "pass": 53,
+     "of": 53
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    },
+    "tune": {
+     "pass": 26,
+     "of": 26
+    },
+    "test": {
+     "pass": 27,
+     "of": 27
+    }
+   },
+   "settled_clause": {
+    "positives": {
+     "pass": 53,
+     "of": 53
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "committed_strict_by_half": {
+    "tune": {
+     "pass": 24,
+     "of": 30
+    },
+    "test": {
+     "pass": 27,
+     "of": 28
+    }
+   },
+   "missed": {
+    "committed_strict": [
+     "C01-rofr",
+     "C03-change_of_control",
+     "C05-assignment",
+     "C06-change_of_control",
+     "C07-change_of_control",
+     "C11-change_of_control",
+     "E03-rofr"
+    ],
+    "settled_strict": [],
+    "settled_clause": []
+   },
+   "committed_pass_settled_fail": [],
+   "committed_fail_settled_pass": [
+    "C06-change_of_control",
+    "C07-change_of_control",
+    "C11-change_of_control",
+    "E03-rofr"
+   ],
+   "scope_disputed": {
+    "C01-rofr": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C02-rofr": {
+     "answer": "cited",
+     "cited": [
+      "Article 6",
+      "6.2"
+     ],
+     "committed_strict_pass": true,
+     "yes_reading_strict_pass": true
+    },
+    "C03-change_of_control": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C05-assignment": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C08-rofr": {
+     "answer": "cited",
+     "cited": [
+      "3.5",
+      "3.5/p2"
+     ],
+     "committed_strict_pass": true,
+     "yes_reading_strict_pass": true
+    }
+   },
+   "rests_on_non_blind_section": []
+  },
+  "rr-P2": {
+   "group": "retrieval round",
+   "arm": "P2",
+   "source": "retrieval-round/cite-p2.json",
+   "committed_strict": {
+    "positives": {
+     "pass": 52,
+     "of": 58
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "committed_clause": {
+    "positives": {
+     "pass": 54,
+     "of": 58
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "settled_strict": {
+    "positives": {
+     "pass": 53,
+     "of": 53
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    },
+    "tune": {
+     "pass": 26,
+     "of": 26
+    },
+    "test": {
+     "pass": 27,
+     "of": 27
+    }
+   },
+   "settled_clause": {
+    "positives": {
+     "pass": 53,
+     "of": 53
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "committed_strict_by_half": {
+    "tune": {
+     "pass": 25,
+     "of": 30
+    },
+    "test": {
+     "pass": 27,
+     "of": 28
+    }
+   },
+   "missed": {
+    "committed_strict": [
+     "C01-rofr",
+     "C03-change_of_control",
+     "C05-assignment",
+     "C06-change_of_control",
+     "C07-change_of_control",
+     "C11-change_of_control"
+    ],
+    "settled_strict": [],
+    "settled_clause": []
+   },
+   "committed_pass_settled_fail": [],
+   "committed_fail_settled_pass": [
+    "C06-change_of_control",
+    "C07-change_of_control",
+    "C11-change_of_control"
+   ],
+   "scope_disputed": {
+    "C01-rofr": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C02-rofr": {
+     "answer": "cited",
+     "cited": [
+      "Article 6",
+      "6.2"
+     ],
+     "committed_strict_pass": true,
+     "yes_reading_strict_pass": true
+    },
+    "C03-change_of_control": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C05-assignment": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C08-rofr": {
+     "answer": "cited",
+     "cited": [
+      "3.5",
+      "3.5/p2"
+     ],
+     "committed_strict_pass": true,
+     "yes_reading_strict_pass": true
+    }
+   },
+   "rests_on_non_blind_section": []
+  },
+  "rr-SR-none": {
+   "group": "retrieval round",
+   "arm": "SR-none",
+   "source": "retrieval-round/cite.json (C0, A1 where C0 said none)",
+   "committed_strict": {
+    "positives": {
+     "pass": 52,
+     "of": 58
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "committed_clause": {
+    "positives": {
+     "pass": 54,
+     "of": 58
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "settled_strict": {
+    "positives": {
+     "pass": 53,
+     "of": 53
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    },
+    "tune": {
+     "pass": 26,
+     "of": 26
+    },
+    "test": {
+     "pass": 27,
+     "of": 27
+    }
+   },
+   "settled_clause": {
+    "positives": {
+     "pass": 53,
+     "of": 53
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "committed_strict_by_half": {
+    "tune": {
+     "pass": 25,
+     "of": 30
+    },
+    "test": {
+     "pass": 27,
+     "of": 28
+    }
+   },
+   "missed": {
+    "committed_strict": [
+     "C01-rofr",
+     "C03-change_of_control",
+     "C05-assignment",
+     "C05-change_of_control",
+     "C07-change_of_control",
+     "C11-change_of_control"
+    ],
+    "settled_strict": [],
+    "settled_clause": []
+   },
+   "committed_pass_settled_fail": [],
+   "committed_fail_settled_pass": [
+    "C05-change_of_control",
+    "C07-change_of_control",
+    "C11-change_of_control"
+   ],
+   "scope_disputed": {
+    "C01-rofr": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C02-rofr": {
+     "answer": "cited",
+     "cited": [
+      "6.2"
+     ],
+     "committed_strict_pass": true,
+     "yes_reading_strict_pass": true
+    },
+    "C03-change_of_control": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C05-assignment": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C08-rofr": {
+     "answer": "cited",
+     "cited": [
+      "3.5"
+     ],
+     "committed_strict_pass": true,
+     "yes_reading_strict_pass": true
+    }
+   },
+   "rests_on_non_blind_section": []
+  },
+  "ma-C0-d1": {
+   "group": "miss analysis",
+   "arm": "C0",
+   "source": "miss-analysis/cite-main.json",
+   "committed_strict": {
+    "positives": {
+     "pass": 51,
+     "of": 58
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "committed_clause": {
+    "positives": {
+     "pass": 54,
+     "of": 58
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "settled_strict": {
+    "positives": {
+     "pass": 52,
+     "of": 53
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    },
+    "tune": {
+     "pass": 26,
+     "of": 26
+    },
+    "test": {
+     "pass": 26,
+     "of": 27
+    }
+   },
+   "settled_clause": {
+    "positives": {
+     "pass": 53,
+     "of": 53
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "committed_strict_by_half": {
+    "tune": {
+     "pass": 26,
+     "of": 30
+    },
+    "test": {
+     "pass": 25,
+     "of": 28
+    }
+   },
+   "missed": {
+    "committed_strict": [
+     "C01-rofr",
+     "C03-change_of_control",
+     "C05-assignment",
+     "C07-change_of_control",
+     "C08-change_of_control",
+     "C10-assignment",
+     "C11-change_of_control"
+    ],
+    "settled_strict": [
+     "C10-assignment"
+    ],
+    "settled_clause": []
+   },
+   "committed_pass_settled_fail": [],
+   "committed_fail_settled_pass": [
+    "C07-change_of_control",
+    "C08-change_of_control",
+    "C11-change_of_control"
+   ],
+   "scope_disputed": {
+    "C01-rofr": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C02-rofr": {
+     "answer": "cited",
+     "cited": [
+      "6.2",
+      "6.2"
+     ],
+     "committed_strict_pass": true,
+     "yes_reading_strict_pass": true
+    },
+    "C03-change_of_control": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C05-assignment": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C08-rofr": {
+     "answer": "cited",
+     "cited": [
+      "3.5"
+     ],
+     "committed_strict_pass": true,
+     "yes_reading_strict_pass": true
+    }
+   },
+   "rests_on_non_blind_section": []
+  },
+  "ma-C0-d2": {
+   "group": "miss analysis",
+   "arm": "C0",
+   "source": "miss-analysis/cite-main.json",
+   "committed_strict": {
+    "positives": {
+     "pass": 51,
+     "of": 58
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "committed_clause": {
+    "positives": {
+     "pass": 53,
+     "of": 58
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "settled_strict": {
+    "positives": {
+     "pass": 53,
+     "of": 53
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    },
+    "tune": {
+     "pass": 26,
+     "of": 26
+    },
+    "test": {
+     "pass": 27,
+     "of": 27
+    }
+   },
+   "settled_clause": {
+    "positives": {
+     "pass": 53,
+     "of": 53
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "committed_strict_by_half": {
+    "tune": {
+     "pass": 25,
+     "of": 30
+    },
+    "test": {
+     "pass": 26,
+     "of": 28
+    }
+   },
+   "missed": {
+    "committed_strict": [
+     "C01-rofr",
+     "C03-change_of_control",
+     "C05-assignment",
+     "C06-change_of_control",
+     "C07-change_of_control",
+     "C08-change_of_control",
+     "C11-change_of_control"
+    ],
+    "settled_strict": [],
+    "settled_clause": []
+   },
+   "committed_pass_settled_fail": [],
+   "committed_fail_settled_pass": [
+    "C06-change_of_control",
+    "C07-change_of_control",
+    "C08-change_of_control",
+    "C11-change_of_control"
+   ],
+   "scope_disputed": {
+    "C01-rofr": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C02-rofr": {
+     "answer": "cited",
+     "cited": [
+      "Article 6",
+      "6.2"
+     ],
+     "committed_strict_pass": true,
+     "yes_reading_strict_pass": true
+    },
+    "C03-change_of_control": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C05-assignment": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C08-rofr": {
+     "answer": "cited",
+     "cited": [
+      "3.5"
+     ],
+     "committed_strict_pass": true,
+     "yes_reading_strict_pass": true
+    }
+   },
+   "rests_on_non_blind_section": []
+  },
+  "ma-C0-d3": {
+   "group": "miss analysis",
+   "arm": "C0",
+   "source": "miss-analysis/cite-main.json",
+   "committed_strict": {
+    "positives": {
+     "pass": 51,
+     "of": 58
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "committed_clause": {
+    "positives": {
+     "pass": 54,
+     "of": 58
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "settled_strict": {
+    "positives": {
+     "pass": 53,
+     "of": 53
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    },
+    "tune": {
+     "pass": 26,
+     "of": 26
+    },
+    "test": {
+     "pass": 27,
+     "of": 27
+    }
+   },
+   "settled_clause": {
+    "positives": {
+     "pass": 53,
+     "of": 53
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "committed_strict_by_half": {
+    "tune": {
+     "pass": 25,
+     "of": 30
+    },
+    "test": {
+     "pass": 26,
+     "of": 28
+    }
+   },
+   "missed": {
+    "committed_strict": [
+     "C01-rofr",
+     "C03-change_of_control",
+     "C05-assignment",
+     "C05-change_of_control",
+     "C07-change_of_control",
+     "C08-change_of_control",
+     "C11-change_of_control"
+    ],
+    "settled_strict": [],
+    "settled_clause": []
+   },
+   "committed_pass_settled_fail": [],
+   "committed_fail_settled_pass": [
+    "C05-change_of_control",
+    "C07-change_of_control",
+    "C08-change_of_control",
+    "C11-change_of_control"
+   ],
+   "scope_disputed": {
+    "C01-rofr": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C02-rofr": {
+     "answer": "cited",
+     "cited": [
+      "Article 6",
+      "6.2"
+     ],
+     "committed_strict_pass": true,
+     "yes_reading_strict_pass": true
+    },
+    "C03-change_of_control": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C05-assignment": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C08-rofr": {
+     "answer": "cited",
+     "cited": [
+      "3.5"
+     ],
+     "committed_strict_pass": true,
+     "yes_reading_strict_pass": true
+    }
+   },
+   "rests_on_non_blind_section": []
+  },
+  "ma-D1-d1": {
+   "group": "miss analysis",
+   "arm": "D1",
+   "source": "miss-analysis/cite-main.json",
+   "committed_strict": {
+    "positives": {
+     "pass": 51,
+     "of": 58
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "committed_clause": {
+    "positives": {
+     "pass": 51,
+     "of": 58
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "settled_strict": {
+    "positives": {
+     "pass": 52,
+     "of": 53
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    },
+    "tune": {
+     "pass": 25,
+     "of": 26
+    },
+    "test": {
+     "pass": 27,
+     "of": 27
+    }
+   },
+   "settled_clause": {
+    "positives": {
+     "pass": 52,
+     "of": 53
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "committed_strict_by_half": {
+    "tune": {
+     "pass": 25,
+     "of": 30
+    },
+    "test": {
+     "pass": 26,
+     "of": 28
+    }
+   },
+   "missed": {
+    "committed_strict": [
+     "C01-rofr",
+     "C03-change_of_control",
+     "C05-assignment",
+     "C07-change_of_control",
+     "C08-change_of_control",
+     "C11-change_of_control",
+     "E03-rofr"
+    ],
+    "settled_strict": [
+     "C03-rofr"
+    ],
+    "settled_clause": [
+     "C03-rofr"
+    ]
+   },
+   "committed_pass_settled_fail": [
+    "C03-rofr"
+   ],
+   "committed_fail_settled_pass": [
+    "C07-change_of_control",
+    "C08-change_of_control",
+    "C11-change_of_control",
+    "E03-rofr"
+   ],
+   "scope_disputed": {
+    "C01-rofr": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C02-rofr": {
+     "answer": "cited",
+     "cited": [
+      "6.2"
+     ],
+     "committed_strict_pass": true,
+     "yes_reading_strict_pass": true
+    },
+    "C03-change_of_control": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C05-assignment": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C08-rofr": {
+     "answer": "cited",
+     "cited": [
+      "3.5"
+     ],
+     "committed_strict_pass": true,
+     "yes_reading_strict_pass": true
+    }
+   },
+   "rests_on_non_blind_section": []
+  },
+  "ma-D1-d2": {
+   "group": "miss analysis",
+   "arm": "D1",
+   "source": "miss-analysis/cite-main.json",
+   "committed_strict": {
+    "positives": {
+     "pass": 50,
+     "of": 58
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "committed_clause": {
+    "positives": {
+     "pass": 50,
+     "of": 58
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "settled_strict": {
+    "positives": {
+     "pass": 51,
+     "of": 53
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    },
+    "tune": {
+     "pass": 24,
+     "of": 26
+    },
+    "test": {
+     "pass": 27,
+     "of": 27
+    }
+   },
+   "settled_clause": {
+    "positives": {
+     "pass": 51,
+     "of": 53
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "committed_strict_by_half": {
+    "tune": {
+     "pass": 24,
+     "of": 30
+    },
+    "test": {
+     "pass": 26,
+     "of": 28
+    }
+   },
+   "missed": {
+    "committed_strict": [
+     "C01-rofr",
+     "C01-change_of_control",
+     "C03-change_of_control",
+     "C05-assignment",
+     "C07-change_of_control",
+     "C08-change_of_control",
+     "C11-change_of_control",
+     "E03-rofr"
+    ],
+    "settled_strict": [
+     "C01-change_of_control",
+     "C03-rofr"
+    ],
+    "settled_clause": [
+     "C01-change_of_control",
+     "C03-rofr"
+    ]
+   },
+   "committed_pass_settled_fail": [
+    "C03-rofr"
+   ],
+   "committed_fail_settled_pass": [
+    "C07-change_of_control",
+    "C08-change_of_control",
+    "C11-change_of_control",
+    "E03-rofr"
+   ],
+   "scope_disputed": {
+    "C01-rofr": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C02-rofr": {
+     "answer": "cited",
+     "cited": [
+      "6.2"
+     ],
+     "committed_strict_pass": true,
+     "yes_reading_strict_pass": true
+    },
+    "C03-change_of_control": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C05-assignment": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C08-rofr": {
+     "answer": "cited",
+     "cited": [
+      "3.5"
+     ],
+     "committed_strict_pass": true,
+     "yes_reading_strict_pass": true
+    }
+   },
+   "rests_on_non_blind_section": []
+  },
+  "ma-D1-d3": {
+   "group": "miss analysis",
+   "arm": "D1",
+   "source": "miss-analysis/cite-main.json",
+   "committed_strict": {
+    "positives": {
+     "pass": 51,
+     "of": 58
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "committed_clause": {
+    "positives": {
+     "pass": 51,
+     "of": 58
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "settled_strict": {
+    "positives": {
+     "pass": 53,
+     "of": 53
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    },
+    "tune": {
+     "pass": 26,
+     "of": 26
+    },
+    "test": {
+     "pass": 27,
+     "of": 27
+    }
+   },
+   "settled_clause": {
+    "positives": {
+     "pass": 53,
+     "of": 53
+    },
+    "none": {
+     "pass": 5,
+     "of": 5
+    }
+   },
+   "committed_strict_by_half": {
+    "tune": {
+     "pass": 25,
+     "of": 30
+    },
+    "test": {
+     "pass": 26,
+     "of": 28
+    }
+   },
+   "missed": {
+    "committed_strict": [
+     "C01-rofr",
+     "C03-change_of_control",
+     "C05-assignment",
+     "C07-change_of_control",
+     "C08-change_of_control",
+     "C11-change_of_control",
+     "E03-rofr"
+    ],
+    "settled_strict": [],
+    "settled_clause": []
+   },
+   "committed_pass_settled_fail": [],
+   "committed_fail_settled_pass": [
+    "C07-change_of_control",
+    "C08-change_of_control",
+    "C11-change_of_control",
+    "E03-rofr"
+   ],
+   "scope_disputed": {
+    "C01-rofr": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C02-rofr": {
+     "answer": "cited",
+     "cited": [
+      "6.2"
+     ],
+     "committed_strict_pass": true,
+     "yes_reading_strict_pass": true
+    },
+    "C03-change_of_control": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C05-assignment": {
+     "answer": "none",
+     "cited": [],
+     "committed_strict_pass": false,
+     "yes_reading_strict_pass": false
+    },
+    "C08-rofr": {
+     "answer": "cited",
+     "cited": [
+      "3.5"
+     ],
+     "committed_strict_pass": true,
+     "yes_reading_strict_pass": true
+    }
+   },
+   "rests_on_non_blind_section": []
+  }
+ },
+ "miss_analysis_totals": {
+  "ma-C0": {
+   "committed_strict": {
+    "tune": {
+     "pass": 76,
+     "of": 90
+    },
+    "test": {
+     "pass": 77,
+     "of": 84
+    },
+    "all": {
+     "pass": 153,
+     "of": 174
+    },
+    "none": {
+     "pass": 15,
+     "of": 15
+    }
+   },
+   "settled_strict": {
+    "tune": {
+     "pass": 78,
+     "of": 78
+    },
+    "test": {
+     "pass": 80,
+     "of": 81
+    },
+    "all": {
+     "pass": 158,
+     "of": 159
+    },
+    "none": {
+     "pass": 15,
+     "of": 15
+    }
+   },
+   "settled_clause": {
+    "all": {
+     "pass": 159,
+     "of": 159
+    },
+    "none": {
+     "pass": 15,
+     "of": 15
+    }
+   }
+  },
+  "ma-D1": {
+   "committed_strict": {
+    "tune": {
+     "pass": 74,
+     "of": 90
+    },
+    "test": {
+     "pass": 78,
+     "of": 84
+    },
+    "all": {
+     "pass": 152,
+     "of": 174
+    },
+    "none": {
+     "pass": 15,
+     "of": 15
+    }
+   },
+   "settled_strict": {
+    "tune": {
+     "pass": 75,
+     "of": 78
+    },
+    "test": {
+     "pass": 81,
+     "of": 81
+    },
+    "all": {
+     "pass": 156,
+     "of": 159
+    },
+    "none": {
+     "pass": 15,
+     "of": 15
+    }
+   },
+   "settled_clause": {
+    "all": {
+     "pass": 156,
+     "of": 159
+    },
+    "none": {
+     "pass": 15,
+     "of": 15
+    }
+   }
+  }
+ },
+ "questions": [
+  {
+   "qid": "REAL-C01-rofr",
+   "half": "tune",
+   "grade": "scope_disputed",
+   "committed_strict_passes": 0,
+   "settled_strict_passes": null,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C01-assignment",
+   "half": "tune",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C01-change_of_control",
+   "half": "tune",
+   "grade": "positive",
+   "committed_strict_passes": 13,
+   "settled_strict_passes": 13,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C02-rofr",
+   "half": "tune",
+   "grade": "scope_disputed",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": null,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C02-assignment",
+   "half": "tune",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C03-rofr",
+   "half": "tune",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 12,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C03-assignment",
+   "half": "tune",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C03-change_of_control",
+   "half": "tune",
+   "grade": "scope_disputed",
+   "committed_strict_passes": 0,
+   "settled_strict_passes": null,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C04-rofr",
+   "half": "tune",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C04-assignment",
+   "half": "tune",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C05-rofr",
+   "half": "tune",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C05-assignment",
+   "half": "tune",
+   "grade": "scope_disputed",
+   "committed_strict_passes": 0,
+   "settled_strict_passes": null,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C05-change_of_control",
+   "half": "tune",
+   "grade": "positive",
+   "committed_strict_passes": 10,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C06-rofr",
+   "half": "tune",
+   "grade": "positive",
+   "committed_strict_passes": 13,
+   "settled_strict_passes": 13,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C06-assignment",
+   "half": "tune",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C06-change_of_control",
+   "half": "tune",
+   "grade": "positive",
+   "committed_strict_passes": 9,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C07-rofr",
+   "half": "test",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C07-assignment",
+   "half": "test",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C07-change_of_control",
+   "half": "test",
+   "grade": "positive",
+   "committed_strict_passes": 0,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C08-rofr",
+   "half": "test",
+   "grade": "scope_disputed",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": null,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C08-assignment",
+   "half": "test",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C08-change_of_control",
+   "half": "test",
+   "grade": "positive",
+   "committed_strict_passes": 3,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C09-rofr",
+   "half": "test",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C10-rofr",
+   "half": "test",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C10-assignment",
+   "half": "test",
+   "grade": "positive",
+   "committed_strict_passes": 12,
+   "settled_strict_passes": 12,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C10-change_of_control",
+   "half": "test",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C11-rofr",
+   "half": "tune",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C11-assignment",
+   "half": "tune",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C11-change_of_control",
+   "half": "tune",
+   "grade": "positive",
+   "committed_strict_passes": 0,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C12-rofr",
+   "half": "test",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C12-assignment",
+   "half": "test",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C12-change_of_control",
+   "half": "test",
+   "grade": "positive",
+   "committed_strict_passes": 13,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C13-rofr",
+   "half": "test",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C13-assignment",
+   "half": "test",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C14-rofr",
+   "half": "tune",
+   "grade": "none",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C14-assignment",
+   "half": "tune",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C15-rofr",
+   "half": "test",
+   "grade": "none",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C15-assignment",
+   "half": "test",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C15-change_of_control",
+   "half": "test",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C16-rofr",
+   "half": "tune",
+   "grade": "none",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C16-assignment",
+   "half": "tune",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C17-rofr",
+   "half": "test",
+   "grade": "none",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C17-assignment",
+   "half": "test",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C18-rofr",
+   "half": "test",
+   "grade": "none",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-C18-assignment",
+   "half": "test",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-E01-rofr",
+   "half": "tune",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-E01-cosale",
+   "half": "tune",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-E02-rofr",
+   "half": "test",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-E02-cosale",
+   "half": "test",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-E03-rofr",
+   "half": "tune",
+   "grade": "positive",
+   "committed_strict_passes": 9,
+   "settled_strict_passes": 13,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-E04-rofr",
+   "half": "tune",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-E04-cosale",
+   "half": "tune",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-E05-rofr",
+   "half": "tune",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-E05-cosale",
+   "half": "tune",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-E06-rofr",
+   "half": "test",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-E06-cosale",
+   "half": "test",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-E07-rofr",
+   "half": "test",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-E07-cosale",
+   "half": "test",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-E09-rofr",
+   "half": "tune",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-E10-rofr",
+   "half": "test",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-E11-rofr",
+   "half": "test",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-E12-rofr",
+   "half": "test",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  },
+  {
+   "qid": "REAL-E13-rofr",
+   "half": "tune",
+   "grade": "positive",
+   "committed_strict_passes": 14,
+   "settled_strict_passes": 14,
+   "draws": 14
+  }
+ ]
+}

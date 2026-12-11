@@ -456,7 +456,107 @@ Six of the 58 positives still miss in C0's draw. Five miss in every recorded dra
 
 **The period checker's known gap.** The miss analysis's period-completeness check (`periodOk` in `scripts/realism/miss-analysis-report.ts`) passes an answer when each period it states appears somewhere in the labelled or cited text. It missed Pretzel Time's (C06 ROFR) initial 60-day period: three D1 answers and one C0 answer omitted it and stated only the later 120-day and 30-day windows, and the check passed them. It also misreads "one hundred and eighty- (180-) days", treats business, calendar and unqualified days alike, and accepts uncited label text. The strict scorer checks citations only, so it passes these answers too. A corrected check would key the initial exercise period apart from later windows, with fixtures for both cases.
 
+**Settled on 2026-12-11.** The author settled these questions on two blind readings. The committed labels are still unchanged; the settled key sits beside them and every draw is re-scored under both ("The settled answer key", below).
+
 **Harness gaps before reuse.** The retrieval round's citation script accepted one malformed answer (`retrieval-round.md`, section 5); the miss analysis's harness fixes that. Both harnesses and both report scripts now score with one rule that needs `found: true` for credit and an explicit negative answer for a correct "none", and the miss analysis's report keeps only complete pairs, disclosing a cap stop as registered; re-scoring the archived records moved no number (`miss-analysis.md`, section 4).
+
+## The settled answer key (2026-12-11)
+
+The author settled the open label questions on 2026-12-11, on two blind readings of all 63 questions. **The committed key (`eval/realism/real-rules-questions.json`) is unchanged, and every number above this section still uses it.** The settled key is a separate, versioned file beside it: `eval/realism/real-rules-settled-key-v1.json`, version `settled-v1`. Every saved citation draw was then re-scored under both keys, offline and with no model calls (`scripts/realism/settled-key-rescore.ts`; results in `eval/realism/settled-key-rescore.json`). B, its prompt and every scorecard are unchanged.
+
+### Method
+
+- **Two blind readers.** Each labelled every question from the question and the agreement text. Neither saw any agent answer while labelling.
+  - **The question audit.** For each question it gave required sections, acceptable ones (continuations and supporting text) and a scope tier (sections that answer only under a broader reading).
+  - **A second, independent labeller from a different model family.** For each question it gave a verdict (yes, none as worded, or ambiguous), required sections and also-acceptable ones. It did not see the committed labels or the audit's work.
+- **Agreement.** The readers agree on 54 of 63 questions: the same verdict, and each reader's required sections are acceptable to the other. The 9 differences are:
+  - five where the second reader requires a section the audit does not accept: C01 change of control 4.7, C07 change of control 15.9, C10 change of control 14.7/p2, C11 ROFR 13 and E06 co-sale 2.1/p4;
+  - C03 change of control (the audit finds no answer, the second reader finds one);
+  - C02, C08 and C13 ROFR (the second reader calls them ambiguous).
+- **The settlement rule.**
+  - **Required:** the sections both readers require. A positive passes only if a faithful citation names one of them.
+  - **Accepted:** any section either reader requires or accepts. Citations of accepted sections count as on-label. So the five sections above are accepted but not required. A reader's scope tier is never accepted.
+  - **Scope-disputed, reported apart (5):**
+    - C01 ROFR and C05 assignment: both readers find no answer to the question as worded, but the committed CUAD label holds a broader reading;
+    - C03 change of control: the readers disagree on whether there is an answer;
+    - C02 ROFR and C08 ROFR: the answer depends on whether a joint-venture proposal or a new licence counts as a "sale or transfer".
+  - **C13 ROFR stays graded on 12.03.** The second reader called it ambiguous only because 12.03 states two periods. Both its 15-day and its 30-day period are recorded as terms a complete answer states.
+  - **Result:** 53 graded positives (26 tune, 27 test), 5 "none" questions (C14 to C18 ROFR, as before) and 5 scope-disputed questions.
+- **Provenance.** Each row of the key keeps both readers' verdicts and their required, acceptable and scope sections, the rule applied, the scope-disputed flag, the committed sections and any terms. `npx tsx scripts/realism/build-settled-key.ts --check` re-derives every row from the readings the file holds, and `test/settled-key.test.ts` runs that check. The two readers' full reports stay outside the repo.
+- **Grading.** Both keys use the one scoring rule, `scoreOutcome` (`scripts/realism/retrieval-round-lib.ts`), through `grade` in `scripts/realism/settled-key-lib.ts`.
+  - **Strict:** the published rule. Every citation counts, and on-label citations must not be outnumbered by the others.
+  - **Clause-level:** parts of one clause count once (`14.7/p2` is `14.7`), and a sub-section counts with a labelled parent.
+  - A "none" question is correct when the answer says none and cites nothing.
+  - The committed key's strict scores reproduce every published number; the script refuses to run if one does not. Its clause-level totals for the miss analysis also match that page's (161 and 152).
+
+### Results: the committed key and the settled key side by side
+
+Strict found and cited. Committed key: positives of 58 and "none" of 5. Settled key: positives of 53 and "none" of 5, with the scope-disputed questions apart.
+
+| Draw | Committed, strict | Committed, clause | Settled, strict | Settled, tune / test | Settled, clause | Settled misses (strict) |
+|---|---|---|---|---|---|---|
+| s0 before | 50, 5 | 52 | **52**, 5 | 25 / 27 | 52 | E03 ROFR |
+| s1 section addresses | 51, 5 | 53 | **52**, 5 | 26 / 26 | 53 | C10 assignment |
+| s2 second check (B as shipped) | 52, 5 | 53 | **53**, 5 | 26 / 27 | 53 | – |
+| s3 hybrid search | 50, 5 | 52 | **53**, 5 | 26 / 27 | 53 | – |
+| Retrieval round C0 | 52, 5 | 54 | **53**, 5 | 26 / 27 | 53 | – |
+| Retrieval round A1 | 49, 5 | 51 | **52**, 5 | 25 / 27 | 52 | C06 ROFR |
+| Retrieval round A2 | 51, 5 | 52 | **53**, 5 | 26 / 27 | 53 | – |
+| Retrieval round SR-none (post hoc) | 52, 5 | 54 | **53**, 5 | 26 / 27 | 53 | – |
+| Retrieval round P2 (post hoc) | 52, 5 | 54 | **53**, 5 | 26 / 27 | 53 | – |
+| Miss analysis C0, draws 1 / 2 / 3 | 51, 51, 51 | 54, 53, 54 | **52, 53, 53** | 26, 26, 26 / 26, 27, 27 | 53, 53, 53 | C10 assignment (d1) |
+| Miss analysis D1, draws 1 / 2 / 3 | 51, 50, 51 | 51, 50, 51 | **52, 51, 53** | 25, 24, 26 / 27, 27, 27 | 52, 51, 53 | C03 ROFR (d1, d2), C01 change of control (d2) |
+
+Every draw answers all 5 "none" questions correctly under both keys.
+
+**Which questions move** (strict passes in the 14 recorded draws, committed → settled):
+- **Up:**
+  - C07 and C11 change of control, 0 → 14;
+  - C08 change of control, 3 → 14;
+  - C06 change of control, 9 → 14;
+  - C05 change of control, 10 → 14;
+  - C12 change of control, 13 → 14;
+  - E03 ROFR, 9 → 13.
+
+  The settled key accepts the sections B cites there (15.4.1, index 13, 15.2, 16/p2, 8, the other refusal-right forms), and both readers require them.
+- **Down:** C03 ROFR, 14 → 12. In two D1 draws B cited only Article XII, printed 12.2, a first-refusal right over newly issued units. Both readers accept it, but only the audit requires it; both require 12.3.
+- **Apart:** C01 ROFR, C03 change of control and C05 assignment were 0 of 14 under the committed key. B answered "none" on them in all 14 draws, the answer both readers give on C01 and C05. C02 ROFR and C08 ROFR were 14 of 14. B cited Article 6, 6.1 or 6.2, and 3.5, in all 14 draws, which passes under the broader reading.
+
+**The six remaining settled misses, across all 14 draws:**
+- E03 ROFR in s0: the verifier rejected the only citation (the address error that stage 1 fixed).
+- C10 assignment in s1 and miss-analysis C0 draw 1: B cited 14.3/p2, which the second reader requires and the audit does not.
+- C06 ROFR in A1: a malformed answer (`retrieval-round.md`, section 5).
+- C03 ROFR in D1 draws 1 and 2: Article XII only (above).
+- C01 change of control in D1 draw 2: B cited 4.7, the joint venture company's board rule, alone. Only the second reader requires 4.7; both readers require 7.3.1.
+
+**What this shows.**
+- **The citation score is at or near its ceiling under the settled key.** Eight of the 14 draws score 53 of 53, and none scores below 51. It no longer separates B's configurations: the retrieval round's arms are 52 or 53, and the miss analysis's arms are 158 and 156 of 159.
+- **The differences between answers that remain are in their content,** which this key does not grade:
+  - an initial exercise period left out (C06 ROFR's 60 days);
+  - one party's position only, on assignment;
+  - a consequence omitted (C08's termination option, C05's sole-stockholder covenant).
+
+  The key records C13's two periods as terms, but grades citations only. A content grade is separate work.
+- **No settled grade rests on the audit's one revision made after it read agent records** (C11 change of control, 8.2.2/p2 made acceptable). The script checks this per draw.
+
+### Limits of the settled key
+
+- **Both readers are models, not lawyers.** Two models from different families agree on 54 of 63 questions. That is not a lawyer's reading. A lawyer could read C03, C07, C08 and C11 differently.
+- **The C03 dispute.** There are three readings of C03's change-of-control question, with three answers:
+  - the committed label: a termination right when an investor's unit-holders sell out, an answer only if "its stock" means stock a party holds;
+  - the audit: no clause on a party's own change of control;
+  - the second reader: yes, from a merger's effect on registration (12.6/p11).
+
+  Any score that included C03 would depend on which reading was chosen, so it is reported apart. C02 and C08 turn in the same way on whether an issuance, a joint-venture proposal or a licence is a "sale or transfer".
+- **Blindness has edges.**
+  - The audit's brief named C01 ROFR as a disagreement, and the committed sections were visible to it while it labelled. Its one later revision is marked in the key (`blind: false`).
+  - The second reader saw aggregate historical context and a flagged prior disagreement in the pre-registration, but no committed label, none of the audit's work and no answer.
+  - Which questions go apart was settled by the author after the earlier rounds had published B's misses. Three of the five apart (C01 ROFR, C03 change of control, C05 assignment) are questions B missed in every draw. The other two (C02, C08 ROFR) are questions it passed in every draw.
+- **The rule cuts both ways.** Taking the sections both readers require is stricter where the readers differ on what is needed: it costs D1 C03 ROFR twice and C01 change of control once. Accepting any section either reader accepts is looser than the committed key: more citations count as on-label.
+- **Clause-level counting merges index parts.** On some agreements one index section and its parts hold several printed clauses (C06's index 16 to 16/p9 hold the whole of printed section 17). So clause-level credit can be wider than the clause the reader meant.
+- **Citations only, on a seen set.** The key grades which sections an answer cites, not what it says. The 63 questions are the ones every change to B since the realism tests was made against. Questions share agreements, so per-question numbers overstate independence.
+
+Reproduce: `npx tsx scripts/realism/build-settled-key.ts --check`, then `npx tsx scripts/realism/settled-key-rescore.ts`. The key was built with `npx tsx scripts/realism/build-settled-key.ts --audit <the audit's corrected-labels.json> --second <the second reader's labels.json>`.
 
 ## Known limitations of the report scripts
 

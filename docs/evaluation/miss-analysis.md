@@ -23,6 +23,8 @@ Run on 2026-12-11 (UTC) on main `9613d22` plus the retrieval round's commits (`r
 - **Contextual headings (X2)** changed no hit@1/3/5 on either half and no synthetic deciding section, at no model cost. Gate not passed.
 - **A citation-discipline rule (D1)**, 3 draws × 63 questions × 2 arms ($5.94), scored 78 against C0's 77 on the test half and 152 against 153 on all 58. It cut off-label citations by 62%. It also lost E03 ROFR in all three draws, by citing a different form of the refusal right with a different share scope. The pre-registered verdict is **drop**, and D1 is dropped.
 
+**Re-scored on 2026-12-11 under the settled answer key** (section 8), which sits beside the committed labels. C0 scores 158 and D1 156 of 159 over three draws, with the five scope-disputed questions apart. The verdict is unchanged.
+
 ## 1. What was run
 
 1. **Part 1, no model calls.**
@@ -231,3 +233,42 @@ The review reproduced the 52/58 control, the X2 null, the D1 measures and its dr
   - The label proposals and the classification of each miss were made after reading B's answers. A lawyer could read C03, C07 and C11 differently.
   - The test half was read during Part 1, to classify C07 and the rotating test questions, but not used to build D1 or X2. The D1 comparison on it is a fixed comparison on a seen set.
   - Questions share agreements, so per-question tests overstate independence.
+
+## 8. Under the settled answer key (2026-12-11)
+
+The label proposals of section 2.5 were answer-aware. The author has since settled the labels on two blind readings of all 63 questions. One reader was the question audit; the other was a second, independent labeller from a different model family. Neither saw any agent answer. The settled key is `eval/realism/real-rules-settled-key-v1.json`, beside the committed labels, which are unchanged. Its method, rule and limits are in `realism.md`, "The settled answer key".
+
+In short:
+- **Required:** the sections both readers require.
+- **Accepted:** any section either reader requires or accepts.
+- **Graded:** 53 positives and 5 "none" questions.
+- **Reported apart:** C01 ROFR, C02 ROFR, C03 change of control, C05 assignment and C08 ROFR.
+
+Every record of the main run was re-scored offline with the same `scoreOutcome` rule (`scripts/realism/settled-key-rescore.ts`, `eval/realism/settled-key-rescore.json`). No model calls were made. The development pass stays excluded. The committed-key rows reproduce section 3.2.
+
+| Measure (3 draws) | C0 | D1 |
+|---|---|---|
+| Strict, test half: committed key (of 84) | 77 | 78 |
+| Strict, test half: **settled key (of 81)** | **80** | **81** |
+| Strict, tune: committed key (of 90) | 76 | 74 |
+| Strict, tune: **settled key (of 78)** | **78** | **75** |
+| Strict, all: committed key (of 174) | 153 (51, 51, 51) | 152 (51, 50, 51) |
+| Strict, all: **settled key (of 159)** | **158** (52, 53, 53) | **156** (52, 51, 53) |
+| Clause-level: committed key | 161 | 152 |
+| Clause-level: settled key (of 159) | 159 | 156 |
+| Correct "none" (of 15), both keys | 15 | 15 |
+
+**Per question** (passes of 3, C0 → D1, settled key):
+- **D1 gains C10 assignment** (2 → 3). C0's draw-1 answer cited 14.3/p2 alone. The second reader requires it, but the audit does not, so it is accepted, not required.
+- **D1 loses:**
+  - **C03 ROFR** (3 → 1). Two D1 answers cited only Article XII, printed 12.2, a first-refusal right over newly issued units. Both readers accept it, but only the audit requires it; both require 12.3.
+  - **C01 change of control** (3 → 2). Section 3.2's 4.7 answer: only the second reader requires 4.7, and both require 7.3.1.
+- **No longer a difference:**
+  - E03 ROFR passes for both arms in all three draws, since both readers require the Shares form and the Vested Shares form.
+  - C05 and C06 change of control pass for both.
+
+**The six misses of section 2 under the settled key:**
+- C07, C11 and C05 change of control pass in every one of the 14 recorded draws, because both readers require the sections B cites (15.4.1 with 15.1 and 15.2; index 13; 8 and 8/p4).
+- C01 ROFR, C05 assignment and C03 change of control are reported apart. B answered "none" on all three in every draw. That is the answer both readers give on C01 and C05; on C03 the readers disagree.
+
+**The pre-registered verdict is unchanged.** It was registered and decided on the committed key. Re-applied to the settled key, condition 1 (test ≥ C0) passes (81 against 80), and condition 2 (all ≥ C0) still fails (156 against 158), so the verdict would still be drop. The other conditions were not recomputed. Both arms are at or near the ceiling, and the differences left between their answers are in content (section 3.2's period completeness), which the settled key does not grade.
