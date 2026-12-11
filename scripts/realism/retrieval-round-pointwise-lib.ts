@@ -56,17 +56,18 @@ async function judge(issuer: string, question: string, query: string, h: ClauseH
 }
 /**
  * Grade every section of BM25's top 30 (8 calls at a time); order by grade, then BM25 order.
- * Also returns how many judgements were made afresh (not cache hits) and what those calls cost.
+ * Also returns how many judgements were made afresh, what those calls cost, and which sections came from the cache.
  */
-export async function order(cs: ClauseSearch, issuer: string, question: string, query: string, tag: Record<string, unknown>, step = "p2-pointwise"): Promise<{ ids: string[]; fresh: number; usd: number }> {
+export async function order(cs: ClauseSearch, issuer: string, question: string, query: string, tag: Record<string, unknown>, step = "p2-pointwise"): Promise<{ ids: string[]; fresh: number; usd: number; cached: string[] }> {
   const pool = await cs.bm25(issuer, query, DEPTH);
   const grades: number[] = new Array(pool.length).fill(0);
   let fresh = 0, usd = 0;
+  const cached: string[] = [];
   for (let i = 0; i < pool.length; i += 8) {
     const part = await Promise.all(pool.slice(i, i + 8).map((h) => judge(issuer, question, query, h, tag, step)));
-    part.forEach((j, k) => { grades[i + k] = j.grade; fresh += j.fresh ? 1 : 0; usd += j.usd; });
+    part.forEach((j, k) => { grades[i + k] = j.grade; usd += j.usd; if (j.fresh) fresh++; else cached.push(pool[i + k].section); });
   }
   writeFileSync(cacheFile, JSON.stringify(cache));
-  return { ids: pool.map((h, i) => ({ s: h.section, g: grades[i], i })).sort((a, b) => b.g - a.g || a.i - b.i).map((x) => x.s), fresh, usd };
+  return { ids: pool.map((h, i) => ({ s: h.section, g: grades[i], i })).sort((a, b) => b.g - a.g || a.i - b.i).map((x) => x.s), fresh, usd, cached };
 }
 

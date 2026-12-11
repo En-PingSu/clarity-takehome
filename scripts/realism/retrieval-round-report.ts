@@ -15,10 +15,10 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { OUT_DIR, mcnemarExact, quantile, scoreOutcome } from "./retrieval-round-lib.js";
 
-type Rec = { qid: string; arm: string; half: string; kind: string; positive: boolean; answered: boolean; found: boolean | null; first_rerank_cached?: boolean | null; citations: number; correct: number; false_citations: number; off_label: number; strict_found: boolean; outcome: string; usd: number; sonnet_usd: number; rerank_usd: number; ms: number; first_shown_hit: boolean | null; first_message_chars: number; retried: boolean; searches: number; turns: number; none_check: unknown; rerank_fills?: number; cited_sections: string[]; expected_sections: string[] };
+type Rec = { qid: string; arm: string; half: string; kind: string; positive: boolean; answered: boolean; found: boolean | null; first_rerank_cached?: boolean | null; first_cached_sections?: string[] | null; citations: number; correct: number; false_citations: number; off_label: number; strict_found: boolean; outcome: string; usd: number; sonnet_usd: number; rerank_usd: number; ms: number; first_shown_hit: boolean | null; first_message_chars: number; retried: boolean; searches: number; turns: number; none_check: unknown; rerank_fills?: number; cited_sections: string[]; expected_sections: string[] };
 const cite = JSON.parse(readFileSync(join(OUT_DIR, "cite.json"), "utf8")) as { results: Rec[]; round_spend_usd: number };
 const retrieval = JSON.parse(readFileSync(join(OUT_DIR, "retrieval.json"), "utf8"));
-const ledger = readFileSync(join(OUT_DIR, "ledger.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as { ts: string; step: string; qid?: string; arm?: string; cost_usd: number; ms: number });
+const ledger = readFileSync(join(OUT_DIR, "ledger.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as { ts: string; step: string; qid?: string; arm?: string; section?: string; cost_usd: number; ms: number });
 // Re-score every record under one rule, and list the outcomes the rule changed.
 const rescored: string[] = [];
 function rescore(r: Rec): Rec {
@@ -50,12 +50,14 @@ const C0 = by("C0"), A1 = by("A1"), A2 = by("A2");
 const p2File = join(OUT_DIR, "cite-p2.json");
 const P2 = existsSync(p2File) ? new Map((JSON.parse(readFileSync(p2File, "utf8")).results as Rec[]).map((r) => [r.qid, rescore(r)])) : null;
 // P2's first-message judgements ran in the retrieval-only probe (8 calls at a time, then cached): add their
-// cost back, and their wall time as the sum over each batch of 8 of its slowest call (an estimate).
+// cost back, and their wall time as the sum over each batch of 8 of its slowest call (an estimate). A record
+// that lists its cached sections (first_cached_sections) gets back only those sections' probe calls.
 if (P2) {
   const probe = ledger.filter((l) => l.step === "p2-pointwise" && l.qid);
   for (const r of P2.values()) {
-    const ls = probe.filter((l) => l.qid === r.qid);
-    if (!ls.length || !firstCached(r, "p2-pointwise", "cite-p2")) continue;
+    const sections = Array.isArray(r.first_cached_sections) ? new Set(r.first_cached_sections) : null;
+    const ls = probe.filter((l) => l.qid === r.qid && (!sections || sections.has(l.section ?? "")));
+    if (!ls.length || (!sections && !firstCached(r, "p2-pointwise", "cite-p2"))) continue;
     addedBack.P2++;
     r.usd += ls.reduce((a, l) => a + l.cost_usd, 0);
     r.rerank_usd += ls.reduce((a, l) => a + l.cost_usd, 0);

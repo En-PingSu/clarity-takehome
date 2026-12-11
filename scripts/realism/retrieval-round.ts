@@ -108,8 +108,10 @@ function scoreCitations(q: Question, a: Answer | null) {
 async function runArm(q: Question, arm: Arm): Promise<Record<string, unknown>> {
   const t0 = performance.now();
   let rerankUsd = 0, rerankCalls = 0, rerankFills = 0;
-  // Whether the first message's ranking came from the retrieval pass's cache (A2, P2); null for C0 and A1.
+  // Whether the first message's ranking came from the retrieval pass's cache (A2); null for the other arms.
   let firstCached: boolean | null = null;
+  // P2: the sections whose first-message judgements came from the probe's cache; null for the other arms.
+  let firstCachedSections: string[] | null = null;
   const rerankHits = async (query: string, limit: number): Promise<ClauseHit[]> => {
     const r = await reranker.rerank(q.issuer_id, q.question, query, limit, { qid: q.qid, arm });
     rerankUsd += r.usd; rerankCalls += r.cached ? 0 : 1; rerankFills += r.filled;
@@ -121,7 +123,7 @@ async function runArm(q: Question, arm: Arm): Promise<Record<string, unknown>> {
     const r = await pointwiseOrder(search, q.issuer_id, q.question, query, { qid: q.qid, arm }, "p2-cite");
     const ids = r.ids.slice(0, Math.max(1, Math.min(8, limit)));
     rerankUsd += r.usd; if (r.fresh > 0) rerankCalls++;
-    firstCached ??= r.fresh === 0;
+    firstCachedSections ??= r.cached;
     const pool = await search.bm25(q.issuer_id, query, 30);
     return ids.map((id) => pool.find((h) => h.section === id)!).filter(Boolean);
   };
@@ -202,7 +204,7 @@ async function runArm(q: Question, arm: Arm): Promise<Record<string, unknown>> {
   const correct = cits.filter((c) => c.faithful && c.correct).length;
   return {
     qid: q.qid, arm, half: halfOf(q.qid), source: q.source, kind: q.kind, positive, answered: Boolean(answer), found: answer?.found ?? null, turns, searches,
-    ms: Math.round(performance.now() - t0), usd: Math.round((sonnetUsd + rerankUsd) * 1e6) / 1e6, sonnet_usd: Math.round(sonnetUsd * 1e6) / 1e6, rerank_usd: Math.round(rerankUsd * 1e6) / 1e6, rerank_calls: rerankCalls, rerank_fills: rerankFills, first_rerank_cached: firstCached,
+    ms: Math.round(performance.now() - t0), usd: Math.round((sonnetUsd + rerankUsd) * 1e6) / 1e6, sonnet_usd: Math.round(sonnetUsd * 1e6) / 1e6, rerank_usd: Math.round(rerankUsd * 1e6) / 1e6, rerank_calls: rerankCalls, rerank_fills: rerankFills, first_rerank_cached: firstCached, first_cached_sections: firstCachedSections,
     tokens: { input_uncached: inTok, cache_read: cacheRead, cache_write: cacheWrite, output: outTok }, first_message_chars: firstChars,
     first_shown: arm === "A1" ? ["(all)"] : preHits.map((h) => h.section), first_shown_hit: positive ? preHits.some((h) => q.expected.includes(h.section)) : null,
     citations: cits.length, faithful: cits.filter((c) => c.faithful).length, correct,
