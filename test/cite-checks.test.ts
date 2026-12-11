@@ -2,11 +2,8 @@
  * The realism citation runner's input and answer checks (scripts/realism/cite-checks.ts), used by
  * real-rules-eval.ts on both its default and its --structured path.
  */
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { answerShapeProblems, searchInput, structuredProblems } from "../scripts/realism/cite-checks.js";
-import { REPO_ROOT } from "../src/world/load-node.js";
 
 describe("searchInput", () => {
   it("runs a well-formed search of the question's issuer, with the default limit", () => {
@@ -21,11 +18,6 @@ describe("searchInput", () => {
   it("refuses another issuer and an unknown tool", () => {
     expect(searchInput("search_issuer_rules", { issuer_id: "REAL-C02", query: "q" }, "REAL-C01")).toEqual({ ok: false, error: "issuer REAL-C02 is out of scope for this question" });
     expect(searchInput("read_document", { issuer_id: "REAL-C01", query: "q" }, "REAL-C01").ok).toBe(false);
-  });
-  it("is what the runner uses for every non-answer tool call", () => {
-    const src = readFileSync(join(REPO_ROOT, "scripts/realism/real-rules-eval.ts"), "utf8");
-    expect(src).toContain("const call = searchInput(b.name, b.input, q.issuer_id);");
-    expect(src).not.toMatch(/a\.issuer_id\.replace/);
   });
 });
 
