@@ -1,0 +1,1829 @@
+{
+ "schema": "clarity-miss-analysis-cite/v1",
+ "tag": "dev",
+ "git_sha": "85b6fe7069628148471752c0f087dee348c43886-dirty",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "prompt_version": {
+  "C0": "rr-v2",
+  "D1": "rr-v2 with the citation rule replaced (D1_RULE)",
+  "X2": "rr-v2, contextual-heading index"
+ },
+ "d1_rule": "- Cite only a section that itself says what you claim, and cite as few sections as the answer needs: the one that most directly answers the question, plus another only for a separate point of your answer that the first does not state. Cite each section once. Do not cite another part of the same clause (an id ending /p2, /p3), a definition, a heading or an unrelated section just for context.",
+ "arms": [
+  "D1"
+ ],
+ "draws": 1,
+ "half": "tune",
+ "stopped_before": null,
+ "spend_usd_this_invocation": 0.5538,
+ "total_spend_usd": 0.5618,
+ "results": [
+  {
+   "qid": "REAL-C01-rofr",
+   "arm": "D1",
+   "draw": 1,
+   "half": "tune",
+   "source": "cuad",
+   "kind": "rofr",
+   "positive": true,
+   "answered": true,
+   "found": false,
+   "turns": 4,
+   "searches": 2,
+   "ms": 5078,
+   "usd": 0.056864,
+   "tokens": {
+    "input_uncached": 25271,
+    "cache_read": 4816,
+    "cache_write": 0,
+    "output": 584
+   },
+   "first_message_chars": 4775,
+   "first_shown": [
+    "9.1.6",
+    "9.2.6",
+    "7.5.1"
+   ],
+   "first_shown_hit": true,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "strict_found": false,
+   "none_check": {
+    "searched": [
+     "9.1.1",
+     "9.2.1",
+     "7.5.2"
+    ],
+    "definitions": [
+     "Article I"
+    ],
+    "label_shown": true,
+    "answer_after": "none"
+   },
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [
+    "9.1.5",
+    "9.1.7",
+    "9.1.2",
+    "9.1.4",
+    "5.3",
+    "9.1.3",
+    "9.1.1",
+    "9.2.7",
+    "9.2.4",
+    "7.5.2",
+    "9.2.5",
+    "9.2.3",
+    "9.3",
+    "7.5.1",
+    "9.2.1",
+    "9.2.2",
+    "9.2.6",
+    "9.1.6"
+   ],
+   "summary": "No ROFR, ROFO or right of first negotiation exists. Transfers need the other Shareholder's consent; the agreement instead gives put/call options and breach calls, which are not first-refusal rights.",
+   "outcome": "missed"
+  },
+  {
+   "qid": "REAL-C01-assignment",
+   "arm": "D1",
+   "draw": 1,
+   "half": "tune",
+   "source": "cuad",
+   "kind": "assignment",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 1755,
+   "usd": 0.005756,
+   "tokens": {
+    "input_uncached": 1613,
+    "cache_read": 1204,
+    "cache_write": 0,
+    "output": 241
+   },
+   "first_message_chars": 4443,
+   "first_shown": [
+    "8.1",
+    "11.8",
+    "4.7"
+   ],
+   "first_shown_hit": true,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "strict_found": true,
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "11.8",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "no rights, obligations or liabilities hereunder shall be assignable by a Party without prior written consent of all of the other Parties"
+    }
+   ],
+   "expected_sections": [
+    "11.8"
+   ],
+   "summary": "No. Rights, obligations or liabilities under the Agreement can't be assigned without all other Parties' prior written consent. The only softening: consent to assignment to an Affiliate can't be unreasonably withheld if the assignor guarantees performance.",
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "REAL-C01-change_of_control",
+   "arm": "D1",
+   "draw": 1,
+   "half": "tune",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 2,
+   "searches": 1,
+   "ms": 3322,
+   "usd": 0.019339,
+   "tokens": {
+    "input_uncached": 7334,
+    "cache_read": 2408,
+    "cache_write": 0,
+    "output": 443
+   },
+   "first_message_chars": 6221,
+   "first_shown": [
+    "Article I/p2",
+    "4.7",
+    "9.3.1"
+   ],
+   "first_shown_hit": false,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "strict_found": true,
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "7.3.1",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "(v) By FSL/AFSL and TPH/TPH-A, if there is a change in the Control of the other and the acquiring/succeeding entity causing such change in the Control is an entity that may be reasonably believed to be objectionable"
+    }
+   ],
+   "expected_sections": [
+    "7.3.1"
+   ],
+   "summary": "If a party undergoes a change in Control to an entity reasonably believed objectionable (e.g., to the Japanese or US Government or FSL/TPH), the other party may terminate the agreement on thirty days' notice.",
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "REAL-C02-rofr",
+   "arm": "D1",
+   "draw": 1,
+   "half": "tune",
+   "source": "cuad",
+   "kind": "rofr",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 2,
+   "searches": 1,
+   "ms": 4574,
+   "usd": 0.019813,
+   "tokens": {
+    "input_uncached": 7226,
+    "cache_read": 2408,
+    "cache_write": 0,
+    "output": 512
+   },
+   "first_message_chars": 6903,
+   "first_shown": [
+    "7.1",
+    "6.2",
+    "9.1"
+   ],
+   "first_shown_hit": true,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "strict_found": true,
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "6.2",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "If HOC does not provide HOC JV Acceptance Notice to the Company within fifteen (15) Business Days or such shorter period as may be specified in the Joint Venture Proposal Notice, of receiving of the Joint Venture Proposal Notice, the Company may enter into negotiations with any other person regarding the Proposed Joint Venture."
+    }
+   ],
+   "expected_sections": [
+    "6.2",
+    "2.3",
+    "2.1",
+    "4.1/p3",
+    "4.1",
+    "4.1/p2",
+    "6.1"
+   ],
+   "summary": "Yes. Article 6 gives HOC a right of first offer on Joint Venture proposals, not on a sale of shares. HOC has 15 Business Days from receiving the notice, or a shorter period if the notice specifies one. If HOC accepts, 60 days of exclusive negotiation follow.",
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "REAL-C02-assignment",
+   "arm": "D1",
+   "draw": 1,
+   "half": "tune",
+   "source": "cuad",
+   "kind": "assignment",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 1293,
+   "usd": 0.004786,
+   "tokens": {
+    "input_uncached": 1443,
+    "cache_read": 1204,
+    "cache_write": 0,
+    "output": 178
+   },
+   "first_message_chars": 3677,
+   "first_shown": [
+    "12.9",
+    "12.2",
+    "1.1/p3"
+   ],
+   "first_shown_hit": true,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "strict_found": true,
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "12.9",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "This Agreement may not be assigned by either party except with the prior written consent of the other parties hereto."
+    }
+   ],
+   "expected_sections": [
+    "12.9"
+   ],
+   "summary": "No. Neither party may assign the Agreement without the prior written consent of the other parties.",
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "REAL-C03-rofr",
+   "arm": "D1",
+   "draw": 1,
+   "half": "tune",
+   "source": "cuad",
+   "kind": "rofr",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2066,
+   "usd": 0.008298,
+   "tokens": {
+    "input_uncached": 2389,
+    "cache_read": 1204,
+    "cache_write": 0,
+    "output": 340
+   },
+   "first_message_chars": 6418,
+   "first_shown": [
+    "Article XII",
+    "12.3",
+    "Article XII/p2"
+   ],
+   "first_shown_hit": true,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "strict_found": true,
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "Article XII",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "SMBC shall have ten (10) days from the date of delivery of any such notice to agree to purchase all, but not less than all, of such Additional Units"
+    },
+    {
+     "section": "12.3",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "SMBC shall have ten (10) days from the date of delivery of any such notice to agree to purchase all, but not less than all, of such Partnership Interests"
+    }
+   ],
+   "expected_sections": [
+    "Article XII/p2",
+    "Article XII",
+    "12.3"
+   ],
+   "summary": "Yes. SMBC has a right of first refusal over Additional Units Moelis Holdings proposes to issue to an SMBC Competitor, and a purchase right over Partner transfers to an SMBC Competitor (12.3). Each must be exercised within 10 days of notice.",
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "REAL-C03-assignment",
+   "arm": "D1",
+   "draw": 1,
+   "half": "tune",
+   "source": "cuad",
+   "kind": "assignment",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 3,
+   "searches": 2,
+   "ms": 3438,
+   "usd": 0.033257,
+   "tokens": {
+    "input_uncached": 14088,
+    "cache_read": 3612,
+    "cache_write": 0,
+    "output": 472
+   },
+   "first_message_chars": 6289,
+   "first_shown": [
+    "8.2/p5",
+    "8.2/p4",
+    "12.3"
+   ],
+   "first_shown_hit": false,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "strict_found": true,
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "Article XV/p2",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "This Agreement may not be assigned by any party without the written consent of the other parties, except to a subsidiary or controlled affiliate of such party which succeeds such party's conduct of Covered Businesses."
+    }
+   ],
+   "expected_sections": [
+    "Article XV/p2"
+   ],
+   "summary": "No. Assignment needs the other parties' written consent, except an assignment to a subsidiary or controlled affiliate that succeeds the party's conduct of Covered Businesses.",
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "REAL-C03-change_of_control",
+   "arm": "D1",
+   "draw": 1,
+   "half": "tune",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": false,
+   "turns": 5,
+   "searches": 3,
+   "ms": 6928,
+   "usd": 0.108092,
+   "tokens": {
+    "input_uncached": 49980,
+    "cache_read": 6020,
+    "cache_write": 0,
+    "output": 753
+   },
+   "first_message_chars": 6780,
+   "first_shown": [
+    "15.9/p3",
+    "12.6/p11",
+    "15.9/p8"
+   ],
+   "first_shown_hit": false,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "strict_found": false,
+   "none_check": {
+    "searched": [
+     "15.9/p4",
+     "Article II/p4",
+     "Article I/p3"
+    ],
+    "definitions": [
+     "Article I"
+    ],
+    "label_shown": false,
+    "answer_after": "none"
+   },
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [
+    "8.2/p4"
+   ],
+   "summary": "No clause addresses the consequences of a party's change of control, merger, or sale of all or substantially all of its assets or stock. The termination triggers in 11.2 are mutual agreement, breach, bankruptcy, SMBC unit sale and a missed Closing.",
+   "outcome": "missed"
+  },
+  {
+   "qid": "REAL-C04-rofr",
+   "arm": "D1",
+   "draw": 1,
+   "half": "tune",
+   "source": "cuad",
+   "kind": "rofr",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2193,
+   "usd": 0.00847,
+   "tokens": {
+    "input_uncached": 2740,
+    "cache_read": 1204,
+    "cache_write": 0,
+    "output": 287
+   },
+   "first_message_chars": 7128,
+   "first_shown": [
+    "6.10/p3",
+    "6.10/p4",
+    "6.10/p2"
+   ],
+   "first_shown_hit": true,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "strict_found": true,
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "6.10/p4",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "the Company shall deliver a notice (a \"ROFR Purchase Notice\") to the Farids Group within three (3) business day after receipt of the ROFR Sale Notice."
+    }
+   ],
+   "expected_sections": [
+    "6.10/p2",
+    "6.10/p3",
+    "6.10/p4",
+    "6.10"
+   ],
+   "summary": "Yes. The Company has a ROFR over Farids Group transfers to competitors: it must deliver a ROFR Purchase Notice within 3 business days of the ROFR Sale Notice. It also has a ROFO on 144 Sales, exercisable by 8:00 a.m. NY time on the proposed sale day.",
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "REAL-C04-assignment",
+   "arm": "D1",
+   "draw": 1,
+   "half": "tune",
+   "source": "cuad",
+   "kind": "assignment",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 1948,
+   "usd": 0.008616,
+   "tokens": {
+    "input_uncached": 2813,
+    "cache_read": 1204,
+    "cache_write": 0,
+    "output": 287
+   },
+   "first_message_chars": 7814,
+   "first_shown": [
+    "8.4",
+    "preamble/p5",
+    "preamble/p8"
+   ],
+   "first_shown_hit": true,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "strict_found": true,
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "8.4",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "provided, that, unless in connection with Permitted Transfers, neither party may assign, delegate or otherwise transfer any of its rights or obligations under this Agreement to any person without the express written consent of the other party hereto and any such assignment or other transfer shall be null and void"
+    }
+   ],
+   "expected_sections": [
+    "8.4"
+   ],
+   "summary": "No. Unless in connection with Permitted Transfers, neither party may assign, delegate or transfer its rights or obligations without the other party's express written consent; non-consented assignments are null and void. The assignor stays liable if the assignee fails to perform.",
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "REAL-C05-rofr",
+   "arm": "D1",
+   "draw": 1,
+   "half": "tune",
+   "source": "cuad",
+   "kind": "rofr",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 1533,
+   "usd": 0.00637,
+   "tokens": {
+    "input_uncached": 1995,
+    "cache_read": 1204,
+    "cache_write": 0,
+    "output": 226
+   },
+   "first_message_chars": 5397,
+   "first_shown": [
+    "8",
+    "8/p2",
+    "8/p3"
+   ],
+   "first_shown_hit": true,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "strict_found": true,
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "8",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "such right to be exercised by notice in writing to the Offeree within ninety (90) days after the giving of the Offering Notice."
+    }
+   ],
+   "expected_sections": [
+    "8/p3",
+    "8/p2",
+    "8",
+    "8/p4"
+   ],
+   "summary": "Yes. Licensee has a right of first refusal over any sale of Licensor's stock or assets, by Licensor or its stockholders. It must exercise it by written notice within 90 days after the Offering Notice.",
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "REAL-C05-assignment",
+   "arm": "D1",
+   "draw": 1,
+   "half": "tune",
+   "source": "cuad",
+   "kind": "assignment",
+   "positive": true,
+   "answered": true,
+   "found": false,
+   "turns": 4,
+   "searches": 2,
+   "ms": 5144,
+   "usd": 0.04736,
+   "tokens": {
+    "input_uncached": 20299,
+    "cache_read": 4816,
+    "cache_write": 0,
+    "output": 628
+   },
+   "first_message_chars": 5704,
+   "first_shown": [
+    "8/p4",
+    "9",
+    "9/p2"
+   ],
+   "first_shown_hit": false,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "strict_found": false,
+   "none_check": {
+    "searched": [
+     "8/p2",
+     "8",
+     "3.1"
+    ],
+    "definitions": [
+     "1"
+    ],
+    "label_shown": true,
+    "answer_after": "none"
+   },
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [
+    "8/p2"
+   ],
+   "summary": "No clause addresses assigning or transferring the agreement or a party's interest in it without consent. Section 8 only gives a right of first refusal on sales of Licensor's stock or assets. Section 9(e) mentions \"permitted assigns\" without defining them.",
+   "outcome": "missed"
+  },
+  {
+   "qid": "REAL-C05-change_of_control",
+   "arm": "D1",
+   "draw": 1,
+   "half": "tune",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 1929,
+   "usd": 0.0071,
+   "tokens": {
+    "input_uncached": 1885,
+    "cache_read": 1204,
+    "cache_write": 0,
+    "output": 321
+   },
+   "first_message_chars": 5158,
+   "first_shown": [
+    "8/p4",
+    "8/p3",
+    "8/p2"
+   ],
+   "first_shown_hit": true,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 1,
+   "off_label_sections": [
+    "8/p2"
+   ],
+   "strict_found": true,
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "8/p4",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "will not, without the prior written consent of Licensee, merge or consolidated with any other entity, sell all or substantially all of its assets"
+    },
+    {
+     "section": "8/p2",
+     "faithful": true,
+     "correct": false,
+     "why": null,
+     "quote": "Any sale, transfer or other conveyance of all or any part of the stock in, or assets of, Licensor in violation of this Section shall be null and void."
+    }
+   ],
+   "expected_sections": [
+    "8/p4"
+   ],
+   "summary": "While the Option exists, Licensor may not merge, consolidate, or sell all or substantially all its assets without Licensee's prior written consent. Any sale or transfer of Licensor's stock or assets in violation of the ROFR section is null and void.",
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "REAL-C06-rofr",
+   "arm": "D1",
+   "draw": 1,
+   "half": "tune",
+   "source": "cuad",
+   "kind": "rofr",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 3,
+   "searches": 2,
+   "ms": 6274,
+   "usd": 0.034775,
+   "tokens": {
+    "input_uncached": 13842,
+    "cache_read": 3612,
+    "cache_write": 0,
+    "output": 673
+   },
+   "first_message_chars": 6399,
+   "first_shown": [
+    "16/p9",
+    "16/p7",
+    "preamble/p4"
+   ],
+   "first_shown_hit": true,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "strict_found": true,
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "16/p8",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Pretzel Time shall have the right, exercisable by written notice delivered to Franchisee (or its Owners) within sixty (60) days from the date of delivery of an exact copy of such offer to Pretzel Time, to purchase such interest for the price and on the terms and conditions contained in such offer, provided that Pretzel Time may substitute cash for any form of payment proposed in such offer, Pretze"
+    }
+   ],
+   "expected_sections": [
+    "16/p9",
+    "20/p2",
+    "16/p8",
+    "20/p3",
+    "20",
+    "16/p7"
+   ],
+   "summary": "Yes. Pretzel Time (franchisor) has a right of first refusal over a transfer of the agreement or an ownership interest. It has 60 days from delivery of the offer copy to exercise it. A material change or a missed 120-day closing extends it 30 days.",
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "REAL-C06-assignment",
+   "arm": "D1",
+   "draw": 1,
+   "half": "tune",
+   "source": "cuad",
+   "kind": "assignment",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 1489,
+   "usd": 0.007278,
+   "tokens": {
+    "input_uncached": 2559,
+    "cache_read": 1204,
+    "cache_write": 0,
+    "output": 204
+   },
+   "first_message_chars": 6908,
+   "first_shown": [
+    "16/p6",
+    "16/p2",
+    "3/p3"
+   ],
+   "first_shown_hit": true,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "strict_found": true,
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "16/p2",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Accordingly, Franchisee agrees no Transfer shall be made without Pretzel Time's prior written approval."
+    }
+   ],
+   "expected_sections": [
+    "16/p2"
+   ],
+   "summary": "No. Franchisee may not make any Transfer without Pretzel Time's prior written approval. A Transfer without approval is a breach and void.",
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "REAL-C06-change_of_control",
+   "arm": "D1",
+   "draw": 1,
+   "half": "tune",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 2,
+   "searches": 1,
+   "ms": 2968,
+   "usd": 0.021467,
+   "tokens": {
+    "input_uncached": 8758,
+    "cache_read": 2408,
+    "cache_write": 0,
+    "output": 371
+   },
+   "first_message_chars": 6245,
+   "first_shown": [
+    "20",
+    "16/p8",
+    "20/p2"
+   ],
+   "first_shown_hit": false,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "strict_found": true,
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "1/p5",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "A Transfer shall also be deemed to include a merger or consolidation of Franchisee with any other entity"
+    }
+   ],
+   "expected_sections": [
+    "16/p6",
+    "3/p3",
+    "1/p5"
+   ],
+   "summary": "For Franchisee, a merger or consolidation, or transfer of a Controlling Interest, counts as a \"Transfer\", which needs Pretzel Time's approval (Section 17) and is subject to its right of first refusal. No clause addresses Pretzel Time's own change of control.",
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "REAL-C11-rofr",
+   "arm": "D1",
+   "draw": 1,
+   "half": "tune",
+   "source": "cuad",
+   "kind": "rofr",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 1685,
+   "usd": 0.007384,
+   "tokens": {
+    "input_uncached": 2497,
+    "cache_read": 1204,
+    "cache_write": 0,
+    "output": 227
+   },
+   "first_message_chars": 7371,
+   "first_shown": [
+    "14.7",
+    "14.7/p2",
+    "6.12"
+   ],
+   "first_shown_hit": true,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "strict_found": true,
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "14.7",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "We have the right, exercisable within thirty (30) days after receipt of the notice specified in Section 14.2"
+    }
+   ],
+   "expected_sections": [
+    "16.1.2/p2",
+    "16.2.2",
+    "14.7",
+    "14.7/p2"
+   ],
+   "summary": "The franchisor (\"we\") has a right of first refusal over Transfers. It must exercise it within 30 days after receiving the Section 14.2 notice. It doesn't apply to entity transfers or transfers to certain family members.",
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "REAL-C11-assignment",
+   "arm": "D1",
+   "draw": 1,
+   "half": "tune",
+   "source": "cuad",
+   "kind": "assignment",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2030,
+   "usd": 0.007886,
+   "tokens": {
+    "input_uncached": 2383,
+    "cache_read": 1204,
+    "cache_write": 0,
+    "output": 300
+   },
+   "first_message_chars": 6918,
+   "first_shown": [
+    "13",
+    "3.7/p2",
+    "14.7/p2"
+   ],
+   "first_shown_hit": true,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "strict_found": true,
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "13",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "We have the unrestricted right to transfer or assign all or any part of our rights and/or our obligations under this Agreement to any person or legal entity without your consent."
+    },
+    {
+     "section": "13",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Neither you nor any of the Owners may make any Transfer or permit any Transfer to occur without obtaining our prior written consent."
+    }
+   ],
+   "expected_sections": [
+    "13"
+   ],
+   "summary": "Franchisor (\"we\") may assign freely without consent. Franchisee and its Owners may not Transfer without the franchisor's prior written consent, which it may withhold except as otherwise provided.",
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "REAL-C11-change_of_control",
+   "arm": "D1",
+   "draw": 1,
+   "half": "tune",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 3415,
+   "usd": 0.008248,
+   "tokens": {
+    "input_uncached": 2389,
+    "cache_read": 1204,
+    "cache_write": 0,
+    "output": 335
+   },
+   "first_message_chars": 6822,
+   "first_shown": [
+    "13",
+    "16.1.2/p2",
+    "14.7/p2"
+   ],
+   "first_shown_hit": false,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 2,
+   "off_label_sections": [
+    "13",
+    "13"
+   ],
+   "strict_found": false,
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "13",
+     "faithful": true,
+     "correct": false,
+     "why": null,
+     "quote": "Neither you nor any of the Owners may make any Transfer or permit any Transfer to occur without obtaining our prior written consent."
+    },
+    {
+     "section": "13",
+     "faithful": true,
+     "correct": false,
+     "why": null,
+     "quote": "If a Transfer requires our consent, then that transaction may not take place until at least sixty (60) days after we receive written notice of the proposed Transfer."
+    }
+   ],
+   "expected_sections": [
+    "6.15.2",
+    "8.2.2/p2"
+   ],
+   "summary": "A Transfer, including an ownership transfer that changes control of Franchisee or a sale of substantially all Franchised Business assets, needs the franchisor's prior written consent. The franchisor may withhold consent, except as the policy provides otherwise. The Transfer can't happen until 60 days after written notice.",
+   "outcome": "cited_wrong_clause"
+  },
+  {
+   "qid": "REAL-C14-rofr",
+   "arm": "D1",
+   "draw": 1,
+   "half": "tune",
+   "source": "cuad",
+   "kind": "rofr",
+   "positive": false,
+   "answered": true,
+   "found": false,
+   "turns": 3,
+   "searches": 1,
+   "ms": 3220,
+   "usd": 0.019143,
+   "tokens": {
+    "input_uncached": 7416,
+    "cache_read": 3612,
+    "cache_write": 0,
+    "output": 395
+   },
+   "first_message_chars": 3349,
+   "first_shown": [
+    "12",
+    "16",
+    "13"
+   ],
+   "first_shown_hit": null,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "strict_found": false,
+   "none_check": {
+    "searched": [
+     "10",
+     "2",
+     "5"
+    ],
+    "definitions": [],
+    "label_shown": false,
+    "answer_after": "none"
+   },
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [],
+   "summary": "No ROFR, first offer or first negotiation right exists. Section 12 only bars transfer of a Joint Venturer's interest without the other's consent, and sets no exercise period.",
+   "outcome": "correct_none"
+  },
+  {
+   "qid": "REAL-C14-assignment",
+   "arm": "D1",
+   "draw": 1,
+   "half": "tune",
+   "source": "cuad",
+   "kind": "assignment",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 1712,
+   "usd": 0.005032,
+   "tokens": {
+    "input_uncached": 1041,
+    "cache_read": 1204,
+    "cache_write": 0,
+    "output": 283
+   },
+   "first_message_chars": 2582,
+   "first_shown": [
+    "12",
+    "5",
+    "8"
+   ],
+   "first_shown_hit": true,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "strict_found": true,
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "12",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "No Joint Venturer shall be authorized or empowered to mortgage, hypothecate, pledge, sell, or transfer, an interest in the Joint Venture, nor confer on any successor or assignee the right to become a Joint Venturer without the consent of the other Joint Venturer."
+    }
+   ],
+   "expected_sections": [
+    "12"
+   ],
+   "summary": "No. A Joint Venturer may not mortgage, pledge, sell or transfer its interest in the Joint Venture, or let a successor or assignee become a Joint Venturer, without the other Joint Venturer's consent.",
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "REAL-C16-rofr",
+   "arm": "D1",
+   "draw": 1,
+   "half": "tune",
+   "source": "cuad",
+   "kind": "rofr",
+   "positive": false,
+   "answered": true,
+   "found": false,
+   "turns": 3,
+   "searches": 1,
+   "ms": 3387,
+   "usd": 0.026547,
+   "tokens": {
+    "input_uncached": 11123,
+    "cache_read": 3612,
+    "cache_write": 0,
+    "output": 394
+   },
+   "first_message_chars": 4181,
+   "first_shown": [
+    "para-16",
+    "para-3",
+    "para-10"
+   ],
+   "first_shown_hit": null,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "strict_found": false,
+   "none_check": {
+    "searched": [
+     "para-15",
+     "para-7",
+     "para-6"
+    ],
+    "definitions": [],
+    "label_shown": false,
+    "answer_after": "none"
+   },
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [],
+   "summary": "No ROFR, first offer or first negotiation right found. Transfers of Member status only require consent of all remaining Members, with no exercise period.",
+   "outcome": "correct_none"
+  },
+  {
+   "qid": "REAL-C16-assignment",
+   "arm": "D1",
+   "draw": 1,
+   "half": "tune",
+   "source": "cuad",
+   "kind": "assignment",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 2,
+   "searches": 1,
+   "ms": 2508,
+   "usd": 0.012315,
+   "tokens": {
+    "input_uncached": 4482,
+    "cache_read": 2408,
+    "cache_write": 0,
+    "output": 311
+   },
+   "first_message_chars": 4725,
+   "first_shown": [
+    "para-10",
+    "para-12",
+    "para-5"
+   ],
+   "first_shown_hit": true,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "strict_found": true,
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "para-10",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Assignment of Member status, under this clause, including any management and voting interests, will require the consent of all the remaining Members."
+    }
+   ],
+   "expected_sections": [
+    "para-10"
+   ],
+   "summary": "A Member may assign only its economic/distribution rights without consent; assigning Member status, management or voting interests requires consent of all remaining Members. Assignee gets no automatic admission.",
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "REAL-E01-rofr",
+   "arm": "D1",
+   "draw": 1,
+   "half": "tune",
+   "source": "edgar",
+   "kind": "rofr",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2229,
+   "usd": 0.009242,
+   "tokens": {
+    "input_uncached": 2651,
+    "cache_read": 1204,
+    "cache_write": 0,
+    "output": 382
+   },
+   "first_message_chars": 7547,
+   "first_shown": [
+    "2.1",
+    "2.1/p2",
+    "2.1/p3"
+   ],
+   "first_shown_hit": true,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "strict_found": true,
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "2.1",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "To exercise its Right of First Refusal under this Section 2, the Company must deliver a Company Notice to the selling Key Holder within fifteen (15) days after delivery of the Proposed Transfer Notice."
+    },
+    {
+     "section": "2.1",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "To exercise its Secondary Refusal Right, an Investor must deliver an Investor Notice to the selling Key Holder and the Company within ten (10) days after the Company’s deadline for its delivery of the Secondary Notice as provided in the preceding sentence."
+    }
+   ],
+   "expected_sections": [
+    "2.1"
+   ],
+   "summary": "The Company has a right of first refusal over Key Holder transfers and must give notice within 15 days of the Proposed Transfer Notice. Investors have a secondary refusal right, exercisable within 10 days after the Company's notice deadline.",
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "REAL-E01-cosale",
+   "arm": "D1",
+   "draw": 1,
+   "half": "tune",
+   "source": "edgar",
+   "kind": "cosale",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 1852,
+   "usd": 0.007936,
+   "tokens": {
+    "input_uncached": 2583,
+    "cache_read": 1204,
+    "cache_write": 0,
+    "output": 265
+   },
+   "first_message_chars": 7093,
+   "first_shown": [
+    "2.2/p3",
+    "2.2",
+    "2.1"
+   ],
+   "first_shown_hit": true,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "strict_found": true,
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "2.2",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Each Investor who desires to exercise its Right of Co-Sale must give the selling Key Holder written notice to that effect within fifteen (15) days after the deadline for delivery of the Secondary Notice described above"
+    }
+   ],
+   "expected_sections": [
+    "2.2",
+    "2.2/p2",
+    "2.2/p3"
+   ],
+   "summary": "Yes. Investors may join a Key Holder's sale pro rata on the same terms, if the stock isn't bought under the ROFR. They must give the selling Key Holder written notice within 15 days after the Secondary Notice deadline.",
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "REAL-E03-rofr",
+   "arm": "D1",
+   "draw": 1,
+   "half": "tune",
+   "source": "edgar",
+   "kind": "rofr",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 1611,
+   "usd": 0.008736,
+   "tokens": {
+    "input_uncached": 3078,
+    "cache_read": 1204,
+    "cache_write": 0,
+    "output": 246
+   },
+   "first_message_chars": 8414,
+   "first_shown": [
+    "8.3.3/p16",
+    "5.3/p29",
+    "431/p7"
+   ],
+   "first_shown_hit": true,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 1,
+   "off_label_sections": [
+    "8.3.3/p16"
+   ],
+   "strict_found": false,
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "8.3.3/p16",
+     "faithful": true,
+     "correct": false,
+     "why": null,
+     "quote": "At any\ntime within thirty (30) days after the date the Notice is effective pursuant to Section 10.2, the Company and/or its assignee(s) may, by giving written notice to the Holder"
+    }
+   ],
+   "expected_sections": [
+    "5.3/p29",
+    "431/p7"
+   ],
+   "summary": "The Company and/or its assignees hold a right of first refusal over any sale or transfer of the shares. They may exercise it within thirty (30) days after the transfer Notice is effective.",
+   "outcome": "cited_wrong_clause"
+  },
+  {
+   "qid": "REAL-E04-rofr",
+   "arm": "D1",
+   "draw": 1,
+   "half": "tune",
+   "source": "edgar",
+   "kind": "rofr",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 1706,
+   "usd": 0.007374,
+   "tokens": {
+    "input_uncached": 2567,
+    "cache_read": 1204,
+    "cache_write": 0,
+    "output": 212
+   },
+   "first_message_chars": 7142,
+   "first_shown": [
+    "4.1",
+    "5.2",
+    "4.1/p2"
+   ],
+   "first_shown_hit": true,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "strict_found": true,
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "4.1",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "By notification to the Company within twenty"
+    }
+   ],
+   "expected_sections": [
+    "4.1",
+    "4.1/p2"
+   ],
+   "summary": "Yes. Major Investors hold a right of first offer over the Company's New Securities and have 20 days after the Offer Notice to elect. Major Investors also have a co-sale right over Key Holder transfers (15 days), which is not a ROFR.",
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "REAL-E04-cosale",
+   "arm": "D1",
+   "draw": 1,
+   "half": "tune",
+   "source": "edgar",
+   "kind": "cosale",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 1761,
+   "usd": 0.005806,
+   "tokens": {
+    "input_uncached": 1553,
+    "cache_read": 1204,
+    "cache_write": 0,
+    "output": 258
+   },
+   "first_message_chars": 3869,
+   "first_shown": [
+    "5.2",
+    "5.2/p4",
+    "5.1"
+   ],
+   "first_shown_hit": true,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "strict_found": true,
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "5.2",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Each Major Investor who desires to exercise its Right of Co-Sale (each, a “Participating Major Investor”) must give the selling Key Holder"
+    }
+   ],
+   "expected_sections": [
+    "5.2",
+    "5.2/p2",
+    "5.2/p3"
+   ],
+   "summary": "Yes. Each Major Investor has a pro rata co-sale right in a Key Holder's proposed transfer. The Key Holder must give notice at least 30 days before closing. Investors elect by written notice to the selling Key Holder within 15 days after the notice deadline.",
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "REAL-E05-rofr",
+   "arm": "D1",
+   "draw": 1,
+   "half": "tune",
+   "source": "edgar",
+   "kind": "rofr",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2293,
+   "usd": 0.008594,
+   "tokens": {
+    "input_uncached": 2292,
+    "cache_read": 1204,
+    "cache_write": 0,
+    "output": 389
+   },
+   "first_message_chars": 6261,
+   "first_shown": [
+    "2.1",
+    "2.1/p2",
+    "1/p2"
+   ],
+   "first_shown_hit": true,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "strict_found": true,
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "2.1",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "To exercise its Right of First Refusal under this Section 2, the Company must deliver a Company Notice to the selling Key Holder within fifteen (15) days after delivery of the Proposed Transfer Notice."
+    },
+    {
+     "section": "2.1/p2",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "To exercise its Secondary Refusal Right, an Investor must deliver an Investor Notice to the selling Key Holder and the Company within ten (10) days after the Company’s deadline for its delivery of the Secondary Notice as provided in the preceding sentence."
+    }
+   ],
+   "expected_sections": [
+    "2.1",
+    "2.1/p2"
+   ],
+   "summary": "Yes. The Company has a right of first refusal over Key Holder transfers and must exercise it within 15 days after the Proposed Transfer Notice. Investors then have a secondary refusal right, exercisable within 10 days after the Company's deadline.",
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "REAL-E05-cosale",
+   "arm": "D1",
+   "draw": 1,
+   "half": "tune",
+   "source": "edgar",
+   "kind": "cosale",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2065,
+   "usd": 0.007798,
+   "tokens": {
+    "input_uncached": 2294,
+    "cache_read": 1204,
+    "cache_write": 0,
+    "output": 309
+   },
+   "first_message_chars": 6263,
+   "first_shown": [
+    "2.2/p3",
+    "2.2",
+    "2.1"
+   ],
+   "first_shown_hit": true,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "strict_found": true,
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "2.2",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Each Investor who desires to exercise its Right of Co-Sale must give the selling Key Holder written notice to that effect within fifteen (15) days after the deadline for delivery of the Secondary Notice described above, and upon giving such notice such Investor shall be deemed to have effectively exercised the Right of Co-Sale."
+    }
+   ],
+   "expected_sections": [
+    "2.2",
+    "2.2/p2",
+    "2.2/p3"
+   ],
+   "summary": "Yes. If Transfer Stock isn't bought under the ROFR, each Investor may join the sale pro rata on the same terms. It must give the selling Key Holder written notice within 15 days after the Secondary Notice deadline; notice effects exercise.",
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "REAL-E09-rofr",
+   "arm": "D1",
+   "draw": 1,
+   "half": "tune",
+   "source": "edgar",
+   "kind": "rofr",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 1811,
+   "usd": 0.006128,
+   "tokens": {
+    "input_uncached": 1799,
+    "cache_read": 1204,
+    "cache_write": 0,
+    "output": 241
+   },
+   "first_message_chars": 5171,
+   "first_shown": [
+    "4.1/p2",
+    "4.1",
+    "5.15"
+   ],
+   "first_shown_hit": true,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "strict_found": true,
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "4.1",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "By written notification received by the Company, within twenty (20) calendar days after mailing of the Offer Notice, each of the Holders"
+    }
+   ],
+   "expected_sections": [
+    "4.1",
+    "4.1/p2",
+    "5.3"
+   ],
+   "summary": "Holders have a right of first offer on Company issuances of New Securities (not secondary transfers). Each Holder has 20 calendar days after the Offer Notice is mailed; Fully-Exercising Parties then get 10 days for over-allotment.",
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "REAL-E13-rofr",
+   "arm": "D1",
+   "draw": 1,
+   "half": "tune",
+   "source": "edgar",
+   "kind": "rofr",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 1636,
+   "usd": 0.008014,
+   "tokens": {
+    "input_uncached": 2727,
+    "cache_read": 1204,
+    "cache_write": 0,
+    "output": 244
+   },
+   "first_message_chars": 7811,
+   "first_shown": [
+    "16/p14",
+    "16/p15",
+    "16/p13"
+   ],
+   "first_shown_hit": true,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "strict_found": true,
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "16/p14",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "(b) For fifteen (15) business days following receipt of such notice, the corporation or its assigns shall have the option to"
+    }
+   ],
+   "expected_sections": [
+    "16/p14",
+    "16/p15"
+   ],
+   "summary": "Yes. The corporation or its assigns has a right of first refusal over a stockholder's Common Stock sales. It has 15 business days after receiving the notice to exercise it. The right ends July 1, 2029 or at IPO effectiveness, whichever is first.",
+   "outcome": "found_and_cited"
+  }
+ ]
+}
