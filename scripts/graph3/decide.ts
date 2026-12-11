@@ -41,6 +41,23 @@ export const DECISION_TOOL = {
   },
 };
 
+/**
+ * Takes the round's lock, then reads the case-arm pairs already decided. The order matters: a set
+ * read before the lock could miss a decision another invocation writes before it releases the
+ * lock, and this run would pay for that decision again.
+ */
+export function openDecisions(dir: string): { done: Set<string>; release: () => void; out: string } {
+  const release = holdRound(dir); // one paid invocation per round at a time
+  const out = join(dir, "decisions.jsonl");
+  try {
+    const done = new Set(existsSync(out) ? readFileSync(out, "utf8").split("\n").filter(Boolean).map((l) => { const x = JSON.parse(l); return `${x.case_id}|${x.arm}`; }) : []);
+    return { done, release, out };
+  } catch (e) {
+    release();
+    throw e;
+  }
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const { flags } = parseArgs();
   const dir = process.env.R3_DIR!;
@@ -53,11 +70,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const src = new Sources(fx);
   const llm = (JSON.parse(readFileSync(join(dir, "llm-edges.json"), "utf8")) as { edges: Edge[] }).edges;
   const R = await Retrievers.create(src, llm);
-  const out = join(dir, "decisions.jsonl");
-  const done = new Set(existsSync(out) ? readFileSync(out, "utf8").split("\n").filter(Boolean).map((l) => { const x = JSON.parse(l); return `${x.case_id}|${x.arm}`; }) : []);
   const cases = fx.cases.filter((c) => c.split === split).slice(0, limit);
   const client = new Anthropic({ apiKey, maxRetries: 0 });
-  holdRound(dir); // one paid invocation per round at a time
+  const { done, out } = openDecisions(dir); // the lock first, then the pairs already decided
   const startSpend = ledgerSpend(dir);
   const shared = await reserveShared("graph3-decide", ROUND_CAP_USD - startSpend, flags["monthly-cap-usd"]);
   try {

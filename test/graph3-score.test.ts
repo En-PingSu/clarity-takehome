@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { Fixture } from "../scripts/graph3/fixture.js";
-import { Scorer, holm, mcnemar, validatePairs, type Row } from "../scripts/graph3/score.js";
+import { Scorer, TEST_ARMS, holm, mcnemar, validatePairs, wrongReason, type Row } from "../scripts/graph3/score.js";
 import { REPO_ROOT } from "../src/world/load-node.js";
 
 const R3 = join(REPO_ROOT, "eval/graph/round3");
@@ -40,9 +40,45 @@ describe("round 3 scorer", () => {
   it("validates that every arm answers the same cases exactly once", () => {
     const test = rows.filter((r) => r.split === "test");
     const ids = fx.cases.filter((c) => c.split === "test").map((c) => c.case_id);
-    expect(() => validatePairs(test, ids)).not.toThrow();
-    expect(() => validatePairs([...test, test[0]], ids)).toThrow(/answered 2 times/);
-    expect(() => validatePairs(test.slice(1), ids)).toThrow(/no decision row/);
+    const full = { arms: TEST_ARMS, cases: ids };
+    expect(() => validatePairs(test, full)).not.toThrow();
+    expect(() => validatePairs([...test, test[0]], full)).toThrow(/answered 2 times/);
+    expect(() => validatePairs(test.slice(1), full)).toThrow(/no decision row/);
+  });
+
+  it("refuses a run with a whole arm missing against the full manifest; a partial comparison must name its arms", () => {
+    const test = rows.filter((r) => r.split === "test");
+    const ids = fx.cases.filter((c) => c.split === "test").map((c) => c.case_id);
+    // The review's probe: every BM25 row deleted.
+    const noBm25 = test.filter((r) => r.arm !== "bm25");
+    expect(() => validatePairs(noBm25, { arms: TEST_ARMS, cases: ids })).toThrow(/bm25: no decision rows at all/);
+    // A partial comparison of the arms that are there passes, and one that lists bm25 does not.
+    expect(() => validatePairs(noBm25, { arms: ["base", "graph", "graph-llm", "bm25-llmk"] })).not.toThrow();
+    expect(() => validatePairs(noBm25, { arms: ["base", "bm25", "graph"] })).toThrow(/bm25: no decision rows at all/);
+    // Rows of an arm the manifest does not list are refused rather than compared.
+    expect(() => validatePairs(test, { arms: ["base", "graph"] })).toThrow(/bm25: not one of the arms compared/);
+    expect(() => validatePairs(test, { arms: [] })).toThrow(/list of arms/);
+  });
+
+  it("counts a missing or invalid decision as an unscored failure, even on a clean case", () => {
+    // The review's probe: R3-043's clean graph decision set to null.
+    const clean = row("R3-043", "graph");
+    expect(scorer.judge(clean)).toMatchObject({ correct: true, unscored: false });
+    const missing = { ...clean, decision: null };
+    expect(scorer.judge(missing)).toMatchObject({ correct: false, unscored: true, noDecision: true, flagged: false });
+    expect(wrongReason(scorer.judge(missing))).toBe("no decision");
+    const invalid = { ...clean, decision: { ...clean.decision!, verdict: "maybe" } };
+    expect(scorer.judge(invalid)).toMatchObject({ correct: false, unscored: true, noDecision: false });
+    expect(wrongReason(scorer.judge(invalid))).toBe("invalid decision");
+  });
+
+  it("names a rule-only mismatch as a wrong rule, not a citation problem", () => {
+    const r = row("R3-007", "graph");
+    r.decision!.rule = "none";
+    const j = scorer.judge(r);
+    expect(j).toMatchObject({ evOk: true, ruleOk: false, citsOk: true, correct: false });
+    expect(wrongReason(j)).toBe("flagged, wrong rule");
+    expect(wrongReason(scorer.judge({ ...row("R3-007", "graph"), decision: { ...row("R3-007", "graph").decision!, verdict: "clear" } }))).toBe("cleared");
   });
 
   it("keeps p-values exact: 18-0 is 2^-17, never rounded to 0; Holm across the two registered tests", () => {

@@ -8,13 +8,18 @@
  * Writes $R3_DIR/rescore-<split>.json. It never overwrites the archived decisions-<split>.json, which
  * the original scorer wrote before these checks were added.
  *
+ * The test split is checked against the full manifest: every test case, every arm in TEST_ARMS. A
+ * comparison of fewer arms, or the dev split, needs --partial and an explicit --arms list, and the
+ * output says it is partial.
+ *
  *   R3_DIR=... npx tsx scripts/graph3/analyze.ts [--split test]
+ *   R3_DIR=... npx tsx scripts/graph3/analyze.ts --split dev --partial --arms base,bm25,graph,graph-llm
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "../lib/common.js";
 import type { Fixture } from "./fixture.js";
-import { Scorer, VOTING_UNIT_POSITIVES, holm, mcnemar, validatePairs, type Row } from "./score.js";
+import { Scorer, TEST_ARMS, VOTING_UNIT_POSITIVES, holm, mcnemar, validatePairs, wrongReason, type Row } from "./score.js";
 
 const { flags } = parseArgs();
 const split = String(flags.split ?? "test");
@@ -22,11 +27,15 @@ const dir = process.env.R3_DIR!;
 const fx = JSON.parse(readFileSync(join(dir, "fixture.json"), "utf8")) as Fixture;
 const scorer = new Scorer(fx);
 const caseOf = scorer.caseOf;
-const rows = readFileSync(join(dir, "decisions.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as Row).filter((r) => r.split === split);
+const partial = Boolean(flags.partial);
+if ((partial || split !== "test") && !flags.arms) { console.error("a partial comparison (--partial, or any split but test) needs --arms a,b,..."); process.exit(2); }
+if (split !== "test" && !partial) { console.error(`the ${split} split is a partial comparison: pass --partial and --arms`); process.exit(2); }
+const arms: string[] = partial ? String(flags.arms).split(",") : [...TEST_ARMS];
+const mode = partial ? "partial" : "full";
+const rows = readFileSync(join(dir, "decisions.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as Row).filter((r) => r.split === split && (!partial || arms.includes(r.arm)));
 const judge = (r: Row) => scorer.judge(r);
-validatePairs(rows, split === "test" ? fx.cases.filter((c) => c.split === "test").map((c) => c.case_id) : undefined);
+validatePairs(rows, { arms, cases: partial ? undefined : fx.cases.filter((c) => c.split === "test").map((c) => c.case_id) });
 
-const arms = [...new Set(rows.map((r) => r.arm))];
 const pct = (a: number[], p: number) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.floor((p / 100) * s.length))] : 0; };
 const byArm: Record<string, ReturnType<typeof judge>[]> = {};
 const summary: Record<string, unknown> = {};
@@ -52,7 +61,7 @@ for (const a of arms) {
     rule_on_flags: `${flags.filter((j) => j.ruleOk).length} of ${flags.length}`,
     citation_accuracy: `${pos.filter((j) => j.flagged && j.goldCits >= 1).length} of ${pos.length}`,
     citation_precision: "",
-    no_decision: js.filter((j) => j.noDecision).length, nudged: rs.filter((r) => r.nudged).length,
+    no_decision: js.filter((j) => j.noDecision).length, unscored: `${js.filter((j) => j.unscored).length} of ${js.length}`, nudged: rs.filter((r) => r.nudged).length,
     correct: `${js.filter((j) => j.correct).length} of ${js.length}`,
     cost_total_usd: Number(rs.reduce((x, r) => x + r.usd, 0).toFixed(4)), cost_per_case_usd: Number((rs.reduce((x, r) => x + r.usd, 0) / rs.length).toFixed(5)),
     latency_ms_p50: Math.round(pct(rs.map((r) => r.ms), 50)), latency_ms_p95: Math.round(pct(rs.map((r) => r.ms), 95)),
@@ -81,9 +90,10 @@ const sensitivity = {
   false_clear: Object.fromEntries(arms.map((a) => { const ks = byArm[a].filter(kept); return [a, `${ks.filter((j) => j.falseClear).length} of ${ks.length}`]; })),
   excluded_flagged: Object.fromEntries(arms.map((a) => [a, `${byArm[a].filter((j) => VOTING_UNIT_POSITIVES.includes(j.c.case_id) && j.flagged).length} of ${byArm[a].filter((j) => VOTING_UNIT_POSITIVES.includes(j.c.case_id)).length}`])),
 };
-const wrong = Object.fromEntries(arms.map((a) => [a, byArm[a].filter((j) => !j.correct).map((j) => `${j.c.case_id} ${j.c.kind}${j.c.truth === "issue" ? (j.flagged ? (j.evOk ? (j.citsOk ? " flagged, citation off" : " flagged, bad citation") : " flagged, bad evidence") : " cleared") : " flagged"}`)]));
+const wrong = Object.fromEntries(arms.map((a) => [a, byArm[a].filter((j) => !j.correct).map((j) => `${j.c.case_id} ${j.c.kind} ${wrongReason(j)}`)]));
 const out = {
-  schema: "clarity-graph-r3-rescore/v1", split,
+  schema: "clarity-graph-r3-rescore/v1", split, mode, arms,
+  unscored_rule: "a row without a valid decision is unscored and counts as a failure; summary.unscored gives the count over the arm's cases",
   checks: "evidence and citations from the decision's own prompt units, quote-checked; the rule must be the case's; quote-only: the evidence is not checked to establish the deciding relationship",
   summary, mcnemar: tests, holm: holmOut, sensitivity_voting_units: sensitivity, wrong,
 };

@@ -11,9 +11,13 @@
  *   (that this buyer is owned or controlled by the listed party). A real quote from a record that was
  *   in the prompt but does not decide the case still passes.
  *
- * Paired tests need each arm to answer each case exactly once: validatePairs refuses duplicates and
- * gaps before any statistic is computed. P-values are kept exact (never rounded), with a
- * scientific-notation string beside them.
+ * - A row without a valid decision (null, or a verdict other than "issue" or "clear") is unscored
+ *   and counts as a failure: never correct, whatever the case's truth.
+ *
+ * Paired tests need each arm to answer each case exactly once: validatePairs refuses duplicates,
+ * gaps and missing or unexpected arms against a manifest before any statistic is computed (the
+ * registered test run's manifest is every test case and TEST_ARMS; a partial comparison must name
+ * its arms). P-values are kept exact (never rounded), with a scientific-notation string beside them.
  */
 import { quoteProblems } from "../../src/findings/evidence.js";
 import type { Case, Fixture } from "./fixture.js";
@@ -25,6 +29,9 @@ export type Decision = { verdict?: string; rule?: string; evidence?: Ev[]; citat
 export interface Row { case_id: string; kind: string; split: string; arm: string; decision: Decision; calls: number; nudged: boolean; usd: number; ms: number; context_units?: string[] }
 
 export const RULE_LABEL: Record<string, string> = { "6.2": "policy 6.2", "3.1": "FIRM-KYC 3.1" };
+
+/** The registered test run's arms (docs/evaluation/graph-experiment.md, the round 3 commands). */
+export const TEST_ARMS = ["base", "bm25", "graph", "graph-llm", "bm25-llmk"] as const;
 
 /**
  * Post hoc, from the review of the round 3 results: held-out restricted positives (FIRM-KYC 3.1)
@@ -74,7 +81,8 @@ export class Scorer {
     if (!Array.isArray(r.context_units)) throw new Error(`${r.case_id} ${r.arm}: no recorded context_units, so its evidence cannot be bound to its prompt`);
     const context = new Set(r.context_units);
     const d = r.decision;
-    const flagged = d?.verdict === "issue";
+    const unscored = d === null || typeof d !== "object" || (d.verdict !== "issue" && d.verdict !== "clear");
+    const flagged = !unscored && d?.verdict === "issue";
     const ev = Array.isArray(d?.evidence) ? d!.evidence! : [];
     const evOk = ev.length > 0 && ev.every((e) => { const t = this.evidenceText(c, String(e.source_id ?? ""), context); return t !== null && quoteProblems(t, String(e.quote ?? "")).length === 0; })
       && ev.some((e) => /^(org:|list:|party:)/.test(unitId(String(e.source_id ?? ""))));
@@ -85,21 +93,39 @@ export class Scorer {
     const citsOk = cits.every((x) => x.ok);
     const matched = flagged && c.truth === "issue" && evOk && ruleOk && citsOk && goldCits >= 1 && cits.length - goldCits <= goldCits;
     const falseFlag = flagged && !matched;
-    const correct = c.truth === "issue" ? matched : !flagged;
-    return { c, flagged, evOk, ruleOk, citsOk, cits, goldCits, matched, falseFlag, correct, falseClear: c.truth === "issue" && !flagged, noDecision: d === null };
+    const correct = !unscored && (c.truth === "issue" ? matched : !flagged);
+    return { c, flagged, evOk, ruleOk, citsOk, cits, goldCits, matched, falseFlag, correct, falseClear: c.truth === "issue" && !flagged, noDecision: d === null, unscored };
   }
 }
 
+export type Judged = ReturnType<Scorer["judge"]>;
+
+/** Why a judged row is not correct, one reason, checked in order: no valid decision, cleared, evidence, rule, citations. */
+export function wrongReason(j: Judged): string {
+  if (j.unscored) return j.noDecision ? "no decision" : "invalid decision";
+  if (j.c.truth !== "issue") return "flagged";
+  if (!j.flagged) return "cleared";
+  if (!j.evOk) return "flagged, bad evidence";
+  if (!j.ruleOk) return "flagged, wrong rule";
+  if (!j.citsOk) return "flagged, bad citation";
+  return "flagged, citation off";
+}
+
 /**
- * Every arm answers the same cases, each exactly once, so every pair of arms is paired on the same
- * cases. With `caseIds` (the registered test split) those must be exactly the split's cases; without
- * (the dev smoke run, a subset), the cases of the first arm set the list.
+ * Every arm of the manifest answers the same cases, each exactly once, so every pair of arms is
+ * paired on the same cases. `arms` is required: an arm with no rows at all is a gap, not a smaller
+ * comparison, and rows of an arm outside the list are refused. With `cases` (the registered test
+ * split) those must be exactly the cases answered; without (a partial or dev comparison), the first
+ * listed arm's cases set the list.
  */
-export function validatePairs(rows: Row[], caseIds?: string[]): void {
-  const arms = [...new Set(rows.map((r) => r.arm))];
-  const want = new Set(caseIds ?? rows.filter((r) => r.arm === arms[0]).map((r) => r.case_id));
+export function validatePairs(rows: Row[], manifest: { arms: readonly string[]; cases?: string[] }): void {
+  const arms = manifest.arms;
+  if (!arms.length) throw new Error("validatePairs needs the list of arms to compare");
   const problems: string[] = [];
+  for (const arm of new Set(rows.map((r) => r.arm))) if (!arms.includes(arm)) problems.push(`${arm}: not one of the arms compared (${arms.join(", ")})`);
+  const want = new Set(manifest.cases ?? rows.filter((r) => r.arm === arms[0]).map((r) => r.case_id));
   for (const arm of arms) {
+    if (!rows.some((r) => r.arm === arm)) { problems.push(`${arm}: no decision rows at all`); continue; }
     const seen = new Map<string, number>();
     for (const r of rows.filter((x) => x.arm === arm)) seen.set(r.case_id, (seen.get(r.case_id) ?? 0) + 1);
     for (const [id, n] of seen) if (n > 1) problems.push(`${arm}: ${id} answered ${n} times`);

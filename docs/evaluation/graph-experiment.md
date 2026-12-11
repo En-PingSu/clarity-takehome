@@ -504,7 +504,7 @@ The p-values are exact (for k-to-0, 2 × 0.5^k). The archived JSON rounded them 
 **How far the p-values reach.** They describe these 60 case pairs. The cases share generating templates, policy sections and registry entities. The six cases where graph was right and bm25 wrong span five kinds (C3, C4, R1 twice, R2, R3). So the p-values give limited support for new kinds or new registries.
 
 **What the model did with the graph.**
-- **It followed the code-written path line almost every time.** Its verdict matched the graph-detector's on 58 of 60 cases with code edges, and on 59 of 60 with Haiku edges.
+- **It agreed with the detector almost every time.** Its verdict matched the graph-detector's on 58 of 60 cases with code edges, and on 59 of 60 with Haiku edges.
 - **The 2 departures with code edges were both right** (R3-007 and R3-009). The context held the full chain, but the path line said "no path", because the extractor missed a held-out phrasing.
 - **The 1 departure with Haiku edges** (R3-035) turns on wording. The registry says "56 percent of the **voting units**", and the model held that FIRM-KYC 3.1 counts **equity**. That is a fair reading: the generator's test pool used "voting units" for an equity holding. So this miss is a label ambiguity in the stress set, not clearly a model error.
 - **R3-035 is not the only such case.** Seven held-out restricted positives have "voting units" in a deciding holding: R3-027, R3-034 to R3-038 and R3-041. (R3-040 mentions voting units only outside the deciding chain.) Haiku graph flagged six of the seven.
@@ -633,7 +633,8 @@ R3_DIR=/path/outside/repo npx tsx scripts/graph3/fixture.ts            # the str
 R3_DIR=... npx tsx scripts/graph3/retrieval.ts [--llm-edges]           # retrieval only, $0; retrieval-rerun.json when retrieval.json exists
 R3_DIR=... CLARITY_ENV_FILE=/path/anthropic.env npx tsx scripts/graph3/edges-llm.ts   # Haiku edges, paid
 R3_DIR=... CLARITY_ENV_FILE=/path/anthropic.env npx tsx scripts/graph3/decide.ts --split test --arms base,bm25,graph,graph-llm,bm25-llmk   # paid
-R3_DIR=... npx tsx scripts/graph3/analyze.ts --split test               # rescores the decisions into rescore-test.json, $0
+R3_DIR=... npx tsx scripts/graph3/analyze.ts --split test               # rescores the decisions into rescore-test.json, $0; refuses unless every test case has one row in each of the five arms
+R3_DIR=... npx tsx scripts/graph3/analyze.ts --split dev --partial --arms base,bm25,graph,graph-llm   # a named subset, marked partial
 npx vitest run test/graph3-score.test.ts
 R3_DIR=... npx tsx scripts/graph3/store-check.ts                       # the SQL link-table check, $0
 npx vitest run test/graph3-spend.test.ts

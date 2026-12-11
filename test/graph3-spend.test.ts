@@ -38,3 +38,28 @@ describe("round-3 spend guard", () => {
     holdRound(dir)();
   });
 });
+
+describe("round-3 decisions: the done set is read under the round's lock", () => {
+  it("reads only after taking the lock, so a decision the previous holder wrote is never paid for twice", async () => {
+    const { openDecisions } = await import("../scripts/graph3/decide.js");
+    const dir = mkdtempSync(join(tmpdir(), "r3-done-"));
+    const first = openDecisions(dir);
+    expect(first.done.size).toBe(0);
+    // While the first invocation holds the round, a second one gets no snapshot at all.
+    expect(() => openDecisions(dir)).toThrow(/holds the round/);
+    // The first writes its decision and releases; the second now sees it.
+    writeFileSync(first.out, `${JSON.stringify({ case_id: "R3-001", arm: "graph" })}\n`);
+    first.release();
+    const second = openDecisions(dir);
+    expect([...second.done]).toEqual(["R3-001|graph"]);
+    second.release();
+  });
+  it("decide.ts takes its done set from openDecisions, not from a read before the lock", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync(join(__dirname, "..", "scripts", "graph3", "decide.ts"), "utf8");
+    const main = src.slice(src.indexOf("if (import.meta.url"));
+    expect(main).toContain("openDecisions(dir)");
+    expect(main).not.toMatch(/readFileSync\(out/);
+    expect(main).not.toMatch(/holdRound\(/);
+  });
+});
