@@ -83,6 +83,30 @@ describe("the Deal Monitor agent's needs-a-person checks", () => {
     expect(section.replace(/<[^>]+>/g, " ")).not.toMatch(/\bB\b|needs_human/);
   });
 
+  it("lists the unresolved checks of every visible-test run on the full seed, newest run first, and resolves one from an older run", async () => {
+    const db = await fullSeed();
+    const runs = (await db.prepare("SELECT run_id FROM runs WHERE system = 'B' AND split = 'visible-test' ORDER BY started_at DESC").all<{ run_id: string }>()).results.map((r) => r.run_id);
+    expect(runs).toHaveLength(3);
+    const html = await page(db);
+    const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
+    // The seed's 13 needs-a-person checks across its three visible-test runs (eval/review-loop/seed.md).
+    expect(main.match(/hx-post="\/review\/check"/g)).toHaveLength(13);
+    expect(main).toContain('<span class="num crit">13</span><span class="cap">Deal checks needing a person</span>');
+    const firstCard = (runId: string) => main.indexOf(`<input type="hidden" name="run" value="${runId}">`);
+    const lastCard = (runId: string) => main.lastIndexOf(`<input type="hidden" name="run" value="${runId}">`);
+    for (const r of runs) expect(firstCard(r)).toBeGreaterThan(0);
+    expect(lastCard(runs[0])).toBeLessThan(firstCard(runs[1]));
+    expect(lastCard(runs[1])).toBeLessThan(firstCard(runs[2]));
+
+    const older = runs[2];
+    const it0 = (await needsPersonItems(db, older))[0];
+    expect(await post(db, { run: older, entity: it0.entity, check: it0.check_id, reviewer: "Pat Principal", resolution: "resolved", note: "Checked by hand." })).toMatch(/resolved recorded \(CHK-H-/);
+    expect((await checkReviews(db, older)).map((r) => [r.entity, r.check_id])).toEqual([[it0.entity, it0.check_id]]);
+    const after = await page(db);
+    expect(after).toContain('<span class="num crit">12</span><span class="cap">Deal checks needing a person</span>');
+    expect(after).toContain("1 resolved or dismissed");
+  });
+
   it("records a resolution as a new row, a later one supersedes it, and nothing else changes", async () => {
     const db = await seed();
     const before = await counts(db);
@@ -143,7 +167,7 @@ describe("the Deal Monitor agent's needs-a-person checks", () => {
     expect((await checkReviews(db, DEMO_B_RUN_ID, "b@example.test"))[0].supersedes).toBeNull();
   });
 
-  it("lists a mock-client run's needs_human checks, open checks and whole-deal stops from the latest real B run", async () => {
+  it("lists a mock-client run's needs_human checks, open checks and whole-deal stops alongside the real B runs", async () => {
     const db = freshDb();
     // The mock model reads no policy, so it hands every policy check to a person.
     await bRun(db, ["deal:D-006"], new MockModelClient(world), "m");
@@ -179,8 +203,9 @@ describe("the review-loop report on needs-a-person checks", () => {
     await resolveCheck(db, item, "Sam", "resolved", "GC confirmed receipt.", at(60_000));
     await resolveCheck(db, { ...item, check_id: "inbound_safety", entity: "deal:D-037" }, "v@example.test", "dismissed", "Not a deal issue.", at(0), { ownerEmail: "v@example.test" });
     const r = await reviewLoopReport(db);
-    expect(r.checks).toMatchObject({ items: empty.checks.items, rows: 3, finals: 2, resolved: 1, dismissed: 1 });
-    expect(r.checks.reviewed_share).toBe(Math.round((2 / empty.checks.items) * 10_000) / 10_000);
+    expect(r.checks).toMatchObject({ items: 13, rows: 3, finals: 2, resolved: 1, dismissed: 1 });
+    // 2 of the seed's 13 checks have a final.
+    expect(r.checks.reviewed_share).toBe(0.1538);
     expect(r.checks.time_to_resolve_ms.n).toBe(2);
     expect(r.verdict).toMatch(/3 resolution rows on the Deal Monitor agent's needs-a-person checks, resolving to 2 finals \(1 resolved, 1 dismissed\)/);
     // The drafts and decisions parts are unchanged by check resolutions.

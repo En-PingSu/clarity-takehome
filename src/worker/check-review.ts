@@ -165,14 +165,12 @@ export async function resolveCheck(db: Db, item: { run_id: string; entity: strin
   return id;
 }
 
-/** The B run whose checks the review queue shows: the preferred run if it is a real, non-holdout B run, else the latest such run. */
-export async function reviewBRun(db: Db, preferred?: string | null): Promise<RunIdentity & { run_id: string } | null> {
-  const ok = REVIEWABLE_B_RUN_SQL;
-  if (preferred) {
-    const row = await db.prepare(`SELECT r.run_id, r.system, r.split, r.mode, r.started_at FROM runs r WHERE r.run_id = ? AND ${ok}`).bind(preferred).first<RunIdentity & { run_id: string }>();
-    if (row) return row;
-  }
-  return await db.prepare(`SELECT r.run_id, r.system, r.split, r.mode, r.started_at FROM runs r WHERE ${ok} ORDER BY r.started_at DESC LIMIT 1`).first<RunIdentity & { run_id: string }>() ?? null;
+type ReviewRun = RunIdentity & { run_id: string };
+
+/** The B runs whose checks the review queue shows: every real, non-holdout B run, newest first. */
+export async function reviewableBRuns(db: Db): Promise<ReviewRun[]> {
+  const { results } = await db.prepare(`SELECT r.run_id, r.system, r.split, r.mode, r.started_at FROM runs r WHERE ${REVIEWABLE_B_RUN_SQL} ORDER BY r.started_at DESC, r.run_id DESC`).all<ReviewRun>();
+  return results;
 }
 
 const KIND_TEXT: Record<NeedsPersonItem["kind"], string> = {
@@ -233,26 +231,30 @@ async function findingsFor(db: Db, item: NeedsPersonItem): Promise<{ finding_id:
   return results;
 }
 
-export interface NeedsPersonView { run: (RunIdentity & { run_id: string }) | null; items: NeedsPersonItem[]; latest: Map<string, CheckReviewRow>; open: NeedsPersonItem[]; closed: NeedsPersonItem[] }
+export interface NeedsPersonView { runs: ReviewRun[]; items: NeedsPersonItem[]; latest: Map<string, CheckReviewRow>; open: NeedsPersonItem[]; closed: NeedsPersonItem[] }
 
-export async function needsPersonView(db: Db, preferredRun?: string | null, ownerEmail?: string): Promise<NeedsPersonView> {
-  const run = await reviewBRun(db, preferredRun);
-  if (!run) return { run: null, items: [], latest: new Map(), open: [], closed: [] };
-  const items = await needsPersonItems(db, run.run_id);
-  const latest = latestByItem(await checkReviews(db, run.run_id, ownerEmail));
-  return { run, items, latest, open: items.filter((x) => !latest.has(itemKey(x))), closed: items.filter((x) => latest.has(itemKey(x))) };
+/** Every reviewable B run's needs-a-person items, newest run first, each run's in deal and plan order. */
+export async function needsPersonView(db: Db, ownerEmail?: string): Promise<NeedsPersonView> {
+  const runs = await reviewableBRuns(db);
+  const items: NeedsPersonItem[] = [];
+  const latest = new Map<string, CheckReviewRow>();
+  for (const run of runs) {
+    items.push(...await needsPersonItems(db, run.run_id));
+    for (const [k, v] of latestByItem(await checkReviews(db, run.run_id, ownerEmail))) latest.set(k, v);
+  }
+  return { runs, items, latest, open: items.filter((x) => !latest.has(itemKey(x))), closed: items.filter((x) => latest.has(itemKey(x))) };
 }
 
 /** The review queue's block for B: unresolved items first, then resolved and dismissed ones. */
 export async function needsPersonSection(db: Db, view: NeedsPersonView, siblings: RunIdentity[], identity?: ReviewerUi): Promise<string> {
-  if (!view.run) return "";
-  const card = async (x: NeedsPersonItem) => needsPersonCard(x, { run: view.run!, siblings, latest: view.latest.get(itemKey(x)), findings: await findingsFor(db, x), identity });
+  if (!view.runs.length) return "";
+  const runs = new Map(view.runs.map((r) => [r.run_id, r]));
+  const card = async (x: NeedsPersonItem) => needsPersonCard(x, { run: runs.get(x.run_id), siblings, latest: view.latest.get(itemKey(x)), findings: await findingsFor(db, x), identity });
   const open = (await Promise.all(view.open.map(card))).join("");
   const closed = (await Promise.all(view.closed.map(card))).join("");
-  const runLink = `<a href="/runs/${esc(view.run.run_id)}" title="${esc(view.run.run_id)}">${esc(runName(view.run, siblings))}</a>`;
   return `<section aria-labelledby="needs-person" style="margin-bottom:28px"><h2 id="needs-person" style="font-size:22px">Deal checks that need a person</h2>
-<p class="small muted">The Deal Monitor agent closes each check of a deal's plan with a finding, no issue, or needs a person. These are the checks it handed to a person in ${runLink}, with what it said is ambiguous and the policy sections involved. Resolving or dismissing one adds a reviewer row that supersedes the last one; the agent's own record is not changed.</p>
-${view.items.length ? `${open || alert("ok", "Every check the agent handed to a person in this run has a reviewer resolution.")}${closed ? `<details${open ? "" : " open"}><summary class="small">${view.closed.length} resolved or dismissed</summary><div style="margin-top:10px">${closed}</div></details>` : ""}` : `<p class="small muted">No check in this run needs a person.</p>`}
+<p class="small muted">The Deal Monitor agent closes each check of a deal's plan with a finding, no issue, or needs a person. These are the checks it handed to a person in each of its runs, newest run first, with what it said is ambiguous and the policy sections involved. Resolving or dismissing one adds a reviewer row that supersedes the last one; the agent's own record is not changed.</p>
+${view.items.length ? `${open || alert("ok", "Every check the agent handed to a person has a reviewer resolution.")}${closed ? `<details${open ? "" : " open"}><summary class="small">${view.closed.length} resolved or dismissed</summary><div style="margin-top:10px">${closed}</div></details>` : ""}` : `<p class="small muted">No check in these runs needs a person.</p>`}
 </section>`;
 }
 

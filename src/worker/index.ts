@@ -288,7 +288,7 @@ async function route(req: Request, env: Env, deps: LiveDeps, ctx?: WaitUntil): P
         return html(row ? draftCard(row, `Not recorded: ${(e as Error).message}`, ui(signedIn)) : `<p class="bad">${(e as Error).message}</p>`);
       }
     }
-    if (req.method === "GET" && path === "/review") return html(await reviewPage(db, ui(signedIn), { bRunId: isDemo(env) ? DEMO_B_RUN_ID : null }));
+    if (req.method === "GET" && path === "/review") return html(await reviewPage(db, ui(signedIn)));
     if (req.method === "POST" && path === "/review/check") {
       if (signInDeclared(env) && !signedIn) return signInRefused(signInConfigured(env));
       if (!validOrigin(req)) return html("<p class=\"bad\">Invalid request origin.</p>", 403);
