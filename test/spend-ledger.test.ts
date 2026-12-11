@@ -173,6 +173,37 @@ describe("spend ledger", () => {
   });
 });
 
+describe("spend ledger: upgrade from the first fix round's ledger", () => {
+  it("upgrades a database that applied that round's 0009 (integer microdollars and parts): totals and open parts are kept once", async () => {
+    // test/fixtures/migrations/0009_spend_ledger.c8f2e93.sql is 0009 exactly as commit c8f2e93 shipped it.
+    const dir = join(REPO_ROOT, "migrations");
+    const files = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort();
+    const db = openNodeDb(":memory:");
+    for (const f of files.filter((f) => f < "0009")) await db.exec(readFileSync(join(dir, f), "utf8"));
+    const run = (id: string, at: string) => db.prepare("INSERT INTO runs (run_id, trace_id, system, prototype, mode, trigger, as_of, git_sha, prompt_version, data_version, model, started_at, status) VALUES (?, 't', 'B', 'proto-b', 'live', 'http', 'x', 'x', 'x', 'x', 'x', ?, 'ok')").bind(id, at).run();
+    const call = (span: string, id: string, at: string, usd: number) => db.prepare("INSERT INTO model_calls (span_id, parent_span_id, run_id, ts, request_model, cost_usd) VALUES (?, 'p', ?, ?, 'claude-sonnet-5-5', ?)").bind(span, id, at, usd).run();
+    // A run from before that round's code: its 0009 backfilled it.
+    await run("run-pre", "2026-12-01T00:00:00.000Z");
+    await call("s0", "run-pre", "2026-12-01T00:00:01.000Z", 0.07);
+    await db.exec(readFileSync(join(REPO_ROOT, "test/fixtures/migrations/0009_spend_ledger.c8f2e93.sql"), "utf8"));
+    // That round's code: a run reserved $0.50 + $0.015729, its run part settled at $0.20 and its
+    // shadow part never settled; and a script's spend.
+    const row = (ts: string, source: string, kind: string, ref: string, part: string, micro: number) =>
+      db.prepare("INSERT INTO spend_ledger (ts, source, kind, ref, part, cost_micro) VALUES (?, ?, ?, ?, ?, ?)").bind(ts, source, kind, ref, part, micro).run();
+    await row("2026-12-02T00:00:00.000Z", "live", "reserve", "res-a", "run", 500_000);
+    await row("2026-12-02T00:00:00.000Z", "live", "reserve", "res-a", "shadow", 15_729);
+    await row("2026-12-02T00:00:00.000Z", "live", "settle", "res-a", "run", -300_000);
+    await row("2026-12-02T01:00:00.000Z", "script", "spend", "graph:1", "", 40_000);
+    await run("run-a", "2026-12-02T00:00:01.000Z");
+    await call("s1", "run-a", "2026-12-02T00:00:02.000Z", 0.2); // counted by res-a already
+    expect(await ledgerSpendSince(db, EPOCH)).toBeCloseTo(0.325729, 9);
+    for (const f of files.filter((f) => f >= "0010")) await db.exec(readFileSync(join(dir, f), "utf8"));
+    expect(await ledgerSpendSince(db, EPOCH)).toBeCloseTo(0.325729, 9);
+    const r = await reserveSpend(db, { source: "live", ref: newReservationRef("res"), run_id: "run-2", parts: { run: 0.5 }, cap_usd: 25 });
+    expect(r.ok).toBe(true);
+  });
+});
+
 describe("spend ledger: reservation identity", () => {
   const at = (iso: string) => new Date(iso);
   it("makes a fresh UUID ref for every reservation", () => {

@@ -33,12 +33,22 @@ CREATE TABLE spend_ledger_v2 (
   CHECK (kind <> 'spend' OR cost_micro >= 0)
 );
 
--- Rows the first form's code wrote (pre-release local copies only; the deployed demo never had
--- 0009): kept as one spend per reservation, at its net amount. Its backfill rows are left behind
--- and re-derived below, with per-row refs.
+-- Rows the earlier code wrote (pre-release local copies only; the deployed demo never had 0009):
+-- kept as one spend per reservation, at its net amount, so a reservation part that never settled
+-- stays counted in full. Their backfill rows are left behind and re-derived below, with per-row refs.
+--
+-- Two layouts of 0009 were applied under the same file name: the first form (REAL dollars,
+-- cost_usd) and the first fix round's (integer microdollars, cost_micro, and part). The rows are
+-- read through json_group_array in a subquery, and a column that table lacks resolves to the outer
+-- `absent` row's NULL (SQLite looks up an unknown name in the enclosing query), so one statement
+-- reads either layout.
 INSERT INTO spend_ledger_v2 (ts, source, kind, ref, part, cost_micro, run_id, note)
-  SELECT MIN(ts), MIN(source), 'spend', 'legacy:' || ref, '', MAX(0, CAST(ROUND(SUM(cost_usd) * 1000000) AS INTEGER)), NULL, 'written before 0010'
-  FROM spend_ledger WHERE source <> 'backfill' GROUP BY ref;
+  SELECT MIN(json_extract(j.value, '$.ts')), MIN(json_extract(j.value, '$.source')), 'spend', 'legacy:' || json_extract(j.value, '$.ref'), '',
+    MAX(0, SUM(COALESCE(json_extract(j.value, '$.micro'), CAST(ROUND(json_extract(j.value, '$.usd') * 1000000) AS INTEGER)))), NULL, 'written before 0010'
+  FROM (SELECT NULL AS cost_usd, NULL AS cost_micro) AS absent,
+    json_each((SELECT json_group_array(json_object('ts', ts, 'source', source, 'ref', ref, 'usd', cost_usd, 'micro', cost_micro))
+      FROM spend_ledger WHERE source <> 'backfill')) AS j
+  GROUP BY json_extract(j.value, '$.ref');
 
 DROP TABLE spend_ledger;
 ALTER TABLE spend_ledger_v2 RENAME TO spend_ledger;

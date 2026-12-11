@@ -553,3 +553,19 @@ describe("spend limits are described as soft thresholds, with the Anthropic Cons
     expect(doc).toMatch(/\| Hard stop \| the Anthropic Console spend limit/);
   });
 });
+
+describe("ledger cutover runbook (docs/deploy.md)", () => {
+  it("drains and re-exports just before verifying, checks the Console limit, and only then reopens", () => {
+    const doc = readFileSync("docs/deploy.md", "utf8");
+    const cut = doc.slice(doc.indexOf("**Cutover to the ledger"), doc.indexOf("**A local database from before 0010.**"));
+    const at = (re: RegExp) => { const m = cut.match(re); expect(m, String(re)).not.toBeNull(); return m!.index!; };
+    const drain = at(/\*\*Drain, then take a fresh copy just before reopening\.\*\*/);
+    const verify = at(/\*\*Verify against that fresh copy\.\*\*/);
+    const consoleCheck = at(/\*\*Check the hard stop before reopening\.\*\*[^\n]*\$100/);
+    const reopen = at(/\*\*Deploy the new commit\*\* with `LIVE_RUNS` and `SANDBOX` back on/);
+    expect(drain).toBeLessThan(verify);
+    expect(verify).toBeLessThan(consoleCheck);
+    expect(consoleCheck).toBeLessThan(reopen);
+    expect(cut).not.toMatch(/at most what the runs in flight/);
+  });
+});
