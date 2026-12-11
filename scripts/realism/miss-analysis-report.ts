@@ -30,7 +30,9 @@ const CONTROL = typeof flags.control === "string" ? flags.control : "C0";
 const ARM = typeof flags.arm === "string" ? flags.arm : "D1";
 const DIR = join(REPO_ROOT, "eval/realism/miss-analysis");
 // A complete run writes cite-<tag>.json (and removes any stale stopped file); a run the cap stopped writes cite-<tag>.stopped.json.
-const runFile = existsSync(join(DIR, `cite-${tag}.json`)) ? join(DIR, `cite-${tag}.json`) : join(DIR, `cite-${tag}.stopped.json`);
+const completeFile = join(DIR, `cite-${tag}.json`), stoppedFile = join(DIR, `cite-${tag}.stopped.json`);
+if (existsSync(completeFile) && existsSync(stoppedFile)) { console.error(`refusing: both ${completeFile} and ${stoppedFile} exist; a later run with tag ${tag} stopped at the cap, so move one of them aside`); process.exit(3); }
+const runFile = existsSync(completeFile) ? completeFile : stoppedFile;
 const run = JSON.parse(readFileSync(runFile, "utf8")) as { results: Rec[]; draws: number; arms: string[]; half: string | null; stopped_before: string | null };
 const { questions, world, halfOf } = await loadCorpus();
 const qById = new Map(questions.map((q) => [q.qid, q]));
