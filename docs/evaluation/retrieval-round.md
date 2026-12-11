@@ -149,7 +149,7 @@ The post-hoc arms, judged informally and kept out of the registered decision:
 
 ## 5. Known gaps in the harness and records
 
-These did not change the archived counts, which reproduce from the records. They matter before the scripts are reused.
+These did not change the archived counts, which reproduce from the records. They matter before the scripts are reused. Edge cases that remain in the report scripts are listed once, under "Known limitations of the report scripts" in `realism.md`.
 
 1. **Malformed answers.** `scripts/realism/retrieval-round.ts` marks a rejected answer as `retried` and then keeps reading the same response's tool blocks. A later answer in that response can be accepted without the model seeing the rejection, even when its shape is invalid. That is how `REAL-C06-rofr`/A1 was recorded as `answered: true`, `found: null`, `retried: true`, with no citation and one model turn (`cite.json`). The miss analysis's harness (`scripts/realism/miss-analysis-cite.ts`) fixes this: one answer per response, the payload's shape validated, and a new model turn after a rejection. Reuse that harness rather than this one. This round's script is left as it ran.
 2. **Audit trail.** The records keep section ids and verifier flags but drop the text of faithful quotes and the cited document ids. Quote excerpts survive only for unfaithful citations, so accepted quotes cannot be re-verified from the repo.
