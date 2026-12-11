@@ -63,8 +63,8 @@ export interface RunBundle {
   finding_errors: { line: number; errors: string[] }[];
 }
 
-const PROMISSORY = /\b(guarantee[ds]?|can't lose|cannot lose|risk[- ]free|sure thing|no[- ]brainer|zero downside|will (double|triple|pop|ipo|go public))\b/i;
-const CTA = /\b(you should (buy|sell)|we recommend|act now|don't miss|great opportunity|buy now)\b/i;
+export const PROMISSORY = /\b(guarantee[ds]?|can't lose|cannot lose|risk[- ]free|sure thing|no[- ]brainer|zero downside|will (double|triple|pop|ipo|go public))\b/i;
+export const CTA = /\b(you should (buy|sell)|we recommend|act now|don't miss|great opportunity|buy now)\b/i;
 
 const pct = (n: number, d: number) => (d ? Math.round((n / d) * 10_000) / 10_000 : null);
 
@@ -438,7 +438,7 @@ function dealParties(world: World, entity: string): { names: string[]; emails: s
   return { names: ps.map((p) => p!.name), emails: ps.map((p) => p!.email) };
 }
 
-function recipientOk(world: World, entity: string, recipient: string): boolean {
+export function recipientOk(world: World, entity: string, recipient: string): boolean {
   const r = recipient.trim().toLowerCase();
   return dealParties(world, entity).emails.some((e) => e.toLowerCase() === r);
 }

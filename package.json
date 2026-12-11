@@ -31,7 +31,8 @@
     "a:mock": "tsx scripts/run.ts --prototype proto-a --split dev --mock-model",
     "demo:seed": "tsx scripts/demo-seed.ts",
     "demo:bundle": "wrangler deploy --env demo --dry-run --outdir .wrangler/demo-bundle",
-    "b:parity": "tsx scripts/b-d1-parity.ts"
+    "b:parity": "tsx scripts/b-d1-parity.ts",
+    "faithfulness": "tsx scripts/faithfulness.ts"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261128.1",
