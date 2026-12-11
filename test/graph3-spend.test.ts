@@ -75,4 +75,28 @@ describe("round-3 decisions: the done set is read under the round's lock", () =>
       release();
     }
   });
+
+  it("scripts/graph3/decide.ts takes the lock before it reads the decided pairs", () => {
+    // An unreadable decisions file: read before the lock, it fails on the bad line; read after, the held lock refuses first.
+    const dir = mkdtempSync(join(tmpdir(), "r3-decide-order-"));
+    for (const f of ["fixture.json", "llm-edges.json"]) copyFileSync(join(REPO_ROOT, "eval/graph/round3", f), join(dir, f));
+    writeFileSync(join(dir, "anthropic.env"), "ANTHROPIC_API_KEY=sk-test-not-a-key\n");
+    writeFileSync(join(dir, "decisions.jsonl"), "{not json\n");
+    const decide = () => spawnSync("npx", ["tsx", "scripts/graph3/decide.ts", "--split", "test", "--arms", "base"], { cwd: REPO_ROOT, encoding: "utf8", env: { ...process.env, R3_DIR: dir, CLARITY_ENV_FILE: join(dir, "anthropic.env") } });
+    // Control: with the lock free, the bad line is what stops it.
+    const free = decide();
+    expect(free.status).not.toBe(0);
+    expect(free.stderr).toMatch(/SyntaxError|JSON/);
+    expect(free.stderr).not.toMatch(/holds the round/);
+    expect(existsSync(join(dir, "round.lock"))).toBe(false); // released on the way out
+    const release = holdRound(dir);
+    try {
+      const held = decide();
+      expect(held.status).not.toBe(0);
+      expect(held.stderr).toMatch(/another round 3 invocation holds the round/);
+      expect(held.stderr).not.toMatch(/SyntaxError/);
+    } finally {
+      release();
+    }
+  });
 });

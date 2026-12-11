@@ -9,6 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
 import { describe, expect, it } from "vitest";
+import { costUsd, normalizeUsage } from "../src/obs/pricing.js";
 import { loggedSpendUsd } from "../scripts/lib/common.js";
 import { priceRecordingUnknown, sendRecordingUnknown } from "../scripts/lib/unknown-spend.js";
 import { CapReached, guard, ledgerSpend } from "../scripts/graph3/spend.js";
@@ -96,7 +97,12 @@ describe("round 3 and realism send paths with fake clients", () => {
     const dir = mkdtempSync(join(tmpdir(), "r3-send-"));
     const ok = await paidCall(dir, 0.07, { step: "edges-llm", model: "claude-haiku-5-5", batch: 0 }, { messages: { create: async () => reply } }, params);
     expect(ok.msg).toBe(reply);
-    expect(lines(join(dir, "ledger.jsonl"))).toMatchObject([{ step: "edges-llm", batch: 0, cost_usd: ok.usd }]);
+    // The reply's 1,000 input and 100 output tokens at the shared price table's Haiku 5.5 rates.
+    const priced = costUsd("claude-haiku-5-5", normalizeUsage({ input_tokens: 1000, output_tokens: 100 }));
+    expect(priced).toBeGreaterThan(0);
+    expect(ok.usd).toBeCloseTo(priced, 12);
+    expect(lines(join(dir, "ledger.jsonl"))).toMatchObject([{ step: "edges-llm", batch: 0 }]);
+    expect(lines(join(dir, "ledger.jsonl"))[0].cost_usd).toBeCloseTo(priced, 12);
     expect(lines(join(dir, "ledger.jsonl"))[0].unknown).toBeUndefined();
     const nul = mkdtempSync(join(tmpdir(), "r3-send-"));
     await expect(paidCall(nul, 0.07, { step: "decide", model: "claude-haiku-5-5" }, { messages: { create: async () => null as unknown as Anthropic.Message } }, params)).rejects.toThrow();
@@ -104,18 +110,29 @@ describe("round 3 and realism send paths with fake clients", () => {
   });
 
   it("realism (citeTurn): sends nothing when the turn's estimate would pass --max-usd, and writes the same unknown lines", async () => {
-    const { citeTurn, turnEstimate } = await import("../scripts/realism/cite-turn.js");
+    const { citeTurn } = await import("../scripts/realism/cite-turn.js");
     const dir = mkdtempSync(join(tmpdir(), "realism-turn-"));
     const ledger = join(dir, "ledger.jsonl");
-    const estimate = turnEstimate(params);
+    // Bounds from the documented rule (cite-turn.ts), priced by the shared table, not by turnEstimate:
+    // the estimate covers the whole 8,000-token output allowance, and estimates input below one token
+    // per character of the request.
+    const atLeast = costUsd("claude-haiku-5-5", normalizeUsage({ input_tokens: 0, output_tokens: 8_000 }));
+    const atMost = costUsd("claude-haiku-5-5", normalizeUsage({ input_tokens: JSON.stringify(params).length, output_tokens: 8_000 }));
+    expect(atLeast).toBeGreaterThan(0);
     const idle = rejecting(() => new Error("must not be sent"));
-    const stopped = await citeTurn(idle, ledger, { qid: "q1" }, 1 - estimate / 2, 1, params);
-    expect(stopped).toEqual({ estimate, answered: null });
+    // Less headroom than the output allowance alone costs: no call is sent.
+    const stopped = await citeTurn(idle, ledger, { qid: "q1" }, 1 - atLeast / 2, 1, params);
+    expect(stopped.answered).toBeNull();
+    expect(stopped.estimate).toBeGreaterThanOrEqual(atLeast);
+    expect(stopped.estimate).toBeLessThanOrEqual(atMost);
     expect(idle.sent).toBe(0);
     for (const [label, err] of mayBeBilled) {
       const l = join(mkdtempSync(join(tmpdir(), "realism-turn-")), "ledger.jsonl");
       await expect(citeTurn(rejecting(err), l, { qid: "q1" }, 0, 1, params), label).rejects.toBeDefined();
-      expect(lines(l), label).toMatchObject([{ qid: "q1", unknown: true, cost_usd: Math.round(estimate * 1e6) / 1e6 }]);
+      expect(lines(l), label).toMatchObject([{ qid: "q1", unknown: true }]);
+      const cost = lines(l)[0].cost_usd as number;
+      expect(cost, label).toBeGreaterThanOrEqual(Math.round(atLeast * 1e6) / 1e6);
+      expect(cost, label).toBeLessThanOrEqual(Math.round(atMost * 1e6) / 1e6);
     }
     for (const [label, err] of notBilled) {
       const l = join(mkdtempSync(join(tmpdir(), "realism-turn-")), "ledger.jsonl");

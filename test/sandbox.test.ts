@@ -23,7 +23,7 @@ import { bundledWorld } from "../src/world/bundled.js";
 import { mergeWorld, World } from "../src/world/world.js";
 import { DEMO_RUNS, buildSeedDb, seedSql } from "../scripts/lib/demo-seed.js";
 import { openNodeDb } from "../src/obs/node-db.js";
-import { allowLimiter, freshDb, SPEND_CLAIM } from "./helpers.js";
+import { allowLimiter, ERROR_PAGE, freshDb, spendClaims } from "./helpers.js";
 
 const base = bundledWorld();
 const twist = (id: string) => DEMO_TWISTS.find((t) => t.id === id)!.input;
@@ -484,12 +484,16 @@ describe("sandbox run: the gate", () => {
     const shown: [string, Response][] = [];
     const { sbx, env, cookie } = await setup({ SANDBOX_VISITOR_DAILY_LIMIT: "1", SANDBOX_DAILY_LIMIT: "2", MONTHLY_SPEND_CAP_USD: "25" });
     const d = depsFor(sbx);
-    const build = await (await handle(get("/sandbox?twist=4", cookie), env, d.deps)).text();
+    const buildRes = await handle(get("/sandbox?twist=4", cookie), env, d.deps);
+    expect(buildRes.status).toBe(200);
+    const build = await buildRes.text();
     expect(build).toMatch(/<form method="post" action="\/sandbox\/run"[^>]*id="live-form"/);
     shown.push(["GET /sandbox?twist=4", new Response(build)]);
     const ok = await handle(post("/sandbox/run", runFields("4"), cookie), env, d.deps);
     expect(ok.status).toBe(303);
-    shown.push(["run page", await handle(get(ok.headers.get("location")!, cookie), env, d.deps)]);
+    const runPage = await handle(get(ok.headers.get("location")!, cookie), env, d.deps);
+    expect(runPage.status).toBe(200);
+    shown.push(["run page", runPage]);
     const visitor = await handle(post("/sandbox/run", runFields("4"), cookie), env, d.deps);
     expect(visitor.status).toBe(429);
     shown.push(["visitor limit", visitor]);
@@ -508,13 +512,16 @@ describe("sandbox run: the gate", () => {
     const unreadable = await handle(post("/sandbox/run", runFields("4"), broken.cookie), broken.env, depsFor(broken.sbx).deps);
     expect(unreadable.status).toBe(503);
     shown.push(["ledger unreadable", unreadable]);
-    const brokenBuild = await (await handle(get("/sandbox?twist=4", broken.cookie), broken.env, depsFor(broken.sbx).deps)).text();
+    const brokenRes = await handle(get("/sandbox?twist=4", broken.cookie), broken.env, depsFor(broken.sbx).deps);
+    expect(brokenRes.status).toBe(200);
+    const brokenBuild = await brokenRes.text();
     expect(brokenBuild).toContain("This month's spend could not be read, so no run can start now.");
     shown.push(["GET /sandbox?twist=4, ledger unreadable", new Response(brokenBuild)]);
     for (const [label, r] of shown) {
       const body = await r.text();
       expect(body.length, label).toBeGreaterThan(0);
-      expect(body, label).not.toMatch(SPEND_CLAIM);
+      expect(body, label).not.toMatch(ERROR_PAGE);
+      expect(spendClaims(body), label).toEqual([]);
     }
   });
 

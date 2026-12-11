@@ -17,7 +17,7 @@ import { DEMO_RUNS, DEMO_SCORECARDS, assertSeedSource, buildSeedDb, guardSql, se
 import { dailyCount } from "../src/obs/budget.js";
 import { ledgerSpendSince, recordSpend, toMicro } from "../src/obs/spend-ledger.js";
 import { CLEF_MAX_CALL_USD } from "../src/worker/clef.js";
-import { freshDb, allowLimiter, SPEND_CLAIM } from "./helpers.js";
+import { freshDb, allowLimiter, ERROR_PAGE, spendClaims } from "./helpers.js";
 
 const SMALL = DEMO_RUNS.filter((r) => /5fbc75|80a548|5bd3dc|b73d7f/.test(r.path)); // baseline, B b-v4, C, holdout B
 
@@ -537,13 +537,27 @@ describe("spend limits are described as soft thresholds, with the Anthropic Cons
   // The owned prose (the docs and wrangler.toml's comments) and what the Worker shows users.
   const files = ["README.md", "CONTRIBUTING.md", "docs/deploy.md", "docs/deal-sandbox.md", "wrangler.toml"];
 
+  it("finds a hard-limit claim about the app's own caps, and allows the Console limit as the hard stop", () => {
+    // Phrasings from the reviews of this change: each one claims the app's own limit is hard.
+    for (const claim of ["The app's monthly limit is a hard stop.", "Each run never exceeds its $0.50 budget.", "Each run is capped at $0.50.", "The monthly cap guarantees spend stays under $25."]) {
+      expect(spendClaims(`<p>Spend this month: $3 of $25.</p><p>${claim}</p>`), claim).toEqual([claim]);
+    }
+    for (const fine of ["The hard stop is the Anthropic Console spend limit on the key's workspace.", "The run cap is a soft threshold, not a hard limit."]) {
+      expect(spendClaims(fine), fine).toEqual([]);
+    }
+  });
+
   it("makes no hard-cap or guarantee claim about the app's own spend caps in the docs", () => {
-    for (const f of files) expect(readFileSync(f, "utf8"), f).not.toMatch(SPEND_CLAIM);
+    for (const f of files) expect(spendClaims(readFileSync(f, "utf8")), f).toEqual([]);
   });
 
   it("makes no hard-cap or guarantee claim on the /live and /monitor pages or in the paid route's 429 and 503 refusals", async () => {
     const shown: [string, Response][] = [];
-    const page = async (label: string, path: string, env: Env) => shown.push([label, await handle(new Request(`http://x${path}`), env, spyDeps().deps)]);
+    const page = async (label: string, path: string, env: Env) => {
+      const r = await handle(new Request(`http://x${path}`), env, spyDeps().deps);
+      expect(r.status, label).toBe(200);
+      shown.push([label, r]);
+    };
     const run = async (label: string, env: Env, status: number) => {
       const r = await handle(post(good), env, spyDeps().deps);
       expect(r.status, label).toBe(status);
@@ -568,7 +582,8 @@ describe("spend limits are described as soft thresholds, with the Anthropic Cons
     for (const [label, r] of shown) {
       const body = await r.text();
       expect(body.length, label).toBeGreaterThan(0);
-      expect(body, label).not.toMatch(SPEND_CLAIM);
+      expect(body, label).not.toMatch(ERROR_PAGE);
+      expect(spendClaims(body), label).toEqual([]);
     }
   });
 
