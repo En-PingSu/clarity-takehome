@@ -10,22 +10,23 @@
  * not deduplicate two reports of one stake. Before any live use, check the edge fields against the
  * source and deduplicate holdings first.
  *
- *   R3_DIR=... CLARITY_ENV_FILE=/path/anthropic.env npx tsx scripts/graph3/edges-llm.ts
+ *   R3_DIR=... CLARITY_ENV_FILE=/path/anthropic.env npx tsx scripts/graph3/edges-llm.ts [--monthly-cap-usd N]
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
 import { quoteProblems } from "../../src/findings/evidence.js";
+import { parseArgs } from "../lib/common.js";
 import { apiKeyFromEnvFile } from "../lib/env-file.js";
 import type { Fixture, StatementType } from "./fixture.js";
 import { norm, Sources, type Edge } from "./lib.js";
-import { CapReached, ROUND_CAP_USD, guard, holdRound, ledgerSpend, record } from "./spend.js";
+import { CapReached, ROUND_CAP_USD, guard, holdRound, ledgerSpend, paidCall } from "./spend.js";
 import { reserveShared } from "../lib/spend-ledger.js";
-import { priceRecordingUnknown, sendRecordingUnknown } from "../lib/unknown-spend.js";
 
 export const EDGE_MODEL = "claude-haiku-5-5";
 const MAX_TOKENS = 8_000;
 const BATCH = 14;
+const { flags } = parseArgs();
 const dir = process.env.R3_DIR!;
 const apiKey = apiKeyFromEnvFile(process.env.CLARITY_ENV_FILE);
 if (!apiKey) { console.error("needs CLARITY_ENV_FILE naming a file with ANTHROPIC_API_KEY"); process.exit(2); }
@@ -61,7 +62,7 @@ const records = [
 const client = new Anthropic({ apiKey, maxRetries: 0 });
 holdRound(dir); // one paid invocation per round at a time
 const startSpend = ledgerSpend(dir);
-const shared = await reserveShared("graph3-edges", ROUND_CAP_USD - startSpend);
+const shared = await reserveShared("graph3-edges", ROUND_CAP_USD - startSpend, flags["monthly-cap-usd"]);
 const kept: Edge[] = [];
 const raw: unknown[] = [];
 const drops = { quote: 0, unresolved: 0, kind: 0, record: 0 };
@@ -71,12 +72,8 @@ try {
     const batch = records.slice(i, i + BATCH);
     const user = batch.map((id) => `[${id}]\n${src.text(id)}`).join("\n\n");
     const { worst } = guard(dir, EDGE_MODEL, SYSTEM.length + JSON.stringify(EMIT).length + user.length, MAX_TOKENS);
-    // A call that may have been billed without a usable answer leaves its estimate in the round ledger.
     const entry = { step: "edges-llm", model: EDGE_MODEL, batch: i / BATCH };
-    const t = performance.now();
-    const msg = await sendRecordingUnknown(join(dir, "ledger.jsonl"), worst, entry, () => client.messages.create({ model: EDGE_MODEL, max_tokens: MAX_TOKENS, system: SYSTEM, tools: [EMIT] as Anthropic.Tool[], tool_choice: { type: "tool", name: "emit" }, messages: [{ role: "user", content: user }] }));
-    const ms = performance.now() - t;
-    priceRecordingUnknown(join(dir, "ledger.jsonl"), worst, entry, () => record(dir, { ...entry, usage: msg.usage, ms }));
+    const { msg } = await paidCall(dir, worst, entry, client, { model: EDGE_MODEL, max_tokens: MAX_TOKENS, system: SYSTEM, tools: [EMIT] as Anthropic.Tool[], tool_choice: { type: "tool", name: "emit" }, messages: [{ role: "user", content: user }] });
     calls++;
     const tu = msg.content.find((b) => b.type === "tool_use");
     const edges = ((tu?.type === "tool_use" ? (tu.input as { edges?: unknown }).edges : []) ?? []) as { record_id: string; owner: string; owned: string; kind: StatementType; pct?: number | null; date?: string | null; quote: string }[];

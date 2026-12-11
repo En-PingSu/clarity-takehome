@@ -25,7 +25,6 @@
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
-import { costUsd, normalizeUsage } from "../../src/obs/pricing.js";
 import { openNodeDb } from "../../src/obs/node-db.js";
 import { ClauseSearch, HYBRID, KEYWORD, renderHits } from "../../src/prototypes/proto-b/clause-search.js";
 import { B_MODEL } from "../../src/prototypes/proto-b/agent.js";
@@ -34,8 +33,7 @@ import type { IssuerPolicy, WorldData } from "../../src/world/types.js";
 import { World, normalizeText } from "../../src/world/world.js";
 import { parseArgs } from "../lib/common.js";
 import { reserveShared } from "../lib/spend-ledger.js";
-import { priceRecordingUnknown, sendRecordingUnknown } from "../lib/unknown-spend.js";
-import { worstCaseUsd } from "../../src/graph/round2.js";
+import { citeTurn } from "./cite-turn.js";
 import { apiKeyFromEnvFile } from "../lib/env-file.js";
 import { REALISM_REPO_DIR, realismDir } from "./lib.js";
 import { quoteProblems } from "../../src/findings/evidence.js";
@@ -172,11 +170,8 @@ if (flags.cite) {
   // --resume <partial results file>: keep the questions already answered (their cost is already in the ledger).
   const results: Record<string, unknown>[] = typeof flags.resume === "string" ? JSON.parse(readFileSync(flags.resume, "utf8")) : [];
   const done = new Set(results.map((r) => r.qid));
-  // Before each turn, a soft estimate of that call's largest cost (input at 3.5 characters per token
-  // plus 10%, the whole 8,000-token output allowance) must fit in what is left of --max-usd; if it
-  // does not, the run stops before the question, which is not recorded. It is an estimate, so the
-  // cap is a soft threshold.
-  const turnEstimate = (params: object) => worstCaseUsd(B_MODEL, (JSON.stringify(params).length / 3.5) * 1.1, 8_000);
+  // Each turn's soft estimate must fit in what is left of --max-usd (cite-turn.ts); if it does not,
+  // the run stops before the question, which is not recorded.
   let capStop: string | null = null;
   for (const q of questions) {
     if (done.has(q.qid)) continue;
@@ -201,13 +196,9 @@ if (flags.cite) {
         model: B_MODEL, max_tokens: 8_000, system: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }], tools: [SEARCH_TOOL, ANSWER_TOOL] as Anthropic.Tool[], messages,
         output_config: { effort: "medium" },
       } as Anthropic.MessageCreateParamsNonStreaming;
-      const estimate = turnEstimate(params);
-      if (spent + estimate > maxUsd) { capStop = `stopping in ${q.qid}, turn ${turns}: $${spent.toFixed(4)} spent + this turn's estimate $${estimate.toFixed(4)} would pass the $${maxUsd} cap`; break; }
-      // A call that may have been billed without a usable answer leaves its estimate in the task ledger.
-      const entry = { run_id: runId, qid: q.qid, model: B_MODEL };
-      const msg = await sendRecordingUnknown(ledger, estimate, entry, () => client.messages.create(params));
-      const usage = priceRecordingUnknown(ledger, estimate, entry, () => normalizeUsage(msg.usage as never));
-      const usd = costUsd(B_MODEL, usage);
+      const turn = await citeTurn(client, ledger, { run_id: runId, qid: q.qid, model: B_MODEL }, spent, maxUsd, params);
+      if (!turn.answered) { capStop = `stopping in ${q.qid}, turn ${turns}: $${spent.toFixed(4)} spent + this turn's estimate $${turn.estimate.toFixed(4)} would pass the $${maxUsd} cap`; break; }
+      const { msg, usage, usd } = turn.answered;
       spent += usd;
       qUsd += usd;
       appendFileSync(ledger, `${JSON.stringify({ ts: new Date().toISOString(), run_id: runId, qid: q.qid, model: B_MODEL, cost_usd: Math.round(usd * 1e6) / 1e6, input_tokens: usage.input_tokens, output_tokens: usage.output_tokens })}\n`);

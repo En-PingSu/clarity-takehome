@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -57,10 +57,27 @@ describe("cumulative script caps count unknown spend (second review)", () => {
     expect(loggedSpendUsd(root, (r) => r.prototype === "B")).toBeCloseTo(2, 9);
   });
 
-  it("scripts/run.ts computes both caps through loggedSpendUsd", () => {
-    const src = readFileSync(join(REPO_ROOT, "scripts/run.ts"), "utf8");
-    expect(src.match(/loggedSpendUsd\(RUNS_DIR/g)?.length).toBe(2);
-    expect(src).not.toMatch(/totals\?\.cost_usd/);
+  const runScript = (args: string[]) => spawnSync("npx", ["tsx", "scripts/run.ts", ...args], { cwd: REPO_ROOT, encoding: "utf8" });
+
+  it("scripts/run.ts refuses --max-total-usd when the logged known cost fits but known plus unknown does not", () => {
+    const root = mkdtempSync(join(tmpdir(), "run-max-total-"));
+    // $0.10 known alone leaves $0.90 of $1; with $0.95 unknown nothing is left.
+    bundle(root, "run-1", { prototype: "baseline", config: {}, budget_usd: 0, totals: { cost_usd: 0.1, cost_unknown_usd: 0.95 } });
+    const r = runScript(["--prototype", "baseline", "--split", "dev", "--runs-dir", root, "--max-total-usd", "1"]);
+    expect(r.status, r.stderr).toBe(3);
+    expect(r.stderr).toMatch(/baseline has already spent \$1\.0500 of its --max-total-usd 1 allowance/);
+    expect(readdirSync(root)).toEqual(["run-1"]);
+  });
+
+  it("scripts/run.ts refuses a C run when the spend group's known cost fits under the task cap but known plus unknown does not", () => {
+    const root = mkdtempSync(join(tmpdir(), "run-group-"));
+    // proto-c's group cap is $6 and its run cap $1.60: $1 known leaves room, $1 + $3.50 unknown does not.
+    bundle(root, "run-1", { prototype: "proto-c", config: { spend_group: "proto-c" }, budget_usd: 1.6, totals: { cost_usd: 1, cost_unknown_usd: 3.5 } });
+    const r = runScript(["--prototype", "proto-c", "--split", "dev", "--runs-dir", root, "--mock-model"]);
+    expect(r.status, r.stderr).toBe(3);
+    expect(r.stdout).toMatch(/spend group proto-c: \$4\.5000 logged so far/);
+    expect(r.stderr).toMatch(/could take proto-c over its \$6 spend cap/);
+    expect(readdirSync(root)).toEqual(["run-1"]);
   });
 });
 

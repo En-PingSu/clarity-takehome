@@ -204,15 +204,61 @@ describe("model calls: billing certainty", () => {
   });
 });
 
+/**
+ * The reflection builder's call (scripts/memo/reflection-call.ts) with fake clients. Oracle: the
+ * Anthropic API's error contract, as for callModel above: only a status with the provider's own
+ * error type for it (rate_limit_error 429, overloaded_error 529) is an unbilled pre-inference
+ * refusal, retried up to three attempts. A 5xx or a bare status (a gateway's own reply) may have been
+ * billed: not retried, and its estimate is kept as unknown spend, which the build settles as spent.
+ */
 describe("the reflection builder shares the billing rules (scripts/memo/build-reflections.ts)", () => {
-  it("retries and skips the charge only through refusedBeforeInference, never on a bare status", async () => {
-    const { readFileSync } = await import("node:fs");
-    const src = readFileSync(new URL("../scripts/memo/build-reflections.ts", import.meta.url), "utf8");
-    expect(src).toMatch(/!retryableRefusal\(e\)/);
-    expect(src).toMatch(/!refusedBeforeInference\(e\)/);
-    expect(src).not.toMatch(/\.status\b/);
-    // The rights builder's call is exercised with fake clients in test/unknown-spend.test.ts.
-    const rights = readFileSync(new URL("../scripts/graph/build-rights.ts", import.meta.url), "utf8");
-    expect(rights).not.toMatch(/\.status\b/);
+  const typed = (status: number, type: string) => new Anthropic.APIError(status, { type: "error", error: { type, message: "x" } }, "x", new Headers());
+  const schema = { type: "object" as const, properties: { pairs: { type: "array" } } };
+  const answer = { id: "m", type: "message", role: "assistant", model: "claude-haiku-5-5", content: [{ type: "tool_use", id: "t", name: "emit", input: { pairs: [] } }], stop_reason: "tool_use", stop_sequence: null, usage: { input_tokens: 1000, output_tokens: 100 } } as unknown as Anthropic.Message;
+  const builder = async (create: () => Promise<Anthropic.Message>) => {
+    const { newBuildSpend, reflectionCaller } = await import("../scripts/memo/reflection-call.js");
+    const spend = newBuildSpend();
+    let sent = 0;
+    const call = reflectionCaller({ client: { messages: { create: () => { sent++; return create(); } } }, model: "claude-haiku-5-5", maxTokens: 16_000, maxUsd: 1, spend, rawDir: null, sleep: async () => {} });
+    return { spend, call: () => call("direct", "system", schema, "user", "ISS-01"), sent: () => sent };
+  };
+
+  it("keeps the estimate as unknown spend for a 5xx and a bare-status gateway error, without retrying", async () => {
+    for (const [label, err] of [
+      ["5xx", () => new Anthropic.APIError(502, undefined, "bad gateway", new Headers())],
+      ["bare-status 429", () => new Anthropic.APIError(429, undefined, "too many", new Headers())],
+      ["bare-status 529", () => new Anthropic.APIError(529, undefined, "overloaded", new Headers())],
+      ["plain error with a status", () => Object.assign(new Error("gateway"), { status: 429 })],
+      ["null rejection", () => null],
+    ] as [string, () => unknown][]) {
+      const b = await builder(async () => { throw err(); });
+      await expect(b.call(), label).rejects.not.toBeUndefined();
+      expect(b.sent(), label).toBe(1);
+      expect(b.spend.unknown, label).toBeGreaterThan(0);
+      expect(b.spend.usd, label).toBe(0);
+      expect(b.spend.reserved, label).toBe(0);
+    }
+  });
+
+  it("retries the provider's typed 429 and 529 at most three attempts, charging nothing for them", async () => {
+    for (const [status, type] of [[429, "rate_limit_error"], [529, "overloaded_error"]] as const) {
+      const refused = await builder(async () => { throw typed(status, type); });
+      await expect(refused.call(), type).rejects.toBeInstanceOf(Anthropic.APIError);
+      expect(refused.sent(), type).toBe(3);
+      expect(refused.spend.unknown, type).toBe(0);
+      let n = 0;
+      const thenOk = await builder(async () => { if (++n === 1) throw typed(status, type); return answer; });
+      expect(await thenOk.call(), type).toEqual({ pairs: [] });
+      expect(thenOk.sent(), type).toBe(2);
+      expect(thenOk.spend.unknown, type).toBe(0);
+      expect(thenOk.spend.usd, type).toBeCloseTo(costUsd("claude-haiku-5-5", normalizeUsage({ input_tokens: 1000, output_tokens: 100 })), 12);
+    }
+  });
+
+  it("an answered call cut off at max_tokens keeps its priced cost and adds no unknown spend", async () => {
+    const b = await builder(async () => ({ ...answer, stop_reason: "max_tokens" }) as Anthropic.Message);
+    await expect(b.call()).rejects.toThrow(/max_tokens/);
+    expect(b.spend.unknown).toBe(0);
+    expect(b.spend.usd).toBeGreaterThan(0);
   });
 });

@@ -534,12 +534,42 @@ describe("preview environment (wrangler.toml [env.preview])", () => {
 });
 
 describe("spend limits are described as soft thresholds, with the Anthropic Console limit as the hard stop", () => {
-  const files = ["README.md", "CONTRIBUTING.md", "docs/deploy.md", "docs/deal-sandbox.md", "wrangler.toml", "src/obs/budget.ts", "src/obs/model.ts", "src/obs/spend-ledger.ts", "src/worker/live.ts", "src/worker/sandbox.ts", "src/worker/queries.ts", "scripts/lib/spend-ledger.ts", "scripts/lib/unknown-spend.ts", "src/graph/round2.ts", "scripts/graph3/spend.ts", "scripts/graph/build-rights.ts", "scripts/graph/graph-cite-r2.ts", "scripts/memo/build-reflections.ts", "scripts/realism/real-rules-eval.ts"];
+  // The owned prose (the docs and wrangler.toml's comments) and what the Worker shows users.
+  const files = ["README.md", "CONTRIBUTING.md", "docs/deploy.md", "docs/deal-sandbox.md", "wrangler.toml"];
+  const claim = /hard (cap|ceiling)|Hard caps|cannot spend past|cannot pass its own|holds even if every limit|Each run is capped at|worst[- ]case|a true ceiling|Upper bound on one call|up to \$0\.(25|50)\b/i;
 
-  it("makes no hard-cap or guarantee claim about the app's own spend caps", () => {
-    for (const f of files) {
-      const text = readFileSync(f, "utf8");
-      expect(text, f).not.toMatch(/hard (cap|ceiling)|Hard caps|cannot spend past|cannot pass its own|holds even if every limit|Each run is capped at|worst[- ]case|a true ceiling|Upper bound on one call|up to \$0\.(25|50)\b/i);
+  it("makes no hard-cap or guarantee claim about the app's own spend caps in the docs", () => {
+    for (const f of files) expect(readFileSync(f, "utf8"), f).not.toMatch(claim);
+  });
+
+  it("makes no hard-cap or guarantee claim on the /live and /monitor pages or in the paid route's 429 and 503 refusals", async () => {
+    const shown: [string, Response][] = [];
+    const page = async (label: string, path: string, env: Env) => shown.push([label, await handle(new Request(`http://x${path}`), env, spyDeps().deps)]);
+    const run = async (label: string, env: Env, status: number) => {
+      const r = await handle(post(good), env, spyDeps().deps);
+      expect(r.status, label).toBe(status);
+      shown.push([label, r]);
+    };
+    const db = freshDb();
+    await page("/live on", "/live", liveEnv(db));
+    await page("/live off", "/live", liveEnv(db, { LIVE_RUNS: "off" }));
+    await page("/monitor", "/monitor", liveEnv(db));
+    expect((await handle(post(good), liveEnv(db, { DAILY_LIVE_RUN_LIMIT: "1" }), spyDeps().deps)).status).toBe(303);
+    await run("daily limit", liveEnv(db, { DAILY_LIVE_RUN_LIMIT: "1" }), 429);
+    await run("rate limit", liveEnv(freshDb(), { DECISION_RATE_LIMIT: { limit: async () => ({ success: false }) } }), 429);
+    await run("rate limiter down", liveEnv(freshDb(), { DECISION_RATE_LIMIT: { limit: async () => { throw new Error("down"); } } }), 503);
+    await run("no rate limiter", liveEnv(freshDb(), { DECISION_RATE_LIMIT: undefined }), 503);
+    const capped = freshDb();
+    await recordSpend(capped, { source: "live", ref: "run-live-old", cost_usd: 24.8 });
+    await run("monthly cap", liveEnv(capped), 429);
+    const unreadable = freshDb();
+    await unreadable.exec("DROP TRIGGER spend_ledger_no_delete; DROP TABLE spend_ledger;");
+    await run("ledger unreadable", liveEnv(unreadable), 503);
+    await page("/live, ledger unreadable", "/live", liveEnv(unreadable));
+    for (const [label, r] of shown) {
+      const body = await r.text();
+      expect(body.length, label).toBeGreaterThan(0);
+      expect(body, label).not.toMatch(claim);
     }
   });
 

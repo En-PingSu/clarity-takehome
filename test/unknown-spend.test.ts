@@ -3,7 +3,8 @@
  * cost is read from its run.end event, and a paid call that fails without a usable answer leaves its
  * estimate in the round or task ledger, so a resume does not reuse that headroom.
  */
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
@@ -56,16 +57,89 @@ describe("ambiguous failures in the experiment ledgers", () => {
     expect(ledgerSpend(dir)).toBeCloseTo(0.1, 9);
   });
 
-  it("round 3 decide and edges, and the realism citation step, send and price through those helpers; realism checks each turn's estimate", () => {
-    const src = (p: string) => readFileSync(join(REPO_ROOT, p), "utf8");
-    for (const p of ["scripts/graph3/decide.ts", "scripts/graph3/edges-llm.ts", "scripts/realism/real-rules-eval.ts"]) {
-      expect(src(p), p).toMatch(/sendRecordingUnknown\(/);
-      expect(src(p), p).toMatch(/priceRecordingUnknown\(/);
-      expect(src(p), p).not.toMatch(/await client\.messages\.create\(/);
+});
+
+/**
+ * The send paths of round 3 (paidCall, used by decide.ts and edges-llm.ts) and of the realism citation
+ * run (citeTurn), driven with fake clients. The oracle is the Anthropic API's error contract: only a
+ * response whose status and own error type agree (rate_limit_error 429, overloaded_error 529) was
+ * refused before inference and is not billed. A 5xx, or a status without that error type (a gateway's
+ * own reply), may have been billed and must leave an unknown line in the ledger.
+ */
+describe("round 3 and realism send paths with fake clients", () => {
+  const typed = (status: number, type: string) => new Anthropic.APIError(status, { type: "error", error: { type, message: "x" } }, "x", new Headers());
+  const notBilled: [string, () => unknown][] = [["typed 429", () => typed(429, "rate_limit_error")], ["typed 529", () => typed(529, "overloaded_error")]];
+  const mayBeBilled: [string, () => unknown][] = [
+    ["5xx", () => new Anthropic.APIError(502, undefined, "bad gateway", new Headers())],
+    ["bare-status gateway 429", () => new Anthropic.APIError(429, undefined, "too many", new Headers())],
+    ["bare-status 529", () => new Anthropic.APIError(529, { error: { type: "api_error" } }, "x", new Headers())],
+    ["plain error with a status", () => Object.assign(new Error("gateway"), { status: 429 })],
+  ];
+  const rejecting = (err: () => unknown) => { let sent = 0; return { get sent() { return sent; }, messages: { create: async (): Promise<Anthropic.Message> => { sent++; throw err(); } } }; };
+  const reply = { id: "m", type: "message", role: "assistant", model: "claude-haiku-5-5", content: [], stop_reason: "end_turn", stop_sequence: null, usage: { input_tokens: 1000, output_tokens: 100 } } as unknown as Anthropic.Message;
+  const lines = (ledger: string): Record<string, unknown>[] => { try { return readFileSync(ledger, "utf8").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l)); } catch { return []; } };
+  const params = { model: "claude-haiku-5-5", max_tokens: 100, messages: [{ role: "user" as const, content: "x" }] };
+
+  it("round 3 (paidCall): an unknown line at the estimate for every failure except the provider's typed refusal", async () => {
+    const { paidCall } = await import("../scripts/graph3/spend.js");
+    for (const [label, err] of mayBeBilled) {
+      const dir = mkdtempSync(join(tmpdir(), "r3-send-"));
+      await expect(paidCall(dir, 0.07, { step: "decide", model: "claude-haiku-5-5", case_id: "R3-001" }, rejecting(err), params), label).rejects.toBeDefined();
+      expect(lines(join(dir, "ledger.jsonl")), label).toMatchObject([{ step: "decide", case_id: "R3-001", unknown: true, cost_usd: 0.07 }]);
+      expect(ledgerSpend(dir), label).toBeCloseTo(0.07, 9);
     }
-    const realism = src("scripts/realism/real-rules-eval.ts");
-    const loop = realism.slice(realism.indexOf("while (turns < budget()"), realism.indexOf("sendRecordingUnknown(ledger"));
-    expect(loop).toMatch(/if \(spent \+ estimate > maxUsd\)/);
+    for (const [label, err] of notBilled) {
+      const dir = mkdtempSync(join(tmpdir(), "r3-send-"));
+      await expect(paidCall(dir, 0.07, { step: "decide", model: "claude-haiku-5-5" }, rejecting(err), params), label).rejects.toBeDefined();
+      expect(lines(join(dir, "ledger.jsonl")), label).toEqual([]);
+    }
+    const dir = mkdtempSync(join(tmpdir(), "r3-send-"));
+    const ok = await paidCall(dir, 0.07, { step: "edges-llm", model: "claude-haiku-5-5", batch: 0 }, { messages: { create: async () => reply } }, params);
+    expect(ok.msg).toBe(reply);
+    expect(lines(join(dir, "ledger.jsonl"))).toMatchObject([{ step: "edges-llm", batch: 0, cost_usd: ok.usd }]);
+    expect(lines(join(dir, "ledger.jsonl"))[0].unknown).toBeUndefined();
+    const nul = mkdtempSync(join(tmpdir(), "r3-send-"));
+    await expect(paidCall(nul, 0.07, { step: "decide", model: "claude-haiku-5-5" }, { messages: { create: async () => null as unknown as Anthropic.Message } }, params)).rejects.toThrow();
+    expect(lines(join(nul, "ledger.jsonl"))).toMatchObject([{ unknown: true, usage_unreadable: true, cost_usd: 0.07 }]);
+  });
+
+  it("realism (citeTurn): sends nothing when the turn's estimate would pass --max-usd, and writes the same unknown lines", async () => {
+    const { citeTurn, turnEstimate } = await import("../scripts/realism/cite-turn.js");
+    const dir = mkdtempSync(join(tmpdir(), "realism-turn-"));
+    const ledger = join(dir, "ledger.jsonl");
+    const estimate = turnEstimate(params);
+    const idle = rejecting(() => new Error("must not be sent"));
+    const stopped = await citeTurn(idle, ledger, { qid: "q1" }, 1 - estimate / 2, 1, params);
+    expect(stopped).toEqual({ estimate, answered: null });
+    expect(idle.sent).toBe(0);
+    for (const [label, err] of mayBeBilled) {
+      const l = join(mkdtempSync(join(tmpdir(), "realism-turn-")), "ledger.jsonl");
+      await expect(citeTurn(rejecting(err), l, { qid: "q1" }, 0, 1, params), label).rejects.toBeDefined();
+      expect(lines(l), label).toMatchObject([{ qid: "q1", unknown: true, cost_usd: Math.round(estimate * 1e6) / 1e6 }]);
+    }
+    for (const [label, err] of notBilled) {
+      const l = join(mkdtempSync(join(tmpdir(), "realism-turn-")), "ledger.jsonl");
+      await expect(citeTurn(rejecting(err), l, { qid: "q1" }, 0, 1, params), label).rejects.toBeDefined();
+      expect(lines(l), label).toEqual([]);
+    }
+    const ok = await citeTurn({ messages: { create: async () => reply } }, ledger, { qid: "q1" }, 0, 1, params);
+    expect(ok.answered?.usage.input_tokens).toBe(1000);
+    expect(ok.answered?.usd).toBeGreaterThan(0);
+    expect(lines(ledger)).toEqual([]);
+  });
+
+  it("scripts/graph3/edges-llm.ts reads --monthly-cap-usd for its shared-ledger reservation, before any call", () => {
+    const dir = mkdtempSync(join(tmpdir(), "r3-edges-flag-"));
+    copyFileSync(join(REPO_ROOT, "eval/graph/round3/fixture.json"), join(dir, "fixture.json"));
+    const envFile = join(dir, "anthropic.env");
+    writeFileSync(envFile, "ANTHROPIC_API_KEY=sk-test-not-a-key\n");
+    const env: NodeJS.ProcessEnv = { ...process.env, R3_DIR: dir, CLARITY_ENV_FILE: envFile };
+    delete env.CLARITY_MONTHLY_CAP_USD;
+    const r = spawnSync("npx", ["tsx", "scripts/graph3/edges-llm.ts", "--monthly-cap-usd", "lots"], { cwd: REPO_ROOT, encoding: "utf8", env });
+    expect(r.status).not.toBe(0);
+    expect(r.stderr).toMatch(/--monthly-cap-usd \(or CLARITY_MONTHLY_CAP_USD\) must be a number of US dollars above 0, got "lots"/);
+    expect(existsSync(join(dir, "ledger.jsonl"))).toBe(false);
+    expect(existsSync(join(dir, "llm-edges.json"))).toBe(false);
   });
 });
 

@@ -16,7 +16,9 @@
 import { appendFileSync, existsSync, openSync, closeSync, readFileSync, unlinkSync, writeSync } from "node:fs";
 import { join } from "node:path";
 import { worstCaseUsd } from "../../src/graph/round2.js";
+import type Anthropic from "@anthropic-ai/sdk";
 import { costUsd, normalizeUsage, type ApiUsage } from "../../src/obs/pricing.js";
+import { priceRecordingUnknown, sendRecordingUnknown } from "../lib/unknown-spend.js";
 
 export const ROUND_CAP_USD = 4.0;
 export class CapReached extends Error {}
@@ -54,6 +56,24 @@ export function record(dir: string, entry: { step: string; model: string; usage:
   if (!Number.isFinite(cost)) throw new Error(`cost of a ${entry.model} call is ${cost}`);
   appendFileSync(join(dir, "ledger.jsonl"), `${JSON.stringify({ ts: new Date().toISOString(), ...entry, cost_usd: cost })}\n`);
   return cost;
+}
+
+/**
+ * Sends one round 3 call and records it in the round ledger at its real cost. A call that may have
+ * been billed without a usable answer leaves its estimate there as unknown spend
+ * (scripts/lib/unknown-spend.ts), so a resume does not reuse that headroom.
+ */
+export async function paidCall(
+  dir: string, worst: number, entry: { step: string; model: string; [k: string]: unknown },
+  client: { messages: { create(p: Anthropic.MessageCreateParamsNonStreaming): Promise<Anthropic.Message> } },
+  params: Anthropic.MessageCreateParamsNonStreaming,
+): Promise<{ msg: Anthropic.Message; usd: number; ms: number }> {
+  const ledger = join(dir, "ledger.jsonl");
+  const t = performance.now();
+  const msg = await sendRecordingUnknown(ledger, worst, entry, () => client.messages.create(params));
+  const ms = performance.now() - t;
+  const usd = priceRecordingUnknown(ledger, worst, entry, () => record(dir, { ...entry, usage: msg.usage, ms }));
+  return { msg, usd, ms };
 }
 
 /**
