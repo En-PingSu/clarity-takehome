@@ -100,7 +100,10 @@ describe("the Deal Monitor agent's needs-a-person checks", () => {
 
     const older = runs[2];
     const it0 = (await needsPersonItems(db, older))[0];
-    expect(await post(db, { run: older, entity: it0.entity, check: it0.check_id, reviewer: "Pat Principal", resolution: "resolved", note: "Checked by hand." })).toMatch(/resolved recorded \(CHK-H-/);
+    const swapped = await post(db, { run: older, entity: it0.entity, check: it0.check_id, reviewer: "Pat Principal", resolution: "resolved", note: "Checked by hand." });
+    expect(swapped).toMatch(/resolved recorded \(CHK-H-/);
+    // The oldest of the three visible-test runs keeps its ordinal on the card that replaces the listed one.
+    expect(swapped).toContain(" · run 1 of 3 · ");
     expect((await checkReviews(db, older)).map((r) => [r.entity, r.check_id])).toEqual([[it0.entity, it0.check_id]]);
     const after = await page(db);
     expect(after).toContain('<span class="num crit">12</span><span class="cap">Deal checks needing a person</span>');

@@ -21,7 +21,7 @@ import { issueLabel } from "../issue-labels.js";
 import { bundledWorld } from "../world/bundled.js";
 import { DEAL_LEVEL, needsHumanItems, planCheckLabel } from "../prototypes/proto-b/check-labels.js";
 import { alert, pill, type ReviewerUi } from "./ui.js";
-import { runName, type RunIdentity } from "./run-labels.js";
+import { runIdentities, runName, type RunIdentity } from "./run-labels.js";
 import { formatDealId, formatEvidenceSource, formatTimestamp } from "./queue-format.js";
 
 export const CHECK_RESOLUTIONS = ["resolved", "dismissed"] as const;
@@ -56,16 +56,18 @@ export interface CheckReviewRow {
 export const itemKey = (x: { run_id: string; entity: string; check_id: string }) => `${x.run_id}|${x.entity}|${x.check_id}`;
 const domId = (x: { run_id: string; entity: string; check_id: string }) => `chk-${itemKey(x).replace(/[^\w-]+/g, "-")}`;
 
-interface BLog { entity: string; ts: string; kind: string; data: Record<string, unknown> }
+interface BLog { run_id: string; entity: string; ts: string; kind: string; data: Record<string, unknown> }
 
-async function bLogs(db: Db, runId: string): Promise<BLog[]> {
+/** B's plan, disposition, needs_human and finding_dropped logs of one run, or of every reviewable run when runId is null. */
+async function bLogs(db: Db, runId: string | null): Promise<BLog[]> {
   const kinds = ["plan", "check_disposition", "needs_human", "finding_dropped"];
+  const scope = runId === null ? `e.run_id IN (SELECT r.run_id FROM runs r WHERE ${REVIEWABLE_B_RUN_SQL})` : "e.run_id = ?";
   const { results } = await db.prepare(
-    `SELECT entity, ts, json FROM events WHERE run_id = ? AND event = 'log' AND json_extract(json, '$.attributes."clarity.b.kind"') IN (${kinds.map(() => "?").join(", ")}) ORDER BY seq`,
-  ).bind(runId, ...kinds).all<{ entity: string; ts: string; json: string }>();
+    `SELECT e.run_id, e.entity, e.ts, e.json FROM events e WHERE ${scope} AND e.event = 'log' AND json_extract(e.json, '$.attributes."clarity.b.kind"') IN (${kinds.map(() => "?").join(", ")}) ORDER BY e.run_id, e.seq`,
+  ).bind(...(runId === null ? [] : [runId]), ...kinds).all<{ run_id: string; entity: string; ts: string; json: string }>();
   return results.map((r) => {
     const a = (JSON.parse(r.json) as { attributes: Record<string, string> }).attributes;
-    return { entity: r.entity, ts: r.ts, kind: a["clarity.b.kind"], data: JSON.parse(a["clarity.b.json"] ?? "{}") as Record<string, unknown> };
+    return { run_id: r.run_id, entity: r.entity, ts: r.ts, kind: a["clarity.b.kind"], data: JSON.parse(a["clarity.b.json"] ?? "{}") as Record<string, unknown> };
   });
 }
 
@@ -87,7 +89,10 @@ const policyDocOf = (entity: string): string | null => {
 
 /** Every needs-a-person item of one B run, per deal and check, in the deal's plan order. */
 export async function needsPersonItems(db: Db, runId: string): Promise<NeedsPersonItem[]> {
-  const logs = await bLogs(db, runId);
+  return itemsFromLogs(runId, await bLogs(db, runId));
+}
+
+function itemsFromLogs(runId: string, logs: BLog[]): NeedsPersonItem[] {
   const entities = [...new Set(logs.filter((l) => l.kind === "needs_human" || (l.kind === "check_disposition" && l.data.outcome === "needs_human")).map((l) => l.entity))].sort();
   const out: NeedsPersonItem[] = [];
   for (const entity of entities) {
@@ -126,12 +131,12 @@ async function hasReviewTable(db: Db): Promise<boolean> {
   return Boolean(await db.prepare("SELECT 1 AS ok FROM sqlite_master WHERE type = 'table' AND name = 'check_reviews'").first());
 }
 
-/** The rows a viewer sees, oldest first: the shared view, plus a demo visitor's own rows since their last reset. */
-export async function checkReviews(db: Db, runId: string, ownerEmail?: string): Promise<CheckReviewRow[]> {
+/** The rows a viewer sees, oldest first: the shared view, plus a demo visitor's own rows since their last reset. Every run's rows when runId is null. */
+export async function checkReviews(db: Db, runId: string | null, ownerEmail?: string): Promise<CheckReviewRow[]> {
   if (!(await hasReviewTable(db))) return [];
   const visible = ownerEmail ? "(owner_email IS NULL OR (owner_email = ? AND reviewed_at > COALESCE((SELECT reset_at FROM demo_resets WHERE owner_email = ?), '')))" : "owner_email IS NULL";
-  const { results } = await db.prepare(`SELECT * FROM check_reviews WHERE run_id = ? AND ${visible} ORDER BY reviewed_at, review_id`)
-    .bind(runId, ...(ownerEmail ? [ownerEmail, ownerEmail] : [])).all<CheckReviewRow>();
+  const { results } = await db.prepare(`SELECT * FROM check_reviews WHERE ${runId === null ? "" : "run_id = ? AND "}${visible} ORDER BY reviewed_at, review_id`)
+    .bind(...(runId === null ? [] : [runId]), ...(ownerEmail ? [ownerEmail, ownerEmail] : [])).all<CheckReviewRow>();
   return results;
 }
 
@@ -224,24 +229,31 @@ ${identity ? "" : `<label style="flex:1 1 200px"><span class="sr-only">Reviewer<
 </form></div></article>`;
 }
 
-async function findingsFor(db: Db, item: NeedsPersonItem): Promise<{ finding_id: string; issue_type: string; evidence_json: string }[]> {
-  if (!item.finding_ids.length) return [];
-  const { results } = await db.prepare(`SELECT finding_id, issue_type, evidence_json FROM findings WHERE run_id = ? AND finding_id IN (${item.finding_ids.map(() => "?").join(",")})`)
-    .bind(item.run_id, ...item.finding_ids).all<{ finding_id: string; issue_type: string; evidence_json: string }>();
-  return results;
+type FindingRow = { run_id: string; finding_id: string; issue_type: string; evidence_json: string };
+
+/** The findings the items link, keyed by run and finding id, read in chunks that stay under D1's bound-parameter limit. */
+async function linkedFindings(db: Db, items: NeedsPersonItem[]): Promise<Map<string, FindingRow>> {
+  const ids = [...new Set(items.flatMap((x) => x.finding_ids))];
+  const out = new Map<string, FindingRow>();
+  for (let i = 0; i < ids.length; i += 90) {
+    const chunk = ids.slice(i, i + 90);
+    const { results } = await db.prepare(`SELECT run_id, finding_id, issue_type, evidence_json FROM findings WHERE finding_id IN (${chunk.map(() => "?").join(",")})`).bind(...chunk).all<FindingRow>();
+    for (const r of results) out.set(`${r.run_id}|${r.finding_id}`, r);
+  }
+  return out;
 }
+
+const findingsOf = (item: NeedsPersonItem, found: Map<string, FindingRow>) => item.finding_ids.flatMap((id) => found.get(`${item.run_id}|${id}`) ?? []);
 
 export interface NeedsPersonView { runs: ReviewRun[]; items: NeedsPersonItem[]; latest: Map<string, CheckReviewRow>; open: NeedsPersonItem[]; closed: NeedsPersonItem[] }
 
 /** Every reviewable B run's needs-a-person items, newest run first, each run's in deal and plan order. */
 export async function needsPersonView(db: Db, ownerEmail?: string): Promise<NeedsPersonView> {
   const runs = await reviewableBRuns(db);
-  const items: NeedsPersonItem[] = [];
-  const latest = new Map<string, CheckReviewRow>();
-  for (const run of runs) {
-    items.push(...await needsPersonItems(db, run.run_id));
-    for (const [k, v] of latestByItem(await checkReviews(db, run.run_id, ownerEmail))) latest.set(k, v);
-  }
+  const logs = new Map<string, BLog[]>();
+  for (const l of await bLogs(db, null)) logs.set(l.run_id, [...(logs.get(l.run_id) ?? []), l]);
+  const items = runs.flatMap((r) => itemsFromLogs(r.run_id, logs.get(r.run_id) ?? []));
+  const latest = latestByItem(await checkReviews(db, null, ownerEmail));
   return { runs, items, latest, open: items.filter((x) => !latest.has(itemKey(x))), closed: items.filter((x) => latest.has(itemKey(x))) };
 }
 
@@ -249,9 +261,10 @@ export async function needsPersonView(db: Db, ownerEmail?: string): Promise<Need
 export async function needsPersonSection(db: Db, view: NeedsPersonView, siblings: RunIdentity[], identity?: ReviewerUi): Promise<string> {
   if (!view.runs.length) return "";
   const runs = new Map(view.runs.map((r) => [r.run_id, r]));
-  const card = async (x: NeedsPersonItem) => needsPersonCard(x, { run: runs.get(x.run_id), siblings, latest: view.latest.get(itemKey(x)), findings: await findingsFor(db, x), identity });
-  const open = (await Promise.all(view.open.map(card))).join("");
-  const closed = (await Promise.all(view.closed.map(card))).join("");
+  const found = await linkedFindings(db, view.items);
+  const card = (x: NeedsPersonItem) => needsPersonCard(x, { run: runs.get(x.run_id), siblings, latest: view.latest.get(itemKey(x)), findings: findingsOf(x, found), identity });
+  const open = view.open.map(card).join("");
+  const closed = view.closed.map(card).join("");
   return `<section aria-labelledby="needs-person" style="margin-bottom:28px"><h2 id="needs-person" style="font-size:22px">Deal checks that need a person</h2>
 <p class="small muted">The Deal Monitor agent closes each check of a deal's plan with a finding, no issue, or needs a person. These are the checks it handed to a person in each of its runs, newest run first, with what it said is ambiguous and the policy sections involved. Resolving or dismissing one adds a reviewer row that supersedes the last one; the agent's own record is not changed.</p>
 ${view.items.length ? `${open || alert("ok", "Every check the agent handed to a person has a reviewer resolution.")}${closed ? `<details${open ? "" : " open"}><summary class="small">${view.closed.length} resolved or dismissed</summary><div style="margin-top:10px">${closed}</div></details>` : ""}` : `<p class="small muted">No check in these runs needs a person.</p>`}
@@ -263,5 +276,5 @@ export async function needsPersonCardAfter(db: Db, item: { run_id: string; entit
   if (!found) return null;
   const run = await db.prepare("SELECT run_id, system, split, mode, started_at FROM runs WHERE run_id = ?").bind(item.run_id).first<RunIdentity & { run_id: string }>() ?? undefined;
   const latest = latestByItem(await checkReviews(db, item.run_id, ownerEmail)).get(itemKey(item));
-  return needsPersonCard(found, { run, latest, findings: await findingsFor(db, found), message, identity });
+  return needsPersonCard(found, { run, siblings: await runIdentities(db), latest, findings: findingsOf(found, await linkedFindings(db, [found])), message, identity });
 }
