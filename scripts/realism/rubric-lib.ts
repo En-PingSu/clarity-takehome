@@ -15,7 +15,7 @@
  * or broadening near it, see broadens), the grader asks a model judge, whose calls are cached and
  * spot-checked; without a judge those terms stay undecided and count as not stated.
  *
- * Saved runs have no structured terms, only a prose summary under 40 words. gradeProse grades the same
+ * Saved runs have no structured terms, only a short prose summary (asked for under 40 words, often longer). gradeProse grades the same
  * terms against that prose in code: a period counts as stated when its duration and, where graded, a
  * trigger keyword appear in the summary. A limit with a negation or broadening near its keyword goes to the
  * judge (the summary shown as one field); without a verdict it is undecided, reported apart from missing.
@@ -24,7 +24,7 @@
 import { underClause } from "./settled-key-lib.js";
 
 export const RUBRIC_SCHEMA = "clarity-realism-rubric/v1";
-export const RUBRIC_VERSION = "rubric-v1.2";
+export const RUBRIC_VERSION = "rubric-v1.3";
 
 export type Unit = "day" | "business_day" | "trading_day" | "week" | "month" | "year" | "hour";
 export type Duration = { n: number; unit: Unit; raw: string };
@@ -72,7 +72,7 @@ const SMALL: Record<string, number> = {
 const NUMBER_WORD = `(?:${[...Object.keys(SMALL), "hundred", "thousand", "a"].join("|")})`;
 const WORDS = `${NUMBER_WORD}(?:(?:\\s+|-)(?:and(?:\\s+|-))?${NUMBER_WORD})*`;
 const DURATION_RE = new RegExp(
-  `(?<![\\d,.])\\b(\\d{1,3}(?:,\\d{3})+|\\d+|${WORDS})(?:\\s*-?\\s*\\(\\s*(\\d+)\\s*-?\\s*\\))?[\\s-]*(?:(?:more|further|additional|consecutive|full|extra)[\\s-]+)?(?:(calendar|business|working|trading)[\\s-]*)?(day|week|month|year|hour)s?\\b`,
+  `(?<![\\d,.])\\b(\\d{1,3}(?:,\\d{3})+|\\d+|${WORDS})(?:\\s*-?\\s*\\(\\s*(\\d{1,3}(?:,\\d{3})+|\\d+)\\s*-?\\s*\\))?[\\s-]*(?:(?:more|further|additional|consecutive|full|extra)[\\s-]+)?(?:(calendar|business|working|trading)[\\s-]*)?(day|week|month|year|hour)s?\\b`,
   "gi",
 );
 
@@ -102,7 +102,7 @@ export function durations(text: string): Duration[] {
   const out: Duration[] = [];
   for (const m of text.replace(/ /g, " ").replace(/[\u2010-\u2015]/g, "-").matchAll(DURATION_RE)) {
     const [raw, num, paren, qual, unit] = m;
-    const n = paren !== undefined ? Number(paren) : /^[\d,]+$/.test(num) ? Number(num.replace(/,/g, "")) : wordsToNumber(num);
+    const n = paren !== undefined ? Number(paren.replace(/,/g, "")) : /^[\d,]+$/.test(num) ? Number(num.replace(/,/g, "")) : wordsToNumber(num);
     if (n === null || !Number.isFinite(n)) continue;
     const q = qual?.toLowerCase();
     const u = unit.toLowerCase();
@@ -146,6 +146,7 @@ const NEAR_WORDS = 5;
  * whether it broadens the limit ("vested or unvested") or contrasts with it ("not unvested Shares").
  */
 export function broadens(term: Pick<Term, "kind" | "match">, text: string): boolean {
+  if (flipsQualifier(term, text)) return true;
   if (term.kind !== "limit") return false;
   const alts = (term.match ?? []).flat();
   return plain(text).split(/[.;](?:\s|$)/).some((clause) => {
@@ -156,6 +157,18 @@ export function broadens(term: Pick<Term, "kind" | "match">, text: string): bool
       spans(NEGATES).some(([bs, be]) => Math.max(0, bs - ke, ks - be) <= NEAR_WORDS) ||
       spans(BROADENS_WHAT_FOLLOWS).some(([, be]) => ks > be && ks - be <= NEAR_WORDS));
   });
+}
+
+const FLIPS_QUALIFIER = /\b(?:may|can|could|might)(?: (?!not\b)[a-z]+)? be unreasonably\b|\bnot\b(?: [a-z,']+){0,5} not (?:be )?unreasonabl/;
+/**
+ * Whether a term whose keywords include a reasonableness qualifier ("unreasonabl", C08 assignment's
+ * "consent not unreasonably withheld") meets text that flips it in the same sentence: "consent may be
+ * unreasonably withheld", or a "not" before "not unreasonably". Code grades such a text neither way: it
+ * goes to the judge, like a broadened limit (broadens).
+ */
+export function flipsQualifier(term: Pick<Term, "match">, text: string): boolean {
+  if (!(term.match ?? []).flat().includes("unreasonabl")) return false;
+  return plain(text).split(/[.;](?:\s|$)/).some((sentence) => /(?<![a-z0-9])(?:unreasonabl|reasonabl|qualified)/.test(sentence) && FLIPS_QUALIFIER.test(sentence));
 }
 
 // ---- structured answers ------------------------------------------------------------------------------

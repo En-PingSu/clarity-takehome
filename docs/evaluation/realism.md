@@ -514,7 +514,7 @@ Strict found and cited. Committed key: positives of 58 and "none" of 5. Settled 
 | Miss analysis C0, draws 1 / 2 / 3 | 51, 51, 51 | 54, 53, 54 | **52, 53, 53** | 26, 26, 26 / 26, 27, 27 | 53, 53, 53 | C10 assignment (d1) |
 | Miss analysis D1, draws 1 / 2 / 3 | 51, 50, 51 | 51, 50, 51 | **52, 51, 53** | 25, 24, 26 / 27, 27, 27 | 52, 51, 53 | C03 ROFR (d1, d2), C01 change of control (d2) |
 
-Every draw answers all 5 "none" questions correctly under both keys. The content of the same answers, graded on the terms rubric, is in "The terms rubric" below: terms complete on 29 to 38 of the 53 from the prose of the saved draws, and on 31 and 36 from the structured run's fields.
+Every draw answers all 5 "none" questions correctly under both keys. The content of the same answers, graded on the terms rubric, is in "The terms rubric" below: terms complete on 28 to 38 of the 53 from the prose of the saved draws, and on 31 and 36 from the structured run's fields.
 
 **Which questions move** (strict passes in the 14 recorded draws, committed → settled):
 - **Up:**
@@ -585,7 +585,7 @@ The settled key grades which sections an answer cites, not what it says. The ter
 
 ### The rubric
 
-- **File:** `eval/realism/real-rules-rubric-v1.json`, version `rubric-v1.2`, beside the settled key. The terms are authored in `scripts/realism/rubric-terms.ts`. `npx tsx scripts/realism/build-rubric.ts --check` re-derives every term from that file and the readings the rubric holds.
+- **File:** `eval/realism/real-rules-rubric-v1.json`, version `rubric-v1.3`, beside the settled key. The terms are authored in `scripts/realism/rubric-terms.ts`. `npx tsx scripts/realism/build-rubric.ts --check` re-derives every term from that file and the readings the rubric holds.
 - **What a term states.** One of:
   - a time period with what starts it (C06 ROFR: 60 days from delivery of the copy of the offer);
   - who holds the right;
@@ -616,7 +616,7 @@ The settled key grades which sections an answer cites, not what it says. The ter
   - a limit negated or broadened near its keyword (above).
 
   Verdicts are cached in `eval/realism/rubric/judge-cache.json` and spot-checked by the author.
-- **Prose.** Saved runs keep no fields, only a summary of under 40 words, so their terms are graded against that summary, in code. The judge is asked only about a limit with a negation or broadening near its keyword, and no saved summary has one.
+- **Prose.** Saved runs keep no fields, only a short summary (the prompt asks for under 40 words; the median is 40 and half run over, up to 58), so their terms are graded against that summary, in code. The judge is asked only about a limit with a negation or broadening near its keyword, and no saved summary has one.
 - **Tests.** `test/rubric.test.ts` covers the normaliser, the grader, the two cases the reviews found, the graded rule and the rubric file.
 
 **Amendment after the run: rubric-v1 -> v1.1 (2026-12-11).** Code review after the structured run found two faults in the grader, both fixed (`rubric-prereg.md` has the amendment):
@@ -645,6 +645,19 @@ Re-graded offline, with no judge calls. **What moved:**
 
 **What did not move:** strict and clause, the watched C06 and E03 cases, the hypotheses' outcomes and the fields spot check's 30 grades.
 
+**Amendment after a second outside review: rubric-v1.2 -> v1.3 (2026-12-11).** A second review of the pull request found two grading faults and two other faults. All are fixed, tested and recorded in `rubric-prereg.md`. It is the last round: further keyword findings go under "Limits" below.
+- **E06 ROFR's later windows.** The trigger of the 15-day windows for the Class A and Class B holders ("15 days each after the prior deadline") accepted "secondary" or "tertiary" alone. Those words name the rights, not when their windows start. The trigger now needs "deadline", "prior", "expir" or "lapse".
+- **A flipped qualifier.** C08's RevMed exception accepted "consent may be unreasonably withheld", the opposite protection. A text that flips the qualifier in the same sentence ("may be unreasonably withheld", or a "not" before "not unreasonably") is now graded neither way by code. It goes to the judge, like a broadened limit.
+- **Results names.** `--results-name rubric/../real-rules-results.json` reached the committed results file. A results name must now be `<name>.json` or `rubric/<name>.json`.
+- **Durations.** "one thousand fifteen (1,015) days" gave no duration. A thousands separator inside the brackets is read now.
+
+Re-graded offline, with no judge calls. **What moved:** E06 ROFR's later windows are now missing in eight prose grades whose summaries name the secondary and tertiary rights but not when their windows start: s3, retrieval round A1 and P2, miss analysis C0 draw 2 and D1 draws 1 to 3, and the structured run's draw 1 prose. Each loses one complete question and one term:
+  - the prose range is now 28 to 38 complete;
+  - the miss analysis's C0 and D1 totals are 454 and 425 terms, and 103 and 86 questions complete;
+  - the structured run's draw 1 prose is 31 complete (150 terms).
+
+**What did not move:** the fields (31 and 36 complete), strict and clause, the watched cases, the hypotheses' outcomes and the spot checks (no sampled grade is on E06's later windows). No summary or field flips C08's qualifier.
+
 ### The saved runs, graded from their prose
 
 `npx tsx scripts/realism/rubric-rescore.ts` writes `eval/realism/rubric-rescore.json`, offline. The columns:
@@ -658,19 +671,19 @@ Re-graded offline, with no judge calls. **What moved:**
 | s0 before | 52 | 52 | 30 | 145 | 22 | – | – |
 | s1 section addresses | 52 | 53 | 31 | 146 | 21 | – | – |
 | s2 second check (B as shipped) | 53 | 53 | 31 | 146 | 22 | – | – |
-| s3 hybrid search | 53 | 53 | 34 | 151 | 19 | yes | – |
+| s3 hybrid search | 53 | 53 | 33 | 150 | 20 | yes | – |
 | Retrieval round C0 | 53 | 53 | 33 | 152 | 20 | – | – |
-| Retrieval round A1 | 52 | 52 | 35 | 153 | 17 | – | – |
+| Retrieval round A1 | 52 | 52 | 34 | 152 | 18 | – | – |
 | Retrieval round A2 | 53 | 53 | 38 | 156 | 15 | yes | yes |
-| Retrieval round P2 (post hoc) | 53 | 53 | 35 | 153 | 18 | yes | – |
-| Miss analysis C0, draws 1 / 2 / 3 | 52, 53, 53 | 53, 53, 53 | 33, 34, 37 | 151, 150, 154 | 19, 19, 16 | –, yes, yes | – |
-| Miss analysis D1, draws 1 / 2 / 3 | 52, 51, 53 | 52, 51, 53 | 30, 29, 30 | 143, 141, 144 | 22, 22, 23 | – | – |
+| Retrieval round P2 (post hoc) | 53 | 53 | 34 | 152 | 19 | yes | – |
+| Miss analysis C0, draws 1 / 2 / 3 | 52, 53, 53 | 53, 53, 53 | 33, 33, 37 | 151, 149, 154 | 19, 20, 16 | –, yes, yes | – |
+| Miss analysis D1, draws 1 / 2 / 3 | 52, 51, 53 | 52, 51, 53 | 29, 28, 29 | 142, 140, 143 | 23, 23, 24 | – | – |
 
 What this shows:
 - **It catches what the reviews found.** C06 ROFR's 60-day period is missing in three D1 answers and one C0 answer, the four the period check passed (`miss-analysis.md`, section 3.2). It is missing in 9 of the 14 recorded draws in all, each a strict pass but one. E03's Vested Shares limit is stated in 1 of the 14 draws. In every other draw the answer says the right covers shares in general.
-- **Citations and content come apart.** Every draw cites at or near 53 of 53, but only 29 to 38 of its 53 summaries state every graded term. Between 15 and 23 strict passes per draw are partly right.
-- **The miss analysis's arms differ in content.** D1, which cites fewer sections, states fewer terms than C0 in every draw: 428 against 455 of 531 over three draws, and 89 against 104 questions complete. The retired period check had them within one of each other. The pre-registered verdict (drop D1) is unchanged; this is descriptive.
-- **Not a bound either way.** A summary has under 40 words, so a term missing from it may be one the agent knew but left out: that makes the score too low. Code can also credit a term the summary states only loosely (the spot check below found 2 such grades in 40 under v1.1, 1 under v1.2), which makes it too high. The structured run below measures how much the 40 words hide: little, as it turns out.
+- **Citations and content come apart.** Every draw cites at or near 53 of 53, but only 28 to 38 of its 53 summaries state every graded term. Between 15 and 24 strict passes per draw are partly right.
+- **The miss analysis's arms differ in content.** D1, which cites fewer sections, states fewer terms than C0 in every draw: 425 against 454 of 531 over three draws, and 86 against 103 questions complete. The retired period check had them within one of each other. The pre-registered verdict (drop D1) is unchanged; this is descriptive.
+- **Not a bound either way.** A summary is short (the prompt asks for under 40 words; half the saved summaries run over, up to 58), so a term missing from it may be one the agent knew but left out: that makes the score too low. Code can also credit a term the summary states only loosely (the spot check below found 2 such grades in 40 under v1.1, 1 under v1.2), which makes it too high. The structured run below measures how much the 40 words hide: little, as it turns out.
 
 **Accuracy of the prose grades.** The author read 40 graded-term grades drawn at random from the 2,478 in the 14 recorded draws (`eval/realism/rubric/prose-spot-check.json`). The grades were taken under v1.1, and the author agreed with 38. Both disagreements were lenient: code counted a term stated that the prose states only in part. Under v1.2 code agrees with 39, and one lenient disagreement is left.
 - In one, an answer omits "not unreasonably withheld" from RevMed's affiliate consent. Rubric v1.2 fixes this one: the term now needs its qualifier, and code grades it missing.
@@ -686,7 +699,7 @@ The pre-registered run (`rubric-prereg.md`) asked the agent to report each fact 
 
 | Draw | Strict | Clause | Tune / test | Terms complete (fields) | Terms stated (fields, of 177) | Partly right | Terms complete (same answers' prose) |
 |---|---|---|---|---|---|---|---|
-| Structured, draw 1 | **53** | 53 | 26 / 27 | **31** | 151 (1 undecided) | 22 | 32 (151 terms) |
+| Structured, draw 1 | **53** | 53 | 26 / 27 | **31** | 151 (1 undecided) | 22 | 31 (150 terms) |
 | Structured, draw 2 | **53** | 53 | 26 / 27 | **36** | 154 (1 undecided) | 17 | 35 (152 terms) |
 
 Strict and clause are of 53 on the settled key. Terms complete and partly right are as in the table above, from the fields. The scope-disputed and "none" questions were not run; their grades are the saved draws' (`settled-key-rescore.json`).
@@ -694,11 +707,11 @@ Strict and clause are of 53 on the settled key. Terms complete and partly right 
 **Terms stated, by kind** (both draws, fields): holders 58 of 58, consent 45 of 48, exceptions 24 of 28, triggers 26 of 28, periods 92 of 106, consequences 31 of 38, limits 29 of 48.
 
 **The pre-registered hypotheses:**
-- **H1 (fields above prose by at least 5) fails.** From the fields, 31 and 36 questions are complete. From the same answers' prose, 32 and 35. Fields and prose disagree in both directions:
-  - fields state more on 5 questions in draw 1 and 6 in draw 2 (C06 change of control's majority-stock rule and C12 change of control's three-year aggregation in both; C03 ROFR's 180-day window in draw 2);
+- **H1 (fields above prose by at least 5) fails.** From the fields, 31 and 36 questions are complete. From the same answers' prose, 31 and 35. Fields and prose disagree in both directions:
+  - fields state more on 6 questions in each draw (C06 change of control's majority-stock rule and C12 change of control's three-year aggregation in both; E06 ROFR's later windows in draw 1; C03 ROFR's 180-day window in draw 2);
   - prose states more on 5 in draw 1 and 3 in draw 2 (E04 ROFR in draw 2 has one field against four terms in its prose).
 
-  The 40-word summary is not what hides content. What the agent leaves out of its prose, it mostly leaves out of its fields too.
+  The summary's length is not what hides content. The prompt asks for under 40 words, but 36 of the 106 structured summaries ran over, up to 52, and grading them still found the same gaps as the fields. What the agent leaves out of its prose, it mostly leaves out of its fields too.
 - **H2 (strict at least 51 in each draw) holds.** Both draws cite 53 of 53, the top of the saved range, so asking for fields did not cost citation accuracy.
 - **H3 (the watched cases):**
   - **C06 ROFR, the 60-day period.** Stated in draw 2 and missing in draw 1. The section that states it, 16/p8, is not among the first three shown. In draw 2 the none check showed it, and the answer gives 60 days from delivery of the offer copy. In draw 1 the answer cites 16/p7 and 16/p9 and says the text gives no initial period. It searched twice, but the records do not keep which sections those searches returned, so whether 16/p8 was shown there cannot be checked.
@@ -730,6 +743,9 @@ Strict and clause are of 53 on the settled key. Terms complete and partly right 
 
 ### Limits of the terms rubric
 
+- **Keyword grading's residual risk.** Code grades most terms by keywords, and reviews of this pull request found faults in that three times. The rules now in place send the known traps to the judge: a limit negated or broadened near its keyword, and a flipped consent qualifier. Two risks remain, and the judge is the backstop for both:
+  - **Negation and qualification** worded in a way the rules do not list (for example "subject to the Company's discretion" against a limit) is still credited by code.
+  - **Paraphrase** outside a term's keywords counts as not stated, unless a field cites the term's clause, which sends it to the judge. Prose has no judge unless one is enabled.
 - **The same readers.** The rubric comes from the two model readings that settled the key, not from a lawyer.
   - The grading rule asks only for terms both readers name, so a term only one reader saw is never graded.
   - The keyword groups are the author's. Three were loosened after reading saved summaries and before the pre-registration: C06 and C05 ROFR's triggers, and C09's over-allotment.

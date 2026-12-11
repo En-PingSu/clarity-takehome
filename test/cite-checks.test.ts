@@ -53,7 +53,8 @@ describe("runFlagProblem: a subset run never overwrites the committed full-run r
     expect(runFlagProblem({ cite: true, half: "tune" })).toMatch(/not overwritten/);
     expect(runFlagProblem({ cite: true, half: "test" })).toMatch(/not overwritten/);
     expect(runFlagProblem({ cite: true, only: "REAL-C06" })).toMatch(/not overwritten/);
-    expect(runFlagProblem({ cite: true, only: "REAL-C06", "results-name": "./real-rules-results.json" })).toMatch(/not overwritten/);
+    expect(runFlagProblem({ cite: true, only: "REAL-C06", "results-name": "real-rules-results.json" })).toMatch(/not overwritten/);
+    expect(runFlagProblem({ cite: true, only: "REAL-C06", "results-name": "./real-rules-results.json" })).toMatch(/--results-name must be/);
     expect(runFlagProblem({ cite: true, half: "tune", stage: true })).toMatch(/not overwritten/);
   });
   it("runs a --half or --only subset written elsewhere, and the full run as before", () => {
@@ -73,5 +74,12 @@ describe("runFlagProblem: a subset run never overwrites the committed full-run r
   it("keeps the --structured rule", () => {
     expect(runFlagProblem({ structured: true, cite: true })).toMatch(/--structured needs/);
     expect(runFlagProblem({ structured: true, cite: true, "results-name": "rubric/x.json", tag: "t" })).toMatch(/--structured needs/);
+  });
+  it("refuses a results name that leaves eval/realism or its rubric folder", () => {
+    for (const name of ["rubric/../real-rules-results.json", "../real-rules-results.json", "./real-rules-results.json", "/tmp/x.json", "rubric/sub/x.json", "rubric\\x.json", "x.txt", "rubric/..json"]) {
+      expect(runFlagProblem({ cite: true, "settled-positives": true, "results-name": name }), name).toMatch(/--results-name must be/);
+    }
+    expect(runFlagProblem({ cite: true, "results-name": true })).toMatch(/--results-name must be/);
+    expect(runFlagProblem({ cite: true, "settled-positives": true, "results-name": "rubric/structured-d3.json" })).toBeNull();
   });
 });

@@ -48,6 +48,21 @@ Re-graded offline, with no judge calls:
 - Spot checks, taken under v1.1: one sampled prose grade (C08's exception, draw s3) is now missing in code, as the author read it, so prose agreement is 39 of 40 (was 38). The fields spot check's population is 332 code-decided grades (was 334); none of its 30 sampled grades moved.
 - The hypotheses' outcomes do not change: H1 fails, H2 holds, and H3's cases are as reported. `realism.md` has every number.
 
+## Amendment after a second outside review: rubric-v1.2 -> v1.3 (2026-12-11)
+
+The last fix round. It changes one keyword group and adds one rule; further keyword findings are listed as known limits in `realism.md`, not fixed in further rounds.
+
+- **E06 ROFR's later windows (a keyword change).** The trigger of "15 days each after the prior deadline" accepted "secondary" or "tertiary" alone. Those words name the rights, not when their windows start. It now needs "deadline", "prior", "expir" or "lapse".
+- **A flipped qualifier (a matching-rule change).** For a term whose keywords include "unreasonabl" (C08's RevMed exception), a sentence that flips the qualifier ("may be unreasonably withheld", or a "not" before "not unreasonably") is graded neither way by code. It goes to the judge, as v1.1 does for a broadened limit.
+- **Results names.** `--results-name` must be `<name>.json` or `rubric/<name>.json`, so `rubric/../real-rules-results.json` can no longer reach the committed results.
+- **Durations.** A thousands separator inside brackets is read: "one thousand fifteen (1,015) days" is 1,015 days.
+- **Wording.** The question and H1 above speak of "the 40-word summary". The prompt asks for under 40 words, but the limit is not enforced: half the saved summaries run over 40 words (up to 58), and 36 of the 106 structured summaries do (up to 52). The registered text stays as written; `realism.md` reports the lengths.
+
+Re-graded offline, with no judge calls:
+- E06's later windows are now missing in eight prose grades whose summaries name the secondary and tertiary rights but not when their windows start.
+- The saved prose range is 28 to 38 complete. The structured run's draw 1 prose is 31 complete (was 32).
+- The fields (31 and 36), strict, clause, the hypotheses' outcomes and the spot checks do not change.
+
 ## Question
 
 The settled key grades which sections an answer cites, not what it says. The reviews found answers that cite the right clause and leave out what it says: Pretzel Time's 60-day first-refusal period (C06 ROFR), and the Vested Shares limit on Turo's early-exercise form (E03 ROFR). The miss analysis's period check (`periodOk`) passes an answer when each period it states appears somewhere in the labelled or cited text, so it passed the first case.

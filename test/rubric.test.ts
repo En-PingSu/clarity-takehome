@@ -40,6 +40,7 @@ describe("durations (the normaliser)", () => {
     expect(d("a 60—day window")).toEqual(["60 day"]);
     expect(d("sixty–day notice")).toEqual(["60 day"]);
     expect(d("under 8.3.3 days")).toEqual([]);
+    expect(d("one thousand fifteen (1,015) days")).toEqual(["1015 day"]);
   });
   it("keeps business days apart from calendar and unqualified days", () => {
     expect(d("fifteen (15) Business Days")).toEqual(["15 business_day"]);
@@ -271,6 +272,21 @@ describe("the committed rubric on recorded answers", () => {
     expect(g?.result).not.toBe("stated");
     const withQ = [f({ kind: "exception", text: "RevMed may assign to its Affiliates with Sanofi's consent, not unreasonably withheld.", section: "15.2" })];
     expect(gradeStructured(row, withQ).terms.find((t) => t.id === "revmed-affiliates")).toMatchObject({ result: "stated", by: "code" });
+  });
+  it("sends a flipped consent qualifier on C08's RevMed exception to the judge, in prose and on fields", () => {
+    const row = rubric.find((r: RubricRow) => r.qid === "REAL-C08-assignment");
+    const t = row.terms.find((x: Term) => x.id === "revmed-affiliates");
+    for (const text of ["RevMed needs Sanofi's consent to assign to affiliates, and consent may be unreasonably withheld.", "RevMed's affiliate assignments are not subject to a not unreasonably withheld standard."]) {
+      expect(gradeProseTerm(t, text), text).toBe("undecided");
+      expect(gradeTerm(row.qid, t, [f({ kind: "exception", text, section: "15.2" })]), text).toMatchObject({ result: "undecided" });
+    }
+    expect(gradeProseTerm(t, "RevMed may assign to its Affiliates with Sanofi's consent, which may not be unreasonably withheld.")).toBe("stated");
+  });
+  it("does not take E06's later windows' start from the words 'secondary' or 'tertiary' alone", () => {
+    const row = rubric.find((r: RubricRow) => r.qid === "REAL-E06-rofr");
+    const t = row.terms.find((x: Term) => x.id === "later-15");
+    expect(gradeProseTerm(t, "Secondary and tertiary holders then each have 15 days.")).toBe("missing");
+    expect(gradeProseTerm(t, "The Class A and Class B holders each have 15 days after the prior deadline.")).toBe("stated");
   });
   it("keeps the rubric's denominators when a draw lacks records or fields", () => {
     const g = gradeDraw(key, rubric, [], undefined, [], true);

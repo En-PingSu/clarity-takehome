@@ -1,6 +1,6 @@
 {
  "schema": "clarity-realism-rubric/v1",
- "version": "rubric-v1.2",
+ "version": "rubric-v1.3",
  "settled_key_version": "settled-v1",
  "written_on": "2026-12-11",
  "about": "The terms rubric for the 53 graded positives of the settled key (real-rules-settled-key-v1.json): the facts a complete answer states, each period with what starts it, who holds the right, what triggers it, and its limits. Written from the same two blind readings as the settled key: each term quotes the words of each reader that names it, and each row keeps both readings. A term is graded when both readers name it and it sits in a required clause; a term only one reader names, or one outside the required clauses, is listed as optional and not graded. Grading: scripts/realism/rubric-lib.ts; docs/evaluation/realism.md, \"The terms rubric\".",
@@ -5227,10 +5227,9 @@
       "from": [
        [
         "deadline",
-        "secondary",
-        "tertiary",
         "prior",
-        "expir"
+        "expir",
+        "lapse"
        ]
       ]
      },

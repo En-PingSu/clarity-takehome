@@ -1,6 +1,6 @@
 {
  "schema": "clarity-realism-rubric-rescore/v1",
- "rubric_version": "rubric-v1.2",
+ "rubric_version": "rubric-v1.3",
  "settled_key_version": "settled-v1",
  "note": "Every saved citation draw and every structured run graded on the terms rubric (scripts/realism/rubric-rescore.ts), beside the settled key's strict and clause-level grades on its 53 graded positives. prose: graded terms stated in the answer's summary (under 40 words), in code. structured: graded terms stated by an answer field with a faithful citation, in code or by the cached model judge. complete: every graded term of the question stated. terms_undecided and undecided: terms code grades neither way (a limit with a negation or broadening near its keyword, or a structured field code cannot decide) that the cached judge has not answered; they are not stated, and listed apart from missing. The 5 scope-disputed and 5 \"none\" questions have no terms; their grades are in settled-key-rescore.json.",
  "draws": {
@@ -1967,15 +1967,15 @@
    },
    "prose": {
     "complete": {
-     "pass": 34,
+     "pass": 33,
      "of": 53
     },
     "terms_stated": {
-     "stated": 151,
+     "stated": 150,
      "of": 177
     },
     "terms_undecided": 0,
-    "strict_and_complete": 34,
+    "strict_and_complete": 33,
     "strict_but_incomplete": [
      "C05-rofr",
      "C05-change_of_control",
@@ -1992,6 +1992,7 @@
      "C11-change_of_control",
      "C13-assignment",
      "E03-rofr",
+     "E06-rofr",
      "E09-rofr",
      "E11-rofr",
      "E12-rofr",
@@ -2480,9 +2481,11 @@
      "strict": true,
      "clause": true,
      "prose": {
-      "stated": 5,
+      "stated": 4,
       "of": 5,
-      "missing": []
+      "missing": [
+       "later-15"
+      ]
      }
     },
     {
@@ -3244,15 +3247,15 @@
    },
    "prose": {
     "complete": {
-     "pass": 35,
+     "pass": 34,
      "of": 53
     },
     "terms_stated": {
-     "stated": 153,
+     "stated": 152,
      "of": 177
     },
     "terms_undecided": 0,
-    "strict_and_complete": 35,
+    "strict_and_complete": 34,
     "strict_but_incomplete": [
      "C03-rofr",
      "C05-rofr",
@@ -3267,6 +3270,7 @@
      "C11-rofr",
      "C12-change_of_control",
      "E03-rofr",
+     "E06-rofr",
      "E09-rofr",
      "E10-rofr",
      "E11-rofr",
@@ -3753,9 +3757,11 @@
      "strict": true,
      "clause": true,
      "prose": {
-      "stated": 5,
+      "stated": 4,
       "of": 5,
-      "missing": []
+      "missing": [
+       "later-15"
+      ]
      }
     },
     {
@@ -4502,15 +4508,15 @@
    },
    "prose": {
     "complete": {
-     "pass": 35,
+     "pass": 34,
      "of": 53
     },
     "terms_stated": {
-     "stated": 153,
+     "stated": 152,
      "of": 177
     },
     "terms_undecided": 0,
-    "strict_and_complete": 35,
+    "strict_and_complete": 34,
     "strict_but_incomplete": [
      "C04-rofr",
      "C05-rofr",
@@ -4526,6 +4532,7 @@
      "C10-change_of_control",
      "C11-rofr",
      "E03-rofr",
+     "E06-rofr",
      "E09-rofr",
      "E11-rofr",
      "E12-rofr",
@@ -5011,9 +5018,11 @@
      "strict": true,
      "clause": true,
      "prose": {
-      "stated": 5,
+      "stated": 4,
       "of": 5,
-      "missing": []
+      "missing": [
+       "later-15"
+      ]
      }
     },
     {
@@ -6414,15 +6423,15 @@
    },
    "prose": {
     "complete": {
-     "pass": 34,
+     "pass": 33,
      "of": 53
     },
     "terms_stated": {
-     "stated": 150,
+     "stated": 149,
      "of": 177
     },
     "terms_undecided": 0,
-    "strict_and_complete": 34,
+    "strict_and_complete": 33,
     "strict_but_incomplete": [
      "C05-rofr",
      "C05-change_of_control",
@@ -6439,6 +6448,7 @@
      "C13-assignment",
      "E02-cosale",
      "E03-rofr",
+     "E06-rofr",
      "E09-rofr",
      "E10-rofr",
      "E12-rofr",
@@ -6928,9 +6938,11 @@
      "strict": true,
      "clause": true,
      "prose": {
-      "stated": 5,
+      "stated": 4,
       "of": 5,
-      "missing": []
+      "missing": [
+       "later-15"
+      ]
      }
     },
     {
@@ -7682,15 +7694,15 @@
    },
    "prose": {
     "complete": {
-     "pass": 30,
+     "pass": 29,
      "of": 53
     },
     "terms_stated": {
-     "stated": 143,
+     "stated": 142,
      "of": 177
     },
     "terms_undecided": 0,
-    "strict_and_complete": 30,
+    "strict_and_complete": 29,
     "strict_but_incomplete": [
      "C05-rofr",
      "C05-change_of_control",
@@ -7709,6 +7721,7 @@
      "E02-cosale",
      "E03-rofr",
      "E04-rofr",
+     "E06-rofr",
      "E09-rofr",
      "E10-rofr",
      "E11-rofr",
@@ -8207,9 +8220,11 @@
      "strict": true,
      "clause": true,
      "prose": {
-      "stated": 5,
+      "stated": 4,
       "of": 5,
-      "missing": []
+      "missing": [
+       "later-15"
+      ]
      }
     },
     {
@@ -8335,15 +8350,15 @@
    },
    "prose": {
     "complete": {
-     "pass": 29,
+     "pass": 28,
      "of": 53
     },
     "terms_stated": {
-     "stated": 141,
+     "stated": 140,
      "of": 177
     },
     "terms_undecided": 0,
-    "strict_and_complete": 29,
+    "strict_and_complete": 28,
     "strict_but_incomplete": [
      "C05-rofr",
      "C05-change_of_control",
@@ -8362,6 +8377,7 @@
      "E02-cosale",
      "E03-rofr",
      "E04-rofr",
+     "E06-rofr",
      "E09-rofr",
      "E10-rofr",
      "E11-rofr",
@@ -8864,9 +8880,11 @@
      "strict": true,
      "clause": true,
      "prose": {
-      "stated": 5,
+      "stated": 4,
       "of": 5,
-      "missing": []
+      "missing": [
+       "later-15"
+      ]
      }
     },
     {
@@ -8991,15 +9009,15 @@
    },
    "prose": {
     "complete": {
-     "pass": 30,
+     "pass": 29,
      "of": 53
     },
     "terms_stated": {
-     "stated": 144,
+     "stated": 143,
      "of": 177
     },
     "terms_undecided": 0,
-    "strict_and_complete": 30,
+    "strict_and_complete": 29,
     "strict_but_incomplete": [
      "C03-rofr",
      "C05-rofr",
@@ -9019,6 +9037,7 @@
      "C13-assignment",
      "E02-cosale",
      "E03-rofr",
+     "E06-rofr",
      "E09-rofr",
      "E10-rofr",
      "E11-rofr",
@@ -9516,9 +9535,11 @@
      "strict": true,
      "clause": true,
      "prose": {
-      "stated": 5,
+      "stated": 4,
       "of": 5,
-      "missing": []
+      "missing": [
+       "later-15"
+      ]
      }
     },
     {
@@ -9645,15 +9666,15 @@
    },
    "prose": {
     "complete": {
-     "pass": 32,
+     "pass": 31,
      "of": 53
     },
     "terms_stated": {
-     "stated": 151,
+     "stated": 150,
      "of": 177
     },
     "terms_undecided": 0,
-    "strict_and_complete": 32,
+    "strict_and_complete": 31,
     "strict_but_incomplete": [
      "C03-rofr",
      "C05-rofr",
@@ -9671,6 +9692,7 @@
      "C11-rofr",
      "C12-change_of_control",
      "E03-rofr",
+     "E06-rofr",
      "E09-rofr",
      "E10-rofr",
      "E11-rofr",
@@ -10518,9 +10540,11 @@
      "strict": true,
      "clause": true,
      "prose": {
-      "stated": 5,
+      "stated": 4,
       "of": 5,
-      "missing": []
+      "missing": [
+       "later-15"
+      ]
      },
      "structured": {
       "stated": 5,
