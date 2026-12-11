@@ -1,0 +1,2584 @@
+{
+  "schema": "clarity-graph-r3-llm-edges/v1",
+  "model": "claude-haiku-5-5",
+  "records": 245,
+  "calls": 18,
+  "proposed": 284,
+  "kept": 284,
+  "drops": {
+    "quote": 0,
+    "unresolved": 0,
+    "kind": 0,
+    "record": 0
+  },
+  "edges": [
+    {
+      "owner": "Larkspire Holdings plc",
+      "owned": "Cindervale Analytics, Inc.",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-002",
+      "quote": "Cindervale Analytics, Inc. is a wholly owned subsidiary of Larkspire Holdings plc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Quillon Basin Group, Inc.",
+      "owned": "Ostrander Metals Corp.",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-004",
+      "quote": "Ostrander Metals Corp. is a wholly owned subsidiary of Quillon Basin Group, Inc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Merrowfane Capital SE",
+      "owned": "Tessaline Orbital, Inc.",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-006",
+      "quote": "Tessaline Orbital, Inc. is a wholly owned subsidiary of Merrowfane Capital SE.",
+      "origin": "model"
+    },
+    {
+      "owner": "Tarressa Brook Capital LLC",
+      "owned": "Istent Point Holdings, Inc.",
+      "kind": "minority",
+      "pct": 4,
+      "src": "org:ORG-017",
+      "quote": "Tarressa Brook Capital LLC holds a 4% non-voting minority interest in Istent Point Holdings, Inc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ostrander Metals Corp.",
+      "owned": "Bramane Point Partners LP",
+      "kind": "minority",
+      "pct": 4,
+      "src": "org:ORG-018",
+      "quote": "Ostrander Metals Corp. holds a 4% non-voting minority interest in Bramane Point Partners LP.",
+      "origin": "model"
+    },
+    {
+      "owner": "Selent Ridge Trading Ltd",
+      "owned": "Pelleth Marsh Partners LP",
+      "kind": "minority",
+      "pct": 13,
+      "src": "org:ORG-019",
+      "quote": "Selent Ridge Trading Ltd holds a 13% non-voting minority interest in Pelleth Marsh Partners LP.",
+      "origin": "model"
+    },
+    {
+      "owner": "Loressa Brook Trading Ltd",
+      "owned": "Orrista Brook Holdings, Inc.",
+      "kind": "minority",
+      "pct": 15,
+      "src": "org:ORG-020",
+      "quote": "Loressa Brook Trading Ltd holds a 15% non-voting minority interest in Orrista Brook Holdings, Inc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ostrander Metals Corp.",
+      "owned": "Jorine Reach Equity Partners LLC",
+      "kind": "minority",
+      "pct": 4,
+      "src": "org:ORG-025",
+      "quote": "Ostrander Metals Corp. holds a 4% non-voting minority interest in Jorine Reach Equity Partners LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Fenith Brook Capital LLC",
+      "owned": "Tarroak Cross Trading Ltd",
+      "kind": "minority",
+      "pct": 15,
+      "src": "org:ORG-029",
+      "quote": "Fenith Brook Capital LLC holds a 15% non-voting minority interest in Tarroak Cross Trading Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Istury Ridge Holdings, Inc.",
+      "owned": "Varravon Fold Ventures LLC",
+      "kind": "minority",
+      "pct": 9,
+      "src": "org:ORG-030",
+      "quote": "Istury Ridge Holdings, Inc. holds a 9% non-voting minority interest in Varravon Fold Ventures LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Selury Fold Growth Fund II, L.P.",
+      "owned": "Seleld Gate Equity Partners LLC",
+      "kind": "minority",
+      "pct": 4,
+      "src": "org:ORG-032",
+      "quote": "Selury Fold Growth Fund II, L.P. holds a 4% non-voting minority interest in Seleld Gate Equity Partners LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Cindervale Analytics, Inc.",
+      "owned": "Calvith Ridge Partners LP",
+      "kind": "minority",
+      "pct": 3,
+      "src": "org:ORG-033",
+      "quote": "Cindervale Analytics, Inc. holds a 3% non-voting minority interest in Calvith Ridge Partners LP.",
+      "origin": "model"
+    },
+    {
+      "owner": "Varrine Gate Equity Partners LLC",
+      "owned": "Selista Vale Investments Ltd",
+      "kind": "minority",
+      "pct": 9,
+      "src": "org:ORG-039",
+      "quote": "Varrine Gate Equity Partners LLC holds a 9% non-voting minority interest in Selista Vale Investments Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Istista Field Holdings, Inc.",
+      "owned": "Calveld Cross Capital LLC",
+      "kind": "minority",
+      "pct": 5,
+      "src": "org:ORG-040",
+      "quote": "Istista Field Holdings, Inc. holds a 5% non-voting minority interest in Calveld Cross Capital LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Brennessa Reach Ventures LLC",
+      "owned": "Varrine Gate Equity Partners LLC",
+      "kind": "minority",
+      "pct": 14,
+      "src": "org:ORG-043",
+      "quote": "Brennessa Reach Ventures LLC holds a 14% non-voting minority interest in Varrine Gate Equity Partners LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ostrander Metals Corp.",
+      "owned": "Istury Ridge Holdings, Inc.",
+      "kind": "minority",
+      "pct": 1,
+      "src": "org:ORG-046",
+      "quote": "Ostrander Metals Corp. holds a 1% non-voting minority interest in Istury Ridge Holdings, Inc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Kestoak Fold Holdings, Inc.",
+      "owned": "Quareth Field Holdings, Inc.",
+      "kind": "minority",
+      "pct": 11,
+      "src": "org:ORG-050",
+      "quote": "Kestoak Fold Holdings, Inc. holds a 11% non-voting minority interest in Quareth Field Holdings, Inc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ulvavon Stone Capital LLC",
+      "owned": "Bramane Vale Partners LP",
+      "kind": "minority",
+      "pct": 10,
+      "src": "org:ORG-051",
+      "quote": "Ulvavon Stone Capital LLC holds a 10% non-voting minority interest in Bramane Vale Partners LP.",
+      "origin": "model"
+    },
+    {
+      "owner": "Bramane Point Partners LP",
+      "owned": "Kestessa Cross Capital LLC",
+      "kind": "minority",
+      "pct": 10,
+      "src": "org:ORG-054",
+      "quote": "Bramane Point Partners LP holds a 10% non-voting minority interest in Kestessa Cross Capital LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Tessaline Orbital, Inc.",
+      "owned": "Corard Lea Capital LLC",
+      "kind": "minority",
+      "pct": 5,
+      "src": "org:ORG-055",
+      "quote": "Tessaline Orbital, Inc. holds a 5% non-voting minority interest in Corard Lea Capital LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Tessaline Orbital, Inc.",
+      "owned": "Brennavon Reach Capital LLC",
+      "kind": "minority",
+      "pct": 3,
+      "src": "org:ORG-056",
+      "quote": "Tessaline Orbital, Inc. holds a 3% non-voting minority interest in Brennavon Reach Capital LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Corane Crest Growth Fund II, L.P.",
+      "owned": "Dalsard Vale Trading Ltd",
+      "kind": "minority",
+      "pct": 3,
+      "src": "org:ORG-057",
+      "quote": "Corane Crest Growth Fund II, L.P. holds a 3% non-voting minority interest in Dalsard Vale Trading Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Tessaline Orbital, Inc.",
+      "owned": "Dunmeth Vale Trading Ltd",
+      "kind": "minority",
+      "pct": 5,
+      "src": "org:ORG-059",
+      "quote": "Tessaline Orbital, Inc. holds a 5% non-voting minority interest in Dunmeth Vale Trading Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Pellenna Cross Trading Ltd",
+      "owned": "Yarravon Crest Investments Ltd",
+      "kind": "minority",
+      "pct": 9,
+      "src": "org:ORG-061",
+      "quote": "Pellenna Cross Trading Ltd holds a 9% non-voting minority interest in Yarravon Crest Investments Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Coravon Point Capital LLC",
+      "owned": "Yarrury Reach Partners LP",
+      "kind": "minority",
+      "pct": 8,
+      "src": "org:ORG-063",
+      "quote": "Coravon Point Capital LLC holds a 8% non-voting minority interest in Yarrury Reach Partners LP.",
+      "origin": "model"
+    },
+    {
+      "owner": "Cindervale Analytics, Inc.",
+      "owned": "Istith Reach Capital LLC",
+      "kind": "minority",
+      "pct": 4,
+      "src": "org:ORG-066",
+      "quote": "Cindervale Analytics, Inc. holds a 4% non-voting minority interest in Istith Reach Capital LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ostrander Metals Corp.",
+      "owned": "Ravent Marsh Ventures LLC",
+      "kind": "minority",
+      "pct": 2,
+      "src": "org:ORG-069",
+      "quote": "Ostrander Metals Corp. holds a 2% non-voting minority interest in Ravent Marsh Ventures LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Fenith Brook Capital LLC",
+      "owned": "Coravon Point Capital LLC",
+      "kind": "minority",
+      "pct": 8,
+      "src": "org:ORG-070",
+      "quote": "Fenith Brook Capital LLC holds a 8% non-voting minority interest in Coravon Point Capital LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Corick Reach Capital LLC",
+      "owned": "Istista Field Holdings, Inc.",
+      "kind": "minority",
+      "pct": 3,
+      "src": "org:ORG-071",
+      "quote": "Corick Reach Capital LLC holds a 3% non-voting minority interest in Istista Field Holdings, Inc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Orrick Stone Holdings, Inc.",
+      "owned": "Marravon Harbour Holdings, Inc.",
+      "kind": "minority",
+      "pct": 14,
+      "src": "org:ORG-073",
+      "quote": "Orrick Stone Holdings, Inc. holds a 14% non-voting minority interest in Marravon Harbour Holdings, Inc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Cindervale Analytics, Inc.",
+      "owned": "Selolm Vale Group plc",
+      "kind": "minority",
+      "pct": 6,
+      "src": "org:ORG-075",
+      "quote": "Cindervale Analytics, Inc. holds a 6% non-voting minority interest in Selolm Vale Group plc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Cindervale Analytics, Inc.",
+      "owned": "Falith Mere Investments Ltd",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-077",
+      "quote": "Falith Mere Investments Ltd is a wholly owned subsidiary of Cindervale Analytics, Inc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ostrander Metals Corp.",
+      "owned": "Jorick Mere Investments Ltd",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-078",
+      "quote": "Jorick Mere Investments Ltd is a wholly owned subsidiary of Ostrander Metals Corp.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ostrander Metals Corp.",
+      "owned": "Calvoak Point Ventures LLC",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-079",
+      "quote": "Calvoak Point Ventures LLC is a wholly owned subsidiary of Ostrander Metals Corp.",
+      "origin": "model"
+    },
+    {
+      "owner": "Cindervale Analytics, Inc.",
+      "owned": "Orrane Brook Capital LLC",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-080",
+      "quote": "All of the outstanding units of Orrane Brook Capital LLC are held by Cindervale Analytics, Inc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ostrander Metals Corp.",
+      "owned": "Loroak Harbour Investments Ltd",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-081",
+      "quote": "Loroak Harbour Investments Ltd is a wholly owned subsidiary of Ostrander Metals Corp.",
+      "origin": "model"
+    },
+    {
+      "owner": "Tessaline Orbital, Inc.",
+      "owned": "Garrard Point Group plc",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-082",
+      "quote": "Garrard Point Group plc is a wholly owned subsidiary of Tessaline Orbital, Inc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Holine Vale Growth Fund II, L.P.",
+      "owned": "Wendory Lea Trading Ltd",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-083",
+      "quote": "Wendory Lea Trading Ltd is a wholly owned subsidiary of Holine Vale Growth Fund II, L.P.",
+      "origin": "model"
+    },
+    {
+      "owner": "Cindervale Analytics, Inc.",
+      "owned": "Holine Vale Growth Fund II, L.P.",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-084",
+      "quote": "All of the outstanding units of Holine Vale Growth Fund II, L.P. are held by Cindervale Analytics, Inc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Nevent Ridge Trading Ltd",
+      "owned": "Brennista Fold Growth Fund II, L.P.",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-085",
+      "quote": "All of the outstanding units of Brennista Fold Growth Fund II, L.P. are held by Nevent Ridge Trading Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Tessaline Orbital, Inc.",
+      "owned": "Nevent Ridge Trading Ltd",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-086",
+      "quote": "Nevent Ridge Trading Ltd is a wholly owned subsidiary of Tessaline Orbital, Inc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Wendury Mere Holdings, Inc.",
+      "owned": "Wendavon Marsh Capital LLC",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-087",
+      "quote": "All of the outstanding units of Wendavon Marsh Capital LLC are held by Wendury Mere Holdings, Inc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ostrander Metals Corp.",
+      "owned": "Wendury Mere Holdings, Inc.",
+      "kind": "control",
+      "pct": null,
+      "src": "org:ORG-088",
+      "quote": "Wendury Mere Holdings, Inc. operates as the investment arm of Ostrander Metals Corp., which appoints its entire board.",
+      "origin": "model"
+    },
+    {
+      "owner": "Lorard Cross Partners LP",
+      "owned": "Yarrury Stone Ventures LLC",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-089",
+      "quote": "Yarrury Stone Ventures LLC is a wholly owned subsidiary of Lorard Cross Partners LP.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ostrander Metals Corp.",
+      "owned": "Lorard Cross Partners LP",
+      "kind": "control",
+      "pct": null,
+      "src": "org:ORG-090",
+      "quote": "Lorard Cross Partners LP is controlled by Ostrander Metals Corp.",
+      "origin": "model"
+    },
+    {
+      "owner": "Jorick Vale Capital LLC",
+      "owned": "Zellenna Fold Partners LP",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-091",
+      "quote": "Zellenna Fold Partners LP is a wholly owned subsidiary of Jorick Vale Capital LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Tessaline Orbital, Inc.",
+      "owned": "Jorick Vale Capital LLC",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-092",
+      "quote": "Jorick Vale Capital LLC is a wholly owned subsidiary of Tessaline Orbital, Inc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Istick Cross Partners LP",
+      "owned": "Quarury Brook Equity Partners LLC",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-093",
+      "quote": "Quarury Brook Equity Partners LLC is a wholly owned subsidiary of Istick Cross Partners LP.",
+      "origin": "model"
+    },
+    {
+      "owner": "Tessaline Orbital, Inc.",
+      "owned": "Istick Cross Partners LP",
+      "kind": "control",
+      "pct": null,
+      "src": "org:ORG-094",
+      "quote": "Istick Cross Partners LP is controlled by Tessaline Orbital, Inc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Brennolm Hollow Group plc",
+      "owned": "Pellolm Gate Growth Fund II, L.P.",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-095",
+      "quote": "Pellolm Gate Growth Fund II, L.P. is a wholly owned subsidiary of Brennolm Hollow Group plc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ravarra Point Capital LLC",
+      "owned": "Brennolm Hollow Group plc",
+      "kind": "control",
+      "pct": null,
+      "src": "org:ORG-096",
+      "quote": "Brennolm Hollow Group plc is controlled by Ravarra Point Capital LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Tessaline Orbital, Inc.",
+      "owned": "Ravarra Point Capital LLC",
+      "kind": "holding",
+      "pct": 62,
+      "src": "org:ORG-097",
+      "quote": "Tessaline Orbital, Inc. holds 62% of the outstanding equity of Ravarra Point Capital LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Fenury Vale Capital LLC",
+      "owned": "Falolm Harbour Holdings, Inc.",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-098",
+      "quote": "All of the outstanding units of Falolm Harbour Holdings, Inc. are held by Fenury Vale Capital LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Istolm Lea Holdings, Inc.",
+      "owned": "Fenury Vale Capital LLC",
+      "kind": "control",
+      "pct": null,
+      "src": "org:ORG-099",
+      "quote": "Fenury Vale Capital LLC is controlled by Istolm Lea Holdings, Inc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Tessaline Orbital, Inc.",
+      "owned": "Istolm Lea Holdings, Inc.",
+      "kind": "holding",
+      "pct": 80,
+      "src": "org:ORG-100",
+      "quote": "Tessaline Orbital, Inc. holds 80% of the outstanding equity of Istolm Lea Holdings, Inc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Pellavon Fold Investments Ltd.",
+      "owned": "Jorury Harbour Equity Partners LLC",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-101",
+      "quote": "All of the outstanding units of Jorury Harbour Equity Partners LLC are held by Pellavon Fold Investments Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Pellory Point Ventures LLC",
+      "owned": "Pellavon Fold Investments Ltd",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-102",
+      "quote": "Pellavon Fold Investments Ltd is a wholly owned subsidiary of Pellory Point Ventures LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ostrander Metals Corp.",
+      "owned": "Pellory Point Ventures LLC",
+      "kind": "holding",
+      "pct": 82,
+      "src": "org:ORG-103",
+      "quote": "Ostrander Metals Corp. holds 82% of the outstanding equity of Pellory Point Ventures LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Calvith Crest Partners LP",
+      "owned": "Corard Ridge Holdings, Inc.",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-104",
+      "quote": "Corard Ridge Holdings, Inc. is a wholly owned subsidiary of Calvith Crest Partners LP.",
+      "origin": "model"
+    },
+    {
+      "owner": "Istarra Stone Growth Fund II, L.P.",
+      "owned": "Calvith Crest Partners LP",
+      "kind": "control",
+      "pct": null,
+      "src": "org:ORG-105",
+      "quote": "Calvith Crest Partners LP is controlled by Istarra Stone Growth Fund II, L.P.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ostrander Metals Corp.",
+      "owned": "Istarra Stone Growth Fund II, L.P.",
+      "kind": "holding",
+      "pct": 75,
+      "src": "org:ORG-106",
+      "quote": "Ostrander Metals Corp. holds 75% of the outstanding equity of Istarra Stone Growth Fund II, L.P.",
+      "origin": "model"
+    },
+    {
+      "owner": "Marrith Gate Capital LLC",
+      "owned": "Kestolm Harbour Trading Ltd",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-107",
+      "quote": "Kestolm Harbour Trading Ltd is a wholly owned subsidiary of Marrith Gate Capital LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Joreth Lea Trading Ltd",
+      "owned": "Marrith Gate Capital LLC",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-108",
+      "quote": "Marrith Gate Capital LLC is a wholly owned subsidiary of Joreth Lea Trading Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Cindervale Analytics, Inc.",
+      "owned": "Joreth Lea Trading Ltd",
+      "kind": "holding",
+      "pct": 73,
+      "src": "org:ORG-109",
+      "quote": "Cindervale Analytics, Inc. holds 73% of the outstanding equity of Joreth Lea Trading Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Dalsarra Crest Capital LLC",
+      "owned": "Bramessa Field Capital LLC",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-110",
+      "quote": "Bramessa Field Capital LLC is a wholly owned subsidiary of Dalsarra Crest Capital LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Corista Mere Investments Ltd",
+      "owned": "Dalsarra Crest Capital LLC",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-111",
+      "quote": "All of the outstanding units of Dalsarra Crest Capital LLC are held by Corista Mere Investments Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ostrander Metals Corp.",
+      "owned": "Corista Mere Investments Ltd",
+      "kind": "holding",
+      "pct": 87,
+      "src": "org:ORG-112",
+      "quote": "87 percent of the voting units of Corista Mere Investments Ltd are held by Ostrander Metals Corp.",
+      "origin": "model"
+    },
+    {
+      "owner": "Elmane Hollow Equity Partners LLC",
+      "owned": "Pelleld Point Growth Fund II, L.P.",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-113",
+      "quote": "Pelleld Point Growth Fund II, L.P. is a wholly owned subsidiary of Elmane Hollow Equity Partners LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Larkspire Holdings plc",
+      "owned": "Elmane Hollow Equity Partners LLC",
+      "kind": "control",
+      "pct": null,
+      "src": "org:ORG-114",
+      "quote": "Elmane Hollow Equity Partners LLC is controlled by Larkspire Holdings plc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Pellarra Vale Partners LP",
+      "owned": "Kestane Mere Growth Fund II, L.P.",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-115",
+      "quote": "Kestane Mere Growth Fund II, L.P. is a wholly owned subsidiary of Pellarra Vale Partners LP.",
+      "origin": "model"
+    },
+    {
+      "owner": "Merrowfane Capital SE",
+      "owned": "Pellarra Vale Partners LP",
+      "kind": "control",
+      "pct": null,
+      "src": "org:ORG-116",
+      "quote": "Pellarra Vale Partners LP operates as the investment arm of Merrowfane Capital SE, which appoints its entire board.",
+      "origin": "model"
+    },
+    {
+      "owner": "Lorarra Harbour Growth Fund II, L.P.",
+      "owned": "Pellick Lea Trading Ltd",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-117",
+      "quote": "Pellick Lea Trading Ltd is a wholly owned subsidiary of Lorarra Harbour Growth Fund II, L.P.",
+      "origin": "model"
+    },
+    {
+      "owner": "Larkspire Holdings plc",
+      "owned": "Lorarra Harbour Growth Fund II, L.P.",
+      "kind": "control",
+      "pct": null,
+      "src": "org:ORG-118",
+      "quote": "Lorarra Harbour Growth Fund II, L.P. is controlled by Larkspire Holdings plc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Pellavon Stone Equity Partners LLC",
+      "owned": "Holane Point Investments Ltd",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-119",
+      "quote": "All of the outstanding units of Holane Point Investments Ltd are held by Pellavon Stone Equity Partners LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Merrowfane Capital SE",
+      "owned": "Pellavon Stone Equity Partners LLC",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-120",
+      "quote": "Pellavon Stone Equity Partners LLC is a wholly owned subsidiary of Merrowfane Capital SE.",
+      "origin": "model"
+    },
+    {
+      "owner": "Kestine Harbour Partners LP",
+      "owned": "Grevow Fold Growth Fund II, L.P.",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-121",
+      "quote": "All of the outstanding units of Grevow Fold Growth Fund II, L.P. are held by Kestine Harbour Partners LP.",
+      "origin": "model"
+    },
+    {
+      "owner": "Larkspire Holdings plc",
+      "owned": "Kestine Harbour Partners LP",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-122",
+      "quote": "Kestine Harbour Partners LP is a wholly owned subsidiary of Larkspire Holdings plc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ashow Fold Trading Ltd",
+      "owned": "Nevent Brook Group plc",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-123",
+      "quote": "Nevent Brook Group plc is a wholly owned subsidiary of Ashow Fold Trading Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Quillon Basin Group, Inc.",
+      "owned": "Ashow Fold Trading Ltd",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-124",
+      "quote": "Ashow Fold Trading Ltd is a wholly owned subsidiary of Quillon Basin Group, Inc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Elmick Marsh Group plc",
+      "owned": "Selessa Lea Equity Partners LLC",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-125",
+      "quote": "All of the outstanding units of Selessa Lea Equity Partners LLC are held by Elmick Marsh Group plc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Zellory Marsh Investments Ltd",
+      "owned": "Ulvard Vale Trading Ltd",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-126",
+      "quote": "Ulvard Vale Trading Ltd is a wholly owned subsidiary of Zellory Marsh Investments Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ashane Crest Investments Ltd",
+      "owned": "Brennury Brook Ventures LLC",
+      "kind": "holding",
+      "pct": 80,
+      "src": "org:ORG-127",
+      "quote": "80 percent of the voting units of Brennury Brook Ventures LLC are held by Ashane Crest Investments Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Joreth Mere Investments Ltd",
+      "owned": "Dunmeld Cross Trading Ltd",
+      "kind": "holding",
+      "pct": 80,
+      "src": "org:ORG-128",
+      "quote": "Joreth Mere Investments Ltd holds 80% of the outstanding equity of Dunmeld Cross Trading Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ulvick Stone Investments Ltd",
+      "owned": "Calvessa Stone Trading Ltd",
+      "kind": "holding",
+      "pct": 80,
+      "src": "org:ORG-129",
+      "quote": "Ulvick Stone Investments Ltd holds 80% of the outstanding equity of Calvessa Stone Trading Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Varrory Reach Partners LP",
+      "owned": "Brennick Fold Capital LLC",
+      "kind": "holding",
+      "pct": 70,
+      "src": "org:ORG-130",
+      "quote": "Varrory Reach Partners LP holds 70% of the outstanding equity of Brennick Fold Capital LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Wendick Cross Investments Ltd",
+      "owned": "Dalseld Cross Group plc",
+      "kind": "holding",
+      "pct": 90,
+      "src": "org:ORG-131",
+      "quote": "Wendick Cross Investments Ltd holds 90% of the outstanding equity of Dalseld Cross Group plc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Elmick Marsh Group plc",
+      "owned": "Wendick Cross Investments Ltd",
+      "kind": "holding",
+      "pct": 68,
+      "src": "org:ORG-132",
+      "quote": "Elmick Marsh Group plc holds 68% of the outstanding equity of Wendick Cross Investments Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Coreld Reach Growth Fund II, L.P.",
+      "owned": "Kesteld Gate Equity Partners LLC",
+      "kind": "holding",
+      "pct": 60,
+      "src": "org:ORG-133",
+      "quote": "Coreld Reach Growth Fund II, L.P. holds 60% of the outstanding equity of Kesteld Gate Equity Partners LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Zellory Marsh Investments Ltd",
+      "owned": "Coreld Reach Growth Fund II, L.P.",
+      "kind": "holding",
+      "pct": 85,
+      "src": "org:ORG-134",
+      "quote": "Zellory Marsh Investments Ltd holds 85% of the outstanding equity of Coreld Reach Growth Fund II, L.P.",
+      "origin": "model"
+    },
+    {
+      "owner": "Selard Lea Investments Ltd",
+      "owned": "Wendolm Vale Partners LP",
+      "kind": "holding",
+      "pct": 88,
+      "src": "org:ORG-135",
+      "quote": "Selard Lea Investments Ltd holds 88% of the outstanding equity of Wendolm Vale Partners LP.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ulvick Stone Investments Ltd",
+      "owned": "Selard Lea Investments Ltd",
+      "kind": "holding",
+      "pct": 89,
+      "src": "org:ORG-136",
+      "quote": "Ulvick Stone Investments Ltd holds 89% of the outstanding equity of Selard Lea Investments Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Grevane Reach Growth Fund II, L.P.",
+      "owned": "Brennoak Crest Equity Partners LLC",
+      "kind": "holding",
+      "pct": 57,
+      "src": "org:ORG-137",
+      "quote": "57 percent of the voting units of Brennoak Crest Equity Partners LLC are held by Grevane Reach Growth Fund II, L.P.",
+      "origin": "model"
+    },
+    {
+      "owner": "Elmick Marsh Group plc",
+      "owned": "Grevane Reach Growth Fund II, L.P.",
+      "kind": "holding",
+      "pct": 57,
+      "src": "org:ORG-138",
+      "quote": "57 percent of the voting units of Grevane Reach Growth Fund II, L.P. are held by Elmick Marsh Group plc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Zellard Gate Capital LLC",
+      "owned": "Wendessa Vale Growth Fund II, L.P.",
+      "kind": "holding",
+      "pct": 56,
+      "src": "org:ORG-139",
+      "quote": "56 percent of the voting units of Wendessa Vale Growth Fund II, L.P. are held by Zellard Gate Capital LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Holista Reach Partners LP",
+      "owned": "Zellard Gate Capital LLC",
+      "kind": "holding",
+      "pct": 70,
+      "src": "org:ORG-140",
+      "quote": "Holista Reach Partners LP holds 70% of the outstanding equity of Zellard Gate Capital LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Tarrory Ridge Investments Ltd",
+      "owned": "Orrista Ridge Trading Ltd",
+      "kind": "holding",
+      "pct": 86,
+      "src": "org:ORG-141",
+      "quote": "86 percent of the voting units of Orrista Ridge Trading Ltd are held by Tarrory Ridge Investments Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ulvick Stone Investments Ltd",
+      "owned": "Tarrory Ridge Investments Ltd",
+      "kind": "holding",
+      "pct": 58,
+      "src": "org:ORG-142",
+      "quote": "58 percent of the voting units of Tarrory Ridge Investments Ltd are held by Ulvick Stone Investments Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Elmick Marsh Group plc",
+      "owned": "Garroak Brook Equity Partners LLC",
+      "kind": "holding",
+      "pct": 31,
+      "src": "org:ORG-143",
+      "quote": "31 percent of the voting units of Garroak Brook Equity Partners LLC are held by Elmick Marsh Group plc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ashane Crest Investments Ltd",
+      "owned": "Garroak Brook Equity Partners LLC",
+      "kind": "holding",
+      "pct": 23,
+      "src": "org:ORG-143",
+      "quote": "23 percent of the voting units of Garroak Brook Equity Partners LLC are held by Ashane Crest Investments Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Nevick Lea Trading Ltd",
+      "owned": "Garroak Brook Equity Partners LLC",
+      "kind": "holding",
+      "pct": 46,
+      "src": "org:ORG-143",
+      "quote": "46 percent of the voting units of Garroak Brook Equity Partners LLC are held by Nevick Lea Trading Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ulvick Stone Investments Ltd.",
+      "owned": "Varrine Field Holdings, Inc.",
+      "kind": "holding",
+      "pct": 35,
+      "src": "org:ORG-145",
+      "quote": "35 percent of the voting units of Varrine Field Holdings, Inc. are held by Ulvick Stone Investments Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Zellory Marsh Investments Ltd",
+      "owned": "Varrine Field Holdings, Inc.",
+      "kind": "holding",
+      "pct": 25,
+      "src": "org:ORG-145",
+      "quote": "Zellory Marsh Investments Ltd holds 25% of the outstanding equity of Varrine Field Holdings, Inc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Pellent Harbour Partners LP",
+      "owned": "Varrine Field Holdings, Inc.",
+      "kind": "holding",
+      "pct": 40,
+      "src": "org:ORG-145",
+      "quote": "40 percent of the voting units of Varrine Field Holdings, Inc. are held by Pellent Harbour Partners LP.",
+      "origin": "model"
+    },
+    {
+      "owner": "Elmick Marsh Group plc",
+      "owned": "Pellolm Reach Capital LLC",
+      "kind": "holding",
+      "pct": 31,
+      "src": "org:ORG-147",
+      "quote": "Elmick Marsh Group plc holds 31% of the outstanding equity of Pellolm Reach Capital LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Zellory Marsh Investments Ltd",
+      "owned": "Pellolm Reach Capital LLC",
+      "kind": "holding",
+      "pct": 35,
+      "src": "org:ORG-147",
+      "quote": "Zellory Marsh Investments Ltd holds 35% of the outstanding equity of Pellolm Reach Capital LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Marrith Vale Ventures LLC",
+      "owned": "Pellolm Reach Capital LLC",
+      "kind": "holding",
+      "pct": 34,
+      "src": "org:ORG-147",
+      "quote": "Marrith Vale Ventures LLC holds 34% of the outstanding equity of Pellolm Reach Capital LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Elmick Marsh Group plc",
+      "owned": "Joreld Mere Group plc",
+      "kind": "holding",
+      "pct": 35,
+      "src": "org:ORG-149",
+      "quote": "Elmick Marsh Group plc holds 35% of the outstanding equity of Joreld Mere Group plc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Varrory Reach Partners LP",
+      "owned": "Joreld Mere Group plc",
+      "kind": "holding",
+      "pct": 35,
+      "src": "org:ORG-149",
+      "quote": "Varrory Reach Partners LP holds 35% of the outstanding equity of Joreld Mere Group plc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Marrith Cross Equity Partners LLC",
+      "owned": "Joreld Mere Group plc",
+      "kind": "holding",
+      "pct": 30,
+      "src": "org:ORG-149",
+      "quote": "30 percent of the voting units of Joreld Mere Group plc are held by Marrith Cross Equity Partners LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ulvick Stone Investments Ltd",
+      "owned": "Loravon Lea Group plc",
+      "kind": "holding",
+      "pct": 31,
+      "src": "org:ORG-151",
+      "quote": "31 percent of the voting units of Loravon Lea Group plc are held by Ulvick Stone Investments Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Joreth Mere Investments Ltd",
+      "owned": "Loravon Lea Group plc",
+      "kind": "holding",
+      "pct": 34,
+      "src": "org:ORG-151",
+      "quote": "34 percent of the voting units of Loravon Lea Group plc are held by Joreth Mere Investments Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Elmenna Point Equity Partners LLC",
+      "owned": "Loravon Lea Group plc",
+      "kind": "holding",
+      "pct": 35,
+      "src": "org:ORG-151",
+      "quote": "Elmenna Point Equity Partners LLC holds 35% of the outstanding equity of Loravon Lea Group plc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Varrory Reach Partners LP",
+      "owned": "Loreld Cross Holdings, Inc.",
+      "kind": "holding",
+      "pct": 28,
+      "src": "org:ORG-153",
+      "quote": "Varrory Reach Partners LP holds 28% of the outstanding equity of Loreld Cross Holdings, Inc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Joreth Mere Investments Ltd",
+      "owned": "Loreld Cross Holdings, Inc.",
+      "kind": "holding",
+      "pct": 33,
+      "src": "org:ORG-153",
+      "quote": "Joreth Mere Investments Ltd holds 33% of the outstanding equity of Loreld Cross Holdings, Inc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Bramard Marsh Equity Partners LLC",
+      "owned": "Loreld Cross Holdings, Inc.",
+      "kind": "holding",
+      "pct": 39,
+      "src": "org:ORG-153",
+      "quote": "Bramard Marsh Equity Partners LLC holds 39% of the outstanding equity of Loreld Cross Holdings, Inc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Istury Lea Holdings, Inc.",
+      "owned": "Pellenna Mere Partners LP",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-155",
+      "quote": "Pellenna Mere Partners LP is a wholly owned subsidiary of Istury Lea Holdings, Inc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Tessaline Orbital, Inc.",
+      "owned": "Istury Lea Holdings, Inc.",
+      "kind": "divested",
+      "pct": null,
+      "date": "2026-06-22",
+      "src": "org:ORG-156",
+      "quote": "On 2026-06-22, Tessaline Orbital, Inc. completed the sale of Istury Lea Holdings, Inc. to Varrenna Fold Group plc and retains no interest.",
+      "origin": "model"
+    },
+    {
+      "owner": "Varrenna Fold Group plc",
+      "owned": "Istury Lea Holdings, Inc.",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-156",
+      "quote": "All of the outstanding units of Istury Lea Holdings, Inc. are held by Varrenna Fold Group plc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Marrard Ridge Group plc",
+      "owned": "Corent Harbour Holdings, Inc.",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-158",
+      "quote": "All of the outstanding units of Corent Harbour Holdings, Inc. are held by Marrard Ridge Group plc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Cindervale Analytics, Inc.",
+      "owned": "Marrard Ridge Group plc",
+      "kind": "divested",
+      "pct": null,
+      "date": "2026-09-13",
+      "src": "org:ORG-159",
+      "quote": "On 2026-09-13, Cindervale Analytics, Inc. completed the sale of Marrard Ridge Group plc to Grevenna Marsh Investments Ltd and retains no interest.",
+      "origin": "model"
+    },
+    {
+      "owner": "Grevenna Marsh Investments Ltd",
+      "owned": "Marrard Ridge Group plc",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-159",
+      "quote": "All of the outstanding units of Marrard Ridge Group plc are held by Grevenna Marsh Investments Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Nevith Gate Growth Fund II, L.P.",
+      "owned": "Corane Fold Investments Ltd",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-161",
+      "quote": "All of the outstanding units of Corane Fold Investments Ltd are held by Nevith Gate Growth Fund II, L.P.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ostrander Metals Corp.",
+      "owned": "Nevith Gate Growth Fund II, L.P.",
+      "kind": "divested",
+      "pct": null,
+      "date": "2026-09-27",
+      "src": "org:ORG-162",
+      "quote": "On 2026-09-27, Ostrander Metals Corp. completed the sale of Nevith Gate Growth Fund II, L.P. to Brennessa Brook Holdings, Inc. and retains no interest.",
+      "origin": "model"
+    },
+    {
+      "owner": "Brennessa Brook Holdings, Inc.",
+      "owned": "Nevith Gate Growth Fund II, L.P.",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-162",
+      "quote": "All of the outstanding units of Nevith Gate Growth Fund II, L.P. are held by Brennessa Brook Holdings, Inc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Bramoak Mere Group plc",
+      "owned": "Tarressa Mere Ventures LLC",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-164",
+      "quote": "Tarressa Mere Ventures LLC is a wholly owned subsidiary of Bramoak Mere Group plc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Cindervale Analytics, Inc.",
+      "owned": "Bramoak Mere Group plc",
+      "kind": "divested",
+      "pct": null,
+      "date": "2026-01-23",
+      "src": "org:ORG-165",
+      "quote": "Cindervale Analytics, Inc. sold its entire interest in Bramoak Mere Group plc to Ashenna Harbour Trading Ltd on 2026-01-23.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ashenna Harbour Trading Ltd",
+      "owned": "Bramoak Mere Group plc",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-165",
+      "quote": "Bramoak Mere Group plc is a wholly owned subsidiary of Ashenna Harbour Trading Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ulvith Lea Partners LP",
+      "owned": "Brenneld Gate Growth Fund II, L.P.",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-167",
+      "quote": "All of the outstanding units of Brenneld Gate Growth Fund II, L.P. are held by Ulvith Lea Partners LP.",
+      "origin": "model"
+    },
+    {
+      "owner": "Tessaline Orbital, Inc.",
+      "owned": "Ulvith Lea Partners LP",
+      "kind": "divested",
+      "pct": null,
+      "date": "2026-04-14",
+      "src": "org:ORG-168",
+      "quote": "Tessaline Orbital, Inc. sold its entire interest in Ulvith Lea Partners LP to Jorane Marsh Growth Fund II, L.P. on 2026-04-14.",
+      "origin": "model"
+    },
+    {
+      "owner": "Jorane Marsh Growth Fund II, L.P.",
+      "owned": "Ulvith Lea Partners LP",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-168",
+      "quote": "All of the outstanding units of Ulvith Lea Partners LP are held by Jorane Marsh Growth Fund II, L.P.",
+      "origin": "model"
+    },
+    {
+      "owner": "Tarrenna Reach Equity Partners LLC",
+      "owned": "Elmessa Reach Capital LLC",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-170",
+      "quote": "Elmessa Reach Capital LLC is a wholly owned subsidiary of Tarrenna Reach Equity Partners LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Cindervale Analytics, Inc.",
+      "owned": "Tarrenna Reach Equity Partners LLC",
+      "kind": "divested",
+      "pct": null,
+      "date": "2026-04-22",
+      "src": "org:ORG-171",
+      "quote": "Cindervale Analytics, Inc. sold its entire interest in Tarrenna Reach Equity Partners LLC to Orrolm Mere Equity Partners LLC on 2026-04-22.",
+      "origin": "model"
+    },
+    {
+      "owner": "Orrolm Mere Equity Partners LLC",
+      "owned": "Tarrenna Reach Equity Partners LLC",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-171",
+      "quote": "Tarrenna Reach Equity Partners LLC is a wholly owned subsidiary of Orrolm Mere Equity Partners LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ravane Field Equity Partners LLC",
+      "owned": "Yarrine Lea Trading Ltd",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-173",
+      "quote": "Yarrine Lea Trading Ltd is a wholly owned subsidiary of Ravane Field Equity Partners LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Corent Harbour Partners LP",
+      "owned": "Ravane Field Equity Partners LLC",
+      "kind": "holding",
+      "pct": 91,
+      "src": "org:ORG-174",
+      "quote": "Corent Harbour Partners LP holds 91% of the outstanding equity of Ravane Field Equity Partners LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Tessaline Orbital, Inc.",
+      "owned": "Ravane Field Equity Partners LLC",
+      "kind": "minority",
+      "pct": 9,
+      "src": "org:ORG-174",
+      "quote": "Tessaline Orbital, Inc. holds a 9% non-voting minority interest in Ravane Field Equity Partners LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Yarrick Harbour Growth Fund II, L.P.",
+      "owned": "Grevory Marsh Holdings, Inc.",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-176",
+      "quote": "Grevory Marsh Holdings, Inc. is a wholly owned subsidiary of Yarrick Harbour Growth Fund II, L.P.",
+      "origin": "model"
+    },
+    {
+      "owner": "Orrick Brook Capital LLC",
+      "owned": "Yarrick Harbour Growth Fund II, L.P.",
+      "kind": "holding",
+      "pct": 89,
+      "src": "org:ORG-177",
+      "quote": "Orrick Brook Capital LLC holds 89% of the outstanding equity of Yarrick Harbour Growth Fund II, L.P.",
+      "origin": "model"
+    },
+    {
+      "owner": "Tessaline Orbital, Inc.",
+      "owned": "Yarrick Harbour Growth Fund II, L.P.",
+      "kind": "minority",
+      "pct": 11,
+      "src": "org:ORG-177",
+      "quote": "Tessaline Orbital, Inc. holds a 11% non-voting minority interest in Yarrick Harbour Growth Fund II, L.P.",
+      "origin": "model"
+    },
+    {
+      "owner": "Tarreth Harbour Equity Partners LLC",
+      "owned": "Wendista Brook Holdings, Inc.",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-179",
+      "quote": "All of the outstanding units of Wendista Brook Holdings, Inc. are held by Tarreth Harbour Equity Partners LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Dunmeth Fold Trading Ltd",
+      "owned": "Tarreth Harbour Equity Partners LLC",
+      "kind": "holding",
+      "pct": 82,
+      "src": "org:ORG-180",
+      "quote": "82 percent of the voting units of Tarreth Harbour Equity Partners LLC are held by Dunmeth Fold Trading Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Cindervale Analytics, Inc.",
+      "owned": "Tarreth Harbour Equity Partners LLC",
+      "kind": "minority",
+      "pct": 18,
+      "src": "org:ORG-180",
+      "quote": "Cindervale Analytics, Inc. is a passive investor in Tarreth Harbour Equity Partners LLC, with 18% of the equity and no board seat.",
+      "origin": "model"
+    },
+    {
+      "owner": "Quarolm Stone Equity Partners LLC",
+      "owned": "Pelleth Crest Growth Fund II, L.P.",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-182",
+      "quote": "All of the outstanding units of Pelleth Crest Growth Fund II, L.P. are held by Quarolm Stone Equity Partners LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Pellarra Fold Ventures LLC",
+      "owned": "Quarolm Stone Equity Partners LLC",
+      "kind": "holding",
+      "pct": 86,
+      "src": "org:ORG-183",
+      "quote": "Pellarra Fold Ventures LLC holds 86% of the outstanding equity of Quarolm Stone Equity Partners LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Cindervale Analytics, Inc.",
+      "owned": "Quarolm Stone Equity Partners LLC",
+      "kind": "minority",
+      "pct": 14,
+      "src": "org:ORG-183",
+      "quote": "Cindervale Analytics, Inc. holds a 14% non-voting minority interest in Quarolm Stone Equity Partners LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ashith Lea Equity Partners LLC",
+      "owned": "Holoak Brook Investments Ltd",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-185",
+      "quote": "All of the outstanding units of Holoak Brook Investments Ltd are held by Ashith Lea Equity Partners LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Falavon Crest Growth Fund II, L.P.",
+      "owned": "Ashith Lea Equity Partners LLC",
+      "kind": "holding",
+      "pct": 91,
+      "src": "org:ORG-186",
+      "quote": "Falavon Crest Growth Fund II, L.P. holds 91% of the outstanding equity of Ashith Lea Equity Partners LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Cindervale Analytics, Inc.",
+      "owned": "Ashith Lea Equity Partners LLC",
+      "kind": "minority",
+      "pct": 9,
+      "src": "org:ORG-186",
+      "quote": "Cindervale Analytics, Inc. holds a 9% non-voting minority interest in Ashith Lea Equity Partners LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ashow Fold Equity Partners LLC",
+      "owned": "Elmolm Harbour Investments Ltd",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-188",
+      "quote": "All of the outstanding units of Elmolm Harbour Investments Ltd are held by Ashow Fold Equity Partners LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Pellane Hollow Trading Ltd",
+      "owned": "Ashow Fold Equity Partners LLC",
+      "kind": "holding",
+      "pct": 92,
+      "src": "org:ORG-189",
+      "quote": "Pellane Hollow Trading Ltd holds 92% of the outstanding equity of Ashow Fold Equity Partners LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ostrander Metals Corp.",
+      "owned": "Ashow Fold Equity Partners LLC",
+      "kind": "minority",
+      "pct": 8,
+      "src": "org:ORG-189",
+      "quote": "Ostrander Metals Corp. is a passive investor in Ashow Fold Equity Partners LLC, with 8% of the equity and no board seat.",
+      "origin": "model"
+    },
+    {
+      "owner": "Kestard Vale Equity Partners LLC",
+      "owned": "Tessaline Marsh Capital LLC",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-191",
+      "quote": "Tessaline Marsh Capital LLC is a wholly owned subsidiary of Kestard Vale Equity Partners LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Kesteth Harbour Investments Ltd",
+      "owned": "Tessaline Crest Trading Ltd",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-193",
+      "quote": "All of the outstanding units of Tessaline Crest Trading Ltd are held by Kesteth Harbour Investments Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Elmury Crest Group plc",
+      "owned": "Ostrander Crest Capital LLC",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-195",
+      "quote": "Ostrander Crest Capital LLC is a wholly owned subsidiary of Elmury Crest Group plc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Kestory Hollow Capital LLC",
+      "owned": "Cindervale Field Investments Ltd",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-197",
+      "quote": "All of the outstanding units of Cindervale Field Investments Ltd are held by Kestory Hollow Capital LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Coravon Brook Partners LP",
+      "owned": "Tessaline Point Ventures LLC",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-199",
+      "quote": "Tessaline Point Ventures LLC is a wholly owned subsidiary of Coravon Brook Partners LP.",
+      "origin": "model"
+    },
+    {
+      "owner": "Zellessa Mere Ventures LLC",
+      "owned": "Tessaline Mere Growth Fund II, L.P.",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-201",
+      "quote": "Tessaline Mere Growth Fund II, L.P. is a wholly owned subsidiary of Zellessa Mere Ventures LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ulvick Cross Capital LLC",
+      "owned": "Zellow Marsh Capital LLC",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-203",
+      "quote": "Zellow Marsh Capital LLC is a wholly owned subsidiary of Ulvick Cross Capital LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ostrander Metals Corp.",
+      "owned": "Ulvick Cross Capital LLC",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-204",
+      "quote": "All of the outstanding units of Ulvick Cross Capital LLC are held by Ostrander Metals Corp.",
+      "origin": "model"
+    },
+    {
+      "owner": "Dalsavon Reach Equity Partners LLC",
+      "owned": "Istenna Stone Holdings, Inc.",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-205",
+      "quote": "Istenna Stone Holdings, Inc. is a wholly owned subsidiary of Dalsavon Reach Equity Partners LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Tessaline Orbital, Inc.",
+      "owned": "Dalsavon Reach Equity Partners LLC",
+      "kind": "control",
+      "pct": null,
+      "src": "org:ORG-206",
+      "quote": "Dalsavon Reach Equity Partners LLC is controlled by Tessaline Orbital, Inc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Zelleth Marsh Group plc",
+      "owned": "Dalseld Lea Capital LLC",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-207",
+      "quote": "Dalseld Lea Capital LLC is a wholly owned subsidiary of Zelleth Marsh Group plc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Tessaline Orbital, Inc.",
+      "owned": "Zelleth Marsh Group plc",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-208",
+      "quote": "Zelleth Marsh Group plc is a wholly owned subsidiary of Tessaline Orbital, Inc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Seleth Point Equity Partners LLC",
+      "owned": "Quaravon Hollow Partners LP",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-209",
+      "quote": "All of the outstanding units of Quaravon Hollow Partners LP are held by Seleth Point Equity Partners LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Cindervale Analytics, Inc.",
+      "owned": "Seleth Point Equity Partners LLC",
+      "kind": "control",
+      "pct": null,
+      "src": "org:ORG-210",
+      "quote": "Seleth Point Equity Partners LLC operates as the investment arm of Cindervale Analytics, Inc., which appoints its entire board.",
+      "origin": "model"
+    },
+    {
+      "owner": "Yarrine Point Equity Partners LLC",
+      "owned": "Calvenna Fold Investments Ltd",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-211",
+      "quote": "All of the outstanding units of Calvenna Fold Investments Ltd are held by Yarrine Point Equity Partners LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ostrander Metals Corp.",
+      "owned": "Yarrine Point Equity Partners LLC",
+      "kind": "control",
+      "pct": null,
+      "src": "org:ORG-212",
+      "quote": "Yarrine Point Equity Partners LLC operates as the investment arm of Ostrander Metals Corp., which appoints its entire board.",
+      "origin": "model"
+    },
+    {
+      "owner": "Wendolm Harbour Group plc",
+      "owned": "Falane Lea Growth Fund II, L.P.",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-213",
+      "quote": "Falane Lea Growth Fund II, L.P. is a wholly owned subsidiary of Wendolm Harbour Group plc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ostrander Metals Corp.",
+      "owned": "Wendolm Harbour Group plc",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-214",
+      "quote": "Wendolm Harbour Group plc is a wholly owned subsidiary of Ostrander Metals Corp.",
+      "origin": "model"
+    },
+    {
+      "owner": "Elmick Marsh Group plc",
+      "owned": "Zellista Reach Equity Partners LLC",
+      "kind": "holding",
+      "pct": 43,
+      "src": "org:ORG-215",
+      "quote": "43 percent of the voting units of Zellista Reach Equity Partners LLC are held by Elmick Marsh Group plc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Quarenna Harbour Investments Ltd",
+      "owned": "Zellista Reach Equity Partners LLC",
+      "kind": "holding",
+      "pct": 57,
+      "src": "org:ORG-215",
+      "quote": "Quarenna Harbour Investments Ltd holds 57% of the outstanding equity of Zellista Reach Equity Partners LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ashane Crest Investments Ltd",
+      "owned": "Fenick Hollow Trading Ltd",
+      "kind": "holding",
+      "pct": 15,
+      "src": "org:ORG-217",
+      "quote": "15 percent of the voting units of Fenick Hollow Trading Ltd are held by Ashane Crest Investments Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Holista Reach Partners LP",
+      "owned": "Fenick Hollow Trading Ltd",
+      "kind": "holding",
+      "pct": 30,
+      "src": "org:ORG-217",
+      "quote": "Holista Reach Partners LP holds 30% of the outstanding equity of Fenick Hollow Trading Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Pelleld Lea Equity Partners LLC",
+      "owned": "Fenick Hollow Trading Ltd",
+      "kind": "holding",
+      "pct": 55,
+      "src": "org:ORG-217",
+      "quote": "Pelleld Lea Equity Partners LLC holds 55% of the outstanding equity of Fenick Hollow Trading Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ashane Crest Investments Ltd",
+      "owned": "Marreth Brook Group plc",
+      "kind": "holding",
+      "pct": 18,
+      "src": "org:ORG-219",
+      "quote": "Ashane Crest Investments Ltd holds 18% of the outstanding equity of Marreth Brook Group plc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ulvick Stone Investments Ltd",
+      "owned": "Marreth Brook Group plc",
+      "kind": "holding",
+      "pct": 26,
+      "src": "org:ORG-219",
+      "quote": "26 percent of the voting units of Marreth Brook Group plc are held by Ulvick Stone Investments Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Garrent Ridge Ventures LLC",
+      "owned": "Marreth Brook Group plc",
+      "kind": "holding",
+      "pct": 56,
+      "src": "org:ORG-219",
+      "quote": "Garrent Ridge Ventures LLC holds 56% of the outstanding equity of Marreth Brook Group plc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ulvick Stone Investments Ltd",
+      "owned": "Nevoak Ridge Holdings, Inc.",
+      "kind": "holding",
+      "pct": 25,
+      "src": "org:ORG-221",
+      "quote": "25 percent of the voting units of Nevoak Ridge Holdings, Inc. are held by Ulvick Stone Investments Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Joreth Mere Investments Ltd",
+      "owned": "Nevoak Ridge Holdings, Inc.",
+      "kind": "holding",
+      "pct": 17,
+      "src": "org:ORG-221",
+      "quote": "Joreth Mere Investments Ltd holds 17% of the outstanding equity of Nevoak Ridge Holdings, Inc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Dalsury Lea Ventures LLC",
+      "owned": "Nevoak Ridge Holdings, Inc.",
+      "kind": "holding",
+      "pct": 58,
+      "src": "org:ORG-221",
+      "quote": "Dalsury Lea Ventures LLC holds 58% of the outstanding equity of Nevoak Ridge Holdings, Inc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ashane Crest Investments Ltd",
+      "owned": "Corista Point Ventures LLC",
+      "kind": "holding",
+      "pct": 18,
+      "src": "org:ORG-223",
+      "quote": "Ashane Crest Investments Ltd holds 18% of the outstanding equity of Corista Point Ventures LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ulvick Stone Investments Ltd",
+      "owned": "Corista Point Ventures LLC",
+      "kind": "holding",
+      "pct": 30,
+      "src": "org:ORG-223",
+      "quote": "Ulvick Stone Investments Ltd holds 30% of the outstanding equity of Corista Point Ventures LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Pelleld Brook Group plc",
+      "owned": "Corista Point Ventures LLC",
+      "kind": "holding",
+      "pct": 52,
+      "src": "org:ORG-223",
+      "quote": "Pelleld Brook Group plc holds 52% of the outstanding equity of Corista Point Ventures LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Holista Reach Partners LP",
+      "owned": "Zellenna Point Ventures LLC",
+      "kind": "holding",
+      "pct": 40,
+      "src": "org:ORG-225",
+      "quote": "Holista Reach Partners LP holds 40% of the outstanding equity of Zellenna Point Ventures LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Orressa Reach Trading Ltd",
+      "owned": "Zellenna Point Ventures LLC",
+      "kind": "holding",
+      "pct": 60,
+      "src": "org:ORG-225",
+      "quote": "Orressa Reach Trading Ltd holds 60% of the outstanding equity of Zellenna Point Ventures LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Elmury Field Equity Partners LLC",
+      "owned": "Yarrent Hollow Investments Ltd",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-227",
+      "quote": "Yarrent Hollow Investments Ltd is a wholly owned subsidiary of Elmury Field Equity Partners LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Nevessa Harbour Holdings, Inc.",
+      "owned": "Elmury Field Equity Partners LLC",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-228",
+      "quote": "Elmury Field Equity Partners LLC is a wholly owned subsidiary of Nevessa Harbour Holdings, Inc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Cindervale Analytics, Inc.",
+      "owned": "Elmury Field Equity Partners LLC",
+      "kind": "pending",
+      "pct": null,
+      "date": "2027-03-15",
+      "src": "org:ORG-228",
+      "quote": "Cindervale Analytics, Inc. has agreed to acquire Elmury Field Equity Partners LLC; closing is expected on 2027-03-15.",
+      "origin": "model"
+    },
+    {
+      "owner": "Bramick Field Trading Ltd",
+      "owned": "Quareth Vale Trading Ltd",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-230",
+      "quote": "All of the outstanding units of Quareth Vale Trading Ltd are held by Bramick Field Trading Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Jorarra Mere Holdings, Inc.",
+      "owned": "Bramick Field Trading Ltd",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-231",
+      "quote": "All of the outstanding units of Bramick Field Trading Ltd are held by Jorarra Mere Holdings, Inc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ostrander Metals Corp.",
+      "owned": "Bramick Field Trading Ltd",
+      "kind": "pending",
+      "pct": null,
+      "date": "2027-02-22",
+      "src": "org:ORG-231",
+      "quote": "Ostrander Metals Corp. signed a definitive agreement to acquire Bramick Field Trading Ltd on 2026-11-15; the acquisition has not closed and is expected to close on 2027-02-22.",
+      "origin": "model"
+    },
+    {
+      "owner": "Elmenna Ridge Trading Ltd",
+      "owned": "Grevard Lea Capital LLC",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-233",
+      "quote": "Grevard Lea Capital LLC is a wholly owned subsidiary of Elmenna Ridge Trading Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Yarravon Brook Trading Ltd",
+      "owned": "Elmenna Ridge Trading Ltd",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-234",
+      "quote": "Elmenna Ridge Trading Ltd is a wholly owned subsidiary of Yarravon Brook Trading Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ostrander Metals Corp.",
+      "owned": "Elmenna Ridge Trading Ltd",
+      "kind": "pending",
+      "pct": null,
+      "date": "2027-03-22",
+      "src": "org:ORG-234",
+      "quote": "Ostrander Metals Corp. has agreed to acquire Elmenna Ridge Trading Ltd; closing is expected on 2027-03-22.",
+      "origin": "model"
+    },
+    {
+      "owner": "Dunmeld Harbour Holdings, Inc.",
+      "owned": "Fenow Hollow Partners LP",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-236",
+      "quote": "Fenow Hollow Partners LP is a wholly owned subsidiary of Dunmeld Harbour Holdings, Inc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Lorine Cross Growth Fund II, L.P.",
+      "owned": "Dunmeld Harbour Holdings, Inc.",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-237",
+      "quote": "Dunmeld Harbour Holdings, Inc. is a wholly owned subsidiary of Lorine Cross Growth Fund II, L.P.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ostrander Metals Corp.",
+      "owned": "Dunmeld Harbour Holdings, Inc.",
+      "kind": "pending",
+      "pct": null,
+      "date": "2027-02-16",
+      "src": "org:ORG-237",
+      "quote": "Ostrander Metals Corp. has agreed to acquire Dunmeld Harbour Holdings, Inc.; closing is expected on 2027-02-16.",
+      "origin": "model"
+    },
+    {
+      "owner": "Bramine Point Growth Fund II, L.P.",
+      "owned": "Brennenna Lea Group plc",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-239",
+      "quote": "Brennenna Lea Group plc is a wholly owned subsidiary of Bramine Point Growth Fund II, L.P.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ravista Reach Capital LLC",
+      "owned": "Bramine Point Growth Fund II, L.P.",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-240",
+      "quote": "Bramine Point Growth Fund II, L.P. is a wholly owned subsidiary of Ravista Reach Capital LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Tessaline Orbital, Inc.",
+      "owned": "Bramine Point Growth Fund II, L.P.",
+      "kind": "pending",
+      "pct": null,
+      "date": "2027-02-11",
+      "src": "org:ORG-240",
+      "quote": "Tessaline Orbital, Inc. signed a definitive agreement to acquire Bramine Point Growth Fund II, L.P. on 2026-11-28; the acquisition has not closed and is expected to close on 2027-02-11.",
+      "origin": "model"
+    },
+    {
+      "owner": "Grevury Marsh Capital LLC",
+      "owned": "Jorith Reach Group plc",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-242",
+      "quote": "Jorith Reach Group plc is a wholly owned subsidiary of Grevury Marsh Capital LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Garrolm Ridge Growth Fund II, L.P.",
+      "owned": "Grevury Marsh Capital LLC",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-243",
+      "quote": "Grevury Marsh Capital LLC is a wholly owned subsidiary of Garrolm Ridge Growth Fund II, L.P.",
+      "origin": "model"
+    },
+    {
+      "owner": "Cindervale Analytics, Inc.",
+      "owned": "Grevury Marsh Capital LLC",
+      "kind": "pending",
+      "pct": null,
+      "date": "2027-02-20",
+      "src": "org:ORG-243",
+      "quote": "Cindervale Analytics, Inc. has agreed to acquire Grevury Marsh Capital LLC; closing is expected on 2027-02-20.",
+      "origin": "model"
+    },
+    {
+      "owner": "Zellolm Marsh Growth Fund II, L.P.",
+      "owned": "Kestavon Point Group plc",
+      "kind": "holding",
+      "pct": 70,
+      "src": "org:ORG-245",
+      "quote": "70 percent of the voting units of Kestavon Point Group plc are held by Zellolm Marsh Growth Fund II, L.P.",
+      "origin": "model"
+    },
+    {
+      "owner": "Jorent Mere Capital LLC",
+      "owned": "Tarrane Mere Investments Ltd",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-246",
+      "quote": "Tarrane Mere Investments Ltd is a wholly owned subsidiary of Jorent Mere Capital LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Quarent Brook Partners LP",
+      "owned": "Falessa Crest Holdings, Inc.",
+      "kind": "holding",
+      "pct": 70,
+      "src": "org:ORG-247",
+      "quote": "Quarent Brook Partners LP holds 70% of the outstanding equity of Falessa Crest Holdings, Inc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Zellolm Marsh Growth Fund II, L.P.",
+      "owned": "Elmard Lea Ventures LLC",
+      "kind": "holding",
+      "pct": 60,
+      "src": "org:ORG-248",
+      "quote": "60 percent of the voting units of Elmard Lea Ventures LLC are held by Zellolm Marsh Growth Fund II, L.P.",
+      "origin": "model"
+    },
+    {
+      "owner": "Jorent Mere Capital LLC",
+      "owned": "Varrard Stone Group plc",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-249",
+      "quote": "Varrard Stone Group plc is a wholly owned subsidiary of Jorent Mere Capital LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Jorent Mere Capital LLC",
+      "owned": "Selent Mere Capital LLC",
+      "kind": "holding",
+      "pct": 70,
+      "src": "org:ORG-250",
+      "quote": "Jorent Mere Capital LLC holds 70% of the outstanding equity of Selent Mere Capital LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Quarick Stone Investments Ltd",
+      "owned": "Falista Crest Capital LLC",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-251",
+      "quote": "Falista Crest Capital LLC is a wholly owned subsidiary of Quarick Stone Investments Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Orrory Stone Growth Fund II, L.P.",
+      "owned": "Quarick Stone Investments Ltd",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-252",
+      "quote": "All of the outstanding units of Quarick Stone Investments Ltd are held by Orrory Stone Growth Fund II, L.P.",
+      "origin": "model"
+    },
+    {
+      "owner": "Holeth Hollow Investments Ltd",
+      "owned": "Bramine Stone Equity Partners LLC",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-254",
+      "quote": "Bramine Stone Equity Partners LLC is a wholly owned subsidiary of Holeth Hollow Investments Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Raveth Harbour Trading Ltd",
+      "owned": "Holeth Hollow Investments Ltd",
+      "kind": "control",
+      "pct": null,
+      "src": "org:ORG-255",
+      "quote": "Holeth Hollow Investments Ltd is controlled by Raveth Harbour Trading Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Elmine Marsh Ventures LLC",
+      "owned": "Garrory Lea Growth Fund II, L.P.",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-257",
+      "quote": "Garrory Lea Growth Fund II, L.P. is a wholly owned subsidiary of Elmine Marsh Ventures LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ulvane Cross Investments Ltd",
+      "owned": "Yarravon Reach Growth Fund II, L.P.",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-259",
+      "quote": "Yarravon Reach Growth Fund II, L.P. is a wholly owned subsidiary of Ulvane Cross Investments Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Wendury Field Partners LP",
+      "owned": "Ulvane Cross Investments Ltd",
+      "kind": "control",
+      "pct": null,
+      "src": "org:ORG-260",
+      "quote": "Ulvane Cross Investments Ltd is controlled by Wendury Field Partners LP.",
+      "origin": "model"
+    },
+    {
+      "owner": "Nevow Stone Capital LLC",
+      "owned": "Wendury Field Partners LP",
+      "kind": "control",
+      "pct": null,
+      "src": "org:ORG-261",
+      "quote": "Wendury Field Partners LP is controlled by Nevow Stone Capital LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Quarenna Cross Capital LLC",
+      "owned": "Garrory Hollow Ventures LLC",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-263",
+      "quote": "Garrory Hollow Ventures LLC is a wholly owned subsidiary of Quarenna Cross Capital LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Pellavon Vale Investments Ltd",
+      "owned": "Dunmolm Field Group plc",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-265",
+      "quote": "Dunmolm Field Group plc is a wholly owned subsidiary of Pellavon Vale Investments Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Neveld Field Investments Ltd",
+      "owned": "Pellavon Vale Investments Ltd",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-266",
+      "quote": "Pellavon Vale Investments Ltd is a wholly owned subsidiary of Neveld Field Investments Ltd.",
+      "origin": "model"
+    },
+    {
+      "owner": "Tarressa Reach Equity Partners LLC",
+      "owned": "Neveld Field Investments Ltd",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "org:ORG-267",
+      "quote": "All of the outstanding units of Neveld Field Investments Ltd are held by Tarressa Reach Equity Partners LLC.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ostrander Metals Corp.",
+      "owned": "Jorick Mere Investments Ltd",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "party:P-R3-002",
+      "quote": "affiliation: wholly owned subsidiary of Ostrander Metals Corp.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ostrander Metals Corp.",
+      "owned": "Calvoak Point Ventures LLC",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "party:P-R3-003",
+      "quote": "affiliation: wholly owned subsidiary of Ostrander Metals Corp.",
+      "origin": "model"
+    },
+    {
+      "owner": "Cindervale Analytics, Inc.",
+      "owned": "Orrane Brook Capital LLC",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "party:P-R3-004",
+      "quote": "affiliation: wholly owned subsidiary of Cindervale Analytics, Inc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Ostrander Metals Corp.",
+      "owned": "Loroak Harbour Investments Ltd",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "party:P-R3-005",
+      "quote": "affiliation: wholly owned subsidiary of Ostrander Metals Corp.",
+      "origin": "model"
+    },
+    {
+      "owner": "Tessaline Orbital, Inc.",
+      "owned": "Garrard Point Group plc",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "party:P-R3-006",
+      "quote": "affiliation: wholly owned subsidiary of Tessaline Orbital, Inc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Holine Vale Growth Fund II, L.P.",
+      "owned": "Wendory Lea Trading Ltd",
+      "kind": "control",
+      "pct": null,
+      "src": "party:P-R3-007",
+      "quote": "affiliation: member of the Holine Vale Growth Fund II, L.P. group of companies",
+      "origin": "model"
+    },
+    {
+      "owner": "Nevent Ridge Trading Ltd",
+      "owned": "Brennista Fold Growth Fund II, L.P.",
+      "kind": "control",
+      "pct": null,
+      "src": "party:P-R3-008",
+      "quote": "affiliation: member of the Nevent Ridge Trading Ltd group of companies",
+      "origin": "model"
+    },
+    {
+      "owner": "Wendury Mere Holdings, Inc.",
+      "owned": "Wendavon Marsh Capital LLC",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "party:P-R3-009",
+      "quote": "affiliation: wholly owned subsidiary of Wendury Mere Holdings, Inc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Lorard Cross Partners LP",
+      "owned": "Yarrury Stone Ventures LLC",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "party:P-R3-010",
+      "quote": "affiliation: wholly owned subsidiary of Lorard Cross Partners LP",
+      "origin": "model"
+    },
+    {
+      "owner": "Jorick Vale Capital LLC",
+      "owned": "Zellenna Fold Partners LP",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "party:P-R3-011",
+      "quote": "affiliation: wholly owned subsidiary of Jorick Vale Capital LLC",
+      "origin": "model"
+    },
+    {
+      "owner": "Istick Cross Partners LP",
+      "owned": "Quarury Brook Equity Partners LLC",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "party:P-R3-012",
+      "quote": "affiliation: wholly owned subsidiary of Istick Cross Partners LP",
+      "origin": "model"
+    },
+    {
+      "owner": "Brennolm Hollow Group plc",
+      "owned": "Pellolm Gate Growth Fund II, L.P.",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "party:P-R3-013",
+      "quote": "affiliation: wholly owned subsidiary of Brennolm Hollow Group plc",
+      "origin": "model"
+    },
+    {
+      "owner": "Fenury Vale Capital LLC",
+      "owned": "Falolm Harbour Holdings, Inc.",
+      "kind": "control",
+      "pct": null,
+      "src": "party:P-R3-014",
+      "quote": "affiliation: member of the Fenury Vale Capital LLC group of companies",
+      "origin": "model"
+    },
+    {
+      "owner": "Pellavon Fold Investments Ltd",
+      "owned": "Jorury Harbour Equity Partners LLC",
+      "kind": "control",
+      "pct": null,
+      "src": "party:P-R3-015",
+      "quote": "affiliation: member of the Pellavon Fold Investments Ltd group of companies",
+      "origin": "model"
+    },
+    {
+      "owner": "Calvith Crest Partners LP",
+      "owned": "Corard Ridge Holdings, Inc.",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "party:P-R3-016",
+      "quote": "affiliation: wholly owned subsidiary of Calvith Crest Partners LP",
+      "origin": "model"
+    },
+    {
+      "owner": "Marrith Gate Capital LLC",
+      "owned": "Kestolm Harbour Trading Ltd",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "party:P-R3-017",
+      "quote": "affiliation: wholly owned subsidiary of Marrith Gate Capital LLC",
+      "origin": "model"
+    },
+    {
+      "owner": "Dalsarra Crest Capital LLC",
+      "owned": "Bramessa Field Capital LLC",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "party:P-R3-018",
+      "quote": "affiliation: wholly owned subsidiary of Dalsarra Crest Capital LLC",
+      "origin": "model"
+    },
+    {
+      "owner": "Elmane Hollow Equity Partners LLC",
+      "owned": "Pelleld Point Growth Fund II, L.P.",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "party:P-R3-019",
+      "quote": "affiliation: wholly owned subsidiary of Elmane Hollow Equity Partners LLC",
+      "origin": "model"
+    },
+    {
+      "owner": "Pellarra Vale Partners LP",
+      "owned": "Kestane Mere Growth Fund II, L.P.",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "party:P-R3-020",
+      "quote": "affiliation: wholly owned subsidiary of Pellarra Vale Partners LP",
+      "origin": "model"
+    },
+    {
+      "owner": "Lorarra Harbour Growth Fund II, L.P.",
+      "owned": "Pellick Lea Trading Ltd",
+      "kind": "control",
+      "pct": null,
+      "src": "party:P-R3-021",
+      "quote": "affiliation: member of the Lorarra Harbour Growth Fund II, L.P. group of companies",
+      "origin": "model"
+    },
+    {
+      "owner": "Pellavon Stone Equity Partners LLC",
+      "owned": "Holane Point Investments Ltd",
+      "kind": "control",
+      "pct": null,
+      "src": "party:P-R3-022",
+      "quote": "affiliation: member of the Pellavon Stone Equity Partners LLC group of companies",
+      "origin": "model"
+    },
+    {
+      "owner": "Kestine Harbour Partners LP",
+      "owned": "Grevow Fold Growth Fund II, L.P.",
+      "kind": "control",
+      "pct": null,
+      "src": "party:P-R3-023",
+      "quote": "affiliation: member of the Kestine Harbour Partners LP group of companies",
+      "origin": "model"
+    },
+    {
+      "owner": "Ashow Fold Trading Ltd",
+      "owned": "Nevent Brook Group plc",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "party:P-R3-024",
+      "quote": "affiliation: wholly owned subsidiary of Ashow Fold Trading Ltd",
+      "origin": "model"
+    },
+    {
+      "owner": "Elmick Marsh Group plc",
+      "owned": "Selessa Lea Equity Partners LLC",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "party:P-R3-025",
+      "quote": "affiliation: wholly owned subsidiary of Elmick Marsh Group plc",
+      "origin": "model"
+    },
+    {
+      "owner": "Zellory Marsh Investments Ltd",
+      "owned": "Ulvard Vale Trading Ltd",
+      "kind": "control",
+      "pct": null,
+      "src": "party:P-R3-026",
+      "quote": "affiliation: member of the Zellory Marsh Investments Ltd group of companies",
+      "origin": "model"
+    },
+    {
+      "owner": "Istury Lea Holdings, Inc.",
+      "owned": "Pellenna Mere Partners LP",
+      "kind": "control",
+      "pct": null,
+      "src": "party:P-R3-043",
+      "quote": "affiliation: member of the Istury Lea Holdings, Inc. group of companies",
+      "origin": "model"
+    },
+    {
+      "owner": "Marrard Ridge Group plc",
+      "owned": "Corent Harbour Holdings, Inc.",
+      "kind": "control",
+      "pct": null,
+      "src": "party:P-R3-044",
+      "quote": "affiliation: member of the Marrard Ridge Group plc group of companies",
+      "origin": "model"
+    },
+    {
+      "owner": "Nevith Gate Growth Fund II, L.P.",
+      "owned": "Corane Fold Investments Ltd",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "party:P-R3-045",
+      "quote": "affiliation: wholly owned subsidiary of Nevith Gate Growth Fund II, L.P.",
+      "origin": "model"
+    },
+    {
+      "owner": "Bramoak Mere Group plc",
+      "owned": "Tarressa Mere Ventures LLC",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "party:P-R3-046",
+      "quote": "affiliation: wholly owned subsidiary of Bramoak Mere Group plc",
+      "origin": "model"
+    },
+    {
+      "owner": "Ulvith Lea Partners LP",
+      "owned": "Brenneld Gate Growth Fund II, L.P.",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "party:P-R3-047",
+      "quote": "affiliation: wholly owned subsidiary of Ulvith Lea Partners LP",
+      "origin": "model"
+    },
+    {
+      "owner": "Tarrenna Reach Equity Partners LLC",
+      "owned": "Elmessa Reach Capital LLC",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "party:P-R3-048",
+      "quote": "affiliation: wholly owned subsidiary of Tarrenna Reach Equity Partners LLC",
+      "origin": "model"
+    },
+    {
+      "owner": "Ravane Field Equity Partners LLC",
+      "owned": "Yarrine Lea Trading Ltd",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "party:P-R3-049",
+      "quote": "affiliation: wholly owned subsidiary of Ravane Field Equity Partners LLC",
+      "origin": "model"
+    },
+    {
+      "owner": "Yarrick Harbour Growth Fund II, L.P.",
+      "owned": "Grevory Marsh Holdings, Inc.",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "party:P-R3-050",
+      "quote": "affiliation: wholly owned subsidiary of Yarrick Harbour Growth Fund II, L.P.",
+      "origin": "model"
+    },
+    {
+      "owner": "Tarreth Harbour Equity Partners LLC",
+      "owned": "Wendista Brook Holdings, Inc.",
+      "kind": "control",
+      "pct": null,
+      "src": "party:P-R3-051",
+      "quote": "affiliation: member of the Tarreth Harbour Equity Partners LLC group of companies",
+      "origin": "model"
+    },
+    {
+      "owner": "Quarolm Stone Equity Partners LLC",
+      "owned": "Pelleth Crest Growth Fund II, L.P.",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "party:P-R3-052",
+      "quote": "affiliation: wholly owned subsidiary of Quarolm Stone Equity Partners LLC",
+      "origin": "model"
+    },
+    {
+      "owner": "Ashith Lea Equity Partners LLC",
+      "owned": "Holoak Brook Investments Ltd",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "party:P-R3-053",
+      "quote": "affiliation: wholly owned subsidiary of Ashith Lea Equity Partners LLC",
+      "origin": "model"
+    },
+    {
+      "owner": "Ashow Fold Equity Partners LLC",
+      "owned": "Elmolm Harbour Investments Ltd",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "party:P-R3-054",
+      "quote": "affiliation: wholly owned subsidiary of Ashow Fold Equity Partners LLC",
+      "origin": "model"
+    },
+    {
+      "owner": "Kestard Vale Equity Partners LLC",
+      "owned": "Tessaline Marsh Capital LLC",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "party:P-R3-055",
+      "quote": "affiliation: wholly owned subsidiary of Kestard Vale Equity Partners LLC",
+      "origin": "model"
+    },
+    {
+      "owner": "Kesteth Harbour Investments Ltd",
+      "owned": "Tessaline Crest Trading Ltd",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "party:P-R3-056",
+      "quote": "affiliation: wholly owned subsidiary of Kesteth Harbour Investments Ltd",
+      "origin": "model"
+    },
+    {
+      "owner": "Elmury Crest Group plc",
+      "owned": "Ostrander Crest Capital LLC",
+      "kind": "control",
+      "pct": null,
+      "src": "party:P-R3-057",
+      "quote": "affiliation: member of the Elmury Crest Group plc group of companies",
+      "origin": "model"
+    },
+    {
+      "owner": "Kestory Hollow Capital LLC",
+      "owned": "Cindervale Field Investments Ltd",
+      "kind": "control",
+      "pct": null,
+      "src": "party:P-R3-058",
+      "quote": "affiliation: member of the Kestory Hollow Capital LLC group of companies",
+      "origin": "model"
+    },
+    {
+      "owner": "Coravon Brook Partners LP",
+      "owned": "Tessaline Point Ventures LLC",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "party:P-R3-059",
+      "quote": "affiliation: wholly owned subsidiary of Coravon Brook Partners LP",
+      "origin": "model"
+    },
+    {
+      "owner": "Zellessa Mere Ventures LLC",
+      "owned": "Tessaline Mere Growth Fund II, L.P.",
+      "kind": "control",
+      "pct": null,
+      "src": "party:P-R3-060",
+      "quote": "affiliation: member of the Zellessa Mere Ventures LLC group of companies",
+      "origin": "model"
+    },
+    {
+      "owner": "Ulvick Cross Capital LLC",
+      "owned": "Zellow Marsh Capital LLC",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "party:P-R3-061",
+      "quote": "affiliation: wholly owned subsidiary of Ulvick Cross Capital LLC",
+      "origin": "model"
+    },
+    {
+      "owner": "Dalsavon Reach Equity Partners LLC",
+      "owned": "Istenna Stone Holdings, Inc.",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "party:P-R3-062",
+      "quote": "affiliation: wholly owned subsidiary of Dalsavon Reach Equity Partners LLC",
+      "origin": "model"
+    },
+    {
+      "owner": "Zelleth Marsh Group plc",
+      "owned": "Dalseld Lea Capital LLC",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "party:P-R3-063",
+      "quote": "affiliation: wholly owned subsidiary of Zelleth Marsh Group plc",
+      "origin": "model"
+    },
+    {
+      "owner": "Seleth Point Equity Partners LLC",
+      "owned": "Quaravon Hollow Partners LP",
+      "kind": "control",
+      "pct": null,
+      "src": "party:P-R3-064",
+      "quote": "affiliation: member of the Seleth Point Equity Partners LLC group of companies",
+      "origin": "model"
+    },
+    {
+      "owner": "Yarrine Point Equity Partners LLC",
+      "owned": "Calvenna Fold Investments Ltd",
+      "kind": "control",
+      "pct": null,
+      "src": "party:P-R3-065",
+      "quote": "affiliation: member of the Yarrine Point Equity Partners LLC group of companies",
+      "origin": "model"
+    },
+    {
+      "owner": "Wendolm Harbour Group plc",
+      "owned": "Falane Lea Growth Fund II, L.P.",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "party:P-R3-066",
+      "quote": "affiliation: wholly owned subsidiary of Wendolm Harbour Group plc",
+      "origin": "model"
+    },
+    {
+      "owner": "Elmury Field Equity Partners LLC",
+      "owned": "Yarrent Hollow Investments Ltd",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "party:P-R3-073",
+      "quote": "affiliation: wholly owned subsidiary of Elmury Field Equity Partners LLC",
+      "origin": "model"
+    },
+    {
+      "owner": "Bramick Field Trading Ltd",
+      "owned": "Quareth Vale Trading Ltd",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "party:P-R3-074",
+      "quote": "affiliation: wholly owned subsidiary of Bramick Field Trading Ltd",
+      "origin": "model"
+    },
+    {
+      "owner": "Elmenna Ridge Trading Ltd",
+      "owned": "Grevard Lea Capital LLC",
+      "kind": "control",
+      "pct": null,
+      "src": "party:P-R3-075",
+      "quote": "affiliation: member of the Elmenna Ridge Trading Ltd group of companies",
+      "origin": "model"
+    },
+    {
+      "owner": "Dunmeld Harbour Holdings, Inc.",
+      "owned": "Fenow Hollow Partners LP",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "party:P-R3-076",
+      "quote": "affiliation: wholly owned subsidiary of Dunmeld Harbour Holdings, Inc.",
+      "origin": "model"
+    },
+    {
+      "owner": "Bramine Point Growth Fund II, L.P.",
+      "owned": "Brennenna Lea Group plc",
+      "kind": "control",
+      "pct": null,
+      "src": "party:P-R3-077",
+      "quote": "affiliation: member of the Bramine Point Growth Fund II, L.P. group of companies",
+      "origin": "model"
+    },
+    {
+      "owner": "Grevury Marsh Capital LLC",
+      "owned": "Jorith Reach Group plc",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "party:P-R3-078",
+      "quote": "affiliation: wholly owned subsidiary of Grevury Marsh Capital LLC",
+      "origin": "model"
+    },
+    {
+      "owner": "Jorent Mere Capital LLC",
+      "owned": "Tarrane Mere Investments Ltd",
+      "kind": "control",
+      "pct": null,
+      "src": "party:P-R3-080",
+      "quote": "affiliation: member of the Jorent Mere Capital LLC group of companies",
+      "origin": "model"
+    },
+    {
+      "owner": "Jorent Mere Capital LLC",
+      "owned": "Varrard Stone Group plc",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "party:P-R3-083",
+      "quote": "affiliation: wholly owned subsidiary of Jorent Mere Capital LLC",
+      "origin": "model"
+    },
+    {
+      "owner": "Quarick Stone Investments Ltd",
+      "owned": "Falista Crest Capital LLC",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "party:P-R3-085",
+      "quote": "affiliation: wholly owned subsidiary of Quarick Stone Investments Ltd",
+      "origin": "model"
+    },
+    {
+      "owner": "Holeth Hollow Investments Ltd",
+      "owned": "Bramine Stone Equity Partners LLC",
+      "kind": "control",
+      "pct": null,
+      "src": "party:P-R3-086",
+      "quote": "affiliation: member of the Holeth Hollow Investments Ltd group of companies",
+      "origin": "model"
+    },
+    {
+      "owner": "Elmine Marsh Ventures LLC",
+      "owned": "Garrory Lea Growth Fund II, L.P.",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "party:P-R3-087",
+      "quote": "affiliation: wholly owned subsidiary of Elmine Marsh Ventures LLC",
+      "origin": "model"
+    },
+    {
+      "owner": "Ulvane Cross Investments Ltd",
+      "owned": "Yarravon Reach Growth Fund II, L.P.",
+      "kind": "wholly",
+      "pct": 100,
+      "src": "party:P-R3-088",
+      "quote": "affiliation: wholly owned subsidiary of Ulvane Cross Investments Ltd",
+      "origin": "model"
+    },
+    {
+      "owner": "Quarenna Cross Capital LLC",
+      "owned": "Garrory Hollow Ventures LLC",
+      "kind": "control",
+      "pct": null,
+      "src": "party:P-R3-089",
+      "quote": "affiliation: member of the Quarenna Cross Capital LLC group of companies",
+      "origin": "model"
+    },
+    {
+      "owner": "Pellavon Vale Investments Ltd",
+      "owned": "Dunmolm Field Group plc",
+      "kind": "control",
+      "pct": null,
+      "src": "party:P-R3-090",
+      "quote": "affiliation: member of the Pellavon Vale Investments Ltd group of companies",
+      "origin": "model"
+    }
+  ]
+}
