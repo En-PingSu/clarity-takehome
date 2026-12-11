@@ -1,67 +1,30 @@
 /**
  * Round 3, scoring the decision run on the slice (docs/evaluation/graph-round3-prereg.md, "Measures"):
- * the shared verifier's quote check on every evidence item and citation, the METRICS.md measures,
- * the false-clear rate, cost and latency, and exact two-sided McNemar tests between arms.
+ * the scorer in scripts/graph3/score.ts (evidence and citations bound to each decision's own prompt,
+ * quote-checked; the rule checked; quote-only, see there), the METRICS.md measures, the false-clear
+ * rate, cost and latency, and exact two-sided McNemar tests between arms, Holm-adjusted across the
+ * two registered comparisons.
+ *
+ * Writes $R3_DIR/rescore-<split>.json. It never overwrites the archived decisions-<split>.json, which
+ * the original scorer wrote before these checks were added.
  *
  *   R3_DIR=... npx tsx scripts/graph3/analyze.ts [--split test]
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { quoteProblems } from "../../src/findings/evidence.js";
 import { parseArgs } from "../lib/common.js";
-import type { Case, Fixture } from "./fixture.js";
-import { Sources } from "./lib.js";
-
-type Ev = { source_id?: string; quote?: string };
-type Cit = { doc_id?: string; section?: string; quote?: string };
-type Decision = { verdict?: string; rule?: string; evidence?: Ev[]; citations?: Cit[] } | null;
-interface Row { case_id: string; kind: string; split: string; arm: string; decision: Decision; calls: number; nudged: boolean; usd: number; ms: number }
+import type { Fixture } from "./fixture.js";
+import { Scorer, VOTING_UNIT_POSITIVES, holm, mcnemar, validatePairs, type Row } from "./score.js";
 
 const { flags } = parseArgs();
 const split = String(flags.split ?? "test");
 const dir = process.env.R3_DIR!;
 const fx = JSON.parse(readFileSync(join(dir, "fixture.json"), "utf8")) as Fixture;
-const src = new Sources(fx);
+const scorer = new Scorer(fx);
+const caseOf = scorer.caseOf;
 const rows = readFileSync(join(dir, "decisions.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as Row).filter((r) => r.split === split);
-const caseOf = new Map(fx.cases.map((c) => [c.case_id, c]));
-
-function evidenceText(c: Case, sid: string): string | null {
-  const id = sid.trim().replace(/^\[|\]$/g, "").replace(/\s+section\s+/, "#");
-  const pol = /^policy:(ISS-\d+)(?:#([\d.]+))?$/.exec(id);
-  if (pol) {
-    if (pol[1] !== c.issuer_id) return null;
-    return pol[2] ? src.text(`policy:${pol[1]}#${pol[2]}`) : src.world.data.policies.find((p) => p.issuer_id === pol[1])!.sections.map((s) => s.text).join("\n");
-  }
-  if (/^rule:FIRM-KYC(#3\.1)?$/.test(id)) return src.text("rule:FIRM-KYC#3.1");
-  if (id.startsWith("org:") || id.startsWith("list:")) return src.text(id);
-  if (id === c.deal_id || id === c.party_id) return src.text(id);
-  return null; // another deal's or party's record, or unknown: out of scope
-}
-function citationOk(c: Case, x: Cit): { ok: boolean; key: string } {
-  const doc = String(x.doc_id ?? "").trim();
-  const sec = String(x.section ?? "").replace(/^section\s+/i, "").trim();
-  const key = `${doc}#${sec}`;
-  let text: string | null = null;
-  if (doc === `policy:${c.issuer_id}`) text = src.text(`policy:${c.issuer_id}#${sec}`);
-  else if (doc === "rule:FIRM-KYC" && sec === "3.1") text = src.text("rule:FIRM-KYC#3.1");
-  return { ok: text !== null && quoteProblems(text, String(x.quote ?? "")).length === 0, key };
-}
-function judge(r: Row) {
-  const c = caseOf.get(r.case_id)!;
-  const d = r.decision;
-  const flagged = d?.verdict === "issue";
-  const ev = Array.isArray(d?.evidence) ? d!.evidence! : [];
-  const evOk = ev.length > 0 && ev.every((e) => { const t = evidenceText(c, String(e.source_id ?? "")); return t !== null && quoteProblems(t, String(e.quote ?? "")).length === 0; })
-    && ev.some((e) => /^(org:|list:|party:)/.test(String(e.source_id ?? "").trim()));
-  const cits = (Array.isArray(d?.citations) ? d!.citations! : []).map((x) => citationOk(c, x));
-  const gold = c.rule === "6.2" ? `policy:${c.issuer_id}#6.2` : c.rule === "3.1" ? "rule:FIRM-KYC#3.1" : null;
-  const goldCits = cits.filter((x) => x.ok && x.key === gold).length;
-  const citsOk = cits.every((x) => x.ok);
-  const matched = flagged && c.truth === "issue" && evOk && citsOk && goldCits >= 1 && cits.length - goldCits <= goldCits;
-  const falseFlag = flagged && !matched;
-  const correct = c.truth === "issue" ? matched : !flagged;
-  return { c, flagged, evOk, citsOk, cits, goldCits, matched, falseFlag, correct, falseClear: c.truth === "issue" && !flagged, noDecision: d === null };
-}
+const judge = (r: Row) => scorer.judge(r);
+validatePairs(rows, split === "test" ? fx.cases.filter((c) => c.split === "test").map((c) => c.case_id) : undefined);
 
 const arms = [...new Set(rows.map((r) => r.arm))];
 const pct = (a: number[], p: number) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.floor((p / 100) * s.length))] : 0; };
@@ -86,6 +49,7 @@ for (const a of arms) {
     false_alarms_per_clean: Number((clean.filter((j) => j.flagged).length / clean.length).toFixed(4)),
     false_clear: `${pos.filter((j) => j.falseClear).length} of ${pos.length}`,
     evidence_validity: `${flags.filter((j) => j.evOk).length} of ${flags.length}`,
+    rule_on_flags: `${flags.filter((j) => j.ruleOk).length} of ${flags.length}`,
     citation_accuracy: `${pos.filter((j) => j.flagged && j.goldCits >= 1).length} of ${pos.length}`,
     citation_precision: "",
     no_decision: js.filter((j) => j.noDecision).length, nudged: rs.filter((r) => r.nudged).length,
@@ -98,18 +62,6 @@ for (const a of arms) {
   const goldAll = flags.reduce((x, j) => x + j.goldCits, 0);
   (summary[a] as Record<string, unknown>).citation_precision = `${goldAll} of ${allCits.length}`;
 }
-/** Exact two-sided McNemar: b = only A right, c = only B right. */
-function mcnemar(a: boolean[], b: boolean[]) {
-  let onlyA = 0, onlyB = 0;
-  a.forEach((x, i) => { if (x && !b[i]) onlyA++; if (!x && b[i]) onlyB++; });
-  const n = onlyA + onlyB;
-  const k = Math.min(onlyA, onlyB);
-  let p = 0;
-  let coef = 1;
-  for (let i = 0; i <= k; i++) { if (i > 0) coef = (coef * (n - i + 1)) / i; p += coef; }
-  p = Math.min(1, (2 * p) / 2 ** n);
-  return { only_first: onlyA, only_second: onlyB, p: n ? Number(p.toFixed(4)) : 1 };
-}
 const ids = [...new Set(rows.map((r) => r.case_id))].sort();
 const vec = (a: string, f: (j: ReturnType<typeof judge>) => boolean) => ids.map((id) => { const j = byArm[a]?.find((x) => x.c.case_id === id); return j ? f(j) : false; });
 const pairs: [string, string][] = [["graph", "base"], ["graph", "bm25"], ["graph-llm", "base"], ["graph-llm", "bm25"], ["graph-llm", "bm25-llmk"], ["graph-llm", "graph"], ["bm25", "base"]];
@@ -117,7 +69,23 @@ const tests = Object.fromEntries(pairs.filter(([x, y]) => byArm[x] && byArm[y]).
   correctness: mcnemar(vec(x, (j) => j.correct), vec(y, (j) => j.correct)),
   false_clear_on_positives: mcnemar(ids.filter((id) => caseOf.get(id)!.truth === "issue").map((id) => !byArm[x].find((j) => j.c.case_id === id)!.falseClear), ids.filter((id) => caseOf.get(id)!.truth === "issue").map((id) => !byArm[y].find((j) => j.c.case_id === id)!.falseClear)),
 }]));
+// Holm across the two registered comparisons (correctness, graph against base and against bm25).
+const registered = ["graph vs base", "graph vs bm25"].filter((k) => k in tests);
+const adjusted = holm(registered.map((k) => (tests[k] as { correctness: { p: number } }).correctness.p));
+const holmOut = Object.fromEntries(registered.map((k, i) => [k, { p_holm: adjusted[i], p_holm_sci: adjusted[i].toExponential(4) }]));
+// Post hoc sensitivity: false clears with the voting-unit positives left out (score.ts, VOTING_UNIT_POSITIVES).
+const kept = (j: ReturnType<typeof judge>) => j.c.truth === "issue" && !VOTING_UNIT_POSITIVES.includes(j.c.case_id);
+const sensitivity = {
+  note: "post hoc: positives whose deciding holding is in voting units left out",
+  excluded: VOTING_UNIT_POSITIVES.filter((id) => caseOf.get(id)?.split === split),
+  false_clear: Object.fromEntries(arms.map((a) => { const ks = byArm[a].filter(kept); return [a, `${ks.filter((j) => j.falseClear).length} of ${ks.length}`]; })),
+  excluded_flagged: Object.fromEntries(arms.map((a) => [a, `${byArm[a].filter((j) => VOTING_UNIT_POSITIVES.includes(j.c.case_id) && j.flagged).length} of ${byArm[a].filter((j) => VOTING_UNIT_POSITIVES.includes(j.c.case_id)).length}`])),
+};
 const wrong = Object.fromEntries(arms.map((a) => [a, byArm[a].filter((j) => !j.correct).map((j) => `${j.c.case_id} ${j.c.kind}${j.c.truth === "issue" ? (j.flagged ? (j.evOk ? (j.citsOk ? " flagged, citation off" : " flagged, bad citation") : " flagged, bad evidence") : " cleared") : " flagged"}`)]));
-const out = { schema: "clarity-graph-r3-decisions/v1", split, summary, mcnemar: tests, wrong };
-writeFileSync(join(dir, `decisions-${split}.json`), `${JSON.stringify(out, null, 2)}\n`);
+const out = {
+  schema: "clarity-graph-r3-rescore/v1", split,
+  checks: "evidence and citations from the decision's own prompt units, quote-checked; the rule must be the case's; quote-only: the evidence is not checked to establish the deciding relationship",
+  summary, mcnemar: tests, holm: holmOut, sensitivity_voting_units: sensitivity, wrong,
+};
+writeFileSync(join(dir, `rescore-${split}.json`), `${JSON.stringify(out, null, 2)}\n`);
 console.log(JSON.stringify(out, null, 1));

@@ -1,6 +1,15 @@
 /**
  * Round 3, retrieval only ($0): every frozen variant on dev and test, plus the code-only
- * detector and the frozen-world census. Writes $R3_DIR/retrieval.json.
+ * detector and the frozen-world census. Writes $R3_DIR/retrieval.json, or retrieval-rerun.json when
+ * retrieval.json is already there (the archived result is never overwritten).
+ *
+ * The oracle checks surface form only: every gold and clearing unit exists, and every true holding's
+ * owned record has a line naming both organizations. It does not check that the line states the
+ * holding's percentage, direction or kind, nor that the gold units decide the case.
+ *
+ * Timing: each case's context is built 20 times; ms_p50 and ms_p95 per case are over those 20. The
+ * split summary's ms_p50 is the median of the per-case p50s, and its ms_p95 the p95 of the per-case
+ * p95s, not the p95 of all requests pooled.
  *
  *   R3_DIR=/path/outside/repo npx tsx scripts/graph3/retrieval.ts [--llm-edges]
  */
@@ -74,8 +83,10 @@ for (const split of ["dev", "test"]) {
 const g = R.graph;
 const out = {
   schema: "clarity-graph-r3-retrieval/v1", oracle_problems: oracle,
+  oracle_scope: "surface form: units exist; each true holding's owned record names both organizations on one line",
+  timing_note: "summary ms_p50: median of per-case p50s; summary ms_p95: p95 of per-case p95s (20 builds per case)",
   extractor: { code_edges: ce.edges.length, quote_rejected: ce.rejected, unparsed_lines: ce.unparsed, resolved_edges: g.edges.length, unresolved: g.dropped, ...(R.graphLlm ? { llm_edges_resolved: R.graphLlm.edges.length, llm_unresolved: R.graphLlm.dropped } : {}) },
   summary, rows,
 };
-writeFileSync(join(dir, "retrieval.json"), `${JSON.stringify(out, null, 2)}\n`);
+writeFileSync(join(dir, existsSync(join(dir, "retrieval.json")) ? "retrieval-rerun.json" : "retrieval.json"), `${JSON.stringify(out, null, 2)}\n`);
 console.log(JSON.stringify({ oracle_problems: oracle.length, extractor: out.extractor, summary }, null, 1));

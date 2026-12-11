@@ -4,6 +4,12 @@
  * quote. Code keeps an edge only if the quote passes the shared verifier's quoteProblems against
  * that record and both organisations resolve to registry names. Writes $R3_DIR/llm-edges.json.
  *
+ * Those are the only checks: a kept edge's quote is real, but its endpoints, direction, percentage,
+ * date and kind are the model's reading and are not checked against the quote. "Kept" means it
+ * passed these checks, not that the edge is semantically right. The aggregation (lib.ts) also does
+ * not deduplicate two reports of one stake. Before any live use, check the edge fields against the
+ * source and deduplicate holdings first.
+ *
  *   R3_DIR=... CLARITY_ENV_FILE=/path/anthropic.env npx tsx scripts/graph3/edges-llm.ts
  */
 import { readFileSync, writeFileSync } from "node:fs";
