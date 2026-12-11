@@ -575,7 +575,7 @@ Over 5 draws of the 63 questions:
 - An escalation rate of 1.4% (4 of 290; 0 or 1 a draw).
 - 6 of 25 handoffs on the disputed questions: C08 ROFR 5 of 5, C02 ROFR 1 of 5.
 
-The pre-registered reading is "mixed". The third answer costs little on settled questions, and every handoff names a real scope question. Three of the four escalations are on E04 ROFR, where the model asks whether an issuance is a "sale or transfer". That is the same question the settled key reports apart on C02, so the key is uneven there. B and both keys are unchanged.
+The pre-registered reading is "mixed". The third answer costs little on settled questions, and every handoff names either a "sale or transfer" scope question or, once (C13 ROFR), a conflict in the text between two deadlines. Three of the four escalations are on E04 ROFR, where the model asks whether an issuance is a "sale or transfer". That is the same question the settled key reports apart on C02, so the key is uneven there. B and both keys are unchanged.
 
 ## Known limitations of the report scripts
 

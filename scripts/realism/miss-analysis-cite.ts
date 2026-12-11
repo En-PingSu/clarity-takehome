@@ -20,8 +20,9 @@
  *   CLARITY_REALISM_DIR=<data> CLARITY_ENV_FILE=<anthropic env> ROUND_CAP_USD=9.5 \
  *     npx tsx scripts/realism/miss-analysis-cite.ts --arms C0,D1 --draws 3 [--half tune|test] [--only qid,..] [--tag main] [--out miss-analysis]
  *
- * --out names the folder under eval/realism the run file is written to (default miss-analysis; the
- * "needs a person" round writes to needs-person).
+ * --out names the folder under eval/realism the run file is written to: miss-analysis by default, and
+ * needs-person by default for a run with the NP arm, which is refused in miss-analysis (runTarget in
+ * needs-person-lib.ts), so it cannot overwrite the C0 baseline there.
  */
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -41,6 +42,7 @@ import { apiKeyFromEnvFile } from "../lib/env-file.js";
 import type { Question } from "./build-real-rules.js";
 import { realismDir } from "./lib.js";
 import { contextualHeadings } from "./miss-analysis-lib.js";
+import { partialName, promptVersion, runTarget } from "./needs-person-lib.js";
 import { CapReached, ROUND_CAP_USD, guard, ledgerSpend, loadCorpus, rawCitationCount, record, reserveRound, scoreOutcome } from "./retrieval-round-lib.js";
 
 const { flags } = parseArgs();
@@ -49,10 +51,10 @@ if (!apiKey) { console.error("needs CLARITY_ENV_FILE naming a file with ANTHROPI
 const client = new Anthropic({ apiKey });
 const { questions: allQ, world, search, halfOf, policies } = await loadCorpus();
 type Arm = "C0" | "D1" | "X2" | "NP";
-const ARMS = (typeof flags.arms === "string" ? flags.arms.split(",") : ["C0", "D1"]) as Arm[];
-if (ARMS.some((a) => !["C0", "D1", "X2", "NP"].includes(a))) { console.error("--arms takes C0, D1, X2 and NP"); process.exit(2); }
-const OUT_NAME = typeof flags.out === "string" ? flags.out : "miss-analysis";
-if (!/^[a-z0-9-]+$/.test(OUT_NAME)) { console.error("--out is a folder name under eval/realism"); process.exit(2); }
+let target: { arms: string[]; out: string };
+try { target = runTarget(flags.arms, flags.out); } catch (e) { console.error((e as Error).message); process.exit(2); }
+const ARMS = target.arms as Arm[];
+const OUT_NAME = target.out;
 const DRAWS = typeof flags.draws === "string" ? Number(flags.draws) : 1;
 if (!Number.isInteger(DRAWS) || DRAWS < 1 || DRAWS > 5) { console.error("--draws must be 1 to 5"); process.exit(2); }
 const tag = typeof flags.tag === "string" ? flags.tag : "run";
@@ -289,7 +291,7 @@ async function runArm(q: Question, arm: Arm, draw: number): Promise<Record<strin
 // ---- run ----------------------------------------------------------------------------------------
 const OUT = join(REPO_ROOT, "eval/realism", OUT_NAME);
 mkdirSync(OUT, { recursive: true });
-const partial = join(realismDir(), OUT_NAME === "miss-analysis" ? `cite-${tag}.partial.json` : `cite-${OUT_NAME}-${tag}.partial.json`);
+const partial = join(realismDir(), partialName(OUT_NAME, tag));
 const results: Record<string, unknown>[] = flags.resume && existsSync(partial) ? JSON.parse(readFileSync(partial, "utf8")) : [];
 const done = new Set(results.map((r) => `${r.qid}/${r.arm}/${r.draw}`));
 const startSpend = ledgerSpend();
@@ -317,7 +319,7 @@ outer: for (const q of questions) {
   }
 }
 await shared.settle();
-const out = { schema: "clarity-miss-analysis-cite/v1", tag, git_sha: gitSha(), model: B_MODEL, effort: "medium", prompt_version: { C0: "rr-v2", D1: "rr-v2 with the citation rule replaced (D1_RULE)", X2: "rr-v2, contextual-heading index", NP: "rr-v2 with NP_RULE added and the needs_person tool" }, d1_rule: D1_RULE, ...(ARMS.includes("NP") ? { np_rule: NP_RULE } : {}), arms: ARMS, draws: DRAWS, half, stopped_before: stoppedBefore,
+const out = { schema: "clarity-miss-analysis-cite/v1", tag, git_sha: gitSha(), model: B_MODEL, effort: "medium", prompt_version: promptVersion(ARMS), d1_rule: D1_RULE, ...(ARMS.includes("NP") ? { np_rule: NP_RULE } : {}), arms: ARMS, draws: DRAWS, half, stopped_before: stoppedBefore,
   spend_usd_this_invocation: Math.round((ledgerSpend() - startSpend) * 1e4) / 1e4, total_spend_usd: Math.round(ledgerSpend() * 1e4) / 1e4, results };
 const file = join(OUT, `cite-${tag}${stoppedBefore ? ".stopped" : ""}.json`);
 writeFileSync(file, `${JSON.stringify(out, null, 1)}\n`);

@@ -73,7 +73,7 @@ Per draw, NP averages 52.0 strict, against C0's 52.7, with an escalation rate of
   - "None" stayed at 25 of 25.
   - Strict fell by 0.7 a draw against the recorded C0 draws, which is within C0's own spread of 52 to 53. Three of the four escalations fall on one question.
   - "Flag everything" did not happen, and it could not have won: it would score 5 of 63 (unit-tested on the settled key).
-- **The model hands off where the question turns on "sale or transfer", and nowhere else.**
+- **The model hands off on two kinds of question: a "sale or transfer" scope question (9 of the 10 handoffs) and a conflict in the text (C13, 1).**
   - Every handoff reason names the scope question the readers disputed, or the exact inconsistency a reader flagged:
     - C08's licence versus transfer;
     - C02's joint-venture proposal;
@@ -82,7 +82,7 @@ Per draw, NP averages 52.0 strict, against C0's 52.7, with an escalation rate of
   - Every handoff is on a question whose scope or text a reader, or the key itself, treats as open (for E04, see the next point).
   - The model never handed off C01 ROFR, C03 change of control or C05 assignment. On C01 and C05 its "none" is the answer both readers give as worded: they are disputed only against the committed CUAD label.
   - Counting either `needs_person` or the answer both readers give as correct on the disputed questions (descriptive, not pre-registered), NP scores 16 of 25 (C08 5, C02 1, C01 5, C05 5) and C0 6 of 15 (C01 3, C05 3).
-  - Only C03, where the readers disagree, is wrong under any reading. The model says "none" there, which is the audit's reading.
+  - On C03, where the readers disagree, the model's "none" matches the audit's reading and not the second reader's (a merger's effect on registration, 12.6/p11), nor the committed label. It is not wrong under every reading: it is one side of the dispute, which is why C03 is reported apart. Counting it too would give NP 21 of 25 and C0 9 of 15.
 - **E04 is a finding about the settled key, not about the model.**
   - Both readers settled E04 ROFR as a positive on 4.1, a first-offer right on new issuances.
   - The key reports C02 apart for the same reason the model gives on E04: whether an issuance or a proposal is a "sale or transfer". `realism.md` says C02 and C08 "turn in the same way on whether an issuance, a joint-venture proposal or a licence is a 'sale or transfer'".

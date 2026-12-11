@@ -88,3 +88,34 @@ export function summarizeNp(records: NpRecord[], key: SettledRow[]): NpSummary {
     all_strict: { pass: gradedStrict.pass + disp.pass, of: key.length },
   };
 }
+
+// ---- the citation runner's options for the NP arm (scripts/realism/miss-analysis-cite.ts) ---------
+
+const ARM_NAMES = ["C0", "D1", "X2", "NP"];
+/** The miss analysis's folder: its cite-main.json is the recorded C0 baseline the NP report compares against. */
+export const MISS_ANALYSIS_OUT = "miss-analysis";
+export const NP_OUT = "needs-person";
+
+/**
+ * The runner's arms and output folder under eval/realism. A run with the NP arm writes to needs-person by
+ * default and is refused in the miss analysis's folder, so it can never overwrite the recorded C0 baseline;
+ * any other run keeps the miss analysis's folder as its default.
+ */
+export function runTarget(armsFlag: string | true | undefined, outFlag: string | true | undefined): { arms: string[]; out: string } {
+  const arms = typeof armsFlag === "string" ? armsFlag.split(",") : ["C0", "D1"];
+  if (!arms.length || arms.some((a) => !ARM_NAMES.includes(a))) throw new Error(`--arms takes ${ARM_NAMES.join(", ")}`);
+  const np = arms.includes("NP");
+  const out = typeof outFlag === "string" ? outFlag : np ? NP_OUT : MISS_ANALYSIS_OUT;
+  if (!/^[a-z0-9-]+$/.test(out)) throw new Error("--out is a folder name under eval/realism");
+  if (np && out === MISS_ANALYSIS_OUT) throw new Error(`the NP arm never writes to eval/realism/${MISS_ANALYSIS_OUT}, whose cite-main.json is the recorded C0 baseline; use --out ${NP_OUT}`);
+  return { arms, out };
+}
+
+/** The resume file's name: the miss analysis's own name in its folder, and the folder in the name elsewhere. */
+export const partialName = (out: string, tag: string) => (out === MISS_ANALYSIS_OUT ? `cite-${tag}.partial.json` : `cite-${out}-${tag}.partial.json`);
+
+/** The run file's prompt_version: the miss analysis's format, byte for byte, unless the run has the NP arm. */
+export function promptVersion(arms: string[]): Record<string, string> {
+  const base = { C0: "rr-v2", D1: "rr-v2 with the citation rule replaced (D1_RULE)", X2: "rr-v2, contextual-heading index" };
+  return arms.includes("NP") ? { ...base, NP: "rr-v2 with NP_RULE added and the needs_person tool" } : base;
+}

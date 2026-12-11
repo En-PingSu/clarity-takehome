@@ -6,7 +6,9 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { SETTLED_KEY_PATH } from "../scripts/realism/build-settled-key.js";
-import { gradeNp, summarizeNp, type NpRecord } from "../scripts/realism/needs-person-lib.js";
+import { gradeNp, partialName, promptVersion, runTarget, summarizeNp, type NpRecord } from "../scripts/realism/needs-person-lib.js";
+import { REALISM_REPO_DIR } from "../scripts/realism/lib.js";
+import { join } from "node:path";
 import type { SettledRow } from "../scripts/realism/settled-key-lib.js";
 
 const row = (qid: string, grade: SettledRow["grade"], o: Partial<SettledRow> = {}): SettledRow =>
@@ -76,5 +78,31 @@ describe("summarizeNp", () => {
     expect(s.graded_strict).toEqual({ pass: 0, of: 58 });
     expect(s.escalations).toMatchObject({ positives: 53, none: 5, all: 58, of: 58, rate: 1 });
     expect(s.all_strict).toEqual({ pass: 5, of: 63 });
+  });
+});
+
+describe("the citation runner's NP options (runTarget, partialName, promptVersion)", () => {
+  it("never lets an NP run write into the miss analysis's folder, whose cite-main.json is the C0 baseline", () => {
+    expect(runTarget("NP", undefined)).toEqual({ arms: ["NP"], out: "needs-person" });
+    expect(runTarget("C0,NP", undefined).out).toBe("needs-person");
+    expect(() => runTarget("NP", "miss-analysis")).toThrow(/never writes to eval\/realism\/miss-analysis/);
+    expect(() => runTarget("C0,NP", "miss-analysis")).toThrow(/C0 baseline/);
+    expect(runTarget("NP", "np-rerun").out).toBe("np-rerun");
+  });
+  it("keeps the miss analysis's defaults for runs without NP, and refuses unknown arms or folder names", () => {
+    expect(runTarget(undefined, undefined)).toEqual({ arms: ["C0", "D1"], out: "miss-analysis" });
+    expect(runTarget("C0,D1", undefined).out).toBe("miss-analysis");
+    expect(() => runTarget("C0,Z9", undefined)).toThrow(/--arms/);
+    expect(() => runTarget("NP", "../miss-analysis")).toThrow(/folder name/);
+  });
+  it("keeps the miss analysis's resume file name and separates every other folder's", () => {
+    expect(partialName("miss-analysis", "main")).toBe("cite-main.partial.json");
+    expect(partialName("needs-person", "main")).toBe("cite-needs-person-main.partial.json");
+  });
+  it("writes a non-NP run's prompt_version exactly as the recorded miss-analysis run file has it", () => {
+    const recorded = JSON.parse(readFileSync(join(REALISM_REPO_DIR, "miss-analysis", "cite-main.json"), "utf8")) as { prompt_version: Record<string, string> };
+    expect(promptVersion(["C0", "D1"])).toEqual(recorded.prompt_version);
+    expect(Object.keys(promptVersion(["C0", "D1"]))).toEqual(Object.keys(recorded.prompt_version));
+    expect(promptVersion(["NP"])).toEqual({ ...recorded.prompt_version, NP: "rr-v2 with NP_RULE added and the needs_person tool" });
   });
 });
