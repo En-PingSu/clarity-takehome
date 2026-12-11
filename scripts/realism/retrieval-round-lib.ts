@@ -58,6 +58,23 @@ export async function reserveRound(label: string, capFlag?: string | true): Prom
   const shared = await reserveShared(label, ROUND_CAP_USD - start, capFlag);
   return { settle: () => shared.settle(ledgerSpend() - start) };
 }
+/**
+ * Scores one citation-step record. Strict found-and-cited needs an answer with `found: true`, a faithful
+ * citation of a labelled section, and on-label citations not outnumbered by the others. A correct "none"
+ * needs an explicit valid negative answer: `found: false` and no citation. No answer, or an answer whose
+ * `found` is not a boolean, is never credited. Both citation runners and both report scripts use it, so
+ * the archived records are re-scored by the reports under the same rule.
+ */
+export function scoreOutcome(r: { positive: boolean; answered: boolean; found: boolean | null; citations: number; correct: number }): { strict_found: boolean; outcome: string } {
+  if (!r.answered) return { strict_found: false, outcome: "no_answer" };
+  if (r.found !== true && r.found !== false) return { strict_found: false, outcome: "malformed" };
+  if (r.positive) {
+    if (!r.found) return { strict_found: false, outcome: "missed" };
+    const strict = r.correct > 0 && r.correct >= r.citations - r.correct;
+    return { strict_found: strict, outcome: r.correct > 0 ? "found_and_cited" : "cited_wrong_clause" };
+  }
+  return { strict_found: false, outcome: !r.found && r.citations === 0 ? "correct_none" : "false_positive" };
+}
 export function record(entry: { step: string; model: string; usage: ApiUsage; ms: number; [k: string]: unknown }): number {
   const cost = costUsd(entry.model, normalizeUsage(entry.usage));
   if (!Number.isFinite(cost)) throw new Error(`cost of a ${entry.model} call is ${cost}`);

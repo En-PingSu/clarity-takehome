@@ -25,7 +25,7 @@ import { apiKeyFromEnvFile } from "../lib/env-file.js";
 import type { Question } from "./build-real-rules.js";
 import { realismDir } from "./lib.js";
 import { order as pointwiseOrder, setClient as setPointwiseClient } from "./retrieval-round-pointwise-lib.js";
-import { CapReached, OUT_DIR, ROUND_CAP_USD, Reranker, guard, ledgerSpend, loadCorpus, record, reserveRound, wholePolicyHits } from "./retrieval-round-lib.js";
+import { CapReached, OUT_DIR, ROUND_CAP_USD, Reranker, guard, ledgerSpend, loadCorpus, record, reserveRound, scoreOutcome, wholePolicyHits } from "./retrieval-round-lib.js";
 
 const { flags } = parseArgs();
 const apiKey = apiKeyFromEnvFile(process.env.CLARITY_ENV_FILE);
@@ -108,9 +108,12 @@ function scoreCitations(q: Question, a: Answer | null) {
 async function runArm(q: Question, arm: Arm): Promise<Record<string, unknown>> {
   const t0 = performance.now();
   let rerankUsd = 0, rerankCalls = 0, rerankFills = 0;
+  // Whether the first message's ranking came from the retrieval pass's cache (A2, P2); null for C0 and A1.
+  let firstCached: boolean | null = null;
   const rerankHits = async (query: string, limit: number): Promise<ClauseHit[]> => {
     const r = await reranker.rerank(q.issuer_id, q.question, query, limit, { qid: q.qid, arm });
     rerankUsd += r.usd; rerankCalls += r.cached ? 0 : 1; rerankFills += r.filled;
+    firstCached ??= r.cached;
     return r.hits;
   };
   // Post-hoc P2: the pointwise reranker over BM25's top 30 (cached judgements cost nothing).
@@ -120,6 +123,7 @@ async function runArm(q: Question, arm: Arm): Promise<Record<string, unknown>> {
     const ids = (await pointwiseOrder(search, q.issuer_id, q.question, query, { qid: q.qid, arm }, "p2-cite")).slice(0, Math.max(1, Math.min(8, limit)));
     const spent = ledgerSpend() - before;
     rerankUsd += spent; if (spent > 0) rerankCalls++;
+    firstCached ??= spent === 0;
     void t;
     const pool = await search.bm25(q.issuer_id, query, 30);
     return ids.map((id) => pool.find((h) => h.section === id)!).filter(Boolean);
@@ -201,18 +205,17 @@ async function runArm(q: Question, arm: Arm): Promise<Record<string, unknown>> {
   const correct = cits.filter((c) => c.faithful && c.correct).length;
   return {
     qid: q.qid, arm, half: halfOf(q.qid), source: q.source, kind: q.kind, positive, answered: Boolean(answer), found: answer?.found ?? null, turns, searches,
-    ms: Math.round(performance.now() - t0), usd: Math.round((sonnetUsd + rerankUsd) * 1e6) / 1e6, sonnet_usd: Math.round(sonnetUsd * 1e6) / 1e6, rerank_usd: Math.round(rerankUsd * 1e6) / 1e6, rerank_calls: rerankCalls, rerank_fills: rerankFills,
+    ms: Math.round(performance.now() - t0), usd: Math.round((sonnetUsd + rerankUsd) * 1e6) / 1e6, sonnet_usd: Math.round(sonnetUsd * 1e6) / 1e6, rerank_usd: Math.round(rerankUsd * 1e6) / 1e6, rerank_calls: rerankCalls, rerank_fills: rerankFills, first_rerank_cached: firstCached,
     tokens: { input_uncached: inTok, cache_read: cacheRead, cache_write: cacheWrite, output: outTok }, first_message_chars: firstChars,
     first_shown: arm === "A1" ? ["(all)"] : preHits.map((h) => h.section), first_shown_hit: positive ? preHits.some((h) => q.expected.includes(h.section)) : null,
     citations: cits.length, faithful: cits.filter((c) => c.faithful).length, correct,
     false_citations: positive ? cits.filter((c) => !c.faithful).length : cits.length,
     off_label: positive ? cits.filter((c) => c.faithful && !c.correct).length : 0,
     off_label_sections: cits.filter((c) => c.faithful && !c.correct).map((c) => c.section),
-    strict_found: positive && correct > 0 && correct >= cits.length - correct,
     none_check: noneCheck ? { ...noneCheck, label_shown: [...noneCheck.searched, ...noneCheck.definitions].some((x) => q.expected.includes(x)), answer_after: answer ? (answer.found && listOf(answer).length ? "cited" : "none") : "no answer" } : null,
     retried, first_pass_false_citations: positive ? first.filter((c) => !c.faithful).length : first.length,
     cited_sections: cits.map((c) => c.section), unfaithful: cits.filter((c) => !c.faithful).map(({ section, why, quote }) => ({ section, why, quote })), expected_sections: q.expected, summary: answer?.summary ?? null,
-    outcome: positive ? (correct > 0 ? "found_and_cited" : answer?.found ? "cited_wrong_clause" : "missed") : (answer?.found || cits.length ? "false_positive" : "correct_none"),
+    ...scoreOutcome({ positive, answered: Boolean(answer), found: answer?.found ?? null, citations: cits.length, correct }),
   };
 }
 

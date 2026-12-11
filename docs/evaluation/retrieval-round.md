@@ -48,8 +48,9 @@ What the whole-policy arm (A1) shows, and what it does not:
   1. Retrieval only: `scripts/realism/retrieval-round-retrieval.ts` → `retrieval.json`; `scripts/realism/retrieval-round-pointwise.ts` → `pointwise-retrieval.json`.
   2. Smoke: 2 tune questions × 3 arms, for plumbing only ($0.11, records discarded).
   3. Citation run: all 63 questions × C0, A1 and A2 (`scripts/realism/retrieval-round.ts` → `cite.json`). Questions ran grouped by agreement, with the three arms back to back in a rotating order.
-  4. P2 citation pass (`--arms P2 --tag p2` → `cite-p2.json`), paired with the same C0 records.
-  5. Measures and tests: `scripts/realism/retrieval-round-report.ts` → `summary.json`, with no model calls.
+  4. P2 citation pass (`--arms P2 --tag p2` → `cite-p2.json` in the round's data folder), paired with the same C0 records.
+  5. Copy the round ledger and the P2 records into the repo: `cp <round data>/ledger.jsonl <round data>/cite-p2.json eval/realism/retrieval-round/`. Both are committed; the report reads them from there.
+  6. Measures and tests: `scripts/realism/retrieval-round-report.ts` → `summary.json`, with no model calls.
 - **Reproduce.** `CLARITY_REALISM_DIR=<round data> CLARITY_ENV_FILE=<anthropic env> npx tsx scripts/realism/<script>.ts`. The round's data folder (corpus copy, rerank and judgement caches, logs) stays outside the repo; its caches make reruns of steps 1 and 4 free. The scripts now also reserve in the shared spend ledger (`scripts/lib/spend-ledger.ts`) before their first model call. The archived run predates that ledger.
 
 ## 3. Results
@@ -62,7 +63,7 @@ What the whole-policy arm (A1) shows, and what it does not:
 | A2 Haiku listwise | 45 / **52** / 55 | 26 | 26 | **105** / 109, **336** / 345 |
 | A2b MiniLM cross-encoder | 34 / 51 / 51 | 26 | 25 | not run |
 | P2 Haiku pointwise *(post hoc)* | 47 / **52** / 56 | 25 | 27 | 109 / 109, 344 / 345 |
-| A1 whole policy | 58 / 58 / 58 by construction | | | all |
+| A1 whole policy | not a retrieval result: every section is shown, so the label is always in the prompt (full coverage by construction) | | | all, by construction |
 
 - Exact McNemar on hit@3 against BM25, all 58: A2 4 wins and 2 losses (p = 0.69), A2b 2 and 1 (p = 1), P2 3 and 1 (p = 0.63). Test half: A2 1–1, A2b 0–1, P2 1–0, all p = 1.
 - BM25's top 20 holds the label for 56 of 58. The two it never reaches are change-of-control questions (C03 and C11).
@@ -152,10 +153,16 @@ These did not change the archived counts, which reproduce from the records. They
 
 1. **Malformed answers.** `scripts/realism/retrieval-round.ts` marks a rejected answer as `retried` and then keeps reading the same response's tool blocks. A later answer in that response can be accepted without the model seeing the rejection, even when its shape is invalid. That is how `REAL-C06-rofr`/A1 was recorded as `answered: true`, `found: null`, `retried: true`, with no citation and one model turn (`cite.json`). The miss analysis's harness (`scripts/realism/miss-analysis-cite.ts`) fixes this: one answer per response, the payload's shape validated, and a new model turn after a rejection. Reuse that harness rather than this one. This round's script is left as it ran.
 2. **Audit trail.** The records keep section ids and verifier flags but drop the text of faithful quotes and the cited document ids. Quote excerpts survive only for unfaithful citations, so accepted quotes cannot be re-verified from the repo.
-3. **Counting.** The strict rule counts citation instances, including repeat citations of one section. As a sensitivity only, counting each section once gives C0/A1/A2/P2 52/46/52/52. The per-question outcome string in `summary.json` falls back to `found_and_cited` when strict credit failed, so read `strict_found`, not the string.
-4. **Spend fields.** `summary.json`'s `spend` carries an intermediate $5.9533. The final ledger total is $7.126 (section 8). The main run and the P2 probe overlapped, so `cite.json`'s `spend_usd_this_invocation` includes $0.5164 of P2 probe calls logged before the main run finished.
+3. **Counting.** The strict rule counts citation instances, including repeat citations of one section. As a sensitivity only, counting each section once gives C0/A1/A2/P2 52/46/52/52.
+4. **Spend fields.** `cite.json`'s `round_spend_usd` is an intermediate $5.9533, read before the P2 pass finished, and its `spend_usd_this_invocation` includes $0.5164 of P2 probe calls that overlapped the main run. The final ledger total is $7.126 (section 8).
 5. **Guard concurrency.** The guard checks one call's estimate against completed calls. P2's eight parallel calls, or two runners at once, can pass the same balance before any result is recorded, and a stop can leave a partial triple. The archived run finished below the cap with complete triples. Reserve a batch's spend before dispatch if the guard is reused.
-6. **P2's judgement output.** The ranking uses the grade and ignores the separate yes/no. 36 cached judgements have no usable yes/no, and some disagree with their grade: grade 3 with "no" for C01 assignment section 11.8, grade 0 with "yes" for C04 ROFR section 6.10/p3. P2 also pulls 30 candidates against A2's 20 and ran later than A2. None of P2's top three real hits needed a label BM25 ranked 21st to 30th, but the comparison does not separate ranking method from pool depth and run timing.
+6. **Fixed in the scripts, with no change to any reported number** (`summary.json` was regenerated from the same records):
+   - *Scoring.* The runners counted an unanswered negative as a correct "none", and gave strict credit to `found: false` with a labelled citation. One rule (`scoreOutcome` in `retrieval-round-lib.ts`) now needs `found: true` for strict credit and an explicit `found: false` with no citation for a correct "none"; both runners use it, and the report re-scores every archived record with it. One outcome label changed (C06 ROFR/A1, "missed" to "malformed"); no count, test or verdict moved.
+   - *Cost add-back.* The report adds each A2 and P2 question's cached first-message ranking cost from the retrieval pass. It now does so only when that ranking came from the cache: a record says so itself (`first_rerank_cached`, written by the runner from now on), and an archived record counts as cached only when the retrieval-pass calls for its question were logged before its first citation call. All 63 A2 and 58 P2 records qualified, so the costs are unchanged.
+   - *The panel fallback.* The registered "keep for the panel" verdict needs a gain on all 58, no loss on test, and only condition 1 or 5 failing. The report had ignored conditions 3 and 4. Both arms are "drop" either way.
+   - *Per-question results.* `summary.json`'s `per_question` now gives each arm's `right`, `strict_found` and outcome. The old string read `found_and_cited` when a labelled citation was outnumbered.
+   - *Spend.* `summary.json`'s `round_spend_usd` is now the ledger total, $7.126 (it carried cite.json's $5.9533).
+7. **P2's judgement output.** The ranking uses the grade and ignores the separate yes/no. 36 cached judgements have no usable yes/no, and some disagree with their grade: grade 3 with "no" for C01 assignment section 11.8, grade 0 with "yes" for C04 ROFR section 6.10/p3. P2 also pulls 30 candidates against A2's 20 and ran later than A2. None of P2's top three real hits needed a label BM25 ranked 21st to 30th, but the comparison does not separate ranking method from pool depth and run timing.
 
 ## 6. Arm 3, production embeddings: what it would need
 

@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { MAX_CHARS, htmlToText, overlapping, segment } from "../scripts/realism/segment.js";
 import { rng, seedOf } from "../scripts/realism/lib.js";
 import { parseCap } from "../scripts/realism/spend.js";
+import { scoreOutcome } from "../scripts/realism/retrieval-round-lib.js";
 
 const body = (n: number) => `Text of clause ${n}. `.repeat(12);
 
@@ -94,5 +95,27 @@ describe("realism spend cap (CLARITY_REALISM_CAP_USD)", () => {
     expect(parseCap("8")).toBe(8);
     expect(parseCap("0.5")).toBe(0.5);
     for (const bad of ["8usd", "$8", "", "  ", "0", "-1", "NaN", "Infinity"]) expect(() => parseCap(bad), bad).toThrow(/CLARITY_REALISM_CAP_USD/);
+  });
+});
+
+describe("scoreOutcome (the retrieval round's and the miss analysis's citation scoring)", () => {
+  const rec = (o: Partial<Parameters<typeof scoreOutcome>[0]>) => scoreOutcome({ positive: true, answered: true, found: true, citations: 1, correct: 1, ...o });
+  it("credits a positive only with found: true and on-label citations not outnumbered", () => {
+    expect(rec({})).toEqual({ strict_found: true, outcome: "found_and_cited" });
+    expect(rec({ citations: 3, correct: 1 })).toEqual({ strict_found: false, outcome: "found_and_cited" });
+    expect(rec({ found: false })).toEqual({ strict_found: false, outcome: "missed" });
+    expect(rec({ correct: 0 })).toEqual({ strict_found: false, outcome: "cited_wrong_clause" });
+  });
+  it("needs an explicit valid negative answer for a correct none", () => {
+    const neg = (o: Partial<Parameters<typeof scoreOutcome>[0]>) => rec({ positive: false, found: false, citations: 0, correct: 0, ...o });
+    expect(neg({}).outcome).toBe("correct_none");
+    expect(neg({ answered: false, found: null }).outcome).toBe("no_answer");
+    expect(neg({ found: null }).outcome).toBe("malformed");
+    expect(neg({ citations: 1 }).outcome).toBe("false_positive");
+    expect(neg({ found: true }).outcome).toBe("false_positive");
+  });
+  it("never credits a malformed or missing answer on a positive", () => {
+    expect(rec({ found: null })).toEqual({ strict_found: false, outcome: "malformed" });
+    expect(rec({ answered: false })).toEqual({ strict_found: false, outcome: "no_answer" });
   });
 });

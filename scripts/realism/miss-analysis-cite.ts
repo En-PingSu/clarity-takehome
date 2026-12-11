@@ -35,7 +35,7 @@ import { apiKeyFromEnvFile } from "../lib/env-file.js";
 import type { Question } from "./build-real-rules.js";
 import { realismDir } from "./lib.js";
 import { contextualHeadings } from "./miss-analysis-lib.js";
-import { CapReached, ROUND_CAP_USD, guard, ledgerSpend, loadCorpus, record, reserveRound } from "./retrieval-round-lib.js";
+import { CapReached, ROUND_CAP_USD, guard, ledgerSpend, loadCorpus, record, reserveRound, scoreOutcome } from "./retrieval-round-lib.js";
 
 const { flags } = parseArgs();
 const apiKey = apiKeyFromEnvFile(process.env.CLARITY_ENV_FILE);
@@ -218,11 +218,10 @@ async function runArm(q: Question, arm: Arm, draw: number): Promise<Record<strin
     false_citations: positive ? cits.filter((c) => !c.faithful).length : cits.length,
     off_label: positive ? cits.filter((c) => c.faithful && !c.correct).length : 0,
     off_label_sections: cits.filter((c) => c.faithful && !c.correct).map((c) => c.section),
-    strict_found: positive && correct > 0 && correct >= cits.length - correct,
     none_check: noneCheck ? { ...noneCheck, label_shown: [...noneCheck.searched, ...noneCheck.definitions].some((x) => q.expected.includes(x)), answer_after: answer ? (answer.found && listOf(answer).length ? "cited" : "none") : "no answer" } : null,
     retried, refused_extra_answers: refusedExtra, first_pass_false_citations: positive ? first.filter((c) => !c.faithful).length : first.length,
     cited: cits, expected_sections: q.expected, summary: answer?.summary ?? null,
-    outcome: positive ? (correct > 0 ? "found_and_cited" : answer?.found ? "cited_wrong_clause" : "missed") : (answer?.found || cits.length ? "false_positive" : "correct_none"),
+    ...scoreOutcome({ positive, answered: Boolean(answer), found: answer?.found ?? null, citations: cits.length, correct }),
   };
 }
 

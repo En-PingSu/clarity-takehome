@@ -192,11 +192,11 @@ Condition 5 still passes, and the verdict is unchanged. But the records do not s
 
 ## 4. Known gaps in the round's harness
 
-The main run had no stopped or unanswered records, so none of these changed its counts.
-- **Complete pairs are not enforced offline.** The run can write a stopped file, but `miss-analysis-report.ts` neither reads it nor rejects incomplete pairs, as the registered stopping rule requires.
-- **An unanswered negative counts as a correct "none"** in this harness and the retrieval round's. A correct "none" should need an explicit valid negative answer.
+The main run had no stopped or unanswered records, so none of these changed its counts. Two are now fixed in the scripts; `summary-main.json` was regenerated from the same records and no number moved.
+- **Complete pairs (fixed).** `miss-analysis-report.ts` now refuses a run that stopped (a `.stopped.json` file or `stopped_before` set) and a run missing any question, arm or draw, as the registered stopping rule requires. Before, it read whatever records were there.
+- **Explicit negatives (fixed).** Both citation harnesses counted an unanswered negative as a correct "none", and gave strict credit to `found: false` with a labelled citation. Both now use one rule (`scoreOutcome` in `retrieval-round-lib.ts`): strict credit needs `found: true`, and a correct "none" needs `found: false` and no citation. The report re-scores the archived records with it; no outcome in the main run changed.
 - **Provenance.** One extra tune smoke call (`REAL-C14-assignment`) is in the spend but not in the registered sequence. The development artifact records a dirty working tree, and its exact contents cannot be verified. The next run's manifest should freeze file hashes and the exact invocation.
-- **The period checker's gaps** (section 3.2).
+- **The period checker's gaps** (section 3.2), kept as registered and stated in the script's header. A fix is not small: it needs the initial exercise period keyed apart from later windows, day units kept apart, and support limited to cited text.
 
 ## 5. Recommendations
 
@@ -204,7 +204,7 @@ The main run had no stopped or unanswered records, so none of these changed its 
 2. **Have an independent adjudicator grade the whole frozen question set**, passes and negatives included, from the agreement text, with a rubric fixed before they see B's answers, previous scores or the proposed section ids. Add a "scope-disputed" outcome. Keep strict citation results beside separately adjudicated answer content. Until then, 55/56 and every other alternate score here are sensitivities.
 3. **Report more than one number:** strict and clause-level scores over at least 3 draws, with the rotating band named. A single draw moves by one or two questions.
 4. **Build a held-out set before tuning B against real agreements again:** unused CUAD contracts on the same three categories, ACORD's change-of-control queries for retrieval, and EDGAR shareholder agreements labelled blind. Fix its split and decision rules first, and analyse by agreement.
-5. **Evaluation fixes before reuse:** the period checker (section 3.2), complete-pair filtering and explicit negatives (section 4), and a defined target form for E03.
+5. **Evaluation fixes before reuse:** the period checker (section 3.2) and a defined target form for E03. Complete-pair checking and explicit negatives are now in the scripts (section 4).
 6. **Retrieval ideas for a held-out test only:** a second search worded as the consequence (terminate, consent, purchase) when B answers "none", and splitting sections at the agreement's own inline clause headings, with labels remapped. Each changes retrieval for every agreement, so each needs the synthetic check and the held-out set.
 7. **Not pursued:** clause-type synonym expansion (stage s3 cost two questions), contextual headings (null on its endpoints), the API citation feature (B has 0 false citations in C0).
 

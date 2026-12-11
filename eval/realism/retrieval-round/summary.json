@@ -1,6 +1,14 @@
 {
- "schema": "clarity-retrieval-round-summary/v1",
- "round_spend_usd": 5.9533,
+ "schema": "clarity-retrieval-round-summary/v2",
+ "round_spend_usd": 7.126,
+ "ledger_calls": 3661,
+ "rescored": [
+  "REAL-C06-rofr/A1: missed -> malformed"
+ ],
+ "first_message_cost_added_back": {
+  "A2": 63,
+  "P2": 58
+ },
  "summary": {
   "C0": {
    "all": {
@@ -578,693 +586,1953 @@
    "half": "tune",
    "kind": "rofr",
    "positive": true,
-   "C0": "missed",
-   "A1": "missed",
-   "A2": "missed",
-   "SR-none": "missed",
-   "P2": "missed"
+   "C0": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "missed"
+   },
+   "A1": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "missed"
+   },
+   "A2": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "missed"
+   },
+   "SR-none": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "missed"
+   },
+   "P2": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "missed"
+   }
   },
   {
    "qid": "REAL-C01-assignment",
    "half": "tune",
    "kind": "assignment",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-C01-change_of_control",
    "half": "tune",
    "kind": "change_of_control",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-C02-rofr",
    "half": "tune",
    "kind": "rofr",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-C02-assignment",
    "half": "tune",
    "kind": "assignment",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-C03-rofr",
    "half": "tune",
    "kind": "rofr",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-C03-assignment",
    "half": "tune",
    "kind": "assignment",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-C03-change_of_control",
    "half": "tune",
    "kind": "change_of_control",
    "positive": true,
-   "C0": "missed",
-   "A1": "missed",
-   "A2": "missed",
-   "SR-none": "missed",
-   "P2": "missed"
+   "C0": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "missed"
+   },
+   "A1": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "missed"
+   },
+   "A2": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "missed"
+   },
+   "SR-none": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "missed"
+   },
+   "P2": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "missed"
+   }
   },
   {
    "qid": "REAL-C04-rofr",
    "half": "tune",
    "kind": "rofr",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-C04-assignment",
    "half": "tune",
    "kind": "assignment",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-C05-rofr",
    "half": "tune",
    "kind": "rofr",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-C05-assignment",
    "half": "tune",
    "kind": "assignment",
    "positive": true,
-   "C0": "missed",
-   "A1": "missed",
-   "A2": "missed",
-   "SR-none": "missed",
-   "P2": "missed"
+   "C0": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "missed"
+   },
+   "A1": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "missed"
+   },
+   "A2": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "missed"
+   },
+   "SR-none": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "missed"
+   },
+   "P2": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "missed"
+   }
   },
   {
    "qid": "REAL-C05-change_of_control",
    "half": "tune",
    "kind": "change_of_control",
    "positive": true,
-   "C0": "found_and_cited",
-   "A1": "found_and_cited",
-   "A2": "right",
-   "SR-none": "found_and_cited",
-   "P2": "right"
+   "C0": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-C06-rofr",
    "half": "tune",
    "kind": "rofr",
    "positive": true,
-   "C0": "right",
-   "A1": "missed",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "malformed"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-C06-assignment",
    "half": "tune",
    "kind": "assignment",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-C06-change_of_control",
    "half": "tune",
    "kind": "change_of_control",
    "positive": true,
-   "C0": "right",
-   "A1": "found_and_cited",
-   "A2": "found_and_cited",
-   "SR-none": "right",
-   "P2": "found_and_cited"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-C07-rofr",
    "half": "test",
    "kind": "rofr",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-C07-assignment",
    "half": "test",
    "kind": "assignment",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-C07-change_of_control",
    "half": "test",
    "kind": "change_of_control",
    "positive": true,
-   "C0": "cited_wrong_clause",
-   "A1": "found_and_cited",
-   "A2": "cited_wrong_clause",
-   "SR-none": "cited_wrong_clause",
-   "P2": "cited_wrong_clause"
+   "C0": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "cited_wrong_clause"
+   },
+   "A1": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "cited_wrong_clause"
+   },
+   "SR-none": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "cited_wrong_clause"
+   },
+   "P2": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "cited_wrong_clause"
+   }
   },
   {
    "qid": "REAL-C08-rofr",
    "half": "test",
    "kind": "rofr",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-C08-assignment",
    "half": "test",
    "kind": "assignment",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-C08-change_of_control",
    "half": "test",
    "kind": "change_of_control",
    "positive": true,
-   "C0": "right",
-   "A1": "found_and_cited",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-C09-rofr",
    "half": "test",
    "kind": "rofr",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-C10-rofr",
    "half": "test",
    "kind": "rofr",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-C10-assignment",
    "half": "test",
    "kind": "assignment",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-C10-change_of_control",
    "half": "test",
    "kind": "change_of_control",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-C11-rofr",
    "half": "tune",
    "kind": "rofr",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-C11-assignment",
    "half": "tune",
    "kind": "assignment",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-C11-change_of_control",
    "half": "tune",
    "kind": "change_of_control",
    "positive": true,
-   "C0": "cited_wrong_clause",
-   "A1": "cited_wrong_clause",
-   "A2": "cited_wrong_clause",
-   "SR-none": "cited_wrong_clause",
-   "P2": "cited_wrong_clause"
+   "C0": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "cited_wrong_clause"
+   },
+   "A1": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "cited_wrong_clause"
+   },
+   "A2": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "cited_wrong_clause"
+   },
+   "SR-none": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "cited_wrong_clause"
+   },
+   "P2": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "cited_wrong_clause"
+   }
   },
   {
    "qid": "REAL-C12-rofr",
    "half": "test",
    "kind": "rofr",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-C12-assignment",
    "half": "test",
    "kind": "assignment",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-C12-change_of_control",
    "half": "test",
    "kind": "change_of_control",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-C13-rofr",
    "half": "test",
    "kind": "rofr",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-C13-assignment",
    "half": "test",
    "kind": "assignment",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-C14-rofr",
    "half": "tune",
    "kind": "rofr",
    "positive": false,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   }
   },
   {
    "qid": "REAL-C14-assignment",
    "half": "tune",
    "kind": "assignment",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-C15-rofr",
    "half": "test",
    "kind": "rofr",
    "positive": false,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   }
   },
   {
    "qid": "REAL-C15-assignment",
    "half": "test",
    "kind": "assignment",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-C15-change_of_control",
    "half": "test",
    "kind": "change_of_control",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-C16-rofr",
    "half": "tune",
    "kind": "rofr",
    "positive": false,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   }
   },
   {
    "qid": "REAL-C16-assignment",
    "half": "tune",
    "kind": "assignment",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-C17-rofr",
    "half": "test",
    "kind": "rofr",
    "positive": false,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   }
   },
   {
    "qid": "REAL-C17-assignment",
    "half": "test",
    "kind": "assignment",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-C18-rofr",
    "half": "test",
    "kind": "rofr",
    "positive": false,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   }
   },
   {
    "qid": "REAL-C18-assignment",
    "half": "test",
    "kind": "assignment",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-E01-rofr",
    "half": "tune",
    "kind": "rofr",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-E01-cosale",
    "half": "tune",
    "kind": "cosale",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-E02-rofr",
    "half": "test",
    "kind": "rofr",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-E02-cosale",
    "half": "test",
    "kind": "cosale",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-E03-rofr",
    "half": "tune",
    "kind": "rofr",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "cited_wrong_clause",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "cited_wrong_clause"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-E04-rofr",
    "half": "tune",
    "kind": "rofr",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-E04-cosale",
    "half": "tune",
    "kind": "cosale",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-E05-rofr",
    "half": "tune",
    "kind": "rofr",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-E05-cosale",
    "half": "tune",
    "kind": "cosale",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-E06-rofr",
    "half": "test",
    "kind": "rofr",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-E06-cosale",
    "half": "test",
    "kind": "cosale",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-E07-rofr",
    "half": "test",
    "kind": "rofr",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-E07-cosale",
    "half": "test",
    "kind": "cosale",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-E09-rofr",
    "half": "tune",
    "kind": "rofr",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-E10-rofr",
    "half": "test",
    "kind": "rofr",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-E11-rofr",
    "half": "test",
    "kind": "rofr",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-E12-rofr",
    "half": "test",
    "kind": "rofr",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   },
   {
    "qid": "REAL-E13-rofr",
    "half": "tune",
    "kind": "rofr",
    "positive": true,
-   "C0": "right",
-   "A1": "right",
-   "A2": "right",
-   "SR-none": "right",
-   "P2": "right"
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
   }
  ]
 }

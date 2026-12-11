@@ -3,25 +3,40 @@
  * No model calls. Reads eval/realism/miss-analysis/cite-<tag>.json and the corpus, writes
  * eval/realism/miss-analysis/summary-<tag>.json and prints the tables.
  *
+ * Every record is re-scored with scoreOutcome (retrieval-round-lib.ts): strict credit needs
+ * `found: true`, and a correct "none" needs an explicit valid negative answer. The report refuses a run
+ * that stopped (a cite-<tag>.stopped.json file, or stopped_before set) and a run that lacks any
+ * question/arm/draw record, as the pre-registered stopping rule requires complete pairs.
+ *
+ * Known gap, kept as registered: the period check (periodOk) passes an answer when each period it
+ * states appears somewhere in the labelled or cited text. It credits an answer that omits the initial
+ * exercise period but states a later window (Pretzel Time, REAL-C06-rofr), treats business, calendar
+ * and unqualified days alike, accepts uncited label text, and does not parse "one hundred and eighty-
+ * (180-) days". docs/evaluation/miss-analysis.md, section 3.2, gives the corrected counts.
+ *
  *   CLARITY_REALISM_DIR=<data> npx tsx scripts/realism/miss-analysis-report.ts [--tag main] [--control C0] [--arm D1]
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { REPO_ROOT } from "../../src/world/load-node.js";
 import { parseArgs } from "../lib/common.js";
-import { loadCorpus, mcnemarExact, quantile } from "./retrieval-round-lib.js";
+import { loadCorpus, mcnemarExact, quantile, scoreOutcome } from "./retrieval-round-lib.js";
 
 const { flags } = parseArgs();
 const tag = typeof flags.tag === "string" ? flags.tag : "main";
 const CONTROL = typeof flags.control === "string" ? flags.control : "C0";
 const ARM = typeof flags.arm === "string" ? flags.arm : "D1";
 const DIR = join(REPO_ROOT, "eval/realism/miss-analysis");
-const run = JSON.parse(readFileSync(join(DIR, `cite-${tag}.json`), "utf8")) as { results: Rec[]; draws: number };
-const { questions, world } = await loadCorpus();
+const run = JSON.parse(readFileSync(join(DIR, `cite-${tag}.json`), "utf8")) as { results: Rec[]; draws: number; arms: string[]; half: string | null; stopped_before: string | null };
+const { questions, world, halfOf } = await loadCorpus();
 const qById = new Map(questions.map((q) => [q.qid, q]));
+if (run.stopped_before || existsSync(join(DIR, `cite-${tag}.stopped.json`))) {
+  console.error(`refusing: the ${tag} run stopped${run.stopped_before ? ` before ${run.stopped_before}` : ""}; report only complete question/arm/draw sets (prereg section 8)`);
+  process.exit(3);
+}
 
 interface Cit { section: string; faithful: boolean; correct: boolean; quote: string }
-interface Rec { qid: string; arm: string; draw: number; half: string; kind: string; positive: boolean; found: boolean | null; strict_found: boolean; citations: number; faithful: number; correct: number; false_citations: number; off_label: number; usd: number; ms: number; cited: Cit[]; summary: string | null; outcome: string; expected_sections: string[]; searches: number; turns: number; retried: boolean; none_check: unknown }
+interface Rec { qid: string; arm: string; draw: number; half: string; kind: string; positive: boolean; answered: boolean; found: boolean | null; strict_found: boolean; citations: number; faithful: number; correct: number; false_citations: number; off_label: number; usd: number; ms: number; cited: Cit[]; summary: string | null; outcome: string; expected_sections: string[]; searches: number; turns: number; retried: boolean; none_check: unknown }
 
 /** Pre-registered lists (prereg section 3): the five questions every arm and draw has missed, and the seven that pass in some draws only. */
 export const STABLE = ["REAL-C01-rofr", "REAL-C03-change_of_control", "REAL-C05-assignment", "REAL-C07-change_of_control", "REAL-C11-change_of_control"];
@@ -61,7 +76,27 @@ function periodOk(r: Rec): boolean | null {
 
 const arms = [CONTROL, ARM];
 const recs = run.results.filter((r) => arms.includes(r.arm));
-const draws = [...new Set(recs.map((r) => r.draw))].sort();
+const draws = Array.from({ length: run.draws }, (_, i) => i + 1);
+// Complete pairs only: every question of the run's half, under both arms, in every draw, exactly once.
+{
+  const expected = questions.filter((q) => !run.half || halfOf(q.qid) === run.half).map((q) => q.qid);
+  const seen = new Map<string, number>();
+  for (const r of recs) { const k = `${r.qid}/${r.arm}/${r.draw}`; seen.set(k, (seen.get(k) ?? 0) + 1); }
+  const missing = expected.flatMap((q) => arms.flatMap((a) => draws.map((d) => `${q}/${a}/${d}`))).filter((k) => !seen.has(k));
+  const repeated = [...seen].filter(([, n]) => n > 1).map(([k]) => k);
+  const extra = [...seen.keys()].filter((k) => !expected.includes(k.split("/")[0]) || !draws.includes(Number(k.split("/")[2])));
+  if (missing.length || repeated.length || extra.length) {
+    console.error(`refusing: incomplete or inconsistent records (missing ${missing.length}, repeated ${repeated.length}, unexpected ${extra.length}): ${[...missing, ...repeated, ...extra].slice(0, 5).join(", ")}`);
+    process.exit(3);
+  }
+}
+// Re-score every record under one rule, and list the outcomes the rule changed.
+const rescored: string[] = [];
+for (const r of recs) {
+  const s = scoreOutcome(r);
+  if (s.strict_found !== r.strict_found || s.outcome !== r.outcome) rescored.push(`${r.qid}/${r.arm}/${r.draw}: ${r.outcome} -> ${s.outcome}`);
+  Object.assign(r, s);
+}
 const pos = (rs: Rec[]) => rs.filter((r) => r.positive);
 function measures(rs: Rec[]) {
   const p = pos(rs), neg = rs.filter((r) => !r.positive);
@@ -69,7 +104,7 @@ function measures(rs: Rec[]) {
   const po = p.map(periodOk).filter((x) => x !== null) as boolean[];
   const ms = rs.map((r) => r.ms);
   return {
-    records: rs.length, positives: p.length, strict: p.filter((r) => r.strict_found).length, any: p.filter((r) => r.correct > 0).length, clause_level: p.filter(clauseStrict).length,
+    records: rs.length, positives: p.length, strict: p.filter((r) => r.strict_found).length, any: p.filter((r) => r.outcome === "found_and_cited").length, clause_level: p.filter(clauseStrict).length,
     strict_tune: p.filter((r) => r.half === "tune" && r.strict_found).length, strict_test: p.filter((r) => r.half === "test" && r.strict_found).length,
     correct_none: neg.filter((r) => r.outcome === "correct_none").length, negatives: neg.length,
     citations: p.reduce((a, r) => a + r.citations, 0), on_label: on, off_label: p.reduce((a, r) => a + r.off_label, 0), false_citations: rs.reduce((a, r) => a + r.false_citations, 0),
@@ -115,4 +150,5 @@ for (const a of arms) console.log(a, JSON.stringify(byArm[a].all));
 console.log(JSON.stringify(tests, null, 1));
 console.log(JSON.stringify(bands, null, 1));
 console.log(JSON.stringify(adopt, null, 1), verdict);
-writeFileSync(join(DIR, `summary-${tag}.json`), `${JSON.stringify({ schema: "clarity-miss-analysis-summary/v1", tag, control: CONTROL, arm: ARM, draws, by_arm: byArm, tests, bands, adopt, verdict }, null, 1)}\n`);
+console.log(`re-scored outcomes: ${rescored.length ? rescored.join("; ") : "none changed"}`);
+writeFileSync(join(DIR, `summary-${tag}.json`), `${JSON.stringify({ schema: "clarity-miss-analysis-summary/v1", tag, control: CONTROL, arm: ARM, draws, rescored, by_arm: byArm, tests, bands, adopt, verdict }, null, 1)}\n`);

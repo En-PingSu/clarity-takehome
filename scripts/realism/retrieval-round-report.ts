@@ -1,34 +1,62 @@
 /**
  * Retrieval round: measures, paired tests and the pre-registered adopt rule, from the committed
- * records (eval/realism/retrieval-round/cite.json and retrieval.json). No model calls.
- * Also the post-hoc Self-Route composite (SR-none): C0's record, or A1's where C0 answered "none".
+ * records in eval/realism/retrieval-round/ (cite.json, cite-p2.json, retrieval.json, ledger.jsonl).
+ * No model calls. Also the post-hoc Self-Route composite (SR-none): C0's record, or A1's where C0
+ * answered "none". Every record is re-scored with scoreOutcome (retrieval-round-lib.ts).
+ *
+ * The runners write cite.json and the retrieval files into eval/realism/retrieval-round/ themselves.
+ * Two inputs stay in the round's data folder until copied: the round ledger and the P2 pass. After a
+ * rerun, copy them before running this report:
+ *   cp "<round data>/ledger.jsonl" "<round data>/cite-p2.json" eval/realism/retrieval-round/
  *
  *   npx tsx scripts/realism/retrieval-round-report.ts
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { OUT_DIR, mcnemarExact, quantile } from "./retrieval-round-lib.js";
+import { OUT_DIR, mcnemarExact, quantile, scoreOutcome } from "./retrieval-round-lib.js";
 
-type Rec = { qid: string; arm: string; half: string; kind: string; positive: boolean; found: boolean | null; citations: number; correct: number; false_citations: number; off_label: number; strict_found: boolean; outcome: string; usd: number; sonnet_usd: number; rerank_usd: number; ms: number; first_shown_hit: boolean | null; first_message_chars: number; retried: boolean; searches: number; turns: number; none_check: unknown; rerank_fills?: number; cited_sections: string[]; expected_sections: string[] };
+type Rec = { qid: string; arm: string; half: string; kind: string; positive: boolean; answered: boolean; found: boolean | null; first_rerank_cached?: boolean | null; citations: number; correct: number; false_citations: number; off_label: number; strict_found: boolean; outcome: string; usd: number; sonnet_usd: number; rerank_usd: number; ms: number; first_shown_hit: boolean | null; first_message_chars: number; retried: boolean; searches: number; turns: number; none_check: unknown; rerank_fills?: number; cited_sections: string[]; expected_sections: string[] };
 const cite = JSON.parse(readFileSync(join(OUT_DIR, "cite.json"), "utf8")) as { results: Rec[]; round_spend_usd: number };
 const retrieval = JSON.parse(readFileSync(join(OUT_DIR, "retrieval.json"), "utf8"));
+const ledger = readFileSync(join(OUT_DIR, "ledger.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as { ts: string; step: string; qid?: string; arm?: string; cost_usd: number; ms: number });
+// Re-score every record under one rule, and list the outcomes the rule changed.
+const rescored: string[] = [];
+function rescore(r: Rec): Rec {
+  const s = scoreOutcome(r);
+  if (s.strict_found !== r.strict_found || s.outcome !== r.outcome) rescored.push(`${r.qid}/${r.arm}: ${r.outcome}${r.strict_found ? " (strict)" : ""} -> ${s.outcome}${s.strict_found ? " (strict)" : ""}`);
+  return Object.assign(r, s);
+}
+cite.results.forEach(rescore);
+/**
+ * Whether a record's first-message ranking came from the retrieval pass's cache. A record says so
+ * itself (first_rerank_cached); an archived record without the field counts as cached only when every
+ * retrieval-pass call for its question was logged before the arm's first citation call for it.
+ */
+function firstCached(r: Rec, passStep: string, citeStep: string): boolean {
+  if (typeof r.first_rerank_cached === "boolean") return r.first_rerank_cached;
+  const pass = ledger.filter((l) => l.step === passStep && l.qid === r.qid);
+  const cites = ledger.filter((l) => l.step === citeStep && l.qid === r.qid && l.arm === r.arm).map((l) => l.ts).sort();
+  return pass.length > 0 && cites.length > 0 && pass.every((l) => l.ts < cites[0]);
+}
 // A2's first-message reranks ran in the retrieval-only pass (cached, then reused by the citation run):
-// add each one's cost and wall time back to its A2 record from the round ledger.
-const ledger = readFileSync(join(OUT_DIR, "ledger.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as { step: string; qid?: string; cost_usd: number; ms: number });
+// add each one's cost and wall time back to its A2 record from the round ledger, unless the citation
+// run ranked afresh, in which case that cost is already in the record.
 const firstRerank = new Map(ledger.filter((l) => l.step === "a2-rerank-retrieval" && l.qid).map((l) => [l.qid!, l]));
-for (const r of cite.results) if (r.arm === "A2") { const f = firstRerank.get(r.qid); if (f) { r.usd += f.cost_usd; r.rerank_usd += f.cost_usd; r.ms += f.ms; } }
+const addedBack = { A2: 0, P2: 0 };
+for (const r of cite.results) if (r.arm === "A2" && firstCached(r, "a2-rerank-retrieval", "cite-run")) { const f = firstRerank.get(r.qid); if (f) { r.usd += f.cost_usd; r.rerank_usd += f.cost_usd; r.ms += f.ms; addedBack.A2++; } }
 const by = (arm: string) => new Map(cite.results.filter((r) => r.arm === arm).map((r) => [r.qid, r]));
 const C0 = by("C0"), A1 = by("A1"), A2 = by("A2");
 // Post hoc P2 (pointwise Haiku rerank over BM25's top 30), its own invocation, paired with the same C0 records.
 const p2File = join(OUT_DIR, "cite-p2.json");
-const P2 = existsSync(p2File) ? new Map((JSON.parse(readFileSync(p2File, "utf8")).results as Rec[]).map((r) => [r.qid, r])) : null;
+const P2 = existsSync(p2File) ? new Map((JSON.parse(readFileSync(p2File, "utf8")).results as Rec[]).map((r) => [r.qid, rescore(r)])) : null;
 // P2's first-message judgements ran in the retrieval-only probe (8 calls at a time, then cached): add their
 // cost back, and their wall time as the sum over each batch of 8 of its slowest call (an estimate).
 if (P2) {
   const probe = ledger.filter((l) => l.step === "p2-pointwise" && l.qid);
   for (const r of P2.values()) {
     const ls = probe.filter((l) => l.qid === r.qid);
-    if (!ls.length) continue;
+    if (!ls.length || !firstCached(r, "p2-pointwise", "cite-p2")) continue;
+    addedBack.P2++;
     r.usd += ls.reduce((a, l) => a + l.cost_usd, 0);
     r.rerank_usd += ls.reduce((a, l) => a + l.cost_usd, 0);
     for (let i = 0; i < ls.length; i += 8) r.ms += Math.max(...ls.slice(i, i + 8).map((l) => l.ms));
@@ -95,14 +123,21 @@ function adopt(arm: "A1" | "A2") {
     "5_cost_le_3x_and_p95_lt_30s": s.all.usd_per_q <= 3 * c.all.usd_per_q && s.all.p95_s < 30,
   };
   const all = Object.values(conds).every(Boolean);
-  const better = s.all.found_and_cited > c.all.found_and_cited && conds["2_test_no_fewer"];
-  return { conds, verdict: all ? "adopt into B" : better ? "keep as an answer for the panel" : "drop" };
+  // The registered fallback: better than C0 on all 58 and not worse on test, with only condition 1 or 5 failing.
+  const panel = s.all.found_and_cited > c.all.found_and_cited && conds["2_test_no_fewer"] && conds["3_false_citations_and_none"] && conds["4_synthetic_deciding_sections"];
+  return { conds, verdict: all ? "adopt into B" : panel ? "keep as an answer for the panel" : "drop" };
 }
 const verdicts = { A1: adopt("A1"), A2: adopt("A2") };
 
-const out = { schema: "clarity-retrieval-round-summary/v1", round_spend_usd: cite.round_spend_usd, summary, tests, holm_all58: holm, verdicts,
+// The round's spend is the whole round ledger (cite.json's round_spend_usd was read before the P2 pass finished).
+const roundSpend = Math.round(ledger.reduce((a, l) => a + l.cost_usd, 0) * 1e4) / 1e4;
+const out = { schema: "clarity-retrieval-round-summary/v2", round_spend_usd: roundSpend, ledger_calls: ledger.length, rescored, first_message_cost_added_back: addedBack, summary, tests, holm_all58: holm, verdicts,
   sr_none_routed_qids: [...SR.values()].filter((r) => r.routed).map((r) => r.qid),
-  per_question: qids.map((q) => ({ qid: q, half: C0.get(q)!.half, kind: C0.get(q)!.kind, positive: C0.get(q)!.positive, ...Object.fromEntries(arms.map(([n, m]) => [n.split(" ")[0], right(m.get(q)!) ? "right" : m.get(q)!.outcome])) })) };
+  // Per question and arm: right (strict found-and-cited on a positive, correct "none" on a negative),
+  // strict_found, and the outcome. A positive's outcome can read found_and_cited while strict_found is
+  // false: a labelled section was cited but outnumbered by other citations.
+  per_question: qids.map((q) => ({ qid: q, half: C0.get(q)!.half, kind: C0.get(q)!.kind, positive: C0.get(q)!.positive,
+    ...Object.fromEntries(arms.map(([n, m]) => { const r = m.get(q)!; return [n.split(" ")[0], { right: right(r), strict_found: r.strict_found, outcome: r.outcome }]; })) })) };
 writeFileSync(join(OUT_DIR, "summary.json"), `${JSON.stringify(out, null, 1)}\n`);
 
 const row = (n: string, h: "all" | "tune" | "test") => { const s = summary[n][h]; return `| ${n} | ${h} | ${s.found_and_cited} of ${s.positives} (any: ${s.found_any}) | ${s.correct_none} of ${s.negatives} | ${s.false_citations} | ${s.off_label} | ${s.citation_precision}% | ${s.label_shown_first} | ${s.first_message_chars_mean} | $${s.usd_per_q.toFixed(4)} | ${s.p50_s} / ${s.p95_s} s |`; };
@@ -110,3 +145,4 @@ console.log("| Arm | Half | Found and cited | Correct none | False cits | Off-la
 for (const [n] of arms) for (const h of ["all", "tune", "test"] as const) console.log(row(n, h));
 console.log(JSON.stringify({ tests, holm, verdicts }, null, 1));
 console.log(Object.fromEntries(arms.map(([n]) => [n, summary[n].all.grid])));
+console.log(`re-scored outcomes: ${rescored.length ? rescored.join("; ") : "none changed"}; first-message cost added back: A2 ${addedBack.A2}, P2 ${addedBack.P2}; round spend $${roundSpend}`);
