@@ -633,7 +633,7 @@ The terms and keyword groups are unchanged. Re-graded offline, with no new judge
 
 Two report faults were fixed with them:
 - A draw that lacks a question, or a structured record without fields, now counts against the full 53 questions and 177 terms instead of shrinking the denominator (`no_record` and `no_terms` in `rubric-rescore.json`). None of the 17 draws lacks one.
-- The runner refuses a `--cite --settled-positives` run that would overwrite the committed 63-question results file.
+- The runner refuses a `--cite` run over a subset (`--half tune|test`, `--only` or `--settled-positives`) that would overwrite the committed 63-question results file.
 
 Re-graded offline, with no judge calls. **What moved:**
 - **C08 assignment's RevMed exception is now missing in every prose grade.** No summary states the qualifier, so every saved draw loses one complete question and one stated term:
@@ -641,8 +641,9 @@ Re-graded offline, with no judge calls. **What moved:**
   - the miss analysis's C0 and D1 totals are 455 and 428 terms, and 104 and 89 questions complete;
   - the structured run's prose is 32 and 35 complete.
 - **On the fields, C03 ROFR draw 1 loses its 180-day window.** C08's exception now needs the judge in both draws. The judge was not called, so the term is undecided (counted as not stated, and reported apart). The author read both answers' fields, and neither states the qualifier. Fields complete: 31 and 36 (were 33 and 37).
+- **One prose spot-check grade moves.** The sampled RevMed exception (draw s3) is now missing in code, as the author read it, so code agrees with the author on 39 of 40 sampled prose grades (38 under v1.1). The fields spot check's population is 332 code-decided grades (334 when sampled); none of its 30 sampled grades moved.
 
-**What did not move:** strict and clause, the watched C06 and E03 cases, the hypotheses' outcomes and the spot checks.
+**What did not move:** strict and clause, the watched C06 and E03 cases, the hypotheses' outcomes and the fields spot check's 30 grades.
 
 ### The saved runs, graded from their prose
 
@@ -669,10 +670,10 @@ What this shows:
 - **It catches what the reviews found.** C06 ROFR's 60-day period is missing in three D1 answers and one C0 answer, the four the period check passed (`miss-analysis.md`, section 3.2). It is missing in 9 of the 14 recorded draws in all, each a strict pass but one. E03's Vested Shares limit is stated in 1 of the 14 draws. In every other draw the answer says the right covers shares in general.
 - **Citations and content come apart.** Every draw cites at or near 53 of 53, but only 29 to 38 of its 53 summaries state every graded term. Between 15 and 23 strict passes per draw are partly right.
 - **The miss analysis's arms differ in content.** D1, which cites fewer sections, states fewer terms than C0 in every draw: 428 against 455 of 531 over three draws, and 89 against 104 questions complete. The retired period check had them within one of each other. The pre-registered verdict (drop D1) is unchanged; this is descriptive.
-- **Not a bound either way.** A summary has under 40 words, so a term missing from it may be one the agent knew but left out: that makes the score too low. Code can also credit a term the summary states only loosely (the spot check below found 2 such grades in 40), which makes it too high. The structured run below measures how much the 40 words hide: little, as it turns out.
+- **Not a bound either way.** A summary has under 40 words, so a term missing from it may be one the agent knew but left out: that makes the score too low. Code can also credit a term the summary states only loosely (the spot check below found 2 such grades in 40 under v1.1, 1 under v1.2), which makes it too high. The structured run below measures how much the 40 words hide: little, as it turns out.
 
-**Accuracy of the prose grades.** The author read 40 graded-term grades drawn at random from the 2,478 in the 14 recorded draws (`eval/realism/rubric/prose-spot-check.json`) and agreed with 38. Both disagreements are lenient: code counted a term stated that the prose states only in part.
-- In one, an answer omits "not unreasonably withheld" from RevMed's affiliate consent. Rubric v1.2 fixes this one: the term now needs its qualifier.
+**Accuracy of the prose grades.** The author read 40 graded-term grades drawn at random from the 2,478 in the 14 recorded draws (`eval/realism/rubric/prose-spot-check.json`). The grades were taken under v1.1, and the author agreed with 38. Both disagreements were lenient: code counted a term stated that the prose states only in part. Under v1.2 code agrees with 39, and one lenient disagreement is left.
+- In one, an answer omits "not unreasonably withheld" from RevMed's affiliate consent. Rubric v1.2 fixes this one: the term now needs its qualifier, and code grades it missing.
 - In the other, the prose gives a 10-day secondary right without saying it runs after the Company's deadline. Prose grading checks a trigger anywhere in the summary, not next to its period.
 
 ### The structured run (2026-12-11)
@@ -712,7 +713,7 @@ Strict and clause are of 53 on the settled key. Terms complete and partly right 
   - The author read all 19 verdicts (`eval/realism/rubric/judge-spot-check.json`) and agreed with all of them.
   - Two replies were empty and were read as not stated, which was the right outcome there.
   - In one (C04 ROFR), the verdict is right but the judge's reason misreads the fact.
-- **Code grades on the fields.** Not pre-registered. The author also read 30 of the 334 code-decided grades, drawn at random (`eval/realism/rubric/fields-spot-check.json`), and agreed with 29.
+- **Code grades on the fields.** Not pre-registered. The author also read 30 of the 334 code-decided grades under v1.1, drawn at random (`eval/realism/rubric/fields-spot-check.json`), and agreed with 29. Under v1.2 there are 332 code-decided grades (C08's RevMed exception goes to the judge); none of the 30 sampled grades moved.
   - The one disagreement is lenient: C06 change of control's "it needs Pretzel Time's approval" was counted from a field on the majority-stock consent.
   - In two agreements the grade is right, but the field the code points at is not the one that states the term.
 

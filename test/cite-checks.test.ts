@@ -49,6 +49,19 @@ describe("runFlagProblem: a subset run never overwrites the committed full-run r
     expect(runFlagProblem({ cite: true, "settled-positives": true })).toMatch(/results-name/);
     expect(runFlagProblem({ cite: true, "settled-positives": true, "results-name": "real-rules-results.json" })).toMatch(/not overwritten/);
   });
+  it("refuses --cite --half tune|test and --cite --only without another results name", () => {
+    expect(runFlagProblem({ cite: true, half: "tune" })).toMatch(/not overwritten/);
+    expect(runFlagProblem({ cite: true, half: "test" })).toMatch(/not overwritten/);
+    expect(runFlagProblem({ cite: true, only: "REAL-C06" })).toMatch(/not overwritten/);
+    expect(runFlagProblem({ cite: true, only: "REAL-C06", "results-name": "./real-rules-results.json" })).toMatch(/not overwritten/);
+  });
+  it("runs a --half or --only subset written elsewhere, and the full run as before", () => {
+    expect(runFlagProblem({ cite: true, half: "tune", stage: "s1" })).toBeNull();
+    expect(runFlagProblem({ cite: true, half: "test", tag: "check" })).toBeNull();
+    expect(runFlagProblem({ cite: true, only: "REAL-C06", "results-name": "c06.json" })).toBeNull();
+    expect(runFlagProblem({ cite: true, half: "all" })).toBeNull();
+    expect(runFlagProblem({ half: "tune", only: "REAL-C06" })).toBeNull();
+  });
   it("runs a settled-positives subset written elsewhere", () => {
     expect(runFlagProblem({ cite: true, "settled-positives": true, "results-name": "rubric/structured-d3.json", structured: true })).toBeNull();
     expect(runFlagProblem({ cite: true, "settled-positives": true, "results-name": "subset.json" })).toBeNull();

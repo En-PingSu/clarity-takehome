@@ -39,12 +39,13 @@ A review of the pull request, after the run and after v1.1, found four faults in
 - **C08 assignment's RevMed exception needs its qualifier (a keyword change, the only one).** "with consent not unreasonably withheld" is named by both readers ("qualified Sanofi consent" for the second). The term now also needs "unreasonabl", "reasonabl" or "qualified". Before, "RevMed needs Sanofi's consent" passed.
 - **The broadening window spans brackets and colons.** "covers Vested Shares (and unvested Shares)" was credited by code because v1.1 ended its window at a bracket. Now only a sentence end ends it.
 - **Durations.** "1,015 days" is 1,015 days (was 15); "60–day" with any dash is 60 days (was none); a section number such as 8.3.3 gives none.
-- **Report.** A missing question record or field array now counts against the full denominators, and is reported (`no_record`, `no_terms`), instead of being dropped. The runner refuses a `--cite --settled-positives` run that would overwrite the committed 63-question results.
+- **Report.** A missing question record or field array now counts against the full denominators, and is reported (`no_record`, `no_terms`), instead of being dropped. The runner refuses a `--cite` run over a subset (`--half tune|test`, `--only` or `--settled-positives`) that would overwrite the committed 63-question results.
 
 Re-graded offline, with no judge calls:
 - Every prose grade loses C08's exception, since no summary states the qualifier: one complete question and one term per draw.
 - On the fields, C03 draw 1 loses its 180-day window. C08's exception is undecided in both draws: the judge was not called, and the author read the fields as not stating it.
 - Fields complete is 31 and 36 (was 33 and 37). Prose complete is 32 and 35 (was 33 and 36).
+- Spot checks, taken under v1.1: one sampled prose grade (C08's exception, draw s3) is now missing in code, as the author read it, so prose agreement is 39 of 40 (was 38). The fields spot check's population is 332 code-decided grades (was 334); none of its 30 sampled grades moved.
 - The hypotheses' outcomes do not change: H1 fails, H2 holds, and H3's cases are as reported. `realism.md` has every number.
 
 ## Question

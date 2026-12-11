@@ -1,8 +1,9 @@
 {
  "schema": "clarity-realism-rubric-prose-spot-check/v1",
- "note": "The author's check of the code's prose grades (rubric-lib.ts gradeProseTerm) on saved draws: 40 graded-term grades drawn at random (mulberry32, seed seedOf('prose-spot-check-20261211')) from the 2,478 graded-term grades of the 14 recorded draws, each read against the answer's summary. Both disagreements are lenient: code counted a term stated that the prose states only in part.",
+ "note": "The author's check of the code's prose grades (rubric-lib.ts gradeProseTerm) on saved draws: 40 graded-term grades drawn at random (mulberry32, seed seedOf('prose-spot-check-20261211')) from the 2,478 graded-term grades of the 14 recorded draws, each read against the answer's summary. The code grades are as taken under rubric-v1.1, when the author agreed with 38 of 40; both disagreements are lenient: code counted a term stated that the prose states only in part. Under rubric-v1.2 one sampled code grade moves (s3 C08-assignment revmed-affiliates, now missing, see code_v1_2), so code agrees with the author on 39 of 40, with one lenient disagreement left.",
  "population": 2478,
  "agree": 38,
+ "agree_v1_2": 39,
  "of": 40,
  "sample": [
   {
@@ -100,7 +101,9 @@
    "code": "stated",
    "author": "missing",
    "agree": false,
-   "why": "the summary says RevMed's affiliate assignment needs Sanofi's consent but not that the consent is not to be unreasonably withheld; the keywords do not test that qualifier"
+   "why": "the summary says RevMed's affiliate assignment needs Sanofi's consent but not that the consent is not to be unreasonably withheld; the keywords do not test that qualifier",
+   "code_v1_2": "missing",
+   "note_v1_2": "rubric-v1.2 makes the term also need its qualifier (unreasonabl, reasonabl or qualified); the summary has none, so code now grades it missing and agrees with the author"
   },
   {
    "draw": "s3",

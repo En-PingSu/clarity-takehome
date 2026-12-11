@@ -1,7 +1,8 @@
 {
  "schema": "clarity-realism-rubric-fields-spot-check/v1",
- "note": "The author's check of the code's grades on the structured fields (rubric-lib.ts gradeTerm, decided in code): 30 drawn at random (mulberry32, seed seedOf('fields-spot-check-20261211')) from the 334 code-decided graded-term grades of the two structured draws, each read against every field of the answer. Not pre-registered; added for the report. The one disagreement is lenient. In two agreements the grade is right but the field the code points at is not the one that states the term.",
+ "note": "The author's check of the code's grades on the structured fields (rubric-lib.ts gradeTerm, decided in code): 30 drawn at random (mulberry32, seed seedOf('fields-spot-check-20261211')) from the 334 code-decided graded-term grades of the two structured draws (under rubric-v1.1, when sampled), each read against every field of the answer. Under rubric-v1.2 the population is 332 code-decided grades (C08-assignment's RevMed exception goes to the judge in both draws); none of the 30 sampled grades moved. Not pre-registered; added for the report. The one disagreement is lenient. In two agreements the grade is right but the field the code points at is not the one that states the term.",
  "population": 334,
+ "population_v1_2": 332,
  "agree": 29,
  "of": 30,
  "sample": [

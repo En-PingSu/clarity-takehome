@@ -30,6 +30,7 @@
  * answer after the retry is not recorded (the miss analysis's harness fixes). It needs
  * --results-name rubric/<name>.json, so a structured run never overwrites the committed results.
  * --settled-positives keeps only the settled key's 53 graded positives. Without these flags the run is unchanged.
+ * A --cite run over a subset (--half tune|test, --only, --settled-positives) needs --results-name, --tag or --stage.
  */
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";

@@ -232,8 +232,7 @@ export function gradeTerm(qid: string, term: Term, fields: CheckedTerm[], judge?
   const hits = order.filter(({ f }) => carries(fieldText(f), term.match));
   const byCode = hits.find(({ f }) => !broadens(term, fieldText(f)));
   if (byCode) return done(byCode.index, "code");
-  const near = order;
-  if (near.length) return ask("term", near) ?? { id: term.id, kind: term.kind, result: "missing", by: "judge", field: null };
+  if (order.length) return ask("term", order) ?? { id: term.id, kind: term.kind, result: "missing", by: "judge", field: null };
   return { id: term.id, kind: term.kind, result: "missing", by: "code", field: null };
 }
 
