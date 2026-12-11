@@ -68,3 +68,41 @@ describe("ambiguous failures in the experiment ledgers", () => {
     expect(loop).toMatch(/if \(spent \+ estimate > maxUsd\)/);
   });
 });
+
+describe("the round 2 rights builder's call (scripts/graph/build-rights.ts, callRightsBatch)", () => {
+  const params = { model: "claude-haiku-5-5", max_tokens: 10, messages: [{ role: "user" as const, content: "x" }] };
+  const reply = { id: "m", type: "message", role: "assistant", model: "claude-haiku-5-5", content: [], stop_reason: "end_turn", stop_sequence: null, usage: { input_tokens: 100, output_tokens: 10 } } as unknown as Anthropic.Message;
+  const ledgerOf = (dir: string) => (readFileSync(join(dir, "ledger.jsonl"), "utf8").trim().split("\n").filter(Boolean)).map((l) => JSON.parse(l) as Record<string, unknown>);
+  const noSleep = async () => {};
+  const providerRefusal = () => new Anthropic.APIError(429, { type: "error", error: { type: "rate_limit_error", message: "x" } }, "x", new Headers());
+
+  it("sends a fulfilled null once, writes its estimate as unknown spend and stops (it used to loop)", async () => {
+    const { callRightsBatch } = await import("../scripts/graph/build-rights.js");
+    const dir = mkdtempSync(join(tmpdir(), "rights-null-"));
+    let sent = 0;
+    const client = { messages: { create: async () => { sent++; return (sent <= 4 ? null : reply) as Anthropic.Message; } } };
+    await expect(callRightsBatch(client, join(dir, "ledger.jsonl"), 0.03, { issuer: "REAL-C01" }, params, noSleep)).rejects.toThrow();
+    expect(sent).toBe(1);
+    expect(ledgerOf(dir)).toMatchObject([{ issuer: "REAL-C01", unknown: true, usage_unreadable: true, cost_usd: 0.03 }]);
+  });
+
+  it("retries the provider's typed refusal (unbilled, nothing written) at most three attempts, and writes a 5xx at its estimate without retrying", async () => {
+    const { callRightsBatch } = await import("../scripts/graph/build-rights.js");
+    const dir = mkdtempSync(join(tmpdir(), "rights-refusal-"));
+    let sent = 0;
+    const refusing = { messages: { create: async () => { sent++; throw providerRefusal(); } } };
+    await expect(callRightsBatch(refusing, join(dir, "ledger.jsonl"), 0.03, {}, params, noSleep)).rejects.toThrow();
+    expect(sent).toBe(3);
+    sent = 0;
+    const thenOk = { messages: { create: async () => (++sent === 1 ? Promise.reject(providerRefusal()) : reply) } };
+    const ok = await callRightsBatch(thenOk, join(dir, "ledger.jsonl"), 0.03, {}, params, noSleep);
+    expect(sent).toBe(2);
+    expect(ok.usage.input_tokens).toBe(100);
+    expect(ok.usd).toBeGreaterThan(0);
+    sent = 0;
+    const failing = { messages: { create: async () => { sent++; throw new Anthropic.APIError(502, undefined, "bad gateway", new Headers()); } } };
+    await expect(callRightsBatch(failing, join(dir, "ledger.jsonl"), 0.03, {}, params, noSleep)).rejects.toThrow();
+    expect(sent).toBe(1);
+    expect(ledgerOf(dir)).toMatchObject([{ unknown: true, cost_usd: 0.03 }]);
+  });
+});

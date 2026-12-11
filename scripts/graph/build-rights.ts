@@ -11,7 +11,9 @@
  * kept edge origin "model" with the model id. Dropped edges are counted by reason.
  *
  * Spend: every call is logged to $CLARITY_GRAPH_DIR/ledger.jsonl. --max-total-usd is the cap
- * for the whole round (all calls in that ledger); the script refuses a call that could pass it.
+ * for the whole round (all calls in that ledger), a soft threshold: the script refuses a call whose
+ * estimate would pass it. A call that may have been billed without a usable reply is written to the
+ * ledger at its estimate as unknown spend, and the build stops.
  *
  * Writes $CLARITY_GRAPH_DIR/rights-edges.json (the edges with their quotes; outside the repo)
  * and eval/graph/rights-summary.json (counts, names and cost; no agreement text). A --only build
@@ -22,7 +24,8 @@ import { join, resolve, sep } from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
 import { modelEdgeProblems, rightsEdgesFile, worstCaseUsd, type ModelEdge } from "../../src/graph/round2.js";
 import { retryableRefusal } from "../../src/obs/model.js";
-import { costUsd, normalizeUsage } from "../../src/obs/pricing.js";
+import { costUsd, normalizeUsage, type NormalizedUsage } from "../../src/obs/pricing.js";
+import { priceRecordingUnknown, sendRecordingUnknown } from "../lib/unknown-spend.js";
 import { REPO_ROOT } from "../../src/world/load-node.js";
 import type { IssuerPolicy } from "../../src/world/types.js";
 import { parseArgs } from "../lib/common.js";
@@ -106,6 +109,32 @@ function batches(p: IssuerPolicy): IssuerPolicy["sections"][] {
 /** An estimate of one call's largest cost, not a bound: its input at 3.5 characters per token plus the system prompt, and the full output budget. */
 const worstCase = (chars: number) => worstCaseUsd(RIGHTS_MODEL, chars / 3.5 + 1_500, MAX_TOKENS);
 
+/**
+ * Sends one batch's call. Only the provider's own rate-limit or overloaded refusal (src/obs/model.ts),
+ * which is not billed, is retried, at most three attempts in all; a 5xx may follow inference, so
+ * retrying it could bill twice. Any fulfilled reply ends the attempts: one priced call, or, when it
+ * has no usable usage (a null reply included), one ambiguous outcome whose estimate is written to the
+ * round ledger as unknown spend before the failure stops the build. A failure other than a
+ * pre-inference refusal is written the same way.
+ */
+export async function callRightsBatch(
+  client: { messages: { create(p: Anthropic.MessageCreateParamsNonStreaming): Promise<Anthropic.Message> } },
+  ledger: string, estimateUsd: number, entry: Record<string, unknown>, params: Anthropic.MessageCreateParamsNonStreaming,
+  sleep: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms)),
+): Promise<{ msg: Anthropic.Message; usage: NormalizedUsage; usd: number }> {
+  for (let attempt = 1; ; attempt++) {
+    let msg: Anthropic.Message;
+    try {
+      msg = await sendRecordingUnknown(ledger, estimateUsd, entry, () => client.messages.create(params));
+    } catch (e) {
+      if (attempt < 3 && retryableRefusal(e)) { await sleep(2_000 * attempt); continue; }
+      throw e;
+    }
+    const usage = priceRecordingUnknown(ledger, estimateUsd, entry, () => normalizeUsage((msg as Partial<Anthropic.Message> | null)?.usage as never));
+    return { msg, usage, usd: costUsd(String(params.model), usage) };
+  }
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const { flags } = parseArgs();
   const cap = Number(flags["max-total-usd"]);
@@ -129,19 +158,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       const user = `Agreement: ${p.title} (${p.doc_id}).\n\n${batch.map((s) => `[section ${s.section}]\n${s.text}`).join("\n\n")}`;
       const before = ledgerSpend(dir);
       if (before + worstCase(user.length) > cap) { console.error(`stopping before ${p.issuer_id}: round spend $${before.toFixed(4)} + a call's estimate would pass --max-total-usd ${cap} (a soft threshold)`); await shared.settle(spent); process.exit(3); }
-      let msg: Anthropic.Message | null = null;
-      for (let attempt = 1; !msg; attempt++) {
-        try {
-          msg = await client.messages.create({ model: RIGHTS_MODEL, max_tokens: MAX_TOKENS, system: SYSTEM, tools: [EMIT] as Anthropic.Tool[], tool_choice: { type: "tool", name: "emit" }, messages: [{ role: "user", content: user }] });
-        } catch (e) {
-          // Retried only after the provider's own rate-limit or overloaded refusal (src/obs/model.ts),
-          // which is not billed; a 5xx may follow inference, so retrying it could bill twice.
-          if (attempt >= 3 || !retryableRefusal(e)) throw e;
-          await new Promise((r) => setTimeout(r, 2_000 * attempt));
-        }
-      }
-      const u = normalizeUsage(msg.usage as never);
-      const usd = costUsd(RIGHTS_MODEL, u);
+      const { msg, usage: u, usd } = await callRightsBatch(client, ledger, worstCase(user.length), { run_id: runId, issuer: p.issuer_id, model: RIGHTS_MODEL },
+        { model: RIGHTS_MODEL, max_tokens: MAX_TOKENS, system: SYSTEM, tools: [EMIT] as Anthropic.Tool[], tool_choice: { type: "tool", name: "emit" }, messages: [{ role: "user", content: user }] });
       spent += usd; calls++;
       appendFileSync(ledger, `${JSON.stringify({ ts: new Date().toISOString(), run_id: runId, issuer: p.issuer_id, model: RIGHTS_MODEL, cost_usd: Math.round(usd * 1e6) / 1e6, input_tokens: u.input_tokens, output_tokens: u.output_tokens, stop_reason: msg.stop_reason })}\n`);
       const out = msg.content.find((b) => b.type === "tool_use")?.input as { items?: unknown } | undefined;

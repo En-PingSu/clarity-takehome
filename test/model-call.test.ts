@@ -211,8 +211,8 @@ describe("the reflection builder shares the billing rules (scripts/memo/build-re
     expect(src).toMatch(/!retryableRefusal\(e\)/);
     expect(src).toMatch(/!refusedBeforeInference\(e\)/);
     expect(src).not.toMatch(/\.status\b/);
+    // The rights builder's call is exercised with fake clients in test/unknown-spend.test.ts.
     const rights = readFileSync(new URL("../scripts/graph/build-rights.ts", import.meta.url), "utf8");
-    expect(rights).toMatch(/!retryableRefusal\(e\)/);
-    expect(rights).not.toMatch(/status === 429/);
+    expect(rights).not.toMatch(/\.status\b/);
   });
 });
