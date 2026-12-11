@@ -613,7 +613,8 @@ The settled key grades which sections an answer cites, not what it says. The ter
 - **Field by field.** On a structured answer (below), each gold term is matched against each field that cites the term's own clause, the same clause or a sub-clause of it (from v1.2). A matched field needs a faithful citation: its quote verbatim in its section. A model judge (Haiku, `rubric-judge.ts`) is asked only where code cannot decide:
   - a field with the right length that words the trigger differently;
   - a term no field's keywords carry, although a field cites the term's clause;
-  - a limit negated or broadened near its keyword (above).
+  - a limit negated or broadened near its keyword (above);
+  - or a flipped consent qualifier ("may be unreasonably withheld" against C08's "not unreasonably withheld", from v1.3).
 
   Verdicts are cached in `eval/realism/rubric/judge-cache.json` and spot-checked by the author.
 - **Prose.** Saved runs keep no fields, only a short summary (the prompt asks for under 40 words; the median is 40 and half run over, up to 58), so their terms are graded against that summary, in code. The judge is asked only about a limit with a negation or broadening near its keyword, or a flipped consent qualifier, and no saved summary has either.

@@ -11,14 +11,14 @@
  * - any other term matches a field whose wording carries every keyword group of the term.
  * A matched field must carry a faithful citation (the quote verbatim in the cited section). Where code
  * cannot decide (a period of the right length whose trigger is worded differently, a term no field's
- * keywords match although a field cites one of the term's sections, or a limit whose keyword has a negation
- * or broadening near it, see broadens), the grader asks a model judge, whose calls are cached and
+ * keywords match although a field cites one of the term's sections, a limit whose keyword has a negation
+ * or broadening near it, or a flipped consent qualifier, see broadens), the grader asks a model judge, whose calls are cached and
  * spot-checked; without a judge those terms stay undecided and count as not stated.
  *
  * Saved runs have no structured terms, only a short prose summary (asked for under 40 words, often longer). gradeProse grades the same
  * terms against that prose in code: a period counts as stated when its duration and, where graded, a
- * trigger keyword appear in the summary. A limit with a negation or broadening near its keyword goes to the
- * judge (the summary shown as one field); without a verdict it is undecided, reported apart from missing.
+ * trigger keyword appear in the summary. A limit with a negation or broadening near its keyword, or a
+ * flipped consent qualifier, goes to the judge (the summary shown as one field); without a verdict it is undecided, reported apart from missing.
  * It shows what the prose says, not what the agent knew.
  */
 import { underClause } from "./settled-key-lib.js";
@@ -217,7 +217,7 @@ export function judgeKey(qid: string, termId: string, ask: string, fields: { ind
  * trigger, its wording carries the trigger groups (code) or the judge says it names that trigger. A field
  * states another term when its wording carries the term's groups (code), or, failing that, the judge says
  * one of the fields citing the term's clause states it. A limit field that carries the groups but negates
- * or broadens the limit (broadens) goes to the judge too. Only fields citing the term's own clause
+ * or broadens the limit, or a field that flips the term's consent qualifier (broadens), goes to the judge too. Only fields citing the term's own clause
  * (citesTermClause) are read at all. Faithful fields are tried first.
  */
 export function gradeTerm(qid: string, term: Term, fields: CheckedTerm[], judge?: Judge, asks?: JudgeAsk[]): TermGrade {
