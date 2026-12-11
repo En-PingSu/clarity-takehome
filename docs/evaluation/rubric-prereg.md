@@ -2,6 +2,24 @@
 
 Written and committed on 2026-12-11 (UTC), before any structured answer existed. Starting commit: `9c36743` (main, with the settled key). This page fixes the rubric, the grader, the run's configuration, its draws and spend, and what each outcome would mean. The shipped agent, its prompt and its recorded runs do not change: the structured answer is an option of the realism citation test only (`scripts/realism/real-rules-eval.ts --structured`).
 
+## Amendment after the smoke (2026-12-11, before any record of the main run)
+
+The smoke ran as registered on C02 and C08 ROFR. Both answers were recorded, every field's citation was faithful, the durations were read as stated, and one answer needed the verifier's retry. It cost US$0.156, or US$0.078 per question. That is 4.5 times what the control (miss analysis C0) cost on the same two questions, US$0.017 on average over its three draws. Both smoke questions also triggered the none check, which adds a turn. Scaled from the control's cost on the 53 graded questions (US$0.57 per draw), a structured draw costs about US$2.6. At the smoke's flat rate it costs US$4.1. Three draws could pass the US$10 cap, so the run changes:
+
+- **Draws: 2, not 3.** Draw 2 runs only after draw 1 has finished.
+- **Caps:**
+  - `--max-usd 4.4` per draw;
+  - `--judge-max-usd 0.5` for the judge;
+  - `CLARITY_REALISM_CAP_USD=10` over everything, the smoke included.
+
+  The worst case is US$0.16 + US$8.8 + US$0.5 = US$9.46.
+- **Expected total:** about US$5.5. At the smoke's per-question rate it would be about US$8.5.
+- **A stopped draw.** If a draw stops at its cap, it is reported on the questions it answered, with the stop named. It is not resumed with new money.
+- **Measures.** "Over the 3 draws" below now reads "over the 2 draws". The watched cases are counted of 2.
+- **Unchanged:** H1 and H2. H1 holds per draw, and H2's floor of 51 applies to each draw.
+
+Nothing else changes: the rubric, the grader, the prompt rule, the judge and the decision rules are as registered above.
+
 ## Question
 
 The settled key grades which sections an answer cites, not what it says. The reviews found answers that cite the right clause and leave out what it says: Pretzel Time's 60-day first-refusal period (C06 ROFR), and the Vested Shares limit on Turo's early-exercise form (E03 ROFR). The miss analysis's period check (`periodOk`) passes an answer when each period it states appears somewhere in the labelled or cited text, so it passed the first case.
