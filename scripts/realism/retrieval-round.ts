@@ -20,6 +20,7 @@ import { gitSha, parseArgs } from "../lib/common.js";
 import { apiKeyFromEnvFile } from "../lib/env-file.js";
 import type { Question } from "./build-real-rules.js";
 import { realismDir } from "./lib.js";
+import { order as pointwiseOrder, setClient as setPointwiseClient } from "./retrieval-round-pointwise-lib.js";
 import { CapReached, OUT_DIR, ROUND_CAP_USD, Reranker, guard, ledgerSpend, loadCorpus, record, wholePolicyHits } from "./retrieval-round-lib.js";
 
 const { flags } = parseArgs();
@@ -28,8 +29,9 @@ if (!apiKey) { console.error("needs CLARITY_ENV_FILE naming a file with ANTHROPI
 const client = new Anthropic({ apiKey });
 const { questions: allQ, world, search, halfOf } = await loadCorpus();
 const reranker = new Reranker(client, search, "a2-rerank-cite");
+setPointwiseClient(client);
 const ARMS = (typeof flags.arms === "string" ? flags.arms.split(",") : ["C0", "A1", "A2"]) as Arm[];
-type Arm = "C0" | "A1" | "A2";
+type Arm = "C0" | "A1" | "A2" | "P2";
 const tag = typeof flags.tag === "string" ? flags.tag : "run";
 const only = typeof flags.only === "string" ? new Set(flags.only.split(",")) : null;
 // Grouped by agreement (A1's cache), in the questions file's order within an agreement.
@@ -107,6 +109,17 @@ async function runArm(q: Question, arm: Arm): Promise<Record<string, unknown>> {
     rerankUsd += r.usd; rerankCalls += r.cached ? 0 : 1; rerankFills += r.filled;
     return r.hits;
   };
+  // Post-hoc P2: the pointwise reranker over BM25's top 30 (cached judgements cost nothing).
+  const pointwiseHits = async (query: string, limit: number): Promise<ClauseHit[]> => {
+    const before = ledgerSpend();
+    const t = performance.now();
+    const ids = (await pointwiseOrder(search, q.issuer_id, q.question, query, { qid: q.qid, arm }, "p2-cite")).slice(0, Math.max(1, Math.min(8, limit)));
+    const spent = ledgerSpend() - before;
+    rerankUsd += spent; if (spent > 0) rerankCalls++;
+    void t;
+    const pool = await search.bm25(q.issuer_id, query, 30);
+    return ids.map((id) => pool.find((h) => h.section === id)!).filter(Boolean);
+  };
   const policy = world.policy(q.issuer_id)!;
   const header = `Issuer ${q.issuer_id}; its policy is policy:${q.issuer_id} (${policy.title}).`;
   let preHits: ClauseHit[];
@@ -118,7 +131,7 @@ async function runArm(q: Question, arm: Arm): Promise<Record<string, unknown>> {
       { type: "text", text: `Question: ${q.question}` },
     ];
   } else {
-    preHits = arm === "A2" ? await rerankHits(q.query, 3) : await search.search(q.issuer_id, q.query, 3);
+    preHits = arm === "A2" ? await rerankHits(q.query, 3) : arm === "P2" ? await pointwiseHits(q.query, 3) : await search.search(q.issuer_id, q.query, 3);
     firstContent = `${header}\n\nQuestion: ${q.question}\n\n## Retrieved sections (FTS5, plan step; search_issuer_rules for more)\n${renderHits(preHits)}`;
   }
   const firstChars = typeof firstContent === "string" ? firstContent.length : firstContent.reduce((a, b) => a + ("text" in b ? b.text.length : 0), 0);
@@ -169,7 +182,7 @@ async function runArm(q: Question, arm: Arm): Promise<Record<string, unknown>> {
       const a = b.input as { issuer_id: string; query: string; limit?: number };
       searches++;
       const ok = arm !== "A1" && b.name === "search_issuer_rules" && a.issuer_id.replace(/^policy:/, "") === q.issuer_id;
-      const found = ok ? (arm === "A2" ? await rerankHits(a.query, a.limit ?? 3) : await search.search(q.issuer_id, a.query, a.limit ?? 3)) : [];
+      const found = ok ? (arm === "A2" ? await rerankHits(a.query, a.limit ?? 3) : arm === "P2" ? await pointwiseHits(a.query, a.limit ?? 3) : await search.search(q.issuer_id, a.query, a.limit ?? 3)) : [];
       for (const h of found) shown.add(h.section);
       results.push({ type: "tool_result", tool_use_id: b.id, content: ok ? renderHits(found) : `issuer ${a.issuer_id} is out of scope for this question`, is_error: !ok });
     }

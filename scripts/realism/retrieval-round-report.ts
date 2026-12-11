@@ -12,6 +12,11 @@ import { OUT_DIR, mcnemarExact, quantile } from "./retrieval-round-lib.js";
 type Rec = { qid: string; arm: string; half: string; kind: string; positive: boolean; found: boolean | null; citations: number; correct: number; false_citations: number; off_label: number; strict_found: boolean; outcome: string; usd: number; sonnet_usd: number; rerank_usd: number; ms: number; first_shown_hit: boolean | null; first_message_chars: number; retried: boolean; searches: number; turns: number; none_check: unknown; rerank_fills?: number; cited_sections: string[]; expected_sections: string[] };
 const cite = JSON.parse(readFileSync(join(OUT_DIR, "cite.json"), "utf8")) as { results: Rec[]; round_spend_usd: number };
 const retrieval = JSON.parse(readFileSync(join(OUT_DIR, "retrieval.json"), "utf8"));
+// A2's first-message reranks ran in the retrieval-only pass (cached, then reused by the citation run):
+// add each one's cost and wall time back to its A2 record from the round ledger.
+const ledger = readFileSync(join(OUT_DIR, "ledger.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as { step: string; qid?: string; cost_usd: number; ms: number });
+const firstRerank = new Map(ledger.filter((l) => l.step === "a2-rerank-retrieval" && l.qid).map((l) => [l.qid!, l]));
+for (const r of cite.results) if (r.arm === "A2") { const f = firstRerank.get(r.qid); if (f) { r.usd += f.cost_usd; r.rerank_usd += f.cost_usd; r.ms += f.ms; } }
 const by = (arm: string) => new Map(cite.results.filter((r) => r.arm === arm).map((r) => [r.qid, r]));
 const C0 = by("C0"), A1 = by("A1"), A2 = by("A2");
 const saidNone = (r: Rec) => r.found === false || r.citations === 0;
@@ -85,7 +90,7 @@ const out = { schema: "clarity-retrieval-round-summary/v1", round_spend_usd: cit
   per_question: qids.map((q) => ({ qid: q, half: C0.get(q)!.half, kind: C0.get(q)!.kind, positive: C0.get(q)!.positive, ...Object.fromEntries(arms.map(([n, m]) => [n.split(" ")[0], right(m.get(q)!) ? "right" : m.get(q)!.outcome])) })) };
 writeFileSync(join(OUT_DIR, "summary.json"), `${JSON.stringify(out, null, 1)}\n`);
 
-const row = (n: string, h: "all" | "tune" | "test") => { const s = summary[n][h]; return `| ${n} | ${h} | ${s.found_and_cited} of ${s.positives} | ${s.correct_none} of ${s.negatives} | ${s.false_citations} | ${s.off_label} | ${s.citation_precision}% | ${s.label_shown_first} | ${s.first_message_chars_mean} | $${s.usd_per_q.toFixed(4)} | ${s.p50_s} / ${s.p95_s} s |`; };
+const row = (n: string, h: "all" | "tune" | "test") => { const s = summary[n][h]; return `| ${n} | ${h} | ${s.found_and_cited} of ${s.positives} (any: ${s.found_any}) | ${s.correct_none} of ${s.negatives} | ${s.false_citations} | ${s.off_label} | ${s.citation_precision}% | ${s.label_shown_first} | ${s.first_message_chars_mean} | $${s.usd_per_q.toFixed(4)} | ${s.p50_s} / ${s.p95_s} s |`; };
 console.log("| Arm | Half | Found and cited | Correct none | False cits | Off-label | Precision | Label shown first | First msg chars | Cost / q | p50 / p95 |\n|---|---|---|---|---|---|---|---|---|---|---|");
 for (const [n] of arms) for (const h of ["all", "tune", "test"] as const) console.log(row(n, h));
 console.log(JSON.stringify({ tests, holm, verdicts }, null, 1));
