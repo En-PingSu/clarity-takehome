@@ -25,7 +25,6 @@
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
-import { costUsd, normalizeUsage } from "../../src/obs/pricing.js";
 import { openNodeDb } from "../../src/obs/node-db.js";
 import { ClauseSearch, HYBRID, KEYWORD, renderHits } from "../../src/prototypes/proto-b/clause-search.js";
 import { B_MODEL } from "../../src/prototypes/proto-b/agent.js";
@@ -33,6 +32,8 @@ import { REPO_ROOT } from "../../src/world/load-node.js";
 import type { IssuerPolicy, WorldData } from "../../src/world/types.js";
 import { World, normalizeText } from "../../src/world/world.js";
 import { parseArgs } from "../lib/common.js";
+import { reserveShared } from "../lib/spend-ledger.js";
+import { citeTurn } from "./cite-turn.js";
 import { apiKeyFromEnvFile } from "../lib/env-file.js";
 import { REALISM_REPO_DIR, realismDir } from "./lib.js";
 import { quoteProblems } from "../../src/findings/evidence.js";
@@ -161,13 +162,17 @@ if (flags.cite) {
   const before = realismSpend().total;
   const stage = typeof flags.stage === "string" ? flags.stage : null;
   if (before + maxUsd > TASK_CAP_USD) { console.error(`refusing: realism spend $${before.toFixed(4)} + this cap $${maxUsd} would pass the $${TASK_CAP_USD} task cap`); process.exit(3); }
-  const client = new Anthropic({ apiKey });
+  const client = new Anthropic({ apiKey, maxRetries: 0 });
   const ledger = join(realismDir(), "ledger.jsonl");
   const runId = `rr-${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}`;
   let spent = 0;
+  const shared = await reserveShared("realism-cite", maxUsd, flags["monthly-cap-usd"]);
   // --resume <partial results file>: keep the questions already answered (their cost is already in the ledger).
   const results: Record<string, unknown>[] = typeof flags.resume === "string" ? JSON.parse(readFileSync(flags.resume, "utf8")) : [];
   const done = new Set(results.map((r) => r.qid));
+  // Each turn's soft estimate must fit in what is left of --max-usd (cite-turn.ts); if it does not,
+  // the run stops before the question, which is not recorded.
+  let capStop: string | null = null;
   for (const q of questions) {
     if (done.has(q.qid)) continue;
     if (spent > maxUsd - 0.06) { console.error(`stopping before ${q.qid}: $${spent.toFixed(4)} of the $${maxUsd} cap spent`); break; }
@@ -187,12 +192,13 @@ if (flags.cite) {
     const budget = () => 4 + (retried ? 1 : 0) + (noneCheck ? 1 : 0);
     while (turns < budget() && !answer) {
       turns++;
-      const msg = await client.messages.create({
+      const params = {
         model: B_MODEL, max_tokens: 8_000, system: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }], tools: [SEARCH_TOOL, ANSWER_TOOL] as Anthropic.Tool[], messages,
         output_config: { effort: "medium" },
-      } as Anthropic.MessageCreateParamsNonStreaming);
-      const usage = normalizeUsage(msg.usage as never);
-      const usd = costUsd(B_MODEL, usage);
+      } as Anthropic.MessageCreateParamsNonStreaming;
+      const turn = await citeTurn(client, ledger, { run_id: runId, qid: q.qid, model: B_MODEL }, spent, maxUsd, params);
+      if (!turn.answered) { capStop = `stopping in ${q.qid}, turn ${turns}: $${spent.toFixed(4)} spent + this turn's estimate $${turn.estimate.toFixed(4)} would pass the $${maxUsd} cap`; break; }
+      const { msg, usage, usd } = turn.answered;
       spent += usd;
       qUsd += usd;
       appendFileSync(ledger, `${JSON.stringify({ ts: new Date().toISOString(), run_id: runId, qid: q.qid, model: B_MODEL, cost_usd: Math.round(usd * 1e6) / 1e6, input_tokens: usage.input_tokens, output_tokens: usage.output_tokens })}\n`);
@@ -234,6 +240,7 @@ if (flags.cite) {
       if (!results2.length) { messages.push({ role: "user", content: "Call answer now." }); continue; }
       messages.push({ role: "user", content: [...results2, ...last] });
     }
+    if (capStop) { console.error(capStop); break; }
     const malformed = answer !== null && !Array.isArray(citationsOf(answer));
     const cits = scoreCitations(q, answer);
     const first = retried ? scoreCitations(q, firstPass) : cits;
@@ -256,6 +263,7 @@ if (flags.cite) {
     console.log(`${q.qid.padEnd(28)} ${r.outcome.padEnd(18)} cites ${r.citations} (faithful ${r.faithful}, on-label ${r.correct}, off-label ${r.off_label}, false ${r.false_citations}) turns ${turns} searches ${searches}  $${spent.toFixed(4)}`);
   }
   const allCost = readFileSync(ledger, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)).filter((l) => results.some((r) => r.qid === l.qid)).reduce((a, l) => a + Number(l.cost_usd), 0);
+  await shared.settle(spent);
   const out = { schema: "clarity-realism-real-rules-results/v1", run_id: runId, stage, half, git_sha: gitSha(), resumed_from: typeof flags.resume === "string" ? flags.resume.replace(/^.*\//, "") : null, model: B_MODEL, effort: "medium", prompt_version: CITE_PROMPT_VERSION, cost_usd_this_invocation: Math.round(spent * 1e4) / 1e4, cost_usd_all_attempts_of_these_questions: Math.round(allCost * 1e4) / 1e4, retrieval: retrievalRows, retrieval_detail: ret, citation: results };
   writeFileSync(join(dir, `results-${runId}.json`), `${JSON.stringify(out, null, 2)}\n`);
   // --tag <name>: a diagnostic run, kept outside the repo; the committed results stay the full run's.

@@ -101,12 +101,24 @@ export interface ClefOutcome {
   status: "ok" | "failed" | "timeout";
   latency_ms: number;
   input_tokens: number;
+  /**
+   * Whether the cost is known: "known" (from the answer's token count), "none" (the call never
+   * started), or "unknown" (sent, and timed out, failed, or answered without a token count; it may
+   * have been billed, so cost_usd is the most one call can cost and the spend ledger keeps it).
+   */
+  billing: "known" | "none" | "unknown";
   cost_usd: number;
   label: ClefDealLabel | null;
   error: string | null;
 }
 
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+
+/** The answer's input token count, or null when it has none. */
+export function clefUsage(answer: unknown): number | null {
+  const n = num((answer as { usage?: { input_tokens?: unknown } } | null)?.usage?.input_tokens);
+  return n !== null && n >= 0 ? n : null;
+}
 
 /** Reads Clef's answer; throws when the deal question or a message label is missing. */
 export function parseClefAnswer(answer: unknown, inboundIds: string[]): { label: ClefDealLabel; input_tokens: number } {
@@ -126,8 +138,9 @@ export const clefCost = (inputTokens: number) => (inputTokens * CLEF_PRICE_PER_M
 
 /**
  * One Clef call for one deal. Never throws: an error or a timeout comes back as an outcome.
- * A timed-out call may still be billed, so its cost is charged at the request's size (about
- * four characters a token), which keeps the monthly cap conservative.
+ * A call that was sent may be billed even when it fails, times out or answers without a token
+ * count; its billing is "unknown" and its cost is the most one call can cost (CLEF_MAX_CALL_USD),
+ * which the spend ledger keeps reserved.
  */
 export async function runClef(ai: ClefAi, world: World, dealId: string, opts: { timeoutMs?: number; now?: () => number } = {}): Promise<ClefOutcome> {
   const now = opts.now ?? Date.now;
@@ -136,7 +149,7 @@ export async function runClef(ai: ClefAi, world: World, dealId: string, opts: { 
   try {
     request = clefRequest(world, dealId);
   } catch (e) {
-    return { status: "failed", latency_ms: 0, input_tokens: 0, cost_usd: 0, label: null, error: String((e as Error).message) };
+    return { status: "failed", latency_ms: 0, input_tokens: 0, billing: "none", cost_usd: 0, label: null, error: String((e as Error).message) };
   }
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<"timeout">((resolve) => { timer = setTimeout(() => resolve("timeout"), opts.timeoutMs ?? CLEF_TIMEOUT_MS); });
@@ -144,13 +157,19 @@ export async function runClef(ai: ClefAi, world: World, dealId: string, opts: { 
     const answer = await Promise.race([ai.run(CLEF_MODEL, request), timeout]);
     const latency_ms = now() - started;
     if (answer === "timeout") {
-      const estimated = Math.ceil(JSON.stringify(request).length / 4);
-      return { status: "timeout", latency_ms, input_tokens: 0, cost_usd: clefCost(estimated), label: null, error: `no answer after ${opts.timeoutMs ?? CLEF_TIMEOUT_MS} ms` };
+      return { status: "timeout", latency_ms, input_tokens: 0, billing: "unknown", cost_usd: CLEF_MAX_CALL_USD, label: null, error: `no answer after ${opts.timeoutMs ?? CLEF_TIMEOUT_MS} ms` };
     }
-    const { label, input_tokens } = parseClefAnswer(answer, clefInboundIds(world, dealId));
-    return { status: "ok", latency_ms, input_tokens, cost_usd: clefCost(input_tokens), label, error: null };
+    const tokens = clefUsage(answer);
+    const billed = tokens === null ? { input_tokens: 0, billing: "unknown" as const, cost_usd: CLEF_MAX_CALL_USD } : { input_tokens: tokens, billing: "known" as const, cost_usd: clefCost(tokens) };
+    try {
+      const { label } = parseClefAnswer(answer, clefInboundIds(world, dealId));
+      return { status: "ok", latency_ms, ...billed, label, error: tokens === null ? "answer has no token count" : null };
+    } catch (e) {
+      return { status: "failed", latency_ms, ...billed, label: null, error: String((e as Error)?.message ?? e).slice(0, 500) };
+    }
   } catch (e) {
-    return { status: "failed", latency_ms: now() - started, input_tokens: 0, cost_usd: 0, label: null, error: String((e as Error)?.message ?? e).slice(0, 500) };
+    // The call was sent: it may have been billed.
+    return { status: "failed", latency_ms: now() - started, input_tokens: 0, billing: "unknown", cost_usd: CLEF_MAX_CALL_USD, label: null, error: String((e as Error)?.message ?? e).slice(0, 500) };
   } finally {
     clearTimeout(timer);
   }

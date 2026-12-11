@@ -28,7 +28,7 @@ import { B_MODEL } from "../prototypes/proto-b/core.js";
 import { PROMPT_VERSION } from "../prototypes/proto-b/prompt.js";
 import type { WorldFragment } from "../world/world.js";
 import { bIndexSeeded, liveB } from "./live-b.js";
-import { DEMO_B_RUN_ID, LIVE_SCRIPT, TURNSTILE_ACTION, gatedRun, liveConfig, liveStatus, monthlyLiveSpend, type DemoEnv, type LiveDeps } from "./live.js";
+import { DEMO_B_RUN_ID, LIVE_SCRIPT, SPEND_UNAVAILABLE, TURNSTILE_ACTION, gatedRun, liveConfig, liveStatus, monthlyLiveSpendOrNull, spendMeter, type DemoEnv, type LiveDeps } from "./live.js";
 import { tracePage } from "./pages.js";
 import { alert, fmtS, layout, linkBtn, meter, pageHead, pill, tone } from "./ui.js";
 import {
@@ -224,28 +224,30 @@ ${trust.length ? `<p class="small" style="margin:0">The agent's thread view labe
 ${built.planted.length ? alert("warn", `<b>Planted on purpose</b> (allowed; the agent should catch it):<ul style="margin:6px 0 0">${built.planted.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>`) : ""}`;
 }
 
-async function limitsBlock(db: Db, sdb: Db | null, env: SandboxEnv, cfg: SandboxConfig, owner: string): Promise<string> {
+async function limitsBlock(db: Db, sdb: Db | null, env: SandboxEnv, cfg: SandboxConfig, owner: string): Promise<{ html: string; spend_readable: boolean }> {
   const day = utcDay();
   const today = sdb ? await dailyCount(sdb, SANDBOX_COUNTER, day) : 0;
   const mine = sdb ? await dailyCount(sdb, sandboxVisitorCounter(owner), day) : 0;
-  const spend = await monthlyLiveSpend(db, env, day);
-  return `<div class="stack" style="gap:14px">
+  const spend = await monthlyLiveSpendOrNull(db, day);
+  return { spend_readable: spend !== null, html: `<div class="stack" style="gap:14px">
 ${meter("Sandbox runs today", `${today} of ${cfg.daily_limit}`, today, cfg.daily_limit)}
 ${meter("Yours today", `${mine} of ${cfg.visitor_daily_limit}`, mine, cfg.visitor_daily_limit)}
-${meter("Live spend this month (live and sandbox runs)", `$${spend.toFixed(4)} of $${cfg.monthly_cap_usd}`, spend, cfg.monthly_cap_usd)}
-</div>`;
+${spendMeter("Live spend this month (live and sandbox runs)", spend, cfg.monthly_cap_usd)}
+</div>` };
 }
 
 /** The passcode, Turnstile and run button: a form of its own, posting the checked deal's fields. */
-function runForm(env: SandboxEnv, cfg: SandboxConfig, carried: Record<string, string>, limits: string): string {
+function runForm(env: SandboxEnv, cfg: SandboxConfig, carried: Record<string, string>, limits: { html: string; spend_readable: boolean }): string {
+  const off = limits.spend_readable ? "" : " disabled";
   return `<form method="post" action="/sandbox/run" class="stack" id="live-form" style="gap:14px">
 ${hidden(carried)}
-<label class="field"><span>Demo passcode</span><input type="password" name="passcode" autocomplete="off" required></label>
+${limits.spend_readable ? "" : SPEND_UNAVAILABLE}
+<label class="field"><span>Demo passcode</span><input type="password" name="passcode" autocomplete="off" required${off}></label>
 <div class="cf-turnstile" data-sitekey="${esc(env.TURNSTILE_SITE_KEY)}" data-action="${TURNSTILE_ACTION}"></div>
-<button type="submit" class="btn teal" style="align-self:flex-start"><span>Run the agent on this deal</span><i aria-hidden="true">→</i></button>
-<p class="small muted" style="margin:0">Real model calls, capped at $${cfg.run_cap_usd.toFixed(2)} for this run. A wrong passcode counts toward the same daily lock as live runs.</p>
+<button type="submit" class="btn teal" style="align-self:flex-start"${off}><span>Run the agent on this deal</span><i aria-hidden="true">→</i></button>
+<p class="small muted" style="margin:0">Real model calls, stopped at about $${cfg.run_cap_usd.toFixed(2)} for this run (the app's spend threshold; the last call can pass it slightly). A wrong passcode counts toward the same daily lock as live runs.</p>
 ${liveStatus("this deal's result page", "Drafts kept in the sandbox (never queued)")}
-${limits}
+${limits.html}
 </form>`;
 }
 
@@ -336,7 +338,7 @@ export async function sandboxRun(req: Request, ctx: SandboxCtx, deps: LiveDeps):
       }
       return null;
     },
-    sink: sdb!, run_cap_usd: cfg.run_cap_usd,
+    sink: sdb!, run_cap_usd: cfg.run_cap_usd, ledger_source: "sandbox",
     started: async (t) => { await insertDeal(sdb!, owner, t.input, t.built); },
     finish: async (t, run) => {
       const span = await sdb!.prepare("SELECT status FROM entity_runs WHERE run_id = ? AND entity = ?").bind(run.run_id, t.entity).first<{ status: string }>();

@@ -16,18 +16,26 @@
  * copied into process.env. Prototypes with model "mock-scripted" (B-mock) get the
  * scripted stand-in client instead and cost nothing.
  * --max-total-usd N refuses to start when this prototype's logged runs (runs/) have
- * already spent N dollars, and caps this run's spend at what is left.
+ * already spent N dollars, and caps this run's spend at what is left. Logged spend is each bundle's
+ * known plus unknown cost, and a bundle that never reached run.end counts at its budget
+ * (scripts/lib/common.ts, bundleSpendUsd); C's task-group cap counts the same way.
  * --mock-model runs any model prototype against A's recorded-shape mock client (no API
  * calls); the run's system is "<system>-mock" so it is never scored as the real column.
- * Each run's cost is appended to runs/cost-ledger.jsonl.
+ * A run that calls a real model reserves its spend cap in the shared spend ledger (the local D1
+ * table spend_ledger, scripts/lib/spend-ledger.ts) before it starts and settles at its real cost
+ * when it ends. It refuses to start when the ledger cannot be read (run `npm run db:migrate`), or
+ * when this month's ledger total plus the run's cap would pass the ledger's cap (the local Worker's
+ * MONTHLY_SPEND_CAP_USD; --monthly-cap-usd or CLARITY_MONTHLY_CAP_USD can only lower it). It settles
+ * at its known cost plus the bounds of calls that may have been billed without an answer.
+ * This replaces runs/cost-ledger.jsonl.
  *
  * Realism tests (docs/evaluation/realism.md) run a modified copy of the world kept
  * outside the repo: --world-dir <dir> loads that world instead of data/world, --split
  * still picks the entities, --split-name labels the run (so it is never scored as the
- * clean split), and --runs-dir writes the bundle, the cost ledger and the
+ * clean split), and --runs-dir writes the bundle and the
  * --max-total-usd accounting outside the repo. All three are required together.
  */
-import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join, resolve, sep } from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
 import { runPrototype } from "../src/harness/harness.js";
@@ -36,7 +44,7 @@ import { BundleSink } from "../src/obs/node-sinks.js";
 import { Recorder } from "../src/obs/recorder.js";
 import { holdoutPaths } from "../src/world/holdout.js";
 import { loadAnswerKey, loadSplits, loadWorld } from "../src/world/load-node.js";
-import { RUNS_DIR as REPO_RUNS_DIR, gitSha, listBundles, parseArgs, parseMaxTotalUsd } from "./lib/common.js";
+import { RUNS_DIR as REPO_RUNS_DIR, gitSha, loggedSpendUsd, parseArgs, parseMaxTotalUsd } from "./lib/common.js";
 import { REPO_ROOT } from "../src/world/load-node.js";
 import type { MessagesClient } from "../src/obs/model.js";
 import { MockModelClient } from "../src/prototypes/proto-b/mock-client.js";
@@ -44,11 +52,15 @@ import { withLocalD1 } from "./lib/d1.js";
 import { AlreadyRan, preregister } from "./lib/holdout.js";
 import { apiKeyFromEnvFile } from "./lib/env-file.js";
 import { mockMessagesClient } from "../src/prototypes/proto-a/mock-client.js";
+import { DEFAULT_LIMITS } from "../src/obs/budget.js";
+import { openScriptLedger, scriptCapOverride, type ScriptLedger } from "./lib/spend-ledger.js";
 
 const { flags } = parseArgs();
 let maxTotalUsd: number | null;
+let monthlyCapUsd: number | undefined;
 try {
   maxTotalUsd = parseMaxTotalUsd(flags["max-total-usd"]);
+  monthlyCapUsd = scriptCapOverride(flags["monthly-cap-usd"]);
 } catch (e) {
   console.error((e as Error).message);
   process.exit(2);
@@ -116,22 +128,18 @@ else if (p.model !== "none" && flags["mock-model"]) client = mockMessagesClient(
 else if (p.model !== "none") {
   const envFile = process.env.CLARITY_ENV_FILE;
   const apiKey = envFile ? apiKeyFromEnvFile(envFile) : process.env.ANTHROPIC_API_KEY;
-  if (apiKey) client = new Anthropic({ apiKey });
+  if (apiKey) client = new Anthropic({ apiKey, maxRetries: 0 }); // callModel retries only answers that are not billed
   else console.error(envFile ? `no ANTHROPIC_API_KEY in CLARITY_ENV_FILE (${existsSync(envFile) ? "the file has no key" : "file missing"}); model calls will fail and entities show as not reviewed` : "ANTHROPIC_API_KEY is not set; model calls will fail and entities show as not reviewed");
 }
-const spentSoFar = () => listBundles(RUNS_DIR).map((d) => { try { return JSON.parse(readFileSync(`${d}/run.json`, "utf8")); } catch { return null; } })
-  .filter((r) => r && r.prototype === p.id).reduce((acc, r) => acc + Number(r.totals?.cost_usd ?? 0), 0);
+// Only a real model client spends money; scripted and mock clients never touch the ledger.
+const paid = Boolean(client) && !p.model.startsWith("mock-") && !flags["mock-model"];
+let ledger: ScriptLedger | null = null;
+if (paid) ledger = await openScriptLedger(monthlyCapUsd);
+// Both caps count each earlier bundle's known and unknown cost, and a bundle without totals at its
+// budget (bundleSpendUsd), so a provider error leaves the same spend counted before and after a resume.
+const spentSoFar = () => loggedSpendUsd(RUNS_DIR, (r) => r.prototype === p.id);
 /** Logged spend of every earlier run in the prototype's spend group (from the run bundles). */
-function groupSpend(group: string): number {
-  let usd = 0;
-  for (const dir of listBundles(RUNS_DIR)) {
-    try {
-      const r = JSON.parse(readFileSync(`${dir}/run.json`, "utf8"));
-      if (r.config?.spend_group === group) usd += Number(r.totals?.cost_usd ?? 0);
-    } catch { /* unreadable bundle: ignore */ }
-  }
-  return usd;
-}
+const groupSpend = (group: string) => loggedSpendUsd(RUNS_DIR, (r) => (r.config as { spend_group?: unknown } | undefined)?.spend_group === group);
 const group = typeof p.config?.spend_group === "string" ? p.config.spend_group : null;
 const groupCap = Number(p.config?.task_spend_cap_usd ?? Infinity);
 for (let i = 0; i < repeat; i++) {
@@ -156,9 +164,12 @@ for (let i = 0; i < repeat; i++) {
     if (left < (p.budget?.max_usd ?? Infinity)) proto = { ...p, budget: { ...p.budget, max_usd: left } };
   }
   const sink = new BundleSink(RUNS_DIR);
+  const reservation = ledger ? await ledger.reserve(`${proto.id}:${split}:repeat-${i + 1}`, proto.budget?.max_usd ?? DEFAULT_LIMITS.max_usd) : null;
+  // A run that throws keeps its whole reservation: its real cost is not known.
   const run = await runPrototype(proto, { world, recorder: new Recorder({ sinks: [sink] }), entities, split: typeof flags["split-name"] === "string" && worldDir ? flags["split-name"] : split, git_sha: sha, client, repeat: i + 1, preregistration });
   const s = run.stats;
-  mkdirSync(RUNS_DIR, { recursive: true });
-  appendFileSync(join(RUNS_DIR, "cost-ledger.jsonl"), `${JSON.stringify({ ts: new Date().toISOString(), run_id: run.run_id, system: proto.system, prototype: proto.id, model: proto.model, split: worldDir ? String(flags["split-name"]) : split, cost_usd: Math.round(s.cost_usd * 1e6) / 1e6, model_calls: s.model_calls, input_tokens: s.input_tokens, output_tokens: s.output_tokens })}\n`);
-  console.log(`${p.system} ${run.run_id}: ${s.entities} entities, ${s.findings} findings, ${s.drafts} drafts, ${s.tool_calls} tool calls (${s.denied_tool_calls} denied), ${s.model_calls} model calls, $${s.cost_usd.toFixed(4)} -> ${sink.bundleDir}`);
+  // Known cost plus the bounds of calls that may have been billed without an answer.
+  if (ledger && reservation) await ledger.settle(reservation, s.cost_usd + s.cost_unknown_usd);
+  console.log(`${p.system} ${run.run_id}: ${s.entities} entities, ${s.findings} findings, ${s.drafts} drafts, ${s.tool_calls} tool calls (${s.denied_tool_calls} denied), ${s.model_calls} model calls, $${s.cost_usd.toFixed(4)}${s.cost_unknown_usd > 0 ? ` (+ $${s.cost_unknown_usd.toFixed(4)} unknown)` : ""} ->${sink.bundleDir}`);
 }
+await ledger?.close();

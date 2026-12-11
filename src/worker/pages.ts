@@ -9,6 +9,7 @@ import { esc, evaluationDetails, scorecardLegend, scorecardTable } from "../scor
 import type { Scorecard } from "../scorer/score.js";
 import type { MonitorSnapshot } from "./queries.js";
 import { alert, emptyState, fmtS, latencyChart, layout, linkBtn, meter, pageHead, pill, PRODUCT, stat, stats, tone, tourBar, type ReviewerUi } from "./ui.js";
+import { spendMeter } from "./live.js";
 import { agentName, runIdentities, runName, SOURCE_SET_SQL, splitName } from "./run-labels.js";
 import { PLAN_CHECK_LABELS, planCheckLabel } from "../prototypes/proto-b/check-labels.js";
 import { formatDealId, formatDraftLabel, formatRejectReason, formatTimestamp } from "./queue-format.js";
@@ -172,11 +173,11 @@ ${stats([
 ${lat.length ? `<div class="scroll"><table><thead><tr><th>System</th><th class="num-r">Entities</th><th class="num-r">Typical</th><th class="num-r">Slowest 5%</th><th class="num-r">Slowest 5% per call</th></tr></thead><tbody>
 ${lat.map((x) => `<tr><td>${esc(agentName(x.system))}</td><td class="num-r">${x.entities}</td><td class="num-r">${x.p50_ms === null ? "n/a" : `${x.p50_ms} ms`}</td><td class="num-r ${x.p95_ms !== null && x.p95_ms > s.latency_budget_ms ? "bad" : ""}">${x.p95_ms === null ? "n/a" : `${x.p95_ms} ms`}</td><td class="num-r">${x.model_call_p95_ms === null ? "n/a" : `${x.model_call_p95_ms} ms`}</td></tr>`).join("")}</tbody></table></div>` : ""}
 </section>
-<section class="panel" aria-labelledby="spend"><div class="panel-head"><h2 id="spend">Spend against caps</h2><code class="small">today ${usd(s.spend_today_usd)}</code></div>
+<section class="panel" aria-labelledby="spend"><div class="panel-head"><h2 id="spend">Spend against caps</h2><code class="small">in today's traces ${usd(s.spend_today_usd)}</code></div>
 <div class="pad stack">
-${meter("Live spend this month", `${usd(s.spend_month_usd)} of $${s.monthly_cap_usd}`, s.spend_month_usd, s.monthly_cap_usd)}
+${spendMeter("Spend this month (ledger: live, sandbox, Clef, scripts)", s.spend_month_usd, s.monthly_cap_usd)}
 ${meter("Live runs today", `${s.live_runs_today} of ${s.daily_live_run_limit}`, s.live_runs_today, s.daily_live_run_limit)}
-<p class="small muted" style="margin:0">The SPEND alert fires above 80% of the monthly cap (the tick); live runs pause at the daily limit.</p>
+<p class="small muted" style="margin:0">The month's figure is the shared spend ledger, the same count the paid gate checks. The SPEND alert fires above 80% of the monthly cap (the tick), or when the ledger cannot be read; live runs pause at the daily limit.</p>
 </div>
 <div class="panel-head" style="border-top:1px solid var(--line)"><h3>Approvals</h3><a class="small" href="/approvals">All drafts →</a></div>
 <div class="pad">${s.replay_demo

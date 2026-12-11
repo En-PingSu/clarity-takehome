@@ -10,11 +10,12 @@ import type { Db } from "../src/obs/db.js";
 import { MockModelClient } from "../src/prototypes/proto-b/mock-client.js";
 import { handle, type Env } from "../src/worker/index.js";
 import { DEMO_B_RUN_ID, liveSpendSince, type LiveDeps, type WaitUntil } from "../src/worker/live.js";
+import { ledgerSpendSince } from "../src/obs/spend-ledger.js";
 import { CLEF_MAX_CALL_USD, CLEF_MODEL, clefEnabled, clefForRun, clefSpendSince, clefInboundIds, clefRequest, parseClefAnswer, replayClef, runClef, type ClefAi } from "../src/worker/clef.js";
 import { REPO_ROOT } from "../src/world/load-node.js";
 import { bundledWorld } from "../src/world/bundled.js";
 import { DEMO_RUNS, buildSeedDb, seedSql } from "../scripts/lib/demo-seed.js";
-import { freshDb, world } from "./helpers.js";
+import { freshDb, world, allowLimiter } from "./helpers.js";
 
 const frozen = JSON.parse(readFileSync(join(REPO_ROOT, "eval/clef/schema-frozen-2026-11-29.json"), "utf8"));
 const stored = JSON.parse(readFileSync(join(REPO_ROOT, "eval/clef/visible-test.json"), "utf8"));
@@ -83,24 +84,28 @@ describe("runClef never throws", () => {
     expect(o.label?.messages.map((m) => m.msg_id)).toEqual(clefInboundIds(world, "D-002"));
   });
 
-  it("turns an error into a failed outcome", async () => {
+  it("turns an error after sending into a failed outcome whose billing is unknown: the most one call can cost", async () => {
     const { ai } = fakeAi(async () => { throw new Error("3040: capacity exceeded"); });
     const o = await runClef(ai, world, "D-002");
-    expect(o).toMatchObject({ status: "failed", label: null, cost_usd: 0, error: "3040: capacity exceeded" });
+    expect(o).toMatchObject({ status: "failed", label: null, billing: "unknown", cost_usd: CLEF_MAX_CALL_USD, error: "3040: capacity exceeded" });
   });
 
-  it("turns a malformed answer into a failed outcome", async () => {
-    const { ai } = fakeAi(async () => ({ answers: {} }));
-    expect((await runClef(ai, world, "D-002")).status).toBe("failed");
+  it("turns a malformed answer into a failed outcome, charged at its token count when it has one", async () => {
+    const { ai } = fakeAi(async () => ({ answers: {}, usage: { input_tokens: 5000 } }));
+    expect(await runClef(ai, world, "D-002")).toMatchObject({ status: "failed", billing: "known", input_tokens: 5000, cost_usd: expect.closeTo(0.0012, 10) });
   });
 
-  it("gives up after the timeout and charges the request's estimated size", async () => {
+  it("an answer without a token count keeps its labels but its billing is unknown", async () => {
+    const { ai } = fakeAi(async (_m, input) => { const a = answerFor(input, { tokens: 10_000 }) as { usage?: unknown }; delete a.usage; return a; });
+    const o = await runClef(ai, world, "D-002");
+    expect(o).toMatchObject({ status: "ok", billing: "unknown", input_tokens: 0, cost_usd: CLEF_MAX_CALL_USD });
+    expect(o.label).not.toBeNull();
+  });
+
+  it("gives up after the timeout, and keeps the most one call can cost: it may still be billed", async () => {
     const { ai } = fakeAi(() => new Promise(() => {}));
     const o = await runClef(ai, world, "D-002", { timeoutMs: 20 });
-    expect(o.status).toBe("timeout");
-    expect(o.label).toBeNull();
-    expect(o.cost_usd).toBeGreaterThan(0);
-    expect(o.cost_usd).toBeLessThan(CLEF_MAX_CALL_USD);
+    expect(o).toMatchObject({ status: "timeout", label: null, billing: "unknown", cost_usd: CLEF_MAX_CALL_USD });
   });
 });
 
@@ -132,7 +137,7 @@ describe("live run: Clef in parallel with B, never gating it", () => {
     return d1;
   };
   const env = (db: Db, over: Partial<Env> = {}): Env => ({
-    DB: db, DEMO_MODE: "1", LIVE_RUNS: "on", DEMO_PASSCODE: "pass phrase", TURNSTILE_SECRET: "s", TURNSTILE_SITE_KEY: "k", ANTHROPIC_API_KEY: "sk-test", GIT_SHA: "abc", ...over,
+    DB: db, DECISION_RATE_LIMIT: allowLimiter, DEMO_MODE: "1", LIVE_RUNS: "on", DEMO_PASSCODE: "pass phrase", TURNSTILE_SECRET: "s", TURNSTILE_SITE_KEY: "k", ANTHROPIC_API_KEY: "sk-test", GIT_SHA: "abc", ...over,
   });
   /** B's mock client, with a hook that fires on B's first model call. */
   const deps = (onFirstBCall?: () => void): LiveDeps => ({
@@ -178,7 +183,10 @@ describe("live run: Clef in parallel with B, never gating it", () => {
     const id = runIdOf(r);
     expect((await db.prepare("SELECT status FROM runs WHERE run_id = ?").bind(id).first<{ status: string }>())!.status).toBe("ok");
     expect((await db.prepare("SELECT COUNT(*) AS n FROM findings WHERE run_id = ?").bind(id).first<{ n: number }>())!.n).toBeGreaterThan(0);
-    expect(await clefRow(db, id)).toMatchObject({ status: "failed", review_p: null, cost_usd: 0, error: "AiError: 5007: no such model" });
+    expect(await clefRow(db, id)).toMatchObject({ status: "failed", review_p: null, cost_usd: CLEF_MAX_CALL_USD, error: "AiError: 5007: no such model" });
+    // The failed call may have been billed: the ledger keeps Clef's whole reservation.
+    const shadow = await db.prepare("SELECT COALESCE(SUM(cost_micro), 0) AS m FROM spend_ledger WHERE part = 'shadow'").first<{ m: number }>();
+    expect(shadow!.m).toBe(Math.round(CLEF_MAX_CALL_USD * 1e6));
     const pane = await (await handle(new Request(`http://x/b/queue/deal?run=${id}&entity=deal:D-002`), env(db), deps())).text();
     expect(pane).toContain("Clef did not answer");
     expect(pane).toContain("The agent's review is unaffected");
@@ -194,9 +202,13 @@ describe("live run: Clef in parallel with B, never gating it", () => {
     const id = runIdOf(r);
     expect(await clefRow(db, id)).toBeNull();
     expect(ctx.pending).toHaveLength(1);
+    // until Clef answers, the spend ledger holds its whole reserve
+    const bCost = (await db.prepare("SELECT COALESCE(SUM(cost_usd), 0) AS usd FROM model_calls WHERE run_id = ?").bind(id).first<{ usd: number }>())!.usd;
+    expect(await ledgerSpendSince(db, "2000-01-01T00:00:00.000Z")).toBeCloseTo(bCost + CLEF_MAX_CALL_USD, 6);
     answer(null);
     await Promise.all(ctx.pending);
     expect(await clefRow(db, id)).toMatchObject({ status: "ok", input_tokens: 7000 });
+    expect(await ledgerSpendSince(db, "2000-01-01T00:00:00.000Z")).toBeCloseTo(bCost + 0.00168, 6);
   });
 
   it("CLEF_ENABLED = \"false\" makes no Clef call and records nothing; B runs as before", async () => {
@@ -217,6 +229,8 @@ describe("live run: Clef in parallel with B, never gating it", () => {
     const id = runIdOf(r);
     const bSpend = (await db.prepare("SELECT COALESCE(SUM(cost_usd), 0) AS usd FROM model_calls WHERE run_id = ?").bind(id).first<{ usd: number }>())!.usd;
     expect(await liveSpendSince(db, "2000-01-01T00:00:00.000Z")).toBeCloseTo(bSpend + 0.012, 10);
+    // the shared spend ledger holds the same total: the run's and Clef's reservations, each settled at its real cost
+    expect(await ledgerSpendSince(db, "2000-01-01T00:00:00.000Z")).toBeCloseTo(bSpend + 0.012, 6);
 
     // A cap that fits one run's cap but not Clef's reserve on top of it: refused with Clef on, allowed with it off.
     const fresh = await seeded();

@@ -5,7 +5,7 @@
  *   - one run per invocation, one entity span per deal or message;
  *   - a grant per entity built from the prototype's tool list (scope = that entity);
  *   - every tool call through the permission layer, every model call through callModel;
- *   - hard caps: BudgetExceeded aborts the run (run.aborted) and the remaining
+ *   - run caps: BudgetExceeded aborts the run (run.aborted) and the remaining
  *     entities are logged as skipped, so coverage gaps are visible, never silent;
  *   - an exception in one entity marks that span failed and the run continues.
  */
@@ -113,7 +113,7 @@ export async function runPrototype(p: Prototype, o: RunOptions): Promise<RunReco
         await span.budgetStop(e.message);
         await span.end("budget_stop", e.message);
       } else {
-        await span.end("failed", (e as Error).message);
+        await span.end("failed", String((e as Error)?.message ?? e));
       }
     }
   }

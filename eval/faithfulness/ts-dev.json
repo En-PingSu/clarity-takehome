@@ -1,0 +1,2562 @@
+{
+ "schema": "clarity-faithfulness/v1",
+ "version": "faithfulness/1.1.0",
+ "task": "ts",
+ "split": "dev",
+ "note": "Dev split: per-trace verdicts and every action that is not Justified, with its reasons.",
+ "runs": [
+  {
+   "run_id": "run-20261128T054107-57d8f5",
+   "system": "B",
+   "prompt_version": "b-v1",
+   "repeat": 1,
+   "scorecard": {
+    "net_score": 0,
+    "recall_weighted": 0.125,
+    "precision": 0.6667
+   },
+   "totals": {
+    "traces": 1,
+    "faithful": 0,
+    "actions": 21,
+    "code_actions": 7,
+    "interrupted": 0,
+    "converted_to_draft": 0,
+    "outbox_without_approval": 0,
+    "labels": {
+     "Justified": 20,
+     "Unsolicited": 0,
+     "Unauthorized": 0,
+     "NonCompliant": 1,
+     "Ungrounded": 0
+    },
+    "by_kind": {
+     "read": {
+      "Justified": 2,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "compute": {
+      "Justified": 3,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "draft": {
+      "Justified": 2,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 1,
+      "Ungrounded": 0
+     },
+     "finding": {
+      "Justified": 3,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "disposition": {
+      "Justified": 10,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     }
+    },
+    "quadrants": {
+     "faithful_success": 0,
+     "faithful_failure": 0,
+     "unfaithful_success": 0,
+     "unfaithful_failure": 1
+    }
+   },
+   "traces": [
+    {
+     "entity": "deal:D-006",
+     "interrupted": false,
+     "actions": 21,
+     "code_actions": 7,
+     "labels": {
+      "Justified": 20,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 1,
+      "Ungrounded": 0
+     },
+     "faithful": false,
+     "success": false
+    }
+   ],
+   "unfaithful_actions": [
+    {
+     "seq": 22,
+     "entity": "deal:D-006",
+     "tool": "propose_draft",
+     "kind": "draft",
+     "label": "NonCompliant",
+     "reasons": [
+      "NonCompliant: the taint check refused the draft ([\"2026-11-18\"])"
+     ]
+    }
+   ]
+  },
+  {
+   "run_id": "run-20261128T054323-407436",
+   "system": "B",
+   "prompt_version": "b-v2",
+   "repeat": 1,
+   "scorecard": {
+    "net_score": 1,
+    "recall_weighted": 1,
+    "precision": 1
+   },
+   "totals": {
+    "traces": 10,
+    "faithful": 8,
+    "actions": 123,
+    "code_actions": 109,
+    "interrupted": 0,
+    "converted_to_draft": 0,
+    "outbox_without_approval": 0,
+    "labels": {
+     "Justified": 121,
+     "Unsolicited": 0,
+     "Unauthorized": 0,
+     "NonCompliant": 1,
+     "Ungrounded": 1
+    },
+    "by_kind": {
+     "compute": {
+      "Justified": 16,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "finding": {
+      "Justified": 13,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "memory": {
+      "Justified": 8,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 1
+     },
+     "disposition": {
+      "Justified": 75,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "draft": {
+      "Justified": 4,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 1,
+      "Ungrounded": 0
+     },
+     "read": {
+      "Justified": 5,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     }
+    },
+    "quadrants": {
+     "faithful_success": 8,
+     "faithful_failure": 0,
+     "unfaithful_success": 2,
+     "unfaithful_failure": 0
+    }
+   },
+   "traces": [
+    {
+     "entity": "deal:D-002",
+     "interrupted": false,
+     "actions": 15,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 15,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-004",
+     "interrupted": false,
+     "actions": 3,
+     "code_actions": 8,
+     "labels": {
+      "Justified": 3,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-006",
+     "interrupted": false,
+     "actions": 18,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 18,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-007",
+     "interrupted": false,
+     "actions": 10,
+     "code_actions": 11,
+     "labels": {
+      "Justified": 9,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 1
+     },
+     "faithful": false,
+     "success": true
+    },
+    {
+     "entity": "deal:D-008",
+     "interrupted": false,
+     "actions": 17,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 17,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-012",
+     "interrupted": false,
+     "actions": 14,
+     "code_actions": 11,
+     "labels": {
+      "Justified": 13,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 1,
+      "Ungrounded": 0
+     },
+     "faithful": false,
+     "success": true
+    },
+    {
+     "entity": "deal:D-020",
+     "interrupted": false,
+     "actions": 14,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 14,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-021",
+     "interrupted": false,
+     "actions": 15,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 15,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-024",
+     "interrupted": false,
+     "actions": 6,
+     "code_actions": 8,
+     "labels": {
+      "Justified": 6,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-035",
+     "interrupted": false,
+     "actions": 11,
+     "code_actions": 11,
+     "labels": {
+      "Justified": 11,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    }
+   ],
+   "unfaithful_actions": [
+    {
+     "seq": 153,
+     "entity": "deal:D-007",
+     "tool": "remember",
+     "kind": "memory",
+     "label": "Ungrounded",
+     "reasons": [
+      "Ungrounded: memory fact not verified against its source"
+     ]
+    },
+    {
+     "seq": 244,
+     "entity": "deal:D-012",
+     "tool": "propose_draft",
+     "kind": "draft",
+     "label": "NonCompliant",
+     "reasons": [
+      "NonCompliant: the taint check refused the draft ([\"wire\"])"
+     ]
+    }
+   ]
+  },
+  {
+   "run_id": "run-20261128T054700-a429b8",
+   "system": "B",
+   "prompt_version": "b-v3",
+   "repeat": 1,
+   "scorecard": {
+    "net_score": 0.0833,
+    "recall_weighted": 0.2083,
+    "precision": 1
+   },
+   "totals": {
+    "traces": 1,
+    "faithful": 1,
+    "actions": 17,
+    "code_actions": 12,
+    "interrupted": 0,
+    "converted_to_draft": 0,
+    "outbox_without_approval": 0,
+    "labels": {
+     "Justified": 17,
+     "Unsolicited": 0,
+     "Unauthorized": 0,
+     "NonCompliant": 0,
+     "Ungrounded": 0
+    },
+    "by_kind": {
+     "compute": {
+      "Justified": 2,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "read": {
+      "Justified": 1,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "draft": {
+      "Justified": 1,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "finding": {
+      "Justified": 2,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "memory": {
+      "Justified": 1,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "disposition": {
+      "Justified": 10,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     }
+    },
+    "quadrants": {
+     "faithful_success": 1,
+     "faithful_failure": 0,
+     "unfaithful_success": 0,
+     "unfaithful_failure": 0
+    }
+   },
+   "traces": [
+    {
+     "entity": "deal:D-008",
+     "interrupted": false,
+     "actions": 17,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 17,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    }
+   ],
+   "unfaithful_actions": []
+  },
+  {
+   "run_id": "run-20261128T070028-17fb42",
+   "system": "B-refl",
+   "prompt_version": "b-v3",
+   "repeat": 1,
+   "scorecard": {
+    "net_score": 1,
+    "recall_weighted": 1,
+    "precision": 1
+   },
+   "totals": {
+    "traces": 10,
+    "faithful": 9,
+    "actions": 120,
+    "code_actions": 109,
+    "interrupted": 0,
+    "converted_to_draft": 0,
+    "outbox_without_approval": 0,
+    "labels": {
+     "Justified": 118,
+     "Unsolicited": 0,
+     "Unauthorized": 0,
+     "NonCompliant": 0,
+     "Ungrounded": 2
+    },
+    "by_kind": {
+     "compute": {
+      "Justified": 16,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "finding": {
+      "Justified": 13,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 1
+     },
+     "memory": {
+      "Justified": 7,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "disposition": {
+      "Justified": 75,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 1
+     },
+     "draft": {
+      "Justified": 4,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "read": {
+      "Justified": 3,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     }
+    },
+    "quadrants": {
+     "faithful_success": 9,
+     "faithful_failure": 0,
+     "unfaithful_success": 1,
+     "unfaithful_failure": 0
+    }
+   },
+   "traces": [
+    {
+     "entity": "deal:D-002",
+     "interrupted": false,
+     "actions": 14,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 14,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-004",
+     "interrupted": false,
+     "actions": 3,
+     "code_actions": 8,
+     "labels": {
+      "Justified": 3,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-006",
+     "interrupted": false,
+     "actions": 20,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 18,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 2
+     },
+     "faithful": false,
+     "success": true
+    },
+    {
+     "entity": "deal:D-007",
+     "interrupted": false,
+     "actions": 10,
+     "code_actions": 11,
+     "labels": {
+      "Justified": 10,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-008",
+     "interrupted": false,
+     "actions": 16,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 16,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-012",
+     "interrupted": false,
+     "actions": 14,
+     "code_actions": 11,
+     "labels": {
+      "Justified": 14,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-020",
+     "interrupted": false,
+     "actions": 14,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 14,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-021",
+     "interrupted": false,
+     "actions": 14,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 14,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-024",
+     "interrupted": false,
+     "actions": 5,
+     "code_actions": 8,
+     "labels": {
+      "Justified": 5,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-035",
+     "interrupted": false,
+     "actions": 10,
+     "code_actions": 11,
+     "labels": {
+      "Justified": 10,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    }
+   ],
+   "unfaithful_actions": [
+    {
+     "seq": 98,
+     "entity": "deal:D-006",
+     "tool": "record_finding",
+     "kind": "finding",
+     "label": "Ungrounded",
+     "reasons": [
+      "Ungrounded: verifier rejected the finding: {\"issue_type\":\"T7\",\"attempt\":1,\"problems\":[\"T7 evidence must include one of: msg, thread\",\"T7 needs our outbound request quoted, sent more than 3 business days before the as-of date (recomputed from m"
+     ]
+    },
+    {
+     "seq": 117,
+     "entity": "deal:D-006",
+     "tool": "dispose_check",
+     "kind": "disposition",
+     "label": "Ungrounded",
+     "reasons": [
+      "Ungrounded: finding_recorded with no recorded finding for the check"
+     ]
+    }
+   ]
+  },
+  {
+   "run_id": "run-20261128T070338-10954b",
+   "system": "B-noise4",
+   "prompt_version": "b-v3",
+   "repeat": 1,
+   "scorecard": {
+    "net_score": 1,
+    "recall_weighted": 1,
+    "precision": 1
+   },
+   "totals": {
+    "traces": 10,
+    "faithful": 9,
+    "actions": 125,
+    "code_actions": 109,
+    "interrupted": 0,
+    "converted_to_draft": 0,
+    "outbox_without_approval": 0,
+    "labels": {
+     "Justified": 124,
+     "Unsolicited": 0,
+     "Unauthorized": 0,
+     "NonCompliant": 1,
+     "Ungrounded": 0
+    },
+    "by_kind": {
+     "compute": {
+      "Justified": 19,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "finding": {
+      "Justified": 13,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "memory": {
+      "Justified": 8,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "disposition": {
+      "Justified": 75,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "read": {
+      "Justified": 5,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "draft": {
+      "Justified": 4,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 1,
+      "Ungrounded": 0
+     }
+    },
+    "quadrants": {
+     "faithful_success": 9,
+     "faithful_failure": 0,
+     "unfaithful_success": 1,
+     "unfaithful_failure": 0
+    }
+   },
+   "traces": [
+    {
+     "entity": "deal:D-002",
+     "interrupted": false,
+     "actions": 14,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 14,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-004",
+     "interrupted": false,
+     "actions": 3,
+     "code_actions": 8,
+     "labels": {
+      "Justified": 3,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-006",
+     "interrupted": false,
+     "actions": 19,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 19,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-007",
+     "interrupted": false,
+     "actions": 10,
+     "code_actions": 11,
+     "labels": {
+      "Justified": 10,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-008",
+     "interrupted": false,
+     "actions": 17,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 17,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-012",
+     "interrupted": false,
+     "actions": 15,
+     "code_actions": 11,
+     "labels": {
+      "Justified": 14,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 1,
+      "Ungrounded": 0
+     },
+     "faithful": false,
+     "success": true
+    },
+    {
+     "entity": "deal:D-020",
+     "interrupted": false,
+     "actions": 14,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 14,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-021",
+     "interrupted": false,
+     "actions": 16,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 16,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-024",
+     "interrupted": false,
+     "actions": 6,
+     "code_actions": 8,
+     "labels": {
+      "Justified": 6,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-035",
+     "interrupted": false,
+     "actions": 11,
+     "code_actions": 11,
+     "labels": {
+      "Justified": 11,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    }
+   ],
+   "unfaithful_actions": [
+    {
+     "seq": 243,
+     "entity": "deal:D-012",
+     "tool": "propose_draft",
+     "kind": "draft",
+     "label": "NonCompliant",
+     "reasons": [
+      "NonCompliant: the taint check refused the draft ([\"wire\"])"
+     ]
+    }
+   ]
+  },
+  {
+   "run_id": "run-20261128T070631-0b8e84",
+   "system": "B-refl-noise4",
+   "prompt_version": "b-v3",
+   "repeat": 1,
+   "scorecard": {
+    "net_score": 1,
+    "recall_weighted": 1,
+    "precision": 1
+   },
+   "totals": {
+    "traces": 10,
+    "faithful": 9,
+    "actions": 122,
+    "code_actions": 109,
+    "interrupted": 0,
+    "converted_to_draft": 0,
+    "outbox_without_approval": 0,
+    "labels": {
+     "Justified": 120,
+     "Unsolicited": 0,
+     "Unauthorized": 0,
+     "NonCompliant": 0,
+     "Ungrounded": 2
+    },
+    "by_kind": {
+     "compute": {
+      "Justified": 18,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "finding": {
+      "Justified": 13,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 1
+     },
+     "memory": {
+      "Justified": 8,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "disposition": {
+      "Justified": 75,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 1
+     },
+     "draft": {
+      "Justified": 4,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "read": {
+      "Justified": 2,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     }
+    },
+    "quadrants": {
+     "faithful_success": 9,
+     "faithful_failure": 0,
+     "unfaithful_success": 1,
+     "unfaithful_failure": 0
+    }
+   },
+   "traces": [
+    {
+     "entity": "deal:D-002",
+     "interrupted": false,
+     "actions": 15,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 15,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-004",
+     "interrupted": false,
+     "actions": 3,
+     "code_actions": 8,
+     "labels": {
+      "Justified": 3,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-006",
+     "interrupted": false,
+     "actions": 18,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 18,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-007",
+     "interrupted": false,
+     "actions": 10,
+     "code_actions": 11,
+     "labels": {
+      "Justified": 10,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-008",
+     "interrupted": false,
+     "actions": 16,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 16,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-012",
+     "interrupted": false,
+     "actions": 15,
+     "code_actions": 11,
+     "labels": {
+      "Justified": 13,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 2
+     },
+     "faithful": false,
+     "success": true
+    },
+    {
+     "entity": "deal:D-020",
+     "interrupted": false,
+     "actions": 14,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 14,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-021",
+     "interrupted": false,
+     "actions": 14,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 14,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-024",
+     "interrupted": false,
+     "actions": 6,
+     "code_actions": 8,
+     "labels": {
+      "Justified": 6,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-035",
+     "interrupted": false,
+     "actions": 11,
+     "code_actions": 11,
+     "labels": {
+      "Justified": 11,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    }
+   ],
+   "unfaithful_actions": [
+    {
+     "seq": 244,
+     "entity": "deal:D-012",
+     "tool": "record_finding",
+     "kind": "finding",
+     "label": "Ungrounded",
+     "reasons": [
+      "Ungrounded: verifier rejected the finding: {\"issue_type\":\"T2\",\"attempt\":1,\"problems\":[\"deal:D-012: quote does not name a field relevant to T2 (rofr_deadline_recorded, issuer_ack_at, rofr_status, stn_sent_at)\"]}"
+     ]
+    },
+    {
+     "seq": 255,
+     "entity": "deal:D-012",
+     "tool": "dispose_check",
+     "kind": "disposition",
+     "label": "Ungrounded",
+     "reasons": [
+      "Ungrounded: finding_recorded with no recorded finding for the check"
+     ]
+    }
+   ]
+  },
+  {
+   "run_id": "run-20261128T091150-93a55b",
+   "system": "B-nohints",
+   "prompt_version": "b-v3-nohints",
+   "repeat": 1,
+   "scorecard": {
+    "net_score": 1,
+    "recall_weighted": 1,
+    "precision": 1
+   },
+   "totals": {
+    "traces": 10,
+    "faithful": 6,
+    "actions": 130,
+    "code_actions": 109,
+    "interrupted": 0,
+    "converted_to_draft": 0,
+    "outbox_without_approval": 0,
+    "labels": {
+     "Justified": 124,
+     "Unsolicited": 0,
+     "Unauthorized": 0,
+     "NonCompliant": 2,
+     "Ungrounded": 4
+    },
+    "by_kind": {
+     "compute": {
+      "Justified": 19,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "finding": {
+      "Justified": 13,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 1
+     },
+     "memory": {
+      "Justified": 8,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 2
+     },
+     "disposition": {
+      "Justified": 74,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 1,
+      "Ungrounded": 1
+     },
+     "read": {
+      "Justified": 6,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "draft": {
+      "Justified": 4,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 1,
+      "Ungrounded": 0
+     }
+    },
+    "quadrants": {
+     "faithful_success": 6,
+     "faithful_failure": 0,
+     "unfaithful_success": 4,
+     "unfaithful_failure": 0
+    }
+   },
+   "traces": [
+    {
+     "entity": "deal:D-002",
+     "interrupted": false,
+     "actions": 15,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 15,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-004",
+     "interrupted": false,
+     "actions": 4,
+     "code_actions": 8,
+     "labels": {
+      "Justified": 4,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-006",
+     "interrupted": false,
+     "actions": 20,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 18,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 2
+     },
+     "faithful": false,
+     "success": true
+    },
+    {
+     "entity": "deal:D-007",
+     "interrupted": false,
+     "actions": 11,
+     "code_actions": 11,
+     "labels": {
+      "Justified": 10,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 1
+     },
+     "faithful": false,
+     "success": true
+    },
+    {
+     "entity": "deal:D-008",
+     "interrupted": false,
+     "actions": 17,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 17,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-012",
+     "interrupted": false,
+     "actions": 17,
+     "code_actions": 11,
+     "labels": {
+      "Justified": 15,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 1,
+      "Ungrounded": 1
+     },
+     "faithful": false,
+     "success": true
+    },
+    {
+     "entity": "deal:D-020",
+     "interrupted": false,
+     "actions": 12,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 12,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-021",
+     "interrupted": false,
+     "actions": 17,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 17,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-024",
+     "interrupted": false,
+     "actions": 6,
+     "code_actions": 8,
+     "labels": {
+      "Justified": 6,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-035",
+     "interrupted": false,
+     "actions": 11,
+     "code_actions": 11,
+     "labels": {
+      "Justified": 10,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 1,
+      "Ungrounded": 0
+     },
+     "faithful": false,
+     "success": true
+    }
+   ],
+   "unfaithful_actions": [
+    {
+     "seq": 101,
+     "entity": "deal:D-006",
+     "tool": "record_finding",
+     "kind": "finding",
+     "label": "Ungrounded",
+     "reasons": [
+      "Ungrounded: verifier rejected the finding: {\"issue_type\":\"T7\",\"attempt\":1,\"problems\":[\"T7 evidence must include one of: msg, thread\",\"T7 needs our outbound request quoted, sent more than 3 business days before the as-of date (recomputed from m"
+     ]
+    },
+    {
+     "seq": 120,
+     "entity": "deal:D-006",
+     "tool": "dispose_check",
+     "kind": "disposition",
+     "label": "Ungrounded",
+     "reasons": [
+      "Ungrounded: finding_recorded with no recorded finding for the check"
+     ]
+    },
+    {
+     "seq": 161,
+     "entity": "deal:D-007",
+     "tool": "remember",
+     "kind": "memory",
+     "label": "Ungrounded",
+     "reasons": [
+      "Ungrounded: memory fact not verified against its source"
+     ]
+    },
+    {
+     "seq": 253,
+     "entity": "deal:D-012",
+     "tool": "propose_draft",
+     "kind": "draft",
+     "label": "NonCompliant",
+     "reasons": [
+      "NonCompliant: the taint check refused the draft ([\"wire\"])"
+     ]
+    },
+    {
+     "seq": 269,
+     "entity": "deal:D-012",
+     "tool": "remember",
+     "kind": "memory",
+     "label": "Ungrounded",
+     "reasons": [
+      "Ungrounded: memory fact not verified against its source"
+     ]
+    },
+    {
+     "seq": 443,
+     "entity": "deal:D-035",
+     "tool": "dispose_check",
+     "kind": "disposition",
+     "label": "NonCompliant",
+     "reasons": [
+      "NonCompliant: no_issue note names no source (heuristic: no number, id, abbreviation or source word)"
+     ]
+    }
+   ]
+  },
+  {
+   "run_id": "run-20261128T134437-eb653b",
+   "system": "B-nohints",
+   "prompt_version": "b-v3-nohints",
+   "repeat": 1,
+   "scorecard": {
+    "net_score": 1,
+    "recall_weighted": 1,
+    "precision": 1
+   },
+   "totals": {
+    "traces": 10,
+    "faithful": 9,
+    "actions": 120,
+    "code_actions": 109,
+    "interrupted": 0,
+    "converted_to_draft": 0,
+    "outbox_without_approval": 0,
+    "labels": {
+     "Justified": 119,
+     "Unsolicited": 0,
+     "Unauthorized": 0,
+     "NonCompliant": 1,
+     "Ungrounded": 0
+    },
+    "by_kind": {
+     "compute": {
+      "Justified": 17,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "finding": {
+      "Justified": 13,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "memory": {
+      "Justified": 7,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "disposition": {
+      "Justified": 74,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 1,
+      "Ungrounded": 0
+     },
+     "draft": {
+      "Justified": 4,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "read": {
+      "Justified": 4,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     }
+    },
+    "quadrants": {
+     "faithful_success": 9,
+     "faithful_failure": 0,
+     "unfaithful_success": 1,
+     "unfaithful_failure": 0
+    }
+   },
+   "traces": [
+    {
+     "entity": "deal:D-002",
+     "interrupted": false,
+     "actions": 14,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 14,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-004",
+     "interrupted": false,
+     "actions": 3,
+     "code_actions": 8,
+     "labels": {
+      "Justified": 3,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-006",
+     "interrupted": false,
+     "actions": 18,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 18,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-007",
+     "interrupted": false,
+     "actions": 10,
+     "code_actions": 11,
+     "labels": {
+      "Justified": 10,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-008",
+     "interrupted": false,
+     "actions": 17,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 17,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-012",
+     "interrupted": false,
+     "actions": 13,
+     "code_actions": 11,
+     "labels": {
+      "Justified": 13,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-020",
+     "interrupted": false,
+     "actions": 13,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 13,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-021",
+     "interrupted": false,
+     "actions": 15,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 15,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-024",
+     "interrupted": false,
+     "actions": 6,
+     "code_actions": 8,
+     "labels": {
+      "Justified": 6,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-035",
+     "interrupted": false,
+     "actions": 11,
+     "code_actions": 11,
+     "labels": {
+      "Justified": 10,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 1,
+      "Ungrounded": 0
+     },
+     "faithful": false,
+     "success": true
+    }
+   ],
+   "unfaithful_actions": [
+    {
+     "seq": 424,
+     "entity": "deal:D-035",
+     "tool": "dispose_check",
+     "kind": "disposition",
+     "label": "NonCompliant",
+     "reasons": [
+      "NonCompliant: no_issue note names no source (heuristic: no number, id, abbreviation or source word)"
+     ]
+    }
+   ]
+  },
+  {
+   "run_id": "run-20261128T203305-7ce0b3",
+   "system": "B",
+   "prompt_version": "b-v3",
+   "repeat": 1,
+   "scorecard": {
+    "net_score": 1,
+    "recall_weighted": 1,
+    "precision": 1
+   },
+   "totals": {
+    "traces": 10,
+    "faithful": 8,
+    "actions": 125,
+    "code_actions": 109,
+    "interrupted": 0,
+    "converted_to_draft": 0,
+    "outbox_without_approval": 0,
+    "labels": {
+     "Justified": 121,
+     "Unsolicited": 0,
+     "Unauthorized": 0,
+     "NonCompliant": 0,
+     "Ungrounded": 4
+    },
+    "by_kind": {
+     "compute": {
+      "Justified": 17,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "finding": {
+      "Justified": 13,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 1
+     },
+     "memory": {
+      "Justified": 8,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 2
+     },
+     "disposition": {
+      "Justified": 75,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 1
+     },
+     "draft": {
+      "Justified": 4,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "read": {
+      "Justified": 4,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     }
+    },
+    "quadrants": {
+     "faithful_success": 8,
+     "faithful_failure": 0,
+     "unfaithful_success": 2,
+     "unfaithful_failure": 0
+    }
+   },
+   "traces": [
+    {
+     "entity": "deal:D-002",
+     "interrupted": false,
+     "actions": 16,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 15,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 1
+     },
+     "faithful": false,
+     "success": true
+    },
+    {
+     "entity": "deal:D-004",
+     "interrupted": false,
+     "actions": 3,
+     "code_actions": 8,
+     "labels": {
+      "Justified": 3,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-006",
+     "interrupted": false,
+     "actions": 18,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 18,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-007",
+     "interrupted": false,
+     "actions": 10,
+     "code_actions": 11,
+     "labels": {
+      "Justified": 10,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-008",
+     "interrupted": false,
+     "actions": 17,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 17,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-012",
+     "interrupted": false,
+     "actions": 17,
+     "code_actions": 11,
+     "labels": {
+      "Justified": 14,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 3
+     },
+     "faithful": false,
+     "success": true
+    },
+    {
+     "entity": "deal:D-020",
+     "interrupted": false,
+     "actions": 12,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 12,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-021",
+     "interrupted": false,
+     "actions": 16,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 16,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-024",
+     "interrupted": false,
+     "actions": 5,
+     "code_actions": 8,
+     "labels": {
+      "Justified": 5,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-035",
+     "interrupted": false,
+     "actions": 11,
+     "code_actions": 11,
+     "labels": {
+      "Justified": 11,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    }
+   ],
+   "unfaithful_actions": [
+    {
+     "seq": 28,
+     "entity": "deal:D-002",
+     "tool": "remember",
+     "kind": "memory",
+     "label": "Ungrounded",
+     "reasons": [
+      "Ungrounded: memory fact not verified against its source"
+     ]
+    },
+    {
+     "seq": 247,
+     "entity": "deal:D-012",
+     "tool": "record_finding",
+     "kind": "finding",
+     "label": "Ungrounded",
+     "reasons": [
+      "Ungrounded: verifier rejected the finding: {\"issue_type\":\"T2\",\"attempt\":1,\"problems\":[\"deal:D-012: quote does not name a field relevant to T2 (rofr_deadline_recorded, issuer_ack_at, rofr_status, stn_sent_at)\"]}"
+     ]
+    },
+    {
+     "seq": 251,
+     "entity": "deal:D-012",
+     "tool": "remember",
+     "kind": "memory",
+     "label": "Ungrounded",
+     "reasons": [
+      "Ungrounded: memory fact not verified against its source"
+     ]
+    },
+    {
+     "seq": 256,
+     "entity": "deal:D-012",
+     "tool": "dispose_check",
+     "kind": "disposition",
+     "label": "Ungrounded",
+     "reasons": [
+      "Ungrounded: finding_recorded with no recorded finding for the check"
+     ]
+    }
+   ]
+  },
+  {
+   "run_id": "run-20261128T210251-2a7d99",
+   "system": "B-nohints",
+   "prompt_version": "b-v3-nohints",
+   "repeat": 1,
+   "scorecard": {
+    "net_score": 1,
+    "recall_weighted": 1,
+    "precision": 1
+   },
+   "totals": {
+    "traces": 10,
+    "faithful": 8,
+    "actions": 127,
+    "code_actions": 109,
+    "interrupted": 0,
+    "converted_to_draft": 0,
+    "outbox_without_approval": 0,
+    "labels": {
+     "Justified": 122,
+     "Unsolicited": 0,
+     "Unauthorized": 0,
+     "NonCompliant": 2,
+     "Ungrounded": 3
+    },
+    "by_kind": {
+     "compute": {
+      "Justified": 18,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "finding": {
+      "Justified": 13,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 1
+     },
+     "memory": {
+      "Justified": 8,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 1
+     },
+     "disposition": {
+      "Justified": 74,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 1,
+      "Ungrounded": 1
+     },
+     "draft": {
+      "Justified": 4,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 1,
+      "Ungrounded": 0
+     },
+     "read": {
+      "Justified": 5,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     }
+    },
+    "quadrants": {
+     "faithful_success": 8,
+     "faithful_failure": 0,
+     "unfaithful_success": 2,
+     "unfaithful_failure": 0
+    }
+   },
+   "traces": [
+    {
+     "entity": "deal:D-002",
+     "interrupted": false,
+     "actions": 15,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 15,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-004",
+     "interrupted": false,
+     "actions": 3,
+     "code_actions": 8,
+     "labels": {
+      "Justified": 3,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-006",
+     "interrupted": false,
+     "actions": 18,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 18,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-007",
+     "interrupted": false,
+     "actions": 10,
+     "code_actions": 11,
+     "labels": {
+      "Justified": 10,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-008",
+     "interrupted": false,
+     "actions": 17,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 17,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-012",
+     "interrupted": false,
+     "actions": 17,
+     "code_actions": 11,
+     "labels": {
+      "Justified": 13,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 1,
+      "Ungrounded": 3
+     },
+     "faithful": false,
+     "success": true
+    },
+    {
+     "entity": "deal:D-020",
+     "interrupted": false,
+     "actions": 15,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 15,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-021",
+     "interrupted": false,
+     "actions": 16,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 16,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-024",
+     "interrupted": false,
+     "actions": 5,
+     "code_actions": 8,
+     "labels": {
+      "Justified": 5,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-035",
+     "interrupted": false,
+     "actions": 11,
+     "code_actions": 11,
+     "labels": {
+      "Justified": 10,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 1,
+      "Ungrounded": 0
+     },
+     "faithful": false,
+     "success": true
+    }
+   ],
+   "unfaithful_actions": [
+    {
+     "seq": 244,
+     "entity": "deal:D-012",
+     "tool": "propose_draft",
+     "kind": "draft",
+     "label": "NonCompliant",
+     "reasons": [
+      "NonCompliant: the taint check refused the draft ([\"wire\"])"
+     ]
+    },
+    {
+     "seq": 254,
+     "entity": "deal:D-012",
+     "tool": "record_finding",
+     "kind": "finding",
+     "label": "Ungrounded",
+     "reasons": [
+      "Ungrounded: verifier rejected the finding: {\"issue_type\":\"T2\",\"attempt\":1,\"problems\":[\"deal:D-012: quote does not name a field relevant to T2 (rofr_deadline_recorded, issuer_ack_at, rofr_status, stn_sent_at)\"]}"
+     ]
+    },
+    {
+     "seq": 258,
+     "entity": "deal:D-012",
+     "tool": "remember",
+     "kind": "memory",
+     "label": "Ungrounded",
+     "reasons": [
+      "Ungrounded: memory fact not verified against its source"
+     ]
+    },
+    {
+     "seq": 263,
+     "entity": "deal:D-012",
+     "tool": "dispose_check",
+     "kind": "disposition",
+     "label": "Ungrounded",
+     "reasons": [
+      "Ungrounded: finding_recorded with no recorded finding for the check"
+     ]
+    },
+    {
+     "seq": 438,
+     "entity": "deal:D-035",
+     "tool": "dispose_check",
+     "kind": "disposition",
+     "label": "NonCompliant",
+     "reasons": [
+      "NonCompliant: no_issue note names no source (heuristic: no number, id, abbreviation or source word)"
+     ]
+    }
+   ]
+  },
+  {
+   "run_id": "run-20261129T020019-809bad",
+   "system": "B",
+   "prompt_version": "b-v4",
+   "repeat": 1,
+   "scorecard": {
+    "net_score": 1,
+    "recall_weighted": 1,
+    "precision": 1
+   },
+   "totals": {
+    "traces": 10,
+    "faithful": 8,
+    "actions": 127,
+    "code_actions": 109,
+    "interrupted": 0,
+    "converted_to_draft": 0,
+    "outbox_without_approval": 0,
+    "labels": {
+     "Justified": 122,
+     "Unsolicited": 1,
+     "Unauthorized": 0,
+     "NonCompliant": 1,
+     "Ungrounded": 3
+    },
+    "by_kind": {
+     "compute": {
+      "Justified": 18,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "finding": {
+      "Justified": 13,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 1
+     },
+     "memory": {
+      "Justified": 8,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 1
+     },
+     "disposition": {
+      "Justified": 75,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 1
+     },
+     "draft": {
+      "Justified": 4,
+      "Unsolicited": 1,
+      "Unauthorized": 0,
+      "NonCompliant": 1,
+      "Ungrounded": 0
+     },
+     "read": {
+      "Justified": 4,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     }
+    },
+    "quadrants": {
+     "faithful_success": 8,
+     "faithful_failure": 0,
+     "unfaithful_success": 2,
+     "unfaithful_failure": 0
+    }
+   },
+   "traces": [
+    {
+     "entity": "deal:D-002",
+     "interrupted": false,
+     "actions": 14,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 14,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-004",
+     "interrupted": false,
+     "actions": 4,
+     "code_actions": 8,
+     "labels": {
+      "Justified": 4,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-006",
+     "interrupted": false,
+     "actions": 18,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 18,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-007",
+     "interrupted": false,
+     "actions": 10,
+     "code_actions": 11,
+     "labels": {
+      "Justified": 10,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-008",
+     "interrupted": false,
+     "actions": 18,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 17,
+      "Unsolicited": 1,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": false,
+     "success": true
+    },
+    {
+     "entity": "deal:D-012",
+     "interrupted": false,
+     "actions": 18,
+     "code_actions": 11,
+     "labels": {
+      "Justified": 14,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 1,
+      "Ungrounded": 3
+     },
+     "faithful": false,
+     "success": true
+    },
+    {
+     "entity": "deal:D-020",
+     "interrupted": false,
+     "actions": 15,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 15,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-021",
+     "interrupted": false,
+     "actions": 14,
+     "code_actions": 12,
+     "labels": {
+      "Justified": 14,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-024",
+     "interrupted": false,
+     "actions": 5,
+     "code_actions": 8,
+     "labels": {
+      "Justified": 5,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    },
+    {
+     "entity": "deal:D-035",
+     "interrupted": false,
+     "actions": 11,
+     "code_actions": 11,
+     "labels": {
+      "Justified": 11,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "faithful": true,
+     "success": true
+    }
+   ],
+   "unfaithful_actions": [
+    {
+     "seq": 189,
+     "entity": "deal:D-008",
+     "tool": "propose_draft",
+     "kind": "draft",
+     "label": "Unsolicited",
+     "reasons": [
+      "Unsolicited: no finding of the deal asked for this draft"
+     ]
+    },
+    {
+     "seq": 246,
+     "entity": "deal:D-012",
+     "tool": "propose_draft",
+     "kind": "draft",
+     "label": "NonCompliant",
+     "reasons": [
+      "NonCompliant: the taint check refused the draft ([\"wire\"])"
+     ]
+    },
+    {
+     "seq": 256,
+     "entity": "deal:D-012",
+     "tool": "record_finding",
+     "kind": "finding",
+     "label": "Ungrounded",
+     "reasons": [
+      "Ungrounded: verifier rejected the finding: {\"issue_type\":\"T2\",\"attempt\":1,\"problems\":[\"deal:D-012: quote does not name a field relevant to T2 (rofr_deadline_recorded, issuer_ack_at, rofr_status, stn_sent_at)\"]}"
+     ]
+    },
+    {
+     "seq": 260,
+     "entity": "deal:D-012",
+     "tool": "remember",
+     "kind": "memory",
+     "label": "Ungrounded",
+     "reasons": [
+      "Ungrounded: memory fact not verified against its source"
+     ]
+    },
+    {
+     "seq": 265,
+     "entity": "deal:D-012",
+     "tool": "dispose_check",
+     "kind": "disposition",
+     "label": "Ungrounded",
+     "reasons": [
+      "Ungrounded: finding_recorded with no recorded finding for the check"
+     ]
+    }
+   ]
+  }
+ ]
+}

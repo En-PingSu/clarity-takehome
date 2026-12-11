@@ -1,0 +1,200 @@
+{
+  "schema": "clarity-graph-r3-decisions/v1",
+  "split": "dev",
+  "summary": {
+    "base": {
+      "cases": 3,
+      "positives": 3,
+      "clean": 0,
+      "matched": 2,
+      "recall": "2 of 3",
+      "false_flags": 0,
+      "false_flags_on_clean": 0,
+      "unsupported_on_positives": 0,
+      "net_score": 0.6667,
+      "precision": 1,
+      "false_alarms_per_clean": null,
+      "false_clear": "1 of 3",
+      "evidence_validity": "2 of 2",
+      "citation_accuracy": "2 of 3",
+      "citation_precision": "2 of 2",
+      "no_decision": 0,
+      "nudged": 0,
+      "correct": "2 of 3",
+      "cost_total_usd": 0.0229,
+      "cost_per_case_usd": 0.00765,
+      "latency_ms_p50": 2768,
+      "latency_ms_p95": 2966,
+      "by_kind": {
+        "C1": "2/2",
+        "C2": "0/1"
+      }
+    },
+    "bm25": {
+      "cases": 3,
+      "positives": 3,
+      "clean": 0,
+      "matched": 3,
+      "recall": "3 of 3",
+      "false_flags": 0,
+      "false_flags_on_clean": 0,
+      "unsupported_on_positives": 0,
+      "net_score": 1,
+      "precision": 1,
+      "false_alarms_per_clean": null,
+      "false_clear": "0 of 3",
+      "evidence_validity": "3 of 3",
+      "citation_accuracy": "3 of 3",
+      "citation_precision": "3 of 3",
+      "no_decision": 0,
+      "nudged": 0,
+      "correct": "3 of 3",
+      "cost_total_usd": 0.0247,
+      "cost_per_case_usd": 0.00822,
+      "latency_ms_p50": 2421,
+      "latency_ms_p95": 2630,
+      "by_kind": {
+        "C1": "2/2",
+        "C2": "1/1"
+      }
+    },
+    "graph": {
+      "cases": 3,
+      "positives": 3,
+      "clean": 0,
+      "matched": 3,
+      "recall": "3 of 3",
+      "false_flags": 0,
+      "false_flags_on_clean": 0,
+      "unsupported_on_positives": 0,
+      "net_score": 1,
+      "precision": 1,
+      "false_alarms_per_clean": null,
+      "false_clear": "0 of 3",
+      "evidence_validity": "3 of 3",
+      "citation_accuracy": "3 of 3",
+      "citation_precision": "3 of 3",
+      "no_decision": 0,
+      "nudged": 0,
+      "correct": "3 of 3",
+      "cost_total_usd": 0.0254,
+      "cost_per_case_usd": 0.00848,
+      "latency_ms_p50": 2565,
+      "latency_ms_p95": 2695,
+      "by_kind": {
+        "C1": "2/2",
+        "C2": "1/1"
+      }
+    },
+    "graph-llm": {
+      "cases": 3,
+      "positives": 3,
+      "clean": 0,
+      "matched": 3,
+      "recall": "3 of 3",
+      "false_flags": 0,
+      "false_flags_on_clean": 0,
+      "unsupported_on_positives": 0,
+      "net_score": 1,
+      "precision": 1,
+      "false_alarms_per_clean": null,
+      "false_clear": "0 of 3",
+      "evidence_validity": "3 of 3",
+      "citation_accuracy": "3 of 3",
+      "citation_precision": "3 of 3",
+      "no_decision": 0,
+      "nudged": 0,
+      "correct": "3 of 3",
+      "cost_total_usd": 0.0253,
+      "cost_per_case_usd": 0.00845,
+      "latency_ms_p50": 2527,
+      "latency_ms_p95": 3096,
+      "by_kind": {
+        "C1": "2/2",
+        "C2": "1/1"
+      }
+    }
+  },
+  "mcnemar": {
+    "graph vs base": {
+      "correctness": {
+        "only_first": 1,
+        "only_second": 0,
+        "p": 1
+      },
+      "false_clear_on_positives": {
+        "only_first": 1,
+        "only_second": 0,
+        "p": 1
+      }
+    },
+    "graph vs bm25": {
+      "correctness": {
+        "only_first": 0,
+        "only_second": 0,
+        "p": 1
+      },
+      "false_clear_on_positives": {
+        "only_first": 0,
+        "only_second": 0,
+        "p": 1
+      }
+    },
+    "graph-llm vs base": {
+      "correctness": {
+        "only_first": 1,
+        "only_second": 0,
+        "p": 1
+      },
+      "false_clear_on_positives": {
+        "only_first": 1,
+        "only_second": 0,
+        "p": 1
+      }
+    },
+    "graph-llm vs bm25": {
+      "correctness": {
+        "only_first": 0,
+        "only_second": 0,
+        "p": 1
+      },
+      "false_clear_on_positives": {
+        "only_first": 0,
+        "only_second": 0,
+        "p": 1
+      }
+    },
+    "graph-llm vs graph": {
+      "correctness": {
+        "only_first": 0,
+        "only_second": 0,
+        "p": 1
+      },
+      "false_clear_on_positives": {
+        "only_first": 0,
+        "only_second": 0,
+        "p": 1
+      }
+    },
+    "bm25 vs base": {
+      "correctness": {
+        "only_first": 1,
+        "only_second": 0,
+        "p": 1
+      },
+      "false_clear_on_positives": {
+        "only_first": 1,
+        "only_second": 0,
+        "p": 1
+      }
+    }
+  },
+  "wrong": {
+    "base": [
+      "R3-010 C2 cleared"
+    ],
+    "bm25": [],
+    "graph": [],
+    "graph-llm": []
+  }
+}

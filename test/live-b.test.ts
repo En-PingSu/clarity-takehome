@@ -19,7 +19,7 @@ import { bIndexSeeded, liveB } from "../src/worker/live-b.js";
 import { bundledWorld } from "../src/world/bundled.js";
 import { bQueries, compareFirstRequests, compareSearch, firstRequests } from "../scripts/lib/b-parity.js";
 import { DEMO_RUNS, buildSeedDb, seedSql } from "../scripts/lib/demo-seed.js";
-import { freshDb, world } from "./helpers.js";
+import { freshDb, world, allowLimiter } from "./helpers.js";
 
 /** What D1 holds after the deploy: the demo seed SQL file applied to a migrated database. */
 const seeded = async () => {
@@ -61,7 +61,7 @@ describe("B over D1 (deployment adapter)", () => {
 
 describe("live gate runs B", () => {
   const env = (db: Db, over: Partial<Env> = {}): Env => ({
-    DB: db, DEMO_MODE: "1", LIVE_RUNS: "on", DEMO_PASSCODE: "pass phrase", TURNSTILE_SECRET: "s", TURNSTILE_SITE_KEY: "k", ANTHROPIC_API_KEY: "sk-test", GIT_SHA: "abc", ...over,
+    DB: db, DECISION_RATE_LIMIT: allowLimiter, DEMO_MODE: "1", LIVE_RUNS: "on", DEMO_PASSCODE: "pass phrase", TURNSTILE_SECRET: "s", TURNSTILE_SITE_KEY: "k", ANTHROPIC_API_KEY: "sk-test", GIT_SHA: "abc", ...over,
   });
   const deps = (): { deps: LiveDeps; keys: string[] } => {
     const keys: string[] = [];

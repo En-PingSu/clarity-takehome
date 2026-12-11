@@ -47,17 +47,35 @@ export interface NormalizedUsage {
   output_tokens: number;
 }
 
+const count = (v: unknown, what: string, optional: boolean): number => {
+  if (optional && (v === undefined || v === null)) return 0;
+  if (typeof v !== "number" || !Number.isInteger(v) || v < 0) throw new Error(`usage ${what} is ${JSON.stringify(v)}, not a token count`);
+  return v;
+};
+
+/**
+ * Checks every usage field, then normalizes. Throws when a count is missing, negative or not an
+ * integer, or when the cache-write subtotals (5-minute and 1-hour) do not add up to the cache-write
+ * total, so a malformed answer is never priced as if it were real.
+ */
 export function normalizeUsage(u: ApiUsage): NormalizedUsage {
-  const write = u.cache_creation_input_tokens ?? 0;
-  const read = u.cache_read_input_tokens ?? 0;
-  const w1h = u.cache_creation?.ephemeral_1h_input_tokens ?? 0;
+  if (!u || typeof u !== "object") throw new Error(`usage is ${JSON.stringify(u)}`);
+  const uncached = count(u.input_tokens, "input_tokens", false);
+  const out = count(u.output_tokens, "output_tokens", false);
+  const write = count(u.cache_creation_input_tokens, "cache_creation_input_tokens", true);
+  const read = count(u.cache_read_input_tokens, "cache_read_input_tokens", true);
+  const cc = u.cache_creation as { ephemeral_5m_input_tokens?: unknown; ephemeral_1h_input_tokens?: unknown } | null | undefined;
+  if (cc !== null && cc !== undefined && (typeof cc !== "object" || Array.isArray(cc))) throw new Error(`usage cache_creation is ${JSON.stringify(cc)}, not an object`);
+  const w1h = cc ? count(cc.ephemeral_1h_input_tokens, "cache_creation.ephemeral_1h_input_tokens", true) : 0;
+  const w5m = cc ? count(cc.ephemeral_5m_input_tokens, "cache_creation.ephemeral_5m_input_tokens", true) : 0;
+  if (cc && w5m + w1h !== write) throw new Error(`usage cache_creation subtotals (${w5m} + ${w1h}) do not add up to cache_creation_input_tokens (${write})`);
   return {
-    input_tokens: u.input_tokens + write + read,
-    uncached_input_tokens: u.input_tokens,
+    input_tokens: uncached + write + read,
+    uncached_input_tokens: uncached,
     cache_write_input_tokens: write,
     cache_write_1h_input_tokens: w1h,
     cache_read_input_tokens: read,
-    output_tokens: u.output_tokens,
+    output_tokens: out,
   };
 }
 

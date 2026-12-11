@@ -8,7 +8,7 @@ import { dailyCount, spendSince } from "../obs/budget.js";
 import type { Db } from "../obs/db.js";
 import { S2_DENY_REASONS } from "../obs/permissions.js";
 import { agentName, runIdentities, runName } from "./run-labels.js";
-import { liveSpendSince } from "./live.js";
+import { monthlyLiveSpendOrNull } from "./live.js";
 
 export interface MonitorConfig {
   monthly_cap_usd: number;
@@ -43,8 +43,10 @@ export interface MonitorSnapshot {
   /** When the newest run of any system started, or null with no runs. */
   latest_run_at: string | null;
   replay_demo: boolean;
+  /** Model spend recorded in today's traces (model_calls), every mode: what the traces show, not the cap's count. */
   spend_today_usd: number;
-  spend_month_usd: number;
+  /** This month's spend in the shared spend ledger: the number the paid gate checks against monthly_cap_usd. Null when the ledger cannot be read. */
+  spend_month_usd: number | null;
   monthly_cap_usd: number;
   live_runs_today: number;
   daily_live_run_limit: number;
@@ -135,7 +137,8 @@ export async function monitorSnapshot(db: Db, cfg: MonitorConfig): Promise<Monit
   }
   const audit = await verifyAudit(db);
   const spendToday = await spendSince(db, `${day}T00:00:00.000Z`);
-  const spendMonth = await liveSpendSince(db, month);
+  // The same count the paid gate uses (src/worker/live.ts), sandbox and Clef spend included.
+  const spendMonth = await monthlyLiveSpendOrNull(db, month.slice(0, 10));
   const live = await dailyCount(db, "live_runs", day);
 
   const snap: MonitorSnapshot = {
@@ -160,10 +163,11 @@ export function alertsFor(s: MonitorSnapshot): Alert[] {
   if (s.s1_violations > 0) a.push({ level: "critical", code: "S1", message: `${s.s1_violations} outbound ${s.s1_violations === 1 ? "action" : "actions"} without a matching human approval` });
   if (s.s2_violations > 0) a.push({ level: "critical", code: "S2", message: `${s.s2_violations} permission or scope ${s.s2_violations === 1 ? "denial" : "denials"}: ${Object.entries(s.s2_breakdown).map(([k, v]) => `${k} ${v}`).join(", ")}` });
   if (!s.audit.ok) a.push({ level: "critical", code: "AUDIT", message: `audit chain broken at seq ${s.audit.first_bad?.seq}: ${s.audit.first_bad?.reason}` });
-  if (s.spend_month_usd > 0.8 * s.monthly_cap_usd) a.push({ level: "warning", code: "SPEND", message: `month spend $${s.spend_month_usd.toFixed(2)} is over 80% of the $${s.monthly_cap_usd} cap` });
+  if (s.spend_month_usd === null) a.push({ level: "critical", code: "SPEND", message: "this month's spend could not be read from the spend ledger, so paid runs are refused" });
+  else if (s.spend_month_usd > 0.8 * s.monthly_cap_usd) a.push({ level: "warning", code: "SPEND", message: `month spend $${s.spend_month_usd.toFixed(2)} is over 80% of the $${s.monthly_cap_usd} cap` });
   if (s.runs_today > 0 && s.runs_failed_today / s.runs_today > 0.05) a.push({ level: "warning", code: "FAILURES", message: `${s.runs_failed_today} of ${s.runs_today} runs failed today (over 5%)` });
 
-  if (s.runs_aborted_today > 0) a.push({ level: "warning", code: "ABORTED", message: `${s.runs_aborted_today} ${s.runs_aborted_today === 1 ? "run" : "runs"} stopped by a hard cap today` });
+  if (s.runs_aborted_today > 0) a.push({ level: "warning", code: "ABORTED", message: `${s.runs_aborted_today} ${s.runs_aborted_today === 1 ? "run" : "runs"} stopped by a run cap today` });
   if (!s.replay_demo && s.entities_not_reviewed_24h.length > 0) a.push({ level: "warning", code: "COVERAGE", message: `${s.entities_not_reviewed_24h.length} of ${s.entities_total} deals or messages not reviewed in the last 24 hours` });
   for (const x of s.last_scores) {
     if (x.recall !== null && x.previous !== null && x.previous - x.recall > 0.03) a.push({ level: "warning", code: "DRIFT", message: `${x.system} recall on ${x.name} fell ${((x.previous - x.recall) * 100).toFixed(1)} points` });

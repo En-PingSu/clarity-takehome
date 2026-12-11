@@ -1,0 +1,24 @@
+{
+  "graph (code edges)": {
+    "edges": 199,
+    "cases": 90,
+    "agree": 90,
+    "disagree": [],
+    "fixpoint_rounds_max": 2,
+    "ms_sql_p50": 0.107,
+    "ms_sql_p95": 0.114,
+    "ms_code_p50": 0.147,
+    "ms_code_p95": 0.464
+  },
+  "graph-llm (Haiku edges)": {
+    "edges": 284,
+    "cases": 90,
+    "agree": 90,
+    "disagree": [],
+    "fixpoint_rounds_max": 2,
+    "ms_sql_p50": 0.141,
+    "ms_sql_p95": 0.15,
+    "ms_code_p50": 0.594,
+    "ms_code_p95": 1.001
+  }
+}

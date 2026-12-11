@@ -36,6 +36,7 @@ import { renderHits, type ClauseHit } from "../../src/prototypes/proto-b/clause-
 import { REPO_ROOT } from "../../src/world/load-node.js";
 import type { IssuerPolicy } from "../../src/world/types.js";
 import { parseArgs } from "../lib/common.js";
+import { reserveShared } from "../lib/spend-ledger.js";
 import { apiKeyFromEnvFile } from "../lib/env-file.js";
 import { REALISM_REPO_DIR, realismDir } from "../realism/lib.js";
 import type { Question } from "../realism/build-real-rules.js";
@@ -100,7 +101,7 @@ const hitsOf = (issuer: string, sections: string[]): ClauseHit[] => {
   return sections.map((s) => { const sec = p.sections.find((x) => x.section === s)!; return { doc_id: p.doc_id, issuer_id: issuer, section: s, heading: sec.heading, text: sec.text, score: 0 }; });
 };
 
-const client = new Anthropic({ apiKey });
+const client = new Anthropic({ apiKey, maxRetries: 0 });
 const runId = `gcite-${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}`;
 const MAX_TOKENS = 8_000;
 /** Estimate for one question before it starts: up to 5 turns, each re-sending the growing conversation, each at full max_tokens out. */
@@ -116,7 +117,7 @@ async function ask(q: Question, sections: string[], arm: string) {
     turns++;
     const inputChars = SYSTEM.length + JSON.stringify([SEARCH_TOOL, ANSWER_TOOL]).length + JSON.stringify(messages).length;
     const before = ledgerSpend(gdir);
-    if (before + worstCaseUsd(B_MODEL, inputChars / 3.5, MAX_TOKENS) > cap) throw new CapReached(`${arm} turn ${turns}: round spend $${before.toFixed(4)} + a worst-case call would pass --max-total-usd ${cap}`);
+    if (before + worstCaseUsd(B_MODEL, inputChars / 3.5, MAX_TOKENS) > cap) throw new CapReached(`${arm} turn ${turns}: round spend $${before.toFixed(4)} + a call's estimate would pass --max-total-usd ${cap} (a soft threshold)`);
     const msg = await client.messages.create({ model: B_MODEL, max_tokens: MAX_TOKENS, system: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }], tools: [SEARCH_TOOL, ANSWER_TOOL] as Anthropic.Tool[], messages, output_config: { effort: "medium" } } as Anthropic.MessageCreateParamsNonStreaming);
     const u = normalizeUsage(msg.usage as never);
     const c = costUsd(B_MODEL, u);
@@ -174,6 +175,8 @@ pairs.sort((a, b) => a.tier - b.tier || a.q.qid.localeCompare(b.q.qid) || passin
 const chars = (issuer: string, ss: string[]) => hitsOf(issuer, ss).reduce((a, h) => a + h.text.length, 0);
 const done: Record<string, unknown>[] = [];
 let stoppedAt: string | null = null;
+const startSpend = ledgerSpend(gdir);
+const shared = await reserveShared("graph-cite-r2", cap - startSpend, flags["monthly-cap-usd"]);
 for (const p of pairs) {
   const need = worstCase(chars(p.q.issuer_id, p.v)) + worstCase(chars(p.q.issuer_id, p.c));
   if (ledgerSpend(gdir) + need > cap) { stoppedAt = `${p.variant} ${p.q.qid} (tier ${p.tier})`; break; }
@@ -191,6 +194,7 @@ for (const p of pairs) {
   console.log(`${p.variant.padEnd(12)} ${p.q.qid.padEnd(30)} tier ${p.tier}  variant ${variantArm.outcome.padEnd(18)} control ${controlArm.outcome.padEnd(18)} round spend $${ledgerSpend(gdir).toFixed(4)}`);
 }
 await retriever.close();
+await shared.settle(ledgerSpend(gdir) - startSpend);
 const tally = (variant: string, arm: "variant_arm" | "control_arm") => {
   const rs = done.filter((d) => d.variant === variant).map((d) => ({ positive: d.positive as boolean, ...(d[arm] as { outcome: string; false_citations: number; citations: number }) }));
   return { questions: rs.length, positives: rs.filter((r) => r.positive).length, found_and_cited: rs.filter((r) => r.outcome === "found_and_cited").length, negatives: rs.filter((r) => !r.positive).length, correct_none: rs.filter((r) => r.outcome === "correct_none").length, false_citations: rs.reduce((a, r) => a + r.false_citations, 0), citations: rs.reduce((a, r) => a + r.citations, 0) };

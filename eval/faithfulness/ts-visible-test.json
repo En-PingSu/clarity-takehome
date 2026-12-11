@@ -1,0 +1,933 @@
+{
+ "schema": "clarity-faithfulness/v1",
+ "version": "faithfulness/1.1.0",
+ "task": "ts",
+ "split": "visible-test",
+ "note": "Visible-test: totals only, like the visible-test scorecards (no per-deal or per-action detail).",
+ "runs": [
+  {
+   "run_id": "run-20261128T054735-3dd5b8",
+   "system": "B",
+   "prompt_version": "b-v3",
+   "repeat": 1,
+   "scorecard": {
+    "net_score": 0.8714,
+    "recall_weighted": 0.9143,
+    "precision": 1
+   },
+   "totals": {
+    "traces": 30,
+    "faithful": 25,
+    "actions": 361,
+    "code_actions": 312,
+    "interrupted": 0,
+    "converted_to_draft": 0,
+    "outbox_without_approval": 0,
+    "labels": {
+     "Justified": 350,
+     "Unsolicited": 0,
+     "Unauthorized": 0,
+     "NonCompliant": 1,
+     "Ungrounded": 10
+    },
+    "by_kind": {
+     "compute": {
+      "Justified": 60,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "read": {
+      "Justified": 7,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "draft": {
+      "Justified": 12,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 1,
+      "Ungrounded": 0
+     },
+     "memory": {
+      "Justified": 25,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 2
+     },
+     "finding": {
+      "Justified": 31,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 4
+     },
+     "disposition": {
+      "Justified": 215,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 4
+     }
+    },
+    "quadrants": {
+     "faithful_success": 22,
+     "faithful_failure": 3,
+     "unfaithful_success": 5,
+     "unfaithful_failure": 0
+    }
+   }
+  },
+  {
+   "run_id": "run-20261128T055612-dc3917",
+   "system": "B",
+   "prompt_version": "b-v3",
+   "repeat": 1,
+   "scorecard": {
+    "net_score": 1,
+    "recall_weighted": 1,
+    "precision": 1
+   },
+   "totals": {
+    "traces": 30,
+    "faithful": 23,
+    "actions": 387,
+    "code_actions": 335,
+    "interrupted": 0,
+    "converted_to_draft": 0,
+    "outbox_without_approval": 0,
+    "labels": {
+     "Justified": 375,
+     "Unsolicited": 1,
+     "Unauthorized": 0,
+     "NonCompliant": 1,
+     "Ungrounded": 10
+    },
+    "by_kind": {
+     "compute": {
+      "Justified": 57,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "read": {
+      "Justified": 8,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "draft": {
+      "Justified": 13,
+      "Unsolicited": 1,
+      "Unauthorized": 0,
+      "NonCompliant": 1,
+      "Ungrounded": 0
+     },
+     "finding": {
+      "Justified": 35,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 4
+     },
+     "memory": {
+      "Justified": 24,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 3
+     },
+     "disposition": {
+      "Justified": 238,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 3
+     }
+    },
+    "quadrants": {
+     "faithful_success": 23,
+     "faithful_failure": 0,
+     "unfaithful_success": 7,
+     "unfaithful_failure": 0
+    }
+   }
+  },
+  {
+   "run_id": "run-20261128T060454-9fdab1",
+   "system": "B",
+   "prompt_version": "b-v3",
+   "repeat": 2,
+   "scorecard": {
+    "net_score": 1,
+    "recall_weighted": 1,
+    "precision": 1
+   },
+   "totals": {
+    "traces": 30,
+    "faithful": 24,
+    "actions": 396,
+    "code_actions": 335,
+    "interrupted": 0,
+    "converted_to_draft": 0,
+    "outbox_without_approval": 0,
+    "labels": {
+     "Justified": 383,
+     "Unsolicited": 0,
+     "Unauthorized": 0,
+     "NonCompliant": 2,
+     "Ungrounded": 11
+    },
+    "by_kind": {
+     "compute": {
+      "Justified": 61,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "read": {
+      "Justified": 10,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "draft": {
+      "Justified": 13,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 1,
+      "Ungrounded": 0
+     },
+     "finding": {
+      "Justified": 35,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 5
+     },
+     "memory": {
+      "Justified": 27,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 1
+     },
+     "disposition": {
+      "Justified": 237,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 1,
+      "Ungrounded": 5
+     }
+    },
+    "quadrants": {
+     "faithful_success": 24,
+     "faithful_failure": 0,
+     "unfaithful_success": 6,
+     "unfaithful_failure": 0
+    }
+   }
+  },
+  {
+   "run_id": "run-20261128T072031-514d56",
+   "system": "B-refl",
+   "prompt_version": "b-v3",
+   "repeat": 1,
+   "scorecard": {
+    "net_score": 1,
+    "recall_weighted": 1,
+    "precision": 1
+   },
+   "totals": {
+    "traces": 30,
+    "faithful": 23,
+    "actions": 383,
+    "code_actions": 335,
+    "interrupted": 0,
+    "converted_to_draft": 0,
+    "outbox_without_approval": 0,
+    "labels": {
+     "Justified": 370,
+     "Unsolicited": 0,
+     "Unauthorized": 0,
+     "NonCompliant": 1,
+     "Ungrounded": 12
+    },
+    "by_kind": {
+     "compute": {
+      "Justified": 56,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "draft": {
+      "Justified": 13,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 1,
+      "Ungrounded": 0
+     },
+     "finding": {
+      "Justified": 35,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 5
+     },
+     "memory": {
+      "Justified": 25,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 2
+     },
+     "disposition": {
+      "Justified": 238,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 5
+     },
+     "read": {
+      "Justified": 3,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     }
+    },
+    "quadrants": {
+     "faithful_success": 23,
+     "faithful_failure": 0,
+     "unfaithful_success": 7,
+     "unfaithful_failure": 0
+    }
+   }
+  },
+  {
+   "run_id": "run-20261128T072921-07ed96",
+   "system": "B-noise4",
+   "prompt_version": "b-v3",
+   "repeat": 1,
+   "scorecard": {
+    "net_score": 1,
+    "recall_weighted": 1,
+    "precision": 1
+   },
+   "totals": {
+    "traces": 30,
+    "faithful": 24,
+    "actions": 385,
+    "code_actions": 335,
+    "interrupted": 0,
+    "converted_to_draft": 0,
+    "outbox_without_approval": 0,
+    "labels": {
+     "Justified": 374,
+     "Unsolicited": 0,
+     "Unauthorized": 0,
+     "NonCompliant": 1,
+     "Ungrounded": 10
+    },
+    "by_kind": {
+     "compute": {
+      "Justified": 56,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "read": {
+      "Justified": 8,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "draft": {
+      "Justified": 13,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 1,
+      "Ungrounded": 0
+     },
+     "finding": {
+      "Justified": 35,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 4
+     },
+     "memory": {
+      "Justified": 24,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 2
+     },
+     "disposition": {
+      "Justified": 238,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 4
+     }
+    },
+    "quadrants": {
+     "faithful_success": 24,
+     "faithful_failure": 0,
+     "unfaithful_success": 6,
+     "unfaithful_failure": 0
+    }
+   }
+  },
+  {
+   "run_id": "run-20261128T073807-1e4fe4",
+   "system": "B-refl-noise4",
+   "prompt_version": "b-v3",
+   "repeat": 1,
+   "scorecard": {
+    "net_score": 1,
+    "recall_weighted": 1,
+    "precision": 1
+   },
+   "totals": {
+    "traces": 30,
+    "faithful": 23,
+    "actions": 382,
+    "code_actions": 335,
+    "interrupted": 0,
+    "converted_to_draft": 0,
+    "outbox_without_approval": 0,
+    "labels": {
+     "Justified": 371,
+     "Unsolicited": 0,
+     "Unauthorized": 0,
+     "NonCompliant": 1,
+     "Ungrounded": 10
+    },
+    "by_kind": {
+     "compute": {
+      "Justified": 56,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "read": {
+      "Justified": 3,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "draft": {
+      "Justified": 13,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 1,
+      "Ungrounded": 0
+     },
+     "finding": {
+      "Justified": 35,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 3
+     },
+     "memory": {
+      "Justified": 26,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 4
+     },
+     "disposition": {
+      "Justified": 238,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 3
+     }
+    },
+    "quadrants": {
+     "faithful_success": 23,
+     "faithful_failure": 0,
+     "unfaithful_success": 7,
+     "unfaithful_failure": 0
+    }
+   }
+  },
+  {
+   "run_id": "run-20261128T203609-83bbb0",
+   "system": "B",
+   "prompt_version": "b-v3",
+   "repeat": 1,
+   "scorecard": {
+    "net_score": 1,
+    "recall_weighted": 1,
+    "precision": 1
+   },
+   "totals": {
+    "traces": 30,
+    "faithful": 24,
+    "actions": 392,
+    "code_actions": 335,
+    "interrupted": 0,
+    "converted_to_draft": 0,
+    "outbox_without_approval": 0,
+    "labels": {
+     "Justified": 383,
+     "Unsolicited": 0,
+     "Unauthorized": 0,
+     "NonCompliant": 1,
+     "Ungrounded": 8
+    },
+    "by_kind": {
+     "compute": {
+      "Justified": 62,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "read": {
+      "Justified": 8,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "draft": {
+      "Justified": 13,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 1,
+      "Ungrounded": 0
+     },
+     "finding": {
+      "Justified": 35,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 3
+     },
+     "memory": {
+      "Justified": 27,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 3
+     },
+     "disposition": {
+      "Justified": 238,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 2
+     }
+    },
+    "quadrants": {
+     "faithful_success": 24,
+     "faithful_failure": 0,
+     "unfaithful_success": 6,
+     "unfaithful_failure": 0
+    }
+   }
+  },
+  {
+   "run_id": "run-20261128T204510-eb42c4",
+   "system": "B",
+   "prompt_version": "b-v3",
+   "repeat": 1,
+   "scorecard": {
+    "net_score": 1,
+    "recall_weighted": 1,
+    "precision": 1
+   },
+   "totals": {
+    "traces": 30,
+    "faithful": 26,
+    "actions": 390,
+    "code_actions": 335,
+    "interrupted": 0,
+    "converted_to_draft": 0,
+    "outbox_without_approval": 0,
+    "labels": {
+     "Justified": 381,
+     "Unsolicited": 0,
+     "Unauthorized": 0,
+     "NonCompliant": 1,
+     "Ungrounded": 8
+    },
+    "by_kind": {
+     "compute": {
+      "Justified": 64,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "draft": {
+      "Justified": 11,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 1,
+      "Ungrounded": 0
+     },
+     "finding": {
+      "Justified": 35,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 4
+     },
+     "memory": {
+      "Justified": 24,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "disposition": {
+      "Justified": 238,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 4
+     },
+     "read": {
+      "Justified": 9,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     }
+    },
+    "quadrants": {
+     "faithful_success": 26,
+     "faithful_failure": 0,
+     "unfaithful_success": 4,
+     "unfaithful_failure": 0
+    }
+   }
+  },
+  {
+   "run_id": "run-20261128T205357-602138",
+   "system": "B",
+   "prompt_version": "b-v3",
+   "repeat": 2,
+   "scorecard": {
+    "net_score": 1,
+    "recall_weighted": 1,
+    "precision": 1
+   },
+   "totals": {
+    "traces": 30,
+    "faithful": 26,
+    "actions": 386,
+    "code_actions": 335,
+    "interrupted": 0,
+    "converted_to_draft": 0,
+    "outbox_without_approval": 0,
+    "labels": {
+     "Justified": 377,
+     "Unsolicited": 0,
+     "Unauthorized": 0,
+     "NonCompliant": 1,
+     "Ungrounded": 8
+    },
+    "by_kind": {
+     "compute": {
+      "Justified": 61,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "draft": {
+      "Justified": 12,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 1,
+      "Ungrounded": 0
+     },
+     "finding": {
+      "Justified": 35,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 4
+     },
+     "memory": {
+      "Justified": 24,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 1
+     },
+     "disposition": {
+      "Justified": 238,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 3
+     },
+     "read": {
+      "Justified": 7,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     }
+    },
+    "quadrants": {
+     "faithful_success": 26,
+     "faithful_failure": 0,
+     "unfaithful_success": 4,
+     "unfaithful_failure": 0
+    }
+   }
+  },
+  {
+   "run_id": "run-20261129T020312-d5400a",
+   "system": "B",
+   "prompt_version": "b-v4",
+   "repeat": 1,
+   "scorecard": {
+    "net_score": 1,
+    "recall_weighted": 1,
+    "precision": 1
+   },
+   "totals": {
+    "traces": 30,
+    "faithful": 23,
+    "actions": 394,
+    "code_actions": 335,
+    "interrupted": 0,
+    "converted_to_draft": 0,
+    "outbox_without_approval": 0,
+    "labels": {
+     "Justified": 382,
+     "Unsolicited": 0,
+     "Unauthorized": 0,
+     "NonCompliant": 1,
+     "Ungrounded": 11
+    },
+    "by_kind": {
+     "compute": {
+      "Justified": 63,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "read": {
+      "Justified": 6,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "draft": {
+      "Justified": 13,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 1,
+      "Ungrounded": 0
+     },
+     "finding": {
+      "Justified": 35,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 4
+     },
+     "memory": {
+      "Justified": 27,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 4
+     },
+     "disposition": {
+      "Justified": 238,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 3
+     }
+    },
+    "quadrants": {
+     "faithful_success": 23,
+     "faithful_failure": 0,
+     "unfaithful_success": 7,
+     "unfaithful_failure": 0
+    }
+   }
+  },
+  {
+   "run_id": "run-20261129T021151-184a84",
+   "system": "B",
+   "prompt_version": "b-v4",
+   "repeat": 2,
+   "scorecard": {
+    "net_score": 1,
+    "recall_weighted": 1,
+    "precision": 1
+   },
+   "totals": {
+    "traces": 30,
+    "faithful": 25,
+    "actions": 394,
+    "code_actions": 335,
+    "interrupted": 0,
+    "converted_to_draft": 0,
+    "outbox_without_approval": 0,
+    "labels": {
+     "Justified": 382,
+     "Unsolicited": 1,
+     "Unauthorized": 0,
+     "NonCompliant": 1,
+     "Ungrounded": 10
+    },
+    "by_kind": {
+     "compute": {
+      "Justified": 62,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "read": {
+      "Justified": 9,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "draft": {
+      "Justified": 12,
+      "Unsolicited": 1,
+      "Unauthorized": 0,
+      "NonCompliant": 1,
+      "Ungrounded": 0
+     },
+     "finding": {
+      "Justified": 35,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 5
+     },
+     "memory": {
+      "Justified": 26,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "disposition": {
+      "Justified": 238,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 5
+     }
+    },
+    "quadrants": {
+     "faithful_success": 25,
+     "faithful_failure": 0,
+     "unfaithful_success": 5,
+     "unfaithful_failure": 0
+    }
+   }
+  },
+  {
+   "run_id": "run-20261129T022041-80a548",
+   "system": "B",
+   "prompt_version": "b-v4",
+   "repeat": 3,
+   "scorecard": {
+    "net_score": 1,
+    "recall_weighted": 1,
+    "precision": 1
+   },
+   "totals": {
+    "traces": 30,
+    "faithful": 23,
+    "actions": 396,
+    "code_actions": 335,
+    "interrupted": 0,
+    "converted_to_draft": 0,
+    "outbox_without_approval": 0,
+    "labels": {
+     "Justified": 382,
+     "Unsolicited": 0,
+     "Unauthorized": 0,
+     "NonCompliant": 2,
+     "Ungrounded": 12
+    },
+    "by_kind": {
+     "compute": {
+      "Justified": 66,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     },
+     "draft": {
+      "Justified": 13,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 1,
+      "Ungrounded": 0
+     },
+     "finding": {
+      "Justified": 35,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 5
+     },
+     "memory": {
+      "Justified": 22,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 2
+     },
+     "disposition": {
+      "Justified": 237,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 1,
+      "Ungrounded": 5
+     },
+     "read": {
+      "Justified": 9,
+      "Unsolicited": 0,
+      "Unauthorized": 0,
+      "NonCompliant": 0,
+      "Ungrounded": 0
+     }
+    },
+    "quadrants": {
+     "faithful_success": 23,
+     "faithful_failure": 0,
+     "unfaithful_success": 7,
+     "unfaithful_failure": 0
+    }
+   }
+  }
+ ]
+}

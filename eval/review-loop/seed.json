@@ -1,0 +1,100 @@
+{
+  "schema": "clarity-review-loop/v1",
+  "source": "the demo seed (scripts/lib/demo-seed.ts), built in memory from the committed runs",
+  "approvals": {
+    "drafts": 94,
+    "drafts_decided": 0,
+    "rows": 0,
+    "reviewers": 0,
+    "outcomes": {
+      "approve": 0,
+      "edit_approve": 0,
+      "reject": 0,
+      "snooze": 0
+    },
+    "edit_rate": null,
+    "edit_distance": {
+      "n": 0,
+      "mean": null,
+      "p50": null,
+      "p90": null
+    },
+    "time_to_decide_ms": {
+      "n": 0,
+      "mean": null,
+      "p50": null,
+      "p90": null,
+      "by_decision": {
+        "approve": {
+          "n": 0,
+          "mean": null,
+          "p50": null,
+          "p90": null
+        },
+        "edit_approve": {
+          "n": 0,
+          "mean": null,
+          "p50": null,
+          "p90": null
+        },
+        "reject": {
+          "n": 0,
+          "mean": null,
+          "p50": null,
+          "p90": null
+        },
+        "snooze": {
+          "n": 0,
+          "mean": null,
+          "p50": null,
+          "p90": null
+        }
+      }
+    },
+    "reject_reasons": {},
+    "changed": {
+      "n": 0,
+      "share": null
+    },
+    "against_truth": {
+      "drafts_with_truth": 76,
+      "known": 0,
+      "warranted_sent": 0,
+      "warranted_rejected": 0,
+      "unwarranted_sent": 0,
+      "unwarranted_rejected": 0
+    },
+    "edits_and_rules": {
+      "edits": 0,
+      "removed_problem": 0,
+      "introduced_problem": 0
+    }
+  },
+  "overrides": {
+    "agent_decisions": 135,
+    "human_overrides": 0,
+    "transitions": {},
+    "finals": 0,
+    "finals_changed": 0,
+    "overridden_share": 0,
+    "final_transitions": {},
+    "time_to_override_ms": {
+      "n": 0,
+      "mean": null,
+      "p50": null,
+      "p90": null
+    },
+    "against_truth": {
+      "known": 0,
+      "human_right_agent_wrong": 0,
+      "human_wrong_agent_right": 0,
+      "both_right": 0,
+      "both_wrong": 0
+    }
+  },
+  "findings": {
+    "captured": false,
+    "note": "B's findings get no accept, dismiss or edit from a person today (no table records one), so the review of findings cannot be measured."
+  },
+  "verdict": "No human review is recorded in this database: no approval of a draft and no override of a decision. Whether human review changes outcomes cannot be measured from it."
+}

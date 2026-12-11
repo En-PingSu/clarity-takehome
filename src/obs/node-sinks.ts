@@ -62,7 +62,9 @@ export class BundleSink implements Sink {
     if (e.event === "run.end") {
       Object.assign(this.run, {
         ended_at: e.ts, status: a[A.status], error: a[A.error], totals: {
-          cost_usd: a[A.costUsd], entities: a["clarity.run.entities"], model_calls: a["clarity.run.model_calls"], tool_calls: a["clarity.run.tool_calls"],
+          // cost_unknown_usd: the bounds of calls that may have been billed without an answer; the
+          // script caps (scripts/lib/common.ts, loggedSpendUsd) count it as spent.
+          cost_usd: a[A.costUsd], cost_unknown_usd: a["clarity.run.cost_unknown_usd"] ?? 0, entities: a["clarity.run.entities"], model_calls: a["clarity.run.model_calls"], tool_calls: a["clarity.run.tool_calls"],
           denied_tool_calls: a["clarity.run.denied_tool_calls"], findings: a["clarity.run.findings"], drafts: a["clarity.run.drafts"],
         },
       });

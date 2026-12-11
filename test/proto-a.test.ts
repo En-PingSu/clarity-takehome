@@ -234,6 +234,29 @@ describe("API key and monitor", () => {
   });
 });
 
+describe("monitor: monthly spend is the ledger the paid gate checks", () => {
+  it("shows sandbox spend recorded only in the ledger, raises SPEND past 80%, and says when the ledger cannot be read", async () => {
+    const { freshDb } = await import("./helpers.js");
+    const { monitorSnapshot } = await import("../src/worker/queries.js");
+    const { monitorPage } = await import("../src/worker/pages.js");
+    const { recordSpend } = await import("../src/obs/spend-ledger.js");
+    const db = freshDb();
+    const now = new Date();
+    // The review's probe: $24.70 of deal-sandbox spend (its runs live in SANDBOX_DB, so the main model_calls has none).
+    await recordSpend(db, { source: "sandbox", ref: "sandbox-month", cost_usd: 24.7, now });
+    const snap = await monitorSnapshot(db, { monthly_cap_usd: 25, daily_live_run_limit: 20, entities: [], now });
+    expect(snap.spend_month_usd).toBeCloseTo(24.7, 9);
+    expect(snap.alerts.find((a) => a.code === "SPEND")?.message).toMatch(/\$24\.70 is over 80% of the \$25 cap/);
+    expect(monitorPage(snap)).toContain("$24.7000 of $25");
+
+    await db.exec("DROP TABLE spend_ledger");
+    const down = await monitorSnapshot(db, { monthly_cap_usd: 25, daily_live_run_limit: 20, entities: [], now });
+    expect(down.spend_month_usd).toBeNull();
+    expect(down.alerts.find((a) => a.code === "SPEND")).toMatchObject({ level: "critical" });
+    expect(monitorPage(down)).toContain("unavailable (the spend ledger could not be read)");
+  });
+});
+
 describe("monitor: latency per system from the shared tables", () => {
   it("shows A's per-deal and per-call latency, and flags a p95 over the budget", async () => {
     const { D1Sink } = await import("../src/obs/recorder.js");

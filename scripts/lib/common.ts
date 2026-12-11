@@ -31,6 +31,52 @@ export function parseMaxTotalUsd(v: string | true | undefined): number | null {
   return n;
 }
 
+/**
+ * The spend a run bundle's run.json accounts for: its known cost plus its unknown cost (calls that
+ * may have been billed without an answer, at their bound). A bundle with no totals never reached
+ * run.end (it threw, or is still running), so its real cost is not known: it counts at its budget,
+ * as the shared ledger keeps that run's whole reservation.
+ */
+export function bundleSpendUsd(run: { totals?: { cost_usd?: unknown; cost_unknown_usd?: unknown } | null; budget_usd?: unknown }): number {
+  const n = (v: unknown) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+  if (!run.totals) return n(run.budget_usd);
+  return n(run.totals.cost_usd) + n(run.totals.cost_unknown_usd);
+}
+
+/**
+ * The unknown cost a bundle's run.end event carries. Bundles written before run.json kept
+ * cost_unknown_usd still have it there, so their unknown spend is not lost to the caps.
+ */
+function runEndUnknownUsd(dir: string): number {
+  let lines: string[];
+  try { lines = readFileSync(join(dir, "events.jsonl"), "utf8").split("\n"); } catch { return 0; }
+  for (let i = lines.length - 1; i >= 0; i--) {
+    if (!lines[i].includes('"run.end"')) continue;
+    try {
+      const e = JSON.parse(lines[i]) as { event?: string; attributes?: Record<string, unknown> };
+      if (e.event !== "run.end") continue;
+      const v = Number(e.attributes?.["clarity.run.cost_unknown_usd"] ?? 0);
+      return Number.isFinite(v) && v > 0 ? v : 0;
+    } catch { /* not JSON: keep looking */ }
+  }
+  return 0;
+}
+
+/** The summed bundleSpendUsd of the bundles under `root` that `match` selects; an unreadable run.json is skipped. */
+export function loggedSpendUsd(root: string, match: (run: Record<string, unknown>) => boolean): number {
+  let usd = 0;
+  for (const dir of listBundles(root)) {
+    let run: Record<string, unknown>;
+    try { run = JSON.parse(readFileSync(join(dir, "run.json"), "utf8")); } catch { continue; }
+    if (!run || !match(run)) continue;
+    const totals = run.totals as Record<string, unknown> | undefined;
+    // An older run.json without cost_unknown_usd: take it from the run.end event.
+    if (totals && totals.cost_unknown_usd === undefined) run = { ...run, totals: { ...totals, cost_unknown_usd: runEndUnknownUsd(dir) } };
+    usd += bundleSpendUsd(run);
+  }
+  return usd;
+}
+
 /** Minimal flag parser: --key value, --flag, and positional arguments. */
 export function parseArgs(argv = process.argv.slice(2)): { flags: Record<string, string | true>; multi: Record<string, string[]>; positional: string[] } {
   const flags: Record<string, string | true> = {};

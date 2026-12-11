@@ -21,19 +21,22 @@
  *   5  cross-clause synthesis: converging clues and parallel properties (per policy), code check
  * The generator sees only the policies: never deals, answer keys or test sets.
  * Output: data/reflections/<version>/reflections.json (reflections with source clause ids,
- * counts and cost). Cost is also appended to runs/cost-ledger.jsonl.
+ * counts and cost). The build reserves --max-usd in the shared spend ledger (scripts/lib/spend-ledger.ts)
+ * before its first call and settles it at the end at its real cost plus unknown spend and the
+ * estimates of any calls still in flight, since those may have been billed.
  */
 import { createHash } from "node:crypto";
-import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
-import { costUsd, normalizeUsage } from "../../src/obs/pricing.js";
 import { checkReflection, REFLECTIONS_VERSION, type Reflection, type ReflectionFile, type ReflectionStep } from "../../src/prototypes/proto-b/reflections.js";
 import { loadReflections, reflectionsPath } from "../../src/prototypes/proto-b/reflections-file.js";
 import { loadWorld } from "../../src/world/load-node.js";
 import type { IssuerPolicy } from "../../src/world/types.js";
-import { RUNS_DIR, parseArgs } from "../lib/common.js";
+import { parseArgs } from "../lib/common.js";
+import { openScriptLedger, scriptCapOverride } from "../lib/spend-ledger.js";
 import { apiKeyFromEnvFile } from "../lib/env-file.js";
+import { newBuildSpend, reflectionCaller } from "./reflection-call.js";
 
 const { flags } = parseArgs();
 const MODEL = String(flags.model ?? "claude-haiku-5-5");
@@ -44,7 +47,10 @@ const only = typeof flags.issuers === "string" ? new Set(flags.issuers.split(","
 const policies = world.data.policies.filter((p) => !only || only.has(p.issuer_id));
 const apiKey = apiKeyFromEnvFile();
 if (!apiKey) { console.error("no ANTHROPIC_API_KEY in the file named by CLARITY_ENV_FILE"); process.exit(2); }
-const client = new Anthropic({ apiKey });
+const client = new Anthropic({ apiKey, maxRetries: 0 }); // callOnce retries only pre-inference refusals, which are not billed
+// The build's whole --max-usd is reserved in the shared spend ledger before the first call and settled at the end.
+const ledger = await openScriptLedger(scriptCapOverride(flags["monthly-cap-usd"]));
+const reservation = await ledger.reserve(`memo-build-${only ? "partial" : "full"}`, MAX_USD);
 
 // ---- prompts --------------------------------------------------------------------------
 
@@ -85,42 +91,9 @@ const SCHEMAS: Record<string, Anthropic.Tool["input_schema"]> = {
 // ---- model calls with cost accounting ---------------------------------------------------
 
 const MAX_TOKENS = 16_000;
-const spend = { usd: 0, reserved: 0, calls: 0, input_tokens: 0, output_tokens: 0 };
-/** Upper bound on one call's cost: about two characters per input token and a full max_tokens output. */
-function worstCaseUsd(step: keyof typeof PROMPTS, user: string): number {
-  const chars = PROMPTS[step].length + user.length + JSON.stringify(SCHEMAS[step]).length;
-  const input = Math.ceil(chars / 2) + 1_000;
-  return costUsd(MODEL, { input_tokens: input, uncached_input_tokens: input, cache_write_input_tokens: 0, cache_write_1h_input_tokens: 0, cache_read_input_tokens: 0, output_tokens: MAX_TOKENS });
-}
-async function call(step: keyof typeof PROMPTS, user: string, issuer: string): Promise<Record<string, unknown>> {
-  const reserve = worstCaseUsd(step, user);
-  if (spend.usd + spend.reserved + reserve > MAX_USD) throw new Error(`stopping: build spend $${spend.usd.toFixed(4)} plus $${(spend.reserved + reserve).toFixed(4)} reserved for in-flight and next calls would pass --max-usd ${MAX_USD}`);
-  spend.reserved += reserve;
-  try { return await callOnce(step, user, issuer); } finally { spend.reserved -= reserve; }
-}
-async function callOnce(step: keyof typeof PROMPTS, user: string, issuer: string): Promise<Record<string, unknown>> {
-  for (let attempt = 1; ; attempt++) {
-    try {
-      const msg = await client.messages.create({
-        model: MODEL, max_tokens: MAX_TOKENS, system: PROMPTS[step],
-        tools: [{ name: "emit", description: "Return the result.", input_schema: SCHEMAS[step] }], tool_choice: { type: "tool", name: "emit" },
-        messages: [{ role: "user", content: user }],
-      });
-      const u = normalizeUsage(msg.usage);
-      const usd = costUsd(MODEL, u);
-      spend.usd += usd; spend.calls++; spend.input_tokens += u.input_tokens; spend.output_tokens += u.output_tokens;
-      const out = msg.content.find((b) => b.type === "tool_use")?.input as Record<string, unknown> | undefined;
-      if (rawDir) writeFileSync(join(rawDir, `${issuer}-${step}.json`), JSON.stringify({ stop_reason: msg.stop_reason, usage: u, cost_usd: usd, output: out }, null, 1));
-      if (msg.stop_reason === "max_tokens") throw new Error(`${issuer} ${step}: output cut off at max_tokens`);
-      if (!out) throw new Error(`${issuer} ${step}: no tool output`);
-      return out;
-    } catch (e) {
-      const status = (e as { status?: number }).status;
-      if (attempt >= 3 || !(status === 429 || status === 529 || (status ?? 0) >= 500)) throw e;
-      await new Promise((r) => setTimeout(r, 2_000 * attempt));
-    }
-  }
-}
+const spend = newBuildSpend();
+const callStep = reflectionCaller({ client, model: MODEL, maxTokens: MAX_TOKENS, maxUsd: MAX_USD, spend, rawDir });
+const call = (step: keyof typeof PROMPTS, user: string, issuer: string) => callStep(step, PROMPTS[step], SCHEMAS[step], user, issuer);
 
 // ---- the pipeline -------------------------------------------------------------------------
 
@@ -253,7 +226,7 @@ else if (only) {
 if (rawDir) writeFileSync(join(rawDir, `summary-${only ? "partial" : "full"}.json`), JSON.stringify({ ...out, failures: failuresOut }, null, 1));
 kept = reflections.length;
 } finally {
-  mkdirSync(RUNS_DIR, { recursive: true });
-  appendFileSync(join(RUNS_DIR, "cost-ledger.jsonl"), `${JSON.stringify({ ts: new Date().toISOString(), run_id: `memo-build-${only ? "partial" : "full"}`, system: "memo-build", prototype: "build-reflections", model: MODEL, split: "policies", cost_usd: Math.round(spend.usd * 1e6) / 1e6, model_calls: spend.calls, input_tokens: spend.input_tokens, output_tokens: spend.output_tokens })}\n`);
+  await ledger.settle(reservation, spend.usd + spend.unknown + spend.reserved);
+  await ledger.close();
   console.log(`${kept === null ? "build stopped" : `${kept} reflections`}; ${spend.calls} calls; $${spend.usd.toFixed(4)}; ${Math.round((Date.now() - started) / 1000)} s`);
 }
