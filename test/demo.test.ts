@@ -16,6 +16,7 @@ import { mockMessagesClient } from "../src/prototypes/proto-a/mock-client.js";
 import { DEMO_RUNS, DEMO_SCORECARDS, assertSeedSource, buildSeedDb, guardSql, seedSql } from "../scripts/lib/demo-seed.js";
 import { dailyCount } from "../src/obs/budget.js";
 import { ledgerSpendSince, recordSpend } from "../src/obs/spend-ledger.js";
+import { CLEF_MAX_CALL_USD } from "../src/worker/clef.js";
 import { freshDb, allowLimiter } from "./helpers.js";
 
 const SMALL = DEMO_RUNS.filter((r) => /5fbc75|80a548|5bd3dc|b73d7f/.test(r.path)); // baseline, B b-v4, C, holdout B
@@ -491,6 +492,18 @@ describe("preview environment (wrangler.toml [env.preview])", () => {
     }
     expect(section).toMatch(/### Preview smoke test/);
     expect(section).not.toMatch(/Run the smoke tests in sections 3, 5 and 6 with/);
+  });
+
+  it("states the smoke sequence's reservation ceiling with Clef's shadow call, on by default", () => {
+    const doc = readFileSync("docs/deploy.md", "utf8");
+    const smoke = doc.slice(doc.indexOf("### Preview smoke test"), doc.indexOf("## Deal sandbox"));
+    const vars = wranglerVars("preview");
+    expect(vars.CLEF_ENABLED).toBe("true");
+    const runs = Number(vars.DAILY_LIVE_RUN_LIMIT);
+    const perRun = Number(vars.RUN_SPEND_CAP_USD) + CLEF_MAX_CALL_USD;
+    expect(smoke).toContain(`$${CLEF_MAX_CALL_USD}`);
+    expect(smoke).toContain(`$${Number((runs * perRun).toFixed(8))}`);
+    expect(smoke).not.toMatch(/spends up to \$2\.50/);
   });
 
   it("is a separate Worker that shares no database, cache, rate-limit namespace or sign-in with the demo, and starts with live runs off", () => {

@@ -379,7 +379,7 @@ qp() { npx wrangler d1 execute clarity-preview --env preview --remote --command 
    npx wrangler secret put DEMO_PASSCODE --env preview          # the preview's passcode again
    ```
 6. **Optional: the passcode lock, at the preview's 10.** This locks the preview's live runs until the next UTC day. In the browser, enter a wrong passcode 10 times; the right one then gets 429 "Too many failed attempts today". To unlock early: `qp "DELETE FROM daily_counters WHERE name = 'live_auth_fail' AND day = date('now')"`.
-7. **Optional: the daily limit.** Run four more live runs (five in all). The sixth gets 429 "live runs are used up". Each run can cost up to $0.50, so this spends up to $2.50 of the preview's $5.
+7. **Optional: the daily limit.** Run four more live runs (five in all). The sixth gets 429 "live runs are used up". Each B run reserves $0.50 for the prototype (the run cap) plus $0.01572864 for Clef's shadow call (`CLEF_MAX_CALL_USD`; Clef is on by default on the preview), so the five runs of this sequence reserve at most $2.5786432 of the preview's $5.
 8. **Optional: the sandbox.** Only if `SANDBOX = "on"` was set under `[env.preview.vars]` and redeployed. Its rows go to `clarity-preview-sandbox`: `npx wrangler d1 execute clarity-preview-sandbox --env preview --remote --command "SELECT COUNT(*) FROM sandbox_deals"`.
 
 Put any var you changed back under `[env.preview.vars]` and redeploy with `npx wrangler deploy --env preview --var GIT_SHA:$(git rev-parse HEAD)`.
