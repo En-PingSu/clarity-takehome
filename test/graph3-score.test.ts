@@ -79,6 +79,10 @@ describe("round 3 scorer", () => {
       [{ ...clean.decision!, evidence: "org:x" }, "malformed evidence"],
       [{ ...clean.decision!, citations: [null] }, "malformed citations"],
       [{ ...clean.decision!, citations: [42] }, "malformed citations"],
+      // An object where a string belongs used to crash String() (the fourth review's probe).
+      [{ ...clean.decision!, evidence: [{ source_id: { toString: null }, quote: "x" }] }, "malformed evidence"],
+      [{ ...clean.decision!, evidence: [{ source_id: "org:x", quote: ["x"] }] }, "malformed evidence"],
+      [{ ...clean.decision!, citations: [{ doc_id: "d", section: { toString: null }, quote: "x" }] }, "malformed citations"],
       [{ ...clean.decision!, verdict: "maybe" }, "invalid decision"],
       ["issue", "invalid decision"],
     ];

@@ -12,7 +12,7 @@
  *   in the prompt but does not decide the case still passes.
  *
  * - A row without a valid decision (null, a verdict other than "issue" or "clear", or evidence or
- *   citations that are not lists of objects) is unscored with its reason and counts as a failure:
+ *   citations that are not lists of objects with string fields) is unscored with its reason and counts as a failure:
  *   never correct, whatever the case's truth.
  *
  * Paired tests need each arm to answer each case exactly once: validatePairs refuses duplicates,
@@ -32,15 +32,21 @@ export interface Row { case_id: string; kind: string; split: string; arm: string
 export const RULE_LABEL: Record<string, string> = { "6.2": "policy 6.2", "3.1": "FIRM-KYC 3.1" };
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-/** Absent, or a list of objects. The stored clear decisions often send "" for an empty list: that counts as absent. */
-const listOfRecords = (v: unknown) => v === undefined || v === null || v === "" || (Array.isArray(v) && v.every(isRecord));
+/** A field the scorer reads as text: absent, or a string (every stored decision's fields are strings). */
+const textField = (v: unknown) => v === undefined || v === null || typeof v === "string";
+/**
+ * Absent, or a list of objects whose named fields are text. The stored clear decisions often send ""
+ * for an empty list: that counts as absent.
+ */
+const listOfRecords = (v: unknown, fields: string[]) =>
+  v === undefined || v === null || v === "" || (Array.isArray(v) && v.every((x) => isRecord(x) && fields.every((f) => textField(x[f]))));
 
 /** Why a decision cannot be scored, or null when it can: checked before any field is read. */
 export function unscoredReason(d: unknown): string | null {
   if (d === null || d === undefined) return "no decision";
   if (!isRecord(d) || (d.verdict !== "issue" && d.verdict !== "clear")) return "invalid decision";
-  if (!listOfRecords(d.evidence)) return "malformed evidence";
-  if (!listOfRecords(d.citations)) return "malformed citations";
+  if (!listOfRecords(d.evidence, ["source_id", "quote"])) return "malformed evidence";
+  if (!listOfRecords(d.citations, ["doc_id", "section", "quote"])) return "malformed citations";
   return null;
 }
 

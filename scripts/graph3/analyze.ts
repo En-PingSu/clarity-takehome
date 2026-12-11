@@ -93,7 +93,7 @@ const sensitivity = {
 const wrong = Object.fromEntries(arms.map((a) => [a, byArm[a].filter((j) => !j.correct).map((j) => `${j.c.case_id} ${j.c.kind} ${wrongReason(j)}`)]));
 const out = {
   schema: "clarity-graph-r3-rescore/v1", split, mode, arms,
-  unscored_rule: "a row without a valid decision (none, a verdict other than issue or clear, or evidence or citations that are not lists of objects) is unscored with its reason (in wrong) and counts as a failure; summary.unscored gives the count over the arm's cases",
+  unscored_rule: "a row without a valid decision (none, a verdict other than issue or clear, or evidence or citations that are not lists of objects with string fields) is unscored with its reason (in wrong) and counts as a failure; summary.unscored gives the count over the arm's cases",
   checks: "evidence and citations from the decision's own prompt units, quote-checked; the rule must be the case's; quote-only: the evidence is not checked to establish the deciding relationship",
   summary, mcnemar: tests, holm: holmOut, sensitivity_voting_units: sensitivity, wrong,
 };
