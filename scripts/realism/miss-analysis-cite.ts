@@ -35,7 +35,7 @@ import { apiKeyFromEnvFile } from "../lib/env-file.js";
 import type { Question } from "./build-real-rules.js";
 import { realismDir } from "./lib.js";
 import { contextualHeadings } from "./miss-analysis-lib.js";
-import { CapReached, ROUND_CAP_USD, guard, ledgerSpend, loadCorpus, record, reserveRound, scoreOutcome } from "./retrieval-round-lib.js";
+import { CapReached, ROUND_CAP_USD, guard, ledgerSpend, loadCorpus, rawCitationCount, record, reserveRound, scoreOutcome } from "./retrieval-round-lib.js";
 
 const { flags } = parseArgs();
 const apiKey = apiKeyFromEnvFile(process.env.CLARITY_ENV_FILE);
@@ -221,7 +221,8 @@ async function runArm(q: Question, arm: Arm, draw: number): Promise<Record<strin
     none_check: noneCheck ? { ...noneCheck, label_shown: [...noneCheck.searched, ...noneCheck.definitions].some((x) => q.expected.includes(x)), answer_after: answer ? (answer.found && listOf(answer).length ? "cited" : "none") : "no answer" } : null,
     retried, refused_extra_answers: refusedExtra, first_pass_false_citations: positive ? first.filter((c) => !c.faithful).length : first.length,
     cited: cits, expected_sections: q.expected, summary: answer?.summary ?? null,
-    ...scoreOutcome({ positive, answered: Boolean(answer), found: answer?.found ?? null, citations: cits.length, correct }),
+    raw_citations: answer ? rawCitationCount(answer.citations) : null,
+    ...scoreOutcome({ positive, answered: Boolean(answer), found: answer?.found ?? null, citations: cits.length, correct, raw_citations: answer ? rawCitationCount(answer.citations) : null }),
   };
 }
 

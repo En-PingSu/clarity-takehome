@@ -25,7 +25,7 @@ import { apiKeyFromEnvFile } from "../lib/env-file.js";
 import type { Question } from "./build-real-rules.js";
 import { realismDir } from "./lib.js";
 import { order as pointwiseOrder, setClient as setPointwiseClient } from "./retrieval-round-pointwise-lib.js";
-import { CapReached, OUT_DIR, ROUND_CAP_USD, Reranker, guard, ledgerSpend, loadCorpus, record, reserveRound, scoreOutcome, wholePolicyHits } from "./retrieval-round-lib.js";
+import { CapReached, OUT_DIR, ROUND_CAP_USD, Reranker, guard, ledgerSpend, loadCorpus, rawCitationCount, record, reserveRound, scoreOutcome, wholePolicyHits } from "./retrieval-round-lib.js";
 
 const { flags } = parseArgs();
 const apiKey = apiKeyFromEnvFile(process.env.CLARITY_ENV_FILE);
@@ -112,6 +112,7 @@ async function runArm(q: Question, arm: Arm): Promise<Record<string, unknown>> {
   let firstCached: boolean | null = null;
   // P2: the sections whose first-message judgements came from the probe's cache; null for the other arms.
   let firstCachedSections: string[] | null = null;
+  let firstFresh: number | null = null;
   const rerankHits = async (query: string, limit: number): Promise<ClauseHit[]> => {
     const r = await reranker.rerank(q.issuer_id, q.question, query, limit, { qid: q.qid, arm });
     rerankUsd += r.usd; rerankCalls += r.cached ? 0 : 1; rerankFills += r.filled;
@@ -124,6 +125,7 @@ async function runArm(q: Question, arm: Arm): Promise<Record<string, unknown>> {
     const ids = r.ids.slice(0, Math.max(1, Math.min(8, limit)));
     rerankUsd += r.usd; if (r.fresh > 0) rerankCalls++;
     firstCachedSections ??= r.cached;
+    firstFresh ??= r.fresh;
     const pool = await search.bm25(q.issuer_id, query, 30);
     return ids.map((id) => pool.find((h) => h.section === id)!).filter(Boolean);
   };
@@ -204,7 +206,7 @@ async function runArm(q: Question, arm: Arm): Promise<Record<string, unknown>> {
   const correct = cits.filter((c) => c.faithful && c.correct).length;
   return {
     qid: q.qid, arm, half: halfOf(q.qid), source: q.source, kind: q.kind, positive, answered: Boolean(answer), found: answer?.found ?? null, turns, searches,
-    ms: Math.round(performance.now() - t0), usd: Math.round((sonnetUsd + rerankUsd) * 1e6) / 1e6, sonnet_usd: Math.round(sonnetUsd * 1e6) / 1e6, rerank_usd: Math.round(rerankUsd * 1e6) / 1e6, rerank_calls: rerankCalls, rerank_fills: rerankFills, first_rerank_cached: firstCached, first_cached_sections: firstCachedSections,
+    ms: Math.round(performance.now() - t0), usd: Math.round((sonnetUsd + rerankUsd) * 1e6) / 1e6, sonnet_usd: Math.round(sonnetUsd * 1e6) / 1e6, rerank_usd: Math.round(rerankUsd * 1e6) / 1e6, rerank_calls: rerankCalls, rerank_fills: rerankFills, first_rerank_cached: firstCached, first_cached_sections: firstCachedSections, first_fresh_judgements: firstFresh,
     tokens: { input_uncached: inTok, cache_read: cacheRead, cache_write: cacheWrite, output: outTok }, first_message_chars: firstChars,
     first_shown: arm === "A1" ? ["(all)"] : preHits.map((h) => h.section), first_shown_hit: positive ? preHits.some((h) => q.expected.includes(h.section)) : null,
     citations: cits.length, faithful: cits.filter((c) => c.faithful).length, correct,
@@ -214,7 +216,8 @@ async function runArm(q: Question, arm: Arm): Promise<Record<string, unknown>> {
     none_check: noneCheck ? { ...noneCheck, label_shown: [...noneCheck.searched, ...noneCheck.definitions].some((x) => q.expected.includes(x)), answer_after: answer ? (answer.found && listOf(answer).length ? "cited" : "none") : "no answer" } : null,
     retried, first_pass_false_citations: positive ? first.filter((c) => !c.faithful).length : first.length,
     cited_sections: cits.map((c) => c.section), unfaithful: cits.filter((c) => !c.faithful).map(({ section, why, quote }) => ({ section, why, quote })), expected_sections: q.expected, summary: answer?.summary ?? null,
-    ...scoreOutcome({ positive, answered: Boolean(answer), found: answer?.found ?? null, citations: cits.length, correct }),
+    raw_citations: answer ? rawCitationCount(answer.citations) : null,
+    ...scoreOutcome({ positive, answered: Boolean(answer), found: answer?.found ?? null, citations: cits.length, correct, raw_citations: answer ? rawCitationCount(answer.citations) : null }),
   };
 }
 

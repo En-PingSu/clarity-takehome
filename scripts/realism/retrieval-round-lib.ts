@@ -62,18 +62,47 @@ export async function reserveRound(label: string, capFlag?: string | true): Prom
  * Scores one citation-step record. Strict found-and-cited needs an answer with `found: true`, a faithful
  * citation of a labelled section, and on-label citations not outnumbered by the others. A correct "none"
  * needs an explicit valid negative answer: `found: false` and no citation. No answer, or an answer whose
- * `found` is not a boolean, is never credited. Both citation runners and both report scripts use it, so
- * the archived records are re-scored by the reports under the same rule.
+ * `found` is not a boolean, is never credited. Nor is an answer whose raw citations field is not an array,
+ * or holds an entry the scorer could not read (`raw_citations`, the raw entry count, differs from the
+ * scored `citations`): `found: false, citations: [{}]` is malformed, not a correct "none". Records written
+ * before `raw_citations` existed skip that check. Both citation runners and both report scripts use it,
+ * so the archived records are re-scored by the reports under the same rule.
  */
-export function scoreOutcome(r: { positive: boolean; answered: boolean; found: boolean | null; citations: number; correct: number }): { strict_found: boolean; outcome: string } {
+export function scoreOutcome(r: { positive: boolean; answered: boolean; found: boolean | null; citations: number; correct: number; raw_citations?: number | null }): { strict_found: boolean; outcome: string } {
   if (!r.answered) return { strict_found: false, outcome: "no_answer" };
   if (r.found !== true && r.found !== false) return { strict_found: false, outcome: "malformed" };
+  if (r.raw_citations !== undefined && r.raw_citations !== r.citations) return { strict_found: false, outcome: "malformed" };
   if (r.positive) {
     if (!r.found) return { strict_found: false, outcome: "missed" };
     const strict = r.correct > 0 && r.correct >= r.citations - r.correct;
     return { strict_found: strict, outcome: r.correct > 0 ? "found_and_cited" : "cited_wrong_clause" };
   }
   return { strict_found: false, outcome: !r.found && r.citations === 0 ? "correct_none" : "false_positive" };
+}
+/** The number of entries an answer's raw citations field holds (a JSON string is parsed), or null when it is not an array. */
+export function rawCitationCount(raw: unknown): number | null {
+  let v = raw ?? [];
+  if (typeof v === "string") { try { v = JSON.parse(v); } catch { return null; } }
+  return Array.isArray(v) ? v.length : null;
+}
+/** The loose, descriptive count (the older rule): any faithful on-label citation, independent of the scored outcome. */
+export const looseFound = (r: { positive: boolean; correct: number }): boolean => r.positive && r.correct > 0;
+/**
+ * Complete question sets for a paired run: every expected question under every arm in every draw,
+ * exactly once. A run the cap stopped keeps its complete questions and drops the rest (the registered
+ * stopping rule, `miss-analysis-prereg.md` section 8); a run that did not stop must be complete.
+ * Repeated or unexpected records are always refused.
+ */
+export function completeSets(recs: { qid: string; arm: string; draw: number }[], expected: string[], arms: string[], draws: number[], stopped: boolean): { kept: string[]; dropped: string[]; refuse: string | null } {
+  const seen = new Map<string, number>();
+  for (const r of recs) { const k = `${r.qid}/${r.arm}/${r.draw}`; seen.set(k, (seen.get(k) ?? 0) + 1); }
+  const repeated = [...seen].filter(([, n]) => n > 1).map(([k]) => k);
+  const extra = recs.filter((r) => !expected.includes(r.qid) || !arms.includes(r.arm) || !draws.includes(r.draw)).map((r) => `${r.qid}/${r.arm}/${r.draw}`);
+  if (repeated.length || extra.length) return { kept: [], dropped: [], refuse: `repeated ${repeated.length}, unexpected ${extra.length}: ${[...repeated, ...extra].slice(0, 5).join(", ")}` };
+  const complete = (q: string) => arms.every((a) => draws.every((d) => seen.has(`${q}/${a}/${d}`)));
+  const kept = expected.filter(complete), dropped = expected.filter((q) => !complete(q));
+  if (dropped.length && !stopped) return { kept, dropped, refuse: `the run did not stop, but ${dropped.length} question(s) lack a record: ${dropped.slice(0, 5).join(", ")}` };
+  return { kept, dropped, refuse: null };
 }
 export function record(entry: { step: string; model: string; usage: ApiUsage; ms: number; [k: string]: unknown }): number {
   const cost = costUsd(entry.model, normalizeUsage(entry.usage));

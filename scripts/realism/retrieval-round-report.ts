@@ -13,9 +13,9 @@
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { OUT_DIR, mcnemarExact, quantile, scoreOutcome } from "./retrieval-round-lib.js";
+import { OUT_DIR, looseFound, mcnemarExact, quantile, scoreOutcome } from "./retrieval-round-lib.js";
 
-type Rec = { qid: string; arm: string; half: string; kind: string; positive: boolean; answered: boolean; found: boolean | null; first_rerank_cached?: boolean | null; first_cached_sections?: string[] | null; citations: number; correct: number; false_citations: number; off_label: number; strict_found: boolean; outcome: string; usd: number; sonnet_usd: number; rerank_usd: number; ms: number; first_shown_hit: boolean | null; first_message_chars: number; retried: boolean; searches: number; turns: number; none_check: unknown; rerank_fills?: number; cited_sections: string[]; expected_sections: string[] };
+type Rec = { qid: string; arm: string; half: string; kind: string; positive: boolean; answered: boolean; found: boolean | null; first_rerank_cached?: boolean | null; first_cached_sections?: string[] | null; first_fresh_judgements?: number | null; raw_citations?: number | null; citations: number; correct: number; false_citations: number; off_label: number; strict_found: boolean; outcome: string; usd: number; sonnet_usd: number; rerank_usd: number; ms: number; first_shown_hit: boolean | null; first_message_chars: number; retried: boolean; searches: number; turns: number; none_check: unknown; rerank_fills?: number; cited_sections: string[]; expected_sections: string[] };
 const cite = JSON.parse(readFileSync(join(OUT_DIR, "cite.json"), "utf8")) as { results: Rec[]; round_spend_usd: number };
 const retrieval = JSON.parse(readFileSync(join(OUT_DIR, "retrieval.json"), "utf8"));
 const ledger = readFileSync(join(OUT_DIR, "ledger.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as { ts: string; step: string; qid?: string; arm?: string; section?: string; cost_usd: number; ms: number });
@@ -28,39 +28,74 @@ function rescore(r: Rec): Rec {
 }
 cite.results.forEach(rescore);
 /**
- * Whether a record's first-message ranking came from the retrieval pass's cache. A record says so
- * itself (first_rerank_cached); an archived record without the field counts as cached only when every
- * retrieval-pass call for its question was logged before the arm's first citation call for it.
+ * The ledger window of a record's first message: from its arm's previous citation-step call on the same
+ * question (a smoke run, say), or the start, to its first citation call in this pass. A ranking or
+ * judgement logged inside that window was made afresh for this first message.
  */
-function firstCached(r: Rec, passStep: string, citeStep: string): boolean {
+const CITE_STEPS = new Set(["cite-run", "cite-smoke", "cite-p2"]);
+function firstWindow(r: Rec, citeStep: string): { start: string; end: string } | null {
+  const mine = ledger.filter((l) => l.qid === r.qid && l.arm === r.arm);
+  const first = mine.filter((l) => l.step === citeStep).map((l) => l.ts).sort()[0];
+  if (!first) return null;
+  const prev = mine.filter((l) => CITE_STEPS.has(l.step) && l.ts < first).map((l) => l.ts).sort().pop() ?? "";
+  return { start: prev, end: first };
+}
+const inWindow = (l: { ts: string }, w: { start: string; end: string }) => l.ts > w.start && l.ts < w.end;
+/**
+ * A2: whether the first-message ranking came from the retrieval pass's cache. A record says so itself
+ * (first_rerank_cached). For an archived record without the field: the retrieval pass ranked its question
+ * before the first citation call, and no citation-run rerank of its question was logged in its first
+ * message's window.
+ */
+function a2FirstCached(r: Rec): boolean {
   if (typeof r.first_rerank_cached === "boolean") return r.first_rerank_cached;
-  const pass = ledger.filter((l) => l.step === passStep && l.qid === r.qid);
-  const cites = ledger.filter((l) => l.step === citeStep && l.qid === r.qid && l.arm === r.arm).map((l) => l.ts).sort();
-  return pass.length > 0 && cites.length > 0 && pass.every((l) => l.ts < cites[0]);
+  const w = firstWindow(r, "cite-run");
+  if (!w) return false;
+  const pass = ledger.filter((l) => l.step === "a2-rerank-retrieval" && l.qid === r.qid);
+  const fresh = ledger.filter((l) => l.step === "a2-rerank-cite" && l.qid === r.qid && l.arm === r.arm && inWindow(l, w));
+  return pass.length > 0 && pass.every((l) => l.ts < w.end) && fresh.length === 0;
 }
 // A2's first-message reranks ran in the retrieval-only pass (cached, then reused by the citation run):
 // add each one's cost and wall time back to its A2 record from the round ledger, unless the citation
-// run ranked afresh, in which case that cost is already in the record.
+// run ranked afresh, in which case that cost and time are already in the record.
 const firstRerank = new Map(ledger.filter((l) => l.step === "a2-rerank-retrieval" && l.qid).map((l) => [l.qid!, l]));
-const addedBack = { A2: 0, P2: 0 };
-for (const r of cite.results) if (r.arm === "A2" && firstCached(r, "a2-rerank-retrieval", "cite-run")) { const f = firstRerank.get(r.qid); if (f) { r.usd += f.cost_usd; r.rerank_usd += f.cost_usd; r.ms += f.ms; addedBack.A2++; } }
+const addedBack = { A2: 0, P2: 0, P2_cost_only: 0 };
+for (const r of cite.results) if (r.arm === "A2" && a2FirstCached(r)) { const f = firstRerank.get(r.qid); if (f) { r.usd += f.cost_usd; r.rerank_usd += f.cost_usd; r.ms += f.ms; addedBack.A2++; } }
 const by = (arm: string) => new Map(cite.results.filter((r) => r.arm === arm).map((r) => [r.qid, r]));
 const C0 = by("C0"), A1 = by("A1"), A2 = by("A2");
 // Post hoc P2 (pointwise Haiku rerank over BM25's top 30), its own invocation, paired with the same C0 records.
 const p2File = join(OUT_DIR, "cite-p2.json");
 const P2 = existsSync(p2File) ? new Map((JSON.parse(readFileSync(p2File, "utf8")).results as Rec[]).map((r) => [r.qid, rescore(r)])) : null;
-// P2's first-message judgements ran in the retrieval-only probe (8 calls at a time, then cached): add their
-// cost back, and their wall time as the sum over each batch of 8 of its slowest call (an estimate). A record
-// that lists its cached sections (first_cached_sections) gets back only those sections' probe calls.
+/**
+ * P2's first-message judgements ran in the retrieval-only probe (8 calls at a time, then cached). Each
+ * record gets back the probe cost of the sections whose judgements came from the cache: the record's own
+ * first_cached_sections, or for an archived record every probe section of its question not judged afresh
+ * in its first message's window. Wall time is added back only when every first-message judgement came
+ * from the cache, as the sum over each batch of 8 of its slowest call (an estimate). When some were
+ * fresh, the record's elapsed time already covers the batches those calls ran in, and re-batching the
+ * cached calls on top would double-count; that record's time is left as measured (a lower bound).
+ */
 if (P2) {
   const probe = ledger.filter((l) => l.step === "p2-pointwise" && l.qid);
   for (const r of P2.values()) {
-    const sections = Array.isArray(r.first_cached_sections) ? new Set(r.first_cached_sections) : null;
-    const ls = probe.filter((l) => l.qid === r.qid && (!sections || sections.has(l.section ?? "")));
-    if (!ls.length || (!sections && !firstCached(r, "p2-pointwise", "cite-p2"))) continue;
-    addedBack.P2++;
+    let cachedSections: Set<string> | null = null;
+    let anyFresh: boolean;
+    if (Array.isArray(r.first_cached_sections)) {
+      cachedSections = new Set(r.first_cached_sections);
+      anyFresh = (r.first_fresh_judgements ?? 0) > 0;
+    } else {
+      const w = firstWindow(r, "cite-p2");
+      if (!w) continue;
+      const fresh = new Set(ledger.filter((l) => l.step === "p2-cite" && l.qid === r.qid && l.arm === r.arm && inWindow(l, w)).map((l) => l.section ?? ""));
+      cachedSections = new Set(probe.filter((l) => l.qid === r.qid && l.ts < w.end && !fresh.has(l.section ?? "")).map((l) => l.section ?? ""));
+      anyFresh = fresh.size > 0;
+    }
+    const ls = probe.filter((l) => l.qid === r.qid && cachedSections.has(l.section ?? ""));
+    if (!ls.length) continue;
     r.usd += ls.reduce((a, l) => a + l.cost_usd, 0);
     r.rerank_usd += ls.reduce((a, l) => a + l.cost_usd, 0);
+    if (anyFresh) { addedBack.P2_cost_only++; continue; }
+    addedBack.P2++;
     for (let i = 0; i < ls.length; i += 8) r.ms += Math.max(...ls.slice(i, i + 8).map((l) => l.ms));
   }
 }
@@ -84,7 +119,7 @@ function summarize(m: Map<string, Rec>, half: "all" | "tune" | "test") {
   const grid = { hit_right: 0, hit_wrong: 0, miss_right: 0, miss_wrong: 0 };
   for (const r of pos) grid[`${r.first_shown_hit ? "hit" : "miss"}_${r.strict_found ? "right" : "wrong"}` as keyof typeof grid]++;
   return {
-    positives: pos.length, found_and_cited: pos.filter((r) => r.strict_found).length, found_any: pos.filter((r) => r.outcome === "found_and_cited").length,
+    positives: pos.length, found_and_cited: pos.filter((r) => r.strict_found).length, found_any: pos.filter(looseFound).length,
     negatives: neg.length, correct_none: neg.filter((r) => r.outcome === "correct_none").length,
     citations: cits, on_label: onLabel, off_label: pos.reduce((a, r) => a + r.off_label, 0), false_citations: rs.reduce((a, r) => a + r.false_citations, 0),
     citation_precision: cits ? Math.round((onLabel / cits) * 1000) / 10 : null, label_shown_first: pos.filter((r) => r.first_shown_hit).length, grid,
@@ -147,4 +182,4 @@ console.log("| Arm | Half | Found and cited | Correct none | False cits | Off-la
 for (const [n] of arms) for (const h of ["all", "tune", "test"] as const) console.log(row(n, h));
 console.log(JSON.stringify({ tests, holm, verdicts }, null, 1));
 console.log(Object.fromEntries(arms.map(([n]) => [n, summary[n].all.grid])));
-console.log(`re-scored outcomes: ${rescored.length ? rescored.join("; ") : "none changed"}; first-message cost added back: A2 ${addedBack.A2}, P2 ${addedBack.P2}; round spend $${roundSpend}`);
+console.log(`re-scored outcomes: ${rescored.length ? rescored.join("; ") : "none changed"}; first-message cost added back: A2 ${addedBack.A2}, P2 ${addedBack.P2} (cost only: ${addedBack.P2_cost_only}); round spend $${roundSpend}`);
