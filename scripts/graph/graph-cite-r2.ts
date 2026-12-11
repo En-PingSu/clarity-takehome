@@ -117,7 +117,7 @@ async function ask(q: Question, sections: string[], arm: string) {
     turns++;
     const inputChars = SYSTEM.length + JSON.stringify([SEARCH_TOOL, ANSWER_TOOL]).length + JSON.stringify(messages).length;
     const before = ledgerSpend(gdir);
-    if (before + worstCaseUsd(B_MODEL, inputChars / 3.5, MAX_TOKENS) > cap) throw new CapReached(`${arm} turn ${turns}: round spend $${before.toFixed(4)} + a worst-case call would pass --max-total-usd ${cap}`);
+    if (before + worstCaseUsd(B_MODEL, inputChars / 3.5, MAX_TOKENS) > cap) throw new CapReached(`${arm} turn ${turns}: round spend $${before.toFixed(4)} + a call's estimate would pass --max-total-usd ${cap} (a soft threshold)`);
     const msg = await client.messages.create({ model: B_MODEL, max_tokens: MAX_TOKENS, system: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }], tools: [SEARCH_TOOL, ANSWER_TOOL] as Anthropic.Tool[], messages, output_config: { effort: "medium" } } as Anthropic.MessageCreateParamsNonStreaming);
     const u = normalizeUsage(msg.usage as never);
     const c = costUsd(B_MODEL, u);

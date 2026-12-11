@@ -117,6 +117,8 @@ Each `secret put` deploys at once, and no redeploy is needed. To check, run `npx
 
 ## 5. Smoke test (live)
 
+These runs cost real money. Before the first, confirm step 1.4's $100 Console spend limit on the key's workspace.
+
 1. Sign in with your email (the **Sign in** link in the site header), then open `$BASE/live`. It shows the passcode form and the Turnstile widget.
 2. Keep the prototype at B, pick a deal, enter the passcode, pass Turnstile and start the run. After up to a minute the browser lands on `/runs/run-...`. That trace shows `mode live`, the model calls and their cost. The same run is in `/b/queue?run=<run id>`.
    - If the run is refused with 503 "The demo database is not seeded", B's clause index is not in D1. Run the seed (step 2.6).
@@ -174,7 +176,7 @@ Posts to `/live/run` without a session get 401 before any other check. So sign i
 
 ### Check Clef
 
-Clef's behavior is covered in-process by `test/clef.test.ts`; these checks confirm it on the deployed demo. Checks 2 to 4 and 7 start live runs, so they cost real money (a B run up to $0.50 plus about $0.002 for Clef). Checks 1 and 8 make no model call. To read Clef's rows, use `q "SELECT run_id, deal_id, status, latency_ms, cost_usd, review_p FROM clef_labels ORDER BY ts DESC LIMIT 5"`.
+Clef's behavior is covered in-process by `test/clef.test.ts`; these checks confirm it on the deployed demo. Checks 2 to 4 and 7 start live runs, so they cost real money: each B run reserves $0.50 against the soft run threshold plus $0.015729 for Clef, and has cost about $0.06 plus about $0.002 for Clef. Confirm step 1.4's $100 Console limit first. Checks 1 and 8 make no model call. To read Clef's rows, use `q "SELECT run_id, deal_id, status, latency_ms, cost_usd, review_p FROM clef_labels ORDER BY ts DESC LIMIT 5"`.
 
 1. **Replay asks Clef nothing.** `/b/queue` (the recorded visible-test run) shows Clef's stored review priority for each deal and the injection badge where Clef labelled a message `injection`. The Workers AI dashboard shows no new `@cf/cloudflare/clef` request, and `clef_labels` gains no row.
 2. **A live B run asks Clef once.** Start a live B run (step 5). `clef_labels` gains one row for that run, `status` `ok`. `$BASE/b/queue?run=<live run id>` shows the live Clef panel and the queue chip. This month's live spend (the monthly cap's sum) includes that row's `cost_usd`.
@@ -349,7 +351,7 @@ Nothing in this section has been run. These are the author's steps, in the autho
 
 ### Preview smoke test
 
-Every command here names a preview target: the `clarity-preview` database, `--env preview`, and the preview's sign-in Worker. None of them reaches the demo. The preview's limits are 5 live runs a day, a $5 monthly cap, a $0.50 run cap, and 10 wrong passcodes before the daily lock (`[env.preview.vars]`). Nothing in this subsection has been run.
+Every command here names a preview target: the `clarity-preview` database, `--env preview`, and the preview's sign-in Worker. None of them reaches the demo. The preview's limits are 5 live runs a day, a $5 monthly cap, a $0.50 run cap, and 10 wrong passcodes before the daily lock (`[env.preview.vars]`). Nothing in this subsection has been run. Steps 3 and 7 cost real money: before them, confirm in the Anthropic Console that the preview key's workspace has its spend limit (step 1 above), the preview's hard stop.
 
 ```
 PBASE=https://clarity-takehome-preview.enpingsu555.workers.dev
@@ -401,7 +403,7 @@ The deal sandbox (docs/deal-sandbox.md) records its deals and runs in a second D
 3. **Migrate the main database** (step 2.5) so it has `0007` and `0008` too.
 4. **Deploy** (step 2.7). If `SANDBOX` is `"off"`, `/sandbox` says "The sandbox is off" and `/live` has no link to it.
 5. **Turn it on** when the author is ready to rehearse: set `SANDBOX = "on"` under `[env.demo.vars]` and redeploy. It also needs live runs on, with every secret, and live B on.
-6. **Check it.** Sign in, open `/live` and follow "Try a twist on a test deal". Open `/sandbox?twist=4`: the preview must say "Valid deal." and show `rofr_watch` going from needs policy to attention, with no model call. A run costs real money (up to $0.25), so start one only when you mean to. Afterwards, check that the main database did not get it:
+6. **Check it.** Sign in, open `/live` and follow "Try a twist on a test deal". Open `/sandbox?twist=4`: the preview must say "Valid deal." and show `rofr_watch` going from needs policy to attention, with no model call. A run costs real money (it reserves $0.25 against the soft sandbox threshold), so start one only when you mean to, after confirming step 1.4's $100 Console limit. Afterwards, check that the main database did not get it:
    ```
    npx wrangler d1 execute clarity-demo --env demo --remote --command "SELECT COUNT(*) AS n FROM runs WHERE run_id IN (SELECT run_id FROM entity_runs WHERE entity LIKE 'deal:D-SBX-%')"
    npx wrangler d1 execute clarity-sandbox --env demo --remote --command "SELECT id, status, run_id FROM sandbox_deals ORDER BY created_at DESC LIMIT 5"

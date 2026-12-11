@@ -534,13 +534,23 @@ describe("preview environment (wrangler.toml [env.preview])", () => {
 });
 
 describe("spend limits are described as soft thresholds, with the Anthropic Console limit as the hard stop", () => {
-  const files = ["README.md", "docs/deploy.md", "docs/deal-sandbox.md", "wrangler.toml", "src/obs/budget.ts", "src/obs/model.ts", "src/obs/spend-ledger.ts", "src/worker/live.ts", "src/worker/sandbox.ts", "src/worker/queries.ts", "scripts/lib/spend-ledger.ts"];
+  const files = ["README.md", "CONTRIBUTING.md", "docs/deploy.md", "docs/deal-sandbox.md", "wrangler.toml", "src/obs/budget.ts", "src/obs/model.ts", "src/obs/spend-ledger.ts", "src/worker/live.ts", "src/worker/sandbox.ts", "src/worker/queries.ts", "scripts/lib/spend-ledger.ts", "scripts/lib/unknown-spend.ts", "src/graph/round2.ts", "scripts/graph3/spend.ts", "scripts/graph/build-rights.ts", "scripts/graph/graph-cite-r2.ts", "scripts/memo/build-reflections.ts", "scripts/realism/real-rules-eval.ts"];
 
   it("makes no hard-cap or guarantee claim about the app's own spend caps", () => {
     for (const f of files) {
       const text = readFileSync(f, "utf8");
-      expect(text, f).not.toMatch(/hard (cap|ceiling)|cannot spend past|holds even if every limit|Each run is capped at/i);
+      expect(text, f).not.toMatch(/hard (cap|ceiling)|Hard caps|cannot spend past|cannot pass its own|holds even if every limit|Each run is capped at|worst[- ]case|a true ceiling|Upper bound on one call|up to \$0\.(25|50)\b/i);
     }
+  });
+
+  it("asks for the Console check before every paid smoke procedure", () => {
+    const doc = readFileSync("docs/deploy.md", "utf8");
+    const between = (a: string, b: string) => doc.slice(doc.indexOf(a), doc.indexOf(b, doc.indexOf(a)));
+    expect(between("## 5. Smoke test (live)", "## 6. Post-deploy")).toMatch(/\$100 Console spend limit/);
+    expect(between("### Check Clef", "## Turn live mode off")).toMatch(/\$100 Console limit/);
+    expect(between("### Preview smoke test", "## Deal sandbox")).toMatch(/Anthropic Console that the preview key's workspace has its spend limit/);
+    expect(between("## Deal sandbox", "## B in the Worker")).toMatch(/\$100 Console limit/);
+    expect(readFileSync("docs/deal-sandbox.md", "utf8")).toMatch(/Checks 6 and 7 start a real sandbox run[^\n]*\$100 Anthropic Console spend limit/);
   });
 
   it("tells the operator to set and verify a $100 Console spend limit before going live", () => {

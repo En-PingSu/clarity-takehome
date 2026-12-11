@@ -1,7 +1,7 @@
 /**
  * Round 3's spend guard. One ledger ($R3_DIR/ledger.jsonl) for every model call of the round.
- * Before each call: ledger spend plus a worst case (input at 3.5 characters per token plus 10%,
- * output at max_tokens), priced through normalizeUsage and costUsd by worstCaseUsd, which throws
+ * Before each call: ledger spend plus an estimate of the call's largest cost (input at 3.5 characters
+ * per token plus 10%, output at max_tokens; not a bound), priced through normalizeUsage and costUsd by worstCaseUsd, which throws
  * on a non-finite or non-positive estimate. Stops the run if the sum would pass the cap.
  *
  * Every ledger line must parse and carry a finite, non-negative cost_usd, or the ledger is
@@ -9,7 +9,7 @@
  * holds the round at a time (`holdRound`, an exclusive lock file in $R3_DIR), so two processes
  * cannot both check the same ledger total before either records its call.
  *
- * Limits of this check: it is a soft threshold, not a hard cap. The input estimate is characters /
+ * Limits of this check: the cap is a soft threshold. The input estimate is characters /
  * 3.5, not a token count, so one call can pass the cap; the clients run with SDK retries off, so one
  * call is billed at most once. The hard stop is the provider's spend limit on the key.
  */
@@ -42,11 +42,11 @@ export function ledgerSpend(dir: string): number {
 export function worstCase(model: string, inputChars: number, maxTokens: number): number {
   return worstCaseUsd(model, (inputChars / 3.5) * 1.1, maxTokens);
 }
-/** Throws CapReached when spend so far plus this call's worst case would pass the cap, RoundLedgerUnreadable on a malformed ledger. */
+/** Throws CapReached when spend so far plus this call's estimate would pass the cap (a soft threshold), RoundLedgerUnreadable on a malformed ledger. */
 export function guard(dir: string, model: string, inputChars: number, maxTokens: number, cap = ROUND_CAP_USD): { spent: number; worst: number } {
   const spent = ledgerSpend(dir);
   const worst = worstCase(model, inputChars, maxTokens);
-  if (spent + worst > cap) throw new CapReached(`round spend $${spent.toFixed(4)} + worst case $${worst.toFixed(4)} would pass the $${cap} cap`);
+  if (spent + worst > cap) throw new CapReached(`round spend $${spent.toFixed(4)} + this call's estimate $${worst.toFixed(4)} would pass the $${cap} cap`);
   return { spent, worst };
 }
 export function record(dir: string, entry: { step: string; model: string; usage: ApiUsage; ms: number; [k: string]: unknown }): number {

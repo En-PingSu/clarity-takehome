@@ -103,7 +103,7 @@ function batches(p: IssuerPolicy): IssuerPolicy["sections"][] {
   return out;
 }
 
-/** Worst-case cost of one call: its input at 3.5 characters per token plus the system prompt, and the full output budget. */
+/** An estimate of one call's largest cost, not a bound: its input at 3.5 characters per token plus the system prompt, and the full output budget. */
 const worstCase = (chars: number) => worstCaseUsd(RIGHTS_MODEL, chars / 3.5 + 1_500, MAX_TOKENS);
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -128,7 +128,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     for (const batch of batches(p)) {
       const user = `Agreement: ${p.title} (${p.doc_id}).\n\n${batch.map((s) => `[section ${s.section}]\n${s.text}`).join("\n\n")}`;
       const before = ledgerSpend(dir);
-      if (before + worstCase(user.length) > cap) { console.error(`stopping before ${p.issuer_id}: round spend $${before.toFixed(4)} + a worst-case call would pass --max-total-usd ${cap}`); await shared.settle(spent); process.exit(3); }
+      if (before + worstCase(user.length) > cap) { console.error(`stopping before ${p.issuer_id}: round spend $${before.toFixed(4)} + a call's estimate would pass --max-total-usd ${cap} (a soft threshold)`); await shared.settle(spent); process.exit(3); }
       let msg: Anthropic.Message | null = null;
       for (let attempt = 1; !msg; attempt++) {
         try {

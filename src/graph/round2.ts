@@ -42,13 +42,14 @@ export function wholeSection(sectionIds: string[], hits: string[]): string[] {
  * Dollars for a call of `inputTokens` in and `outputTokens` out, through the shared pricing
  * (normalized usage, no cache). The spend guards in scripts/graph/ run before every model call and
  * refuse it when the round's logged spend plus this would pass --max-total-usd. Callers price output
- * at the call's max_tokens, a true ceiling, but estimate input at 3.5 characters per token, a
- * heuristic rather than a strict bound. Throws rather than return a value that is not a positive
+ * at the call's max_tokens, the most output it can bill, but estimate input at 3.5 characters per
+ * token, a heuristic rather than a strict bound, so the result is an estimate and the guards are soft
+ * thresholds. Throws rather than return a value that is not a positive
  * finite number, so a broken estimate can never disarm a guard.
  */
 export function worstCaseUsd(model: string, inputTokens: number, outputTokens: number): number {
   const usd = costUsd(model, normalizeUsage({ input_tokens: Math.ceil(inputTokens), output_tokens: Math.ceil(outputTokens) }));
-  if (!Number.isFinite(usd) || usd <= 0) throw new Error(`worst-case cost for ${model} is ${usd}: refusing to run without a working spend guard`);
+  if (!Number.isFinite(usd) || usd <= 0) throw new Error(`cost estimate for ${model} is ${usd}: refusing to run without a working spend guard`);
   return usd;
 }
 

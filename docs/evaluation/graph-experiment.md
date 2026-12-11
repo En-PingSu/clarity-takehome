@@ -629,6 +629,8 @@ npx tsx scripts/graph/graph-eval-r2.ts --half tune  # tune only, written to CLAR
 npx tsx scripts/graph/graph-eval-r2.ts              # eval/graph/graph-retrieval-r2.json
 CLARITY_ENV_FILE=/path/anthropic.env npx tsx scripts/graph/graph-cite-r2.ts --max-total-usd 2
 # round 3 (R3_DIR outside the repo; eval/graph/round3/ holds the committed records)
+# The "at most US$4.00" of the pre-registration is the guard's cap, a soft threshold: its input estimate is a heuristic, so one call can pass it.
+# The hard stop for a rerun is the Anthropic Console spend limit on the key's workspace (docs/deploy.md step 1.4).
 R3_DIR=/path/outside/repo npx tsx scripts/graph3/fixture.ts            # the stress set, $0
 R3_DIR=... npx tsx scripts/graph3/retrieval.ts [--llm-edges]           # retrieval only, $0; retrieval-rerun.json when retrieval.json exists
 R3_DIR=... CLARITY_ENV_FILE=/path/anthropic.env npx tsx scripts/graph3/edges-llm.ts   # Haiku edges, paid
