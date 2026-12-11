@@ -1,0 +1,120 @@
+{
+ "schema": "clarity-realism-rubric-judge-cache/v1",
+ "note": "Model judge verdicts on rubric terms code could not decide (scripts/realism/rubric-judge.ts), keyed by question, term and the exact fields shown. field is the index of the answer field that states the term, or null.",
+ "verdicts": {
+  "REAL-C04-rofr/competitor/term/d7268229": {
+   "field": null,
+   "why": "unreadable reply: ",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-11T21:29:42.538Z"
+  },
+  "REAL-C04-rofr/competitor/term/f6ea50e": {
+   "field": null,
+   "why": "The fact says the first refusal on block transfers belongs to the specified competitor, but every field names the Company as the holder of the right, so no field states the same party-specific fact.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-11T21:29:27.803Z"
+  },
+  "REAL-C05-change_of_control/sole-stockholder/term/86570bd0": {
+   "field": null,
+   "why": "None of the fields states that Skunkware must remain the sole stockholder; they concern consent to mergers, an option to buy, first-refusal triggers, a 90-day exercise period, and void transfers.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-11T21:29:43.781Z"
+  },
+  "REAL-C05-change_of_control/sole-stockholder/term/9c827b36": {
+   "field": null,
+   "why": "None of the fields states that Skunkware must remain the sole stockholder; they concern a first refusal right, a 90-day exercise period, a merger/asset-sale consent requirement, and voidness of transfers in violation.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-11T21:29:28.546Z"
+  },
+  "REAL-C05-rofr/void/term/2d2f6b": {
+   "field": null,
+   "why": "None of the fields states that a sale violating the right of first refusal is void; they cover the holder, the exercise period, and the trigger only.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-11T21:29:43.219Z"
+  },
+  "REAL-C06-assignment/franchisor-free/term/1b7b90fd": {
+   "field": null,
+   "why": "No field says Pretzel Time may transfer the agreement freely; the fields instead describe Franchisee's consent requirement, the consequence of an unapproved transfer, and a limit on withholding approval, none of which states Pretzel Time's unrestricted transfer right.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-11T21:29:29.232Z"
+  },
+  "REAL-C06-change_of_control/void/term/1f1aca74": {
+   "field": null,
+   "why": "None of the fields states that a transfer made without approval is void; field 1 only states the consent requirement, and field 3 describes when a sale may complete.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-11T21:29:44.652Z"
+  },
+  "REAL-C06-change_of_control/void/term/8745e0b4": {
+   "field": null,
+   "why": "No field states that an unapproved transfer is void; field 1 only says the transfer cannot occur without consent, which is a restriction rather than a stated consequence of voidness.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-11T21:29:30.414Z"
+  },
+  "REAL-C07-rofr/consent-after/term/4a2d074e": {
+   "field": null,
+   "why": "No field addresses whether a sale to the third-party offeror after BKC's rejection still requires BKC's consent; the fields cover the option holder, trigger, notice period, and silence-as-rejection.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-11T21:29:31.287Z"
+  },
+  "REAL-C08-change_of_control/alternative/term/4e71934": {
+   "field": null,
+   "why": "Neither field says Sanofi may elect an alternative; field 1 only says Sanofi may terminate on a Change of Control, and field 2 concerns RevMed's notification duty.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-11T21:29:47.516Z"
+  },
+  "REAL-C08-change_of_control/alternative/term/fc7300df": {
+   "field": null,
+   "why": "unreadable reply: ",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-11T21:29:34.954Z"
+  },
+  "REAL-C08-change_of_control/redacted/term/4bac38ef": {
+   "field": null,
+   "why": "Neither field states a period or time window for terminating; field 1 names the holder of the termination option and field 2 concerns notification timing.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-11T21:29:45.789Z"
+  },
+  "REAL-C08-change_of_control/redacted/term/9db3e104": {
+   "field": null,
+   "why": "Neither field mentions the termination period or says that it is redacted; field 1 covers a notice obligation and field 2 covers who holds the termination option.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-11T21:29:32.553Z"
+  },
+  "REAL-C09-rofr/over-allotment/term/f5e675e8": {
+   "field": null,
+   "why": "Field 3 describes the transferor selling to a third party after no transferee accepts, not the other party being entitled to buy all the offered shares when one declines.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-11T21:29:36.294Z"
+  },
+  "REAL-C11-change_of_control/conditions/term/a65f2828": {
+   "field": null,
+   "why": "The fact is a generic statement that the transfer conditions must be met, and no field states that general requirement; each field gives a specific element (trigger, consent, or waiting period) instead.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-11T21:29:38.874Z"
+  },
+  "REAL-C11-rofr/same-terms/term/669c3725": {
+   "field": null,
+   "why": "No field states that the right of first refusal is exercised on the same economic terms as the third-party offer; the fields cover the holder, the 30-day period, and the exceptions.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-11T21:29:48.505Z"
+  },
+  "REAL-C11-rofr/same-terms/term/df510a9d": {
+   "field": null,
+   "why": "None of the fields states that the right of first refusal is exercisable on the same economic terms as the third-party offer; they cover the holder, the exercise period, and an exception.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-11T21:29:37.175Z"
+  },
+  "REAL-E04-rofr/new-securities/term/2ba4080": {
+   "field": null,
+   "why": "No field states that the right covers the Company's issuance of New Securities and not share transfers; field 0 gives only the holder, and field 3 lists exceptions.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-11T21:29:40.170Z"
+  },
+  "REAL-E04-rofr/new-securities/term/8d99dccf": {
+   "field": null,
+   "why": "Field 0 identifies the holder of a right of first offer but does not state that it covers New Securities issued by the Company rather than transfers, so the scope in the fact is missing.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-11T21:29:49.772Z"
+  }
+ }
+}

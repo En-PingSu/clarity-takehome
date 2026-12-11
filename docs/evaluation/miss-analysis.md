@@ -161,8 +161,10 @@ D1 replaces one rr-v2 citation rule with: cite as few sections as the answer nee
 | Citations (off-label) | 309 (53) | 209 (20) |
 | Off-label citations per positive | 0.305 | **0.115** |
 | On-label share of faithful citations | 82.8% | **90.4%** |
-| Period completeness, ROFR and co-sale (of 90), as registered | 79 | 83 |
-| Period completeness with the two checker gaps corrected (below) | 81 | 80 |
+| Period completeness, ROFR and co-sale (of 90), as registered (retired check) | 79 | 83 |
+| Period completeness with the two checker gaps corrected (retired check, below) | 81 | 80 |
+| Terms complete from the summary, terms rubric (of 159; added 2026-12-11, not registered; rubric-v1.3) | 103 | 86 |
+| Graded terms stated in the summary, terms rubric (of 531; added 2026-12-11, not registered; rubric-v1.3) | 454 | 425 |
 | Cost per question | $0.0161 | $0.0153 |
 | p50 / p95 latency | 2.5 / 5.3 s | 2.0 / 5.7 s |
 | Searches, verifier retries, none checks | 69, 10, 24 | 69, 11, 24 |
@@ -178,11 +180,13 @@ D1 replaces one rr-v2 citation rule with: cite as few sections as the answer nee
   - C01 change of control 3→2: in one draw D1 cited 4.7, the joint venture's board-approval rule, instead of the labelled termination right 7.3.1.
 - **Unchanged:** the stable five, 0 of 3 for both. C08 change of control 0 of 3 for both (D1 cites 15.2 alone; C0 cited 15.2 and a neighbour). C12 change of control and C06 ROFR 3 of 3 for both.
 
-**Period completeness.** The check (`periodOk` in `scripts/realism/miss-analysis-report.ts`) asks whether each period an answer states appears somewhere in the labelled or cited text. It has two known gaps:
+**Period completeness (retired check).** The check (`periodOk` in `scripts/realism/miss-analysis-report.ts`) asks whether each period an answer states appears somewhere in the labelled or cited text. It has two known gaps:
 - it does not parse "one hundred and eighty- (180-) days", so C0's three C03 ROFR answers count as unsupported although 180 days is in the cited text (corrected: C0 82, D1 83);
 - **it missed Pretzel Time's 60-day period** (C06 ROFR). All three D1 answers and one of three C0 answers omit the initial 60 days from delivery of the offer and say they did not find it; they state the separate 120-day sale and 30-day extension periods instead. The check passes them because those periods appear in the text. It also treats business, calendar and unqualified days alike, and accepts support from uncited label text. Counting the four omissions as failures gives C0 81 and D1 80 of 90.
 
 Condition 5 still passes, and the verdict is unchanged. But the records do not show that D1 preserved the requested periods. The strict scorer passes all six Pretzel Time answers. The registered script is left as it ran; a corrected check would key the initial exercise period apart from later windows and check its trigger, unit and cited support, with fixtures for this case and the 180-day wording.
+
+**Retired on 2026-12-11.** The terms rubric (`realism.md`, "The terms rubric") replaces this check in the headline numbers. It grades every fact both blind readers require, periods with their triggers among them, and it normalises durations ("one hundred and eighty- (180-) days" is 180 days). It is also stricter on day units: business days are not calendar days. The numbers above stay as registered and are labelled as the retired check. Graded from the same answers' summaries, the rubric counts the four Pretzel Time omissions as missing. It also finds that D1 states fewer terms than C0 in every draw (table above). That is descriptive: the verdict was decided on the registered rule and stays "drop".
 
 **What D1 shows.** It cuts off-label citation events by 62% and costs about 5% less per question. Counting each section once, label agreement still rises from 82.2% to 90.1%. That supports shorter citation lists that agree more with the existing keys. It does not show that the cited evidence supports every claim in the answer. "Cite the one most direct section" makes B choose, and where the label lacks the section B picks, D1 loses credit that C0's extra citations had been picking up (E03, C08, and C07 at clause level).
 
@@ -198,7 +202,7 @@ The main run had no stopped or unanswered records, so none of these changed its 
 - **Complete pairs (fixed).** As the registered stopping rule says, `miss-analysis-report.ts` now reports a run the cap stopped (`cite-<tag>.stopped.json`, with `stopped_before`) on only the questions that have every draw of both arms, and the summary names the stop and the questions dropped. If a tag has both a complete and a stopped file, the report refuses rather than pick one. A run that did not stop must have every question, arm and draw, and repeated or unexpected records are refused (`completeSets` in `retrieval-round-lib.ts`). Before, it read whatever records were there.
 - **Explicit negatives (fixed).** Both citation harnesses counted an unanswered negative as a correct "none", and gave strict credit to `found: false` with a labelled citation. Both now use one rule (`scoreOutcome` in `retrieval-round-lib.ts`): strict credit needs `found: true`, a correct "none" needs `found: false` and no citation, and an answer with an unreadable citation entry is malformed. The report re-scores the archived records with it; no outcome in the main run changed. The loose count stays any faithful on-label citation, independent of the rule.
 - **Provenance.** One extra tune smoke call (`REAL-C14-assignment`) is in the spend but not in the registered sequence. The development artifact records a dirty working tree, and its exact contents cannot be verified. The next run's manifest should freeze file hashes and the exact invocation.
-- **The period checker's gaps** (section 3.2), kept as registered and stated in the script's header. A fix is not small: it needs the initial exercise period keyed apart from later windows, day units kept apart, and support limited to cited text.
+- **The period checker's gaps** (section 3.2), kept as registered and stated in the script's header. The check is now retired: the terms rubric keys every period with its trigger, keeps day units apart, and on structured answers counts only cited support (`realism.md`, "The terms rubric").
 
 ## 5. Recommendations
 
@@ -206,7 +210,7 @@ The main run had no stopped or unanswered records, so none of these changed its 
 2. **Have an independent adjudicator grade the whole frozen question set**, passes and negatives included, from the agreement text, with a rubric fixed before they see B's answers, previous scores or the proposed section ids. Add a "scope-disputed" outcome. Keep strict citation results beside separately adjudicated answer content. Until then, 55/56 and every other alternate score here are sensitivities.
 3. **Report more than one number:** strict and clause-level scores over at least 3 draws, with the rotating band named. A single draw moves by one or two questions.
 4. **Build a held-out set before tuning B against real agreements again:** unused CUAD contracts on the same three categories, ACORD's change-of-control queries for retrieval, and EDGAR shareholder agreements labelled blind. Fix its split and decision rules first, and analyse by agreement.
-5. **Evaluation fixes before reuse:** the period checker (section 3.2) and a defined target form for E03. Complete-pair checking and explicit negatives are now in the scripts (section 4).
+5. **Evaluation fixes before reuse:** the period checker (section 3.2; now replaced by the terms rubric) and a defined target form for E03. Complete-pair checking and explicit negatives are now in the scripts (section 4).
 6. **Retrieval ideas for a held-out test only:** a second search worded as the consequence (terminate, consent, purchase) when B answers "none", and splitting sections at the agreement's own inline clause headings, with labels remapped. Each changes retrieval for every agreement, so each needs the synthetic check and the held-out set.
 7. **Not pursued:** clause-type synonym expansion (stage s3 cost two questions), contextual headings (null on its endpoints), the API citation feature (B has 0 false citations in C0).
 

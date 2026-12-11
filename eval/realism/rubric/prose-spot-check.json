@@ -1,0 +1,334 @@
+{
+ "schema": "clarity-realism-rubric-prose-spot-check/v1",
+ "note": "The author's check of the code's prose grades (rubric-lib.ts gradeProseTerm) on saved draws: 40 graded-term grades drawn at random (mulberry32, seed seedOf('prose-spot-check-20261211')) from the 2,478 graded-term grades of the 14 recorded draws, each read against the answer's summary. The code grades are as taken under rubric-v1.1, when the author agreed with 38 of 40; both disagreements are lenient: code counted a term stated that the prose states only in part. Under rubric-v1.2 one sampled code grade moves (s3 C08-assignment revmed-affiliates, now missing, see code_v1_2), so code agrees with the author on 39 of 40, with one lenient disagreement left.",
+ "population": 2478,
+ "agree": 38,
+ "agree_v1_2": 39,
+ "of": 40,
+ "sample": [
+  {
+   "draw": "s0",
+   "qid": "C06-rofr",
+   "term": "exercise-60",
+   "code": "missing",
+   "author": "missing",
+   "agree": true
+  },
+  {
+   "draw": "s0",
+   "qid": "C08-change_of_control",
+   "term": "assign-successor",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "s0",
+   "qid": "C11-change_of_control",
+   "term": "conditions",
+   "code": "missing",
+   "author": "missing",
+   "agree": true
+  },
+  {
+   "draw": "s1",
+   "qid": "C06-rofr",
+   "term": "trigger",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "s1",
+   "qid": "C06-change_of_control",
+   "term": "is-transfer",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "s1",
+   "qid": "E11-rofr",
+   "term": "holder",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "s2",
+   "qid": "C06-change_of_control",
+   "term": "void",
+   "code": "missing",
+   "author": "missing",
+   "agree": true
+  },
+  {
+   "draw": "s2",
+   "qid": "C13-rofr",
+   "term": "exercise-15",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "s2",
+   "qid": "E10-rofr",
+   "term": "exercise-15bd",
+   "code": "missing",
+   "author": "missing",
+   "agree": true
+  },
+  {
+   "draw": "s3",
+   "qid": "C03-rofr",
+   "term": "exercise-10",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "s3",
+   "qid": "C08-assignment",
+   "term": "sanofi-affiliates",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "s3",
+   "qid": "C08-assignment",
+   "term": "revmed-affiliates",
+   "code": "stated",
+   "author": "missing",
+   "agree": false,
+   "why": "the summary says RevMed's affiliate assignment needs Sanofi's consent but not that the consent is not to be unreasonably withheld; the keywords do not test that qualifier",
+   "code_v1_2": "missing",
+   "note_v1_2": "rubric-v1.2 makes the term also need its qualifier (unreasonabl, reasonabl or qualified); the summary has none, so code now grades it missing and agrees with the author"
+  },
+  {
+   "draw": "s3",
+   "qid": "C08-change_of_control",
+   "term": "assign-successor",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "s3",
+   "qid": "C13-assignment",
+   "term": "void",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "rr-C0",
+   "qid": "C06-assignment",
+   "term": "void",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "rr-C0",
+   "qid": "E11-rofr",
+   "term": "holder",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "rr-A1",
+   "qid": "C12-assignment",
+   "term": "franchisor-free",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "rr-A1",
+   "qid": "C14-assignment",
+   "term": "consent",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "rr-A1",
+   "qid": "E05-rofr",
+   "term": "investors-10",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "rr-A1",
+   "qid": "E07-rofr",
+   "term": "investors-10",
+   "code": "stated",
+   "author": "missing",
+   "agree": false,
+   "why": "the summary gives a 10-day Secondary Refusal Right but not that the 10 days run after the Company's deadline; the trigger keyword ('secondary') matched the right's name"
+  },
+  {
+   "draw": "rr-A2",
+   "qid": "C05-rofr",
+   "term": "exercise-90",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "rr-A2",
+   "qid": "C06-assignment",
+   "term": "approval",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "rr-A2",
+   "qid": "C06-change_of_control",
+   "term": "void",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "rr-A2",
+   "qid": "E01-rofr",
+   "term": "company",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "rr-A2",
+   "qid": "E01-rofr",
+   "term": "investors-10",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "ma-C0-d1",
+   "qid": "C01-assignment",
+   "term": "affiliate",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "ma-C0-d1",
+   "qid": "C06-change_of_control",
+   "term": "approval",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "ma-C0-d1",
+   "qid": "C08-assignment",
+   "term": "sanofi-affiliates",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "ma-C0-d1",
+   "qid": "C15-change_of_control",
+   "term": "trigger",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "ma-C0-d1",
+   "qid": "C18-assignment",
+   "term": "consent",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "ma-C0-d1",
+   "qid": "E03-rofr",
+   "term": "holder",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "ma-C0-d2",
+   "qid": "C10-rofr",
+   "term": "holder",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "ma-C0-d2",
+   "qid": "C10-change_of_control",
+   "term": "approval",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "ma-C0-d2",
+   "qid": "C14-assignment",
+   "term": "consent",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "ma-C0-d3",
+   "qid": "C12-rofr",
+   "term": "exercise-30",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "ma-C0-d3",
+   "qid": "C12-change_of_control",
+   "term": "is-transfer",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "ma-D1-d1",
+   "qid": "C07-change_of_control",
+   "term": "option-20bd",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "ma-D1-d1",
+   "qid": "E01-rofr",
+   "term": "company-15",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "ma-D1-d3",
+   "qid": "C06-rofr",
+   "term": "revive-30",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  },
+  {
+   "draw": "ma-D1-d3",
+   "qid": "C06-change_of_control",
+   "term": "rofr",
+   "code": "stated",
+   "author": "stated",
+   "agree": true
+  }
+ ]
+}

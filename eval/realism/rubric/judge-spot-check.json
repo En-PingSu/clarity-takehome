@@ -1,0 +1,182 @@
+{
+ "schema": "clarity-realism-rubric-judge-spot-check/v1",
+ "note": "The author's check of every judge verdict on the structured run (19 unique questions, at most 40, so all were read; the pre-registration's rule). author is the field the author reads as stating the term (null: none does). The judge said 'not stated' every time; the author agrees on all 19. Two replies were empty and were read as not stated.",
+ "agree": 19,
+ "of": 19,
+ "verdicts": [
+  {
+   "key": "REAL-C04-rofr/competitor/term/d7268229",
+   "qid": "C04-rofr",
+   "term": "competitor",
+   "ask": "term",
+   "judge": null,
+   "author": null,
+   "agree": true,
+   "note": "the judge's reply was empty and was read as not stated; no field states the term, so the outcome is right"
+  },
+  {
+   "key": "REAL-C04-rofr/competitor/term/f6ea50e",
+   "qid": "C04-rofr",
+   "term": "competitor",
+   "ask": "term",
+   "judge": null,
+   "author": null,
+   "agree": true,
+   "note": "the verdict is right (no field states the competitor limit), but the judge's reason misreads the fact as naming the competitor as the holder"
+  },
+  {
+   "key": "REAL-C05-change_of_control/sole-stockholder/term/86570bd0",
+   "qid": "C05-change_of_control",
+   "term": "sole-stockholder",
+   "ask": "term",
+   "judge": null,
+   "author": null,
+   "agree": true
+  },
+  {
+   "key": "REAL-C05-change_of_control/sole-stockholder/term/9c827b36",
+   "qid": "C05-change_of_control",
+   "term": "sole-stockholder",
+   "ask": "term",
+   "judge": null,
+   "author": null,
+   "agree": true
+  },
+  {
+   "key": "REAL-C05-rofr/void/term/2d2f6b",
+   "qid": "C05-rofr",
+   "term": "void",
+   "ask": "term",
+   "judge": null,
+   "author": null,
+   "agree": true
+  },
+  {
+   "key": "REAL-C06-assignment/franchisor-free/term/1b7b90fd",
+   "qid": "C06-assignment",
+   "term": "franchisor-free",
+   "ask": "term",
+   "judge": null,
+   "author": null,
+   "agree": true
+  },
+  {
+   "key": "REAL-C06-change_of_control/void/term/1f1aca74",
+   "qid": "C06-change_of_control",
+   "term": "void",
+   "ask": "term",
+   "judge": null,
+   "author": null,
+   "agree": true
+  },
+  {
+   "key": "REAL-C06-change_of_control/void/term/8745e0b4",
+   "qid": "C06-change_of_control",
+   "term": "void",
+   "ask": "term",
+   "judge": null,
+   "author": null,
+   "agree": true
+  },
+  {
+   "key": "REAL-C07-rofr/consent-after/term/4a2d074e",
+   "qid": "C07-rofr",
+   "term": "consent-after",
+   "ask": "term",
+   "judge": null,
+   "author": null,
+   "agree": true
+  },
+  {
+   "key": "REAL-C08-change_of_control/alternative/term/4e71934",
+   "qid": "C08-change_of_control",
+   "term": "alternative",
+   "ask": "term",
+   "judge": null,
+   "author": null,
+   "agree": true
+  },
+  {
+   "key": "REAL-C08-change_of_control/alternative/term/fc7300df",
+   "qid": "C08-change_of_control",
+   "term": "alternative",
+   "ask": "term",
+   "judge": null,
+   "author": null,
+   "agree": true,
+   "note": "the judge's reply was empty and was read as not stated; no field states the term, so the outcome is right"
+  },
+  {
+   "key": "REAL-C08-change_of_control/redacted/term/4bac38ef",
+   "qid": "C08-change_of_control",
+   "term": "redacted",
+   "ask": "term",
+   "judge": null,
+   "author": null,
+   "agree": true
+  },
+  {
+   "key": "REAL-C08-change_of_control/redacted/term/9db3e104",
+   "qid": "C08-change_of_control",
+   "term": "redacted",
+   "ask": "term",
+   "judge": null,
+   "author": null,
+   "agree": true
+  },
+  {
+   "key": "REAL-C09-rofr/over-allotment/term/f5e675e8",
+   "qid": "C09-rofr",
+   "term": "over-allotment",
+   "ask": "term",
+   "judge": null,
+   "author": null,
+   "agree": true
+  },
+  {
+   "key": "REAL-C11-change_of_control/conditions/term/a65f2828",
+   "qid": "C11-change_of_control",
+   "term": "conditions",
+   "ask": "term",
+   "judge": null,
+   "author": null,
+   "agree": true
+  },
+  {
+   "key": "REAL-C11-rofr/same-terms/term/669c3725",
+   "qid": "C11-rofr",
+   "term": "same-terms",
+   "ask": "term",
+   "judge": null,
+   "author": null,
+   "agree": true
+  },
+  {
+   "key": "REAL-C11-rofr/same-terms/term/df510a9d",
+   "qid": "C11-rofr",
+   "term": "same-terms",
+   "ask": "term",
+   "judge": null,
+   "author": null,
+   "agree": true
+  },
+  {
+   "key": "REAL-E04-rofr/new-securities/term/2ba4080",
+   "qid": "E04-rofr",
+   "term": "new-securities",
+   "ask": "term",
+   "judge": null,
+   "author": null,
+   "agree": true
+  },
+  {
+   "key": "REAL-E04-rofr/new-securities/term/8d99dccf",
+   "qid": "E04-rofr",
+   "term": "new-securities",
+   "ask": "term",
+   "judge": null,
+   "author": null,
+   "agree": true
+  }
+ ]
+}
