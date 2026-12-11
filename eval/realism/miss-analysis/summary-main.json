@@ -1,0 +1,370 @@
+{
+ "schema": "clarity-miss-analysis-summary/v1",
+ "tag": "main",
+ "control": "C0",
+ "arm": "D1",
+ "draws": [
+  1,
+  2,
+  3
+ ],
+ "by_arm": {
+  "C0": {
+   "all": {
+    "records": 189,
+    "positives": 174,
+    "strict": 153,
+    "any": 156,
+    "clause_level": 161,
+    "strict_tune": 76,
+    "strict_test": 77,
+    "correct_none": 15,
+    "negatives": 15,
+    "citations": 309,
+    "on_label": 256,
+    "off_label": 53,
+    "false_citations": 0,
+    "off_label_per_question": 0.305,
+    "precision": 82.8,
+    "period_ok": 79,
+    "period_checked": 90,
+    "usd_per_question": 0.0161,
+    "p50_s": 2.5,
+    "p95_s": 5.3,
+    "searches": 69,
+    "retried": 10,
+    "none_checks": 24
+   },
+   "draw1": {
+    "records": 63,
+    "positives": 58,
+    "strict": 51,
+    "any": 52,
+    "clause_level": 54,
+    "strict_tune": 26,
+    "strict_test": 25,
+    "correct_none": 5,
+    "negatives": 5,
+    "citations": 102,
+    "on_label": 85,
+    "off_label": 17,
+    "false_citations": 0,
+    "off_label_per_question": 0.293,
+    "precision": 83.3,
+    "period_ok": 27,
+    "period_checked": 30,
+    "usd_per_question": 0.0157,
+    "p50_s": 2.4,
+    "p95_s": 5.3,
+    "searches": 22,
+    "retried": 2,
+    "none_checks": 8
+   },
+   "draw2": {
+    "records": 63,
+    "positives": 58,
+    "strict": 51,
+    "any": 52,
+    "clause_level": 53,
+    "strict_tune": 25,
+    "strict_test": 26,
+    "correct_none": 5,
+    "negatives": 5,
+    "citations": 104,
+    "on_label": 86,
+    "off_label": 18,
+    "false_citations": 0,
+    "off_label_per_question": 0.31,
+    "precision": 82.7,
+    "period_ok": 26,
+    "period_checked": 30,
+    "usd_per_question": 0.0161,
+    "p50_s": 2.5,
+    "p95_s": 5.1,
+    "searches": 23,
+    "retried": 3,
+    "none_checks": 8
+   },
+   "draw3": {
+    "records": 63,
+    "positives": 58,
+    "strict": 51,
+    "any": 52,
+    "clause_level": 54,
+    "strict_tune": 25,
+    "strict_test": 26,
+    "correct_none": 5,
+    "negatives": 5,
+    "citations": 103,
+    "on_label": 85,
+    "off_label": 18,
+    "false_citations": 0,
+    "off_label_per_question": 0.31,
+    "precision": 82.5,
+    "period_ok": 26,
+    "period_checked": 30,
+    "usd_per_question": 0.0165,
+    "p50_s": 2.6,
+    "p95_s": 5.6,
+    "searches": 24,
+    "retried": 5,
+    "none_checks": 8
+   }
+  },
+  "D1": {
+   "all": {
+    "records": 189,
+    "positives": 174,
+    "strict": 152,
+    "any": 152,
+    "clause_level": 152,
+    "strict_tune": 74,
+    "strict_test": 78,
+    "correct_none": 15,
+    "negatives": 15,
+    "citations": 209,
+    "on_label": 189,
+    "off_label": 20,
+    "false_citations": 0,
+    "off_label_per_question": 0.115,
+    "precision": 90.4,
+    "period_ok": 83,
+    "period_checked": 90,
+    "usd_per_question": 0.0153,
+    "p50_s": 2,
+    "p95_s": 5.7,
+    "searches": 69,
+    "retried": 11,
+    "none_checks": 24
+   },
+   "draw1": {
+    "records": 63,
+    "positives": 58,
+    "strict": 51,
+    "any": 51,
+    "clause_level": 51,
+    "strict_tune": 25,
+    "strict_test": 26,
+    "correct_none": 5,
+    "negatives": 5,
+    "citations": 70,
+    "on_label": 64,
+    "off_label": 6,
+    "false_citations": 0,
+    "off_label_per_question": 0.103,
+    "precision": 91.4,
+    "period_ok": 28,
+    "period_checked": 30,
+    "usd_per_question": 0.0148,
+    "p50_s": 2,
+    "p95_s": 5,
+    "searches": 23,
+    "retried": 2,
+    "none_checks": 8
+   },
+   "draw2": {
+    "records": 63,
+    "positives": 58,
+    "strict": 50,
+    "any": 50,
+    "clause_level": 50,
+    "strict_tune": 24,
+    "strict_test": 26,
+    "correct_none": 5,
+    "negatives": 5,
+    "citations": 69,
+    "on_label": 61,
+    "off_label": 8,
+    "false_citations": 0,
+    "off_label_per_question": 0.138,
+    "precision": 88.4,
+    "period_ok": 27,
+    "period_checked": 30,
+    "usd_per_question": 0.0162,
+    "p50_s": 2,
+    "p95_s": 6.3,
+    "searches": 24,
+    "retried": 6,
+    "none_checks": 8
+   },
+   "draw3": {
+    "records": 63,
+    "positives": 58,
+    "strict": 51,
+    "any": 51,
+    "clause_level": 51,
+    "strict_tune": 25,
+    "strict_test": 26,
+    "correct_none": 5,
+    "negatives": 5,
+    "citations": 70,
+    "on_label": 64,
+    "off_label": 6,
+    "false_citations": 0,
+    "off_label_per_question": 0.103,
+    "precision": 91.4,
+    "period_ok": 28,
+    "period_checked": 30,
+    "usd_per_question": 0.0148,
+    "p50_s": 2,
+    "p95_s": 5,
+    "searches": 22,
+    "retried": 3,
+    "none_checks": 8
+   }
+  }
+ },
+ "tests": {
+  "sign_test_test": {
+   "questions": 28,
+   "arm_better": [
+    "REAL-C10-assignment"
+   ],
+   "control_better": [],
+   "p": 1
+  },
+  "sign_test_all": {
+   "questions": 58,
+   "arm_better": [
+    "REAL-C05-change_of_control",
+    "REAL-C06-change_of_control",
+    "REAL-C10-assignment"
+   ],
+   "control_better": [
+    "REAL-C01-change_of_control",
+    "REAL-E03-rofr"
+   ],
+   "p": 1
+  },
+  "sign_test_tune": {
+   "questions": 30,
+   "arm_better": [
+    "REAL-C05-change_of_control",
+    "REAL-C06-change_of_control"
+   ],
+   "control_better": [
+    "REAL-C01-change_of_control",
+    "REAL-E03-rofr"
+   ],
+   "p": 1
+  },
+  "mcnemar_by_draw_test": [
+   {
+    "draw": 1,
+    "arm_only": [
+     "REAL-C10-assignment"
+    ],
+    "control_only": [],
+    "p": 1
+   },
+   {
+    "draw": 2,
+    "arm_only": [],
+    "control_only": [],
+    "p": 1
+   },
+   {
+    "draw": 3,
+    "arm_only": [],
+    "control_only": [],
+    "p": 1
+   }
+  ],
+  "mcnemar_by_draw_all": [
+   {
+    "draw": 1,
+    "arm_only": [
+     "REAL-C10-assignment"
+    ],
+    "control_only": [
+     "REAL-E03-rofr"
+    ],
+    "p": 1
+   },
+   {
+    "draw": 2,
+    "arm_only": [
+     "REAL-C06-change_of_control"
+    ],
+    "control_only": [
+     "REAL-C01-change_of_control",
+     "REAL-E03-rofr"
+    ],
+    "p": 1
+   },
+   {
+    "draw": 3,
+    "arm_only": [
+     "REAL-C05-change_of_control"
+    ],
+    "control_only": [
+     "REAL-E03-rofr"
+    ],
+    "p": 1
+   }
+  ]
+ },
+ "bands": {
+  "stable": {
+   "REAL-C01-rofr": {
+    "C0": "0/3",
+    "D1": "0/3"
+   },
+   "REAL-C03-change_of_control": {
+    "C0": "0/3",
+    "D1": "0/3"
+   },
+   "REAL-C05-assignment": {
+    "C0": "0/3",
+    "D1": "0/3"
+   },
+   "REAL-C07-change_of_control": {
+    "C0": "0/3",
+    "D1": "0/3"
+   },
+   "REAL-C11-change_of_control": {
+    "C0": "0/3",
+    "D1": "0/3"
+   }
+  },
+  "flaky": {
+   "REAL-C05-change_of_control": {
+    "C0": "2/3",
+    "D1": "3/3"
+   },
+   "REAL-C06-change_of_control": {
+    "C0": "2/3",
+    "D1": "3/3"
+   },
+   "REAL-C06-rofr": {
+    "C0": "3/3",
+    "D1": "3/3"
+   },
+   "REAL-C08-change_of_control": {
+    "C0": "0/3",
+    "D1": "0/3"
+   },
+   "REAL-C10-assignment": {
+    "C0": "2/3",
+    "D1": "3/3"
+   },
+   "REAL-C12-change_of_control": {
+    "C0": "3/3",
+    "D1": "3/3"
+   },
+   "REAL-E03-rofr": {
+    "C0": "3/3",
+    "D1": "0/3"
+   }
+  }
+ },
+ "adopt": {
+  "1 test strict at least the control's": true,
+  "2 all-58 strict at least the control's": false,
+  "3 no more false citations, correct none at least the control's": true,
+  "4 off-label citations per question at most the control's": true,
+  "5 period completeness at most 1 below the control's": true,
+  "6 cost at most 1.2x the control's, p95 under 30 s": true
+ },
+ "verdict": "drop"
+}
