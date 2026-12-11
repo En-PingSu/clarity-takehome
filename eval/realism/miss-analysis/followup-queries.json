@@ -1,0 +1,7 @@
+{
+ "REAL-C03-change_of_control": ["termination terminate agreement", "terminate sale transfer interests cease to hold", "change in ownership termination right", "control controlling interest ownership consent", "change of control", "merger consolidation"],
+ "REAL-C07-change_of_control": ["consent transfer conditions sale", "BKC consent assignment sale", "change in ownership controlling interest consent", "merger consolidation transfer ownership", "change of control"],
+ "REAL-C11-change_of_control": ["control direct management affairs consent", "change in ownership controlling interest consent", "operated managed controlled by any other person", "voting trust management agreement control", "change of control"],
+ "REAL-C05-assignment": ["assign this agreement successors permitted assigns", "sale transfer conveyance void", "transfer stock assets consent"],
+ "REAL-C01-rofr": ["put option call option purchase shares", "option to purchase shares exercise notice"]
+}

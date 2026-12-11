@@ -1,0 +1,2539 @@
+{
+ "schema": "clarity-retrieval-round-summary/v2",
+ "round_spend_usd": 7.126,
+ "ledger_calls": 3661,
+ "rescored": [
+  "REAL-C06-rofr/A1: missed -> malformed"
+ ],
+ "first_message_cost_added_back": {
+  "A2": 63,
+  "P2": 58,
+  "P2_cost_only": 0
+ },
+ "summary": {
+  "C0": {
+   "all": {
+    "positives": 58,
+    "found_and_cited": 52,
+    "found_any": 53,
+    "negatives": 5,
+    "correct_none": 5,
+    "citations": 101,
+    "on_label": 86,
+    "off_label": 15,
+    "false_citations": 0,
+    "citation_precision": 85.1,
+    "label_shown_first": 50,
+    "grid": {
+     "hit_right": 48,
+     "hit_wrong": 2,
+     "miss_right": 4,
+     "miss_wrong": 4
+    },
+    "retried": 5,
+    "none_checks": 8,
+    "searches_per_q": 0.35,
+    "first_message_chars_mean": 6124,
+    "usd_per_q": 0.0158,
+    "usd_total": 0.9952,
+    "p50_s": 2.5,
+    "p95_s": 5.1
+   },
+   "tune": {
+    "positives": 30,
+    "found_and_cited": 25,
+    "found_any": 26,
+    "negatives": 2,
+    "correct_none": 2,
+    "citations": 50,
+    "on_label": 41,
+    "off_label": 9,
+    "false_citations": 0,
+    "citation_precision": 82,
+    "label_shown_first": 24,
+    "grid": {
+     "hit_right": 22,
+     "hit_wrong": 2,
+     "miss_right": 3,
+     "miss_wrong": 3
+    },
+    "retried": 3,
+    "none_checks": 5,
+    "searches_per_q": 0.44,
+    "first_message_chars_mean": 5993,
+    "usd_per_q": 0.0169,
+    "usd_total": 0.5409,
+    "p50_s": 2.5,
+    "p95_s": 5.2
+   },
+   "test": {
+    "positives": 28,
+    "found_and_cited": 27,
+    "found_any": 27,
+    "negatives": 3,
+    "correct_none": 3,
+    "citations": 51,
+    "on_label": 45,
+    "off_label": 6,
+    "false_citations": 0,
+    "citation_precision": 88.2,
+    "label_shown_first": 26,
+    "grid": {
+     "hit_right": 26,
+     "hit_wrong": 0,
+     "miss_right": 1,
+     "miss_wrong": 1
+    },
+    "retried": 2,
+    "none_checks": 3,
+    "searches_per_q": 0.26,
+    "first_message_chars_mean": 6260,
+    "usd_per_q": 0.01465,
+    "usd_total": 0.4543,
+    "p50_s": 2.4,
+    "p95_s": 4.9
+   }
+  },
+  "A1": {
+   "all": {
+    "positives": 58,
+    "found_and_cited": 49,
+    "found_any": 53,
+    "negatives": 5,
+    "correct_none": 5,
+    "citations": 141,
+    "on_label": 104,
+    "off_label": 37,
+    "false_citations": 0,
+    "citation_precision": 73.8,
+    "label_shown_first": 58,
+    "grid": {
+     "hit_right": 49,
+     "hit_wrong": 9,
+     "miss_right": 0,
+     "miss_wrong": 0
+    },
+    "retried": 6,
+    "none_checks": 0,
+    "searches_per_q": 0,
+    "first_message_chars_mean": 111004,
+    "usd_per_q": 0.05232,
+    "usd_total": 3.2959,
+    "p50_s": 2.8,
+    "p95_s": 6.6
+   },
+   "tune": {
+    "positives": 30,
+    "found_and_cited": 23,
+    "found_any": 25,
+    "negatives": 2,
+    "correct_none": 2,
+    "citations": 65,
+    "on_label": 45,
+    "off_label": 20,
+    "false_citations": 0,
+    "citation_precision": 69.2,
+    "label_shown_first": 30,
+    "grid": {
+     "hit_right": 23,
+     "hit_wrong": 7,
+     "miss_right": 0,
+     "miss_wrong": 0
+    },
+    "retried": 5,
+    "none_checks": 0,
+    "searches_per_q": 0,
+    "first_message_chars_mean": 112688,
+    "usd_per_q": 0.05608,
+    "usd_total": 1.7945,
+    "p50_s": 2.9,
+    "p95_s": 6.7
+   },
+   "test": {
+    "positives": 28,
+    "found_and_cited": 26,
+    "found_any": 28,
+    "negatives": 3,
+    "correct_none": 3,
+    "citations": 76,
+    "on_label": 59,
+    "off_label": 17,
+    "false_citations": 0,
+    "citation_precision": 77.6,
+    "label_shown_first": 28,
+    "grid": {
+     "hit_right": 26,
+     "hit_wrong": 2,
+     "miss_right": 0,
+     "miss_wrong": 0
+    },
+    "retried": 1,
+    "none_checks": 0,
+    "searches_per_q": 0,
+    "first_message_chars_mean": 109266,
+    "usd_per_q": 0.04843,
+    "usd_total": 1.5015,
+    "p50_s": 2.6,
+    "p95_s": 5.3
+   }
+  },
+  "A2": {
+   "all": {
+    "positives": 58,
+    "found_and_cited": 51,
+    "found_any": 52,
+    "negatives": 5,
+    "correct_none": 5,
+    "citations": 105,
+    "on_label": 86,
+    "off_label": 19,
+    "false_citations": 0,
+    "citation_precision": 81.9,
+    "label_shown_first": 52,
+    "grid": {
+     "hit_right": 50,
+     "hit_wrong": 2,
+     "miss_right": 1,
+     "miss_wrong": 5
+    },
+    "retried": 4,
+    "none_checks": 8,
+    "searches_per_q": 0.22,
+    "first_message_chars_mean": 5912,
+    "usd_per_q": 0.01475,
+    "usd_total": 0.9291,
+    "p50_s": 3.6,
+    "p95_s": 7.9
+   },
+   "tune": {
+    "positives": 30,
+    "found_and_cited": 24,
+    "found_any": 25,
+    "negatives": 2,
+    "correct_none": 2,
+    "citations": 52,
+    "on_label": 41,
+    "off_label": 11,
+    "false_citations": 0,
+    "citation_precision": 78.8,
+    "label_shown_first": 26,
+    "grid": {
+     "hit_right": 24,
+     "hit_wrong": 2,
+     "miss_right": 0,
+     "miss_wrong": 4
+    },
+    "retried": 2,
+    "none_checks": 5,
+    "searches_per_q": 0.25,
+    "first_message_chars_mean": 5907,
+    "usd_per_q": 0.01522,
+    "usd_total": 0.4872,
+    "p50_s": 3.8,
+    "p95_s": 7.2
+   },
+   "test": {
+    "positives": 28,
+    "found_and_cited": 27,
+    "found_any": 27,
+    "negatives": 3,
+    "correct_none": 3,
+    "citations": 53,
+    "on_label": 45,
+    "off_label": 8,
+    "false_citations": 0,
+    "citation_precision": 84.9,
+    "label_shown_first": 26,
+    "grid": {
+     "hit_right": 26,
+     "hit_wrong": 0,
+     "miss_right": 1,
+     "miss_wrong": 1
+    },
+    "retried": 2,
+    "none_checks": 3,
+    "searches_per_q": 0.19,
+    "first_message_chars_mean": 5917,
+    "usd_per_q": 0.01426,
+    "usd_total": 0.4419,
+    "p50_s": 3.6,
+    "p95_s": 7.8
+   }
+  },
+  "SR-none (post hoc)": {
+   "all": {
+    "positives": 58,
+    "found_and_cited": 52,
+    "found_any": 53,
+    "negatives": 5,
+    "correct_none": 5,
+    "citations": 101,
+    "on_label": 86,
+    "off_label": 15,
+    "false_citations": 0,
+    "citation_precision": 85.1,
+    "label_shown_first": 52,
+    "grid": {
+     "hit_right": 48,
+     "hit_wrong": 4,
+     "miss_right": 4,
+     "miss_wrong": 2
+    },
+    "retried": 2,
+    "none_checks": 0,
+    "searches_per_q": 0.19,
+    "first_message_chars_mean": 11819,
+    "usd_per_q": 0.01963,
+    "usd_total": 1.2366,
+    "p50_s": 2.5,
+    "p95_s": 6.6,
+    "routed": 8
+   },
+   "tune": {
+    "positives": 30,
+    "found_and_cited": 25,
+    "found_any": 26,
+    "negatives": 2,
+    "correct_none": 2,
+    "citations": 50,
+    "on_label": 41,
+    "off_label": 9,
+    "false_citations": 0,
+    "citation_precision": 82,
+    "label_shown_first": 26,
+    "grid": {
+     "hit_right": 22,
+     "hit_wrong": 4,
+     "miss_right": 3,
+     "miss_wrong": 1
+    },
+    "retried": 2,
+    "none_checks": 0,
+    "searches_per_q": 0.22,
+    "first_message_chars_mean": 14777,
+    "usd_per_q": 0.02171,
+    "usd_total": 0.6949,
+    "p50_s": 2.5,
+    "p95_s": 6.8,
+    "routed": 5
+   },
+   "test": {
+    "positives": 28,
+    "found_and_cited": 27,
+    "found_any": 27,
+    "negatives": 3,
+    "correct_none": 3,
+    "citations": 51,
+    "on_label": 45,
+    "off_label": 6,
+    "false_citations": 0,
+    "citation_precision": 88.2,
+    "label_shown_first": 26,
+    "grid": {
+     "hit_right": 26,
+     "hit_wrong": 0,
+     "miss_right": 1,
+     "miss_wrong": 1
+    },
+    "retried": 0,
+    "none_checks": 0,
+    "searches_per_q": 0.16,
+    "first_message_chars_mean": 8766,
+    "usd_per_q": 0.01748,
+    "usd_total": 0.5418,
+    "p50_s": 2.4,
+    "p95_s": 5.8,
+    "routed": 3
+   }
+  },
+  "P2 (post hoc)": {
+   "all": {
+    "positives": 58,
+    "found_and_cited": 52,
+    "found_any": 53,
+    "negatives": 5,
+    "correct_none": 5,
+    "citations": 106,
+    "on_label": 88,
+    "off_label": 18,
+    "false_citations": 0,
+    "citation_precision": 83,
+    "label_shown_first": 52,
+    "grid": {
+     "hit_right": 51,
+     "hit_wrong": 1,
+     "miss_right": 1,
+     "miss_wrong": 5
+    },
+    "retried": 6,
+    "none_checks": 8,
+    "searches_per_q": 0.25,
+    "first_message_chars_mean": 6175,
+    "usd_per_q": 0.02346,
+    "usd_total": 1.478,
+    "p50_s": 9.1,
+    "p95_s": 19.4
+   },
+   "tune": {
+    "positives": 30,
+    "found_and_cited": 25,
+    "found_any": 26,
+    "negatives": 2,
+    "correct_none": 2,
+    "citations": 53,
+    "on_label": 43,
+    "off_label": 10,
+    "false_citations": 0,
+    "citation_precision": 81.1,
+    "label_shown_first": 25,
+    "grid": {
+     "hit_right": 24,
+     "hit_wrong": 1,
+     "miss_right": 1,
+     "miss_wrong": 4
+    },
+    "retried": 5,
+    "none_checks": 5,
+    "searches_per_q": 0.31,
+    "first_message_chars_mean": 6147,
+    "usd_per_q": 0.02619,
+    "usd_total": 0.8382,
+    "p50_s": 9.4,
+    "p95_s": 20.8
+   },
+   "test": {
+    "positives": 28,
+    "found_and_cited": 27,
+    "found_any": 27,
+    "negatives": 3,
+    "correct_none": 3,
+    "citations": 53,
+    "on_label": 45,
+    "off_label": 8,
+    "false_citations": 0,
+    "citation_precision": 84.9,
+    "label_shown_first": 27,
+    "grid": {
+     "hit_right": 27,
+     "hit_wrong": 0,
+     "miss_right": 0,
+     "miss_wrong": 1
+    },
+    "retried": 1,
+    "none_checks": 3,
+    "searches_per_q": 0.19,
+    "first_message_chars_mean": 6204,
+    "usd_per_q": 0.02064,
+    "usd_total": 0.6398,
+    "p50_s": 9.1,
+    "p95_s": 17.2
+   }
+  }
+ },
+ "tests": {
+  "A1 vs C0": {
+   "all58": {
+    "n": 58,
+    "only_arm": 0,
+    "only_control": 3,
+    "p": 0.25,
+    "arm_wins": [],
+    "control_wins": [
+     "REAL-C06-rofr",
+     "REAL-C06-change_of_control",
+     "REAL-C08-change_of_control"
+    ]
+   },
+   "test28": {
+    "n": 28,
+    "only_arm": 0,
+    "only_control": 1,
+    "p": 1,
+    "arm_wins": [],
+    "control_wins": [
+     "REAL-C08-change_of_control"
+    ]
+   }
+  },
+  "A2 vs C0": {
+   "all58": {
+    "n": 58,
+    "only_arm": 1,
+    "only_control": 2,
+    "p": 1,
+    "arm_wins": [
+     "REAL-C05-change_of_control"
+    ],
+    "control_wins": [
+     "REAL-C06-change_of_control",
+     "REAL-E03-rofr"
+    ]
+   },
+   "test28": {
+    "n": 28,
+    "only_arm": 0,
+    "only_control": 0,
+    "p": 1,
+    "arm_wins": [],
+    "control_wins": []
+   }
+  },
+  "SR-none (post hoc) vs C0": {
+   "all58": {
+    "n": 58,
+    "only_arm": 0,
+    "only_control": 0,
+    "p": 1,
+    "arm_wins": [],
+    "control_wins": []
+   },
+   "test28": {
+    "n": 28,
+    "only_arm": 0,
+    "only_control": 0,
+    "p": 1,
+    "arm_wins": [],
+    "control_wins": []
+   }
+  },
+  "P2 (post hoc) vs C0": {
+   "all58": {
+    "n": 58,
+    "only_arm": 1,
+    "only_control": 1,
+    "p": 1,
+    "arm_wins": [
+     "REAL-C05-change_of_control"
+    ],
+    "control_wins": [
+     "REAL-C06-change_of_control"
+    ]
+   },
+   "test28": {
+    "n": 28,
+    "only_arm": 0,
+    "only_control": 0,
+    "p": 1,
+    "arm_wins": [],
+    "control_wins": []
+   }
+  },
+  "A1 vs A2": {
+   "all58": {
+    "n": 58,
+    "only_arm": 1,
+    "only_control": 3,
+    "p": 0.625,
+    "arm_wins": [
+     "REAL-E03-rofr"
+    ],
+    "control_wins": [
+     "REAL-C05-change_of_control",
+     "REAL-C06-rofr",
+     "REAL-C08-change_of_control"
+    ]
+   },
+   "test28": {
+    "n": 28,
+    "only_arm": 0,
+    "only_control": 1,
+    "p": 1,
+    "arm_wins": [],
+    "control_wins": [
+     "REAL-C08-change_of_control"
+    ]
+   }
+  }
+ },
+ "holm_all58": {
+  "A1": 0.5,
+  "A2": 1
+ },
+ "verdicts": {
+  "A1": {
+   "conds": {
+    "1_all58_more_and_p_lt_0.05": false,
+    "2_test_no_fewer": false,
+    "3_false_citations_and_none": true,
+    "4_synthetic_deciding_sections": true,
+    "5_cost_le_3x_and_p95_lt_30s": false
+   },
+   "verdict": "drop"
+  },
+  "A2": {
+   "conds": {
+    "1_all58_more_and_p_lt_0.05": false,
+    "2_test_no_fewer": true,
+    "3_false_citations_and_none": true,
+    "4_synthetic_deciding_sections": false,
+    "5_cost_le_3x_and_p95_lt_30s": true
+   },
+   "verdict": "drop"
+  }
+ },
+ "sr_none_routed_qids": [
+  "REAL-C01-rofr",
+  "REAL-C03-change_of_control",
+  "REAL-C05-assignment",
+  "REAL-C14-rofr",
+  "REAL-C15-rofr",
+  "REAL-C16-rofr",
+  "REAL-C17-rofr",
+  "REAL-C18-rofr"
+ ],
+ "per_question": [
+  {
+   "qid": "REAL-C01-rofr",
+   "half": "tune",
+   "kind": "rofr",
+   "positive": true,
+   "C0": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "missed"
+   },
+   "A1": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "missed"
+   },
+   "A2": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "missed"
+   },
+   "SR-none": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "missed"
+   },
+   "P2": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "missed"
+   }
+  },
+  {
+   "qid": "REAL-C01-assignment",
+   "half": "tune",
+   "kind": "assignment",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-C01-change_of_control",
+   "half": "tune",
+   "kind": "change_of_control",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-C02-rofr",
+   "half": "tune",
+   "kind": "rofr",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-C02-assignment",
+   "half": "tune",
+   "kind": "assignment",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-C03-rofr",
+   "half": "tune",
+   "kind": "rofr",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-C03-assignment",
+   "half": "tune",
+   "kind": "assignment",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-C03-change_of_control",
+   "half": "tune",
+   "kind": "change_of_control",
+   "positive": true,
+   "C0": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "missed"
+   },
+   "A1": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "missed"
+   },
+   "A2": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "missed"
+   },
+   "SR-none": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "missed"
+   },
+   "P2": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "missed"
+   }
+  },
+  {
+   "qid": "REAL-C04-rofr",
+   "half": "tune",
+   "kind": "rofr",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-C04-assignment",
+   "half": "tune",
+   "kind": "assignment",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-C05-rofr",
+   "half": "tune",
+   "kind": "rofr",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-C05-assignment",
+   "half": "tune",
+   "kind": "assignment",
+   "positive": true,
+   "C0": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "missed"
+   },
+   "A1": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "missed"
+   },
+   "A2": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "missed"
+   },
+   "SR-none": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "missed"
+   },
+   "P2": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "missed"
+   }
+  },
+  {
+   "qid": "REAL-C05-change_of_control",
+   "half": "tune",
+   "kind": "change_of_control",
+   "positive": true,
+   "C0": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-C06-rofr",
+   "half": "tune",
+   "kind": "rofr",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "malformed"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-C06-assignment",
+   "half": "tune",
+   "kind": "assignment",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-C06-change_of_control",
+   "half": "tune",
+   "kind": "change_of_control",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-C07-rofr",
+   "half": "test",
+   "kind": "rofr",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-C07-assignment",
+   "half": "test",
+   "kind": "assignment",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-C07-change_of_control",
+   "half": "test",
+   "kind": "change_of_control",
+   "positive": true,
+   "C0": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "cited_wrong_clause"
+   },
+   "A1": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "cited_wrong_clause"
+   },
+   "SR-none": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "cited_wrong_clause"
+   },
+   "P2": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "cited_wrong_clause"
+   }
+  },
+  {
+   "qid": "REAL-C08-rofr",
+   "half": "test",
+   "kind": "rofr",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-C08-assignment",
+   "half": "test",
+   "kind": "assignment",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-C08-change_of_control",
+   "half": "test",
+   "kind": "change_of_control",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-C09-rofr",
+   "half": "test",
+   "kind": "rofr",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-C10-rofr",
+   "half": "test",
+   "kind": "rofr",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-C10-assignment",
+   "half": "test",
+   "kind": "assignment",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-C10-change_of_control",
+   "half": "test",
+   "kind": "change_of_control",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-C11-rofr",
+   "half": "tune",
+   "kind": "rofr",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-C11-assignment",
+   "half": "tune",
+   "kind": "assignment",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-C11-change_of_control",
+   "half": "tune",
+   "kind": "change_of_control",
+   "positive": true,
+   "C0": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "cited_wrong_clause"
+   },
+   "A1": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "cited_wrong_clause"
+   },
+   "A2": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "cited_wrong_clause"
+   },
+   "SR-none": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "cited_wrong_clause"
+   },
+   "P2": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "cited_wrong_clause"
+   }
+  },
+  {
+   "qid": "REAL-C12-rofr",
+   "half": "test",
+   "kind": "rofr",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-C12-assignment",
+   "half": "test",
+   "kind": "assignment",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-C12-change_of_control",
+   "half": "test",
+   "kind": "change_of_control",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-C13-rofr",
+   "half": "test",
+   "kind": "rofr",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-C13-assignment",
+   "half": "test",
+   "kind": "assignment",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-C14-rofr",
+   "half": "tune",
+   "kind": "rofr",
+   "positive": false,
+   "C0": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   }
+  },
+  {
+   "qid": "REAL-C14-assignment",
+   "half": "tune",
+   "kind": "assignment",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-C15-rofr",
+   "half": "test",
+   "kind": "rofr",
+   "positive": false,
+   "C0": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   }
+  },
+  {
+   "qid": "REAL-C15-assignment",
+   "half": "test",
+   "kind": "assignment",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-C15-change_of_control",
+   "half": "test",
+   "kind": "change_of_control",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-C16-rofr",
+   "half": "tune",
+   "kind": "rofr",
+   "positive": false,
+   "C0": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   }
+  },
+  {
+   "qid": "REAL-C16-assignment",
+   "half": "tune",
+   "kind": "assignment",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-C17-rofr",
+   "half": "test",
+   "kind": "rofr",
+   "positive": false,
+   "C0": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   }
+  },
+  {
+   "qid": "REAL-C17-assignment",
+   "half": "test",
+   "kind": "assignment",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-C18-rofr",
+   "half": "test",
+   "kind": "rofr",
+   "positive": false,
+   "C0": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": false,
+    "outcome": "correct_none"
+   }
+  },
+  {
+   "qid": "REAL-C18-assignment",
+   "half": "test",
+   "kind": "assignment",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-E01-rofr",
+   "half": "tune",
+   "kind": "rofr",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-E01-cosale",
+   "half": "tune",
+   "kind": "cosale",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-E02-rofr",
+   "half": "test",
+   "kind": "rofr",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-E02-cosale",
+   "half": "test",
+   "kind": "cosale",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-E03-rofr",
+   "half": "tune",
+   "kind": "rofr",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": false,
+    "strict_found": false,
+    "outcome": "cited_wrong_clause"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-E04-rofr",
+   "half": "tune",
+   "kind": "rofr",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-E04-cosale",
+   "half": "tune",
+   "kind": "cosale",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-E05-rofr",
+   "half": "tune",
+   "kind": "rofr",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-E05-cosale",
+   "half": "tune",
+   "kind": "cosale",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-E06-rofr",
+   "half": "test",
+   "kind": "rofr",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-E06-cosale",
+   "half": "test",
+   "kind": "cosale",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-E07-rofr",
+   "half": "test",
+   "kind": "rofr",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-E07-cosale",
+   "half": "test",
+   "kind": "cosale",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-E09-rofr",
+   "half": "tune",
+   "kind": "rofr",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-E10-rofr",
+   "half": "test",
+   "kind": "rofr",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-E11-rofr",
+   "half": "test",
+   "kind": "rofr",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-E12-rofr",
+   "half": "test",
+   "kind": "rofr",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  },
+  {
+   "qid": "REAL-E13-rofr",
+   "half": "tune",
+   "kind": "rofr",
+   "positive": true,
+   "C0": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A1": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "A2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "SR-none": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   },
+   "P2": {
+    "right": true,
+    "strict_found": true,
+    "outcome": "found_and_cited"
+   }
+  }
+ ]
+}

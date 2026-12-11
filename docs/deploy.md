@@ -279,7 +279,7 @@ One table, `spend_ledger` (`migrations/0009_spend_ledger.sql`, rebuilt in its cu
 | Live runs (`POST /live/run`) | `live` | the main database (`DB`) |
 | Deal-sandbox runs (`POST /sandbox/run`) | `sandbox` | the main database too, although the runs themselves are recorded in `SANDBOX_DB` |
 | Clef's shadow call beside a live B run | part of the live run's reservation | the main database |
-| `npm run agent` and the reflection build with a real model, and the graph and realism experiment scripts (`scripts/graph/build-rights.ts`, `scripts/graph/graph-cite-r2.ts`, `scripts/graph3/decide.ts`, `scripts/graph3/edges-llm.ts`, `scripts/realism/real-rules-eval.ts --cite`) | `script` | the local D1 that `wrangler dev` serves (`.wrangler/`) |
+| `npm run agent` and the reflection build with a real model, and the graph and realism experiment scripts (`scripts/graph/build-rights.ts`, `scripts/graph/graph-cite-r2.ts`, `scripts/graph3/decide.ts`, `scripts/graph3/edges-llm.ts`, `scripts/realism/real-rules-eval.ts --cite`; the retrieval-round and miss-analysis runners `scripts/realism/retrieval-round.ts`, `retrieval-round-pointwise.ts`, `retrieval-round-retrieval.ts` with a model and `miss-analysis-cite.ts`) | `script` | the local D1 that `wrangler dev` serves (`.wrangler/`) |
 
 How it is used:
 - **Reserve, then settle.** Before a run starts, the gate reserves the run's cap (plus Clef's largest call, when the run asks Clef), only if this month's ledger total plus the reservation stays within `MONTHLY_SPEND_CAP_USD`. Each part of the reservation (`run`, `shadow`) is settled once, at its real cost. A refusal after the reservation (another run in progress, the daily limit) gives it back.

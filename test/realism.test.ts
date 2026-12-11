@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { MAX_CHARS, htmlToText, overlapping, segment } from "../scripts/realism/segment.js";
 import { rng, seedOf } from "../scripts/realism/lib.js";
 import { parseCap } from "../scripts/realism/spend.js";
+import { completeSets, looseFound, rawCitationCount, scoreOutcome } from "../scripts/realism/retrieval-round-lib.js";
 
 const body = (n: number) => `Text of clause ${n}. `.repeat(12);
 
@@ -94,5 +95,54 @@ describe("realism spend cap (CLARITY_REALISM_CAP_USD)", () => {
     expect(parseCap("8")).toBe(8);
     expect(parseCap("0.5")).toBe(0.5);
     for (const bad of ["8usd", "$8", "", "  ", "0", "-1", "NaN", "Infinity"]) expect(() => parseCap(bad), bad).toThrow(/CLARITY_REALISM_CAP_USD/);
+  });
+});
+
+describe("scoreOutcome (the retrieval round's and the miss analysis's citation scoring)", () => {
+  const rec = (o: Partial<Parameters<typeof scoreOutcome>[0]>) => scoreOutcome({ positive: true, answered: true, found: true, citations: 1, correct: 1, ...o });
+  it("credits a positive only with found: true and on-label citations not outnumbered", () => {
+    expect(rec({})).toEqual({ strict_found: true, outcome: "found_and_cited" });
+    expect(rec({ citations: 3, correct: 1 })).toEqual({ strict_found: false, outcome: "found_and_cited" });
+    expect(rec({ found: false })).toEqual({ strict_found: false, outcome: "missed" });
+    expect(rec({ correct: 0 })).toEqual({ strict_found: false, outcome: "cited_wrong_clause" });
+  });
+  it("needs an explicit valid negative answer for a correct none", () => {
+    const neg = (o: Partial<Parameters<typeof scoreOutcome>[0]>) => rec({ positive: false, found: false, citations: 0, correct: 0, ...o });
+    expect(neg({}).outcome).toBe("correct_none");
+    expect(neg({ answered: false, found: null }).outcome).toBe("no_answer");
+    expect(neg({ found: null }).outcome).toBe("malformed");
+    expect(neg({ citations: 1 }).outcome).toBe("false_positive");
+    expect(neg({ found: true }).outcome).toBe("false_positive");
+  });
+  it("never credits a malformed or missing answer on a positive", () => {
+    expect(rec({ found: null })).toEqual({ strict_found: false, outcome: "malformed" });
+    expect(rec({ answered: false })).toEqual({ strict_found: false, outcome: "no_answer" });
+  });
+});
+
+describe("raw citations, the loose count and complete sets (retrieval round and miss analysis)", () => {
+  it("scores found: false with an unreadable citation entry as malformed, not a correct none", () => {
+    const raw = rawCitationCount([{}]);
+    expect(raw).toBe(1);
+    expect(scoreOutcome({ positive: false, answered: true, found: false, citations: 0, correct: 0, raw_citations: raw }).outcome).toBe("malformed");
+    expect(scoreOutcome({ positive: false, answered: true, found: false, citations: 0, correct: 0, raw_citations: rawCitationCount("not json") }).outcome).toBe("malformed");
+    expect(scoreOutcome({ positive: false, answered: true, found: false, citations: 0, correct: 0, raw_citations: rawCitationCount("[]") }).outcome).toBe("correct_none");
+    expect(scoreOutcome({ positive: true, answered: true, found: true, citations: 1, correct: 1, raw_citations: 2 })).toEqual({ strict_found: false, outcome: "malformed" });
+  });
+  it("keeps the loose count independent of the scored outcome", () => {
+    const r = { positive: true, answered: true, found: false as boolean | null, citations: 1, correct: 1 };
+    expect(scoreOutcome(r).outcome).toBe("missed");
+    expect(looseFound(r)).toBe(true);
+    expect(looseFound({ positive: false, correct: 1 })).toBe(false);
+    expect(looseFound({ positive: true, correct: 0 })).toBe(false);
+  });
+  it("keeps a stopped run's complete questions, and refuses an incomplete run that did not stop", () => {
+    const rec = (qid: string, arm: string, draw: number) => ({ qid, arm, draw });
+    const recs = [rec("Q1", "C0", 1), rec("Q1", "D1", 1), rec("Q2", "C0", 1)];
+    expect(completeSets(recs, ["Q1", "Q2", "Q3"], ["C0", "D1"], [1], true)).toEqual({ kept: ["Q1"], dropped: ["Q2", "Q3"], refuse: null });
+    expect(completeSets(recs, ["Q1", "Q2", "Q3"], ["C0", "D1"], [1], false).refuse).toMatch(/did not stop/);
+    expect(completeSets([...recs, rec("Q1", "C0", 1)], ["Q1", "Q2"], ["C0", "D1"], [1], true).refuse).toMatch(/repeated 1/);
+    expect(completeSets([...recs, rec("Q9", "C0", 1)], ["Q1", "Q2"], ["C0", "D1"], [1], true).refuse).toMatch(/unexpected 1/);
+    expect(completeSets(recs.slice(0, 2), ["Q1"], ["C0", "D1"], [1], false)).toEqual({ kept: ["Q1"], dropped: [], refuse: null });
   });
 });
