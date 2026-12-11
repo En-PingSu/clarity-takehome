@@ -15,7 +15,7 @@ const src = new Sources(fx);
 const llmPath = join(dir, "llm-edges.json");
 const llm = existsSync(llmPath) ? (JSON.parse(readFileSync(llmPath, "utf8")) as { edges: Edge[] }).edges : null;
 const R = await Retrievers.create(src, llm);
-const variants: Variant[] = ["base", "bm25", "bm25-2r", "graph", ...(llm ? (["graph-llm"] as Variant[]) : [])];
+const variants: Variant[] = ["base", "bm25", "bm25-2r", "graph", ...(llm ? (["graph-llm", "bm25-llmk"] as Variant[]) : [])];
 const ce = codeEdges(src);
 
 // Oracle: every gold and clearing unit exists; every truth holding is rendered in its owned record.

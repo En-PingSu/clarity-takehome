@@ -193,7 +193,8 @@ export class EntityGraph {
 }
 
 // ---- retrievers -------------------------------------------------------------------------------------------
-export type Variant = "base" | "bm25" | "bm25-2r" | "graph" | "graph-llm";
+/** bm25-llmk is post hoc (added after the retrieval-only results, before any test decision): BM25 sized to graph-llm's units. */
+export type Variant = "base" | "bm25" | "bm25-2r" | "graph" | "graph-llm" | "bm25-llmk";
 export interface Context { variant: Variant; units: string[]; added: string[]; facts: string[]; graph?: GraphResult }
 
 export class Retrievers {
@@ -241,6 +242,7 @@ export class Retrievers {
       return { variant: v, units: [...base, ...gl.units], added: gl.units, facts: gl.facts, graph: gl };
     }
     if (v === "bm25") { const a = this.bm25(this.buyerQuery(c), k); return { variant: v, units: [...base, ...a], added: a, facts: [] }; }
+    if (v === "bm25-llmk") { const a = this.bm25(this.buyerQuery(c), this.graphLlm!.query(c).units.length); return { variant: v, units: [...base, ...a], added: a, facts: [] }; }
     const r1 = this.bm25(this.buyerQuery(c), Math.ceil(k / 2));
     const r2 = this.bm25(this.feedback(r1), k - r1.length, new Set(r1));
     const a = [...r1, ...r2];
