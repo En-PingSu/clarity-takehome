@@ -17,7 +17,7 @@ import { DEMO_RUNS, DEMO_SCORECARDS, assertSeedSource, buildSeedDb, guardSql, se
 import { dailyCount } from "../src/obs/budget.js";
 import { ledgerSpendSince, recordSpend, toMicro } from "../src/obs/spend-ledger.js";
 import { CLEF_MAX_CALL_USD } from "../src/worker/clef.js";
-import { freshDb, allowLimiter } from "./helpers.js";
+import { freshDb, allowLimiter, SPEND_CLAIM } from "./helpers.js";
 
 const SMALL = DEMO_RUNS.filter((r) => /5fbc75|80a548|5bd3dc|b73d7f/.test(r.path)); // baseline, B b-v4, C, holdout B
 
@@ -536,10 +536,9 @@ describe("preview environment (wrangler.toml [env.preview])", () => {
 describe("spend limits are described as soft thresholds, with the Anthropic Console limit as the hard stop", () => {
   // The owned prose (the docs and wrangler.toml's comments) and what the Worker shows users.
   const files = ["README.md", "CONTRIBUTING.md", "docs/deploy.md", "docs/deal-sandbox.md", "wrangler.toml"];
-  const claim = /hard (cap|ceiling)|Hard caps|cannot spend past|cannot pass its own|holds even if every limit|Each run is capped at|worst[- ]case|a true ceiling|Upper bound on one call|up to \$0\.(25|50)\b/i;
 
   it("makes no hard-cap or guarantee claim about the app's own spend caps in the docs", () => {
-    for (const f of files) expect(readFileSync(f, "utf8"), f).not.toMatch(claim);
+    for (const f of files) expect(readFileSync(f, "utf8"), f).not.toMatch(SPEND_CLAIM);
   });
 
   it("makes no hard-cap or guarantee claim on the /live and /monitor pages or in the paid route's 429 and 503 refusals", async () => {
@@ -569,7 +568,7 @@ describe("spend limits are described as soft thresholds, with the Anthropic Cons
     for (const [label, r] of shown) {
       const body = await r.text();
       expect(body.length, label).toBeGreaterThan(0);
-      expect(body, label).not.toMatch(claim);
+      expect(body, label).not.toMatch(SPEND_CLAIM);
     }
   });
 

@@ -23,7 +23,7 @@ import { bundledWorld } from "../src/world/bundled.js";
 import { mergeWorld, World } from "../src/world/world.js";
 import { DEMO_RUNS, buildSeedDb, seedSql } from "../scripts/lib/demo-seed.js";
 import { openNodeDb } from "../src/obs/node-db.js";
-import { allowLimiter, freshDb } from "./helpers.js";
+import { allowLimiter, freshDb, SPEND_CLAIM } from "./helpers.js";
 
 const base = bundledWorld();
 const twist = (id: string) => DEMO_TWISTS.find((t) => t.id === id)!.input;
@@ -478,6 +478,40 @@ describe("sandbox run: the gate", () => {
     expect(r.status).toBe(303);
     expect(r.headers.get("location")).toMatch(/^\/runs\//);
     expect(keys).toEqual(["sk-test"]);
+  });
+
+  it("makes no hard-cap or guarantee claim on the sandbox page, its run page, or its 429 and 503 refusals", async () => {
+    const shown: [string, Response][] = [];
+    const { sbx, env, cookie } = await setup({ SANDBOX_VISITOR_DAILY_LIMIT: "1", SANDBOX_DAILY_LIMIT: "2", MONTHLY_SPEND_CAP_USD: "25" });
+    const d = depsFor(sbx);
+    shown.push(["GET /sandbox", await handle(get("/sandbox", cookie), env, d.deps)]);
+    const ok = await handle(post("/sandbox/run", runFields("4"), cookie), env, d.deps);
+    expect(ok.status).toBe(303);
+    shown.push(["run page", await handle(get(ok.headers.get("location")!, cookie), env, d.deps)]);
+    const visitor = await handle(post("/sandbox/run", runFields("4"), cookie), env, d.deps);
+    expect(visitor.status).toBe(429);
+    shown.push(["visitor limit", visitor]);
+    const other = await cookieFor("ben@example.test");
+    expect((await handle(post("/sandbox/run", runFields("4"), other), env, d.deps)).status).toBe(303);
+    const daily = await handle(post("/sandbox/run", runFields("4"), await cookieFor("cy@example.test")), env, d.deps);
+    expect(daily.status).toBe(429);
+    shown.push(["daily limit", daily]);
+    const capped = await setup({ MONTHLY_SPEND_CAP_USD: "25" });
+    await recordSpend(capped.main, { source: "script", ref: "run-script", cost_usd: 24.9 });
+    const monthly = await handle(post("/sandbox/run", runFields("4"), capped.cookie), capped.env, depsFor(capped.sbx).deps);
+    expect(monthly.status).toBe(429);
+    shown.push(["monthly cap", monthly]);
+    const broken = await setup();
+    await broken.main.exec("DROP TRIGGER spend_ledger_no_delete; DROP TABLE spend_ledger;");
+    const unreadable = await handle(post("/sandbox/run", runFields("4"), broken.cookie), broken.env, depsFor(broken.sbx).deps);
+    expect(unreadable.status).toBe(503);
+    shown.push(["ledger unreadable", unreadable]);
+    shown.push(["GET /sandbox, ledger unreadable", await handle(get("/sandbox", broken.cookie), broken.env, depsFor(broken.sbx).deps)]);
+    for (const [label, r] of shown) {
+      const body = await r.text();
+      expect(body.length, label).toBeGreaterThan(0);
+      expect(body, label).not.toMatch(SPEND_CLAIM);
+    }
   });
 
   it("refuses a live or sandbox run, with no model client, when the main database's spend ledger cannot be read", async () => {

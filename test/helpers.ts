@@ -17,3 +17,6 @@ export async function runToBundle(p: Prototype, entities: string[], extraSinks: 
 
 /** A rate limiter that allows every request: paid routes refuse without one. */
 export const allowLimiter = { limit: async () => ({ success: true }) };
+
+/** Wording that would claim the app's own spend caps are a hard limit or a guarantee: the Anthropic Console limit is the only hard stop. */
+export const SPEND_CLAIM = /hard (cap|ceiling)|Hard caps|cannot spend past|cannot pass its own|holds even if every limit|Each run is capped at|worst[- ]case|a true ceiling|Upper bound on one call|up to \$0\.(25|50)\b/i;
