@@ -31,16 +31,17 @@ export const stats = { calls: 0, failures: 0 };
 let client: Anthropic | null = null;
 export function setClient(c: Anthropic) { client = c; }
 
-async function judge(issuer: string, question: string, query: string, h: ClauseHit, tag: Record<string, unknown>, step: string): Promise<number> {
+async function judge(issuer: string, question: string, query: string, h: ClauseHit, tag: Record<string, unknown>, step: string): Promise<{ grade: number; fresh: boolean; usd: number }> {
   const key = JSON.stringify([issuer, question, query, h.section]);
-  if (cache[key]) return cache[key].grade;
+  if (cache[key]) return { grade: cache[key].grade, fresh: false, usd: 0 };
   const p = prompt(question, query, h);
   guard(RERANK_MODEL, SYSTEM.length + JSON.stringify(JUDGE_TOOL).length + p.length, 300, false);
   const t0 = performance.now();
+  let usd = 0;
   try {
     if (!client) throw new Error("pointwise judge needs a client");
     const msg = await client.messages.create({ model: RERANK_MODEL, max_tokens: 300, system: SYSTEM, tools: [JUDGE_TOOL] as Anthropic.Tool[], tool_choice: { type: "tool", name: "judge" }, messages: [{ role: "user", content: p }] });
-    record({ step, model: RERANK_MODEL, usage: msg.usage as ApiUsage, ms: performance.now() - t0, issuer, section: h.section, ...tag });
+    usd = record({ step, model: RERANK_MODEL, usage: msg.usage as ApiUsage, ms: performance.now() - t0, issuer, section: h.section, ...tag });
     stats.calls++;
     const tu = msg.content.find((b) => b.type === "tool_use") as Anthropic.ToolUseBlock | undefined;
     const inp = (tu?.input ?? {}) as { grade?: unknown; answer?: unknown };
@@ -51,17 +52,21 @@ async function judge(issuer: string, question: string, query: string, h: ClauseH
     stats.failures++;
     cache[key] = { grade: 0, answer: `failed: ${(e as Error).message.slice(0, 80)}` };
   }
-  return cache[key].grade;
+  return { grade: cache[key].grade, fresh: true, usd };
 }
-/** Grade every section of BM25's top 30 (8 calls at a time); order by grade, then BM25 order. */
-export async function order(cs: ClauseSearch, issuer: string, question: string, query: string, tag: Record<string, unknown>, step = "p2-pointwise"): Promise<string[]> {
+/**
+ * Grade every section of BM25's top 30 (8 calls at a time); order by grade, then BM25 order.
+ * Also returns how many judgements were made afresh (not cache hits) and what those calls cost.
+ */
+export async function order(cs: ClauseSearch, issuer: string, question: string, query: string, tag: Record<string, unknown>, step = "p2-pointwise"): Promise<{ ids: string[]; fresh: number; usd: number }> {
   const pool = await cs.bm25(issuer, query, DEPTH);
   const grades: number[] = new Array(pool.length).fill(0);
+  let fresh = 0, usd = 0;
   for (let i = 0; i < pool.length; i += 8) {
     const part = await Promise.all(pool.slice(i, i + 8).map((h) => judge(issuer, question, query, h, tag, step)));
-    part.forEach((g, j) => { grades[i + j] = g; });
+    part.forEach((j, k) => { grades[i + k] = j.grade; fresh += j.fresh ? 1 : 0; usd += j.usd; });
   }
   writeFileSync(cacheFile, JSON.stringify(cache));
-  return pool.map((h, i) => ({ s: h.section, g: grades[i], i })).sort((a, b) => b.g - a.g || a.i - b.i).map((x) => x.s);
+  return { ids: pool.map((h, i) => ({ s: h.section, g: grades[i], i })).sort((a, b) => b.g - a.g || a.i - b.i).map((x) => x.s), fresh, usd };
 }
 

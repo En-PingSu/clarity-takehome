@@ -118,13 +118,10 @@ async function runArm(q: Question, arm: Arm): Promise<Record<string, unknown>> {
   };
   // Post-hoc P2: the pointwise reranker over BM25's top 30 (cached judgements cost nothing).
   const pointwiseHits = async (query: string, limit: number): Promise<ClauseHit[]> => {
-    const before = ledgerSpend();
-    const t = performance.now();
-    const ids = (await pointwiseOrder(search, q.issuer_id, q.question, query, { qid: q.qid, arm }, "p2-cite")).slice(0, Math.max(1, Math.min(8, limit)));
-    const spent = ledgerSpend() - before;
-    rerankUsd += spent; if (spent > 0) rerankCalls++;
-    firstCached ??= spent === 0;
-    void t;
+    const r = await pointwiseOrder(search, q.issuer_id, q.question, query, { qid: q.qid, arm }, "p2-cite");
+    const ids = r.ids.slice(0, Math.max(1, Math.min(8, limit)));
+    rerankUsd += r.usd; if (r.fresh > 0) rerankCalls++;
+    firstCached ??= r.fresh === 0;
     const pool = await search.bm25(q.issuer_id, query, 30);
     return ids.map((id) => pool.find((h) => h.section === id)!).filter(Boolean);
   };

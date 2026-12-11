@@ -17,7 +17,7 @@
  *   CLARITY_REALISM_DIR=<data> CLARITY_ENV_FILE=<anthropic env> ROUND_CAP_USD=9.5 \
  *     npx tsx scripts/realism/miss-analysis-cite.ts --arms C0,D1 --draws 3 [--half tune|test] [--only qid,..] [--tag main]
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
 import { quoteProblems } from "../../src/findings/evidence.js";
@@ -260,5 +260,6 @@ const out = { schema: "clarity-miss-analysis-cite/v1", tag, git_sha: gitSha(), m
   spend_usd_this_invocation: Math.round((ledgerSpend() - startSpend) * 1e4) / 1e4, total_spend_usd: Math.round(ledgerSpend() * 1e4) / 1e4, results };
 const file = join(OUT, `cite-${tag}${stoppedBefore ? ".stopped" : ""}.json`);
 writeFileSync(file, `${JSON.stringify(out, null, 1)}\n`);
+if (!stoppedBefore) rmSync(join(OUT, `cite-${tag}.stopped.json`), { force: true });
 console.log(`wrote ${file}; this invocation $${out.spend_usd_this_invocation}, total $${out.total_spend_usd}`);
 if (stoppedBefore) process.exit(3);

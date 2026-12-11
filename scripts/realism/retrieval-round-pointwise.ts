@@ -32,7 +32,7 @@ const synthetic: Record<string, unknown> = {};
 try {
   for (const q of questions.filter((x) => x.expected.length)) {
     const bm = (await search.bm25(q.issuer_id, q.query, DEPTH)).map((h) => h.section);
-    const p2 = await order(search, q.issuer_id, q.question, q.query, { qid: q.qid });
+    const p2 = (await order(search, q.issuer_id, q.question, q.query, { qid: q.qid })).ids;
     rows.push({ qid: q.qid, half: halfOf(q.qid), kind: q.kind, bm25_rank: rankOf(bm, q.expected), p2_rank: rankOf(p2, q.expected), p2_top3: p2.slice(0, 3) });
   }
   const syn = loadWorld();
@@ -46,7 +46,7 @@ try {
         if (!c.policy_query) continue;
         const n = Math.max(3, c.policy_sections.length);
         const bm = new Set((await ss.search(plan.issuer_id, c.policy_query, n)).map((h) => h.section));
-        const p2 = new Set((await order(ss, plan.issuer_id, c.title, c.policy_query, { deal: d, check: c.id })).slice(0, n));
+        const p2 = new Set((await order(ss, plan.issuer_id, c.title, c.policy_query, { deal: d, check: c.id })).ids.slice(0, n));
         for (const s of c.policy_sections) { tot++; if (bm.has(s)) bmHit++; if (p2.has(s)) pHit++; if (bm.has(s) && !p2.has(s)) lost.push(`${d}/${c.id}/${s}`); }
       }
     }
