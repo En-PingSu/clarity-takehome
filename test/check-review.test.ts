@@ -29,9 +29,27 @@ const postRes = async (db: Db, fields: Record<string, string>, env: Env = demoEn
   handle(new Request("http://x/review/check", { method: "POST", body: new URLSearchParams(fields) }), env, noFetch);
 const post = async (db: Db, fields: Record<string, string>, env: Env = demoEnv(db)) => (await postRes(db, fields, env)).text();
 /** A row written straight to check_reviews, as a second writer racing the queue would. */
-const rawInsert = (db: Db, id: string, supersedes: string | null, owner: string | null = null, verb = "INSERT") =>
-  db.prepare(`${verb} INTO check_reviews (review_id, run_id, entity, check_id, reviewed_at, reviewer, resolution, note, supersedes, owner_email) VALUES (?, ?, 'deal:D-025', 'stn_delivery', '2026-12-01T00:00:00.000Z', 'Pat', 'resolved', 'x', ?, ?)`)
-    .bind(id, DEMO_B_RUN_ID, supersedes, owner).run();
+const rawInsert = (db: Db, id: string, supersedes: string | null, owner: string | null = null, verb = "INSERT", at: { check?: string; seq?: number } = {}) =>
+  db.prepare(`${verb} INTO check_reviews (seq, review_id, run_id, entity, check_id, reviewed_at, reviewer, resolution, note, supersedes, owner_email) VALUES (?, ?, ?, 'deal:D-025', ?, '2026-12-01T00:00:00.000Z', 'Pat', 'resolved', 'x', ?, ?)`)
+    .bind(at.seq ?? null, id, DEMO_B_RUN_ID, at.check ?? "stn_delivery", supersedes, owner).run();
+const seqs = async (db: Db) => (await db.prepare("SELECT seq, review_id FROM check_reviews ORDER BY seq").all<{ seq: number; review_id: string }>()).results;
+
+/**
+ * Runs the /review page's own script against a stand-in page holding a section of `pageVersion`,
+ * and reports whether HTMX would swap in a response carrying `body` (what htmx:beforeSwap decides).
+ */
+function swapDecision(html: string, pageVersion: number, body: string, retarget: string | null = "#needs-person-section"): boolean {
+  const script = /<script>(document\.body\.addEventListener\('htmx:beforeSwap'[\s\S]*?)<\/script>/.exec(html)![1];
+  let handler: ((e: unknown) => void) | undefined;
+  const document = {
+    body: { addEventListener: (type: string, fn: (e: unknown) => void) => { if (type === "htmx:beforeSwap") handler = fn; } },
+    getElementById: (id: string) => (id === "needs-person-section" ? { dataset: { version: String(pageVersion) } } : null),
+  };
+  new Function("document", script)(document);
+  const detail = { shouldSwap: true, xhr: { responseText: body, getResponseHeader: (h: string) => (h === "HX-Retarget" ? retarget : null) } };
+  handler!({ detail });
+  return detail.shouldSwap;
+}
 const counts = async (db: Db) => db.prepare(`SELECT (SELECT COUNT(*) FROM events) AS events, (SELECT COUNT(*) FROM decisions) AS decisions, (SELECT COUNT(*) FROM findings) AS findings,
   (SELECT COUNT(*) FROM drafts) AS drafts, (SELECT COUNT(*) FROM approvals) AS approvals`).first<Record<string, number>>();
 
@@ -223,6 +241,64 @@ describe("the Deal Monitor agent's needs-a-person checks", () => {
     await rawInsert(db, "CHK-V-1", second, "v@example.test");
     const rows = (await db.prepare("SELECT review_id, note, supersedes FROM check_reviews ORDER BY seq").all<{ review_id: string; note: string; supersedes: string | null }>()).results;
     expect(rows).toEqual([{ review_id: first, note: "original", supersedes: null }, { review_id: second, note: "later", supersedes: first }, { review_id: "CHK-V-1", note: "x", supersedes: second }]);
+  });
+
+  it("refuses a supersedes link to the row itself, to another check's row, to another visitor's row or to no row", async () => {
+    const db = await seed();
+    const first = await resolveCheck(db, { run_id: DEMO_B_RUN_ID, entity: "deal:D-025", check_id: "stn_delivery" }, "Pat", "resolved", "original", new Date("2026-12-01T00:00:00Z"));
+    const other = await resolveCheck(db, { run_id: DEMO_B_RUN_ID, entity: "deal:D-025", check_id: "rofr_deadline_record" }, "Pat", "resolved", "other", new Date("2026-12-01T00:00:00Z"));
+    const visitor = await resolveCheck(db, { run_id: DEMO_B_RUN_ID, entity: "deal:D-025", check_id: "stn_delivery" }, "v@example.test", "resolved", "mine", new Date("2026-12-01T00:00:00Z"), { ownerEmail: "v@example.test" });
+    const bad = /supersedes only an earlier review of the same check/;
+    await expect(rawInsert(db, "CHK-SELF", "CHK-SELF")).rejects.toThrow(bad);
+    await expect(rawInsert(db, "CHK-CROSS", first, null, "INSERT", { check: "rofr_deadline_record" })).rejects.toThrow(bad);
+    await expect(rawInsert(db, "CHK-NONE-1", "CHK-NONE")).rejects.toThrow(bad);
+    // The shared view cannot supersede a visitor's row, nor one visitor another's.
+    await expect(rawInsert(db, "CHK-SHARED", visitor)).rejects.toThrow(bad);
+    await expect(rawInsert(db, "CHK-W", visitor, "w@example.test")).rejects.toThrow(bad);
+    // None of those blocked the check's real successor, or the other check's.
+    const next = await resolveCheck(db, { run_id: DEMO_B_RUN_ID, entity: "deal:D-025", check_id: "stn_delivery" }, "Sam", "dismissed", "", new Date("2026-12-01T00:00:00Z"));
+    expect((await checkReviews(db, DEMO_B_RUN_ID)).map((r) => [r.review_id, r.supersedes])).toEqual([[first, null], [other, null], [next, first]]);
+  });
+
+  it("refuses a row whose own seq is not after every existing row, so the latest row is always the last appended", async () => {
+    const db = await seed();
+    const item = { run_id: DEMO_B_RUN_ID, entity: "deal:D-025", check_id: "stn_delivery" };
+    const first = await resolveCheck(db, item, "Pat", "resolved", "one", new Date("2026-12-01T00:00:00Z"));
+    const second = await resolveCheck(db, item, "Sam", "dismissed", "two", new Date("2026-12-01T00:00:00Z"));
+    const before = await seqs(db);
+    expect(before.map((r) => r.seq)).toEqual([1, 2]);
+    // A successor of `second` that names a seq below it would otherwise sort before its predecessor.
+    await expect(rawInsert(db, "CHK-LOW", second, null, "INSERT", { seq: -1 })).rejects.toThrow(/must come after every existing one/);
+    await expect(rawInsert(db, "CHK-ZERO", second, null, "INSERT", { seq: 0 })).rejects.toThrow(/must come after every existing one/);
+    await expect(rawInsert(db, "CHK-SAME", second, null, "INSERT", { seq: 2 })).rejects.toThrow(/append-only: that review already exists/);
+    expect(await seqs(db)).toEqual(before);
+    // A seq above every existing one keeps the order, and the next row still comes after it.
+    await rawInsert(db, "CHK-HIGH", second, null, "INSERT", { seq: 10 });
+    const third = await resolveCheck(db, item, "Lee", "resolved", "four", new Date("2026-12-01T00:00:00Z"));
+    expect((await checkReviews(db, DEMO_B_RUN_ID)).map((r) => r.review_id)).toEqual([first, second, "CHK-HIGH", third]);
+    expect((await seqs(db)).at(-1)!.seq).toBeGreaterThan(10);
+  });
+
+  it("stamps the section with the reviews it was built from, and the page keeps a newer section when an older response arrives last", async () => {
+    const db = await seed();
+    const html = await page(db);
+    expect(html).toContain('<section id="needs-person-section" data-version="0"');
+    // Two cards submitted at once: the first response renders after one row, the second after both.
+    const a = await post(db, { run: DEMO_B_RUN_ID, entity: "deal:D-025", check: "stn_delivery", reviewer: "Pat", resolution: "resolved", note: "GC confirmed." });
+    const b = await post(db, { run: DEMO_B_RUN_ID, entity: "deal:D-037", check: "inbound_safety", reviewer: "Pat", resolution: "dismissed", note: "" });
+    expect(a).toContain('data-version="1"');
+    expect(a).toContain('<span class="num crit">2</span>');
+    expect(b).toContain('data-version="2"');
+    expect(b).toContain('<span class="num crit">1</span>');
+    // In order, each response is swapped in; the newer one arriving first means the older is dropped, with its count.
+    expect(swapDecision(html, 0, a)).toBe(true);
+    expect(swapDecision(html, 1, b)).toBe(true);
+    expect(swapDecision(html, 2, a)).toBe(false);
+    expect(swapDecision(html, 2, b)).toBe(true);
+    // A refused card swaps into its card as before, whatever the section's version.
+    expect(swapDecision(html, 2, '<article id="chk-x"><p class="bad">Not recorded</p></article>', null)).toBe(true);
+    // The reloaded page carries the newer version.
+    expect(await page(db)).toContain('data-version="2"');
   });
 
   it("lets only one of two simultaneous submissions from the same prior row land, and orders same-millisecond rows by insertion", async () => {

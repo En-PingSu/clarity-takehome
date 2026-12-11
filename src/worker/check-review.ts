@@ -219,16 +219,28 @@ async function linkedFindings(db: Db, items: NeedsPersonItem[]): Promise<Map<str
 
 const findingsOf = (item: NeedsPersonItem, found: Map<string, FindingRow>) => item.finding_ids.flatMap((id) => found.get(`${item.run_id}|${id}`) ?? []);
 
-export interface NeedsPersonView { runs: ReviewRun[]; items: NeedsPersonItem[]; latest: Map<string, CheckReviewRow>; open: NeedsPersonItem[]; closed: NeedsPersonItem[] }
+export interface NeedsPersonView {
+  runs: ReviewRun[]; items: NeedsPersonItem[]; latest: Map<string, CheckReviewRow>; open: NeedsPersonItem[]; closed: NeedsPersonItem[];
+  /** The highest seq of the check_reviews rows this view was built from (0 for none): which of two renders is newer. */
+  version: number;
+}
 
 /** Every reviewable B run's needs-a-person items, newest run first, each run's in deal and plan order. */
 export async function needsPersonView(db: Db, ownerEmail?: string): Promise<NeedsPersonView> {
   const runs = await reviewableBRuns(db);
   const logs = await reviewableBLogs(db);
   const items = runs.flatMap((r) => itemsFromLogs(r.run_id, logs.get(r.run_id) ?? []));
-  const latest = latestByItem(await checkReviews(db, null, ownerEmail));
-  return { runs, items, latest, open: items.filter((x) => !latest.has(itemKey(x))), closed: items.filter((x) => latest.has(itemKey(x))) };
+  const rows = await checkReviews(db, null, ownerEmail);
+  const latest = latestByItem(rows);
+  return { runs, items, latest, open: items.filter((x) => !latest.has(itemKey(x))), closed: items.filter((x) => latest.has(itemKey(x))), version: rows.reduce((m, r) => Math.max(m, r.seq), 0) };
 }
+
+/**
+ * The review page's guard against an out-of-order refresh: two submissions on different cards can
+ * come back in either order, and each brings the whole section and the count. A section older
+ * (a lower data-version) than the one on the page is not swapped in, nor is its count.
+ */
+export const NEEDS_PERSON_SCRIPT = `<script>document.body.addEventListener('htmx:beforeSwap',(e)=>{const x=e.detail.xhr;const cur=document.getElementById('needs-person-section');if(!x||!cur||x.getResponseHeader('HX-Retarget')!=='#needs-person-section')return;const m=/data-version="(\\d+)"/.exec(x.responseText||'');if(m&&Number(m[1])<Number(cur.dataset.version||0))e.detail.shouldSwap=false})</script>`;
 
 /** The review queue's stat for B: unresolved needs-a-person checks. With oob, an HTMX out-of-band swap of the one on the page. */
 export function needsPersonStat(open: number, oob = false): string {
@@ -248,7 +260,7 @@ export async function needsPersonSection(db: Db, view: NeedsPersonView, siblings
   const open = view.open.map(card).join("");
   const closed = view.closed.map(card).join("");
   const showClosed = !open || view.closed.some((x) => messages.has(itemKey(x)));
-  return `<section id="needs-person-section" aria-labelledby="needs-person" style="margin-bottom:28px"><h2 id="needs-person" style="font-size:22px">Deal checks that need a person</h2>
+  return `<section id="needs-person-section" data-version="${view.version}" aria-labelledby="needs-person" style="margin-bottom:28px"><h2 id="needs-person" style="font-size:22px">Deal checks that need a person</h2>
 <p class="small muted">The Deal Monitor agent closes each check of a deal's plan with a finding, no issue, or needs a person. These are the checks it handed to a person in each of its runs, newest run first, with what it said is ambiguous and the policy sections involved. Resolving or dismissing one adds a reviewer row that supersedes the last one; the agent's own record is not changed.</p>
 ${view.items.length ? `${open || alert("ok", "Every check the agent handed to a person has a reviewer resolution.")}${closed ? `<details${showClosed ? " open" : ""}><summary class="small">${view.closed.length} resolved or dismissed</summary><div style="margin-top:10px">${closed}</div></details>` : ""}` : `<p class="small muted">No check in these runs needs a person.</p>`}
 </section>`;

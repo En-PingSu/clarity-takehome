@@ -23,23 +23,37 @@ CREATE INDEX IF NOT EXISTS check_reviews_item ON check_reviews(run_id, entity, c
 CREATE UNIQUE INDEX IF NOT EXISTS check_reviews_one_successor ON check_reviews(supersedes, COALESCE(owner_email, '')) WHERE supersedes IS NOT NULL;
 CREATE UNIQUE INDEX IF NOT EXISTS check_reviews_one_first ON check_reviews(run_id, entity, check_id, COALESCE(owner_email, '')) WHERE supersedes IS NULL;
 
--- INSERT OR REPLACE (and REPLACE) would delete the row it collides with, and a DELETE trigger
--- fires for that only when recursive_triggers is on. These BEFORE INSERT triggers refuse any
--- insert that collides with an existing row, before conflict resolution, whatever that setting.
-CREATE TRIGGER IF NOT EXISTS check_reviews_no_replace
+-- Every insert is checked before conflict resolution, so whatever the recursive-triggers setting,
+-- in this order: it must not collide with an existing row (INSERT OR REPLACE and REPLACE would
+-- delete that row, and a DELETE trigger fires for it only with recursive_triggers on); a row it
+-- supersedes must exist and be a row of the same run, deal and check, in the shared view or the
+-- same visitor's (not itself, which does not exist yet); and that row, or the check's first row
+-- in this scope, must not already have a successor.
+CREATE TRIGGER IF NOT EXISTS check_reviews_insert_guard
 BEFORE INSERT ON check_reviews
-WHEN EXISTS (SELECT 1 FROM check_reviews x WHERE x.review_id = NEW.review_id OR x.seq = NEW.seq)
 BEGIN
-  SELECT RAISE(ABORT, 'check_reviews is append-only: that review already exists');
+  SELECT CASE
+    WHEN EXISTS (SELECT 1 FROM check_reviews x WHERE x.review_id = NEW.review_id OR x.seq = NEW.seq)
+      THEN RAISE(ABORT, 'check_reviews is append-only: that review already exists')
+    WHEN NEW.supersedes IS NOT NULL AND NOT EXISTS (SELECT 1 FROM check_reviews x WHERE x.review_id = NEW.supersedes
+        AND x.run_id = NEW.run_id AND x.entity = NEW.entity AND x.check_id = NEW.check_id
+        AND (x.owner_email IS NULL OR x.owner_email = NEW.owner_email))
+      THEN RAISE(ABORT, 'check_reviews: a review supersedes only an earlier review of the same check')
+    WHEN EXISTS (SELECT 1 FROM check_reviews x WHERE COALESCE(x.owner_email, '') = COALESCE(NEW.owner_email, '') AND (
+        (NEW.supersedes IS NOT NULL AND x.supersedes = NEW.supersedes) OR
+        (NEW.supersedes IS NULL AND x.supersedes IS NULL AND x.run_id = NEW.run_id AND x.entity = NEW.entity AND x.check_id = NEW.check_id)))
+      THEN RAISE(ABORT, 'check_reviews: that review was already superseded')
+  END;
 END;
 
-CREATE TRIGGER IF NOT EXISTS check_reviews_no_fork
-BEFORE INSERT ON check_reviews
-WHEN EXISTS (SELECT 1 FROM check_reviews x WHERE COALESCE(x.owner_email, '') = COALESCE(NEW.owner_email, '') AND (
-  (NEW.supersedes IS NOT NULL AND x.supersedes = NEW.supersedes) OR
-  (NEW.supersedes IS NULL AND x.supersedes IS NULL AND x.run_id = NEW.run_id AND x.entity = NEW.entity AND x.check_id = NEW.check_id)))
+-- Rows are ordered by seq, so a new row must come after every existing one. A writer that names
+-- a seq of its own below the highest (where AUTOINCREMENT would not reach) is refused; a BEFORE
+-- trigger cannot tell an omitted seq from an explicit one, so this checks the stored value.
+CREATE TRIGGER IF NOT EXISTS check_reviews_seq_increasing
+AFTER INSERT ON check_reviews
+WHEN NEW.seq < (SELECT MAX(seq) FROM check_reviews)
 BEGIN
-  SELECT RAISE(ABORT, 'check_reviews: that review was already superseded');
+  SELECT RAISE(ABORT, 'check_reviews: a review must come after every existing one (seq)');
 END;
 
 CREATE TRIGGER IF NOT EXISTS check_reviews_no_update
