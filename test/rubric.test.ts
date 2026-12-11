@@ -24,6 +24,13 @@ describe("durations (the normaliser)", () => {
     expect(d("twenty-one days")).toEqual(["21 day"]);
     expect(d("one hundred twenty days")).toEqual(["120 day"]);
   });
+  it("reads a spelled-out duration after the article \"a\"", () => {
+    expect(d("a thirty day period")).toEqual(["30 day"]);
+    expect(d("The text also mentions a thirty day period")).toEqual(["30 day"]);
+    expect(d("within a sixty-day window")).toEqual(["60 day"]);
+    expect(d("for a hundred and eighty days")).toEqual(["180 day"]);
+    expect(d("within a day")).toEqual(["1 day"]);
+  });
   it("keeps business days apart from calendar and unqualified days", () => {
     expect(d("fifteen (15) Business Days")).toEqual(["15 business_day"]);
     expect(d("20 business days after notice")).toEqual(["20 business_day"]);
@@ -50,6 +57,9 @@ describe("durations (the normaliser)", () => {
     expect(wordsToNumber("one hundred and eighty")).toBe(180);
     expect(wordsToNumber("forty-five")).toBe(45);
     expect(wordsToNumber("a")).toBe(1);
+    expect(wordsToNumber("a thirty")).toBe(30);
+    expect(wordsToNumber("a hundred and eighty")).toBe(180);
+    expect(wordsToNumber("a sixty")).toBe(60);
     expect(wordsToNumber("several")).toBeNull();
   });
 });
@@ -103,6 +113,16 @@ describe("gradeTerm (field by field)", () => {
     expect(gradeTerm("E03", vested, allShares, () => null)).toMatchObject({ result: "missing", by: "judge" });
     expect(gradeTerm("E03", vested, [f({ kind: "limit", text: "covers Shares", section: "5.3/p29" })])).toMatchObject({ result: "missing", by: "code" });
   });
+  it("does not credit in code a limit field that negates or broadens it: it goes to the judge", () => {
+    for (const text of ["covers all Shares, vested or unvested", "covers non-vested Shares", "covers vested and unvested Shares", "covers, but is not limited to, Vested Shares", "covers Shares whether or not vested", "covers Shares regardless of vesting, including vested ones"]) {
+      const fields = [f({ kind: "limit", text, section: "5.3/p29" })];
+      const asks: JudgeAsk[] = [];
+      expect(gradeTerm("E03", vested, fields, undefined, asks), text).toMatchObject({ result: "undecided" });
+      expect(asks.map((a) => [a.ask, a.fields.map((x) => x.index)]), text).toEqual([["term", [0]]]);
+      expect(gradeTerm("E03", vested, fields, () => null), text).toMatchObject({ result: "missing", by: "judge" });
+    }
+    expect(gradeTerm("E03", vested, [f({ kind: "limit", text: "covers vested or unvested Shares", section: "5.3/p29" }), f({ kind: "limit", text: "covers Vested Shares only", section: "5.3/p29" })])).toMatchObject({ result: "stated", by: "code", field: 1 });
+  });
   it("keys a judge question to the exact fields shown", () => {
     const a = [{ index: 0, field: f({ text: "x" }) }];
     expect(judgeKey("Q", "t", "term", a)).toBe(judgeKey("Q", "t", "term", a));
@@ -121,6 +141,10 @@ describe("gradeStructured and gradeProse", () => {
     expect(gradeProse(row, "Pretzel Time has a right; a sale not completed within 120 days revives it for 30 days.")).toMatchObject({ stated: 1, complete: false, missing: ["exercise-60"] });
     expect(gradeProseTerm(sixty, "within 60 days of the notice")).toBe(false);
     expect(gradeProse(row, null)).toMatchObject({ stated: 0 });
+  });
+  it("counts a prose limit that negates or broadens it as not stated", () => {
+    for (const p of ["Turo may buy all Shares, vested or unvested.", "The right covers non-vested Shares.", "The right covers unvested Shares.", "It covers, but is not limited to, Vested Shares.", "It covers Shares whether or not vested."]) expect(gradeProseTerm(vested, p), p).toBe(false);
+    expect(gradeProseTerm(vested, "In the early-exercise form the right covers Vested Shares only.")).toBe(true);
   });
 });
 

@@ -514,7 +514,7 @@ Strict found and cited. Committed key: positives of 58 and "none" of 5. Settled 
 | Miss analysis C0, draws 1 / 2 / 3 | 51, 51, 51 | 54, 53, 54 | **52, 53, 53** | 26, 26, 26 / 26, 27, 27 | 53, 53, 53 | C10 assignment (d1) |
 | Miss analysis D1, draws 1 / 2 / 3 | 51, 50, 51 | 51, 50, 51 | **52, 51, 53** | 25, 24, 26 / 27, 27, 27 | 52, 51, 53 | C03 ROFR (d1, d2), C01 change of control (d2) |
 
-Every draw answers all 5 "none" questions correctly under both keys. The content of the same answers, graded on the terms rubric, is in "The terms rubric" below: terms complete on 29 to 39 of the 53 from the prose of the saved draws, and on 33 and 37 from the structured run's fields.
+Every draw answers all 5 "none" questions correctly under both keys. The content of the same answers, graded on the terms rubric, is in "The terms rubric" below: terms complete on 30 to 39 of the 53 from the prose of the saved draws, and on 33 and 37 from the structured run's fields.
 
 **Which questions move** (strict passes in the 14 recorded draws, committed → settled):
 - **Up:**
@@ -585,7 +585,7 @@ The settled key grades which sections an answer cites, not what it says. The ter
 
 ### The rubric
 
-- **File:** `eval/realism/real-rules-rubric-v1.json`, version `rubric-v1`, beside the settled key. The terms are authored in `scripts/realism/rubric-terms.ts`. `npx tsx scripts/realism/build-rubric.ts --check` re-derives every term from that file and the readings the rubric holds.
+- **File:** `eval/realism/real-rules-rubric-v1.json`, version `rubric-v1.1`, beside the settled key. The terms are authored in `scripts/realism/rubric-terms.ts`. `npx tsx scripts/realism/build-rubric.ts --check` re-derives every term from that file and the readings the rubric holds.
 - **What a term states.** One of:
   - a time period with what starts it (C06 ROFR: 60 days from delivery of the copy of the offer);
   - who holds the right;
@@ -605,10 +605,11 @@ The settled key grades which sections an answer cites, not what it says. The ter
 - **Durations are normalised.**
   - "one hundred and eighty (180) days" and "one hundred and eighty- (180-) days" are 180 days;
   - "sixty (60) days", "60-day" and "60 more days" are 60 days;
+  - "a thirty day period" is 30 days;
   - "three weeks" is 21 days;
   - business days are not calendar days; calendar and unqualified days are the same.
 - **Periods.** A period term matches a field that states the same length. Where both readers name what starts the period, the field must also name that trigger. So a "120 days" field never stands in for C06's 60 days.
-- **Other terms.** These match by keyword groups written for paraphrase ("vested" for E03's limit).
+- **Other terms.** These match by keyword groups written for paraphrase ("vested" for E03's limit). A limit whose text also negates or broadens it ("vested or unvested", "non-vested", "not limited to", "whether or not vested", "regardless of") gets no credit from code: a field goes to the judge, and prose counts as not stated.
 - **Field by field.** On a structured answer (below), each gold term is matched against each field. A matched field needs a faithful citation: its quote verbatim in its section. A model judge (Haiku, `rubric-judge.ts`) is asked only where code cannot decide:
   - a field with the right length that words the trigger differently;
   - a term no field's keywords carry, although a field cites the term's clause.
@@ -616,6 +617,12 @@ The settled key grades which sections an answer cites, not what it says. The ter
   Verdicts are cached in `eval/realism/rubric/judge-cache.json` and spot-checked by the author.
 - **Prose.** Saved runs keep no fields, only a summary of under 40 words, so their terms are graded against that summary, in code, with no judge.
 - **Tests.** `test/rubric.test.ts` covers the normaliser, the grader, the two cases the reviews found, the graded rule and the rubric file.
+
+**Amendment after the run: rubric-v1 -> v1.1 (2026-12-11).** Code review after the structured run found two faults in the grader, both fixed (`rubric-prereg.md` has the amendment):
+- **Broadened limits.** A limit matched on its keywords alone, so "covers all Shares, vested or unvested" counted as stating E03's Vested Shares limit. The round was required to catch Vested versus all Shares, so the rule above was added for every limit term.
+- **"a thirty day period".** The normaliser read the article "a" as part of the number and found no duration. It now drops a leading "a".
+
+The terms and keyword groups are unchanged. Re-graded offline, with no new judge question. **What moved:** C13 ROFR's 30-day period now counts in retrieval round A1 and miss analysis D1 draw 2, whose summaries say "a thirty day period". A1 goes from 35 to 36 complete, 153 to 154 terms and 17 to 16 partly right; D1 draw 2 from 29 to 30, 141 to 142 and 22 to 21. So the prose range is now 30 to 39 complete (was 29 to 39), and D1's three-draw totals are 431 terms and 92 questions complete (were 430 and 91). **What did not move:** every other draw, the structured run's figures and hypotheses, the watched C06 and E03 cases, the spot checks and the judge's 19 cached verdicts. The broadened-limit rule changes no grade: no saved summary or structured field uses those words.
 
 ### The saved runs, graded from their prose
 
@@ -632,16 +639,16 @@ The settled key grades which sections an answer cites, not what it says. The ter
 | s2 second check (B as shipped) | 53 | 53 | 32 | 147 | 21 | – | – |
 | s3 hybrid search | 53 | 53 | 35 | 152 | 18 | yes | – |
 | Retrieval round C0 | 53 | 53 | 34 | 153 | 19 | – | – |
-| Retrieval round A1 | 52 | 52 | 35 | 153 | 17 | – | – |
+| Retrieval round A1 | 52 | 52 | 36 | 154 | 16 | – | – |
 | Retrieval round A2 | 53 | 53 | 39 | 157 | 14 | yes | yes |
 | Retrieval round P2 (post hoc) | 53 | 53 | 36 | 154 | 17 | yes | – |
 | Miss analysis C0, draws 1 / 2 / 3 | 52, 53, 53 | 53, 53, 53 | 34, 35, 38 | 152, 151, 155 | 18, 18, 15 | –, yes, yes | – |
-| Miss analysis D1, draws 1 / 2 / 3 | 52, 51, 53 | 52, 51, 53 | 31, 29, 31 | 144, 141, 145 | 21, 22, 22 | – | – |
+| Miss analysis D1, draws 1 / 2 / 3 | 52, 51, 53 | 52, 51, 53 | 31, 30, 31 | 144, 142, 145 | 21, 21, 22 | – | – |
 
 What this shows:
 - **It catches what the reviews found.** C06 ROFR's 60-day period is missing in three D1 answers and one C0 answer, the four the period check passed (`miss-analysis.md`, section 3.2). It is missing in 9 of the 14 recorded draws in all, each a strict pass but one. E03's Vested Shares limit is stated in 1 of the 14 draws. In every other draw the answer says the right covers shares in general.
-- **Citations and content come apart.** Every draw cites at or near 53 of 53, but only 29 to 39 of its 53 summaries state every graded term. Between 14 and 22 strict passes per draw are partly right.
-- **The miss analysis's arms differ in content.** D1, which cites fewer sections, states fewer terms than C0 in every draw: 430 against 458 of 531 over three draws, and 91 against 107 questions complete. The retired period check had them within one of each other. The pre-registered verdict (drop D1) is unchanged; this is descriptive.
+- **Citations and content come apart.** Every draw cites at or near 53 of 53, but only 30 to 39 of its 53 summaries state every graded term. Between 14 and 22 strict passes per draw are partly right.
+- **The miss analysis's arms differ in content.** D1, which cites fewer sections, states fewer terms than C0 in every draw: 431 against 458 of 531 over three draws, and 92 against 107 questions complete. The retired period check had them within one of each other. The pre-registered verdict (drop D1) is unchanged; this is descriptive.
 - **These are lower bounds.** A summary has under 40 words. A term missing from it may be one the agent knew but left out. The structured run below measures how much that matters: little, as it turns out.
 
 **Accuracy of the prose grades.** The author read 40 graded-term grades drawn at random from the 2,478 in the 14 recorded draws (`eval/realism/rubric/prose-spot-check.json`) and agreed with 38. Both disagreements are lenient: code counted a term stated that the prose states only in part.

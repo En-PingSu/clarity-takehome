@@ -126,7 +126,7 @@ const ANSWER_TOOL = {
     required: ["found", "summary", "citations"], additionalProperties: false,
   },
 };
-export const CITE_PROMPT_VERSION = "rr-v2";
+export const CITE_PROMPT_VERSION = "rr-v2"; // rr-v1 had no verifier retry. The prompt is unchanged since; the none check (stage 2) and hybrid search (stage 3) are code around it.
 /** The structured answer (--structured): the rr-v2 answer tool with one more field, terms. */
 const TERM_ITEM = {
   type: "object" as const,
@@ -150,7 +150,7 @@ const ANSWER_TOOL_STRUCTURED = {
 };
 export const STRUCTURED_PROMPT_VERSION = "rr-v2-structured";
 /** The one rule --structured adds to rr-v2, before the rule on text inside sections. */
-export const TERMS_RULE = "- In terms, list each fact your answer states as its own entry: each time period (its length in period, and what starts it in starts), who holds the right, what triggers it, any limit or condition on it (such as which shares or which transfers it covers), whose consent is needed and any exception, and what follows. Cite the section that states each entry, with a verbatim quote (at least 20 characters). A code verifier checks these quotes too."; // rr-v1 had no verifier retry. The prompt is unchanged since; the none check (stage 2) and hybrid search (stage 3) are code around it.
+export const TERMS_RULE = "- In terms, list each fact your answer states as its own entry: each time period (its length in period, and what starts it in starts), who holds the right, what triggers it, any limit or condition on it (such as which shares or which transfers it covers), whose consent is needed and any exception, and what follows. Cite the section that states each entry, with a verbatim quote (at least 20 characters). A code verifier checks these quotes too.";
 const SYSTEM = `You support Clarity's Transaction Services team, which runs pre-IPO secondary trades. You answer ONE question about ONE issuer's governing document (indexed as its Transfer Policy: a real agreement split into numbered sections).
 
 Rules (the same citation rules the pipeline monitor follows):

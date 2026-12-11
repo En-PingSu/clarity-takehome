@@ -57,7 +57,13 @@ export async function askJudge(asks: JudgeAsk[], maxUsd: number, capFlag?: strin
   try {
     for (const a of asks) {
       const params = { model: JUDGE_MODEL, max_tokens: 400, system: JUDGE_SYSTEM, messages: [{ role: "user", content: judgePrompt(a) }] } as Anthropic.MessageCreateParamsNonStreaming;
-      const turn = await citeTurn(client, ledger, { run_id: runId, qid: a.qid, model: JUDGE_MODEL }, spent, maxUsd, params);
+      let turn: Awaited<ReturnType<typeof citeTurn>>;
+      try {
+        turn = await citeTurn(client, ledger, { run_id: runId, qid: a.qid, model: JUDGE_MODEL }, spent, maxUsd, params);
+      } catch (e) {
+        console.error(`judge stopped on an error before ${a.key}: ${e instanceof Error ? e.message : String(e)}`);
+        break;
+      }
       if (!turn.answered) { console.error(`judge stopped at its cap before ${a.key}`); break; }
       const { msg, usage, usd } = turn.answered;
       spent += usd;

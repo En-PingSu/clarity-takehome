@@ -163,8 +163,8 @@ D1 replaces one rr-v2 citation rule with: cite as few sections as the answer nee
 | On-label share of faithful citations | 82.8% | **90.4%** |
 | Period completeness, ROFR and co-sale (of 90), as registered (retired check) | 79 | 83 |
 | Period completeness with the two checker gaps corrected (retired check, below) | 81 | 80 |
-| Terms complete from the summary, terms rubric (of 159; added 2026-12-11, not registered) | 107 | 91 |
-| Graded terms stated in the summary, terms rubric (of 531; added 2026-12-11, not registered) | 458 | 430 |
+| Terms complete from the summary, terms rubric (of 159; added 2026-12-11, not registered; rubric-v1.1) | 107 | 92 |
+| Graded terms stated in the summary, terms rubric (of 531; added 2026-12-11, not registered; rubric-v1.1) | 458 | 431 |
 | Cost per question | $0.0161 | $0.0153 |
 | p50 / p95 latency | 2.5 / 5.3 s | 2.0 / 5.7 s |
 | Searches, verifier retries, none checks | 69, 10, 24 | 69, 11, 24 |

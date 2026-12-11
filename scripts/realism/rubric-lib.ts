@@ -20,7 +20,7 @@
  */
 
 export const RUBRIC_SCHEMA = "clarity-realism-rubric/v1";
-export const RUBRIC_VERSION = "rubric-v1";
+export const RUBRIC_VERSION = "rubric-v1.1";
 
 export type Unit = "day" | "business_day" | "trading_day" | "week" | "month" | "year" | "hour";
 export type Duration = { n: number; unit: Unit; raw: string };
@@ -72,9 +72,10 @@ const DURATION_RE = new RegExp(
   "gi",
 );
 
-/** "one hundred and eighty" -> 180, "twenty-one" -> 21, "a" -> 1; null when the words are not a number. */
+/** "one hundred and eighty" -> 180, "twenty-one" -> 21, "a" -> 1, "a thirty" -> 30 (a leading article); null when the words are not a number. */
 export function wordsToNumber(s: string): number | null {
   const parts = s.toLowerCase().split(/[\s-]+/).filter((w) => w && w !== "and");
+  if (parts.length > 1 && parts[0] === "a") parts.shift();
   if (!parts.length) return null;
   let total = 0, cur = 0;
   for (const w of parts) {
@@ -131,6 +132,12 @@ export function carries(text: string, groups: Groups | undefined): boolean {
   return (groups ?? []).every((g) => g.some((alt) => altRe(alt).test(t)));
 }
 
+const BROADENED = /\b(?:un-?vested|non-?vested|vested,? or|not limited to|whether or not vested|regardless of)\b/;
+/** Whether a text that carries a limit term's keywords also negates or broadens the limit ("vested or unvested", "not limited to"): code does not credit it. */
+export function broadens(term: Pick<Term, "kind">, text: string): boolean {
+  return term.kind === "limit" && BROADENED.test(plain(text));
+}
+
 // ---- structured answers ------------------------------------------------------------------------------
 
 /** One structured field of an answer: one fact, with the citation that states it. */
@@ -174,7 +181,8 @@ export function judgeKey(qid: string, termId: string, ask: string, fields: { ind
  * A field states a period term when its duration is the term's (code) and, where the rubric grades the
  * trigger, its wording carries the trigger groups (code) or the judge says it names that trigger. A field
  * states another term when its wording carries the term's groups (code), or, failing that, the judge says
- * one of the fields citing the term's clause states it. Faithful fields are tried first.
+ * one of the fields citing the term's clause states it. A limit field that carries the groups but negates
+ * or broadens the limit (broadens) goes to the judge too. Faithful fields are tried first.
  */
 export function gradeTerm(qid: string, term: Term, fields: CheckedTerm[], judge?: Judge, asks?: JudgeAsk[]): TermGrade {
   const order = fields.map((f, index) => ({ f, index })).sort((a, b) => Number(b.f.faithful) - Number(a.f.faithful));
@@ -195,9 +203,10 @@ export function gradeTerm(qid: string, term: Term, fields: CheckedTerm[], judge?
     if (sameLength.length) return ask("trigger", sameLength) ?? { id: term.id, kind: term.kind, result: "missing", by: "judge", field: null, note: "a field states the length, not the trigger" };
     return { id: term.id, kind: term.kind, result: "missing", by: "code", field: null };
   }
-  const byCode = order.find(({ f }) => carries(fieldText(f), term.match));
+  const hits = order.filter(({ f }) => carries(fieldText(f), term.match));
+  const byCode = hits.find(({ f }) => !broadens(term, fieldText(f)));
   if (byCode) return done(byCode.index, "code");
-  const near = order.filter(({ f }) => term.sections.some((s) => sameClause(s, f.section.replace(/^section\s+/i, ""))));
+  const near = order.filter((o) => hits.includes(o) || term.sections.some((s) => sameClause(s, o.f.section.replace(/^section\s+/i, ""))));
   if (near.length) return ask("term", near) ?? { id: term.id, kind: term.kind, result: "missing", by: "judge", field: null };
   return { id: term.id, kind: term.kind, result: "missing", by: "code", field: null };
 }
@@ -205,7 +214,7 @@ export function gradeTerm(qid: string, term: Term, fields: CheckedTerm[], judge?
 /** Grades the prose of an answer (saved runs: the summary) against one gold term, in code only. */
 export function gradeProseTerm(term: Term, prose: string): boolean {
   if (term.period) return durations(prose).some((d) => sameDuration(d, term.period!)) && carries(prose, term.period.from);
-  return carries(prose, term.match);
+  return carries(prose, term.match) && !broadens(term, prose);
 }
 
 export type QuestionTerms = { graded: number; stated: number; complete: boolean; terms: TermGrade[] };
