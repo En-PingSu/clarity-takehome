@@ -25,6 +25,8 @@ What the whole-policy arm (A1) shows, and what it does not:
 
 "Off-label" counts faithful citations of a section outside the label. It measures disagreement with the committed labels, not wrong citations.
 
+Re-scored on 2026-12-11 under the settled answer key, which sits beside the committed labels (section 10): every arm scores 52 or 53 of 53, and no arm beats C0.
+
 ## 2. What was run
 
 - **Pre-registration.** `retrieval-round-prereg.md` was committed before any retriever, script or result existed. It fixes the hypotheses, arms, split, measures, adopt rule, a power note and a $10 cap with a per-call guard. Inputs by sha256: `policies.json` `ef9dc9a2…fa3b5d`, `questions.json` `b74eb79d…a39eaf1`, and the committed split `eval/realism/real-rules-split.json` (tune 32 questions, 30 positive; test 31, 28 positive). The frozen holdouts were never run.
@@ -214,3 +216,30 @@ The review reproduced the registered tests, the drop verdicts, the retrieval and
 - **B is unchanged.** Clause-level BM25 with section addresses and the none check stays.
 - **The round's code and records land as a docs and evaluation change**, with the corrections above (this page).
 - **Open:** a larger held-out set before any further retrieval round (unused CUAD contracts with lawyer labels, ACORD's change-of-control queries, blind second labelling of EDGAR), and whether to open an embeddings provider to the evaluation for arm 3. If retrieval work continues, the follow-up the scan ranks next is the whole policy with API citations (one content block per section), which targets A1's extra off-label citations. It should wait for the larger set and use agreement-level analysis.
+
+## 10. Under the settled answer key (2026-12-11)
+
+The author settled the label questions on two blind readings of all 63 questions. One reader was the question audit; the other was a second, independent labeller from a different model family. Neither saw any agent answer in its initial reading. The audit later made one answer-aware revision (C11 change of control, 8.2.2/p2 made acceptable), and it is in the settled key. The settled key is `eval/realism/real-rules-settled-key-v1.json`, beside the committed labels, which are unchanged. Its method, rule and limits are in `realism.md`, "The settled answer key".
+
+In short:
+- **Required:** the sections both readers require.
+- **Accepted:** any section either reader requires or accepts.
+- **Graded:** 53 positives and 5 "none" questions.
+- **Reported apart:** five scope-disputed questions (C01 ROFR, C02 ROFR, C03 change of control, C05 assignment, C08 ROFR).
+
+Every record of this round was re-scored offline with the same `scoreOutcome` rule (`scripts/realism/settled-key-rescore.ts`, `eval/realism/settled-key-rescore.json`). No model calls were made. The committed-key columns reproduce the numbers above.
+
+| Arm | Committed key, strict (of 58) | Committed, test half (of 28) | Settled key, strict (of 53) | Settled, tune (of 26) / test (of 27) | Settled, clause-level | Correct "none" (of 5), both keys |
+|---|---|---|---|---|---|---|
+| **C0, control** | 52 | 27 | **53** | 26 / 27 | 53 | 5 |
+| A1, whole policy | 49 | 26 | **52** | 25 / 27 | 52 | 5 |
+| A2, Haiku listwise rerank | 51 | 27 | **53** | 26 / 27 | 53 | 5 |
+| SR-none, Self-Route (post hoc) | 52 | 27 | **53** | 26 / 27 | 53 | 5 |
+| P2, pointwise rerank (post hoc) | 52 | 27 | **53** | 26 / 27 | 53 | 5 |
+
+- **No arm beats C0 under the settled key either, and the decisions in section 9 stand.**
+  - Every arm scores 27 of 27 on the test half.
+  - A1's one miss is the malformed C06 ROFR answer (section 5.1).
+  - A1's change-of-control losses to C0 under the committed key (C06 and C08) pass under the settled key.
+- **The scope-disputed questions.** In every arm, B answered "none" on C01 ROFR, C03 change of control and C05 assignment. It cited Article 6 (or 6.1, 6.2) on C02 ROFR and 3.5 on C08 ROFR, and both pass under the broader reading.
+- **Under the settled key, citations separate these arms by at most one question:** A1 52 of 53, every other arm 53. The off-label counts and precision in section 1 use the committed labels and were not recomputed.

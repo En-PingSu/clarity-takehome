@@ -1,0 +1,3402 @@
+{
+ "schema": "clarity-realism-settled-key/v1",
+ "version": "settled-v1",
+ "settled_on": "2026-12-11",
+ "about": "The settled answer key for the 63 real-agreement questions, beside the committed key (real-rules-questions.json), which is unchanged. Two readers labelled every question blind to every agent answer, from the question and the agreement text: the question audit (`audit`) and a second, independent labeller from a different model family (`second`). Both readers are models, not lawyers. The audit's one revision made after it read agent records is marked blind: false (REAL-C11-change_of_control, 8.2.2/p2 made acceptable). Each row keeps both readings, the rule applied and the grade. Grading: docs/evaluation/realism.md, \"The settled answer key\"; scripts/realism/settled-key-rescore.ts.",
+ "rules": {
+  "positive": "required = the sections both readers require; a positive passes when a faithful citation names a required section and the citations of accepted sections are not outnumbered by the others (scoreOutcome). accepted = any section either reader requires or accepts; a section only in the audit's scope tier, which neither reader requires or accepts, is not accepted",
+  "none": "both readers find no answer to the question as worded: a correct answer says none and cites nothing",
+  "scope_disputed": "the author's list of questions whose answer depends on how the question's scope is read: reported apart, never in the graded totals",
+  "terms": "terms are what a complete answer states; this key grades citations only and does not grade terms"
+ },
+ "counts": {
+  "questions": 63,
+  "readers_agree": 54,
+  "positive": 53,
+  "none": 5,
+  "scope_disputed": 5
+ },
+ "questions": [
+  {
+   "qid": "REAL-C01-rofr",
+   "half": "tune",
+   "source": "cuad",
+   "kind": "rofr",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "9.1.5",
+    "9.1.7",
+    "9.1.2",
+    "9.1.4",
+    "5.3",
+    "9.1.3",
+    "9.1.1",
+    "9.2.7",
+    "9.2.4",
+    "7.5.2",
+    "9.2.5",
+    "9.2.3",
+    "9.3",
+    "7.5.1",
+    "9.2.1",
+    "9.2.2",
+    "9.2.6",
+    "9.1.6"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "none",
+     "required": [],
+     "acceptable": [],
+     "scope": [
+      "9.1.1",
+      "9.1.2",
+      "9.1.3",
+      "9.1.4",
+      "9.1.5",
+      "9.1.6",
+      "9.1.7",
+      "9.2.1",
+      "9.2.2",
+      "9.2.3",
+      "9.2.4",
+      "9.2.5",
+      "9.2.6",
+      "9.2.7",
+      "9.3",
+      "7.5.1",
+      "7.5.2",
+      "7.6.1",
+      "7.6.2",
+      "5.3"
+     ],
+     "status": "scope-disputed: none under the question as worded",
+     "blind": true
+    },
+    "second": {
+     "verdict": "none",
+     "required": [],
+     "acceptable": [],
+     "scope": []
+    }
+   },
+   "grade": "scope_disputed",
+   "required": [],
+   "accepted": [],
+   "yes_reading": [
+    "9.1.1",
+    "9.1.2",
+    "9.1.3",
+    "9.1.4",
+    "9.1.5",
+    "9.1.6",
+    "9.1.7",
+    "9.2.1",
+    "9.2.2",
+    "9.2.3",
+    "9.2.4",
+    "9.2.5",
+    "9.2.6",
+    "9.2.7",
+    "9.3",
+    "7.5.1",
+    "7.5.2",
+    "7.6.1",
+    "7.6.2",
+    "5.3"
+   ],
+   "rule": "scope-disputed, reported apart: both readers find no right of first refusal, first offer or first negotiation over a sale or transfer; the committed CUAD label holds put, call and breach options and a consent rule, CUAD's broader Rofr/Rofo/Rofn category"
+  },
+  {
+   "qid": "REAL-C01-assignment",
+   "half": "tune",
+   "source": "cuad",
+   "kind": "assignment",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "11.8"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "11.8"
+     ],
+     "acceptable": [],
+     "scope": [
+      "8.1",
+      "8.2"
+     ],
+     "status": "keep",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "11.8"
+     ],
+     "acceptable": [
+      "8.2",
+      "6.1",
+      "6.2",
+      "6.3"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "11.8"
+   ],
+   "accepted": [
+    "11.8",
+    "8.2",
+    "6.1",
+    "6.2",
+    "6.3"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-C01-change_of_control",
+   "half": "tune",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "readers_agree": false,
+   "disagreement": "sections: second reader requires 4.7, which the audit does not accept",
+   "committed": [
+    "7.3.1"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "7.3.1"
+     ],
+     "acceptable": [],
+     "scope": [],
+     "status": "keep",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "7.3.1",
+      "4.7"
+     ],
+     "acceptable": [
+      "Article I/p2",
+      "7.4",
+      "7.7",
+      "8.1",
+      "8.2"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "7.3.1"
+   ],
+   "accepted": [
+    "7.3.1",
+    "4.7",
+    "Article I/p2",
+    "7.4",
+    "7.7",
+    "8.1",
+    "8.2"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-C02-rofr",
+   "half": "tune",
+   "source": "cuad",
+   "kind": "rofr",
+   "readers_agree": false,
+   "disagreement": "verdict: audit yes, second reader ambiguous",
+   "committed": [
+    "6.2",
+    "2.3",
+    "2.1",
+    "4.1/p3",
+    "4.1",
+    "4.1/p2",
+    "6.1"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "Article 6",
+      "6.1",
+      "6.2"
+     ],
+     "acceptable": [],
+     "scope": [
+      "2.3",
+      "4.1",
+      "4.1/p2",
+      "4.1/p3"
+     ],
+     "status": "widen + narrow",
+     "blind": true
+    },
+    "second": {
+     "verdict": "ambiguous",
+     "required": [
+      "6.1",
+      "6.2"
+     ],
+     "acceptable": [
+      "Article 6",
+      "8.2",
+      "4.1",
+      "4.1/p2",
+      "4.1/p3"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "scope_disputed",
+   "required": [],
+   "accepted": [],
+   "yes_reading": [
+    "Article 6",
+    "6.1",
+    "6.2",
+    "2.3",
+    "4.1",
+    "4.1/p2",
+    "4.1/p3",
+    "8.2"
+   ],
+   "rule": "scope-disputed, reported apart: the second reader calls it ambiguous: Article 6 is a first-negotiation right on proposed property joint ventures and 4.1 a subscription right on new securities, and whether either is a right \"over a sale or transfer\" depends on the reading; the audit answers yes (Article 6)"
+  },
+  {
+   "qid": "REAL-C02-assignment",
+   "half": "tune",
+   "source": "cuad",
+   "kind": "assignment",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "12.9"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "12.9"
+     ],
+     "acceptable": [],
+     "scope": [],
+     "status": "keep",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "12.9"
+     ],
+     "acceptable": [
+      "12.10"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "12.9"
+   ],
+   "accepted": [
+    "12.9",
+    "12.10"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-C03-rofr",
+   "half": "tune",
+   "source": "cuad",
+   "kind": "rofr",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "Article XII/p2",
+    "Article XII",
+    "12.3"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "Article XII",
+      "Article XII/p2",
+      "12.3"
+     ],
+     "acceptable": [],
+     "scope": [],
+     "status": "keep",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "12.3"
+     ],
+     "acceptable": [
+      "12.3/p2",
+      "Article XII",
+      "Article XII/p2"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "12.3"
+   ],
+   "accepted": [
+    "12.3",
+    "Article XII",
+    "Article XII/p2",
+    "12.3/p2"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-C03-assignment",
+   "half": "tune",
+   "source": "cuad",
+   "kind": "assignment",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "Article XV/p2"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "Article XV/p2"
+     ],
+     "acceptable": [],
+     "scope": [],
+     "status": "keep",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "Article XV/p2"
+     ],
+     "acceptable": [
+      "Article XII/p2",
+      "12.3",
+      "13.8/p7"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "Article XV/p2"
+   ],
+   "accepted": [
+    "Article XV/p2",
+    "Article XII/p2",
+    "12.3",
+    "13.8/p7"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-C03-change_of_control",
+   "half": "tune",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "readers_agree": false,
+   "disagreement": "verdict: audit none, second reader yes",
+   "committed": [
+    "8.2/p4"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "none",
+     "required": [],
+     "acceptable": [],
+     "scope": [
+      "8.2/p4"
+     ],
+     "status": "scope-disputed: none under the question as worded",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "12.6/p11"
+     ],
+     "acceptable": [
+      "12.3/p2",
+      "8.2/p4"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "scope_disputed",
+   "required": [],
+   "accepted": [],
+   "yes_reading": [
+    "8.2/p4",
+    "12.6/p11",
+    "12.3/p2"
+   ],
+   "rule": "scope-disputed, reported apart: the readers disagree: the audit finds no clause on a party's own change of control (the committed label, a termination right when an investor's unit-holders sell out, answers only if \"its stock\" means stock a party holds); the second reader answers yes from a merger's effect on registration (12.6/p11)"
+  },
+  {
+   "qid": "REAL-C04-rofr",
+   "half": "tune",
+   "source": "cuad",
+   "kind": "rofr",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "6.10/p2",
+    "6.10/p3",
+    "6.10/p4",
+    "6.10"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "6.10",
+      "6.10/p2",
+      "6.10/p3",
+      "6.10/p4"
+     ],
+     "acceptable": [],
+     "scope": [],
+     "status": "keep",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "6.10",
+      "6.10/p2",
+      "6.10/p3",
+      "6.10/p4"
+     ],
+     "acceptable": [
+      "preamble/p5",
+      "preamble/p8",
+      "Article V",
+      "6.10/p5"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "6.10",
+    "6.10/p2",
+    "6.10/p3",
+    "6.10/p4"
+   ],
+   "accepted": [
+    "6.10",
+    "6.10/p2",
+    "6.10/p3",
+    "6.10/p4",
+    "preamble/p5",
+    "preamble/p8",
+    "Article V",
+    "6.10/p5"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-C04-assignment",
+   "half": "tune",
+   "source": "cuad",
+   "kind": "assignment",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "8.4"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "8.4"
+     ],
+     "acceptable": [],
+     "scope": [],
+     "status": "keep",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "8.4"
+     ],
+     "acceptable": [
+      "preamble/p5",
+      "Article V",
+      "8.11/p2"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "8.4"
+   ],
+   "accepted": [
+    "8.4",
+    "preamble/p5",
+    "Article V",
+    "8.11/p2"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-C05-rofr",
+   "half": "tune",
+   "source": "cuad",
+   "kind": "rofr",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "8/p3",
+    "8/p2",
+    "8",
+    "8/p4"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "8",
+      "8/p2"
+     ],
+     "acceptable": [],
+     "scope": [],
+     "status": "narrow",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "8"
+     ],
+     "acceptable": [
+      "8/p2",
+      "9/p2"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "8"
+   ],
+   "accepted": [
+    "8",
+    "8/p2",
+    "9/p2"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-C05-assignment",
+   "half": "tune",
+   "source": "cuad",
+   "kind": "assignment",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "8/p2"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "none",
+     "required": [],
+     "acceptable": [],
+     "scope": [
+      "8/p2"
+     ],
+     "status": "scope-disputed: none under the question as worded",
+     "blind": true
+    },
+    "second": {
+     "verdict": "none",
+     "required": [],
+     "acceptable": [],
+     "scope": []
+    }
+   },
+   "grade": "scope_disputed",
+   "required": [],
+   "accepted": [],
+   "yes_reading": [
+    "8/p2"
+   ],
+   "rule": "scope-disputed, reported apart: both readers find no rule on assigning the agreement in the filed amendment; the committed CUAD label voids a sale that breaks the first-refusal right, and the base distributor agreement is not in the filing"
+  },
+  {
+   "qid": "REAL-C05-change_of_control",
+   "half": "tune",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "8/p4"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "8/p4",
+      "8",
+      "8/p2"
+     ],
+     "acceptable": [],
+     "scope": [],
+     "status": "widen",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "8/p4",
+      "8"
+     ],
+     "acceptable": [
+      "8/p2",
+      "8/p3",
+      "9/p2"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "8/p4",
+    "8"
+   ],
+   "accepted": [
+    "8/p4",
+    "8",
+    "8/p2",
+    "8/p3",
+    "9/p2"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-C06-rofr",
+   "half": "tune",
+   "source": "cuad",
+   "kind": "rofr",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "16/p9",
+    "20/p2",
+    "16/p8",
+    "20/p3",
+    "20",
+    "16/p7"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "16/p7",
+      "16/p8",
+      "16/p9"
+     ],
+     "acceptable": [],
+     "scope": [],
+     "status": "narrow",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "16/p7",
+      "16/p8",
+      "16/p9"
+     ],
+     "acceptable": [
+      "16/p2"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "16/p7",
+    "16/p8",
+    "16/p9"
+   ],
+   "accepted": [
+    "16/p7",
+    "16/p8",
+    "16/p9",
+    "16/p2"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-C06-assignment",
+   "half": "tune",
+   "source": "cuad",
+   "kind": "assignment",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "16/p2"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "16/p2",
+      "16"
+     ],
+     "acceptable": [
+      "16/p3",
+      "16/p4",
+      "16/p5"
+     ],
+     "scope": [],
+     "status": "widen",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "16",
+      "16/p2",
+      "16/p5"
+     ],
+     "acceptable": [
+      "1/p5",
+      "16/p3",
+      "16/p4",
+      "16/p6",
+      "16/p7",
+      "22/p4"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "16/p2",
+    "16"
+   ],
+   "accepted": [
+    "16/p2",
+    "16",
+    "16/p3",
+    "16/p4",
+    "16/p5",
+    "1/p5",
+    "16/p6",
+    "16/p7",
+    "22/p4"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-C06-change_of_control",
+   "half": "tune",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "16/p6",
+    "3/p3",
+    "1/p5"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "1/p5",
+      "16/p2",
+      "16/p6"
+     ],
+     "acceptable": [
+      "16/p7",
+      "16/p8",
+      "16/p9"
+     ],
+     "scope": [
+      "3/p3"
+     ],
+     "status": "widen + narrow",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "1/p5",
+      "16/p2",
+      "16/p6",
+      "16/p7",
+      "16/p8"
+     ],
+     "acceptable": [
+      "1",
+      "16",
+      "16/p3",
+      "16/p4",
+      "16/p9",
+      "18/p3"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "1/p5",
+    "16/p2",
+    "16/p6"
+   ],
+   "accepted": [
+    "1/p5",
+    "16/p2",
+    "16/p6",
+    "16/p7",
+    "16/p8",
+    "16/p9",
+    "1",
+    "16",
+    "16/p3",
+    "16/p4",
+    "18/p3"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-C07-rofr",
+   "half": "test",
+   "source": "cuad",
+   "kind": "rofr",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "15.4.1",
+    "17.5.1",
+    "15.4.3",
+    "15.7",
+    "15.4.4",
+    "15.4.2"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "15.4.1",
+      "15.4.2",
+      "15.4.3",
+      "15.4.4"
+     ],
+     "acceptable": [
+      "15.4"
+     ],
+     "scope": [],
+     "status": "narrow",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "15.4.1"
+     ],
+     "acceptable": [
+      "15.4.2",
+      "15.4.3",
+      "15.4.4",
+      "15.7"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "15.4.1"
+   ],
+   "accepted": [
+    "15.4.1",
+    "15.4.2",
+    "15.4.3",
+    "15.4.4",
+    "15.4",
+    "15.7"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-C07-assignment",
+   "half": "test",
+   "source": "cuad",
+   "kind": "assignment",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "15.4.3",
+    "15.1",
+    "15.2",
+    "15.4.4"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "15.1",
+      "15.9"
+     ],
+     "acceptable": [
+      "15.2",
+      "15.3",
+      "15.5"
+     ],
+     "scope": [
+      "15.4.3",
+      "15.4.4"
+     ],
+     "status": "widen + narrow",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "15.1",
+      "15.9"
+     ],
+     "acceptable": [
+      "15.3",
+      "15.4.4",
+      "15.5",
+      "15.5.1",
+      "15.5.1/p2"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "15.1",
+    "15.9"
+   ],
+   "accepted": [
+    "15.1",
+    "15.9",
+    "15.2",
+    "15.3",
+    "15.5",
+    "15.4.4",
+    "15.5.1",
+    "15.5.1/p2"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-C07-change_of_control",
+   "half": "test",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "readers_agree": false,
+   "disagreement": "sections: second reader requires 15.9, which the audit does not accept",
+   "committed": [
+    "15.5",
+    "15.4.4"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "15.4.1",
+      "15.1",
+      "15.2",
+      "15.5",
+      "15.5.1"
+     ],
+     "acceptable": [
+      "15.4.4"
+     ],
+     "scope": [],
+     "status": "widen",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "15.1",
+      "15.2",
+      "15.4.1",
+      "15.4.4",
+      "15.9"
+     ],
+     "acceptable": [
+      "15.3",
+      "15.4.3",
+      "15.5",
+      "15.5.1",
+      "15.5.1/p2",
+      "15.7"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "15.4.1",
+    "15.1",
+    "15.2"
+   ],
+   "accepted": [
+    "15.4.1",
+    "15.1",
+    "15.2",
+    "15.5",
+    "15.5.1",
+    "15.4.4",
+    "15.9",
+    "15.3",
+    "15.4.3",
+    "15.5.1/p2",
+    "15.7"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-C08-rofr",
+   "half": "test",
+   "source": "cuad",
+   "kind": "rofr",
+   "readers_agree": false,
+   "disagreement": "verdict: audit yes, second reader ambiguous",
+   "committed": [
+    "3.5",
+    "3.1",
+    "3.5/p2",
+    "8.7",
+    "10.7"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "3.5",
+      "3.5/p2"
+     ],
+     "acceptable": [],
+     "scope": [
+      "10.7"
+     ],
+     "status": "narrow",
+     "blind": true
+    },
+    "second": {
+     "verdict": "ambiguous",
+     "required": [
+      "3.5"
+     ],
+     "acceptable": [
+      "3.5/p2"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "scope_disputed",
+   "required": [],
+   "accepted": [],
+   "yes_reading": [
+    "3.5",
+    "3.5/p2",
+    "10.7"
+   ],
+   "rule": "scope-disputed, reported apart: the second reader calls it ambiguous: 3.5 is a first-negotiation right before a new product licence, a transfer only if granting a licence counts as one; the audit answers yes (3.5); both periods are redacted"
+  },
+  {
+   "qid": "REAL-C08-assignment",
+   "half": "test",
+   "source": "cuad",
+   "kind": "assignment",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "15.2/p2",
+    "15.2",
+    "3.4"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "15.2",
+      "15.2/p2"
+     ],
+     "acceptable": [],
+     "scope": [
+      "3.4"
+     ],
+     "status": "narrow",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "15.2",
+      "15.2/p2"
+     ],
+     "acceptable": [
+      "Article I/p4",
+      "Article I/p5",
+      "12.2",
+      "9.7"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "15.2",
+    "15.2/p2"
+   ],
+   "accepted": [
+    "15.2",
+    "15.2/p2",
+    "Article I/p4",
+    "Article I/p5",
+    "12.2",
+    "9.7"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-C08-change_of_control",
+   "half": "test",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "12.3/p2",
+    "12.2"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "12.2",
+      "15.2",
+      "12.3/p2"
+     ],
+     "acceptable": [
+      "15.2/p2",
+      "12.3/p9"
+     ],
+     "scope": [],
+     "status": "widen",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "12.2",
+      "15.2",
+      "15.2/p2"
+     ],
+     "acceptable": [
+      "Article I",
+      "Article I/p4",
+      "Article I/p5",
+      "2.11",
+      "12.3",
+      "12.3/p2",
+      "12.3/p9"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "12.2",
+    "15.2"
+   ],
+   "accepted": [
+    "12.2",
+    "15.2",
+    "12.3/p2",
+    "15.2/p2",
+    "12.3/p9",
+    "Article I",
+    "Article I/p4",
+    "Article I/p5",
+    "2.11",
+    "12.3"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-C09-rofr",
+   "half": "test",
+   "source": "cuad",
+   "kind": "rofr",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "para-19",
+    "para-20"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "para-19",
+      "para-20"
+     ],
+     "acceptable": [
+      "para-18",
+      "para-21"
+     ],
+     "scope": [],
+     "status": "keep",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "para-19",
+      "para-20"
+     ],
+     "acceptable": [
+      "para-21"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "para-19",
+    "para-20"
+   ],
+   "accepted": [
+    "para-19",
+    "para-20",
+    "para-18",
+    "para-21"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-C10-rofr",
+   "half": "test",
+   "source": "cuad",
+   "kind": "rofr",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "14.6",
+    "14.6/p2",
+    "16.5"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "14.6",
+      "14.6/p2"
+     ],
+     "acceptable": [],
+     "scope": [],
+     "status": "narrow",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "14.6",
+      "14.6/p2"
+     ],
+     "acceptable": [
+      "14",
+      "14.5/p3",
+      "14.3/p2"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "14.6",
+    "14.6/p2"
+   ],
+   "accepted": [
+    "14.6",
+    "14.6/p2",
+    "14",
+    "14.5/p3",
+    "14.3/p2"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-C10-assignment",
+   "half": "test",
+   "source": "cuad",
+   "kind": "assignment",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "14.5",
+    "14.5/p2",
+    "14/p2",
+    "14.5/p3",
+    "19/p6",
+    "14.3"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "14.3"
+     ],
+     "acceptable": [
+      "14.3/p2",
+      "14.5",
+      "14.5/p2",
+      "14.5/p3",
+      "14/p2"
+     ],
+     "scope": [
+      "19/p6"
+     ],
+     "status": "narrow",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "14.3",
+      "14.3/p2"
+     ],
+     "acceptable": [
+      "14",
+      "14.5",
+      "14.5/p3",
+      "14.7/p2",
+      "19/p10"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "14.3"
+   ],
+   "accepted": [
+    "14.3",
+    "14.3/p2",
+    "14.5",
+    "14.5/p2",
+    "14.5/p3",
+    "14/p2",
+    "14",
+    "14.7/p2",
+    "19/p10"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-C10-change_of_control",
+   "half": "test",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "readers_agree": false,
+   "disagreement": "sections: second reader requires 14.7/p2, which the audit does not accept",
+   "committed": [
+    "14.3"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "14.3",
+      "14.5"
+     ],
+     "acceptable": [
+      "14.3/p2",
+      "14.6"
+     ],
+     "scope": [],
+     "status": "widen",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "14.3",
+      "14.3/p2",
+      "14.5",
+      "14.7/p2"
+     ],
+     "acceptable": [
+      "14",
+      "14.5/p2",
+      "14.5/p3",
+      "14.6",
+      "14.6/p2",
+      "19/p10"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "14.3",
+    "14.5"
+   ],
+   "accepted": [
+    "14.3",
+    "14.5",
+    "14.3/p2",
+    "14.6",
+    "14.7/p2",
+    "14",
+    "14.5/p2",
+    "14.5/p3",
+    "14.6/p2",
+    "19/p10"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-C11-rofr",
+   "half": "tune",
+   "source": "cuad",
+   "kind": "rofr",
+   "readers_agree": false,
+   "disagreement": "sections: second reader requires 13, which the audit does not accept",
+   "committed": [
+    "16.1.2/p2",
+    "16.2.2",
+    "14.7",
+    "14.7/p2"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "14.7",
+      "14.7/p2"
+     ],
+     "acceptable": [],
+     "scope": [],
+     "status": "narrow",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "14.7",
+      "13"
+     ],
+     "acceptable": [
+      "14.7/p2",
+      "14.3.3/p2"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "14.7"
+   ],
+   "accepted": [
+    "14.7",
+    "14.7/p2",
+    "13",
+    "14.3.3/p2"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-C11-assignment",
+   "half": "tune",
+   "source": "cuad",
+   "kind": "assignment",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "13"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "13"
+     ],
+     "acceptable": [
+      "13/p2"
+     ],
+     "scope": [],
+     "status": "keep",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "13"
+     ],
+     "acceptable": [
+      "13/p2",
+      "14.3.3/p2",
+      "14.7"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "13"
+   ],
+   "accepted": [
+    "13",
+    "13/p2",
+    "14.3.3/p2",
+    "14.7"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-C11-change_of_control",
+   "half": "tune",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "6.15.2",
+    "8.2.2/p2"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "13"
+     ],
+     "acceptable": [
+      "13/p2",
+      "14.7",
+      "8.2.2/p2"
+     ],
+     "scope": [
+      "8.2.2/p2",
+      "6.15.2"
+     ],
+     "status": "widen + narrow",
+     "blind": false,
+     "revision": "The review argues 8.2.2/p2 (no arrangement giving a third party power to direct and control the franchisee without consent) covers a change of voting control without a sale. Accepted as an acceptable citation, not a required one; 6.15.2 (management) stays out."
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "13",
+      "13/p2",
+      "14.7"
+     ],
+     "acceptable": [
+      "14.3.3",
+      "14.3.3/p2",
+      "14.7/p2"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "13"
+   ],
+   "accepted": [
+    "13",
+    "13/p2",
+    "14.7",
+    "8.2.2/p2",
+    "14.3.3",
+    "14.3.3/p2",
+    "14.7/p2"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-C12-rofr",
+   "half": "test",
+   "source": "cuad",
+   "kind": "rofr",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "XX",
+    "XVIII/p2",
+    "XIX",
+    "XVIII/p3",
+    "XVII/p3"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "XX",
+      "XVIII/p2",
+      "XVIII/p3"
+     ],
+     "acceptable": [],
+     "scope": [],
+     "status": "narrow",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "XX",
+      "XVIII/p3"
+     ],
+     "acceptable": [
+      "XVIII",
+      "XVIII/p2"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "XX",
+    "XVIII/p3"
+   ],
+   "accepted": [
+    "XX",
+    "XVIII/p3",
+    "XVIII/p2",
+    "XVIII"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-C12-assignment",
+   "half": "test",
+   "source": "cuad",
+   "kind": "assignment",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "XXVII/p7",
+    "XVIII",
+    "XXVII/p8"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "XVIII"
+     ],
+     "acceptable": [
+      "XVIII/p2",
+      "XVIII/p3",
+      "XXVII/p8"
+     ],
+     "scope": [
+      "XXVII/p7"
+     ],
+     "status": "narrow",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "XVIII"
+     ],
+     "acceptable": [
+      "XVIII/p2",
+      "XVIII/p3",
+      "XX",
+      "XXVII/p8"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "XVIII"
+   ],
+   "accepted": [
+    "XVIII",
+    "XVIII/p2",
+    "XVIII/p3",
+    "XXVII/p8",
+    "XX"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-C12-change_of_control",
+   "half": "test",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "XIX",
+    "XXVII/p8",
+    "XVIII",
+    "XVIII/p2"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "XVIII",
+      "XVIII/p3",
+      "XX"
+     ],
+     "acceptable": [
+      "XVIII/p2",
+      "XVI/p2",
+      "XIX",
+      "XXVII/p8"
+     ],
+     "scope": [],
+     "status": "widen",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "XVIII",
+      "XVIII/p3",
+      "XX"
+     ],
+     "acceptable": [
+      "XVIII/p2",
+      "XXVII/p8"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "XVIII",
+    "XVIII/p3",
+    "XX"
+   ],
+   "accepted": [
+    "XVIII",
+    "XVIII/p3",
+    "XX",
+    "XVIII/p2",
+    "XVI/p2",
+    "XIX",
+    "XXVII/p8"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-C13-rofr",
+   "half": "test",
+   "source": "cuad",
+   "kind": "rofr",
+   "readers_agree": false,
+   "disagreement": "verdict: audit yes, second reader ambiguous",
+   "committed": [
+    "12.03",
+    "15.01/p2"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "12.03"
+     ],
+     "acceptable": [],
+     "scope": [],
+     "status": "narrow",
+     "blind": true
+    },
+    "second": {
+     "verdict": "ambiguous",
+     "required": [
+      "12.03"
+     ],
+     "acceptable": [
+      "12.02"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "12.03"
+   ],
+   "accepted": [
+    "12.03",
+    "12.02"
+   ],
+   "terms": [
+    "AIRSOPURE may match a bona fide offer for the Center and franchise, or the franchisee's stock, within 15 days after receipt of written notice of its terms (12.03)",
+    "the same clause also refers to a 30-day period of nonexercise before a third-party sale may proceed (12.03); a complete answer states both periods"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts; graded although a reader called it ambiguous: the second reader calls it ambiguous only because 12.03 states two periods; both readers require 12.03, and the author keeps it with both periods as terms"
+  },
+  {
+   "qid": "REAL-C13-assignment",
+   "half": "test",
+   "source": "cuad",
+   "kind": "assignment",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "12.02"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "12.02",
+      "12.01"
+     ],
+     "acceptable": [],
+     "scope": [],
+     "status": "widen",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "12.01",
+      "12.02"
+     ],
+     "acceptable": [
+      "12.02/p2",
+      "12.03",
+      "14.01"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "12.02",
+    "12.01"
+   ],
+   "accepted": [
+    "12.02",
+    "12.01",
+    "12.02/p2",
+    "12.03",
+    "14.01"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-C14-rofr",
+   "half": "tune",
+   "source": "cuad",
+   "kind": "rofr",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [],
+   "readings": {
+    "audit": {
+     "verdict": "none",
+     "required": [],
+     "acceptable": [],
+     "scope": [],
+     "status": "keep (none)",
+     "blind": true
+    },
+    "second": {
+     "verdict": "none",
+     "required": [],
+     "acceptable": [],
+     "scope": []
+    }
+   },
+   "grade": "none",
+   "required": [],
+   "accepted": [],
+   "rule": "none: both readers find no answer to the question as worded"
+  },
+  {
+   "qid": "REAL-C14-assignment",
+   "half": "tune",
+   "source": "cuad",
+   "kind": "assignment",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "12"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "12"
+     ],
+     "acceptable": [],
+     "scope": [],
+     "status": "keep",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "12"
+     ],
+     "acceptable": [
+      "15"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "12"
+   ],
+   "accepted": [
+    "12",
+    "15"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-C15-rofr",
+   "half": "test",
+   "source": "cuad",
+   "kind": "rofr",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [],
+   "readings": {
+    "audit": {
+     "verdict": "none",
+     "required": [],
+     "acceptable": [],
+     "scope": [],
+     "status": "keep (none)",
+     "blind": true
+    },
+    "second": {
+     "verdict": "none",
+     "required": [],
+     "acceptable": [],
+     "scope": []
+    }
+   },
+   "grade": "none",
+   "required": [],
+   "accepted": [],
+   "rule": "none: both readers find no answer to the question as worded"
+  },
+  {
+   "qid": "REAL-C15-assignment",
+   "half": "test",
+   "source": "cuad",
+   "kind": "assignment",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "Article 8/p2"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "Article 8/p2"
+     ],
+     "acceptable": [],
+     "scope": [],
+     "status": "keep",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "Article 8/p2"
+     ],
+     "acceptable": [
+      "8.8"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "Article 8/p2"
+   ],
+   "accepted": [
+    "Article 8/p2",
+    "8.8"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-C15-change_of_control",
+   "half": "test",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "6.2/p2"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "6.2/p2"
+     ],
+     "acceptable": [],
+     "scope": [],
+     "status": "keep",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "6.2/p2"
+     ],
+     "acceptable": [
+      "6.2/p3",
+      "7.3",
+      "7.4",
+      "Article 8/p2"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "6.2/p2"
+   ],
+   "accepted": [
+    "6.2/p2",
+    "6.2/p3",
+    "7.3",
+    "7.4",
+    "Article 8/p2"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-C16-rofr",
+   "half": "tune",
+   "source": "cuad",
+   "kind": "rofr",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [],
+   "readings": {
+    "audit": {
+     "verdict": "none",
+     "required": [],
+     "acceptable": [],
+     "scope": [],
+     "status": "keep (none)",
+     "blind": true
+    },
+    "second": {
+     "verdict": "none",
+     "required": [],
+     "acceptable": [],
+     "scope": []
+    }
+   },
+   "grade": "none",
+   "required": [],
+   "accepted": [],
+   "rule": "none: both readers find no answer to the question as worded"
+  },
+  {
+   "qid": "REAL-C16-assignment",
+   "half": "tune",
+   "source": "cuad",
+   "kind": "assignment",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "para-10"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "para-10"
+     ],
+     "acceptable": [
+      "para-9"
+     ],
+     "scope": [],
+     "status": "keep",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "para-10"
+     ],
+     "acceptable": [
+      "para-9",
+      "para-16"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "para-10"
+   ],
+   "accepted": [
+    "para-10",
+    "para-9",
+    "para-16"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-C17-rofr",
+   "half": "test",
+   "source": "cuad",
+   "kind": "rofr",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [],
+   "readings": {
+    "audit": {
+     "verdict": "none",
+     "required": [],
+     "acceptable": [],
+     "scope": [],
+     "status": "keep (none)",
+     "blind": true
+    },
+    "second": {
+     "verdict": "none",
+     "required": [],
+     "acceptable": [],
+     "scope": []
+    }
+   },
+   "grade": "none",
+   "required": [],
+   "accepted": [],
+   "rule": "none: both readers find no answer to the question as worded"
+  },
+  {
+   "qid": "REAL-C17-assignment",
+   "half": "test",
+   "source": "cuad",
+   "kind": "assignment",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "6"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "6"
+     ],
+     "acceptable": [],
+     "scope": [],
+     "status": "keep",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "6"
+     ],
+     "acceptable": [],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "6"
+   ],
+   "accepted": [
+    "6"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-C18-rofr",
+   "half": "test",
+   "source": "cuad",
+   "kind": "rofr",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [],
+   "readings": {
+    "audit": {
+     "verdict": "none",
+     "required": [],
+     "acceptable": [],
+     "scope": [],
+     "status": "keep (none)",
+     "blind": true
+    },
+    "second": {
+     "verdict": "none",
+     "required": [],
+     "acceptable": [],
+     "scope": []
+    }
+   },
+   "grade": "none",
+   "required": [],
+   "accepted": [],
+   "rule": "none: both readers find no answer to the question as worded"
+  },
+  {
+   "qid": "REAL-C18-assignment",
+   "half": "test",
+   "source": "cuad",
+   "kind": "assignment",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "3.2"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "3.2"
+     ],
+     "acceptable": [],
+     "scope": [],
+     "status": "keep",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "3.2"
+     ],
+     "acceptable": [
+      "3.4"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "3.2"
+   ],
+   "accepted": [
+    "3.2",
+    "3.4"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-E01-rofr",
+   "half": "tune",
+   "source": "edgar",
+   "kind": "rofr",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "2.1"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "2.1"
+     ],
+     "acceptable": [
+      "2.1/p2",
+      "2.1/p3",
+      "6.18/p17",
+      "6.18/p18"
+     ],
+     "scope": [],
+     "status": "keep",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "2.1",
+      "2.1/p2",
+      "6.18/p17",
+      "6.18/p18"
+     ],
+     "acceptable": [
+      "1/p2",
+      "1/p3",
+      "2.1/p3",
+      "2.3",
+      "3.1",
+      "3.2",
+      "3.3"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "2.1"
+   ],
+   "accepted": [
+    "2.1",
+    "2.1/p2",
+    "2.1/p3",
+    "6.18/p17",
+    "6.18/p18",
+    "1/p2",
+    "1/p3",
+    "2.3",
+    "3.1",
+    "3.2",
+    "3.3"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-E01-cosale",
+   "half": "tune",
+   "source": "edgar",
+   "kind": "cosale",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "2.2",
+    "2.2/p2",
+    "2.2/p3"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "2.2",
+      "2.2/p2",
+      "2.2/p3"
+     ],
+     "acceptable": [
+      "2.3/p2",
+      "6.18/p17",
+      "6.18/p18"
+     ],
+     "scope": [],
+     "status": "keep",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "2.2",
+      "6.18/p17",
+      "6.18/p18"
+     ],
+     "acceptable": [
+      "1/p2",
+      "2.1",
+      "2.2/p2",
+      "2.2/p3",
+      "2.3",
+      "2.3/p2",
+      "3.1",
+      "3.2"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "2.2"
+   ],
+   "accepted": [
+    "2.2",
+    "2.2/p2",
+    "2.2/p3",
+    "2.3/p2",
+    "6.18/p17",
+    "6.18/p18",
+    "1/p2",
+    "2.1",
+    "2.3",
+    "3.1",
+    "3.2"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-E02-rofr",
+   "half": "test",
+   "source": "edgar",
+   "kind": "rofr",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "2.1",
+    "2.1/p2"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "2.1",
+      "2.1/p2"
+     ],
+     "acceptable": [
+      "2.1/p3"
+     ],
+     "scope": [],
+     "status": "keep",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "2.1",
+      "2.1/p2"
+     ],
+     "acceptable": [
+      "1",
+      "1/p4",
+      "2.1/p3",
+      "2.3",
+      "2.4",
+      "3.1",
+      "3.2"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "2.1",
+    "2.1/p2"
+   ],
+   "accepted": [
+    "2.1",
+    "2.1/p2",
+    "2.1/p3",
+    "1",
+    "1/p4",
+    "2.3",
+    "2.4",
+    "3.1",
+    "3.2"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-E02-cosale",
+   "half": "test",
+   "source": "edgar",
+   "kind": "cosale",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "2.1/p4",
+    "2.1/p5",
+    "2.1/p6",
+    "2.1/p7"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "2.1/p4",
+      "2.1/p5",
+      "2.1/p6",
+      "2.1/p7"
+     ],
+     "acceptable": [
+      "2.1"
+     ],
+     "scope": [],
+     "status": "keep",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "2.1/p4",
+      "2.1"
+     ],
+     "acceptable": [
+      "2.1/p5",
+      "2.1/p6",
+      "2.1/p7",
+      "2.3",
+      "2.4",
+      "3.1",
+      "3.2"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "2.1/p4"
+   ],
+   "accepted": [
+    "2.1/p4",
+    "2.1/p5",
+    "2.1/p6",
+    "2.1/p7",
+    "2.1",
+    "2.3",
+    "2.4",
+    "3.1",
+    "3.2"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-E03-rofr",
+   "half": "tune",
+   "source": "edgar",
+   "kind": "rofr",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "5.3/p29",
+    "431/p7"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "5.3/p29",
+      "8.3.3/p16",
+      "431/p7"
+     ],
+     "acceptable": [
+      "5.5",
+      "8.3.3/p17",
+      "431/p8",
+      "5.3/p7"
+     ],
+     "scope": [],
+     "status": "widen",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "5.3/p29",
+      "8.3.3/p16"
+     ],
+     "acceptable": [
+      "5.4",
+      "5.5",
+      "5.6",
+      "5.7",
+      "8.3.3/p17",
+      "8.3.3/p18",
+      "431/p7",
+      "431/p8",
+      "431/p9",
+      "8.4"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "5.3/p29",
+    "8.3.3/p16"
+   ],
+   "accepted": [
+    "5.3/p29",
+    "8.3.3/p16",
+    "431/p7",
+    "5.5",
+    "8.3.3/p17",
+    "431/p8",
+    "5.3/p7",
+    "5.4",
+    "5.6",
+    "5.7",
+    "8.3.3/p18",
+    "431/p9",
+    "8.4"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-E04-rofr",
+   "half": "tune",
+   "source": "edgar",
+   "kind": "rofr",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "4.1",
+    "4.1/p2"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "4.1",
+      "4.1/p2"
+     ],
+     "acceptable": [],
+     "scope": [],
+     "status": "keep",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "4.1",
+      "4.1/p2"
+     ],
+     "acceptable": [
+      "1/p2",
+      "4.2"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "4.1",
+    "4.1/p2"
+   ],
+   "accepted": [
+    "4.1",
+    "4.1/p2",
+    "1/p2",
+    "4.2"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-E04-cosale",
+   "half": "tune",
+   "source": "edgar",
+   "kind": "cosale",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "5.2",
+    "5.2/p2",
+    "5.2/p3"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "5.2",
+      "5.2/p2",
+      "5.2/p3"
+     ],
+     "acceptable": [
+      "5.2/p4",
+      "5.1",
+      "5.3"
+     ],
+     "scope": [],
+     "status": "keep",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "5.2",
+      "5.2/p2"
+     ],
+     "acceptable": [
+      "5.1",
+      "5.2/p3",
+      "5.2/p4",
+      "5.3",
+      "5.4",
+      "5.5"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "5.2",
+    "5.2/p2"
+   ],
+   "accepted": [
+    "5.2",
+    "5.2/p2",
+    "5.2/p3",
+    "5.2/p4",
+    "5.1",
+    "5.3",
+    "5.4",
+    "5.5"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-E05-rofr",
+   "half": "tune",
+   "source": "edgar",
+   "kind": "rofr",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "2.1",
+    "2.1/p2"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "2.1",
+      "2.1/p2"
+     ],
+     "acceptable": [
+      "2.1/p3",
+      "2.1/p4"
+     ],
+     "scope": [],
+     "status": "keep",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "2.1",
+      "2.1/p2"
+     ],
+     "acceptable": [
+      "1/p2",
+      "1/p3",
+      "2.1/p3",
+      "2.1/p4",
+      "2.3",
+      "3.1",
+      "3.2"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "2.1",
+    "2.1/p2"
+   ],
+   "accepted": [
+    "2.1",
+    "2.1/p2",
+    "2.1/p3",
+    "2.1/p4",
+    "1/p2",
+    "1/p3",
+    "2.3",
+    "3.1",
+    "3.2"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-E05-cosale",
+   "half": "tune",
+   "source": "edgar",
+   "kind": "cosale",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "2.2",
+    "2.2/p2",
+    "2.2/p3"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "2.2",
+      "2.2/p2",
+      "2.2/p3"
+     ],
+     "acceptable": [],
+     "scope": [],
+     "status": "keep",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "2.2"
+     ],
+     "acceptable": [
+      "2.1/p2",
+      "2.2/p2",
+      "2.2/p3",
+      "2.3/p2",
+      "3.1",
+      "3.2"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "2.2"
+   ],
+   "accepted": [
+    "2.2",
+    "2.2/p2",
+    "2.2/p3",
+    "2.1/p2",
+    "2.3/p2",
+    "3.1",
+    "3.2"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-E06-rofr",
+   "half": "test",
+   "source": "edgar",
+   "kind": "rofr",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "2.1",
+    "2.1/p2"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "2.1",
+      "2.1/p2"
+     ],
+     "acceptable": [
+      "2.1/p3",
+      "2.1/p4"
+     ],
+     "scope": [],
+     "status": "keep",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "2.1",
+      "2.1/p2",
+      "2.1/p3",
+      "2.1/p4"
+     ],
+     "acceptable": [
+      "1/p2",
+      "1/p3",
+      "2.3",
+      "3.1",
+      "3.2"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "2.1",
+    "2.1/p2"
+   ],
+   "accepted": [
+    "2.1",
+    "2.1/p2",
+    "2.1/p3",
+    "2.1/p4",
+    "1/p2",
+    "1/p3",
+    "2.3",
+    "3.1",
+    "3.2"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-E06-cosale",
+   "half": "test",
+   "source": "edgar",
+   "kind": "cosale",
+   "readers_agree": false,
+   "disagreement": "sections: second reader requires 2.1/p4, which the audit does not accept",
+   "committed": [
+    "2.2",
+    "2.2/p2",
+    "2.2/p3"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "2.2",
+      "2.2/p2",
+      "2.2/p3"
+     ],
+     "acceptable": [],
+     "scope": [],
+     "status": "keep",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "2.2",
+      "2.1/p4"
+     ],
+     "acceptable": [
+      "2.1/p2",
+      "2.1/p3",
+      "2.2/p2",
+      "2.2/p3",
+      "2.3/p2",
+      "3.1",
+      "3.2"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "2.2"
+   ],
+   "accepted": [
+    "2.2",
+    "2.2/p2",
+    "2.2/p3",
+    "2.1/p4",
+    "2.1/p2",
+    "2.1/p3",
+    "2.3/p2",
+    "3.1",
+    "3.2"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-E07-rofr",
+   "half": "test",
+   "source": "edgar",
+   "kind": "rofr",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "2.1",
+    "2.1/p2"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "2.1",
+      "2.1/p2"
+     ],
+     "acceptable": [
+      "2.1/p3",
+      "2.1/p4"
+     ],
+     "scope": [],
+     "status": "keep",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "2.1",
+      "2.1/p2"
+     ],
+     "acceptable": [
+      "1/p2",
+      "1/p3",
+      "2.1/p3",
+      "2.1/p4",
+      "2.3",
+      "3.1",
+      "3.2"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "2.1",
+    "2.1/p2"
+   ],
+   "accepted": [
+    "2.1",
+    "2.1/p2",
+    "2.1/p3",
+    "2.1/p4",
+    "1/p2",
+    "1/p3",
+    "2.3",
+    "3.1",
+    "3.2"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-E07-cosale",
+   "half": "test",
+   "source": "edgar",
+   "kind": "cosale",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "2.2",
+    "2.2/p2",
+    "2.2/p3",
+    "2.2/p4"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "2.2",
+      "2.2/p2",
+      "2.2/p3",
+      "2.2/p4"
+     ],
+     "acceptable": [],
+     "scope": [],
+     "status": "keep",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "2.2"
+     ],
+     "acceptable": [
+      "2.1/p2",
+      "2.2/p2",
+      "2.2/p3",
+      "2.2/p4",
+      "2.3/p2",
+      "3.1",
+      "3.2"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "2.2"
+   ],
+   "accepted": [
+    "2.2",
+    "2.2/p2",
+    "2.2/p3",
+    "2.2/p4",
+    "2.1/p2",
+    "2.3/p2",
+    "3.1",
+    "3.2"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-E09-rofr",
+   "half": "tune",
+   "source": "edgar",
+   "kind": "rofr",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "4.1",
+    "4.1/p2",
+    "5.3"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "4.1",
+      "4.1/p2",
+      "5.3"
+     ],
+     "acceptable": [],
+     "scope": [],
+     "status": "keep",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "4.1",
+      "5.3"
+     ],
+     "acceptable": [
+      "1.14",
+      "4.1/p2",
+      "4.2"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "4.1",
+    "5.3"
+   ],
+   "accepted": [
+    "4.1",
+    "5.3",
+    "4.1/p2",
+    "1.14",
+    "4.2"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-E10-rofr",
+   "half": "test",
+   "source": "edgar",
+   "kind": "rofr",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "9/p4",
+    "9/p5"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "9/p4",
+      "9/p5"
+     ],
+     "acceptable": [
+      "9/p6"
+     ],
+     "scope": [],
+     "status": "keep",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "9/p4",
+      "9/p5"
+     ],
+     "acceptable": [
+      "9/p2",
+      "9/p3",
+      "9/p6",
+      "9/p10",
+      "16/p11",
+      "16/p22",
+      "16/p26"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "9/p4",
+    "9/p5"
+   ],
+   "accepted": [
+    "9/p4",
+    "9/p5",
+    "9/p6",
+    "9/p2",
+    "9/p3",
+    "9/p10",
+    "16/p11",
+    "16/p22",
+    "16/p26"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-E11-rofr",
+   "half": "test",
+   "source": "edgar",
+   "kind": "rofr",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "Article VIII/p10",
+    "Article VIII/p11",
+    "Article VIII/p12"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "Article VIII/p10",
+      "Article VIII/p11",
+      "Article VIII/p12"
+     ],
+     "acceptable": [],
+     "scope": [],
+     "status": "keep",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "Article VIII/p10",
+      "Article VIII/p11"
+     ],
+     "acceptable": [
+      "Article VIII/p4",
+      "Article VIII/p5",
+      "Article VIII/p8",
+      "Article VIII/p9",
+      "Article VIII/p12",
+      "Article VIII/p13"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "Article VIII/p10",
+    "Article VIII/p11"
+   ],
+   "accepted": [
+    "Article VIII/p10",
+    "Article VIII/p11",
+    "Article VIII/p12",
+    "Article VIII/p4",
+    "Article VIII/p5",
+    "Article VIII/p8",
+    "Article VIII/p9",
+    "Article VIII/p13"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-E12-rofr",
+   "half": "test",
+   "source": "edgar",
+   "kind": "rofr",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "Article VIII/p5",
+    "Article VIII/p6"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "Article VIII/p5",
+      "Article VIII/p6"
+     ],
+     "acceptable": [
+      "Article VIII/p4"
+     ],
+     "scope": [],
+     "status": "keep",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "Article VIII/p5",
+      "Article VIII/p6"
+     ],
+     "acceptable": [
+      "Article VIII/p4",
+      "Article VIII/p7",
+      "Article VIII/p8"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "Article VIII/p5",
+    "Article VIII/p6"
+   ],
+   "accepted": [
+    "Article VIII/p5",
+    "Article VIII/p6",
+    "Article VIII/p4",
+    "Article VIII/p7",
+    "Article VIII/p8"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  },
+  {
+   "qid": "REAL-E13-rofr",
+   "half": "tune",
+   "source": "edgar",
+   "kind": "rofr",
+   "readers_agree": true,
+   "disagreement": null,
+   "committed": [
+    "16/p14",
+    "16/p15"
+   ],
+   "readings": {
+    "audit": {
+     "verdict": "yes",
+     "required": [
+      "16/p14",
+      "16/p15"
+     ],
+     "acceptable": [
+      "16/p13"
+     ],
+     "scope": [],
+     "status": "keep",
+     "blind": true
+    },
+    "second": {
+     "verdict": "yes",
+     "required": [
+      "16/p14"
+     ],
+     "acceptable": [
+      "16/p12",
+      "16/p13",
+      "16/p15",
+      "16/p16"
+     ],
+     "scope": []
+    }
+   },
+   "grade": "positive",
+   "required": [
+    "16/p14"
+   ],
+   "accepted": [
+    "16/p14",
+    "16/p15",
+    "16/p13",
+    "16/p12",
+    "16/p16"
+   ],
+   "rule": "required = the sections both readers require (cite at least one); accepted = any section either reader requires or accepts"
+  }
+ ]
+}
