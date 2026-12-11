@@ -36,6 +36,7 @@ import { renderHits, type ClauseHit } from "../../src/prototypes/proto-b/clause-
 import { REPO_ROOT } from "../../src/world/load-node.js";
 import type { IssuerPolicy } from "../../src/world/types.js";
 import { parseArgs } from "../lib/common.js";
+import { reserveShared } from "../lib/spend-ledger.js";
 import { apiKeyFromEnvFile } from "../lib/env-file.js";
 import { REALISM_REPO_DIR, realismDir } from "../realism/lib.js";
 import type { Question } from "../realism/build-real-rules.js";
@@ -174,6 +175,8 @@ pairs.sort((a, b) => a.tier - b.tier || a.q.qid.localeCompare(b.q.qid) || passin
 const chars = (issuer: string, ss: string[]) => hitsOf(issuer, ss).reduce((a, h) => a + h.text.length, 0);
 const done: Record<string, unknown>[] = [];
 let stoppedAt: string | null = null;
+const startSpend = ledgerSpend(gdir);
+const shared = await reserveShared("graph-cite-r2", cap - startSpend, flags["monthly-cap-usd"]);
 for (const p of pairs) {
   const need = worstCase(chars(p.q.issuer_id, p.v)) + worstCase(chars(p.q.issuer_id, p.c));
   if (ledgerSpend(gdir) + need > cap) { stoppedAt = `${p.variant} ${p.q.qid} (tier ${p.tier})`; break; }
@@ -191,6 +194,7 @@ for (const p of pairs) {
   console.log(`${p.variant.padEnd(12)} ${p.q.qid.padEnd(30)} tier ${p.tier}  variant ${variantArm.outcome.padEnd(18)} control ${controlArm.outcome.padEnd(18)} round spend $${ledgerSpend(gdir).toFixed(4)}`);
 }
 await retriever.close();
+await shared.settle(ledgerSpend(gdir) - startSpend);
 const tally = (variant: string, arm: "variant_arm" | "control_arm") => {
   const rs = done.filter((d) => d.variant === variant).map((d) => ({ positive: d.positive as boolean, ...(d[arm] as { outcome: string; false_citations: number; citations: number }) }));
   return { questions: rs.length, positives: rs.filter((r) => r.positive).length, found_and_cited: rs.filter((r) => r.outcome === "found_and_cited").length, negatives: rs.filter((r) => !r.positive).length, correct_none: rs.filter((r) => r.outcome === "correct_none").length, false_citations: rs.reduce((a, r) => a + r.false_citations, 0), citations: rs.reduce((a, r) => a + r.citations, 0) };

@@ -13,7 +13,8 @@ import { quoteProblems } from "../../src/findings/evidence.js";
 import { apiKeyFromEnvFile } from "../lib/env-file.js";
 import type { Fixture, StatementType } from "./fixture.js";
 import { norm, Sources, type Edge } from "./lib.js";
-import { CapReached, guard, ledgerSpend, record } from "./spend.js";
+import { CapReached, ROUND_CAP_USD, guard, ledgerSpend, record } from "./spend.js";
+import { reserveShared } from "../lib/spend-ledger.js";
 
 export const EDGE_MODEL = "claude-haiku-5-5";
 const MAX_TOKENS = 8_000;
@@ -51,6 +52,8 @@ const records = [
   ...fx.cases.filter((c) => !c.party_text.includes("affiliation: none")).map((c) => c.party_id),
 ];
 const client = new Anthropic({ apiKey });
+const startSpend = ledgerSpend(dir);
+const shared = await reserveShared("graph3-edges", ROUND_CAP_USD - startSpend);
 const kept: Edge[] = [];
 const raw: unknown[] = [];
 const drops = { quote: 0, unresolved: 0, kind: 0, record: 0 };
@@ -82,9 +85,10 @@ try {
     console.log(`batch ${i / BATCH + 1}: ${edges.length} proposed; kept so far ${kept.length}; round spend $${ledgerSpend(dir).toFixed(4)}`);
   }
 } catch (e) {
-  if (e instanceof CapReached) { console.error(`stopped: ${e.message}`); process.exit(3); }
+  if (e instanceof CapReached) { console.error(`stopped: ${e.message}`); await shared.settle(ledgerSpend(dir) - startSpend); process.exit(3); }
   throw e;
 }
+await shared.settle(ledgerSpend(dir) - startSpend);
 writeFileSync(join(dir, "llm-edges-raw.json"), `${JSON.stringify(raw, null, 1)}\n`);
 writeFileSync(join(dir, "llm-edges.json"), `${JSON.stringify({ schema: "clarity-graph-r3-llm-edges/v1", model: EDGE_MODEL, records: records.length, calls, proposed, kept: kept.length, drops, edges: kept }, null, 2)}\n`);
 console.log(JSON.stringify({ records: records.length, calls, proposed, kept: kept.length, drops, spend: ledgerSpend(dir) }));

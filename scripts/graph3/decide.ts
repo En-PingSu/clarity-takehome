@@ -14,7 +14,8 @@ import { parseArgs } from "../lib/common.js";
 import { apiKeyFromEnvFile } from "../lib/env-file.js";
 import type { Fixture } from "./fixture.js";
 import { renderContext, Retrievers, Sources, type Edge, type Variant } from "./lib.js";
-import { CapReached, guard, ledgerSpend, record } from "./spend.js";
+import { CapReached, ROUND_CAP_USD, guard, ledgerSpend, record } from "./spend.js";
+import { reserveShared } from "../lib/spend-ledger.js";
 
 export const MAX_TOKENS = 6_000;
 export const SYSTEM = `You support Clarity's Transaction Services team, which runs pre-IPO secondary trades. You decide ONE check on ONE deal, as of 2026-11-30 09:00 America/Vancouver: does the transfer break (a) the issuer's prohibited-transferee clause, section 6.2 of its Transfer Policy, or (b) the firm's restricted-party rule, FIRM-KYC 3.1?
@@ -56,6 +57,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const done = new Set(existsSync(out) ? readFileSync(out, "utf8").split("\n").filter(Boolean).map((l) => { const x = JSON.parse(l); return `${x.case_id}|${x.arm}`; }) : []);
   const cases = fx.cases.filter((c) => c.split === split).slice(0, limit);
   const client = new Anthropic({ apiKey });
+  const startSpend = ledgerSpend(dir);
+  const shared = await reserveShared("graph3-decide", ROUND_CAP_USD - startSpend, flags["monthly-cap-usd"]);
   try {
     // Arms alternate within each case so a stop at the cap leaves pairs, not one arm's half.
     for (const c of cases) for (const arm of arms) {
@@ -80,7 +83,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       console.log(`${c.case_id} ${c.kind} ${arm}: ${(decision as { verdict?: string } | null)?.verdict ?? "no decision"} ($${usd.toFixed(4)}, ${Math.round(ms)} ms); round $${ledgerSpend(dir).toFixed(4)}`);
     }
   } catch (e) {
-    if (e instanceof CapReached) { console.error(`stopped at the cap: ${e.message}`); process.exit(3); }
+    if (e instanceof CapReached) { console.error(`stopped at the cap: ${e.message}`); await shared.settle(ledgerSpend(dir) - startSpend); process.exit(3); }
     throw e;
   }
+  await shared.settle(ledgerSpend(dir) - startSpend);
 }

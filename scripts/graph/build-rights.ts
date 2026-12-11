@@ -25,6 +25,7 @@ import { costUsd, normalizeUsage } from "../../src/obs/pricing.js";
 import { REPO_ROOT } from "../../src/world/load-node.js";
 import type { IssuerPolicy } from "../../src/world/types.js";
 import { parseArgs } from "../lib/common.js";
+import { reserveShared } from "../lib/spend-ledger.js";
 import { apiKeyFromEnvFile } from "../lib/env-file.js";
 import { realismDir } from "../realism/lib.js";
 
@@ -115,11 +116,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   let proposed = 0;
   let calls = 0;
   let spent = 0;
+  const shared = await reserveShared("graph-rights", cap - ledgerSpend(dir), flags["monthly-cap-usd"]);
   for (const p of policies) {
     for (const batch of batches(p)) {
       const user = `Agreement: ${p.title} (${p.doc_id}).\n\n${batch.map((s) => `[section ${s.section}]\n${s.text}`).join("\n\n")}`;
       const before = ledgerSpend(dir);
-      if (before + worstCase(user.length) > cap) { console.error(`stopping before ${p.issuer_id}: round spend $${before.toFixed(4)} + a worst-case call would pass --max-total-usd ${cap}`); process.exit(3); }
+      if (before + worstCase(user.length) > cap) { console.error(`stopping before ${p.issuer_id}: round spend $${before.toFixed(4)} + a worst-case call would pass --max-total-usd ${cap}`); await shared.settle(spent); process.exit(3); }
       let msg: Anthropic.Message | null = null;
       for (let attempt = 1; !msg; attempt++) {
         try {
@@ -153,6 +155,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   // De-duplicate (same section, kind, name), keeping the first quote.
   const seen = new Set<string>();
   const edges = kept.filter((e) => { const k = `${e.doc_id}|${e.section}|${e.kind}|${e.name}`; return seen.has(k) ? false : (seen.add(k), true); });
+  await shared.settle(spent);
   const partial = typeof flags.only === "string";
   const edgesFile = rightsEdgesFile(partial);
   writeFileSync(join(dir, edgesFile), `${JSON.stringify({ run_id: runId, model: RIGHTS_MODEL, prompt_version: RIGHTS_PROMPT_VERSION, edges }, null, 1)}\n`);

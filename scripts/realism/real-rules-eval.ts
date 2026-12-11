@@ -33,6 +33,7 @@ import { REPO_ROOT } from "../../src/world/load-node.js";
 import type { IssuerPolicy, WorldData } from "../../src/world/types.js";
 import { World, normalizeText } from "../../src/world/world.js";
 import { parseArgs } from "../lib/common.js";
+import { reserveShared } from "../lib/spend-ledger.js";
 import { apiKeyFromEnvFile } from "../lib/env-file.js";
 import { REALISM_REPO_DIR, realismDir } from "./lib.js";
 import { quoteProblems } from "../../src/findings/evidence.js";
@@ -165,6 +166,7 @@ if (flags.cite) {
   const ledger = join(realismDir(), "ledger.jsonl");
   const runId = `rr-${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}`;
   let spent = 0;
+  const shared = await reserveShared("realism-cite", maxUsd, flags["monthly-cap-usd"]);
   // --resume <partial results file>: keep the questions already answered (their cost is already in the ledger).
   const results: Record<string, unknown>[] = typeof flags.resume === "string" ? JSON.parse(readFileSync(flags.resume, "utf8")) : [];
   const done = new Set(results.map((r) => r.qid));
@@ -256,6 +258,7 @@ if (flags.cite) {
     console.log(`${q.qid.padEnd(28)} ${r.outcome.padEnd(18)} cites ${r.citations} (faithful ${r.faithful}, on-label ${r.correct}, off-label ${r.off_label}, false ${r.false_citations}) turns ${turns} searches ${searches}  $${spent.toFixed(4)}`);
   }
   const allCost = readFileSync(ledger, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)).filter((l) => results.some((r) => r.qid === l.qid)).reduce((a, l) => a + Number(l.cost_usd), 0);
+  await shared.settle(spent);
   const out = { schema: "clarity-realism-real-rules-results/v1", run_id: runId, stage, half, git_sha: gitSha(), resumed_from: typeof flags.resume === "string" ? flags.resume.replace(/^.*\//, "") : null, model: B_MODEL, effort: "medium", prompt_version: CITE_PROMPT_VERSION, cost_usd_this_invocation: Math.round(spent * 1e4) / 1e4, cost_usd_all_attempts_of_these_questions: Math.round(allCost * 1e4) / 1e4, retrieval: retrievalRows, retrieval_detail: ret, citation: results };
   writeFileSync(join(dir, `results-${runId}.json`), `${JSON.stringify(out, null, 2)}\n`);
   // --tag <name>: a diagnostic run, kept outside the repo; the committed results stay the full run's.

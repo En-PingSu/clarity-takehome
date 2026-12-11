@@ -63,3 +63,26 @@ export async function openScriptLedger(capUsd: number): Promise<ScriptLedger> {
     close: () => proxy.dispose(),
   };
 }
+
+/**
+ * For a script that keeps its own round ledger and cap (the graph and realism experiments): reserve
+ * the most this invocation can spend (its round's remaining headroom) in the shared ledger before the
+ * first model call, and settle at what it spent when it ends. The local D1 is opened only for those
+ * two writes, so a long run does not hold it. A run that dies before settling leaves its reservation
+ * counted: the month's total is overstated, never understated.
+ */
+export async function reserveShared(label: string, usd: number, capFlag?: string | true): Promise<{ settle(actualUsd: number): Promise<void> }> {
+  const opened = await openScriptLedger(scriptCapUsd(capFlag));
+  const r = await opened.reserve(label, Math.max(0, usd));
+  await opened.close();
+  return {
+    async settle(actualUsd) {
+      try {
+        const again = await openScriptLedger(Infinity);
+        try { await again.settle(r, actualUsd); } finally { await again.close(); }
+      } catch (e) {
+        console.error(`spend ledger settlement failed; the reservation of $${r.parts.run} stays counted: ${(e as Error).message}`);
+      }
+    },
+  };
+}
