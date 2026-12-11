@@ -565,6 +565,18 @@ Every draw answers all 5 "none" questions correctly under both keys.
 
 Reproduce: `npx tsx scripts/realism/build-settled-key.ts --check`, then `npx tsx scripts/realism/settled-key-rescore.ts`. The key was built with `npx tsx scripts/realism/build-settled-key.ts --audit <the audit's corrected-labels.json> --second <the second reader's labels.json>`.
 
+## The needs-a-person round (2026-12-11)
+
+The citation test now has a third answer, behind an option: the deployed agent's needs_human disposition. The model may call `needs_person`, with a reason and the sections it considered, instead of guessing (`--arms NP` in `scripts/realism/miss-analysis-cite.ts`). It is graded on the settled key: correct on the 5 scope-disputed questions, and an escalation, never a pass, on the 58 graded ones. Pre-registration: `needs-person-prereg.md`. Results: `needs-person.md`.
+
+Over 5 draws of the 63 questions:
+- 260 of 265 strict on the positives, against 158 of 159 for C0's three recorded draws.
+- 25 of 25 on the "none" questions.
+- An escalation rate of 1.4% (4 of 290; 0 or 1 a draw).
+- 6 of 25 handoffs on the disputed questions: C08 ROFR 5 of 5, C02 ROFR 1 of 5.
+
+The pre-registered reading is "mixed". The third answer costs little on settled questions, and every handoff names a real scope question. Three of the four escalations are on E04 ROFR, where the model asks whether an issuance is a "sale or transfer". That is the same question the settled key reports apart on C02, so the key is uneven there. B and both keys are unchanged.
+
 ## Known limitations of the report scripts
 
 These are edge cases in `retrieval-round-report.ts`, `miss-analysis-report.ts` and the shared scoring rule (`scripts/realism/retrieval-round-lib.ts`) that are documented, not fixed. None affects a published number. The saved runs contain none of the ledger or run-file cases: no P2 probe judgement of a question was logged twice, no question's citation calls come from two separate passes (the six smoke-run records fall outside each record's window), and the miss analysis's main run did not stop. The saved records do not keep the raw citations field, so the first case cannot be checked from them; such an answer cites nothing in any case. Fix these before the scripts are reused on new runs.
