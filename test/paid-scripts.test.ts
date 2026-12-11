@@ -13,6 +13,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
+import { PRICES } from "../src/obs/pricing.js";
 import { REPO_ROOT } from "../src/world/load-node.js";
 
 const PRELOAD = join(REPO_ROOT, "test/fixtures/paid-script/preload.mjs");
@@ -98,16 +99,20 @@ describe("paid scripts with a gateway 502 on every call", () => {
   it("scripts/memo/build-reflections.ts sends each call that gets a 502 once, never retrying it", () => {
     const dir = mkdtempSync(join(tmpdir(), "paid-memo-"));
     // One issuer: its first two steps (direct and indirect) are sent together, so two requests means neither was retried.
-    const r = runScript(dir, "scripts/memo/build-reflections.ts", ["--max-usd", "0.4", "--issuers", "ISS-01", "--raw-dir", dir]);
+    // The second reply is held back, so that call is still in flight when the first 502 stops the build.
+    const r = runScript(dir, "scripts/memo/build-reflections.ts", ["--max-usd", "0.4", "--issuers", "ISS-01", "--raw-dir", dir], { FAKE_ANTHROPIC: "502-first-slow" });
     expect(r.status).not.toBe(0);
     expect(r.stderr).toMatch(/502/);
     expect(r.requests).toBe(2);
-    // The build settles its $0.40 reservation at known plus unknown spend: both calls may have been
-    // billed, so their estimates stay counted (a build that dropped them would settle at $0).
+    // The build settles its $0.40 reservation keeping both calls' estimates: either may have been
+    // billed, including the one still in flight when the first 502 stopped the build. Each estimate is
+    // at least a full max_tokens (16,000) answer at the published Haiku 5.5 output price, so a build
+    // that dropped one of them (or both, settling at $0) keeps less than two of those.
     const rows = sharedRows(dir);
     expect(rows).toMatchObject([{ source: "script", kind: "reserve", cost_micro: 400_000 }, { source: "script", kind: "settle" }]);
     const kept = rows.reduce((a, r) => a + r.cost_micro, 0);
-    expect(kept).toBeGreaterThan(0);
+    const fullAnswerMicro = 16_000 * PRICES["claude-haiku-5-5"].output;
+    expect(kept).toBeGreaterThanOrEqual(2 * fullAnswerMicro);
     expect(kept).toBeLessThan(400_000);
   }, 90_000);
 });

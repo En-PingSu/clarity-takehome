@@ -225,7 +225,7 @@ else if (only) {
 if (rawDir) writeFileSync(join(rawDir, `summary-${only ? "partial" : "full"}.json`), JSON.stringify({ ...out, failures: failuresOut }, null, 1));
 kept = reflections.length;
 } finally {
-  await ledger.settle(reservation, spend.usd + spend.unknown);
+  await ledger.settle(reservation, spend.usd + spend.unknown + spend.reserved);
   await ledger.close();
   console.log(`${kept === null ? "build stopped" : `${kept} reflections`}; ${spend.calls} calls; $${spend.usd.toFixed(4)}; ${Math.round((Date.now() - started) / 1000)} s`);
 }
