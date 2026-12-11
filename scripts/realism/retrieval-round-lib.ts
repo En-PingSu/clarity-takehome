@@ -45,6 +45,19 @@ export function guard(model: string, inputChars: number, maxTokens: number, cach
   const worst = worstCase(model, inputChars, maxTokens, cacheWrite);
   if (spent + worst > ROUND_CAP_USD) throw new CapReached(`round spend $${spent.toFixed(4)} + worst case $${worst.toFixed(4)} would pass the $${ROUND_CAP_USD} cap`);
 }
+/**
+ * Reserves the round's remaining headroom (ROUND_CAP_USD less the round ledger) in the shared spend
+ * ledger (scripts/lib/spend-ledger.ts) before the first model call, as the other realism and graph
+ * scripts do; settle() records what this invocation added to the round ledger. A refusal or an
+ * unreadable shared ledger stops the script before any call. The archived records predate the shared
+ * ledger and were produced without it.
+ */
+export async function reserveRound(label: string, capFlag?: string | true): Promise<{ settle(): Promise<void> }> {
+  const { reserveShared } = await import("../lib/spend-ledger.js");
+  const start = ledgerSpend();
+  const shared = await reserveShared(label, ROUND_CAP_USD - start, capFlag);
+  return { settle: () => shared.settle(ledgerSpend() - start) };
+}
 export function record(entry: { step: string; model: string; usage: ApiUsage; ms: number; [k: string]: unknown }): number {
   const cost = costUsd(entry.model, normalizeUsage(entry.usage));
   if (!Number.isFinite(cost)) throw new Error(`cost of a ${entry.model} call is ${cost}`);

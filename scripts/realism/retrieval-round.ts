@@ -21,7 +21,7 @@ import { apiKeyFromEnvFile } from "../lib/env-file.js";
 import type { Question } from "./build-real-rules.js";
 import { realismDir } from "./lib.js";
 import { order as pointwiseOrder, setClient as setPointwiseClient } from "./retrieval-round-pointwise-lib.js";
-import { CapReached, OUT_DIR, ROUND_CAP_USD, Reranker, guard, ledgerSpend, loadCorpus, record, wholePolicyHits } from "./retrieval-round-lib.js";
+import { CapReached, OUT_DIR, ROUND_CAP_USD, Reranker, guard, ledgerSpend, loadCorpus, record, reserveRound, wholePolicyHits } from "./retrieval-round-lib.js";
 
 const { flags } = parseArgs();
 const apiKey = apiKeyFromEnvFile(process.env.CLARITY_ENV_FILE);
@@ -220,6 +220,7 @@ const done = new Set(results.map((r) => `${r.qid}/${r.arm}`));
 const startSpend = ledgerSpend();
 let stoppedBefore: string | null = null;
 console.log(`round spend before: $${startSpend.toFixed(4)} of $${ROUND_CAP_USD}; ${questions.length} questions x ${ARMS.join(",")}`);
+const shared = await reserveRound("retrieval-round-cite", flags["monthly-cap-usd"]);
 outer: for (const [i, q] of questions.entries()) {
   const order = ARMS.map((_, j) => ARMS[(i + j) % ARMS.length]);
   for (const arm of order) {
@@ -231,10 +232,12 @@ outer: for (const [i, q] of questions.entries()) {
       console.log(`${q.qid.padEnd(28)} ${arm} ${String(r.outcome).padEnd(18)} strict ${r.strict_found ? "Y" : "-"} cites ${r.citations} (on ${r.correct}, off ${r.off_label}, false ${r.false_citations}) turns ${r.turns} ${r.ms} ms $${Number(r.usd).toFixed(4)}  round $${ledgerSpend().toFixed(4)}`);
     } catch (e) {
       if (e instanceof CapReached) { stoppedBefore = `${q.qid}/${arm}`; console.error(`stopped at the cap before ${stoppedBefore}: ${e.message}`); break outer; }
+      await shared.settle();
       throw e;
     }
   }
 }
+await shared.settle();
 const out = { schema: "clarity-retrieval-round-cite/v1", tag, git_sha: gitSha(), model: B_MODEL, effort: "medium", prompt_version: "rr-v2 (A1: first rule replaced)", rerank_model: "claude-haiku-5-5", arms: ARMS, stopped_before: stoppedBefore,
   spend_usd_this_invocation: Math.round((ledgerSpend() - startSpend) * 1e4) / 1e4, round_spend_usd: Math.round(ledgerSpend() * 1e4) / 1e4, results };
 const file = stoppedBefore || tag !== "run" || only ? join(realismDir(), `cite-${tag}${stoppedBefore ? ".stopped" : ""}.json`) : join(OUT_DIR, "cite.json");

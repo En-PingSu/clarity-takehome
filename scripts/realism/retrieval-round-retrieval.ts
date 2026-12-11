@@ -16,11 +16,13 @@ import { buildPlan } from "../../src/prototypes/proto-b/plan.js";
 import { REPO_ROOT, loadSplits, loadWorld } from "../../src/world/load-node.js";
 import { gitSha, parseArgs } from "../lib/common.js";
 import { apiKeyFromEnvFile } from "../lib/env-file.js";
-import { CapReached, OUT_DIR, PULL_DEPTH, Reranker, ledgerSpend, loadCorpus, mcnemarExact } from "./retrieval-round-lib.js";
+import { CapReached, OUT_DIR, PULL_DEPTH, Reranker, ledgerSpend, loadCorpus, mcnemarExact, reserveRound } from "./retrieval-round-lib.js";
 
 const { flags } = parseArgs();
 const apiKey = apiKeyFromEnvFile(process.env.CLARITY_ENV_FILE);
 const client = apiKey ? new Anthropic({ apiKey }) : null;
+// Without a key the reranks come from the cache only, so there is nothing to reserve.
+const shared = client ? await reserveRound("retrieval-round-retrieval", flags["monthly-cap-usd"]) : { settle: async () => {} };
 const { questions, search, halfOf, world } = await loadCorpus();
 const reranker = new Reranker(client, search, "a2-rerank-retrieval");
 
@@ -65,6 +67,7 @@ try {
       pool: pool.length, label_in_pool: rankOf(bm, q.expected) !== null, bm25_top3_chars: chars(bm.slice(0, 3)), a2_top3_chars: chars(a2top.map((h) => h.section)) });
   }
 } catch (e) {
+  await shared.settle();
   if (e instanceof CapReached) { console.error(`stopped at the cap: ${e.message}`); process.exit(3); }
   throw e;
 }
@@ -114,10 +117,12 @@ try {
     console.log(`${split}: ${checks} checks; deciding sections delivered BM25 ${bmHit}/${tot}, A2 ${a2Hit}/${tot}; lost ${lost.length}, gained ${gained.length}`);
   }
 } catch (e) {
+  await shared.settle();
   if (e instanceof CapReached) { console.error(`stopped at the cap: ${e.message}`); process.exit(3); }
   throw e;
 }
 
+await shared.settle();
 mkdirSync(OUT_DIR, { recursive: true });
 writeFileSync(join(OUT_DIR, "retrieval.json"), `${JSON.stringify({ schema: "clarity-retrieval-round-retrieval/v1", git_sha: gitSha(), pull_depth: PULL_DEPTH, cross_encoder: xenc ? "cross-encoder/ms-marco-MiniLM-L6-v2 (fp32, max 512 tokens)" : null, round_spend_usd: Math.round(ledgerSpend() * 1e4) / 1e4, table, synthetic, rows }, null, 1)}\n`);
 console.log(`round spend so far $${ledgerSpend().toFixed(4)}`);

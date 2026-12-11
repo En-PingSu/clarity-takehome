@@ -14,15 +14,16 @@ import { openNodeDb } from "../../src/obs/node-db.js";
 import { ClauseSearch, KEYWORD, type ClauseHit } from "../../src/prototypes/proto-b/clause-search.js";
 import { buildPlan } from "../../src/prototypes/proto-b/plan.js";
 import { REPO_ROOT, loadSplits, loadWorld } from "../../src/world/load-node.js";
-import { gitSha } from "../lib/common.js";
+import { gitSha, parseArgs } from "../lib/common.js";
 import { apiKeyFromEnvFile } from "../lib/env-file.js";
 import { realismDir } from "./lib.js";
-import { CapReached, OUT_DIR, RERANK_MODEL, ledgerSpend, loadCorpus, mcnemarExact } from "./retrieval-round-lib.js";
+import { CapReached, OUT_DIR, RERANK_MODEL, ledgerSpend, loadCorpus, mcnemarExact, reserveRound } from "./retrieval-round-lib.js";
 import { DEPTH, order, setClient, stats } from "./retrieval-round-pointwise-lib.js";
 
 const apiKey = apiKeyFromEnvFile(process.env.CLARITY_ENV_FILE);
 if (!apiKey) { console.error("needs CLARITY_ENV_FILE"); process.exit(2); }
 setClient(new Anthropic({ apiKey }));
+const shared = await reserveRound("retrieval-round-pointwise", parseArgs().flags["monthly-cap-usd"]);
 
 const { questions, search, halfOf } = await loadCorpus();
 const rows: { qid: string; half: string; kind: string; bm25_rank: number | null; p2_rank: number | null; p2_top3: string[] }[] = [];
@@ -53,9 +54,11 @@ try {
     console.log(`${split}: deciding sections BM25 ${bmHit}/${tot}, P2 ${pHit}/${tot}`);
   }
 } catch (e) {
+  await shared.settle();
   if (e instanceof CapReached) { console.error(`stopped at the cap: ${e.message}`); process.exit(3); }
   throw e;
 }
+await shared.settle();
 const hit = (rs: typeof rows, k: "bm25_rank" | "p2_rank", n: number) => rs.filter((r) => r[k] !== null && r[k]! <= n).length;
 const table = (["all", "tune", "test"] as const).map((g) => {
   const rs = g === "all" ? rows : rows.filter((r) => r.half === g);

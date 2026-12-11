@@ -35,7 +35,7 @@ import { apiKeyFromEnvFile } from "../lib/env-file.js";
 import type { Question } from "./build-real-rules.js";
 import { realismDir } from "./lib.js";
 import { contextualHeadings } from "./miss-analysis-lib.js";
-import { CapReached, ROUND_CAP_USD, guard, ledgerSpend, loadCorpus, record } from "./retrieval-round-lib.js";
+import { CapReached, ROUND_CAP_USD, guard, ledgerSpend, loadCorpus, record, reserveRound } from "./retrieval-round-lib.js";
 
 const { flags } = parseArgs();
 const apiKey = apiKeyFromEnvFile(process.env.CLARITY_ENV_FILE);
@@ -235,6 +235,7 @@ const done = new Set(results.map((r) => `${r.qid}/${r.arm}/${r.draw}`));
 const startSpend = ledgerSpend();
 let stoppedBefore: string | null = null;
 console.log(`spend before: $${startSpend.toFixed(4)} of $${ROUND_CAP_USD}; ${questions.length} questions x ${ARMS.join(",")} x ${DRAWS} draws`);
+const shared = await reserveRound("miss-analysis-cite", flags["monthly-cap-usd"]);
 let slot = 0;
 outer: for (const q of questions) {
   for (let d = 1; d <= DRAWS; d++) {
@@ -249,11 +250,13 @@ outer: for (const q of questions) {
         console.log(`${q.qid.padEnd(28)} ${arm} d${d} ${String(r.outcome).padEnd(18)} strict ${r.strict_found ? "Y" : "-"} cites ${r.citations} (on ${r.correct}, off ${r.off_label}, false ${r.false_citations}) turns ${r.turns} ${r.ms} ms $${Number(r.usd).toFixed(4)}  total $${ledgerSpend().toFixed(4)}`);
       } catch (e) {
         if (e instanceof CapReached) { stoppedBefore = `${q.qid}/${arm}/${d}`; console.error(`stopped at the cap before ${stoppedBefore}: ${e.message}`); break outer; }
+        await shared.settle();
         throw e;
       }
     }
   }
 }
+await shared.settle();
 const out = { schema: "clarity-miss-analysis-cite/v1", tag, git_sha: gitSha(), model: B_MODEL, effort: "medium", prompt_version: { C0: "rr-v2", D1: "rr-v2 with the citation rule replaced (D1_RULE)", X2: "rr-v2, contextual-heading index" }, d1_rule: D1_RULE, arms: ARMS, draws: DRAWS, half, stopped_before: stoppedBefore,
   spend_usd_this_invocation: Math.round((ledgerSpend() - startSpend) * 1e4) / 1e4, total_spend_usd: Math.round(ledgerSpend() * 1e4) / 1e4, results };
 const file = join(OUT, `cite-${tag}${stoppedBefore ? ".stopped" : ""}.json`);
