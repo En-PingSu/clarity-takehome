@@ -10,7 +10,7 @@ import { esc } from "../scorer/html.js";
 import { emptyState, layout, pageHead, pill, stat, stats, type ReviewerUi } from "./ui.js";
 import { agentName, runIdentities } from "./run-labels.js";
 import { formatTimestamp } from "./queue-format.js";
-import { needsPersonSection, needsPersonView } from "./check-review.js";
+import { needsPersonSection, needsPersonStat, needsPersonView } from "./check-review.js";
 
 export const OVERRIDE_ACTIONS = ["pass", "flag", "escalate"] as const;
 export type OverrideAction = (typeof OVERRIDE_ACTIONS)[number];
@@ -93,7 +93,7 @@ export async function reviewPage(db: Db, identity?: ReviewerUi): Promise<string>
   const n = (a: string) => rows.filter((r) => r.action === a).length;
   const b = await needsPersonView(db, identity?.email);
   const bSection = await needsPersonSection(db, b, b.runs.length ? await runIdentities(db) : [], identity);
-  const bStat = b.runs.length ? [stat(String(b.open.length), "Deal checks needing a person", b.open.length ? "crit" : "good")] : [];
+  const bStat = b.runs.length ? [needsPersonStat(b.open.length)] : [];
   return layout("Review queue", `${pageHead({ label: agentName("C"), title: "Compliance review queue", lede: "The deal checks the Deal Monitor agent handed to a person, then the latest compliance decision per rep communication, escalations first. Both logs are append-only: an override or a resolution adds a reviewer row that supersedes the last one, and an audit entry." })}
 ${rows.length || b.runs.length ? stats([...bStat, ...(rows.length ? [stat(String(rows.length), "Communications reviewed"), stat(String(n("escalate")), "Escalated", n("escalate") ? "crit" : ""), stat(String(n("flag")), "Flagged", n("flag") ? "warn" : ""), stat(String(n("pass")), "Passed", "good")] : [])]) : ""}
 <div class="section" style="max-width:920px">${bSection}${bSection && cards.length ? `<h2 style="font-size:22px">Compliance decisions on rep communications</h2>` : ""}${cards.join("") || emptyState(`No decisions yet. Run <code>npm run agent -- --prototype proto-c --split dev</code> and <code>npm run db:load</code>.`)}</div>`, { htmx: true, nav: "review" });

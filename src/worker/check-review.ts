@@ -9,17 +9,19 @@
  * it is checked against and the sections B's note names, the plan's facts, any finding the
  * verifier dropped and any finding B linked, with links to the trace and the deal.
  *
- * A reviewer resolves an item (with a note) or dismisses it. That never edits a row: it appends
- * a check_reviews row (migrations/0011_check_reviews.sql) that names the latest row it
- * supersedes, plus an audit entry, as an override does for C's decisions (review.ts).
+ * A reviewer resolves an item (with a note) or dismisses it (a note is optional). That never
+ * edits a row: it appends a check_reviews row (migrations/0011_check_reviews.sql) that names the
+ * latest row it supersedes, plus an audit entry, as an override does for C's decisions
+ * (review.ts). Rows are ordered by their insertion sequence, and the table's indexes and triggers
+ * let each row be superseded once per reviewer scope, so two racing submissions cannot fork it.
  */
 import { appendAudit } from "../obs/audit.js";
 import type { Db } from "../obs/db.js";
-import { REVIEWABLE_B_RUN_SQL } from "../obs/review-loop.js";
+import { REVIEWABLE_B_RUN_SQL, reviewableBLogs } from "../obs/review-loop.js";
 import { esc } from "../scorer/html.js";
 import { issueLabel } from "../issue-labels.js";
 import { bundledWorld } from "../world/bundled.js";
-import { DEAL_LEVEL, needsHumanItems, planCheckLabel } from "../prototypes/proto-b/check-labels.js";
+import { needsPersonChecks, planCheckLabel, type BLogEntry } from "../prototypes/proto-b/check-labels.js";
 import { alert, pill, type ReviewerUi } from "./ui.js";
 import { runIdentities, runName, type RunIdentity } from "./run-labels.js";
 import { formatDealId, formatEvidenceSource, formatTimestamp } from "./queue-format.js";
@@ -49,27 +51,12 @@ export interface NeedsPersonItem {
 }
 
 export interface CheckReviewRow {
-  review_id: string; run_id: string; entity: string; check_id: string; reviewed_at: string;
+  seq: number; review_id: string; run_id: string; entity: string; check_id: string; reviewed_at: string;
   reviewer: string; resolution: CheckResolution; note: string; supersedes: string | null; owner_email: string | null;
 }
 
 export const itemKey = (x: { run_id: string; entity: string; check_id: string }) => `${x.run_id}|${x.entity}|${x.check_id}`;
 const domId = (x: { run_id: string; entity: string; check_id: string }) => `chk-${itemKey(x).replace(/[^\w-]+/g, "-")}`;
-
-interface BLog { run_id: string; entity: string; ts: string; kind: string; data: Record<string, unknown> }
-
-/** B's plan, disposition, needs_human and finding_dropped logs of one run, or of every reviewable run when runId is null. */
-async function bLogs(db: Db, runId: string | null): Promise<BLog[]> {
-  const kinds = ["plan", "check_disposition", "needs_human", "finding_dropped"];
-  const scope = runId === null ? `e.run_id IN (SELECT r.run_id FROM runs r WHERE ${REVIEWABLE_B_RUN_SQL})` : "e.run_id = ?";
-  const { results } = await db.prepare(
-    `SELECT e.run_id, e.entity, e.ts, e.json FROM events e WHERE ${scope} AND e.event = 'log' AND json_extract(e.json, '$.attributes."clarity.b.kind"') IN (${kinds.map(() => "?").join(", ")}) ORDER BY e.run_id, e.seq`,
-  ).bind(...(runId === null ? [] : [runId]), ...kinds).all<{ run_id: string; entity: string; ts: string; json: string }>();
-  return results.map((r) => {
-    const a = (JSON.parse(r.json) as { attributes: Record<string, string> }).attributes;
-    return { run_id: r.run_id, entity: r.entity, ts: r.ts, kind: a["clarity.b.kind"], data: JSON.parse(a["clarity.b.json"] ?? "{}") as Record<string, unknown> };
-  });
-}
 
 const strings = (v: unknown) => (Array.isArray(v) ? v.map(String) : []);
 
@@ -87,44 +74,25 @@ const policyDocOf = (entity: string): string | null => {
   return deal ? w.issuer(deal.issuer_id)?.policy_doc_id ?? null : null;
 };
 
-/** Every needs-a-person item of one B run, per deal and check, in the deal's plan order. */
+/** Every needs-a-person item of one reviewable B run, per deal and check, in the deal's plan order; none for a run the queue does not show. */
 export async function needsPersonItems(db: Db, runId: string): Promise<NeedsPersonItem[]> {
-  return itemsFromLogs(runId, await bLogs(db, runId));
+  return itemsFromLogs(runId, (await reviewableBLogs(db, runId)).get(runId) ?? []);
 }
 
-function itemsFromLogs(runId: string, logs: BLog[]): NeedsPersonItem[] {
-  const entities = [...new Set(logs.filter((l) => l.kind === "needs_human" || (l.kind === "check_disposition" && l.data.outcome === "needs_human")).map((l) => l.entity))].sort();
-  const out: NeedsPersonItem[] = [];
-  for (const entity of entities) {
-    const mine = logs.filter((l) => l.entity === entity);
+/** needsPersonChecks (the list the review-loop report counts too), with each check's plan details for the card. */
+function itemsFromLogs(runId: string, logs: BLogEntry[]): NeedsPersonItem[] {
+  return needsPersonChecks(logs).map((c) => {
+    const mine = logs.filter((l) => l.entity === c.entity);
     const plan = (mine.find((l) => l.kind === "plan")?.data.checks ?? []) as { id: string; issue_types?: string[]; facts?: string[]; policy_sections?: string[] }[];
-    const human = mine.filter((l) => l.kind === "needs_human").at(-1);
-    // The last disposition of each check wins, as in B's own state.
-    const disp = new Map<string, Record<string, unknown>>();
-    for (const l of mine.filter((x) => x.kind === "check_disposition")) disp.set(String(l.data.check_id), l.data);
+    const check = c.kind === "deal" ? undefined : plan.find((x) => x.id === c.check_id);
+    const issues = strings(check?.issue_types);
     const dropped = mine.filter((l) => l.kind === "finding_dropped").map((l) => ({ issue_type: String(l.data.issue_type), problems: strings(l.data.problems) }));
-    const policyDoc = policyDocOf(entity);
-    const reported = needsHumanItems(human?.data);
-    const checkIds = [...new Set([...[...disp.values()].filter((d) => d.outcome === "needs_human").map((d) => String(d.check_id)), ...reported.checks])];
-    const order = (id: string) => { const i = plan.findIndex((c) => c.id === id); return i < 0 ? plan.length : i; };
-    for (const id of checkIds.sort((a, b) => order(a) - order(b))) {
-      const check = plan.find((c) => c.id === id);
-      const d = disp.get(id);
-      const issues = strings(check?.issue_types);
-      const isDisp = d?.outcome === "needs_human";
-      const note = isDisp ? String(d.note ?? "") : "The agent left this check without a disposition after one reminder, so a person has to make the call.";
-      out.push({
-        run_id: runId, entity, check_id: id, kind: isDisp ? "disposition" : "open", note, issue_types: issues,
-        plan_sections: strings(check?.policy_sections), note_sections: sectionsNamed(note, policyDoc), facts: strings(check?.facts),
-        finding_ids: isDisp ? strings(d.finding_ids) : [], dropped: dropped.filter((x) => issues.includes(x.issue_type)), reported_at: human?.ts ?? null,
-      });
-    }
-    if (reported.dealReasons.length) {
-      const note = reported.dealReasons.join(" ");
-      out.push({ run_id: runId, entity, check_id: DEAL_LEVEL, kind: "deal", note, issue_types: [], plan_sections: [], note_sections: sectionsNamed(note, policyDoc), facts: [], finding_ids: [], dropped: [], reported_at: human?.ts ?? null });
-    }
-  }
-  return out;
+    return {
+      run_id: runId, entity: c.entity, check_id: c.check_id, kind: c.kind, note: c.note, issue_types: issues,
+      plan_sections: strings(check?.policy_sections), note_sections: sectionsNamed(c.note, policyDocOf(c.entity)), facts: strings(check?.facts),
+      finding_ids: strings(c.disposition?.finding_ids), dropped: dropped.filter((x) => issues.includes(x.issue_type)), reported_at: c.reported_at,
+    };
+  });
 }
 
 async function hasReviewTable(db: Db): Promise<boolean> {
@@ -135,7 +103,7 @@ async function hasReviewTable(db: Db): Promise<boolean> {
 export async function checkReviews(db: Db, runId: string | null, ownerEmail?: string): Promise<CheckReviewRow[]> {
   if (!(await hasReviewTable(db))) return [];
   const visible = ownerEmail ? "(owner_email IS NULL OR (owner_email = ? AND reviewed_at > COALESCE((SELECT reset_at FROM demo_resets WHERE owner_email = ?), '')))" : "owner_email IS NULL";
-  const { results } = await db.prepare(`SELECT * FROM check_reviews WHERE ${runId === null ? "" : "run_id = ? AND "}${visible} ORDER BY reviewed_at, review_id`)
+  const { results } = await db.prepare(`SELECT * FROM check_reviews WHERE ${runId === null ? "" : "run_id = ? AND "}${visible} ORDER BY seq`)
     .bind(...(runId === null ? [] : [runId]), ...(ownerEmail ? [ownerEmail, ownerEmail] : [])).all<CheckReviewRow>();
   return results;
 }
@@ -147,26 +115,38 @@ export function latestByItem(rows: CheckReviewRow[]): Map<string, CheckReviewRow
   return out;
 }
 
+/** Raised when another submission superseded the same row first (the table's one-successor guard). */
+const RACE = /already superseded|check_reviews_one_(successor|first)/;
+
 /**
- * Records a person's resolution of one needs-a-person item: a new row that supersedes the latest
- * row the reviewer sees for that item (none for the first), and an audit entry.
+ * Records a person's resolution of one needs-a-person item: a new row and an audit entry. The row
+ * supersedes the latest row of that check in the reviewer's chain (the shared rows, plus a demo
+ * visitor's own rows, including those before a reset, which the visitor's view hides), or none
+ * for the first. If another submission superseded that row first, nothing is recorded.
  */
 export async function resolveCheck(db: Db, item: { run_id: string; entity: string; check_id: string }, reviewer: string, resolution: string, note: string, now = new Date(), opts: { ownerEmail?: string } = {}): Promise<string> {
   if (!reviewer.trim()) throw new Error("reviewer name is required");
-  if (!note.trim()) throw new Error("a note is required");
   if (!(CHECK_RESOLUTIONS as readonly string[]).includes(resolution)) throw new Error(`resolution must be one of ${CHECK_RESOLUTIONS.join(", ")}`);
+  if (resolution === "resolved" && !note.trim()) throw new Error("a note is required to resolve a check");
   if (!(await db.prepare(`SELECT 1 AS ok FROM runs r WHERE r.run_id = ? AND ${REVIEWABLE_B_RUN_SQL}`).bind(item.run_id).first())) throw new Error(`run ${item.run_id} is not a run of the Deal Monitor agent the review queue shows`);
   const known = (await needsPersonItems(db, item.run_id)).find((x) => itemKey(x) === itemKey(item));
   if (!known) throw new Error(`no needs-a-person check ${item.check_id} on ${item.entity} in run ${item.run_id}`);
-  const prior = latestByItem(await checkReviews(db, item.run_id, opts.ownerEmail)).get(itemKey(item));
+  const scope = opts.ownerEmail ? "(owner_email IS NULL OR owner_email = ?)" : "owner_email IS NULL";
+  const prior = await db.prepare(`SELECT review_id, resolution FROM check_reviews WHERE run_id = ? AND entity = ? AND check_id = ? AND ${scope} ORDER BY seq DESC LIMIT 1`)
+    .bind(item.run_id, item.entity, item.check_id, ...(opts.ownerEmail ? [opts.ownerEmail] : [])).first<{ review_id: string; resolution: string }>();
   const id = `CHK-H-${now.getTime().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
   const ts = now.toISOString();
   const insert = db.prepare(`INSERT INTO check_reviews (review_id, run_id, entity, check_id, reviewed_at, reviewer, resolution, note, supersedes, owner_email) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
     .bind(id, item.run_id, item.entity, item.check_id, ts, reviewer.trim(), resolution, note.trim(), prior?.review_id ?? null, opts.ownerEmail ?? null);
-  await appendAudit(db, [{
-    ts, actor_type: "human", actor_id: reviewer.trim(), action: `check_review.${resolution}`, object_type: "check_review", object_id: id, run_id: item.run_id,
-    payload: { review_id: id, supersedes: prior?.review_id ?? null, entity: item.entity, check_id: item.check_id, from: prior?.resolution ?? "needs_human", to: resolution, note: note.trim() },
-  }], [insert]);
+  try {
+    await appendAudit(db, [{
+      ts, actor_type: "human", actor_id: reviewer.trim(), action: `check_review.${resolution}`, object_type: "check_review", object_id: id, run_id: item.run_id,
+      payload: { review_id: id, supersedes: prior?.review_id ?? null, entity: item.entity, check_id: item.check_id, from: prior?.resolution ?? "needs_human", to: resolution, note: note.trim() },
+    }], [insert]);
+  } catch (e) {
+    if (RACE.test(String((e as Error).message ?? e))) throw new Error("another resolution of this check was recorded first; reload the queue and try again");
+    throw e;
+  }
   return id;
 }
 
@@ -217,14 +197,14 @@ ${policyDoc && item.note_sections.length ? `<div class="stack" style="gap:8px"><
 ${policyDoc && planOnly.length ? `<details><summary class="small">Sections this check is read against: ${planOnly.map((s) => `§${esc(s)}`).join(", ")}</summary><div class="stack" style="gap:8px;margin-top:8px">${planOnly.map((s) => clause(policyDoc, s)).join("")}</div></details>` : ""}
 ${item.facts.length ? `<details><summary class="small">What the plan recorded for this check (${item.facts.length})</summary><ul class="small" style="margin:8px 0 0">${item.facts.map((f) => `<li>${esc(f)}</li>`).join("")}</ul></details>` : ""}
 ${findings}
-${latest ? `<p class="small" style="margin:0"><b>${esc(latest.resolution === "resolved" ? "Resolved" : "Dismissed")}</b> by <code>${esc(latest.reviewer)}</code> <span title="${esc(latest.reviewed_at)}">${esc(formatTimestamp(latest.reviewed_at))}</span>: ${esc(latest.note)} <span class="muted">(<code>${esc(latest.review_id)}</code>${latest.supersedes ? `, supersedes <code>${esc(latest.supersedes)}</code>` : ""})</span></p>` : ""}
+${latest ? `<p class="small" style="margin:0"><b>${esc(latest.resolution === "resolved" ? "Resolved" : "Dismissed")}</b> by <code>${esc(latest.reviewer)}</code> <span title="${esc(latest.reviewed_at)}">${esc(formatTimestamp(latest.reviewed_at))}</span>${latest.note ? `: ${esc(latest.note)}` : ""} <span class="muted">(<code>${esc(latest.review_id)}</code>${latest.supersedes ? `, supersedes <code>${esc(latest.supersedes)}</code>` : ""})</span></p>` : ""}
 ${opts.message ? `<p class="${/^Not recorded/.test(opts.message) ? "bad" : "ok"}" role="status" style="margin:0">${esc(opts.message)}</p>` : ""}
 ${identity?.disabledNote ? `<p class="small muted">${esc(identity.disabledNote)}${identity.signIn ? ` <a href="${esc(identity.signIn)}">Sign in with your email</a>.` : ""}</p>` : ""}
 <form hx-post="/review/check" hx-target="#${esc(id)}" hx-swap="outerHTML" class="row" style="border-top:1px solid var(--line);padding-top:12px"${identity && !identity.email ? " aria-disabled=\"true\"" : ""}>
 <input type="hidden" name="run" value="${esc(item.run_id)}"><input type="hidden" name="entity" value="${esc(item.entity)}"><input type="hidden" name="check" value="${esc(item.check_id)}">
 ${identity ? "" : `<label style="flex:1 1 200px"><span class="sr-only">Reviewer</span><input name="reviewer" placeholder="Reviewer (registered principal)" required style="width:100%"></label>
 `}<label><span class="sr-only">Resolution</span><select name="resolution">${CHECK_RESOLUTIONS.map((r) => `<option${latest?.resolution === r ? " selected" : ""}>${r}</option>`).join("")}</select></label>
-<label style="flex:2 1 240px"><span class="sr-only">Note</span><input name="note" placeholder="What you decided, and why (required)" required style="width:100%"></label>
+<label style="flex:2 1 240px"><span class="sr-only">Note</span><input name="note" placeholder="What you decided, and why (required to resolve)" style="width:100%"></label>
 <button class="btn teal"${identity && !identity.email ? " disabled" : ""}><span>Record resolution</span><i aria-hidden="true">→</i></button>
 </form></div></article>`;
 }
@@ -250,31 +230,51 @@ export interface NeedsPersonView { runs: ReviewRun[]; items: NeedsPersonItem[]; 
 /** Every reviewable B run's needs-a-person items, newest run first, each run's in deal and plan order. */
 export async function needsPersonView(db: Db, ownerEmail?: string): Promise<NeedsPersonView> {
   const runs = await reviewableBRuns(db);
-  const logs = new Map<string, BLog[]>();
-  for (const l of await bLogs(db, null)) logs.set(l.run_id, [...(logs.get(l.run_id) ?? []), l]);
+  const logs = await reviewableBLogs(db);
   const items = runs.flatMap((r) => itemsFromLogs(r.run_id, logs.get(r.run_id) ?? []));
   const latest = latestByItem(await checkReviews(db, null, ownerEmail));
   return { runs, items, latest, open: items.filter((x) => !latest.has(itemKey(x))), closed: items.filter((x) => latest.has(itemKey(x))) };
 }
 
-/** The review queue's block for B: unresolved items first, then resolved and dismissed ones. */
-export async function needsPersonSection(db: Db, view: NeedsPersonView, siblings: RunIdentity[], identity?: ReviewerUi): Promise<string> {
+/** The review queue's stat for B: unresolved needs-a-person checks. With oob, an HTMX out-of-band swap of the one on the page. */
+export function needsPersonStat(open: number, oob = false): string {
+  return `<div class="stat" id="needs-person-stat"${oob ? ` hx-swap-oob="true"` : ""}><span class="num ${open ? "crit" : "good"}">${open}</span><span class="cap">Deal checks needing a person</span></div>`;
+}
+
+/**
+ * The review queue's block for B: unresolved items first, then resolved and dismissed ones.
+ * `messages` puts a status line on the named cards (the one just submitted), and opens the
+ * decided list when one of them is there, so a card that moved is still in view.
+ */
+export async function needsPersonSection(db: Db, view: NeedsPersonView, siblings: RunIdentity[], identity?: ReviewerUi, messages: Map<string, string> = new Map()): Promise<string> {
   if (!view.runs.length) return "";
   const runs = new Map(view.runs.map((r) => [r.run_id, r]));
   const found = await linkedFindings(db, view.items);
-  const card = (x: NeedsPersonItem) => needsPersonCard(x, { run: runs.get(x.run_id), siblings, latest: view.latest.get(itemKey(x)), findings: findingsOf(x, found), identity });
+  const card = (x: NeedsPersonItem) => needsPersonCard(x, { run: runs.get(x.run_id), siblings, latest: view.latest.get(itemKey(x)), findings: findingsOf(x, found), identity, message: messages.get(itemKey(x)) });
   const open = view.open.map(card).join("");
   const closed = view.closed.map(card).join("");
-  return `<section aria-labelledby="needs-person" style="margin-bottom:28px"><h2 id="needs-person" style="font-size:22px">Deal checks that need a person</h2>
+  const showClosed = !open || view.closed.some((x) => messages.has(itemKey(x)));
+  return `<section id="needs-person-section" aria-labelledby="needs-person" style="margin-bottom:28px"><h2 id="needs-person" style="font-size:22px">Deal checks that need a person</h2>
 <p class="small muted">The Deal Monitor agent closes each check of a deal's plan with a finding, no issue, or needs a person. These are the checks it handed to a person in each of its runs, newest run first, with what it said is ambiguous and the policy sections involved. Resolving or dismissing one adds a reviewer row that supersedes the last one; the agent's own record is not changed.</p>
-${view.items.length ? `${open || alert("ok", "Every check the agent handed to a person has a reviewer resolution.")}${closed ? `<details${open ? "" : " open"}><summary class="small">${view.closed.length} resolved or dismissed</summary><div style="margin-top:10px">${closed}</div></details>` : ""}` : `<p class="small muted">No check in these runs needs a person.</p>`}
+${view.items.length ? `${open || alert("ok", "Every check the agent handed to a person has a reviewer resolution.")}${closed ? `<details${showClosed ? " open" : ""}><summary class="small">${view.closed.length} resolved or dismissed</summary><div style="margin-top:10px">${closed}</div></details>` : ""}` : `<p class="small muted">No check in these runs needs a person.</p>`}
 </section>`;
 }
 
+/** The card of one item with a status line, for a refused submission; null when the queue does not list that item. */
 export async function needsPersonCardAfter(db: Db, item: { run_id: string; entity: string; check_id: string }, message: string, ownerEmail?: string, identity?: ReviewerUi): Promise<string | null> {
   const found = (await needsPersonItems(db, item.run_id)).find((x) => itemKey(x) === itemKey(item));
   if (!found) return null;
   const run = await db.prepare("SELECT run_id, system, split, mode, started_at FROM runs WHERE run_id = ?").bind(item.run_id).first<RunIdentity & { run_id: string }>() ?? undefined;
   const latest = latestByItem(await checkReviews(db, item.run_id, ownerEmail)).get(itemKey(item));
   return needsPersonCard(found, { run, siblings: await runIdentities(db), latest, findings: findingsOf(found, await linkedFindings(db, [found])), message, identity });
+}
+
+/**
+ * After a recorded resolution: the whole section re-rendered (the card has moved to the decided
+ * list) and the stat as an out-of-band swap, so the page is current without a reload.
+ */
+export async function needsPersonSectionAfter(db: Db, item: { run_id: string; entity: string; check_id: string }, message: string, ownerEmail?: string, identity?: ReviewerUi): Promise<string> {
+  const view = await needsPersonView(db, ownerEmail);
+  const section = await needsPersonSection(db, view, await runIdentities(db), identity, new Map([[itemKey(item), message]]));
+  return `${section}${needsPersonStat(view.open.length, true)}`;
 }

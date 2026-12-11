@@ -18,7 +18,7 @@
  * pass a local D1 file, an export, or the seed built in memory (scripts/review-loop.ts).
  */
 import type { Db } from "./db.js";
-import { DEAL_LEVEL, needsHumanItems } from "../prototypes/proto-b/check-labels.js";
+import { needsPersonChecks, type BLogEntry } from "../prototypes/proto-b/check-labels.js";
 
 export type DraftTruth = "warranted" | "unwarranted";
 export type EntityTruth = "issue" | "clean";
@@ -116,21 +116,33 @@ interface CheckRow { run_id: string; entity: string; check_id: string; resolutio
  */
 export const REVIEWABLE_B_RUN_SQL = "r.system = 'B' AND (r.split IS NULL OR r.split <> 'holdout')";
 
-/** B's needs-a-person items per reviewable run and deal: each needs_human event's checks, plus one for a whole-deal reason. */
-async function needsPersonItems(db: Db): Promise<{ key: string; reported_at: string; run_id: string }[]> {
-  const { results } = await db.prepare(`SELECT e.run_id, e.entity, e.ts, json_extract(e.json, '$.attributes."clarity.b.json"') AS payload FROM events e JOIN runs r ON r.run_id = e.run_id
-    WHERE ${REVIEWABLE_B_RUN_SQL} AND e.event = 'log' AND json_extract(e.json, '$.attributes."clarity.b.kind"') = 'needs_human' ORDER BY e.run_id, e.seq`).all<{ run_id: string; entity: string; ts: string; payload: string }>();
-  const out = new Map<string, { key: string; reported_at: string; run_id: string }>();
+/**
+ * The B log events of every reviewable run that decide its needs-a-person checks (plan,
+ * check_disposition, needs_human), grouped by run. The review queue (src/worker/check-review.ts)
+ * reads them too, so the queue and this report list the same checks.
+ */
+export async function reviewableBLogs(db: Db, runId: string | null = null): Promise<Map<string, (BLogEntry & { run_id: string })[]>> {
+  const kinds = ["plan", "check_disposition", "needs_human", "finding_dropped"];
+  const { results } = await db.prepare(`SELECT e.run_id, e.entity, e.ts, json_extract(e.json, '$.attributes."clarity.b.kind"') AS kind, json_extract(e.json, '$.attributes."clarity.b.json"') AS payload
+    FROM events e JOIN runs r ON r.run_id = e.run_id
+    WHERE ${REVIEWABLE_B_RUN_SQL}${runId === null ? "" : " AND e.run_id = ?"} AND e.event = 'log' AND json_extract(e.json, '$.attributes."clarity.b.kind"') IN (${kinds.map(() => "?").join(", ")})
+    ORDER BY e.run_id, e.seq`).bind(...(runId === null ? [] : [runId]), ...kinds).all<{ run_id: string; entity: string; ts: string; kind: string; payload: string | null }>();
+  const out = new Map<string, (BLogEntry & { run_id: string })[]>();
   for (const r of results) {
-    let p: { checks?: unknown; reasons?: unknown };
-    try { p = JSON.parse(r.payload) as typeof p; } catch { continue; }
-    const { checks, dealReasons } = needsHumanItems(p);
-    for (const c of [...checks, ...(dealReasons.length ? [DEAL_LEVEL] : [])]) {
-      const key = `${r.run_id}|${r.entity}|${c}`;
-      out.set(key, { key, reported_at: r.ts, run_id: r.run_id });
-    }
+    let data: Record<string, unknown>;
+    try { data = JSON.parse(r.payload ?? "{}") as Record<string, unknown>; } catch { continue; }
+    out.set(r.run_id, [...(out.get(r.run_id) ?? []), { run_id: r.run_id, entity: r.entity, ts: r.ts, kind: r.kind, data }]);
   }
-  return [...out.values()];
+  return out;
+}
+
+/** B's needs-a-person checks in the reviewable runs, keyed run|entity|check. */
+async function needsPersonItems(db: Db): Promise<{ key: string; reported_at: string | null; run_id: string }[]> {
+  const out: { key: string; reported_at: string | null; run_id: string }[] = [];
+  for (const [runId, logs] of await reviewableBLogs(db)) {
+    for (const c of needsPersonChecks(logs)) out.push({ key: `${runId}|${c.entity}|${c.check_id}`, reported_at: c.reported_at, run_id: runId });
+  }
+  return out;
 }
 
 export async function reviewLoopReport(db: Db, opts: ReviewLoopOptions = {}): Promise<ReviewLoopReport> {
@@ -240,7 +252,7 @@ export async function reviewLoopReport(db: Db, opts: ReviewLoopOptions = {}): Pr
   // B's needs-a-person checks: an older local file has no check_reviews table (migration 0011).
   const items = await needsPersonItems(db);
   const hasChecks = Boolean(await db.prepare("SELECT 1 AS ok FROM sqlite_master WHERE type = 'table' AND name = 'check_reviews'").first());
-  const checkRows = hasChecks ? (await db.prepare("SELECT run_id, entity, check_id, resolution, reviewed_at, owner_email FROM check_reviews ORDER BY reviewed_at, review_id").all<CheckRow>()).results : [];
+  const checkRows = hasChecks ? (await db.prepare("SELECT run_id, entity, check_id, resolution, reviewed_at, owner_email FROM check_reviews ORDER BY seq").all<CheckRow>()).results : [];
   const checkFinals = new Map<string, CheckRow>();
   for (const c of checkRows) checkFinals.set(`${c.run_id}|${c.entity}|${c.check_id}|${c.owner_email ?? ""}`, c); // time order: the last one wins
   const reportedAt = new Map(items.map((i) => [i.key, i.reported_at]));

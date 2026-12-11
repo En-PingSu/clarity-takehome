@@ -25,8 +25,13 @@ const seed = async () => (await buildSeedDb({ runs: DEMO_RUNS.filter((r) => /d54
 const fullSeed = async () => (await buildSeedDb()).db;
 const demoEnv = (db: Db): Env => ({ DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" });
 const page = async (db: Db, env: Env = demoEnv(db)) => (await handle(new Request("http://x/review"), env, noFetch)).text();
-const post = async (db: Db, fields: Record<string, string>, env: Env = demoEnv(db)) =>
-  (await handle(new Request("http://x/review/check", { method: "POST", body: new URLSearchParams(fields) }), env, noFetch)).text();
+const postRes = async (db: Db, fields: Record<string, string>, env: Env = demoEnv(db)) =>
+  handle(new Request("http://x/review/check", { method: "POST", body: new URLSearchParams(fields) }), env, noFetch);
+const post = async (db: Db, fields: Record<string, string>, env: Env = demoEnv(db)) => (await postRes(db, fields, env)).text();
+/** A row written straight to check_reviews, as a second writer racing the queue would. */
+const rawInsert = (db: Db, id: string, supersedes: string | null, owner: string | null = null, verb = "INSERT") =>
+  db.prepare(`${verb} INTO check_reviews (review_id, run_id, entity, check_id, reviewed_at, reviewer, resolution, note, supersedes, owner_email) VALUES (?, ?, 'deal:D-025', 'stn_delivery', '2026-12-01T00:00:00.000Z', 'Pat', 'resolved', 'x', ?, ?)`)
+    .bind(id, DEMO_B_RUN_ID, supersedes, owner).run();
 const counts = async (db: Db) => db.prepare(`SELECT (SELECT COUNT(*) FROM events) AS events, (SELECT COUNT(*) FROM decisions) AS decisions, (SELECT COUNT(*) FROM findings) AS findings,
   (SELECT COUNT(*) FROM drafts) AS drafts, (SELECT COUNT(*) FROM approvals) AS approvals`).first<Record<string, number>>();
 
@@ -146,14 +151,18 @@ describe("the Deal Monitor agent's needs-a-person checks", () => {
     const db = await fullSeed();
     const item = { run: DEMO_B_RUN_ID, entity: "deal:D-025", check: "stn_delivery" };
     expect(await post(db, { ...item, reviewer: "", resolution: "resolved", note: "x" })).toContain("Not recorded: reviewer name is required");
-    expect(await post(db, { ...item, reviewer: "Pat", resolution: "resolved", note: " " })).toContain("Not recorded: a note is required");
+    expect(await post(db, { ...item, reviewer: "Pat", resolution: "resolved", note: " " })).toContain("Not recorded: a note is required to resolve a check");
     expect(await post(db, { ...item, reviewer: "Pat", resolution: "approve", note: "ok" })).toContain("Not recorded: resolution must be one of resolved, dismissed");
     expect(await post(db, { ...item, check: "issuer_restrictions", reviewer: "Pat", resolution: "resolved", note: "ok" })).toContain("Not recorded: no needs-a-person check issuer_restrictions");
-    // A holdout run's checks are not shown in the queue, so they cannot be resolved there either.
+    // A holdout run's checks are not shown in the queue, so they cannot be resolved there, and the
+    // refusal shows nothing of the check: not its note, its codes or its sections.
     const holdout = "run-20261129T064707-b73d7f";
-    expect((await needsPersonItems(db, holdout)).length).toBeGreaterThan(0);
-    const h = (await needsPersonItems(db, holdout))[0];
-    expect(await post(db, { run: holdout, entity: h.entity, check: h.check_id, reviewer: "Pat", resolution: "resolved", note: "ok" })).toContain(`Not recorded: run ${holdout} is not a run of the Deal Monitor agent the review queue shows`);
+    const raw = await db.prepare(`SELECT entity, json_extract(json, '$.attributes."clarity.b.json"') AS payload FROM events WHERE run_id = ? AND json_extract(json, '$.attributes."clarity.b.kind"') = 'check_disposition' AND json_extract(json, '$.attributes."clarity.b.json"') LIKE '%needs_human%' LIMIT 1`).bind(holdout).first<{ entity: string; payload: string }>();
+    const disp = JSON.parse(raw!.payload) as { check_id: string; note: string };
+    expect(await needsPersonItems(db, holdout)).toEqual([]);
+    const refused = await post(db, { run: holdout, entity: raw!.entity, check: disp.check_id, reviewer: "Pat", resolution: "resolved", note: "ok" });
+    expect(refused).toBe(`<p class="bad">Not recorded: run ${holdout} is not a run of the Deal Monitor agent the review queue shows</p>`);
+    expect(refused).not.toContain(disp.note.slice(0, 30));
     expect(await checkReviews(db, DEMO_B_RUN_ID)).toEqual([]);
     expect(await checkReviews(db, holdout)).toEqual([]);
   });
@@ -168,6 +177,72 @@ describe("the Deal Monitor agent's needs-a-person checks", () => {
     // A second visitor's first row supersedes nothing: it starts from the agent's needs_human.
     await resolveCheck(db, item, "b@example.test", "dismissed", "Not a deal issue.", new Date(), { ownerEmail: "b@example.test" });
     expect((await checkReviews(db, DEMO_B_RUN_ID, "b@example.test"))[0].supersedes).toBeNull();
+  });
+
+  it("dismisses without a note, but resolves only with one", async () => {
+    const db = await seed();
+    const item = { run: DEMO_B_RUN_ID, entity: "deal:D-037", check: "inbound_safety" };
+    expect(await post(db, { ...item, reviewer: "Pat", resolution: "resolved", note: "" })).toContain("Not recorded: a note is required to resolve a check");
+    expect(await post(db, { ...item, reviewer: "Pat", resolution: "dismissed", note: "" })).toMatch(/dismissed recorded \(CHK-H-/);
+    expect((await checkReviews(db, DEMO_B_RUN_ID)).map((r) => [r.resolution, r.note])).toEqual([["dismissed", ""]]);
+  });
+
+  it("after a recorded resolution, swaps in the whole section with the card moved to the decided list and the count updated", async () => {
+    const db = await seed();
+    const res = await postRes(db, { run: DEMO_B_RUN_ID, entity: "deal:D-025", check: "stn_delivery", reviewer: "Pat", resolution: "resolved", note: "GC confirmed receipt." });
+    expect(res.headers.get("HX-Retarget")).toBe("#needs-person-section");
+    expect(res.headers.get("HX-Reswap")).toBe("outerHTML");
+    const body = await res.text();
+    expect(body.startsWith('<section id="needs-person-section"')).toBe(true);
+    const decided = body.slice(body.indexOf("<details open><summary class=\"small\">1 resolved or dismissed</summary>"));
+    expect(decided.length).toBeLessThan(body.length);
+    // The submitted card is in the opened decided list, with its status line; the other two stay open above it.
+    expect(decided).toContain('id="chk-run-20261129T020312-d5400a-deal-D-025-stn_delivery"');
+    expect(decided).toMatch(/resolved recorded \(CHK-H-/);
+    expect(body.indexOf('id="chk-run-20261129T020312-d5400a-deal-D-037-inbound_safety"')).toBeLessThan(body.indexOf("1 resolved or dismissed"));
+    expect(body).toContain('<div class="stat" id="needs-person-stat" hx-swap-oob="true"><span class="num crit">2</span><span class="cap">Deal checks needing a person</span></div>');
+    // The page's own stat carries the id the out-of-band swap replaces.
+    expect(await page(db)).toContain('<div class="stat" id="needs-person-stat"><span class="num crit">2</span>');
+  });
+
+  it("refuses REPLACE overwrites with recursive triggers off, and a second row superseding the same row", async () => {
+    const db = await seed();
+    expect((await db.prepare("PRAGMA recursive_triggers").first<{ recursive_triggers: number }>())!.recursive_triggers).toBe(0);
+    const item = { run_id: DEMO_B_RUN_ID, entity: "deal:D-025", check_id: "stn_delivery" };
+    const first = await resolveCheck(db, item, "Pat", "resolved", "original", new Date("2026-12-01T00:00:00Z"));
+    // Same review_id (supersedes an id no row has, so only the overwrite guard applies).
+    await expect(rawInsert(db, first, "CHK-NONE", null, "INSERT OR REPLACE")).rejects.toThrow(/append-only: that review already exists/);
+    await expect(rawInsert(db, first, "CHK-NONE", null, "REPLACE")).rejects.toThrow(/append-only: that review already exists/);
+    // A second first row in the shared scope, or a REPLACE that would push the first one out of its unique slot.
+    await expect(rawInsert(db, "CHK-X-1", null)).rejects.toThrow(/already superseded/);
+    await expect(rawInsert(db, "CHK-X-2", null, null, "INSERT OR REPLACE")).rejects.toThrow(/already superseded/);
+    const second = await resolveCheck(db, item, "Sam", "dismissed", "later", new Date("2026-12-01T00:00:00Z"));
+    // A racing writer that also read `first` as the latest row cannot fork the chain.
+    await expect(rawInsert(db, "CHK-X-3", first)).rejects.toThrow(/already superseded/);
+    await expect(rawInsert(db, "CHK-X-4", first, null, "INSERT OR REPLACE")).rejects.toThrow(/already superseded/);
+    // A visitor's own chain may start from the same shared row.
+    await rawInsert(db, "CHK-V-1", second, "v@example.test");
+    const rows = (await db.prepare("SELECT review_id, note, supersedes FROM check_reviews ORDER BY seq").all<{ review_id: string; note: string; supersedes: string | null }>()).results;
+    expect(rows).toEqual([{ review_id: first, note: "original", supersedes: null }, { review_id: second, note: "later", supersedes: first }, { review_id: "CHK-V-1", note: "x", supersedes: second }]);
+  });
+
+  it("lets only one of two simultaneous submissions from the same prior row land, and orders same-millisecond rows by insertion", async () => {
+    const db = await seed();
+    const item = { run_id: DEMO_B_RUN_ID, entity: "deal:D-025", check_id: "stn_delivery" };
+    const at = new Date("2026-12-01T00:00:00Z");
+    const settled = await Promise.allSettled([resolveCheck(db, item, "Pat", "resolved", "one", at), resolveCheck(db, item, "Sam", "dismissed", "two", at)]);
+    const rows = await checkReviews(db, DEMO_B_RUN_ID);
+    // Whichever way the two interleave, the chain never forks: one first row, each row superseded at most once.
+    expect(rows.filter((r) => r.supersedes === null)).toHaveLength(1);
+    expect(new Set(rows.map((r) => r.supersedes).filter(Boolean)).size).toBe(rows.filter((r) => r.supersedes).length);
+    for (const s of settled) if (s.status === "rejected") expect(String(s.reason)).toMatch(/another resolution of this check was recorded first/);
+    expect(rows).toHaveLength(settled.filter((s) => s.status === "fulfilled").length);
+    // Same timestamp: the later insertion is the latest, whatever its random id.
+    const third = await resolveCheck(db, item, "Lee", "resolved", "three", at);
+    const after = await checkReviews(db, DEMO_B_RUN_ID);
+    expect(after.at(-1)!.review_id).toBe(third);
+    expect(after.at(-1)!.supersedes).toBe(rows.at(-1)!.review_id);
+    expect(await page(db)).toContain("<b>Resolved</b> by <code>Lee</code>");
   });
 
   it("lists a mock-client run's needs_human checks, open checks and whole-deal stops alongside the real B runs", async () => {
@@ -214,5 +289,20 @@ describe("the review-loop report on needs-a-person checks", () => {
     // The drafts and decisions parts are unchanged by check resolutions.
     expect(r.approvals).toEqual(empty.approvals);
     expect(r.overrides).toEqual(empty.overrides);
+  });
+
+  it("counts a needs_human disposition the queue lists even when its run logged no needs_human event for the deal", async () => {
+    const db = await fullSeed();
+    // As if the run had stopped after D-037's disposition and before core.ts closed the deal.
+    await db.prepare(`DELETE FROM events WHERE run_id = ? AND entity = 'deal:D-037' AND json_extract(json, '$.attributes."clarity.b.kind"') = 'needs_human'`).bind(DEMO_B_RUN_ID).run();
+    const html = await page(db);
+    expect(html).toContain('id="chk-run-20261129T020312-d5400a-deal-D-037-inbound_safety"');
+    expect(html.match(/hx-post="\/review\/check"/g)).toHaveLength(13);
+    const before = await reviewLoopReport(db);
+    expect(before.checks).toMatchObject({ items: 13, runs: 3 });
+    await resolveCheck(db, { run_id: DEMO_B_RUN_ID, entity: "deal:D-037", check_id: "inbound_safety" }, "Pat", "resolved", "Sent to compliance.", new Date("2026-12-01T00:00:00Z"));
+    const r = await reviewLoopReport(db);
+    expect(r.checks).toMatchObject({ items: 13, finals: 1, reviewed_share: 0.0769 });
+    expect(r.checks.time_to_resolve_ms.n).toBe(1);
   });
 });
