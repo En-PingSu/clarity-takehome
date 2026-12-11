@@ -5,11 +5,11 @@
   },
   "permissions": {
     "deny": [
-      "Read(//Users/eps/Desktop/Work/firstmate/data/clarity-verify)",
-      "Read(//Users/eps/Desktop/Work/firstmate/data/clarity-verify/**)",
-      "Edit(//Users/eps/Desktop/Work/firstmate/data/clarity-verify)",
-      "Edit(//Users/eps/Desktop/Work/firstmate/data/clarity-verify/**)",
-      "Edit(//Users/eps/Desktop/Work/firstmate/data/clarity-secrets/**)",
+      "Read(~/Desktop/Work/firstmate/data/clarity-verify)",
+      "Read(~/Desktop/Work/firstmate/data/clarity-verify/**)",
+      "Edit(~/Desktop/Work/firstmate/data/clarity-verify)",
+      "Edit(~/Desktop/Work/firstmate/data/clarity-verify/**)",
+      "Edit(~/Desktop/Work/firstmate/data/clarity-secrets/**)",
       "Edit(/.claude/settings.json)",
       "Edit(/.claude/settings.local.json)",
       "Edit(/.mcp.json)",
@@ -25,14 +25,14 @@
     "allowUnsandboxedCommands": false,
     "filesystem": {
       "denyRead": [
-        "/Users/eps/Desktop/Work/firstmate/data/clarity-verify"
+        "~/Desktop/Work/firstmate/data/clarity-verify"
       ],
       "denyWrite": [
-        "/Users/eps/Desktop/Work/firstmate/data/clarity-verify",
-        "/Users/eps/Desktop/Work/firstmate/data/clarity-secrets"
+        "~/Desktop/Work/firstmate/data/clarity-verify",
+        "~/Desktop/Work/firstmate/data/clarity-secrets"
       ],
       "allowWrite": [
-        "/Users/eps/Desktop/Work/firstmate/state",
+        "~/Desktop/Work/firstmate/state",
         "~/.npm",
         "~/Library/Preferences/.wrangler"
       ]
@@ -49,7 +49,7 @@
       "allowUnixSockets": [
         "/private/tmp/claude-501/tsx-501",
         "/tmp/claude-501/tsx-501",
-        "/Users/eps/.no-mistakes/socket"
+        "~/.no-mistakes/socket"
       ]
     }
   }

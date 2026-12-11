@@ -12,7 +12,7 @@ Checked against Claude Code **2.1.332** and the documentation at code.claude.com
 
 | Route | Control | Holds in bypass mode |
 |---|---|---|
-| Read tool, and Edit/Write/NotebookEdit tools | `permissions.deny`: `Read(//…/clarity-verify)`, `Read(//…/clarity-verify/**)`, plus matching `Edit(...)` rules | Yes. Deny rules block in every mode |
+| Read tool, and Edit/Write/NotebookEdit tools | `permissions.deny`: `Read(~/…/clarity-verify)`, `Read(~/…/clarity-verify/**)`, plus matching `Edit(...)` rules | Yes. Deny rules block in every mode |
 | Grep and Glob tools | The `Read(...)` deny rules. The docs say `Grep(path)` and `Glob(path)` rules are accepted but never match, so they are not used. In 2.1.332 Grep and Glob are not separate tools anyway: search goes through Bash | Yes |
 | Bash, Monitor and their children (`cat`, `grep -r`, `node`, `python`, `cp`, `ln`, …) | Bash sandbox (macOS Seatbelt): `sandbox.enabled`, `filesystem.denyRead` on `clarity-verify`. The `Read(...)` deny rules are also merged into the sandbox read-deny list | Yes. The OS enforces it on the running process |
 | Running a command outside the sandbox (the "unsandboxed retry") | `sandbox.allowUnsandboxedCommands: false`, plus a `Bash(dangerouslyDisableSandbox:true)` deny rule | Yes |
