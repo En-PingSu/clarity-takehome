@@ -20,6 +20,8 @@ The smoke ran as registered on C02 and C08 ROFR. Both answers were recorded, eve
 
 Nothing else changes: the rubric, the grader, the prompt rule, the judge and the decision rules are as registered above.
 
+**Crash fix (disclosed, 2026-12-11).** Draw 1's first attempt crashed on its second question. The model called a tool without `issuer_id`, and the runner read that field unchecked. This code is shared with the default path; the miss analysis's harness already guarded it. Now any malformed or unknown tool call gets an error result the model can act on (`searchInput` in `scripts/realism/cite-checks.ts`, tested in `test/cite-checks.test.ts`). Nothing the model is shown or asked changes for a well-formed call. The attempt's one recorded question was discarded, and its three calls (US$0.031) stay in the spend. Both draws run from the start on the fixed commit. Worst case: US$0.19 spent + 2 × US$4.4 + US$0.5 = US$9.49.
+
 ## Question
 
 The settled key grades which sections an answer cites, not what it says. The reviews found answers that cite the right clause and leave out what it says: Pretzel Time's 60-day first-refusal period (C06 ROFR), and the Vested Shares limit on Turo's early-exercise form (E03 ROFR). The miss analysis's period check (`periodOk`) passes an answer when each period it states appears somewhere in the labelled or cited text, so it passed the first case.

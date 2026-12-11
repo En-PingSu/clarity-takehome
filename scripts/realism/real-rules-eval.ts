@@ -53,7 +53,8 @@ import { loadSplit } from "./split.js";
 import { TASK_CAP_USD, realismSpend } from "./spend.js";
 import type { Question } from "./build-real-rules.js";
 import { SETTLED_KEY_PATH } from "./build-settled-key.js";
-import { ANSWER_TERM_KINDS, termShapeProblems, termsOf } from "./rubric-lib.js";
+import { ANSWER_TERM_KINDS, termsOf } from "./rubric-lib.js";
+import { structuredProblems, searchInput } from "./cite-checks.js";
 
 const { flags } = parseArgs();
 const dir = join(realismDir(), "real-rules");
@@ -185,21 +186,10 @@ function citationProblems(issuer: string, c: { doc_id: string; section: string; 
 function verify(issuer: string, a: Answer): string[] {
   if (!Array.isArray(citationsOf(a))) return ["citations must be an array of {doc_id, section, quote}"];
   if (STRUCTURED) {
-    const shape = [...shapeProblems(a), ...termShapeProblems(a.terms, a.found)];
-    if (shape.length) return shape;
-    const terms = termsOf(a.terms).flatMap((tm, i) => citationProblems(issuer, { doc_id: `policy:${issuer}`, section: tm.section, quote: tm.quote }).map((p) => `term ${i + 1}: ${p}`));
-    return [...citationErrors(issuer, a), ...terms];
+    const { shape, terms } = structuredProblems(a, (section, quote) => citationProblems(issuer, { doc_id: `policy:${issuer}`, section, quote }));
+    return shape.length ? shape : [...citationErrors(issuer, a), ...terms];
   }
   return citationErrors(issuer, a);
-}
-/** The answer's shape (--structured only; the miss analysis's harness fix): found a boolean, citations an array of objects with a section and a quote, summary text. */
-function shapeProblems(a: Answer): string[] {
-  const p: string[] = [];
-  if (typeof a?.found !== "boolean") p.push("found must be true or false");
-  const raw = citationsOf(a);
-  if (Array.isArray(raw) && raw.some((c) => !c || typeof c.section !== "string" || typeof c.quote !== "string")) p.push("every citation needs a section and a quote");
-  if (typeof a?.summary !== "string") p.push("summary must be text");
-  return p;
 }
 function citationErrors(issuer: string, a: Answer): string[] {
   return listOf(a).flatMap((c, i) => {
@@ -288,17 +278,17 @@ if (flags.cite) {
             results2.push({ type: "tool_result", tool_use_id: b.id, content: `answer rejected by the verifier: ${probs.join("; ")}. Fix the section or quote (one more attempt), or drop the citation.`, is_error: true });
             continue;
           }
-          if (STRUCTURED && [...shapeProblems(a), ...termShapeProblems(a.terms, a.found)].length) { results2.push({ type: "tool_result", tool_use_id: b.id, content: "malformed answer after the retry: not recorded", is_error: true }); continue; }
+          if (STRUCTURED && structuredProblems(a, () => []).shape.length) { results2.push({ type: "tool_result", tool_use_id: b.id, content: "malformed answer after the retry: not recorded", is_error: true }); continue; }
           answer = a;
           results2.push({ type: "tool_result", tool_use_id: b.id, content: "recorded" });
           continue;
         }
-        const a = b.input as { issuer_id: string; query: string; limit?: number };
+        // A malformed or unknown tool call gets an error result, never a crash (cite-checks.ts).
+        const call = searchInput(b.name, b.input, q.issuer_id);
         searches++;
-        const ok = a.issuer_id.replace(/^policy:/, "") === q.issuer_id;
-        const found = ok ? await search.search(q.issuer_id, a.query, a.limit ?? 3) : [];
+        const found = call.ok ? await search.search(q.issuer_id, call.query, call.limit) : [];
         for (const h of found) shown.add(h.section);
-        results2.push({ type: "tool_result", tool_use_id: b.id, content: ok ? renderHits(found) : `issuer ${a.issuer_id} is out of scope for this question`, is_error: !ok });
+        results2.push({ type: "tool_result", tool_use_id: b.id, content: call.ok ? renderHits(found) : call.error, is_error: !call.ok });
       }
       if (answer) break;
       // Sonnet 5.5 rejects a forced tool_choice, so the last turn is asked for the answer in words.
