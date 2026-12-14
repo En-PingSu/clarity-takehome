@@ -1,0 +1,30 @@
+{
+ "schema": "clarity-router-round-price/v1",
+ "stage": 2,
+ "rule": "amendment 1: smoke mean cost per question by kind and route x 3 draws x 1.15; run the first of s2, s2-positives that fits within the cap less the spend so far less $1.00",
+ "spent_usd": 9.1843,
+ "budget_usd": 13.82,
+ "mean_cost_per_question": {
+  "C0 C0 rofr": 0.02205,
+  "R A2 rofr": 0.02554,
+  "R A2 assignment": 0.01979,
+  "C0 C0 assignment": 0.01785,
+  "C0 C0 change_of_control": 0.01666,
+  "R A1 change_of_control": 0.02669
+ },
+ "scopes": [
+  {
+   "scope": "s2",
+   "questions": 90,
+   "price_usd": 12.41,
+   "fits": true
+  },
+  {
+   "scope": "s2-positives",
+   "questions": 85,
+   "price_usd": 11.65,
+   "fits": true
+  }
+ ],
+ "chosen": "s2"
+}
