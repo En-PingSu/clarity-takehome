@@ -1,0 +1,77 @@
+{
+  "schema": "clarity-graph-r3-ablation-posthoc/v1",
+  "note": "post hoc, descriptive: test positives by chain in the prompt (gold groups met by context_units) and correctness",
+  "arms": {
+    "graph-noline": {
+      "chain_in_context_right": 14,
+      "chain_in_context_wrong": [],
+      "chain_missing_right": [],
+      "chain_missing_wrong": 14
+    },
+    "graph-llm-noline": {
+      "chain_in_context_right": 28,
+      "chain_in_context_wrong": [],
+      "chain_missing_right": [],
+      "chain_missing_wrong": 0
+    },
+    "bm25-tok": {
+      "chain_in_context_right": 10,
+      "chain_in_context_wrong": [],
+      "chain_missing_right": [],
+      "chain_missing_wrong": 18
+    },
+    "bm25-tok-llm": {
+      "chain_in_context_right": 10,
+      "chain_in_context_wrong": [],
+      "chain_missing_right": [],
+      "chain_missing_wrong": 18
+    },
+    "graph-rerun": {
+      "chain_in_context_right": 14,
+      "chain_in_context_wrong": [],
+      "chain_missing_right": [],
+      "chain_missing_wrong": 14
+    },
+    "graph-llm-rerun": {
+      "chain_in_context_right": 26,
+      "chain_in_context_wrong": [
+        "R3-027 R1",
+        "R3-038 R3"
+      ],
+      "chain_missing_right": [],
+      "chain_missing_wrong": 0
+    },
+    "r3:base": {
+      "chain_in_context_right": 4,
+      "chain_in_context_wrong": [],
+      "chain_missing_right": [],
+      "chain_missing_wrong": 24
+    },
+    "r3:bm25": {
+      "chain_in_context_right": 8,
+      "chain_in_context_wrong": [],
+      "chain_missing_right": [],
+      "chain_missing_wrong": 20
+    },
+    "r3:graph": {
+      "chain_in_context_right": 14,
+      "chain_in_context_wrong": [],
+      "chain_missing_right": [],
+      "chain_missing_wrong": 14
+    },
+    "r3:graph-llm": {
+      "chain_in_context_right": 27,
+      "chain_in_context_wrong": [
+        "R3-035 R2"
+      ],
+      "chain_missing_right": [],
+      "chain_missing_wrong": 0
+    },
+    "r3:bm25-llmk": {
+      "chain_in_context_right": 9,
+      "chain_in_context_wrong": [],
+      "chain_missing_right": [],
+      "chain_missing_wrong": 19
+    }
+  }
+}

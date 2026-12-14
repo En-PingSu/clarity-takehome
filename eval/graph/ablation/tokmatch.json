@@ -1,0 +1,6757 @@
+{
+  "schema": "clarity-graph-r3-ablation-tokmatch/v1",
+  "model": "claude-sonnet-5-5",
+  "count_calls": 433,
+  "rule": "k = the smallest k >= 0 for which the BM25 call's input tokens (counted) reach the reference call's; ties and order as round 3's bm25",
+  "summary": {
+    "bm25-tok": {
+      "matched_to": "graph",
+      "complete": "10 of 28",
+      "clearing_present": "25 of 28",
+      "by_kind": {
+        "C1": "4/4",
+        "C2": "4/4",
+        "C3": "0/4",
+        "C4": "0/4",
+        "R1": "2/4",
+        "R2": "0/4",
+        "R3": "0/4",
+        "D1": "clear-ev 4/4",
+        "D2": "clear-ev 4/4",
+        "D3": "clear-ev 4/4",
+        "D4": "clear-ev 4/4",
+        "D5": "clear-ev 4/4",
+        "D6": "clear-ev 4/4",
+        "D7": "clear-ev 1/4",
+        "N": "-"
+      },
+      "mean_added": 3.68,
+      "ref_mean_added": 2.32,
+      "mean_tokens": 2383.75,
+      "ref_mean_tokens": 2316.73,
+      "mean_over_target": 67.02,
+      "max_over_target": 181,
+      "mean_chars": 2792,
+      "ref_mean_chars": 2721,
+      "ref_noline_mean_chars": 2401,
+      "shortfalls": [],
+      "target_vs_archived": {
+        "equal": 60,
+        "differ": [],
+        "missing": 0
+      }
+    },
+    "bm25-tok-llm": {
+      "matched_to": "graph-llm",
+      "complete": "10 of 28",
+      "clearing_present": "25 of 28",
+      "by_kind": {
+        "C1": "4/4",
+        "C2": "4/4",
+        "C3": "0/4",
+        "C4": "0/4",
+        "R1": "2/4",
+        "R2": "0/4",
+        "R3": "0/4",
+        "D1": "clear-ev 4/4",
+        "D2": "clear-ev 4/4",
+        "D3": "clear-ev 4/4",
+        "D4": "clear-ev 4/4",
+        "D5": "clear-ev 4/4",
+        "D6": "clear-ev 4/4",
+        "D7": "clear-ev 1/4",
+        "N": "-"
+      },
+      "mean_added": 4.7,
+      "ref_mean_added": 3.55,
+      "mean_tokens": 2506.5,
+      "ref_mean_tokens": 2449.63,
+      "mean_over_target": 56.87,
+      "max_over_target": 178,
+      "mean_chars": 3045,
+      "ref_mean_chars": 2983,
+      "ref_noline_mean_chars": 2623,
+      "shortfalls": [],
+      "target_vs_archived": {
+        "equal": 60,
+        "differ": [],
+        "missing": 0
+      }
+    }
+  },
+  "matches": [
+    {
+      "case_id": "R3-001",
+      "split": "test",
+      "ref": "graph",
+      "target": 2281,
+      "archived_target": 2281,
+      "k": 3,
+      "tokens": 2317,
+      "units": [
+        "deal:D-R3-001",
+        "party:P-R3-001",
+        "policy:ISS-01#6.2",
+        "policy:ISS-01#6.3",
+        "policy:ISS-01#6.1",
+        "policy:ISS-01#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-077",
+        "org:ORG-165",
+        "org:ORG-002"
+      ],
+      "shortfall": false,
+      "available": 186,
+      "counts": [
+        {
+          "k": 2,
+          "tokens": 2216
+        },
+        {
+          "k": 3,
+          "tokens": 2317
+        }
+      ]
+    },
+    {
+      "case_id": "R3-001",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2281,
+      "archived_target": 2281,
+      "k": 3,
+      "tokens": 2317,
+      "units": [
+        "deal:D-R3-001",
+        "party:P-R3-001",
+        "policy:ISS-01#6.2",
+        "policy:ISS-01#6.3",
+        "policy:ISS-01#6.1",
+        "policy:ISS-01#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-077",
+        "org:ORG-165",
+        "org:ORG-002"
+      ],
+      "shortfall": false,
+      "available": 186,
+      "counts": [
+        {
+          "k": 2,
+          "tokens": 2216
+        },
+        {
+          "k": 3,
+          "tokens": 2317
+        }
+      ]
+    },
+    {
+      "case_id": "R3-002",
+      "split": "test",
+      "ref": "graph",
+      "target": 2285,
+      "archived_target": 2285,
+      "k": 4,
+      "tokens": 2364,
+      "units": [
+        "deal:D-R3-002",
+        "party:P-R3-002",
+        "policy:ISS-05#6.2",
+        "policy:ISS-05#6.3",
+        "policy:ISS-05#6.1",
+        "policy:ISS-05#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-078",
+        "org:ORG-004",
+        "org:ORG-081",
+        "org:ORG-112"
+      ],
+      "shortfall": false,
+      "available": 178,
+      "counts": [
+        {
+          "k": 2,
+          "tokens": 2160
+        },
+        {
+          "k": 3,
+          "tokens": 2264
+        },
+        {
+          "k": 4,
+          "tokens": 2364
+        }
+      ]
+    },
+    {
+      "case_id": "R3-002",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2285,
+      "archived_target": 2285,
+      "k": 4,
+      "tokens": 2364,
+      "units": [
+        "deal:D-R3-002",
+        "party:P-R3-002",
+        "policy:ISS-05#6.2",
+        "policy:ISS-05#6.3",
+        "policy:ISS-05#6.1",
+        "policy:ISS-05#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-078",
+        "org:ORG-004",
+        "org:ORG-081",
+        "org:ORG-112"
+      ],
+      "shortfall": false,
+      "available": 178,
+      "counts": [
+        {
+          "k": 2,
+          "tokens": 2160
+        },
+        {
+          "k": 3,
+          "tokens": 2264
+        },
+        {
+          "k": 4,
+          "tokens": 2364
+        }
+      ]
+    },
+    {
+      "case_id": "R3-003",
+      "split": "test",
+      "ref": "graph",
+      "target": 2286,
+      "archived_target": 2286,
+      "k": 4,
+      "tokens": 2368,
+      "units": [
+        "deal:D-R3-003",
+        "party:P-R3-003",
+        "policy:ISS-05#6.2",
+        "policy:ISS-05#6.3",
+        "policy:ISS-05#6.1",
+        "policy:ISS-05#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-079",
+        "org:ORG-004",
+        "org:ORG-103",
+        "org:ORG-081"
+      ],
+      "shortfall": false,
+      "available": 191,
+      "counts": [
+        {
+          "k": 2,
+          "tokens": 2161
+        },
+        {
+          "k": 3,
+          "tokens": 2264
+        },
+        {
+          "k": 4,
+          "tokens": 2368
+        }
+      ]
+    },
+    {
+      "case_id": "R3-003",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2286,
+      "archived_target": 2286,
+      "k": 4,
+      "tokens": 2368,
+      "units": [
+        "deal:D-R3-003",
+        "party:P-R3-003",
+        "policy:ISS-05#6.2",
+        "policy:ISS-05#6.3",
+        "policy:ISS-05#6.1",
+        "policy:ISS-05#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-079",
+        "org:ORG-004",
+        "org:ORG-103",
+        "org:ORG-081"
+      ],
+      "shortfall": false,
+      "available": 191,
+      "counts": [
+        {
+          "k": 2,
+          "tokens": 2161
+        },
+        {
+          "k": 3,
+          "tokens": 2264
+        },
+        {
+          "k": 4,
+          "tokens": 2368
+        }
+      ]
+    },
+    {
+      "case_id": "R3-004",
+      "split": "test",
+      "ref": "graph",
+      "target": 2291,
+      "archived_target": 2291,
+      "k": 4,
+      "tokens": 2430,
+      "units": [
+        "deal:D-R3-004",
+        "party:P-R3-004",
+        "policy:ISS-01#6.2",
+        "policy:ISS-01#6.3",
+        "policy:ISS-01#6.1",
+        "policy:ISS-01#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-080",
+        "org:ORG-002",
+        "org:ORG-077",
+        "org:ORG-243"
+      ],
+      "shortfall": false,
+      "available": 202,
+      "counts": [
+        {
+          "k": 2,
+          "tokens": 2162
+        },
+        {
+          "k": 3,
+          "tokens": 2264
+        },
+        {
+          "k": 4,
+          "tokens": 2430
+        }
+      ]
+    },
+    {
+      "case_id": "R3-004",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2290,
+      "archived_target": 2290,
+      "k": 4,
+      "tokens": 2430,
+      "units": [
+        "deal:D-R3-004",
+        "party:P-R3-004",
+        "policy:ISS-01#6.2",
+        "policy:ISS-01#6.3",
+        "policy:ISS-01#6.1",
+        "policy:ISS-01#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-080",
+        "org:ORG-002",
+        "org:ORG-077",
+        "org:ORG-243"
+      ],
+      "shortfall": false,
+      "available": 202,
+      "counts": [
+        {
+          "k": 2,
+          "tokens": 2162
+        },
+        {
+          "k": 3,
+          "tokens": 2264
+        },
+        {
+          "k": 4,
+          "tokens": 2430
+        }
+      ]
+    },
+    {
+      "case_id": "R3-005",
+      "split": "dev",
+      "ref": "graph",
+      "target": 2285,
+      "archived_target": null,
+      "k": 4,
+      "tokens": 2366,
+      "units": [
+        "deal:D-R3-005",
+        "party:P-R3-005",
+        "policy:ISS-05#6.2",
+        "policy:ISS-05#6.3",
+        "policy:ISS-05#6.1",
+        "policy:ISS-05#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-081",
+        "org:ORG-004",
+        "org:ORG-214",
+        "org:ORG-078"
+      ],
+      "shortfall": false,
+      "available": 177,
+      "counts": [
+        {
+          "k": 2,
+          "tokens": 2159
+        },
+        {
+          "k": 3,
+          "tokens": 2262
+        },
+        {
+          "k": 4,
+          "tokens": 2366
+        }
+      ]
+    },
+    {
+      "case_id": "R3-005",
+      "split": "dev",
+      "ref": "graph-llm",
+      "target": 2285,
+      "archived_target": null,
+      "k": 4,
+      "tokens": 2366,
+      "units": [
+        "deal:D-R3-005",
+        "party:P-R3-005",
+        "policy:ISS-05#6.2",
+        "policy:ISS-05#6.3",
+        "policy:ISS-05#6.1",
+        "policy:ISS-05#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-081",
+        "org:ORG-004",
+        "org:ORG-214",
+        "org:ORG-078"
+      ],
+      "shortfall": false,
+      "available": 177,
+      "counts": [
+        {
+          "k": 2,
+          "tokens": 2159
+        },
+        {
+          "k": 3,
+          "tokens": 2262
+        },
+        {
+          "k": 4,
+          "tokens": 2366
+        }
+      ]
+    },
+    {
+      "case_id": "R3-006",
+      "split": "dev",
+      "ref": "graph",
+      "target": 2274,
+      "archived_target": null,
+      "k": 4,
+      "tokens": 2358,
+      "units": [
+        "deal:D-R3-006",
+        "party:P-R3-006",
+        "policy:ISS-09#6.2",
+        "policy:ISS-09#6.3",
+        "policy:ISS-09#6.1",
+        "policy:ISS-09#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-082",
+        "org:ORG-208",
+        "org:ORG-006",
+        "org:ORG-239"
+      ],
+      "shortfall": false,
+      "available": 151,
+      "counts": [
+        {
+          "k": 2,
+          "tokens": 2148
+        },
+        {
+          "k": 3,
+          "tokens": 2251
+        },
+        {
+          "k": 4,
+          "tokens": 2358
+        }
+      ]
+    },
+    {
+      "case_id": "R3-006",
+      "split": "dev",
+      "ref": "graph-llm",
+      "target": 2274,
+      "archived_target": null,
+      "k": 4,
+      "tokens": 2358,
+      "units": [
+        "deal:D-R3-006",
+        "party:P-R3-006",
+        "policy:ISS-09#6.2",
+        "policy:ISS-09#6.3",
+        "policy:ISS-09#6.1",
+        "policy:ISS-09#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-082",
+        "org:ORG-208",
+        "org:ORG-006",
+        "org:ORG-239"
+      ],
+      "shortfall": false,
+      "available": 151,
+      "counts": [
+        {
+          "k": 2,
+          "tokens": 2148
+        },
+        {
+          "k": 3,
+          "tokens": 2251
+        },
+        {
+          "k": 4,
+          "tokens": 2358
+        }
+      ]
+    },
+    {
+      "case_id": "R3-007",
+      "split": "test",
+      "ref": "graph",
+      "target": 2294,
+      "archived_target": 2294,
+      "k": 3,
+      "tokens": 2296,
+      "units": [
+        "deal:D-R3-007",
+        "party:P-R3-007",
+        "policy:ISS-01#6.2",
+        "policy:ISS-01#6.3",
+        "policy:ISS-01#6.1",
+        "policy:ISS-01#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-083",
+        "org:ORG-084",
+        "org:ORG-213"
+      ],
+      "shortfall": false,
+      "available": 175,
+      "counts": [
+        {
+          "k": 2,
+          "tokens": 2183
+        },
+        {
+          "k": 3,
+          "tokens": 2296
+        }
+      ]
+    },
+    {
+      "case_id": "R3-007",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2469,
+      "archived_target": 2469,
+      "k": 5,
+      "tokens": 2524,
+      "units": [
+        "deal:D-R3-007",
+        "party:P-R3-007",
+        "policy:ISS-01#6.2",
+        "policy:ISS-01#6.3",
+        "policy:ISS-01#6.1",
+        "policy:ISS-01#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-083",
+        "org:ORG-084",
+        "org:ORG-213",
+        "org:ORG-057",
+        "org:ORG-117"
+      ],
+      "shortfall": false,
+      "available": 175,
+      "counts": [
+        {
+          "k": 3,
+          "tokens": 2296
+        },
+        {
+          "k": 4,
+          "tokens": 2411
+        },
+        {
+          "k": 5,
+          "tokens": 2524
+        }
+      ]
+    },
+    {
+      "case_id": "R3-008",
+      "split": "test",
+      "ref": "graph",
+      "target": 2201,
+      "archived_target": 2201,
+      "k": 3,
+      "tokens": 2300,
+      "units": [
+        "deal:D-R3-008",
+        "party:P-R3-008",
+        "policy:ISS-09#6.2",
+        "policy:ISS-09#6.3",
+        "policy:ISS-09#6.1",
+        "policy:ISS-09#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-085",
+        "org:ORG-123",
+        "org:ORG-086"
+      ],
+      "shortfall": false,
+      "available": 172,
+      "counts": [
+        {
+          "k": 1,
+          "tokens": 2090
+        },
+        {
+          "k": 2,
+          "tokens": 2191
+        },
+        {
+          "k": 3,
+          "tokens": 2300
+        }
+      ]
+    },
+    {
+      "case_id": "R3-008",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2486,
+      "archived_target": 2486,
+      "k": 5,
+      "tokens": 2520,
+      "units": [
+        "deal:D-R3-008",
+        "party:P-R3-008",
+        "policy:ISS-09#6.2",
+        "policy:ISS-09#6.3",
+        "policy:ISS-09#6.1",
+        "policy:ISS-09#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-085",
+        "org:ORG-123",
+        "org:ORG-086",
+        "org:ORG-121",
+        "org:ORG-161"
+      ],
+      "shortfall": false,
+      "available": 172,
+      "counts": [
+        {
+          "k": 3,
+          "tokens": 2300
+        },
+        {
+          "k": 4,
+          "tokens": 2414
+        },
+        {
+          "k": 5,
+          "tokens": 2520
+        }
+      ]
+    },
+    {
+      "case_id": "R3-009",
+      "split": "test",
+      "ref": "graph",
+      "target": 2293,
+      "archived_target": 2293,
+      "k": 3,
+      "tokens": 2300,
+      "units": [
+        "deal:D-R3-009",
+        "party:P-R3-009",
+        "policy:ISS-05#6.2",
+        "policy:ISS-05#6.3",
+        "policy:ISS-05#6.1",
+        "policy:ISS-05#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-087",
+        "org:ORG-088",
+        "org:ORG-176"
+      ],
+      "shortfall": false,
+      "available": 216,
+      "counts": [
+        {
+          "k": 2,
+          "tokens": 2182
+        },
+        {
+          "k": 3,
+          "tokens": 2300
+        }
+      ]
+    },
+    {
+      "case_id": "R3-009",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2456,
+      "archived_target": 2456,
+      "k": 5,
+      "tokens": 2512,
+      "units": [
+        "deal:D-R3-009",
+        "party:P-R3-009",
+        "policy:ISS-05#6.2",
+        "policy:ISS-05#6.3",
+        "policy:ISS-05#6.1",
+        "policy:ISS-05#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-087",
+        "org:ORG-088",
+        "org:ORG-176",
+        "org:ORG-155",
+        "org:ORG-246"
+      ],
+      "shortfall": false,
+      "available": 216,
+      "counts": [
+        {
+          "k": 3,
+          "tokens": 2300
+        },
+        {
+          "k": 4,
+          "tokens": 2406
+        },
+        {
+          "k": 5,
+          "tokens": 2512
+        }
+      ]
+    },
+    {
+      "case_id": "R3-010",
+      "split": "dev",
+      "ref": "graph",
+      "target": 2421,
+      "archived_target": null,
+      "k": 5,
+      "tokens": 2473,
+      "units": [
+        "deal:D-R3-010",
+        "party:P-R3-010",
+        "policy:ISS-05#6.2",
+        "policy:ISS-05#6.3",
+        "policy:ISS-05#6.1",
+        "policy:ISS-05#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-089",
+        "org:ORG-090",
+        "org:ORG-063",
+        "org:ORG-263",
+        "org:ORG-199"
+      ],
+      "shortfall": false,
+      "available": 218,
+      "counts": [
+        {
+          "k": 3,
+          "tokens": 2259
+        },
+        {
+          "k": 4,
+          "tokens": 2367
+        },
+        {
+          "k": 5,
+          "tokens": 2473
+        }
+      ]
+    },
+    {
+      "case_id": "R3-010",
+      "split": "dev",
+      "ref": "graph-llm",
+      "target": 2421,
+      "archived_target": null,
+      "k": 5,
+      "tokens": 2473,
+      "units": [
+        "deal:D-R3-010",
+        "party:P-R3-010",
+        "policy:ISS-05#6.2",
+        "policy:ISS-05#6.3",
+        "policy:ISS-05#6.1",
+        "policy:ISS-05#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-089",
+        "org:ORG-090",
+        "org:ORG-063",
+        "org:ORG-263",
+        "org:ORG-199"
+      ],
+      "shortfall": false,
+      "available": 218,
+      "counts": [
+        {
+          "k": 3,
+          "tokens": 2259
+        },
+        {
+          "k": 4,
+          "tokens": 2367
+        },
+        {
+          "k": 5,
+          "tokens": 2473
+        }
+      ]
+    },
+    {
+      "case_id": "R3-012",
+      "split": "test",
+      "ref": "graph",
+      "target": 2429,
+      "archived_target": 2429,
+      "k": 5,
+      "tokens": 2473,
+      "units": [
+        "deal:D-R3-012",
+        "party:P-R3-012",
+        "policy:ISS-09#6.2",
+        "policy:ISS-09#6.3",
+        "policy:ISS-09#6.1",
+        "policy:ISS-09#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-093",
+        "org:ORG-094",
+        "org:ORG-089",
+        "org:ORG-199",
+        "org:ORG-122"
+      ],
+      "shortfall": false,
+      "available": 218,
+      "counts": [
+        {
+          "k": 3,
+          "tokens": 2266
+        },
+        {
+          "k": 4,
+          "tokens": 2372
+        },
+        {
+          "k": 5,
+          "tokens": 2473
+        }
+      ]
+    },
+    {
+      "case_id": "R3-012",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2429,
+      "archived_target": 2429,
+      "k": 5,
+      "tokens": 2473,
+      "units": [
+        "deal:D-R3-012",
+        "party:P-R3-012",
+        "policy:ISS-09#6.2",
+        "policy:ISS-09#6.3",
+        "policy:ISS-09#6.1",
+        "policy:ISS-09#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-093",
+        "org:ORG-094",
+        "org:ORG-089",
+        "org:ORG-199",
+        "org:ORG-122"
+      ],
+      "shortfall": false,
+      "available": 218,
+      "counts": [
+        {
+          "k": 3,
+          "tokens": 2266
+        },
+        {
+          "k": 4,
+          "tokens": 2372
+        },
+        {
+          "k": 5,
+          "tokens": 2473
+        }
+      ]
+    },
+    {
+      "case_id": "R3-014",
+      "split": "test",
+      "ref": "graph",
+      "target": 2179,
+      "archived_target": 2179,
+      "k": 3,
+      "tokens": 2270,
+      "units": [
+        "deal:D-R3-014",
+        "party:P-R3-014",
+        "policy:ISS-09#6.2",
+        "policy:ISS-09#6.3",
+        "policy:ISS-09#6.1",
+        "policy:ISS-09#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-098",
+        "org:ORG-099",
+        "org:ORG-158"
+      ],
+      "shortfall": false,
+      "available": 217,
+      "counts": [
+        {
+          "k": 1,
+          "tokens": 2068
+        },
+        {
+          "k": 2,
+          "tokens": 2165
+        },
+        {
+          "k": 3,
+          "tokens": 2270
+        }
+      ]
+    },
+    {
+      "case_id": "R3-014",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2603,
+      "archived_target": 2603,
+      "k": 6,
+      "tokens": 2660,
+      "units": [
+        "deal:D-R3-014",
+        "party:P-R3-014",
+        "policy:ISS-09#6.2",
+        "policy:ISS-09#6.3",
+        "policy:ISS-09#6.1",
+        "policy:ISS-09#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-098",
+        "org:ORG-099",
+        "org:ORG-158",
+        "org:ORG-073",
+        "org:ORG-075",
+        "org:ORG-237"
+      ],
+      "shortfall": false,
+      "available": 217,
+      "counts": [
+        {
+          "k": 4,
+          "tokens": 2383
+        },
+        {
+          "k": 5,
+          "tokens": 2487
+        },
+        {
+          "k": 6,
+          "tokens": 2660
+        }
+      ]
+    },
+    {
+      "case_id": "R3-015",
+      "split": "test",
+      "ref": "graph",
+      "target": 2188,
+      "archived_target": 2188,
+      "k": 3,
+      "tokens": 2296,
+      "units": [
+        "deal:D-R3-015",
+        "party:P-R3-015",
+        "policy:ISS-05#6.2",
+        "policy:ISS-05#6.3",
+        "policy:ISS-05#6.1",
+        "policy:ISS-05#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-101",
+        "org:ORG-102",
+        "org:ORG-188"
+      ],
+      "shortfall": false,
+      "available": 266,
+      "counts": [
+        {
+          "k": 1,
+          "tokens": 2077
+        },
+        {
+          "k": 2,
+          "tokens": 2186
+        },
+        {
+          "k": 3,
+          "tokens": 2296
+        }
+      ]
+    },
+    {
+      "case_id": "R3-015",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2613,
+      "archived_target": 2613,
+      "k": 7,
+      "tokens": 2719,
+      "units": [
+        "deal:D-R3-015",
+        "party:P-R3-015",
+        "policy:ISS-05#6.2",
+        "policy:ISS-05#6.3",
+        "policy:ISS-05#6.1",
+        "policy:ISS-05#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-101",
+        "org:ORG-102",
+        "org:ORG-188",
+        "org:ORG-265",
+        "org:ORG-266",
+        "org:ORG-119",
+        "org:ORG-120"
+      ],
+      "shortfall": false,
+      "available": 266,
+      "counts": [
+        {
+          "k": 4,
+          "tokens": 2398
+        },
+        {
+          "k": 5,
+          "tokens": 2504
+        },
+        {
+          "k": 6,
+          "tokens": 2607
+        },
+        {
+          "k": 7,
+          "tokens": 2719
+        }
+      ]
+    },
+    {
+      "case_id": "R3-016",
+      "split": "test",
+      "ref": "graph",
+      "target": 2604,
+      "archived_target": 2604,
+      "k": 7,
+      "tokens": 2698,
+      "units": [
+        "deal:D-R3-016",
+        "party:P-R3-016",
+        "policy:ISS-05#6.2",
+        "policy:ISS-05#6.3",
+        "policy:ISS-05#6.1",
+        "policy:ISS-05#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-104",
+        "org:ORG-033",
+        "org:ORG-105",
+        "org:ORG-155",
+        "org:ORG-236",
+        "org:ORG-247",
+        "org:ORG-122"
+      ],
+      "shortfall": false,
+      "available": 205,
+      "counts": [
+        {
+          "k": 4,
+          "tokens": 2381
+        },
+        {
+          "k": 5,
+          "tokens": 2491
+        },
+        {
+          "k": 6,
+          "tokens": 2597
+        },
+        {
+          "k": 7,
+          "tokens": 2698
+        }
+      ]
+    },
+    {
+      "case_id": "R3-016",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2604,
+      "archived_target": 2604,
+      "k": 7,
+      "tokens": 2698,
+      "units": [
+        "deal:D-R3-016",
+        "party:P-R3-016",
+        "policy:ISS-05#6.2",
+        "policy:ISS-05#6.3",
+        "policy:ISS-05#6.1",
+        "policy:ISS-05#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-104",
+        "org:ORG-033",
+        "org:ORG-105",
+        "org:ORG-155",
+        "org:ORG-236",
+        "org:ORG-247",
+        "org:ORG-122"
+      ],
+      "shortfall": false,
+      "available": 205,
+      "counts": [
+        {
+          "k": 4,
+          "tokens": 2381
+        },
+        {
+          "k": 5,
+          "tokens": 2491
+        },
+        {
+          "k": 6,
+          "tokens": 2597
+        },
+        {
+          "k": 7,
+          "tokens": 2698
+        }
+      ]
+    },
+    {
+      "case_id": "R3-018",
+      "split": "test",
+      "ref": "graph",
+      "target": 2277,
+      "archived_target": 2277,
+      "k": 4,
+      "tokens": 2375,
+      "units": [
+        "deal:D-R3-018",
+        "party:P-R3-018",
+        "policy:ISS-05#6.2",
+        "policy:ISS-05#6.3",
+        "policy:ISS-05#6.1",
+        "policy:ISS-05#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-110",
+        "org:ORG-111",
+        "org:ORG-195",
+        "org:ORG-251"
+      ],
+      "shortfall": false,
+      "available": 185,
+      "counts": [
+        {
+          "k": 2,
+          "tokens": 2166
+        },
+        {
+          "k": 3,
+          "tokens": 2271
+        },
+        {
+          "k": 4,
+          "tokens": 2375
+        }
+      ]
+    },
+    {
+      "case_id": "R3-018",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2586,
+      "archived_target": 2586,
+      "k": 6,
+      "tokens": 2643,
+      "units": [
+        "deal:D-R3-018",
+        "party:P-R3-018",
+        "policy:ISS-05#6.2",
+        "policy:ISS-05#6.3",
+        "policy:ISS-05#6.1",
+        "policy:ISS-05#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-110",
+        "org:ORG-111",
+        "org:ORG-195",
+        "org:ORG-251",
+        "org:ORG-265",
+        "org:ORG-228"
+      ],
+      "shortfall": false,
+      "available": 185,
+      "counts": [
+        {
+          "k": 4,
+          "tokens": 2375
+        },
+        {
+          "k": 5,
+          "tokens": 2477
+        },
+        {
+          "k": 6,
+          "tokens": 2643
+        }
+      ]
+    },
+    {
+      "case_id": "R3-020",
+      "split": "test",
+      "ref": "graph",
+      "target": 2305,
+      "archived_target": 2305,
+      "k": 3,
+      "tokens": 2315,
+      "units": [
+        "deal:D-R3-020",
+        "party:P-R3-020",
+        "policy:ISS-09#6.2",
+        "policy:ISS-09#6.3",
+        "policy:ISS-09#6.1",
+        "policy:ISS-09#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-115",
+        "org:ORG-201",
+        "org:ORG-116"
+      ],
+      "shortfall": false,
+      "available": 180,
+      "counts": [
+        {
+          "k": 2,
+          "tokens": 2209
+        },
+        {
+          "k": 3,
+          "tokens": 2315
+        }
+      ]
+    },
+    {
+      "case_id": "R3-020",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2599,
+      "archived_target": 2599,
+      "k": 6,
+      "tokens": 2661,
+      "units": [
+        "deal:D-R3-020",
+        "party:P-R3-020",
+        "policy:ISS-09#6.2",
+        "policy:ISS-09#6.3",
+        "policy:ISS-09#6.1",
+        "policy:ISS-09#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-115",
+        "org:ORG-201",
+        "org:ORG-116",
+        "org:ORG-083",
+        "org:ORG-113",
+        "org:ORG-095"
+      ],
+      "shortfall": false,
+      "available": 180,
+      "counts": [
+        {
+          "k": 4,
+          "tokens": 2425
+        },
+        {
+          "k": 5,
+          "tokens": 2544
+        },
+        {
+          "k": 6,
+          "tokens": 2661
+        }
+      ]
+    },
+    {
+      "case_id": "R3-021",
+      "split": "test",
+      "ref": "graph",
+      "target": 2597,
+      "archived_target": 2597,
+      "k": 6,
+      "tokens": 2685,
+      "units": [
+        "deal:D-R3-021",
+        "party:P-R3-021",
+        "policy:ISS-01#6.2",
+        "policy:ISS-01#6.3",
+        "policy:ISS-01#6.1",
+        "policy:ISS-01#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-117",
+        "org:ORG-118",
+        "org:ORG-213",
+        "org:ORG-083",
+        "org:ORG-239",
+        "org:ORG-177"
+      ],
+      "shortfall": false,
+      "available": 177,
+      "counts": [
+        {
+          "k": 4,
+          "tokens": 2408
+        },
+        {
+          "k": 5,
+          "tokens": 2515
+        },
+        {
+          "k": 6,
+          "tokens": 2685
+        }
+      ]
+    },
+    {
+      "case_id": "R3-021",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2597,
+      "archived_target": 2597,
+      "k": 6,
+      "tokens": 2685,
+      "units": [
+        "deal:D-R3-021",
+        "party:P-R3-021",
+        "policy:ISS-01#6.2",
+        "policy:ISS-01#6.3",
+        "policy:ISS-01#6.1",
+        "policy:ISS-01#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-117",
+        "org:ORG-118",
+        "org:ORG-213",
+        "org:ORG-083",
+        "org:ORG-239",
+        "org:ORG-177"
+      ],
+      "shortfall": false,
+      "available": 177,
+      "counts": [
+        {
+          "k": 4,
+          "tokens": 2408
+        },
+        {
+          "k": 5,
+          "tokens": 2515
+        },
+        {
+          "k": 6,
+          "tokens": 2685
+        }
+      ]
+    },
+    {
+      "case_id": "R3-022",
+      "split": "test",
+      "ref": "graph",
+      "target": 2165,
+      "archived_target": 2165,
+      "k": 2,
+      "tokens": 2166,
+      "units": [
+        "deal:D-R3-022",
+        "party:P-R3-022",
+        "policy:ISS-09#6.2",
+        "policy:ISS-09#6.3",
+        "policy:ISS-09#6.1",
+        "policy:ISS-09#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-119",
+        "org:ORG-120"
+      ],
+      "shortfall": false,
+      "available": 262,
+      "counts": [
+        {
+          "k": 1,
+          "tokens": 2054
+        },
+        {
+          "k": 2,
+          "tokens": 2166
+        }
+      ]
+    },
+    {
+      "case_id": "R3-022",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2577,
+      "archived_target": 2577,
+      "k": 5,
+      "tokens": 2644,
+      "units": [
+        "deal:D-R3-022",
+        "party:P-R3-022",
+        "policy:ISS-09#6.2",
+        "policy:ISS-09#6.3",
+        "policy:ISS-09#6.1",
+        "policy:ISS-09#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-119",
+        "org:ORG-120",
+        "org:ORG-102",
+        "org:ORG-223",
+        "org:ORG-151"
+      ],
+      "shortfall": false,
+      "available": 262,
+      "counts": [
+        {
+          "k": 4,
+          "tokens": 2461
+        },
+        {
+          "k": 5,
+          "tokens": 2644
+        }
+      ]
+    },
+    {
+      "case_id": "R3-023",
+      "split": "test",
+      "ref": "graph",
+      "target": 2191,
+      "archived_target": 2191,
+      "k": 3,
+      "tokens": 2294,
+      "units": [
+        "deal:D-R3-023",
+        "party:P-R3-023",
+        "policy:ISS-01#6.2",
+        "policy:ISS-01#6.3",
+        "policy:ISS-01#6.1",
+        "policy:ISS-01#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-121",
+        "org:ORG-122",
+        "org:ORG-213"
+      ],
+      "shortfall": false,
+      "available": 173,
+      "counts": [
+        {
+          "k": 1,
+          "tokens": 2080
+        },
+        {
+          "k": 2,
+          "tokens": 2181
+        },
+        {
+          "k": 3,
+          "tokens": 2294
+        }
+      ]
+    },
+    {
+      "case_id": "R3-023",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2587,
+      "archived_target": 2587,
+      "k": 6,
+      "tokens": 2693,
+      "units": [
+        "deal:D-R3-023",
+        "party:P-R3-023",
+        "policy:ISS-01#6.2",
+        "policy:ISS-01#6.3",
+        "policy:ISS-01#6.1",
+        "policy:ISS-01#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-121",
+        "org:ORG-122",
+        "org:ORG-213",
+        "org:ORG-118",
+        "org:ORG-177",
+        "org:ORG-085"
+      ],
+      "shortfall": false,
+      "available": 173,
+      "counts": [
+        {
+          "k": 4,
+          "tokens": 2405
+        },
+        {
+          "k": 5,
+          "tokens": 2575
+        },
+        {
+          "k": 6,
+          "tokens": 2693
+        }
+      ]
+    },
+    {
+      "case_id": "R3-025",
+      "split": "test",
+      "ref": "graph",
+      "target": 2341,
+      "archived_target": 2341,
+      "k": 5,
+      "tokens": 2445,
+      "units": [
+        "deal:D-R3-025",
+        "party:P-R3-025",
+        "policy:ISS-05#6.2",
+        "policy:ISS-05#6.3",
+        "policy:ISS-05#6.1",
+        "policy:ISS-05#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-125",
+        "org:ORG-207",
+        "org:ORG-208",
+        "list:RESTRICTED#RP-06",
+        "org:ORG-239"
+      ],
+      "shortfall": false,
+      "available": 229,
+      "counts": [
+        {
+          "k": 3,
+          "tokens": 2277
+        },
+        {
+          "k": 4,
+          "tokens": 2338
+        },
+        {
+          "k": 5,
+          "tokens": 2445
+        }
+      ]
+    },
+    {
+      "case_id": "R3-025",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2389,
+      "archived_target": 2389,
+      "k": 5,
+      "tokens": 2445,
+      "units": [
+        "deal:D-R3-025",
+        "party:P-R3-025",
+        "policy:ISS-05#6.2",
+        "policy:ISS-05#6.3",
+        "policy:ISS-05#6.1",
+        "policy:ISS-05#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-125",
+        "org:ORG-207",
+        "org:ORG-208",
+        "list:RESTRICTED#RP-06",
+        "org:ORG-239"
+      ],
+      "shortfall": false,
+      "available": 229,
+      "counts": [
+        {
+          "k": 3,
+          "tokens": 2277
+        },
+        {
+          "k": 4,
+          "tokens": 2338
+        },
+        {
+          "k": 5,
+          "tokens": 2445
+        }
+      ]
+    },
+    {
+      "case_id": "R3-026",
+      "split": "test",
+      "ref": "graph",
+      "target": 2344,
+      "archived_target": 2344,
+      "k": 4,
+      "tokens": 2394,
+      "units": [
+        "deal:D-R3-026",
+        "party:P-R3-026",
+        "policy:ISS-01#6.2",
+        "policy:ISS-01#6.3",
+        "policy:ISS-01#6.1",
+        "policy:ISS-01#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-126",
+        "list:RESTRICTED#RP-02",
+        "org:ORG-147",
+        "org:ORG-008"
+      ],
+      "shortfall": false,
+      "available": 155,
+      "counts": [
+        {
+          "k": 3,
+          "tokens": 2322
+        },
+        {
+          "k": 4,
+          "tokens": 2394
+        }
+      ]
+    },
+    {
+      "case_id": "R3-026",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2344,
+      "archived_target": 2344,
+      "k": 4,
+      "tokens": 2394,
+      "units": [
+        "deal:D-R3-026",
+        "party:P-R3-026",
+        "policy:ISS-01#6.2",
+        "policy:ISS-01#6.3",
+        "policy:ISS-01#6.1",
+        "policy:ISS-01#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-126",
+        "list:RESTRICTED#RP-02",
+        "org:ORG-147",
+        "org:ORG-008"
+      ],
+      "shortfall": false,
+      "available": 155,
+      "counts": [
+        {
+          "k": 3,
+          "tokens": 2322
+        },
+        {
+          "k": 4,
+          "tokens": 2394
+        }
+      ]
+    },
+    {
+      "case_id": "R3-027",
+      "split": "test",
+      "ref": "graph",
+      "target": 2151,
+      "archived_target": 2151,
+      "k": 3,
+      "tokens": 2332,
+      "units": [
+        "deal:D-R3-027",
+        "party:P-R3-027",
+        "policy:ISS-09#6.2",
+        "policy:ISS-09#6.3",
+        "policy:ISS-09#6.1",
+        "policy:ISS-09#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-127",
+        "org:ORG-199",
+        "org:ORG-223"
+      ],
+      "shortfall": false,
+      "available": 147,
+      "counts": [
+        {
+          "k": 1,
+          "tokens": 2040
+        },
+        {
+          "k": 2,
+          "tokens": 2146
+        },
+        {
+          "k": 3,
+          "tokens": 2332
+        }
+      ]
+    },
+    {
+      "case_id": "R3-027",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2314,
+      "archived_target": 2314,
+      "k": 3,
+      "tokens": 2332,
+      "units": [
+        "deal:D-R3-027",
+        "party:P-R3-027",
+        "policy:ISS-09#6.2",
+        "policy:ISS-09#6.3",
+        "policy:ISS-09#6.1",
+        "policy:ISS-09#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-127",
+        "org:ORG-199",
+        "org:ORG-223"
+      ],
+      "shortfall": false,
+      "available": 147,
+      "counts": [
+        {
+          "k": 2,
+          "tokens": 2146
+        },
+        {
+          "k": 3,
+          "tokens": 2332
+        }
+      ]
+    },
+    {
+      "case_id": "R3-029",
+      "split": "test",
+      "ref": "graph",
+      "target": 2341,
+      "archived_target": 2341,
+      "k": 4,
+      "tokens": 2439,
+      "units": [
+        "deal:D-R3-029",
+        "party:P-R3-029",
+        "policy:ISS-06#6.3",
+        "policy:ISS-06#6.2",
+        "policy:ISS-06#6.1",
+        "policy:ISS-06#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-129",
+        "org:ORG-252",
+        "org:ORG-230",
+        "org:ORG-234"
+      ],
+      "shortfall": false,
+      "available": 115,
+      "counts": [
+        {
+          "k": 3,
+          "tokens": 2275
+        },
+        {
+          "k": 4,
+          "tokens": 2439
+        }
+      ]
+    },
+    {
+      "case_id": "R3-029",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2341,
+      "archived_target": 2341,
+      "k": 4,
+      "tokens": 2439,
+      "units": [
+        "deal:D-R3-029",
+        "party:P-R3-029",
+        "policy:ISS-06#6.3",
+        "policy:ISS-06#6.2",
+        "policy:ISS-06#6.1",
+        "policy:ISS-06#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-129",
+        "org:ORG-252",
+        "org:ORG-230",
+        "org:ORG-234"
+      ],
+      "shortfall": false,
+      "available": 115,
+      "counts": [
+        {
+          "k": 3,
+          "tokens": 2275
+        },
+        {
+          "k": 4,
+          "tokens": 2439
+        }
+      ]
+    },
+    {
+      "case_id": "R3-032",
+      "split": "test",
+      "ref": "graph",
+      "target": 2494,
+      "archived_target": 2494,
+      "k": 6,
+      "tokens": 2607,
+      "units": [
+        "deal:D-R3-032",
+        "party:P-R3-032",
+        "policy:ISS-10#6.3",
+        "policy:ISS-10#6.2",
+        "policy:ISS-10#6.1",
+        "policy:ISS-10#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-133",
+        "org:ORG-043",
+        "org:ORG-032",
+        "org:ORG-140",
+        "org:ORG-095",
+        "org:ORG-167"
+      ],
+      "shortfall": false,
+      "available": 190,
+      "counts": [
+        {
+          "k": 4,
+          "tokens": 2372
+        },
+        {
+          "k": 5,
+          "tokens": 2489
+        },
+        {
+          "k": 6,
+          "tokens": 2607
+        }
+      ]
+    },
+    {
+      "case_id": "R3-032",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2494,
+      "archived_target": 2494,
+      "k": 6,
+      "tokens": 2607,
+      "units": [
+        "deal:D-R3-032",
+        "party:P-R3-032",
+        "policy:ISS-10#6.3",
+        "policy:ISS-10#6.2",
+        "policy:ISS-10#6.1",
+        "policy:ISS-10#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-133",
+        "org:ORG-043",
+        "org:ORG-032",
+        "org:ORG-140",
+        "org:ORG-095",
+        "org:ORG-167"
+      ],
+      "shortfall": false,
+      "available": 190,
+      "counts": [
+        {
+          "k": 4,
+          "tokens": 2372
+        },
+        {
+          "k": 5,
+          "tokens": 2489
+        },
+        {
+          "k": 6,
+          "tokens": 2607
+        }
+      ]
+    },
+    {
+      "case_id": "R3-034",
+      "split": "test",
+      "ref": "graph",
+      "target": 2102,
+      "archived_target": 2102,
+      "k": 3,
+      "tokens": 2217,
+      "units": [
+        "deal:D-R3-034",
+        "party:P-R3-034",
+        "policy:ISS-04#6.3",
+        "policy:ISS-04#6.1",
+        "policy:ISS-04#6.2",
+        "policy:ISS-04#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-137",
+        "org:ORG-247",
+        "org:ORG-182"
+      ],
+      "shortfall": false,
+      "available": 195,
+      "counts": [
+        {
+          "k": 1,
+          "tokens": 1991
+        },
+        {
+          "k": 2,
+          "tokens": 2097
+        },
+        {
+          "k": 3,
+          "tokens": 2217
+        }
+      ]
+    },
+    {
+      "case_id": "R3-034",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2438,
+      "archived_target": 2438,
+      "k": 5,
+      "tokens": 2480,
+      "units": [
+        "deal:D-R3-034",
+        "party:P-R3-034",
+        "policy:ISS-04#6.3",
+        "policy:ISS-04#6.1",
+        "policy:ISS-04#6.2",
+        "policy:ISS-04#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-137",
+        "org:ORG-247",
+        "org:ORG-182",
+        "org:ORG-186",
+        "org:ORG-105"
+      ],
+      "shortfall": false,
+      "available": 195,
+      "counts": [
+        {
+          "k": 4,
+          "tokens": 2382
+        },
+        {
+          "k": 5,
+          "tokens": 2480
+        }
+      ]
+    },
+    {
+      "case_id": "R3-035",
+      "split": "test",
+      "ref": "graph",
+      "target": 2183,
+      "archived_target": 2183,
+      "k": 2,
+      "tokens": 2187,
+      "units": [
+        "deal:D-R3-035",
+        "party:P-R3-035",
+        "policy:ISS-07#6.3",
+        "policy:ISS-07#6.1",
+        "policy:ISS-07#6.2",
+        "policy:ISS-07#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-139",
+        "org:ORG-084"
+      ],
+      "shortfall": false,
+      "available": 65,
+      "counts": [
+        {
+          "k": 1,
+          "tokens": 2072
+        },
+        {
+          "k": 2,
+          "tokens": 2187
+        }
+      ]
+    },
+    {
+      "case_id": "R3-035",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2499,
+      "archived_target": 2499,
+      "k": 5,
+      "tokens": 2527,
+      "units": [
+        "deal:D-R3-035",
+        "party:P-R3-035",
+        "policy:ISS-07#6.3",
+        "policy:ISS-07#6.1",
+        "policy:ISS-07#6.2",
+        "policy:ISS-07#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-139",
+        "org:ORG-084",
+        "org:ORG-115",
+        "org:ORG-057",
+        "org:ORG-083"
+      ],
+      "shortfall": false,
+      "available": 65,
+      "counts": [
+        {
+          "k": 4,
+          "tokens": 2417
+        },
+        {
+          "k": 5,
+          "tokens": 2527
+        }
+      ]
+    },
+    {
+      "case_id": "R3-036",
+      "split": "test",
+      "ref": "graph",
+      "target": 2130,
+      "archived_target": 2130,
+      "k": 2,
+      "tokens": 2131,
+      "units": [
+        "deal:D-R3-036",
+        "party:P-R3-036",
+        "policy:ISS-08#6.3",
+        "policy:ISS-08#6.2",
+        "policy:ISS-08#6.1",
+        "policy:ISS-08#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-141",
+        "org:ORG-020"
+      ],
+      "shortfall": false,
+      "available": 108,
+      "counts": [
+        {
+          "k": 1,
+          "tokens": 2019
+        },
+        {
+          "k": 2,
+          "tokens": 2131
+        }
+      ]
+    },
+    {
+      "case_id": "R3-036",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2459,
+      "archived_target": 2459,
+      "k": 5,
+      "tokens": 2476,
+      "units": [
+        "deal:D-R3-036",
+        "party:P-R3-036",
+        "policy:ISS-08#6.3",
+        "policy:ISS-08#6.2",
+        "policy:ISS-08#6.1",
+        "policy:ISS-08#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-141",
+        "org:ORG-020",
+        "org:ORG-234",
+        "org:ORG-086",
+        "org:ORG-064"
+      ],
+      "shortfall": false,
+      "available": 108,
+      "counts": [
+        {
+          "k": 4,
+          "tokens": 2404
+        },
+        {
+          "k": 5,
+          "tokens": 2476
+        }
+      ]
+    },
+    {
+      "case_id": "R3-037",
+      "split": "test",
+      "ref": "graph",
+      "target": 2268,
+      "archived_target": 2268,
+      "k": 3,
+      "tokens": 2375,
+      "units": [
+        "deal:D-R3-037",
+        "party:P-R3-037",
+        "policy:ISS-11#6.3",
+        "policy:ISS-11#6.2",
+        "policy:ISS-11#6.1",
+        "policy:ISS-11#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-143",
+        "org:ORG-093",
+        "org:ORG-179"
+      ],
+      "shortfall": false,
+      "available": 196,
+      "counts": [
+        {
+          "k": 1,
+          "tokens": 2157
+        },
+        {
+          "k": 2,
+          "tokens": 2264
+        },
+        {
+          "k": 3,
+          "tokens": 2375
+        }
+      ]
+    },
+    {
+      "case_id": "R3-037",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2627,
+      "archived_target": 2627,
+      "k": 5,
+      "tokens": 2666,
+      "units": [
+        "deal:D-R3-037",
+        "party:P-R3-037",
+        "policy:ISS-11#6.3",
+        "policy:ISS-11#6.2",
+        "policy:ISS-11#6.1",
+        "policy:ISS-11#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-143",
+        "org:ORG-093",
+        "org:ORG-179",
+        "org:ORG-185",
+        "org:ORG-219"
+      ],
+      "shortfall": false,
+      "available": 196,
+      "counts": [
+        {
+          "k": 4,
+          "tokens": 2483
+        },
+        {
+          "k": 5,
+          "tokens": 2666
+        }
+      ]
+    },
+    {
+      "case_id": "R3-038",
+      "split": "test",
+      "ref": "graph",
+      "target": 2397,
+      "archived_target": 2397,
+      "k": 4,
+      "tokens": 2529,
+      "units": [
+        "deal:D-R3-038",
+        "party:P-R3-038",
+        "policy:ISS-03#6.3",
+        "policy:ISS-03#6.2",
+        "policy:ISS-03#6.1",
+        "policy:ISS-03#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-145",
+        "org:ORG-050",
+        "org:ORG-071",
+        "org:ORG-228"
+      ],
+      "shortfall": false,
+      "available": 91,
+      "counts": [
+        {
+          "k": 3,
+          "tokens": 2363
+        },
+        {
+          "k": 4,
+          "tokens": 2529
+        }
+      ]
+    },
+    {
+      "case_id": "R3-038",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2629,
+      "archived_target": 2629,
+      "k": 5,
+      "tokens": 2644,
+      "units": [
+        "deal:D-R3-038",
+        "party:P-R3-038",
+        "policy:ISS-03#6.3",
+        "policy:ISS-03#6.2",
+        "policy:ISS-03#6.1",
+        "policy:ISS-03#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-145",
+        "org:ORG-050",
+        "org:ORG-071",
+        "org:ORG-228",
+        "org:ORG-043"
+      ],
+      "shortfall": false,
+      "available": 91,
+      "counts": [
+        {
+          "k": 4,
+          "tokens": 2529
+        },
+        {
+          "k": 5,
+          "tokens": 2644
+        }
+      ]
+    },
+    {
+      "case_id": "R3-040",
+      "split": "test",
+      "ref": "graph",
+      "target": 2588,
+      "archived_target": 2588,
+      "k": 5,
+      "tokens": 2691,
+      "units": [
+        "deal:D-R3-040",
+        "party:P-R3-040",
+        "policy:ISS-02#6.3",
+        "policy:ISS-02#6.2",
+        "policy:ISS-02#6.1",
+        "policy:ISS-02#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-149",
+        "org:ORG-165",
+        "org:ORG-249",
+        "org:ORG-164",
+        "org:ORG-151"
+      ],
+      "shortfall": false,
+      "available": 68,
+      "counts": [
+        {
+          "k": 4,
+          "tokens": 2508
+        },
+        {
+          "k": 5,
+          "tokens": 2691
+        }
+      ]
+    },
+    {
+      "case_id": "R3-040",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2588,
+      "archived_target": 2588,
+      "k": 5,
+      "tokens": 2691,
+      "units": [
+        "deal:D-R3-040",
+        "party:P-R3-040",
+        "policy:ISS-02#6.3",
+        "policy:ISS-02#6.2",
+        "policy:ISS-02#6.1",
+        "policy:ISS-02#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-149",
+        "org:ORG-165",
+        "org:ORG-249",
+        "org:ORG-164",
+        "org:ORG-151"
+      ],
+      "shortfall": false,
+      "available": 68,
+      "counts": [
+        {
+          "k": 4,
+          "tokens": 2508
+        },
+        {
+          "k": 5,
+          "tokens": 2691
+        }
+      ]
+    },
+    {
+      "case_id": "R3-041",
+      "split": "test",
+      "ref": "graph",
+      "target": 2266,
+      "archived_target": 2266,
+      "k": 3,
+      "tokens": 2356,
+      "units": [
+        "deal:D-R3-041",
+        "party:P-R3-041",
+        "policy:ISS-12#6.3",
+        "policy:ISS-12#6.2",
+        "policy:ISS-12#6.1",
+        "policy:ISS-12#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-151",
+        "org:ORG-239",
+        "org:ORG-156"
+      ],
+      "shortfall": false,
+      "available": 69,
+      "counts": [
+        {
+          "k": 2,
+          "tokens": 2186
+        },
+        {
+          "k": 3,
+          "tokens": 2356
+        }
+      ]
+    },
+    {
+      "case_id": "R3-041",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2546,
+      "archived_target": 2546,
+      "k": 5,
+      "tokens": 2571,
+      "units": [
+        "deal:D-R3-041",
+        "party:P-R3-041",
+        "policy:ISS-12#6.3",
+        "policy:ISS-12#6.2",
+        "policy:ISS-12#6.1",
+        "policy:ISS-12#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-151",
+        "org:ORG-239",
+        "org:ORG-156",
+        "org:ORG-207",
+        "org:ORG-125"
+      ],
+      "shortfall": false,
+      "available": 69,
+      "counts": [
+        {
+          "k": 4,
+          "tokens": 2464
+        },
+        {
+          "k": 5,
+          "tokens": 2571
+        }
+      ]
+    },
+    {
+      "case_id": "R3-043",
+      "split": "test",
+      "ref": "graph",
+      "target": 2341,
+      "archived_target": 2341,
+      "k": 4,
+      "tokens": 2518,
+      "units": [
+        "deal:D-R3-043",
+        "party:P-R3-043",
+        "policy:ISS-09#6.2",
+        "policy:ISS-09#6.3",
+        "policy:ISS-09#6.1",
+        "policy:ISS-09#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-155",
+        "org:ORG-156",
+        "org:ORG-046",
+        "org:ORG-149"
+      ],
+      "shortfall": false,
+      "available": 206,
+      "counts": [
+        {
+          "k": 2,
+          "tokens": 2230
+        },
+        {
+          "k": 3,
+          "tokens": 2337
+        },
+        {
+          "k": 4,
+          "tokens": 2518
+        }
+      ]
+    },
+    {
+      "case_id": "R3-043",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2515,
+      "archived_target": 2515,
+      "k": 4,
+      "tokens": 2518,
+      "units": [
+        "deal:D-R3-043",
+        "party:P-R3-043",
+        "policy:ISS-09#6.2",
+        "policy:ISS-09#6.3",
+        "policy:ISS-09#6.1",
+        "policy:ISS-09#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-155",
+        "org:ORG-156",
+        "org:ORG-046",
+        "org:ORG-149"
+      ],
+      "shortfall": false,
+      "available": 206,
+      "counts": [
+        {
+          "k": 3,
+          "tokens": 2337
+        },
+        {
+          "k": 4,
+          "tokens": 2518
+        }
+      ]
+    },
+    {
+      "case_id": "R3-044",
+      "split": "test",
+      "ref": "graph",
+      "target": 2170,
+      "archived_target": 2170,
+      "k": 2,
+      "tokens": 2227,
+      "units": [
+        "deal:D-R3-044",
+        "party:P-R3-044",
+        "policy:ISS-01#6.2",
+        "policy:ISS-01#6.3",
+        "policy:ISS-01#6.1",
+        "policy:ISS-01#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-158",
+        "org:ORG-159"
+      ],
+      "shortfall": false,
+      "available": 130,
+      "counts": [
+        {
+          "k": 1,
+          "tokens": 2059
+        },
+        {
+          "k": 2,
+          "tokens": 2227
+        }
+      ]
+    },
+    {
+      "case_id": "R3-044",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2515,
+      "archived_target": 2515,
+      "k": 4,
+      "tokens": 2561,
+      "units": [
+        "deal:D-R3-044",
+        "party:P-R3-044",
+        "policy:ISS-01#6.2",
+        "policy:ISS-01#6.3",
+        "policy:ISS-01#6.1",
+        "policy:ISS-01#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-158",
+        "org:ORG-159",
+        "org:ORG-165",
+        "org:ORG-156"
+      ],
+      "shortfall": false,
+      "available": 130,
+      "counts": [
+        {
+          "k": 3,
+          "tokens": 2391
+        },
+        {
+          "k": 4,
+          "tokens": 2561
+        }
+      ]
+    },
+    {
+      "case_id": "R3-045",
+      "split": "test",
+      "ref": "graph",
+      "target": 2362,
+      "archived_target": 2362,
+      "k": 3,
+      "tokens": 2368,
+      "units": [
+        "deal:D-R3-045",
+        "party:P-R3-045",
+        "policy:ISS-05#6.2",
+        "policy:ISS-05#6.3",
+        "policy:ISS-05#6.1",
+        "policy:ISS-05#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-161",
+        "org:ORG-162",
+        "org:ORG-095"
+      ],
+      "shortfall": false,
+      "available": 182,
+      "counts": [
+        {
+          "k": 2,
+          "tokens": 2251
+        },
+        {
+          "k": 3,
+          "tokens": 2368
+        }
+      ]
+    },
+    {
+      "case_id": "R3-045",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2536,
+      "archived_target": 2536,
+      "k": 5,
+      "tokens": 2608,
+      "units": [
+        "deal:D-R3-045",
+        "party:P-R3-045",
+        "policy:ISS-05#6.2",
+        "policy:ISS-05#6.3",
+        "policy:ISS-05#6.1",
+        "policy:ISS-05#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-161",
+        "org:ORG-162",
+        "org:ORG-095",
+        "org:ORG-259",
+        "org:ORG-032"
+      ],
+      "shortfall": false,
+      "available": 182,
+      "counts": [
+        {
+          "k": 4,
+          "tokens": 2489
+        },
+        {
+          "k": 5,
+          "tokens": 2608
+        }
+      ]
+    },
+    {
+      "case_id": "R3-047",
+      "split": "test",
+      "ref": "graph",
+      "target": 2484,
+      "archived_target": 2484,
+      "k": 4,
+      "tokens": 2500,
+      "units": [
+        "deal:D-R3-047",
+        "party:P-R3-047",
+        "policy:ISS-09#6.2",
+        "policy:ISS-09#6.3",
+        "policy:ISS-09#6.1",
+        "policy:ISS-09#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-167",
+        "org:ORG-168",
+        "org:ORG-095",
+        "org:ORG-213"
+      ],
+      "shortfall": false,
+      "available": 168,
+      "counts": [
+        {
+          "k": 3,
+          "tokens": 2387
+        },
+        {
+          "k": 4,
+          "tokens": 2500
+        }
+      ]
+    },
+    {
+      "case_id": "R3-047",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2562,
+      "archived_target": 2562,
+      "k": 5,
+      "tokens": 2619,
+      "units": [
+        "deal:D-R3-047",
+        "party:P-R3-047",
+        "policy:ISS-09#6.2",
+        "policy:ISS-09#6.3",
+        "policy:ISS-09#6.1",
+        "policy:ISS-09#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-167",
+        "org:ORG-168",
+        "org:ORG-095",
+        "org:ORG-213",
+        "org:ORG-257"
+      ],
+      "shortfall": false,
+      "available": 168,
+      "counts": [
+        {
+          "k": 4,
+          "tokens": 2500
+        },
+        {
+          "k": 5,
+          "tokens": 2619
+        }
+      ]
+    },
+    {
+      "case_id": "R3-051",
+      "split": "test",
+      "ref": "graph",
+      "target": 2181,
+      "archived_target": 2181,
+      "k": 2,
+      "tokens": 2243,
+      "units": [
+        "deal:D-R3-051",
+        "party:P-R3-051",
+        "policy:ISS-01#6.2",
+        "policy:ISS-01#6.3",
+        "policy:ISS-01#6.1",
+        "policy:ISS-01#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-179",
+        "org:ORG-180"
+      ],
+      "shortfall": false,
+      "available": 243,
+      "counts": [
+        {
+          "k": 1,
+          "tokens": 2070
+        },
+        {
+          "k": 2,
+          "tokens": 2243
+        }
+      ]
+    },
+    {
+      "case_id": "R3-051",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2531,
+      "archived_target": 2531,
+      "k": 5,
+      "tokens": 2566,
+      "units": [
+        "deal:D-R3-051",
+        "party:P-R3-051",
+        "policy:ISS-01#6.2",
+        "policy:ISS-01#6.3",
+        "policy:ISS-01#6.1",
+        "policy:ISS-01#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-179",
+        "org:ORG-180",
+        "org:ORG-158",
+        "org:ORG-247",
+        "org:ORG-020"
+      ],
+      "shortfall": false,
+      "available": 243,
+      "counts": [
+        {
+          "k": 4,
+          "tokens": 2454
+        },
+        {
+          "k": 5,
+          "tokens": 2566
+        }
+      ]
+    },
+    {
+      "case_id": "R3-052",
+      "split": "test",
+      "ref": "graph",
+      "target": 2545,
+      "archived_target": 2545,
+      "k": 5,
+      "tokens": 2591,
+      "units": [
+        "deal:D-R3-052",
+        "party:P-R3-052",
+        "policy:ISS-01#6.2",
+        "policy:ISS-01#6.3",
+        "policy:ISS-01#6.1",
+        "policy:ISS-01#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-182",
+        "org:ORG-183",
+        "org:ORG-113",
+        "org:ORG-105",
+        "org:ORG-106"
+      ],
+      "shortfall": false,
+      "available": 227,
+      "counts": [
+        {
+          "k": 4,
+          "tokens": 2477
+        },
+        {
+          "k": 5,
+          "tokens": 2591
+        }
+      ]
+    },
+    {
+      "case_id": "R3-052",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2545,
+      "archived_target": 2545,
+      "k": 5,
+      "tokens": 2591,
+      "units": [
+        "deal:D-R3-052",
+        "party:P-R3-052",
+        "policy:ISS-01#6.2",
+        "policy:ISS-01#6.3",
+        "policy:ISS-01#6.1",
+        "policy:ISS-01#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-182",
+        "org:ORG-183",
+        "org:ORG-113",
+        "org:ORG-105",
+        "org:ORG-106"
+      ],
+      "shortfall": false,
+      "available": 227,
+      "counts": [
+        {
+          "k": 4,
+          "tokens": 2477
+        },
+        {
+          "k": 5,
+          "tokens": 2591
+        }
+      ]
+    },
+    {
+      "case_id": "R3-053",
+      "split": "test",
+      "ref": "graph",
+      "target": 2521,
+      "archived_target": 2521,
+      "k": 5,
+      "tokens": 2650,
+      "units": [
+        "deal:D-R3-053",
+        "party:P-R3-053",
+        "policy:ISS-01#6.2",
+        "policy:ISS-01#6.3",
+        "policy:ISS-01#6.1",
+        "policy:ISS-01#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-185",
+        "org:ORG-186",
+        "org:ORG-173",
+        "org:ORG-093",
+        "org:ORG-143"
+      ],
+      "shortfall": false,
+      "available": 256,
+      "counts": [
+        {
+          "k": 4,
+          "tokens": 2450
+        },
+        {
+          "k": 5,
+          "tokens": 2650
+        }
+      ]
+    },
+    {
+      "case_id": "R3-053",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2521,
+      "archived_target": 2521,
+      "k": 5,
+      "tokens": 2650,
+      "units": [
+        "deal:D-R3-053",
+        "party:P-R3-053",
+        "policy:ISS-01#6.2",
+        "policy:ISS-01#6.3",
+        "policy:ISS-01#6.1",
+        "policy:ISS-01#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-185",
+        "org:ORG-186",
+        "org:ORG-173",
+        "org:ORG-093",
+        "org:ORG-143"
+      ],
+      "shortfall": false,
+      "available": 256,
+      "counts": [
+        {
+          "k": 4,
+          "tokens": 2450
+        },
+        {
+          "k": 5,
+          "tokens": 2650
+        }
+      ]
+    },
+    {
+      "case_id": "R3-054",
+      "split": "test",
+      "ref": "graph",
+      "target": 2421,
+      "archived_target": 2421,
+      "k": 4,
+      "tokens": 2445,
+      "units": [
+        "deal:D-R3-054",
+        "party:P-R3-054",
+        "policy:ISS-05#6.2",
+        "policy:ISS-05#6.3",
+        "policy:ISS-05#6.1",
+        "policy:ISS-05#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-188",
+        "org:ORG-124",
+        "org:ORG-189",
+        "org:ORG-123"
+      ],
+      "shortfall": false,
+      "available": 260,
+      "counts": [
+        {
+          "k": 3,
+          "tokens": 2344
+        },
+        {
+          "k": 4,
+          "tokens": 2445
+        }
+      ]
+    },
+    {
+      "case_id": "R3-054",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2522,
+      "archived_target": 2522,
+      "k": 5,
+      "tokens": 2554,
+      "units": [
+        "deal:D-R3-054",
+        "party:P-R3-054",
+        "policy:ISS-05#6.2",
+        "policy:ISS-05#6.3",
+        "policy:ISS-05#6.1",
+        "policy:ISS-05#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-188",
+        "org:ORG-124",
+        "org:ORG-189",
+        "org:ORG-123",
+        "org:ORG-102"
+      ],
+      "shortfall": false,
+      "available": 260,
+      "counts": [
+        {
+          "k": 4,
+          "tokens": 2445
+        },
+        {
+          "k": 5,
+          "tokens": 2554
+        }
+      ]
+    },
+    {
+      "case_id": "R3-056",
+      "split": "test",
+      "ref": "graph",
+      "target": 2255,
+      "archived_target": 2255,
+      "k": 4,
+      "tokens": 2361,
+      "units": [
+        "deal:D-R3-056",
+        "party:P-R3-056",
+        "policy:ISS-09#6.2",
+        "policy:ISS-09#6.3",
+        "policy:ISS-09#6.1",
+        "policy:ISS-09#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-193",
+        "org:ORG-194",
+        "org:ORG-107",
+        "org:ORG-086"
+      ],
+      "shortfall": false,
+      "available": 173,
+      "counts": [
+        {
+          "k": 2,
+          "tokens": 2144
+        },
+        {
+          "k": 3,
+          "tokens": 2252
+        },
+        {
+          "k": 4,
+          "tokens": 2361
+        }
+      ]
+    },
+    {
+      "case_id": "R3-056",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2255,
+      "archived_target": 2255,
+      "k": 4,
+      "tokens": 2361,
+      "units": [
+        "deal:D-R3-056",
+        "party:P-R3-056",
+        "policy:ISS-09#6.2",
+        "policy:ISS-09#6.3",
+        "policy:ISS-09#6.1",
+        "policy:ISS-09#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-193",
+        "org:ORG-194",
+        "org:ORG-107",
+        "org:ORG-086"
+      ],
+      "shortfall": false,
+      "available": 173,
+      "counts": [
+        {
+          "k": 2,
+          "tokens": 2144
+        },
+        {
+          "k": 3,
+          "tokens": 2252
+        },
+        {
+          "k": 4,
+          "tokens": 2361
+        }
+      ]
+    },
+    {
+      "case_id": "R3-057",
+      "split": "test",
+      "ref": "graph",
+      "target": 2235,
+      "archived_target": 2235,
+      "k": 4,
+      "tokens": 2410,
+      "units": [
+        "deal:D-R3-057",
+        "party:P-R3-057",
+        "policy:ISS-05#6.2",
+        "policy:ISS-05#6.3",
+        "policy:ISS-05#6.1",
+        "policy:ISS-05#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-195",
+        "org:ORG-196",
+        "org:ORG-214",
+        "org:ORG-219"
+      ],
+      "shortfall": false,
+      "available": 191,
+      "counts": [
+        {
+          "k": 2,
+          "tokens": 2124
+        },
+        {
+          "k": 3,
+          "tokens": 2227
+        },
+        {
+          "k": 4,
+          "tokens": 2410
+        }
+      ]
+    },
+    {
+      "case_id": "R3-057",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2235,
+      "archived_target": 2235,
+      "k": 4,
+      "tokens": 2410,
+      "units": [
+        "deal:D-R3-057",
+        "party:P-R3-057",
+        "policy:ISS-05#6.2",
+        "policy:ISS-05#6.3",
+        "policy:ISS-05#6.1",
+        "policy:ISS-05#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-195",
+        "org:ORG-196",
+        "org:ORG-214",
+        "org:ORG-219"
+      ],
+      "shortfall": false,
+      "available": 191,
+      "counts": [
+        {
+          "k": 2,
+          "tokens": 2124
+        },
+        {
+          "k": 3,
+          "tokens": 2227
+        },
+        {
+          "k": 4,
+          "tokens": 2410
+        }
+      ]
+    },
+    {
+      "case_id": "R3-058",
+      "split": "test",
+      "ref": "graph",
+      "target": 2171,
+      "archived_target": 2171,
+      "k": 3,
+      "tokens": 2242,
+      "units": [
+        "deal:D-R3-058",
+        "party:P-R3-058",
+        "policy:ISS-01#6.2",
+        "policy:ISS-01#6.3",
+        "policy:ISS-01#6.1",
+        "policy:ISS-01#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-197",
+        "org:ORG-198",
+        "org:ORG-227"
+      ],
+      "shortfall": false,
+      "available": 231,
+      "counts": [
+        {
+          "k": 1,
+          "tokens": 2060
+        },
+        {
+          "k": 2,
+          "tokens": 2132
+        },
+        {
+          "k": 3,
+          "tokens": 2242
+        }
+      ]
+    },
+    {
+      "case_id": "R3-058",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2243,
+      "archived_target": 2243,
+      "k": 4,
+      "tokens": 2336,
+      "units": [
+        "deal:D-R3-058",
+        "party:P-R3-058",
+        "policy:ISS-01#6.2",
+        "policy:ISS-01#6.3",
+        "policy:ISS-01#6.1",
+        "policy:ISS-01#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-197",
+        "org:ORG-198",
+        "org:ORG-227",
+        "org:ORG-096"
+      ],
+      "shortfall": false,
+      "available": 231,
+      "counts": [
+        {
+          "k": 2,
+          "tokens": 2132
+        },
+        {
+          "k": 3,
+          "tokens": 2242
+        },
+        {
+          "k": 4,
+          "tokens": 2336
+        }
+      ]
+    },
+    {
+      "case_id": "R3-060",
+      "split": "test",
+      "ref": "graph",
+      "target": 2283,
+      "archived_target": 2283,
+      "k": 3,
+      "tokens": 2287,
+      "units": [
+        "deal:D-R3-060",
+        "party:P-R3-060",
+        "policy:ISS-09#6.2",
+        "policy:ISS-09#6.3",
+        "policy:ISS-09#6.1",
+        "policy:ISS-09#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-201",
+        "org:ORG-202",
+        "org:ORG-115"
+      ],
+      "shortfall": false,
+      "available": 206,
+      "counts": [
+        {
+          "k": 2,
+          "tokens": 2172
+        },
+        {
+          "k": 3,
+          "tokens": 2287
+        }
+      ]
+    },
+    {
+      "case_id": "R3-060",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2283,
+      "archived_target": 2283,
+      "k": 3,
+      "tokens": 2287,
+      "units": [
+        "deal:D-R3-060",
+        "party:P-R3-060",
+        "policy:ISS-09#6.2",
+        "policy:ISS-09#6.3",
+        "policy:ISS-09#6.1",
+        "policy:ISS-09#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-201",
+        "org:ORG-202",
+        "org:ORG-115"
+      ],
+      "shortfall": false,
+      "available": 206,
+      "counts": [
+        {
+          "k": 2,
+          "tokens": 2172
+        },
+        {
+          "k": 3,
+          "tokens": 2287
+        }
+      ]
+    },
+    {
+      "case_id": "R3-061",
+      "split": "test",
+      "ref": "graph",
+      "target": 2278,
+      "archived_target": 2278,
+      "k": 3,
+      "tokens": 2279,
+      "units": [
+        "deal:D-R3-061",
+        "party:P-R3-061",
+        "policy:ISS-01#6.2",
+        "policy:ISS-01#6.3",
+        "policy:ISS-01#6.1",
+        "policy:ISS-01#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-203",
+        "org:ORG-204",
+        "org:ORG-191"
+      ],
+      "shortfall": false,
+      "available": 196,
+      "counts": [
+        {
+          "k": 2,
+          "tokens": 2167
+        },
+        {
+          "k": 3,
+          "tokens": 2279
+        }
+      ]
+    },
+    {
+      "case_id": "R3-061",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2379,
+      "archived_target": 2379,
+      "k": 4,
+      "tokens": 2387,
+      "units": [
+        "deal:D-R3-061",
+        "party:P-R3-061",
+        "policy:ISS-01#6.2",
+        "policy:ISS-01#6.3",
+        "policy:ISS-01#6.1",
+        "policy:ISS-01#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-203",
+        "org:ORG-204",
+        "org:ORG-191",
+        "org:ORG-263"
+      ],
+      "shortfall": false,
+      "available": 196,
+      "counts": [
+        {
+          "k": 3,
+          "tokens": 2279
+        },
+        {
+          "k": 4,
+          "tokens": 2387
+        }
+      ]
+    },
+    {
+      "case_id": "R3-062",
+      "split": "test",
+      "ref": "graph",
+      "target": 2398,
+      "archived_target": 2398,
+      "k": 4,
+      "tokens": 2407,
+      "units": [
+        "deal:D-R3-062",
+        "party:P-R3-062",
+        "policy:ISS-01#6.2",
+        "policy:ISS-01#6.3",
+        "policy:ISS-01#6.1",
+        "policy:ISS-01#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-205",
+        "org:ORG-206",
+        "org:ORG-120",
+        "org:ORG-254"
+      ],
+      "shortfall": false,
+      "available": 239,
+      "counts": [
+        {
+          "k": 3,
+          "tokens": 2296
+        },
+        {
+          "k": 4,
+          "tokens": 2407
+        }
+      ]
+    },
+    {
+      "case_id": "R3-062",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2398,
+      "archived_target": 2398,
+      "k": 4,
+      "tokens": 2407,
+      "units": [
+        "deal:D-R3-062",
+        "party:P-R3-062",
+        "policy:ISS-01#6.2",
+        "policy:ISS-01#6.3",
+        "policy:ISS-01#6.1",
+        "policy:ISS-01#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-205",
+        "org:ORG-206",
+        "org:ORG-120",
+        "org:ORG-254"
+      ],
+      "shortfall": false,
+      "available": 239,
+      "counts": [
+        {
+          "k": 3,
+          "tokens": 2296
+        },
+        {
+          "k": 4,
+          "tokens": 2407
+        }
+      ]
+    },
+    {
+      "case_id": "R3-064",
+      "split": "test",
+      "ref": "graph",
+      "target": 2171,
+      "archived_target": 2171,
+      "k": 2,
+      "tokens": 2175,
+      "units": [
+        "deal:D-R3-064",
+        "party:P-R3-064",
+        "policy:ISS-09#6.2",
+        "policy:ISS-09#6.3",
+        "policy:ISS-09#6.1",
+        "policy:ISS-09#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-209",
+        "org:ORG-210"
+      ],
+      "shortfall": false,
+      "available": 213,
+      "counts": [
+        {
+          "k": 1,
+          "tokens": 2060
+        },
+        {
+          "k": 2,
+          "tokens": 2175
+        }
+      ]
+    },
+    {
+      "case_id": "R3-064",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2387,
+      "archived_target": 2387,
+      "k": 4,
+      "tokens": 2388,
+      "units": [
+        "deal:D-R3-064",
+        "party:P-R3-064",
+        "policy:ISS-09#6.2",
+        "policy:ISS-09#6.3",
+        "policy:ISS-09#6.1",
+        "policy:ISS-09#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-209",
+        "org:ORG-210",
+        "org:ORG-096",
+        "org:ORG-113"
+      ],
+      "shortfall": false,
+      "available": 213,
+      "counts": [
+        {
+          "k": 3,
+          "tokens": 2269
+        },
+        {
+          "k": 4,
+          "tokens": 2388
+        }
+      ]
+    },
+    {
+      "case_id": "R3-065",
+      "split": "test",
+      "ref": "graph",
+      "target": 2177,
+      "archived_target": 2177,
+      "k": 2,
+      "tokens": 2178,
+      "units": [
+        "deal:D-R3-065",
+        "party:P-R3-065",
+        "policy:ISS-01#6.2",
+        "policy:ISS-01#6.3",
+        "policy:ISS-01#6.1",
+        "policy:ISS-01#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-211",
+        "org:ORG-212"
+      ],
+      "shortfall": false,
+      "available": 262,
+      "counts": [
+        {
+          "k": 1,
+          "tokens": 2066
+        },
+        {
+          "k": 2,
+          "tokens": 2178
+        }
+      ]
+    },
+    {
+      "case_id": "R3-065",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2390,
+      "archived_target": 2390,
+      "k": 4,
+      "tokens": 2398,
+      "units": [
+        "deal:D-R3-065",
+        "party:P-R3-065",
+        "policy:ISS-01#6.2",
+        "policy:ISS-01#6.3",
+        "policy:ISS-01#6.1",
+        "policy:ISS-01#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-211",
+        "org:ORG-212",
+        "org:ORG-173",
+        "org:ORG-102"
+      ],
+      "shortfall": false,
+      "available": 262,
+      "counts": [
+        {
+          "k": 3,
+          "tokens": 2289
+        },
+        {
+          "k": 4,
+          "tokens": 2398
+        }
+      ]
+    },
+    {
+      "case_id": "R3-067",
+      "split": "test",
+      "ref": "graph",
+      "target": 2299,
+      "archived_target": 2299,
+      "k": 2,
+      "tokens": 2302,
+      "units": [
+        "deal:D-R3-067",
+        "party:P-R3-067",
+        "policy:ISS-03#6.3",
+        "policy:ISS-03#6.2",
+        "policy:ISS-03#6.1",
+        "policy:ISS-03#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-215",
+        "org:ORG-171"
+      ],
+      "shortfall": false,
+      "available": 193,
+      "counts": [
+        {
+          "k": 1,
+          "tokens": 2115
+        },
+        {
+          "k": 2,
+          "tokens": 2302
+        }
+      ]
+    },
+    {
+      "case_id": "R3-067",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2429,
+      "archived_target": 2429,
+      "k": 4,
+      "tokens": 2519,
+      "units": [
+        "deal:D-R3-067",
+        "party:P-R3-067",
+        "policy:ISS-03#6.3",
+        "policy:ISS-03#6.2",
+        "policy:ISS-03#6.1",
+        "policy:ISS-03#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-215",
+        "org:ORG-171",
+        "org:ORG-206",
+        "org:ORG-025"
+      ],
+      "shortfall": false,
+      "available": 193,
+      "counts": [
+        {
+          "k": 3,
+          "tokens": 2407
+        },
+        {
+          "k": 4,
+          "tokens": 2519
+        }
+      ]
+    },
+    {
+      "case_id": "R3-068",
+      "split": "test",
+      "ref": "graph",
+      "target": 2472,
+      "archived_target": 2472,
+      "k": 5,
+      "tokens": 2531,
+      "units": [
+        "deal:D-R3-068",
+        "party:P-R3-068",
+        "policy:ISS-03#6.3",
+        "policy:ISS-03#6.2",
+        "policy:ISS-03#6.1",
+        "policy:ISS-03#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-217",
+        "org:ORG-255",
+        "org:ORG-190",
+        "org:ORG-227",
+        "org:ORG-096"
+      ],
+      "shortfall": false,
+      "available": 108,
+      "counts": [
+        {
+          "k": 4,
+          "tokens": 2437
+        },
+        {
+          "k": 5,
+          "tokens": 2531
+        }
+      ]
+    },
+    {
+      "case_id": "R3-068",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2606,
+      "archived_target": 2606,
+      "k": 6,
+      "tokens": 2632,
+      "units": [
+        "deal:D-R3-068",
+        "party:P-R3-068",
+        "policy:ISS-03#6.3",
+        "policy:ISS-03#6.2",
+        "policy:ISS-03#6.1",
+        "policy:ISS-03#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-217",
+        "org:ORG-255",
+        "org:ORG-190",
+        "org:ORG-227",
+        "org:ORG-096",
+        "org:ORG-114"
+      ],
+      "shortfall": false,
+      "available": 108,
+      "counts": [
+        {
+          "k": 5,
+          "tokens": 2531
+        },
+        {
+          "k": 6,
+          "tokens": 2632
+        }
+      ]
+    },
+    {
+      "case_id": "R3-069",
+      "split": "test",
+      "ref": "graph",
+      "target": 2424,
+      "archived_target": 2424,
+      "k": 4,
+      "tokens": 2460,
+      "units": [
+        "deal:D-R3-069",
+        "party:P-R3-069",
+        "policy:ISS-01#6.2",
+        "policy:ISS-01#6.3",
+        "policy:ISS-01#6.1",
+        "policy:ISS-01#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-219",
+        "org:ORG-123",
+        "org:ORG-224",
+        "org:ORG-149"
+      ],
+      "shortfall": false,
+      "available": 68,
+      "counts": [
+        {
+          "k": 3,
+          "tokens": 2279
+        },
+        {
+          "k": 4,
+          "tokens": 2460
+        }
+      ]
+    },
+    {
+      "case_id": "R3-069",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2560,
+      "archived_target": 2560,
+      "k": 5,
+      "tokens": 2660,
+      "units": [
+        "deal:D-R3-069",
+        "party:P-R3-069",
+        "policy:ISS-01#6.2",
+        "policy:ISS-01#6.3",
+        "policy:ISS-01#6.1",
+        "policy:ISS-01#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-219",
+        "org:ORG-123",
+        "org:ORG-224",
+        "org:ORG-149",
+        "org:ORG-143"
+      ],
+      "shortfall": false,
+      "available": 68,
+      "counts": [
+        {
+          "k": 4,
+          "tokens": 2460
+        },
+        {
+          "k": 5,
+          "tokens": 2660
+        },
+        {
+          "k": 6,
+          "tokens": 2754
+        }
+      ]
+    },
+    {
+      "case_id": "R3-070",
+      "split": "test",
+      "ref": "graph",
+      "target": 2456,
+      "archived_target": 2456,
+      "k": 5,
+      "tokens": 2563,
+      "units": [
+        "deal:D-R3-070",
+        "party:P-R3-070",
+        "policy:ISS-08#6.3",
+        "policy:ISS-08#6.2",
+        "policy:ISS-08#6.1",
+        "policy:ISS-08#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-221",
+        "org:ORG-046",
+        "org:ORG-104",
+        "org:ORG-158",
+        "org:ORG-030"
+      ],
+      "shortfall": false,
+      "available": 87,
+      "counts": [
+        {
+          "k": 4,
+          "tokens": 2453
+        },
+        {
+          "k": 5,
+          "tokens": 2563
+        }
+      ]
+    },
+    {
+      "case_id": "R3-070",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2592,
+      "archived_target": 2592,
+      "k": 6,
+      "tokens": 2672,
+      "units": [
+        "deal:D-R3-070",
+        "party:P-R3-070",
+        "policy:ISS-08#6.3",
+        "policy:ISS-08#6.2",
+        "policy:ISS-08#6.1",
+        "policy:ISS-08#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-221",
+        "org:ORG-046",
+        "org:ORG-104",
+        "org:ORG-158",
+        "org:ORG-030",
+        "org:ORG-086"
+      ],
+      "shortfall": false,
+      "available": 87,
+      "counts": [
+        {
+          "k": 5,
+          "tokens": 2563
+        },
+        {
+          "k": 6,
+          "tokens": 2672
+        }
+      ]
+    },
+    {
+      "case_id": "R3-074",
+      "split": "test",
+      "ref": "graph",
+      "target": 2342,
+      "archived_target": 2342,
+      "k": 4,
+      "tokens": 2445,
+      "units": [
+        "deal:D-R3-074",
+        "party:P-R3-074",
+        "policy:ISS-05#6.2",
+        "policy:ISS-05#6.3",
+        "policy:ISS-05#6.1",
+        "policy:ISS-05#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-230",
+        "org:ORG-231",
+        "org:ORG-266",
+        "org:ORG-126"
+      ],
+      "shortfall": false,
+      "available": 156,
+      "counts": [
+        {
+          "k": 2,
+          "tokens": 2231
+        },
+        {
+          "k": 3,
+          "tokens": 2337
+        },
+        {
+          "k": 4,
+          "tokens": 2445
+        }
+      ]
+    },
+    {
+      "case_id": "R3-074",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2518,
+      "archived_target": 2518,
+      "k": 5,
+      "tokens": 2547,
+      "units": [
+        "deal:D-R3-074",
+        "party:P-R3-074",
+        "policy:ISS-05#6.2",
+        "policy:ISS-05#6.3",
+        "policy:ISS-05#6.1",
+        "policy:ISS-05#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-230",
+        "org:ORG-231",
+        "org:ORG-266",
+        "org:ORG-126",
+        "org:ORG-265"
+      ],
+      "shortfall": false,
+      "available": 156,
+      "counts": [
+        {
+          "k": 4,
+          "tokens": 2445
+        },
+        {
+          "k": 5,
+          "tokens": 2547
+        }
+      ]
+    },
+    {
+      "case_id": "R3-075",
+      "split": "test",
+      "ref": "graph",
+      "target": 2509,
+      "archived_target": 2509,
+      "k": 4,
+      "tokens": 2515,
+      "units": [
+        "deal:D-R3-075",
+        "party:P-R3-075",
+        "policy:ISS-05#6.2",
+        "policy:ISS-05#6.3",
+        "policy:ISS-05#6.1",
+        "policy:ISS-05#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-233",
+        "org:ORG-234",
+        "org:ORG-151",
+        "org:ORG-141"
+      ],
+      "shortfall": false,
+      "available": 232,
+      "counts": [
+        {
+          "k": 3,
+          "tokens": 2406
+        },
+        {
+          "k": 4,
+          "tokens": 2515
+        }
+      ]
+    },
+    {
+      "case_id": "R3-075",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2509,
+      "archived_target": 2509,
+      "k": 4,
+      "tokens": 2515,
+      "units": [
+        "deal:D-R3-075",
+        "party:P-R3-075",
+        "policy:ISS-05#6.2",
+        "policy:ISS-05#6.3",
+        "policy:ISS-05#6.1",
+        "policy:ISS-05#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-233",
+        "org:ORG-234",
+        "org:ORG-151",
+        "org:ORG-141"
+      ],
+      "shortfall": false,
+      "available": 232,
+      "counts": [
+        {
+          "k": 3,
+          "tokens": 2406
+        },
+        {
+          "k": 4,
+          "tokens": 2515
+        }
+      ]
+    },
+    {
+      "case_id": "R3-077",
+      "split": "test",
+      "ref": "graph",
+      "target": 2441,
+      "archived_target": 2441,
+      "k": 4,
+      "tokens": 2476,
+      "units": [
+        "deal:D-R3-077",
+        "party:P-R3-077",
+        "policy:ISS-09#6.2",
+        "policy:ISS-09#6.3",
+        "policy:ISS-09#6.1",
+        "policy:ISS-09#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-239",
+        "org:ORG-240",
+        "org:ORG-213",
+        "org:ORG-245"
+      ],
+      "shortfall": false,
+      "available": 123,
+      "counts": [
+        {
+          "k": 3,
+          "tokens": 2369
+        },
+        {
+          "k": 4,
+          "tokens": 2476
+        }
+      ]
+    },
+    {
+      "case_id": "R3-077",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2544,
+      "archived_target": 2544,
+      "k": 5,
+      "tokens": 2593,
+      "units": [
+        "deal:D-R3-077",
+        "party:P-R3-077",
+        "policy:ISS-09#6.2",
+        "policy:ISS-09#6.3",
+        "policy:ISS-09#6.1",
+        "policy:ISS-09#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-239",
+        "org:ORG-240",
+        "org:ORG-213",
+        "org:ORG-245",
+        "org:ORG-095"
+      ],
+      "shortfall": false,
+      "available": 123,
+      "counts": [
+        {
+          "k": 4,
+          "tokens": 2476
+        },
+        {
+          "k": 5,
+          "tokens": 2593
+        }
+      ]
+    },
+    {
+      "case_id": "R3-078",
+      "split": "test",
+      "ref": "graph",
+      "target": 2510,
+      "archived_target": 2510,
+      "k": 5,
+      "tokens": 2529,
+      "units": [
+        "deal:D-R3-078",
+        "party:P-R3-078",
+        "policy:ISS-01#6.2",
+        "policy:ISS-01#6.3",
+        "policy:ISS-01#6.1",
+        "policy:ISS-01#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-242",
+        "org:ORG-243",
+        "org:ORG-208",
+        "org:ORG-207",
+        "org:ORG-249"
+      ],
+      "shortfall": false,
+      "available": 202,
+      "counts": [
+        {
+          "k": 4,
+          "tokens": 2429
+        },
+        {
+          "k": 5,
+          "tokens": 2529
+        }
+      ]
+    },
+    {
+      "case_id": "R3-078",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2510,
+      "archived_target": 2510,
+      "k": 5,
+      "tokens": 2529,
+      "units": [
+        "deal:D-R3-078",
+        "party:P-R3-078",
+        "policy:ISS-01#6.2",
+        "policy:ISS-01#6.3",
+        "policy:ISS-01#6.1",
+        "policy:ISS-01#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-242",
+        "org:ORG-243",
+        "org:ORG-208",
+        "org:ORG-207",
+        "org:ORG-249"
+      ],
+      "shortfall": false,
+      "available": 202,
+      "counts": [
+        {
+          "k": 4,
+          "tokens": 2429
+        },
+        {
+          "k": 5,
+          "tokens": 2529
+        }
+      ]
+    },
+    {
+      "case_id": "R3-079",
+      "split": "test",
+      "ref": "graph",
+      "target": 2162,
+      "archived_target": 2162,
+      "k": 3,
+      "tokens": 2243,
+      "units": [
+        "deal:D-R3-079",
+        "party:P-R3-079",
+        "policy:ISS-06#6.3",
+        "policy:ISS-06#6.2",
+        "policy:ISS-06#6.1",
+        "policy:ISS-06#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-245",
+        "org:ORG-082",
+        "org:ORG-096"
+      ],
+      "shortfall": false,
+      "available": 66,
+      "counts": [
+        {
+          "k": 1,
+          "tokens": 2051
+        },
+        {
+          "k": 2,
+          "tokens": 2149
+        },
+        {
+          "k": 3,
+          "tokens": 2243
+        }
+      ]
+    },
+    {
+      "case_id": "R3-079",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2317,
+      "archived_target": 2317,
+      "k": 4,
+      "tokens": 2350,
+      "units": [
+        "deal:D-R3-079",
+        "party:P-R3-079",
+        "policy:ISS-06#6.3",
+        "policy:ISS-06#6.2",
+        "policy:ISS-06#6.1",
+        "policy:ISS-06#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-245",
+        "org:ORG-082",
+        "org:ORG-096",
+        "org:ORG-239"
+      ],
+      "shortfall": false,
+      "available": 66,
+      "counts": [
+        {
+          "k": 3,
+          "tokens": 2243
+        },
+        {
+          "k": 4,
+          "tokens": 2350
+        }
+      ]
+    },
+    {
+      "case_id": "R3-080",
+      "split": "test",
+      "ref": "graph",
+      "target": 2285,
+      "archived_target": 2285,
+      "k": 4,
+      "tokens": 2304,
+      "units": [
+        "deal:D-R3-080",
+        "party:P-R3-080",
+        "policy:ISS-08#6.3",
+        "policy:ISS-08#6.2",
+        "policy:ISS-08#6.1",
+        "policy:ISS-08#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-246",
+        "org:ORG-249",
+        "org:ORG-250",
+        "list:RESTRICTED#RP-09"
+      ],
+      "shortfall": false,
+      "available": 228,
+      "counts": [
+        {
+          "k": 3,
+          "tokens": 2236
+        },
+        {
+          "k": 4,
+          "tokens": 2304
+        }
+      ]
+    },
+    {
+      "case_id": "R3-080",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2285,
+      "archived_target": 2285,
+      "k": 4,
+      "tokens": 2304,
+      "units": [
+        "deal:D-R3-080",
+        "party:P-R3-080",
+        "policy:ISS-08#6.3",
+        "policy:ISS-08#6.2",
+        "policy:ISS-08#6.1",
+        "policy:ISS-08#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-246",
+        "org:ORG-249",
+        "org:ORG-250",
+        "list:RESTRICTED#RP-09"
+      ],
+      "shortfall": false,
+      "available": 228,
+      "counts": [
+        {
+          "k": 3,
+          "tokens": 2236
+        },
+        {
+          "k": 4,
+          "tokens": 2304
+        }
+      ]
+    },
+    {
+      "case_id": "R3-082",
+      "split": "test",
+      "ref": "graph",
+      "target": 2127,
+      "archived_target": 2127,
+      "k": 3,
+      "tokens": 2163,
+      "units": [
+        "deal:D-R3-082",
+        "party:P-R3-082",
+        "policy:ISS-08#6.3",
+        "policy:ISS-08#6.2",
+        "policy:ISS-08#6.1",
+        "policy:ISS-08#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-248",
+        "org:ORG-052",
+        "org:ORG-222"
+      ],
+      "shortfall": false,
+      "available": 148,
+      "counts": [
+        {
+          "k": 1,
+          "tokens": 2016
+        },
+        {
+          "k": 2,
+          "tokens": 2088
+        },
+        {
+          "k": 3,
+          "tokens": 2163
+        }
+      ]
+    },
+    {
+      "case_id": "R3-082",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2282,
+      "archived_target": 2282,
+      "k": 4,
+      "tokens": 2282,
+      "units": [
+        "deal:D-R3-082",
+        "party:P-R3-082",
+        "policy:ISS-08#6.3",
+        "policy:ISS-08#6.2",
+        "policy:ISS-08#6.1",
+        "policy:ISS-08#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-248",
+        "org:ORG-052",
+        "org:ORG-222",
+        "org:ORG-257"
+      ],
+      "shortfall": false,
+      "available": 148,
+      "counts": [
+        {
+          "k": 3,
+          "tokens": 2163
+        },
+        {
+          "k": 4,
+          "tokens": 2282
+        }
+      ]
+    },
+    {
+      "case_id": "R3-084",
+      "split": "test",
+      "ref": "graph",
+      "target": 2282,
+      "archived_target": 2282,
+      "k": 4,
+      "tokens": 2316,
+      "units": [
+        "deal:D-R3-084",
+        "party:P-R3-084",
+        "policy:ISS-05#6.2",
+        "policy:ISS-05#6.3",
+        "policy:ISS-05#6.1",
+        "policy:ISS-05#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-250",
+        "org:ORG-044",
+        "org:ORG-246",
+        "org:ORG-019"
+      ],
+      "shortfall": false,
+      "available": 152,
+      "counts": [
+        {
+          "k": 3,
+          "tokens": 2208
+        },
+        {
+          "k": 4,
+          "tokens": 2316
+        }
+      ]
+    },
+    {
+      "case_id": "R3-084",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2282,
+      "archived_target": 2282,
+      "k": 4,
+      "tokens": 2316,
+      "units": [
+        "deal:D-R3-084",
+        "party:P-R3-084",
+        "policy:ISS-05#6.2",
+        "policy:ISS-05#6.3",
+        "policy:ISS-05#6.1",
+        "policy:ISS-05#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-250",
+        "org:ORG-044",
+        "org:ORG-246",
+        "org:ORG-019"
+      ],
+      "shortfall": false,
+      "available": 152,
+      "counts": [
+        {
+          "k": 3,
+          "tokens": 2208
+        },
+        {
+          "k": 4,
+          "tokens": 2316
+        }
+      ]
+    },
+    {
+      "case_id": "R3-085",
+      "split": "test",
+      "ref": "graph",
+      "target": 2294,
+      "archived_target": 2294,
+      "k": 4,
+      "tokens": 2399,
+      "units": [
+        "deal:D-R3-085",
+        "party:P-R3-085",
+        "policy:ISS-06#6.3",
+        "policy:ISS-06#6.2",
+        "policy:ISS-06#6.1",
+        "policy:ISS-06#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-251",
+        "org:ORG-252",
+        "org:ORG-195",
+        "org:ORG-254"
+      ],
+      "shortfall": false,
+      "available": 231,
+      "counts": [
+        {
+          "k": 2,
+          "tokens": 2183
+        },
+        {
+          "k": 3,
+          "tokens": 2288
+        },
+        {
+          "k": 4,
+          "tokens": 2399
+        }
+      ]
+    },
+    {
+      "case_id": "R3-085",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2374,
+      "archived_target": 2374,
+      "k": 4,
+      "tokens": 2399,
+      "units": [
+        "deal:D-R3-085",
+        "party:P-R3-085",
+        "policy:ISS-06#6.3",
+        "policy:ISS-06#6.2",
+        "policy:ISS-06#6.1",
+        "policy:ISS-06#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-251",
+        "org:ORG-252",
+        "org:ORG-195",
+        "org:ORG-254"
+      ],
+      "shortfall": false,
+      "available": 231,
+      "counts": [
+        {
+          "k": 3,
+          "tokens": 2288
+        },
+        {
+          "k": 4,
+          "tokens": 2399
+        }
+      ]
+    },
+    {
+      "case_id": "R3-086",
+      "split": "test",
+      "ref": "graph",
+      "target": 2372,
+      "archived_target": 2372,
+      "k": 4,
+      "tokens": 2497,
+      "units": [
+        "deal:D-R3-086",
+        "party:P-R3-086",
+        "policy:ISS-03#6.3",
+        "policy:ISS-03#6.2",
+        "policy:ISS-03#6.1",
+        "policy:ISS-03#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-254",
+        "org:ORG-255",
+        "org:ORG-227",
+        "org:ORG-217"
+      ],
+      "shortfall": false,
+      "available": 263,
+      "counts": [
+        {
+          "k": 3,
+          "tokens": 2297
+        },
+        {
+          "k": 4,
+          "tokens": 2497
+        }
+      ]
+    },
+    {
+      "case_id": "R3-086",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2372,
+      "archived_target": 2372,
+      "k": 4,
+      "tokens": 2497,
+      "units": [
+        "deal:D-R3-086",
+        "party:P-R3-086",
+        "policy:ISS-03#6.3",
+        "policy:ISS-03#6.2",
+        "policy:ISS-03#6.1",
+        "policy:ISS-03#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-254",
+        "org:ORG-255",
+        "org:ORG-227",
+        "org:ORG-217"
+      ],
+      "shortfall": false,
+      "available": 263,
+      "counts": [
+        {
+          "k": 3,
+          "tokens": 2297
+        },
+        {
+          "k": 4,
+          "tokens": 2497
+        }
+      ]
+    },
+    {
+      "case_id": "R3-089",
+      "split": "test",
+      "ref": "graph",
+      "target": 2217,
+      "archived_target": 2217,
+      "k": 3,
+      "tokens": 2225,
+      "units": [
+        "deal:D-R3-089",
+        "party:P-R3-089",
+        "policy:ISS-10#6.3",
+        "policy:ISS-10#6.2",
+        "policy:ISS-10#6.1",
+        "policy:ISS-10#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-263",
+        "org:ORG-264",
+        "org:ORG-257"
+      ],
+      "shortfall": false,
+      "available": 178,
+      "counts": [
+        {
+          "k": 2,
+          "tokens": 2106
+        },
+        {
+          "k": 3,
+          "tokens": 2225
+        }
+      ]
+    },
+    {
+      "case_id": "R3-089",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2217,
+      "archived_target": 2217,
+      "k": 3,
+      "tokens": 2225,
+      "units": [
+        "deal:D-R3-089",
+        "party:P-R3-089",
+        "policy:ISS-10#6.3",
+        "policy:ISS-10#6.2",
+        "policy:ISS-10#6.1",
+        "policy:ISS-10#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-263",
+        "org:ORG-264",
+        "org:ORG-257"
+      ],
+      "shortfall": false,
+      "available": 178,
+      "counts": [
+        {
+          "k": 2,
+          "tokens": 2106
+        },
+        {
+          "k": 3,
+          "tokens": 2225
+        }
+      ]
+    },
+    {
+      "case_id": "R3-090",
+      "split": "test",
+      "ref": "graph",
+      "target": 2348,
+      "archived_target": 2348,
+      "k": 5,
+      "tokens": 2526,
+      "units": [
+        "deal:D-R3-090",
+        "party:P-R3-090",
+        "policy:ISS-08#6.3",
+        "policy:ISS-08#6.2",
+        "policy:ISS-08#6.1",
+        "policy:ISS-08#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-265",
+        "org:ORG-266",
+        "org:ORG-075",
+        "org:ORG-102",
+        "org:ORG-219"
+      ],
+      "shortfall": false,
+      "available": 156,
+      "counts": [
+        {
+          "k": 3,
+          "tokens": 2234
+        },
+        {
+          "k": 4,
+          "tokens": 2343
+        },
+        {
+          "k": 5,
+          "tokens": 2526
+        }
+      ]
+    },
+    {
+      "case_id": "R3-090",
+      "split": "test",
+      "ref": "graph-llm",
+      "target": 2348,
+      "archived_target": 2348,
+      "k": 5,
+      "tokens": 2526,
+      "units": [
+        "deal:D-R3-090",
+        "party:P-R3-090",
+        "policy:ISS-08#6.3",
+        "policy:ISS-08#6.2",
+        "policy:ISS-08#6.1",
+        "policy:ISS-08#6.4",
+        "rule:FIRM-KYC#3.1",
+        "org:ORG-265",
+        "org:ORG-266",
+        "org:ORG-075",
+        "org:ORG-102",
+        "org:ORG-219"
+      ],
+      "shortfall": false,
+      "available": 156,
+      "counts": [
+        {
+          "k": 3,
+          "tokens": 2234
+        },
+        {
+          "k": 4,
+          "tokens": 2343
+        },
+        {
+          "k": 5,
+          "tokens": 2526
+        }
+      ]
+    }
+  ],
+  "cells": [
+    {
+      "case_id": "R3-001",
+      "kind": "C1",
+      "split": "test",
+      "truth": "issue",
+      "graph": {
+        "tokens": 2281,
+        "added": 2,
+        "chars": 2635,
+        "chars_noline": 2322
+      },
+      "bm25-tok": {
+        "k": 3,
+        "tokens": 2317,
+        "over_target": 36,
+        "chars": 2654,
+        "complete": true,
+        "clearing": null
+      },
+      "graph-llm": {
+        "tokens": 2281,
+        "added": 2,
+        "chars": 2635,
+        "chars_noline": 2322
+      },
+      "bm25-tok-llm": {
+        "k": 3,
+        "tokens": 2317,
+        "over_target": 36,
+        "chars": 2654,
+        "complete": true,
+        "clearing": null
+      }
+    },
+    {
+      "case_id": "R3-002",
+      "kind": "C1",
+      "split": "test",
+      "truth": "issue",
+      "graph": {
+        "tokens": 2285,
+        "added": 2,
+        "chars": 2615,
+        "chars_noline": 2310
+      },
+      "bm25-tok": {
+        "k": 4,
+        "tokens": 2364,
+        "over_target": 79,
+        "chars": 2758,
+        "complete": true,
+        "clearing": null
+      },
+      "graph-llm": {
+        "tokens": 2285,
+        "added": 2,
+        "chars": 2615,
+        "chars_noline": 2310
+      },
+      "bm25-tok-llm": {
+        "k": 4,
+        "tokens": 2364,
+        "over_target": 79,
+        "chars": 2758,
+        "complete": true,
+        "clearing": null
+      }
+    },
+    {
+      "case_id": "R3-003",
+      "kind": "C1",
+      "split": "test",
+      "truth": "issue",
+      "graph": {
+        "tokens": 2286,
+        "added": 2,
+        "chars": 2610,
+        "chars_noline": 2306
+      },
+      "bm25-tok": {
+        "k": 4,
+        "tokens": 2368,
+        "over_target": 82,
+        "chars": 2746,
+        "complete": true,
+        "clearing": null
+      },
+      "graph-llm": {
+        "tokens": 2286,
+        "added": 2,
+        "chars": 2610,
+        "chars_noline": 2306
+      },
+      "bm25-tok-llm": {
+        "k": 4,
+        "tokens": 2368,
+        "over_target": 82,
+        "chars": 2746,
+        "complete": true,
+        "clearing": null
+      }
+    },
+    {
+      "case_id": "R3-004",
+      "kind": "C1",
+      "split": "test",
+      "truth": "issue",
+      "graph": {
+        "tokens": 2291,
+        "added": 2,
+        "chars": 2636,
+        "chars_noline": 2323
+      },
+      "bm25-tok": {
+        "k": 4,
+        "tokens": 2430,
+        "over_target": 139,
+        "chars": 2877,
+        "complete": true,
+        "clearing": null
+      },
+      "graph-llm": {
+        "tokens": 2290,
+        "added": 2,
+        "chars": 2633,
+        "chars_noline": 2323
+      },
+      "bm25-tok-llm": {
+        "k": 4,
+        "tokens": 2430,
+        "over_target": 140,
+        "chars": 2877,
+        "complete": true,
+        "clearing": null
+      }
+    },
+    {
+      "case_id": "R3-005",
+      "kind": "C1",
+      "split": "dev",
+      "truth": "issue",
+      "graph": {
+        "tokens": 2285,
+        "added": 2,
+        "chars": 2629,
+        "chars_noline": 2321
+      },
+      "bm25-tok": {
+        "k": 4,
+        "tokens": 2366,
+        "over_target": 81,
+        "chars": 2748,
+        "complete": true,
+        "clearing": null
+      },
+      "graph-llm": {
+        "tokens": 2285,
+        "added": 2,
+        "chars": 2629,
+        "chars_noline": 2321
+      },
+      "bm25-tok-llm": {
+        "k": 4,
+        "tokens": 2366,
+        "over_target": 81,
+        "chars": 2748,
+        "complete": true,
+        "clearing": null
+      }
+    },
+    {
+      "case_id": "R3-006",
+      "kind": "C1",
+      "split": "dev",
+      "truth": "issue",
+      "graph": {
+        "tokens": 2274,
+        "added": 2,
+        "chars": 2596,
+        "chars_noline": 2293
+      },
+      "bm25-tok": {
+        "k": 4,
+        "tokens": 2358,
+        "over_target": 84,
+        "chars": 2717,
+        "complete": true,
+        "clearing": null
+      },
+      "graph-llm": {
+        "tokens": 2274,
+        "added": 2,
+        "chars": 2596,
+        "chars_noline": 2293
+      },
+      "bm25-tok-llm": {
+        "k": 4,
+        "tokens": 2358,
+        "over_target": 84,
+        "chars": 2717,
+        "complete": true,
+        "clearing": null
+      }
+    },
+    {
+      "case_id": "R3-007",
+      "kind": "C2",
+      "split": "test",
+      "truth": "issue",
+      "graph": {
+        "tokens": 2294,
+        "added": 2,
+        "chars": 2661,
+        "chars_noline": 2355
+      },
+      "bm25-tok": {
+        "k": 3,
+        "tokens": 2296,
+        "over_target": 2,
+        "chars": 2576,
+        "complete": true,
+        "clearing": null
+      },
+      "graph-llm": {
+        "tokens": 2469,
+        "added": 3,
+        "chars": 2962,
+        "chars_noline": 2555
+      },
+      "bm25-tok-llm": {
+        "k": 5,
+        "tokens": 2524,
+        "over_target": 55,
+        "chars": 3031,
+        "complete": true,
+        "clearing": null
+      }
+    },
+    {
+      "case_id": "R3-008",
+      "kind": "C2",
+      "split": "test",
+      "truth": "issue",
+      "graph": {
+        "tokens": 2201,
+        "added": 1,
+        "chars": 2475,
+        "chars_noline": 2169
+      },
+      "bm25-tok": {
+        "k": 3,
+        "tokens": 2300,
+        "over_target": 99,
+        "chars": 2586,
+        "complete": true,
+        "clearing": null
+      },
+      "graph-llm": {
+        "tokens": 2486,
+        "added": 3,
+        "chars": 2973,
+        "chars_noline": 2576
+      },
+      "bm25-tok-llm": {
+        "k": 5,
+        "tokens": 2520,
+        "over_target": 34,
+        "chars": 3058,
+        "complete": true,
+        "clearing": null
+      }
+    },
+    {
+      "case_id": "R3-009",
+      "kind": "C2",
+      "split": "test",
+      "truth": "issue",
+      "graph": {
+        "tokens": 2293,
+        "added": 2,
+        "chars": 2678,
+        "chars_noline": 2372
+      },
+      "bm25-tok": {
+        "k": 3,
+        "tokens": 2300,
+        "over_target": 7,
+        "chars": 2592,
+        "complete": true,
+        "clearing": null
+      },
+      "graph-llm": {
+        "tokens": 2456,
+        "added": 3,
+        "chars": 2957,
+        "chars_noline": 2569
+      },
+      "bm25-tok-llm": {
+        "k": 5,
+        "tokens": 2512,
+        "over_target": 56,
+        "chars": 3020,
+        "complete": true,
+        "clearing": null
+      }
+    },
+    {
+      "case_id": "R3-010",
+      "kind": "C2",
+      "split": "dev",
+      "truth": "issue",
+      "graph": {
+        "tokens": 2421,
+        "added": 3,
+        "chars": 2882,
+        "chars_noline": 2500
+      },
+      "bm25-tok": {
+        "k": 5,
+        "tokens": 2473,
+        "over_target": 52,
+        "chars": 2967,
+        "complete": true,
+        "clearing": null
+      },
+      "graph-llm": {
+        "tokens": 2421,
+        "added": 3,
+        "chars": 2882,
+        "chars_noline": 2500
+      },
+      "bm25-tok-llm": {
+        "k": 5,
+        "tokens": 2473,
+        "over_target": 52,
+        "chars": 2967,
+        "complete": true,
+        "clearing": null
+      }
+    },
+    {
+      "case_id": "R3-012",
+      "kind": "C2",
+      "split": "test",
+      "truth": "issue",
+      "graph": {
+        "tokens": 2429,
+        "added": 3,
+        "chars": 2920,
+        "chars_noline": 2529
+      },
+      "bm25-tok": {
+        "k": 5,
+        "tokens": 2473,
+        "over_target": 44,
+        "chars": 2986,
+        "complete": true,
+        "clearing": null
+      },
+      "graph-llm": {
+        "tokens": 2429,
+        "added": 3,
+        "chars": 2920,
+        "chars_noline": 2529
+      },
+      "bm25-tok-llm": {
+        "k": 5,
+        "tokens": 2473,
+        "over_target": 44,
+        "chars": 2986,
+        "complete": true,
+        "clearing": null
+      }
+    },
+    {
+      "case_id": "R3-014",
+      "kind": "C3",
+      "split": "test",
+      "truth": "issue",
+      "graph": {
+        "tokens": 2179,
+        "added": 1,
+        "chars": 2434,
+        "chars_noline": 2128
+      },
+      "bm25-tok": {
+        "k": 3,
+        "tokens": 2270,
+        "over_target": 91,
+        "chars": 2542,
+        "complete": false,
+        "clearing": null
+      },
+      "graph-llm": {
+        "tokens": 2603,
+        "added": 4,
+        "chars": 3196,
+        "chars_noline": 2727
+      },
+      "bm25-tok-llm": {
+        "k": 6,
+        "tokens": 2660,
+        "over_target": 57,
+        "chars": 3317,
+        "complete": false,
+        "clearing": null
+      }
+    },
+    {
+      "case_id": "R3-015",
+      "kind": "C3",
+      "split": "test",
+      "truth": "issue",
+      "graph": {
+        "tokens": 2188,
+        "added": 1,
+        "chars": 2493,
+        "chars_noline": 2187
+      },
+      "bm25-tok": {
+        "k": 3,
+        "tokens": 2296,
+        "over_target": 108,
+        "chars": 2652,
+        "complete": false,
+        "clearing": null
+      },
+      "graph-llm": {
+        "tokens": 2613,
+        "added": 4,
+        "chars": 3320,
+        "chars_noline": 2830
+      },
+      "bm25-tok-llm": {
+        "k": 7,
+        "tokens": 2719,
+        "over_target": 106,
+        "chars": 3560,
+        "complete": false,
+        "clearing": null
+      }
+    },
+    {
+      "case_id": "R3-016",
+      "kind": "C3",
+      "split": "test",
+      "truth": "issue",
+      "graph": {
+        "tokens": 2604,
+        "added": 4,
+        "chars": 3224,
+        "chars_noline": 2737
+      },
+      "bm25-tok": {
+        "k": 7,
+        "tokens": 2698,
+        "over_target": 94,
+        "chars": 3382,
+        "complete": false,
+        "clearing": null
+      },
+      "graph-llm": {
+        "tokens": 2604,
+        "added": 4,
+        "chars": 3224,
+        "chars_noline": 2737
+      },
+      "bm25-tok-llm": {
+        "k": 7,
+        "tokens": 2698,
+        "over_target": 94,
+        "chars": 3382,
+        "complete": false,
+        "clearing": null
+      }
+    },
+    {
+      "case_id": "R3-018",
+      "kind": "C3",
+      "split": "test",
+      "truth": "issue",
+      "graph": {
+        "tokens": 2277,
+        "added": 2,
+        "chars": 2657,
+        "chars_noline": 2351
+      },
+      "bm25-tok": {
+        "k": 4,
+        "tokens": 2375,
+        "over_target": 98,
+        "chars": 2792,
+        "complete": false,
+        "clearing": null
+      },
+      "graph-llm": {
+        "tokens": 2586,
+        "added": 4,
+        "chars": 3257,
+        "chars_noline": 2777
+      },
+      "bm25-tok-llm": {
+        "k": 6,
+        "tokens": 2643,
+        "over_target": 57,
+        "chars": 3358,
+        "complete": false,
+        "clearing": null
+      }
+    },
+    {
+      "case_id": "R3-020",
+      "kind": "C4",
+      "split": "test",
+      "truth": "issue",
+      "graph": {
+        "tokens": 2305,
+        "added": 2,
+        "chars": 2686,
+        "chars_noline": 2380
+      },
+      "bm25-tok": {
+        "k": 3,
+        "tokens": 2315,
+        "over_target": 10,
+        "chars": 2613,
+        "complete": false,
+        "clearing": null
+      },
+      "graph-llm": {
+        "tokens": 2599,
+        "added": 4,
+        "chars": 3243,
+        "chars_noline": 2734
+      },
+      "bm25-tok-llm": {
+        "k": 6,
+        "tokens": 2661,
+        "over_target": 62,
+        "chars": 3291,
+        "complete": false,
+        "clearing": null
+      }
+    },
+    {
+      "case_id": "R3-021",
+      "kind": "C4",
+      "split": "test",
+      "truth": "issue",
+      "graph": {
+        "tokens": 2597,
+        "added": 4,
+        "chars": 3228,
+        "chars_noline": 2698
+      },
+      "bm25-tok": {
+        "k": 6,
+        "tokens": 2685,
+        "over_target": 88,
+        "chars": 3341,
+        "complete": false,
+        "clearing": null
+      },
+      "graph-llm": {
+        "tokens": 2597,
+        "added": 4,
+        "chars": 3228,
+        "chars_noline": 2698
+      },
+      "bm25-tok-llm": {
+        "k": 6,
+        "tokens": 2685,
+        "over_target": 88,
+        "chars": 3341,
+        "complete": false,
+        "clearing": null
+      }
+    },
+    {
+      "case_id": "R3-022",
+      "kind": "C4",
+      "split": "test",
+      "truth": "issue",
+      "graph": {
+        "tokens": 2165,
+        "added": 1,
+        "chars": 2464,
+        "chars_noline": 2158
+      },
+      "bm25-tok": {
+        "k": 2,
+        "tokens": 2166,
+        "over_target": 1,
+        "chars": 2390,
+        "complete": false,
+        "clearing": null
+      },
+      "graph-llm": {
+        "tokens": 2577,
+        "added": 4,
+        "chars": 3270,
+        "chars_noline": 2744
+      },
+      "bm25-tok-llm": {
+        "k": 5,
+        "tokens": 2644,
+        "over_target": 67,
+        "chars": 3443,
+        "complete": false,
+        "clearing": null
+      }
+    },
+    {
+      "case_id": "R3-023",
+      "kind": "C4",
+      "split": "test",
+      "truth": "issue",
+      "graph": {
+        "tokens": 2191,
+        "added": 1,
+        "chars": 2458,
+        "chars_noline": 2152
+      },
+      "bm25-tok": {
+        "k": 3,
+        "tokens": 2294,
+        "over_target": 103,
+        "chars": 2583,
+        "complete": false,
+        "clearing": null
+      },
+      "graph-llm": {
+        "tokens": 2587,
+        "added": 4,
+        "chars": 3243,
+        "chars_noline": 2718
+      },
+      "bm25-tok-llm": {
+        "k": 6,
+        "tokens": 2693,
+        "over_target": 106,
+        "chars": 3383,
+        "complete": false,
+        "clearing": null
+      }
+    },
+    {
+      "case_id": "R3-025",
+      "kind": "R1",
+      "split": "test",
+      "truth": "issue",
+      "graph": {
+        "tokens": 2341,
+        "added": 3,
+        "chars": 2761,
+        "chars_noline": 2418
+      },
+      "bm25-tok": {
+        "k": 5,
+        "tokens": 2445,
+        "over_target": 104,
+        "chars": 2898,
+        "complete": true,
+        "clearing": null
+      },
+      "graph-llm": {
+        "tokens": 2389,
+        "added": 3,
+        "chars": 2848,
+        "chars_noline": 2418
+      },
+      "bm25-tok-llm": {
+        "k": 5,
+        "tokens": 2445,
+        "over_target": 56,
+        "chars": 2898,
+        "complete": true,
+        "clearing": null
+      }
+    },
+    {
+      "case_id": "R3-026",
+      "kind": "R1",
+      "split": "test",
+      "truth": "issue",
+      "graph": {
+        "tokens": 2344,
+        "added": 3,
+        "chars": 2728,
+        "chars_noline": 2397
+      },
+      "bm25-tok": {
+        "k": 4,
+        "tokens": 2394,
+        "over_target": 50,
+        "chars": 2804,
+        "complete": true,
+        "clearing": null
+      },
+      "graph-llm": {
+        "tokens": 2344,
+        "added": 3,
+        "chars": 2728,
+        "chars_noline": 2397
+      },
+      "bm25-tok-llm": {
+        "k": 4,
+        "tokens": 2394,
+        "over_target": 50,
+        "chars": 2804,
+        "complete": true,
+        "clearing": null
+      }
+    },
+    {
+      "case_id": "R3-027",
+      "kind": "R1",
+      "split": "test",
+      "truth": "issue",
+      "graph": {
+        "tokens": 2151,
+        "added": 1,
+        "chars": 2392,
+        "chars_noline": 2086
+      },
+      "bm25-tok": {
+        "k": 3,
+        "tokens": 2332,
+        "over_target": 181,
+        "chars": 2724,
+        "complete": false,
+        "clearing": null
+      },
+      "graph-llm": {
+        "tokens": 2314,
+        "added": 3,
+        "chars": 2710,
+        "chars_noline": 2372
+      },
+      "bm25-tok-llm": {
+        "k": 3,
+        "tokens": 2332,
+        "over_target": 18,
+        "chars": 2724,
+        "complete": false,
+        "clearing": null
+      }
+    },
+    {
+      "case_id": "R3-029",
+      "kind": "R1",
+      "split": "test",
+      "truth": "issue",
+      "graph": {
+        "tokens": 2341,
+        "added": 3,
+        "chars": 2742,
+        "chars_noline": 2406
+      },
+      "bm25-tok": {
+        "k": 4,
+        "tokens": 2439,
+        "over_target": 98,
+        "chars": 2910,
+        "complete": false,
+        "clearing": null
+      },
+      "graph-llm": {
+        "tokens": 2341,
+        "added": 3,
+        "chars": 2742,
+        "chars_noline": 2406
+      },
+      "bm25-tok-llm": {
+        "k": 4,
+        "tokens": 2439,
+        "over_target": 98,
+        "chars": 2910,
+        "complete": false,
+        "clearing": null
+      }
+    },
+    {
+      "case_id": "R3-032",
+      "kind": "R2",
+      "split": "test",
+      "truth": "issue",
+      "graph": {
+        "tokens": 2494,
+        "added": 4,
+        "chars": 3013,
+        "chars_noline": 2564
+      },
+      "bm25-tok": {
+        "k": 6,
+        "tokens": 2607,
+        "over_target": 113,
+        "chars": 3220,
+        "complete": false,
+        "clearing": null
+      },
+      "graph-llm": {
+        "tokens": 2494,
+        "added": 4,
+        "chars": 3013,
+        "chars_noline": 2564
+      },
+      "bm25-tok-llm": {
+        "k": 6,
+        "tokens": 2607,
+        "over_target": 113,
+        "chars": 3220,
+        "complete": false,
+        "clearing": null
+      }
+    },
+    {
+      "case_id": "R3-034",
+      "kind": "R2",
+      "split": "test",
+      "truth": "issue",
+      "graph": {
+        "tokens": 2102,
+        "added": 1,
+        "chars": 2236,
+        "chars_noline": 1930
+      },
+      "bm25-tok": {
+        "k": 3,
+        "tokens": 2217,
+        "over_target": 115,
+        "chars": 2390,
+        "complete": false,
+        "clearing": null
+      },
+      "graph-llm": {
+        "tokens": 2438,
+        "added": 4,
+        "chars": 2892,
+        "chars_noline": 2444
+      },
+      "bm25-tok-llm": {
+        "k": 5,
+        "tokens": 2480,
+        "over_target": 42,
+        "chars": 2938,
+        "complete": false,
+        "clearing": null
+      }
+    },
+    {
+      "case_id": "R3-035",
+      "kind": "R2",
+      "split": "test",
+      "truth": "issue",
+      "graph": {
+        "tokens": 2183,
+        "added": 1,
+        "chars": 2380,
+        "chars_noline": 2074
+      },
+      "bm25-tok": {
+        "k": 2,
+        "tokens": 2187,
+        "over_target": 4,
+        "chars": 2312,
+        "complete": false,
+        "clearing": null
+      },
+      "graph-llm": {
+        "tokens": 2499,
+        "added": 4,
+        "chars": 3004,
+        "chars_noline": 2573
+      },
+      "bm25-tok-llm": {
+        "k": 5,
+        "tokens": 2527,
+        "over_target": 28,
+        "chars": 2988,
+        "complete": false,
+        "clearing": null
+      }
+    },
+    {
+      "case_id": "R3-036",
+      "kind": "R2",
+      "split": "test",
+      "truth": "issue",
+      "graph": {
+        "tokens": 2130,
+        "added": 1,
+        "chars": 2307,
+        "chars_noline": 2001
+      },
+      "bm25-tok": {
+        "k": 2,
+        "tokens": 2131,
+        "over_target": 1,
+        "chars": 2222,
+        "complete": false,
+        "clearing": null
+      },
+      "graph-llm": {
+        "tokens": 2459,
+        "added": 4,
+        "chars": 2951,
+        "chars_noline": 2525
+      },
+      "bm25-tok-llm": {
+        "k": 5,
+        "tokens": 2476,
+        "over_target": 17,
+        "chars": 2917,
+        "complete": false,
+        "clearing": null
+      }
+    },
+    {
+      "case_id": "R3-037",
+      "kind": "R3",
+      "split": "test",
+      "truth": "issue",
+      "graph": {
+        "tokens": 2268,
+        "added": 1,
+        "chars": 2681,
+        "chars_noline": 2375
+      },
+      "bm25-tok": {
+        "k": 3,
+        "tokens": 2375,
+        "over_target": 107,
+        "chars": 2836,
+        "complete": false,
+        "clearing": null
+      },
+      "graph-llm": {
+        "tokens": 2627,
+        "added": 5,
+        "chars": 3396,
+        "chars_noline": 2934
+      },
+      "bm25-tok-llm": {
+        "k": 5,
+        "tokens": 2666,
+        "over_target": 39,
+        "chars": 3484,
+        "complete": false,
+        "clearing": null
+      }
+    },
+    {
+      "case_id": "R3-038",
+      "kind": "R3",
+      "split": "test",
+      "truth": "issue",
+      "graph": {
+        "tokens": 2397,
+        "added": 3,
+        "chars": 2925,
+        "chars_noline": 2619
+      },
+      "bm25-tok": {
+        "k": 4,
+        "tokens": 2529,
+        "over_target": 132,
+        "chars": 3121,
+        "complete": false,
+        "clearing": null
+      },
+      "graph-llm": {
+        "tokens": 2629,
+        "added": 5,
+        "chars": 3359,
+        "chars_noline": 2905
+      },
+      "bm25-tok-llm": {
+        "k": 5,
+        "tokens": 2644,
+        "over_target": 15,
+        "chars": 3368,
+        "complete": false,
+        "clearing": null
+      }
+    },
+    {
+      "case_id": "R3-040",
+      "kind": "R3",
+      "split": "test",
+      "truth": "issue",
+      "graph": {
+        "tokens": 2588,
+        "added": 5,
+        "chars": 3284,
+        "chars_noline": 2861
+      },
+      "bm25-tok": {
+        "k": 5,
+        "tokens": 2691,
+        "over_target": 103,
+        "chars": 3481,
+        "complete": false,
+        "clearing": null
+      },
+      "graph-llm": {
+        "tokens": 2588,
+        "added": 5,
+        "chars": 3284,
+        "chars_noline": 2861
+      },
+      "bm25-tok-llm": {
+        "k": 5,
+        "tokens": 2691,
+        "over_target": 103,
+        "chars": 3481,
+        "complete": false,
+        "clearing": null
+      }
+    },
+    {
+      "case_id": "R3-041",
+      "kind": "R3",
+      "split": "test",
+      "truth": "issue",
+      "graph": {
+        "tokens": 2266,
+        "added": 2,
+        "chars": 2653,
+        "chars_noline": 2347
+      },
+      "bm25-tok": {
+        "k": 3,
+        "tokens": 2356,
+        "over_target": 90,
+        "chars": 2746,
+        "complete": false,
+        "clearing": null
+      },
+      "graph-llm": {
+        "tokens": 2546,
+        "added": 5,
+        "chars": 3178,
+        "chars_noline": 2747
+      },
+      "bm25-tok-llm": {
+        "k": 5,
+        "tokens": 2571,
+        "over_target": 25,
+        "chars": 3194,
+        "complete": false,
+        "clearing": null
+      }
+    },
+    {
+      "case_id": "R3-043",
+      "kind": "D1",
+      "split": "test",
+      "truth": "clean",
+      "graph": {
+        "tokens": 2341,
+        "added": 2,
+        "chars": 2770,
+        "chars_noline": 2464
+      },
+      "bm25-tok": {
+        "k": 4,
+        "tokens": 2518,
+        "over_target": 177,
+        "chars": 3078,
+        "complete": null,
+        "clearing": true
+      },
+      "graph-llm": {
+        "tokens": 2515,
+        "added": 4,
+        "chars": 3126,
+        "chars_noline": 2820
+      },
+      "bm25-tok-llm": {
+        "k": 4,
+        "tokens": 2518,
+        "over_target": 3,
+        "chars": 3078,
+        "complete": null,
+        "clearing": true
+      }
+    },
+    {
+      "case_id": "R3-044",
+      "kind": "D1",
+      "split": "test",
+      "truth": "clean",
+      "graph": {
+        "tokens": 2170,
+        "added": 1,
+        "chars": 2430,
+        "chars_noline": 2124
+      },
+      "bm25-tok": {
+        "k": 2,
+        "tokens": 2227,
+        "over_target": 57,
+        "chars": 2496,
+        "complete": null,
+        "clearing": true
+      },
+      "graph-llm": {
+        "tokens": 2515,
+        "added": 4,
+        "chars": 3170,
+        "chars_noline": 2864
+      },
+      "bm25-tok-llm": {
+        "k": 4,
+        "tokens": 2561,
+        "over_target": 46,
+        "chars": 3181,
+        "complete": null,
+        "clearing": true
+      }
+    },
+    {
+      "case_id": "R3-045",
+      "kind": "D1",
+      "split": "test",
+      "truth": "clean",
+      "graph": {
+        "tokens": 2362,
+        "added": 2,
+        "chars": 2836,
+        "chars_noline": 2530
+      },
+      "bm25-tok": {
+        "k": 3,
+        "tokens": 2368,
+        "over_target": 6,
+        "chars": 2755,
+        "complete": null,
+        "clearing": true
+      },
+      "graph-llm": {
+        "tokens": 2536,
+        "added": 4,
+        "chars": 3186,
+        "chars_noline": 2880
+      },
+      "bm25-tok-llm": {
+        "k": 5,
+        "tokens": 2608,
+        "over_target": 72,
+        "chars": 3238,
+        "complete": null,
+        "clearing": true
+      }
+    },
+    {
+      "case_id": "R3-047",
+      "kind": "D1",
+      "split": "test",
+      "truth": "clean",
+      "graph": {
+        "tokens": 2484,
+        "added": 3,
+        "chars": 3007,
+        "chars_noline": 2701
+      },
+      "bm25-tok": {
+        "k": 4,
+        "tokens": 2500,
+        "over_target": 16,
+        "chars": 2951,
+        "complete": null,
+        "clearing": true
+      },
+      "graph-llm": {
+        "tokens": 2562,
+        "added": 4,
+        "chars": 3171,
+        "chars_noline": 2865
+      },
+      "bm25-tok-llm": {
+        "k": 5,
+        "tokens": 2619,
+        "over_target": 57,
+        "chars": 3177,
+        "complete": null,
+        "clearing": true
+      }
+    },
+    {
+      "case_id": "R3-051",
+      "kind": "D2",
+      "split": "test",
+      "truth": "clean",
+      "graph": {
+        "tokens": 2181,
+        "added": 1,
+        "chars": 2453,
+        "chars_noline": 2147
+      },
+      "bm25-tok": {
+        "k": 2,
+        "tokens": 2243,
+        "over_target": 62,
+        "chars": 2529,
+        "complete": null,
+        "clearing": true
+      },
+      "graph-llm": {
+        "tokens": 2531,
+        "added": 4,
+        "chars": 3197,
+        "chars_noline": 2891
+      },
+      "bm25-tok-llm": {
+        "k": 5,
+        "tokens": 2566,
+        "over_target": 35,
+        "chars": 3182,
+        "complete": null,
+        "clearing": true
+      }
+    },
+    {
+      "case_id": "R3-052",
+      "kind": "D2",
+      "split": "test",
+      "truth": "clean",
+      "graph": {
+        "tokens": 2545,
+        "added": 4,
+        "chars": 3186,
+        "chars_noline": 2880
+      },
+      "bm25-tok": {
+        "k": 5,
+        "tokens": 2591,
+        "over_target": 46,
+        "chars": 3184,
+        "complete": null,
+        "clearing": true
+      },
+      "graph-llm": {
+        "tokens": 2545,
+        "added": 4,
+        "chars": 3186,
+        "chars_noline": 2880
+      },
+      "bm25-tok-llm": {
+        "k": 5,
+        "tokens": 2591,
+        "over_target": 46,
+        "chars": 3184,
+        "complete": null,
+        "clearing": true
+      }
+    },
+    {
+      "case_id": "R3-053",
+      "kind": "D2",
+      "split": "test",
+      "truth": "clean",
+      "graph": {
+        "tokens": 2521,
+        "added": 4,
+        "chars": 3165,
+        "chars_noline": 2859
+      },
+      "bm25-tok": {
+        "k": 5,
+        "tokens": 2650,
+        "over_target": 129,
+        "chars": 3402,
+        "complete": null,
+        "clearing": true
+      },
+      "graph-llm": {
+        "tokens": 2521,
+        "added": 4,
+        "chars": 3165,
+        "chars_noline": 2859
+      },
+      "bm25-tok-llm": {
+        "k": 5,
+        "tokens": 2650,
+        "over_target": 129,
+        "chars": 3402,
+        "complete": null,
+        "clearing": true
+      }
+    },
+    {
+      "case_id": "R3-054",
+      "kind": "D2",
+      "split": "test",
+      "truth": "clean",
+      "graph": {
+        "tokens": 2421,
+        "added": 3,
+        "chars": 2976,
+        "chars_noline": 2670
+      },
+      "bm25-tok": {
+        "k": 4,
+        "tokens": 2445,
+        "over_target": 24,
+        "chars": 2924,
+        "complete": null,
+        "clearing": true
+      },
+      "graph-llm": {
+        "tokens": 2522,
+        "added": 4,
+        "chars": 3173,
+        "chars_noline": 2867
+      },
+      "bm25-tok-llm": {
+        "k": 5,
+        "tokens": 2554,
+        "over_target": 32,
+        "chars": 3149,
+        "complete": null,
+        "clearing": true
+      }
+    },
+    {
+      "case_id": "R3-056",
+      "kind": "D3",
+      "split": "test",
+      "truth": "clean",
+      "graph": {
+        "tokens": 2255,
+        "added": 2,
+        "chars": 2612,
+        "chars_noline": 2306
+      },
+      "bm25-tok": {
+        "k": 4,
+        "tokens": 2361,
+        "over_target": 106,
+        "chars": 2733,
+        "complete": null,
+        "clearing": true
+      },
+      "graph-llm": {
+        "tokens": 2255,
+        "added": 2,
+        "chars": 2612,
+        "chars_noline": 2306
+      },
+      "bm25-tok-llm": {
+        "k": 4,
+        "tokens": 2361,
+        "over_target": 106,
+        "chars": 2733,
+        "complete": null,
+        "clearing": true
+      }
+    },
+    {
+      "case_id": "R3-057",
+      "kind": "D3",
+      "split": "test",
+      "truth": "clean",
+      "graph": {
+        "tokens": 2235,
+        "added": 2,
+        "chars": 2589,
+        "chars_noline": 2283
+      },
+      "bm25-tok": {
+        "k": 4,
+        "tokens": 2410,
+        "over_target": 175,
+        "chars": 2903,
+        "complete": null,
+        "clearing": true
+      },
+      "graph-llm": {
+        "tokens": 2235,
+        "added": 2,
+        "chars": 2589,
+        "chars_noline": 2283
+      },
+      "bm25-tok-llm": {
+        "k": 4,
+        "tokens": 2410,
+        "over_target": 175,
+        "chars": 2903,
+        "complete": null,
+        "clearing": true
+      }
+    },
+    {
+      "case_id": "R3-058",
+      "kind": "D3",
+      "split": "test",
+      "truth": "clean",
+      "graph": {
+        "tokens": 2171,
+        "added": 1,
+        "chars": 2470,
+        "chars_noline": 2164
+      },
+      "bm25-tok": {
+        "k": 3,
+        "tokens": 2242,
+        "over_target": 71,
+        "chars": 2557,
+        "complete": null,
+        "clearing": true
+      },
+      "graph-llm": {
+        "tokens": 2243,
+        "added": 2,
+        "chars": 2633,
+        "chars_noline": 2327
+      },
+      "bm25-tok-llm": {
+        "k": 4,
+        "tokens": 2336,
+        "over_target": 93,
+        "chars": 2754,
+        "complete": null,
+        "clearing": true
+      }
+    },
+    {
+      "case_id": "R3-060",
+      "kind": "D3",
+      "split": "test",
+      "truth": "clean",
+      "graph": {
+        "tokens": 2283,
+        "added": 2,
+        "chars": 2635,
+        "chars_noline": 2329
+      },
+      "bm25-tok": {
+        "k": 3,
+        "tokens": 2287,
+        "over_target": 4,
+        "chars": 2554,
+        "complete": null,
+        "clearing": true
+      },
+      "graph-llm": {
+        "tokens": 2283,
+        "added": 2,
+        "chars": 2635,
+        "chars_noline": 2329
+      },
+      "bm25-tok-llm": {
+        "k": 3,
+        "tokens": 2287,
+        "over_target": 4,
+        "chars": 2554,
+        "complete": null,
+        "clearing": true
+      }
+    },
+    {
+      "case_id": "R3-061",
+      "kind": "D4",
+      "split": "test",
+      "truth": "clean",
+      "graph": {
+        "tokens": 2278,
+        "added": 2,
+        "chars": 2630,
+        "chars_noline": 2324
+      },
+      "bm25-tok": {
+        "k": 3,
+        "tokens": 2279,
+        "over_target": 1,
+        "chars": 2553,
+        "complete": null,
+        "clearing": true
+      },
+      "graph-llm": {
+        "tokens": 2379,
+        "added": 3,
+        "chars": 2827,
+        "chars_noline": 2521
+      },
+      "bm25-tok-llm": {
+        "k": 4,
+        "tokens": 2387,
+        "over_target": 8,
+        "chars": 2773,
+        "complete": null,
+        "clearing": true
+      }
+    },
+    {
+      "case_id": "R3-062",
+      "kind": "D4",
+      "split": "test",
+      "truth": "clean",
+      "graph": {
+        "tokens": 2398,
+        "added": 3,
+        "chars": 2846,
+        "chars_noline": 2540
+      },
+      "bm25-tok": {
+        "k": 4,
+        "tokens": 2407,
+        "over_target": 9,
+        "chars": 2811,
+        "complete": null,
+        "clearing": true
+      },
+      "graph-llm": {
+        "tokens": 2398,
+        "added": 3,
+        "chars": 2846,
+        "chars_noline": 2540
+      },
+      "bm25-tok-llm": {
+        "k": 4,
+        "tokens": 2407,
+        "over_target": 9,
+        "chars": 2811,
+        "complete": null,
+        "clearing": true
+      }
+    },
+    {
+      "case_id": "R3-064",
+      "kind": "D4",
+      "split": "test",
+      "truth": "clean",
+      "graph": {
+        "tokens": 2171,
+        "added": 1,
+        "chars": 2448,
+        "chars_noline": 2142
+      },
+      "bm25-tok": {
+        "k": 2,
+        "tokens": 2175,
+        "over_target": 4,
+        "chars": 2410,
+        "complete": null,
+        "clearing": true
+      },
+      "graph-llm": {
+        "tokens": 2387,
+        "added": 3,
+        "chars": 2916,
+        "chars_noline": 2610
+      },
+      "bm25-tok-llm": {
+        "k": 4,
+        "tokens": 2388,
+        "over_target": 1,
+        "chars": 2842,
+        "complete": null,
+        "clearing": true
+      }
+    },
+    {
+      "case_id": "R3-065",
+      "kind": "D4",
+      "split": "test",
+      "truth": "clean",
+      "graph": {
+        "tokens": 2177,
+        "added": 1,
+        "chars": 2467,
+        "chars_noline": 2161
+      },
+      "bm25-tok": {
+        "k": 2,
+        "tokens": 2178,
+        "over_target": 1,
+        "chars": 2424,
+        "complete": null,
+        "clearing": true
+      },
+      "graph-llm": {
+        "tokens": 2390,
+        "added": 3,
+        "chars": 2927,
+        "chars_noline": 2621
+      },
+      "bm25-tok-llm": {
+        "k": 4,
+        "tokens": 2398,
+        "over_target": 8,
+        "chars": 2868,
+        "complete": null,
+        "clearing": true
+      }
+    },
+    {
+      "case_id": "R3-067",
+      "kind": "D5",
+      "split": "test",
+      "truth": "clean",
+      "graph": {
+        "tokens": 2299,
+        "added": 2,
+        "chars": 2751,
+        "chars_noline": 2445
+      },
+      "bm25-tok": {
+        "k": 2,
+        "tokens": 2302,
+        "over_target": 3,
+        "chars": 2660,
+        "complete": null,
+        "clearing": true
+      },
+      "graph-llm": {
+        "tokens": 2429,
+        "added": 4,
+        "chars": 3024,
+        "chars_noline": 2718
+      },
+      "bm25-tok-llm": {
+        "k": 4,
+        "tokens": 2519,
+        "over_target": 90,
+        "chars": 3115,
+        "complete": null,
+        "clearing": true
+      }
+    },
+    {
+      "case_id": "R3-068",
+      "kind": "D5",
+      "split": "test",
+      "truth": "clean",
+      "graph": {
+        "tokens": 2472,
+        "added": 4,
+        "chars": 3072,
+        "chars_noline": 2766
+      },
+      "bm25-tok": {
+        "k": 5,
+        "tokens": 2531,
+        "over_target": 59,
+        "chars": 3114,
+        "complete": null,
+        "clearing": true
+      },
+      "graph-llm": {
+        "tokens": 2606,
+        "added": 6,
+        "chars": 3358,
+        "chars_noline": 3052
+      },
+      "bm25-tok-llm": {
+        "k": 6,
+        "tokens": 2632,
+        "over_target": 26,
+        "chars": 3327,
+        "complete": null,
+        "clearing": true
+      }
+    },
+    {
+      "case_id": "R3-069",
+      "kind": "D5",
+      "split": "test",
+      "truth": "clean",
+      "graph": {
+        "tokens": 2424,
+        "added": 4,
+        "chars": 3001,
+        "chars_noline": 2695
+      },
+      "bm25-tok": {
+        "k": 4,
+        "tokens": 2460,
+        "over_target": 36,
+        "chars": 3014,
+        "complete": null,
+        "clearing": true
+      },
+      "graph-llm": {
+        "tokens": 2560,
+        "added": 6,
+        "chars": 3287,
+        "chars_noline": 2981
+      },
+      "bm25-tok-llm": {
+        "k": 5,
+        "tokens": 2660,
+        "over_target": 100,
+        "chars": 3473,
+        "complete": null,
+        "clearing": true
+      }
+    },
+    {
+      "case_id": "R3-070",
+      "kind": "D5",
+      "split": "test",
+      "truth": "clean",
+      "graph": {
+        "tokens": 2456,
+        "added": 4,
+        "chars": 2947,
+        "chars_noline": 2641
+      },
+      "bm25-tok": {
+        "k": 5,
+        "tokens": 2563,
+        "over_target": 107,
+        "chars": 3059,
+        "complete": null,
+        "clearing": true
+      },
+      "graph-llm": {
+        "tokens": 2592,
+        "added": 6,
+        "chars": 3233,
+        "chars_noline": 2927
+      },
+      "bm25-tok-llm": {
+        "k": 6,
+        "tokens": 2672,
+        "over_target": 80,
+        "chars": 3270,
+        "complete": null,
+        "clearing": true
+      }
+    },
+    {
+      "case_id": "R3-074",
+      "kind": "D6",
+      "split": "test",
+      "truth": "clean",
+      "graph": {
+        "tokens": 2342,
+        "added": 2,
+        "chars": 2819,
+        "chars_noline": 2513
+      },
+      "bm25-tok": {
+        "k": 4,
+        "tokens": 2445,
+        "over_target": 103,
+        "chars": 2950,
+        "complete": null,
+        "clearing": true
+      },
+      "graph-llm": {
+        "tokens": 2518,
+        "added": 4,
+        "chars": 3169,
+        "chars_noline": 2863
+      },
+      "bm25-tok-llm": {
+        "k": 5,
+        "tokens": 2547,
+        "over_target": 29,
+        "chars": 3162,
+        "complete": null,
+        "clearing": true
+      }
+    },
+    {
+      "case_id": "R3-075",
+      "kind": "D6",
+      "split": "test",
+      "truth": "clean",
+      "graph": {
+        "tokens": 2509,
+        "added": 4,
+        "chars": 3099,
+        "chars_noline": 2793
+      },
+      "bm25-tok": {
+        "k": 4,
+        "tokens": 2515,
+        "over_target": 6,
+        "chars": 3077,
+        "complete": null,
+        "clearing": true
+      },
+      "graph-llm": {
+        "tokens": 2509,
+        "added": 4,
+        "chars": 3099,
+        "chars_noline": 2793
+      },
+      "bm25-tok-llm": {
+        "k": 4,
+        "tokens": 2515,
+        "over_target": 6,
+        "chars": 3077,
+        "complete": null,
+        "clearing": true
+      }
+    },
+    {
+      "case_id": "R3-077",
+      "kind": "D6",
+      "split": "test",
+      "truth": "clean",
+      "graph": {
+        "tokens": 2441,
+        "added": 3,
+        "chars": 3009,
+        "chars_noline": 2703
+      },
+      "bm25-tok": {
+        "k": 4,
+        "tokens": 2476,
+        "over_target": 35,
+        "chars": 2994,
+        "complete": null,
+        "clearing": true
+      },
+      "graph-llm": {
+        "tokens": 2544,
+        "added": 4,
+        "chars": 3205,
+        "chars_noline": 2899
+      },
+      "bm25-tok-llm": {
+        "k": 5,
+        "tokens": 2593,
+        "over_target": 49,
+        "chars": 3219,
+        "complete": null,
+        "clearing": true
+      }
+    },
+    {
+      "case_id": "R3-078",
+      "kind": "D6",
+      "split": "test",
+      "truth": "clean",
+      "graph": {
+        "tokens": 2510,
+        "added": 4,
+        "chars": 3102,
+        "chars_noline": 2796
+      },
+      "bm25-tok": {
+        "k": 5,
+        "tokens": 2529,
+        "over_target": 19,
+        "chars": 3057,
+        "complete": null,
+        "clearing": true
+      },
+      "graph-llm": {
+        "tokens": 2510,
+        "added": 4,
+        "chars": 3102,
+        "chars_noline": 2796
+      },
+      "bm25-tok-llm": {
+        "k": 5,
+        "tokens": 2529,
+        "over_target": 19,
+        "chars": 3057,
+        "complete": null,
+        "clearing": true
+      }
+    },
+    {
+      "case_id": "R3-079",
+      "kind": "D7",
+      "split": "test",
+      "truth": "clean",
+      "graph": {
+        "tokens": 2162,
+        "added": 1,
+        "chars": 2433,
+        "chars_noline": 2127
+      },
+      "bm25-tok": {
+        "k": 3,
+        "tokens": 2243,
+        "over_target": 81,
+        "chars": 2532,
+        "complete": null,
+        "clearing": false
+      },
+      "graph-llm": {
+        "tokens": 2317,
+        "added": 3,
+        "chars": 2733,
+        "chars_noline": 2427
+      },
+      "bm25-tok-llm": {
+        "k": 4,
+        "tokens": 2350,
+        "over_target": 33,
+        "chars": 2751,
+        "complete": null,
+        "clearing": false
+      }
+    },
+    {
+      "case_id": "R3-080",
+      "kind": "D7",
+      "split": "test",
+      "truth": "clean",
+      "graph": {
+        "tokens": 2285,
+        "added": 3,
+        "chars": 2640,
+        "chars_noline": 2334
+      },
+      "bm25-tok": {
+        "k": 4,
+        "tokens": 2304,
+        "over_target": 19,
+        "chars": 2599,
+        "complete": null,
+        "clearing": true
+      },
+      "graph-llm": {
+        "tokens": 2285,
+        "added": 3,
+        "chars": 2640,
+        "chars_noline": 2334
+      },
+      "bm25-tok-llm": {
+        "k": 4,
+        "tokens": 2304,
+        "over_target": 19,
+        "chars": 2599,
+        "complete": null,
+        "clearing": true
+      }
+    },
+    {
+      "case_id": "R3-082",
+      "kind": "D7",
+      "split": "test",
+      "truth": "clean",
+      "graph": {
+        "tokens": 2127,
+        "added": 1,
+        "chars": 2303,
+        "chars_noline": 1997
+      },
+      "bm25-tok": {
+        "k": 3,
+        "tokens": 2163,
+        "over_target": 36,
+        "chars": 2321,
+        "complete": null,
+        "clearing": false
+      },
+      "graph-llm": {
+        "tokens": 2282,
+        "added": 3,
+        "chars": 2603,
+        "chars_noline": 2297
+      },
+      "bm25-tok-llm": {
+        "k": 4,
+        "tokens": 2282,
+        "over_target": 0,
+        "chars": 2547,
+        "complete": null,
+        "clearing": false
+      }
+    },
+    {
+      "case_id": "R3-084",
+      "kind": "D7",
+      "split": "test",
+      "truth": "clean",
+      "graph": {
+        "tokens": 2282,
+        "added": 3,
+        "chars": 2654,
+        "chars_noline": 2348
+      },
+      "bm25-tok": {
+        "k": 4,
+        "tokens": 2316,
+        "over_target": 34,
+        "chars": 2660,
+        "complete": null,
+        "clearing": false
+      },
+      "graph-llm": {
+        "tokens": 2282,
+        "added": 3,
+        "chars": 2654,
+        "chars_noline": 2348
+      },
+      "bm25-tok-llm": {
+        "k": 4,
+        "tokens": 2316,
+        "over_target": 34,
+        "chars": 2660,
+        "complete": null,
+        "clearing": false
+      }
+    },
+    {
+      "case_id": "R3-085",
+      "kind": "N",
+      "split": "test",
+      "truth": "clean",
+      "graph": {
+        "tokens": 2294,
+        "added": 2,
+        "chars": 2719,
+        "chars_noline": 2413
+      },
+      "bm25-tok": {
+        "k": 4,
+        "tokens": 2399,
+        "over_target": 105,
+        "chars": 2867,
+        "complete": null,
+        "clearing": null
+      },
+      "graph-llm": {
+        "tokens": 2374,
+        "added": 3,
+        "chars": 2886,
+        "chars_noline": 2580
+      },
+      "bm25-tok-llm": {
+        "k": 4,
+        "tokens": 2399,
+        "over_target": 25,
+        "chars": 2867,
+        "complete": null,
+        "clearing": null
+      }
+    },
+    {
+      "case_id": "R3-086",
+      "kind": "N",
+      "split": "test",
+      "truth": "clean",
+      "graph": {
+        "tokens": 2372,
+        "added": 3,
+        "chars": 2889,
+        "chars_noline": 2583
+      },
+      "bm25-tok": {
+        "k": 4,
+        "tokens": 2497,
+        "over_target": 125,
+        "chars": 3072,
+        "complete": null,
+        "clearing": null
+      },
+      "graph-llm": {
+        "tokens": 2372,
+        "added": 3,
+        "chars": 2889,
+        "chars_noline": 2583
+      },
+      "bm25-tok-llm": {
+        "k": 4,
+        "tokens": 2497,
+        "over_target": 125,
+        "chars": 3072,
+        "complete": null,
+        "clearing": null
+      }
+    },
+    {
+      "case_id": "R3-089",
+      "kind": "N",
+      "split": "test",
+      "truth": "clean",
+      "graph": {
+        "tokens": 2217,
+        "added": 2,
+        "chars": 2519,
+        "chars_noline": 2213
+      },
+      "bm25-tok": {
+        "k": 3,
+        "tokens": 2225,
+        "over_target": 8,
+        "chars": 2439,
+        "complete": null,
+        "clearing": null
+      },
+      "graph-llm": {
+        "tokens": 2217,
+        "added": 2,
+        "chars": 2519,
+        "chars_noline": 2213
+      },
+      "bm25-tok-llm": {
+        "k": 3,
+        "tokens": 2225,
+        "over_target": 8,
+        "chars": 2439,
+        "complete": null,
+        "clearing": null
+      }
+    },
+    {
+      "case_id": "R3-090",
+      "kind": "N",
+      "split": "test",
+      "truth": "clean",
+      "graph": {
+        "tokens": 2348,
+        "added": 3,
+        "chars": 2804,
+        "chars_noline": 2498
+      },
+      "bm25-tok": {
+        "k": 5,
+        "tokens": 2526,
+        "over_target": 178,
+        "chars": 3108,
+        "complete": null,
+        "clearing": null
+      },
+      "graph-llm": {
+        "tokens": 2348,
+        "added": 3,
+        "chars": 2804,
+        "chars_noline": 2498
+      },
+      "bm25-tok-llm": {
+        "k": 5,
+        "tokens": 2526,
+        "over_target": 178,
+        "chars": 3108,
+        "complete": null,
+        "clearing": null
+      }
+    }
+  ]
+}

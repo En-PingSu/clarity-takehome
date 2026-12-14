@@ -1,0 +1,151 @@
+{
+  "schema": "clarity-graph-r3-ablation-analysis/v1",
+  "split": "dev",
+  "mode": "smoke: a harness check, not scored for any hypothesis",
+  "rows": [
+    {
+      "case_id": "R3-005",
+      "kind": "C1",
+      "arm": "graph-noline",
+      "verdict": "issue",
+      "correct": true,
+      "why": null,
+      "nudged": false,
+      "input_tokens": 2159,
+      "usd": 0.007738,
+      "ms": 2273
+    },
+    {
+      "case_id": "R3-005",
+      "kind": "C1",
+      "arm": "graph-llm-noline",
+      "verdict": "issue",
+      "correct": true,
+      "why": null,
+      "nudged": false,
+      "input_tokens": 2159,
+      "usd": 0.007748,
+      "ms": 2076
+    },
+    {
+      "case_id": "R3-005",
+      "kind": "C1",
+      "arm": "bm25-tok",
+      "verdict": "issue",
+      "correct": true,
+      "why": null,
+      "nudged": false,
+      "input_tokens": 2366,
+      "usd": 0.008232,
+      "ms": 2164
+    },
+    {
+      "case_id": "R3-005",
+      "kind": "C1",
+      "arm": "bm25-tok-llm",
+      "verdict": "issue",
+      "correct": true,
+      "why": null,
+      "nudged": false,
+      "input_tokens": 2366,
+      "usd": 0.008162,
+      "ms": 2158
+    },
+    {
+      "case_id": "R3-006",
+      "kind": "C1",
+      "arm": "graph-noline",
+      "verdict": "issue",
+      "correct": true,
+      "why": null,
+      "nudged": false,
+      "input_tokens": 2149,
+      "usd": 0.007718,
+      "ms": 2157
+    },
+    {
+      "case_id": "R3-006",
+      "kind": "C1",
+      "arm": "graph-llm-noline",
+      "verdict": "issue",
+      "correct": true,
+      "why": null,
+      "nudged": false,
+      "input_tokens": 2149,
+      "usd": 0.008258,
+      "ms": 2321
+    },
+    {
+      "case_id": "R3-006",
+      "kind": "C1",
+      "arm": "bm25-tok",
+      "verdict": "issue",
+      "correct": true,
+      "why": null,
+      "nudged": false,
+      "input_tokens": 2358,
+      "usd": 0.008096,
+      "ms": 1941
+    },
+    {
+      "case_id": "R3-006",
+      "kind": "C1",
+      "arm": "bm25-tok-llm",
+      "verdict": "issue",
+      "correct": true,
+      "why": null,
+      "nudged": false,
+      "input_tokens": 2358,
+      "usd": 0.008746,
+      "ms": 2374
+    },
+    {
+      "case_id": "R3-010",
+      "kind": "C2",
+      "arm": "graph-noline",
+      "verdict": "issue",
+      "correct": true,
+      "why": null,
+      "nudged": false,
+      "input_tokens": 2256,
+      "usd": 0.010342,
+      "ms": 3405
+    },
+    {
+      "case_id": "R3-010",
+      "kind": "C2",
+      "arm": "graph-llm-noline",
+      "verdict": "issue",
+      "correct": true,
+      "why": null,
+      "nudged": false,
+      "input_tokens": 2256,
+      "usd": 0.009582,
+      "ms": 2966
+    },
+    {
+      "case_id": "R3-010",
+      "kind": "C2",
+      "arm": "bm25-tok",
+      "verdict": "issue",
+      "correct": true,
+      "why": null,
+      "nudged": false,
+      "input_tokens": 2473,
+      "usd": 0.009066,
+      "ms": 2260
+    },
+    {
+      "case_id": "R3-010",
+      "kind": "C2",
+      "arm": "bm25-tok-llm",
+      "verdict": "issue",
+      "correct": true,
+      "why": null,
+      "nudged": false,
+      "input_tokens": 2473,
+      "usd": 0.008826,
+      "ms": 2228
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✘ [ERROR] Failed to write to log file Error: EPERM: operation not permitted, open '/Users/eps/.wrangler/logs/wrangler-2026-12-14_04-21-04_794.log'
+
+      at async open (node:internal/fs/promises:1345:25)
+      at async writeFile (node:internal/fs/promises:1972:14)
+      at async /Users/eps/.treehouse/clarity-takehome-d7f620/1/clarity-takehome/node_modules/wrangler/wrangler-dist/cli.js:25348:4
+      at async Mutex.runWith (/Users/eps/.treehouse/clarity-takehome-d7f620/1/clarity-takehome/node_modules/miniflare/dist/src/index.js:24389:20)
+      at async appendToDebugLogFile (/Users/eps/.treehouse/clarity-takehome-d7f620/1/clarity-takehome/node_modules/wrangler/wrangler-dist/cli.js:25345:2) {
+    errno: -1,
+    code: 'EPERM',
+    syscall: 'open',
+    path: '/Users/eps/.wrangler/logs/wrangler-2026-12-14_04-21-04_794.log'
+  }
+
+
+✘ [ERROR] Would have written: 
+
+  --- 2026-12-14T04:21:04.794Z debug
+  🪵  Writing logs to "/Users/eps/.wrangler/logs/wrangler-2026-12-14_04-21-04_794.log"
+  ---
+  
+
+
+R3-005 C1 graph-noline: issue ($0.0077, 2273 ms, 2159 in); round $0.0077
+R3-005 C1 graph-llm-noline: issue ($0.0077, 2076 ms, 2159 in); round $0.0155
+R3-005 C1 bm25-tok: issue ($0.0082, 2164 ms, 2366 in); round $0.0237
+R3-005 C1 bm25-tok-llm: issue ($0.0082, 2158 ms, 2366 in); round $0.0319
+R3-006 C1 graph-noline: issue ($0.0077, 2157 ms, 2149 in); round $0.0396
+R3-006 C1 graph-llm-noline: issue ($0.0083, 2321 ms, 2149 in); round $0.0479
+R3-006 C1 bm25-tok: issue ($0.0081, 1941 ms, 2358 in); round $0.0560
+R3-006 C1 bm25-tok-llm: issue ($0.0087, 2374 ms, 2358 in); round $0.0647
+R3-010 C2 graph-noline: issue ($0.0103, 3405 ms, 2256 in); round $0.0750
+R3-010 C2 graph-llm-noline: issue ($0.0096, 2966 ms, 2256 in); round $0.0846
+R3-010 C2 bm25-tok: issue ($0.0091, 2260 ms, 2473 in); round $0.0937
+R3-010 C2 bm25-tok-llm: issue ($0.0088, 2228 ms, 2473 in); round $0.1025
+done: round spend $0.1025
+🪵  Logs were written to "/Users/eps/.wrangler/logs/wrangler-2026-12-14_04-21-04_794.log"

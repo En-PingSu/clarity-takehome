@@ -572,6 +572,17 @@ All three conditions are met. H1 and H2 hold on the stress set, for the combined
   - edge yield and quote-reject rate on real registry text;
   - the p95 latency added.
 
+## 2026-12-13 (6): the ablation round 3 recommended
+
+Full report: `ownership-ablation.md`, pre-registered in `ownership-ablation-prereg.md`. Same 60 test cases and harness; the arms drop the path line or match BM25 on input tokens.
+
+- **The path line does not drive the win.** Without it, the code graph made the same 60 decisions (14 false clears). The Haiku graph cleared 0 of 28 positives, against 2 for its rerun with the line.
+- **Context size does not explain it.** BM25 with at least the graph arm's input tokens still cleared 18 of 28.
+- **The units the edges bring in drive it.** Over 308 positive decisions in 11 arms, the model was right exactly when the deciding chain was in its prompt, apart from 3 ambiguous voting-unit cases.
+  - With Haiku edges: 18 to 0 against token-matched BM25, Holm p = 3.1e-5.
+  - With code edges: 5 to 1, p = 0.22. That is "not separated at n = 60": round 3's p = 0.031 does not hold at matched tokens.
+- **Design consequence.** Use the graph to choose what B reads, keep the verdict line out of the prompt, and run the detector beside the model as a cross-check. Edge coverage sets recall. Spend: $3.28 of a $6 cap.
+
 ## Hypothesis: which store fits which scale and complexity
 
 The options are:
