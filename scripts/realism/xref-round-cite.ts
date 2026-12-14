@@ -164,7 +164,8 @@ Rules (the same citation rules the pipeline monitor follows):
     const messages: Anthropic.MessageParam[] = [{ role: "user", content: firstContent }];
     let noneCheck = null as null | { searched: string[]; definitions: string[] };
     let answer = null as Answer | null;
-    let turns = 0, searches = 0, retried = false, sonnetUsd = 0, inTok = 0, cacheRead = 0, cacheWrite = 0, outTok = 0, refusedExtra = 0, sonnetMs = 0, linkedLater = 0;
+    let turns = 0, searches = 0, retried = false, sonnetUsd = 0, inTok = 0, cacheRead = 0, cacheWrite = 0, outTok = 0, refusedExtra = 0, sonnetMs = 0;
+    const searchedLinked: string[] = [];
     let firstPass = null as Answer | null;
     const budget = () => 4 + (retried ? 1 : 0) + (noneCheck ? 1 : 0);
     while (turns < budget() && !answer) {
@@ -208,7 +209,7 @@ Rules (the same citation rules the pipeline monitor follows):
         const ok = b.name === "search_issuer_rules" && typeof a.issuer_id === "string" && a.issuer_id.replace(/^policy:/, "") === q.issuer_id && typeof a.query === "string";
         const found = ok ? await search.search(q.issuer_id, a.query, a.limit ?? 3) : [];
         const linked = ok ? linkedFor(found) : [];
-        linkedLater += linked.length;
+        searchedLinked.push(...linked.map((h) => h.section));
         for (const h of [...found, ...linked]) shown.add(h.section);
         results.push({ type: "tool_result", tool_use_id: b.id, content: ok ? renderHits(found, undefined, linked) : `issuer ${a.issuer_id} is out of scope for this question`, is_error: !ok });
       }
@@ -225,13 +226,13 @@ Rules (the same citation rules the pipeline monitor follows):
       qid: q.qid, arm, route: arm, draw, half: halfOf(q.qid), source: q.source, kind: q.kind, positive, answered: Boolean(answer), found: answer?.found ?? null, turns, searches,
       ms: Math.round(performance.now() - t0), sonnet_ms: Math.round(sonnetMs), usd: Math.round(sonnetUsd * 1e6) / 1e6, sonnet_usd: Math.round(sonnetUsd * 1e6) / 1e6,
       tokens: { input_uncached: inTok, cache_read: cacheRead, cache_write: cacheWrite, output: outTok }, first_message_chars: firstContent.length,
-      first_shown: preHits.map((h) => h.section), first_linked: preLinked.map((h) => ({ section: h.section, via: h.via, from: h.from })), linked_in_searches: linkedLater,
+      first_shown: preHits.map((h) => h.section), first_linked: preLinked.map((h) => ({ section: h.section, via: h.via, from: h.from })), linked_in_searches: searchedLinked.length, searched_linked: searchedLinked,
       first_shown_hit: positive ? preHits.some((h) => q.expected.includes(h.section)) : null, first_linked_hit: positive ? preLinked.some((h) => q.expected.includes(h.section)) : null,
       citations: cits.length, faithful: cits.filter((c) => c.faithful).length, correct,
       false_citations: positive ? cits.filter((c) => !c.faithful).length : cits.length,
       off_label: positive ? cits.filter((c) => c.faithful && !c.correct).length : 0,
       off_label_sections: cits.filter((c) => c.faithful && !c.correct).map((c) => c.section),
-      cited_linked: cits.filter((c) => c.faithful && preLinked.some((h) => h.section === c.section)).map((c) => c.section),
+      cited_linked: cits.filter((c) => c.faithful && (preLinked.some((h) => h.section === c.section) || searchedLinked.includes(c.section))).map((c) => c.section),
       none_check: noneCheck ? { ...noneCheck, label_shown: [...noneCheck.searched, ...noneCheck.definitions].some((x) => q.expected.includes(x)), answer_after: answer ? (answer.found && listOf(answer).length ? "cited" : "none") : "no answer" } : null,
       retried, refused_extra_answers: refusedExtra, first_pass_false_citations: positive ? first.filter((c) => !c.faithful).length : first.length,
       cited: cits, expected_sections: q.expected, summary: answer?.summary ?? null,

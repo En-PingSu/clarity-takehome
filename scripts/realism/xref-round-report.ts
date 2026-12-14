@@ -28,7 +28,7 @@ import { gradeRecords, measures, paired, testsOf, type Graded, type Rec } from "
 export const OUT_DIR = join(REPO_ROOT, "eval/realism/xref-round");
 const sum = (xs: number[]) => xs.reduce((a, x) => a + x, 0);
 
-type XRec = Rec & { first_message_chars: number; first_linked: { section: string; via: string; from: string }[]; linked_in_searches: number; first_shown_hit: boolean | null; first_linked_hit: boolean | null; cited_linked: string[]; tokens: { input_uncached: number; cache_read: number; cache_write: number; output: number } };
+type XRec = Rec & { first_message_chars: number; first_linked: { section: string; via: string; from: string }[]; linked_in_searches: number; searched_linked?: string[]; first_shown_hit: boolean | null; first_linked_hit: boolean | null; cited_linked: string[]; tokens: { input_uncached: number; cache_read: number; cache_write: number; output: number } };
 type Run = { corpus: string; questions: string[]; arms: string[]; draws: number; stopped_before: string | null; split: string | null; scope: string | null; round_spend_usd: number; results: XRec[] };
 
 export function report(tag: string, dir = OUT_DIR) {
@@ -72,6 +72,7 @@ export function report(tag: string, dir = OUT_DIR) {
       first_shown_has_a_required_section: rs.filter((r) => r.first_shown_hit).length,
       first_linked_has_a_required_section: rs.filter((r) => r.first_linked_hit).length,
       cited_a_linked_section: rs.filter((r) => r.cited_linked?.length).length,
+      cited_a_linked_section_counts: rs.every((r) => r.searched_linked) ? "first-message and search-appended links" : "first-message links only (records lack searched_linked)",
     };
   };
   const table: Record<string, Record<string, unknown>> = {};

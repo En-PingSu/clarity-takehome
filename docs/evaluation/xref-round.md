@@ -99,10 +99,10 @@ For comparison only, the miss analysis's three recorded C0 draws on the same que
 
 - **How often links appear.** 171 of XR's 189 first messages carried linked sections, 318 in all. A further 91 were appended to the model's own searches.
 - **Linked sections rarely hold a required section.** A linked section was one the key requires on only 4 questions: C01 ROFR, C02 ROFR and C05 assignment, all scope-disputed, and C12 change of control. On C12 the first message's hits already held a required section.
-- **Linked sections were rarely cited.** On graded positives, XR cited one on two questions:
+- **First-message linked sections were rarely cited.** These counts cover only sections linked in the first message, because this round's records do not list which sections were appended to searches. On graded positives, XR cited a first-message linked section on two questions:
   - C12 change of control: Article XVIII, accepted, in all 3 draws. It passes strict in both arms, because C0 cited XVIII/p3 and XXVII/p8.
   - C15 change of control: §7.3, off-label, in 1 draw.
-- **The shifts are not linked text.** None of XR's answers on the 8 questions whose terms-complete count differs cites a linked section:
+- **The shifts are not first-message linked text.** None of XR's answers on the 8 questions whose terms-complete count differs cites a section linked in the first message. Some of them cite sections that were neither shown nor linked in the first message (for example on C01 change of control and C06 ROFR), and these may have been appended to a search, so this does not rule out search-appended links:
   - XR ahead: C06 ROFR +1, C11 assignment +1, E10 ROFR +2, E11 ROFR +3, E12 ROFR +1;
   - C0 ahead: C01 change of control −1, C13 assignment −2, E06 ROFR −1.
 
@@ -131,7 +131,7 @@ For comparison only, the miss analysis's three recorded C0 draws on the same que
 | Input tokens per question | 9,109 (mean) | 10,064 (+10%) |
 | First message, mean characters | 5,288 | 7,213 (+36%) |
 
-- **Links.** 54 of 72 first messages carried linked sections (88 in all), and 53 more were appended to searches. A linked section was a required one in 5 records, and one was cited in 3.
+- **Links.** 54 of 72 first messages carried linked sections (88 in all), and 53 more were appended to searches. A first-message linked section was a required one in 5 records, and one was cited in 3. That count covers first-message links only, because the records do not list which sections were appended to searches.
 - **Reading.** One draw against three recorded ones, with no test, so this is consistent with (b) and adds no evidence of a gain. As pre-registered, (c) does not change the verdict.
 
 ## 5. Cost, prompt size and spend
