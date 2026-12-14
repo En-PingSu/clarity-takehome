@@ -13,6 +13,9 @@
  * when the ledger's cap is not set, or when this month's ledger total plus the reservation would pass
  * the cap. The cap is a soft threshold: a script's own per-call checks are estimates, so its spend can
  * pass its reservation by about one call. The hard stop is the provider's spend limit on the key.
+ *
+ * reserveShared can also reach the same table without the proxy (CLARITY_SHARED_LEDGER=local-file,
+ * reserveSharedFile below), for a sandbox where the proxy cannot listen on 127.0.0.1.
  */
 import { join } from "node:path";
 import { getPlatformProxy } from "wrangler";
@@ -111,6 +114,16 @@ export async function openScriptLedger(override?: number): Promise<ScriptLedger>
  * counted: the month's total is overstated, never understated.
  */
 export async function reserveShared(label: string, usd: number, capFlag?: string | true): Promise<{ settle(actualUsd: number): Promise<void> }> {
+  if (sharedLedgerMode() === "local-file") {
+    try {
+      const shared = await reserveSharedFile(label, usd, capFlag);
+      console.error(`shared spend ledger: reserved $${shared.reservation.parts.run} in ${shared.file} (node:sqlite)`);
+      return shared;
+    } catch (e) {
+      console.error(`${(e as Error).message}; not starting`);
+      process.exit(3);
+    }
+  }
   const opened = await openScriptLedger(scriptCapOverride(capFlag));
   const r = await opened.reserve(label, Math.max(0, usd));
   await opened.close();
@@ -121,6 +134,50 @@ export async function reserveShared(label: string, usd: number, capFlag?: string
         try { await again.settle(r, actualUsd); } finally { await again.close(); }
       } catch (e) {
         console.error(`spend ledger settlement failed; the reservation of $${r.parts.run} stays counted: ${(e as Error).message}`);
+      }
+    },
+  };
+}
+
+/**
+ * How reserveShared reaches the ledger: through wrangler's local proxy (the default), or, with
+ * CLARITY_SHARED_LEDGER=local-file, through node:sqlite on the same local D1 file, for a sandbox where
+ * the proxy cannot listen on 127.0.0.1. Any other value throws.
+ */
+export function sharedLedgerMode(env = process.env.CLARITY_SHARED_LEDGER): "proxy" | "local-file" {
+  if (env === undefined || env === "") return "proxy";
+  if (env === "local-file") return "local-file";
+  throw new Error(`CLARITY_SHARED_LEDGER must be unset or "local-file", got ${JSON.stringify(env)}`);
+}
+
+/**
+ * reserveShared without the proxy: the same reserveSpend and settleSpend on the DB binding's local D1
+ * file (localD1File: named from the binding's database_id, never SANDBOX_DB's), under the same cap
+ * (the local Worker's MONTHLY_SPEND_CAP_USD, or a lower --monthly-cap-usd). Throws on a refusal.
+ */
+export async function reserveSharedFile(label: string, usd: number, capFlag?: string | true, root = REPO_ROOT): Promise<{ file: string; reservation: Reservation; settle(actualUsd: number): Promise<void> }> {
+  const [{ localD1File, localMonthlyCap }, { openNodeDb }] = await Promise.all([import("../realism/router-round-lib.js"), import("../../src/obs/node-db.js")]);
+  const file = localD1File(root);
+  const cap = scriptCapUsd(localMonthlyCap(root), scriptCapOverride(capFlag));
+  const open = () => {
+    const db = openNodeDb(file);
+    if (!db.raw.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'spend_ledger'").get()) { db.close(); throw new Error(`${file} has no spend_ledger table; run npm run db:migrate`); }
+    return db;
+  };
+  const db = open();
+  let r: Awaited<ReturnType<typeof reserveSpend>>;
+  try { r = await reserveSpend(db, { source: "script", ref: newReservationRef(label), parts: { run: Math.max(0, usd) }, cap_usd: cap }); } finally { db.close(); }
+  if (!r.ok) throw new Error(r.reason === "cap" ? `this month's shared spend ledger total ($${r.spent_usd.toFixed(4)}) plus this run's $${usd.toFixed(2)} would pass the $${cap} cap` : `spend reservation refused: ${r.detail}`);
+  const reservation = r.reservation;
+  return {
+    file,
+    reservation,
+    async settle(actualUsd) {
+      try {
+        const again = open();
+        try { await settleSpend(again, reservation, "run", actualUsd); } finally { again.close(); }
+      } catch (e) {
+        console.error(`spend ledger settlement failed; the reservation of $${reservation.parts.run} stays counted: ${(e as Error).message}`);
       }
     },
   };

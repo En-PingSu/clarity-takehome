@@ -149,19 +149,31 @@ export function localD1Name(databaseId: string): string {
   createHmac("sha256", key).update(id.subarray(0, 16)).digest().copy(id, 16, 0, 16);
   return id.toString("hex");
 }
+/** The top-level [[d1_databases]] blocks of wrangler.toml (not an [env.*] one), as raw text. */
+function topD1Blocks(root: string): string[] {
+  const top = readFileSync(join(root, "wrangler.toml"), "utf8").split(/^\[env\./m)[0];
+  return top.split(/^\[\[d1_databases\]\]\s*$/m).slice(1).map((b) => b.split(/^\[/m)[0]);
+}
+const tomlString = (block: string, key: string) => new RegExp(`^${key}\\s*=\\s*"([^"]+)"`, "m").exec(block)?.[1];
 /** The database_id of the top-level `DB` binding in wrangler.toml (not SANDBOX_DB, not an [env.*] one). */
 export function dbBindingId(root = REPO_ROOT): string {
-  const top = readFileSync(join(root, "wrangler.toml"), "utf8").split(/^\[env\./m)[0];
-  const blocks = top.split(/^\[\[d1_databases\]\]\s*$/m).slice(1).map((b) => b.split(/^\[/m)[0]);
-  const db = blocks.filter((b) => /^binding\s*=\s*"DB"\s*$/m.test(b));
-  const id = db.length === 1 ? /^database_id\s*=\s*"([^"]+)"/m.exec(db[0])?.[1] : undefined;
+  const db = topD1Blocks(root).filter((b) => tomlString(b, "binding") === "DB");
+  const id = db.length === 1 ? tomlString(db[0], "database_id") : undefined;
   if (!id) throw new Error(`wrangler.toml has ${db.length} top-level DB bindings with a database_id; expected one`);
+  // Wrangler names a local database by preview_database_id when one is set; refuse rather than guess which.
+  if (tomlString(db[0], "preview_database_id")) throw new Error("wrangler.toml's DB binding has a preview_database_id; its local D1 file name is not checked for that");
   return id;
 }
-/** The local D1 file of this checkout's DB binding (the `clarity` database), checked by name, not by count. */
+/**
+ * The local D1 file of this checkout's DB binding (the `clarity` database), chosen by name, not by count.
+ * Refuses if another top-level D1 binding (SANDBOX_DB) has the same id, since the two would share one file.
+ */
 export function localD1File(root = REPO_ROOT): string {
+  const id = dbBindingId(root);
+  const twins = topD1Blocks(root).filter((b) => tomlString(b, "binding") !== "DB" && (tomlString(b, "preview_database_id") ?? tomlString(b, "database_id")) === id);
+  if (twins.length) throw new Error(`wrangler.toml's ${twins.map((b) => tomlString(b, "binding")).join(", ")} binding has the DB binding's id ${id}; they would share one local D1 file`);
   const dir = join(root, ".wrangler", "state", "v3", "d1", "miniflare-D1DatabaseObject");
-  const file = join(dir, `${localD1Name(dbBindingId(root))}.sqlite`);
+  const file = join(dir, `${localD1Name(id)}.sqlite`);
   if (!existsSync(file)) throw new Error(`the DB binding's local D1 file ${file} does not exist; run npm run db:migrate`);
   return file;
 }
