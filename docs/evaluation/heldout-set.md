@@ -162,7 +162,7 @@ What size the test needs for 80% power on change of control alone:
 
 Two caveats:
 - The router's only change-of-control evidence so far is no gain: A1 and C0 were each terms-complete on 4 of 9 committed questions.
-- The class router was chosen on a tune half where it was +2 of 27 (about 7 points).
+- The class router, chosen on the committed tune half, was +2 of 27 (about 7 points) on the test half.
 
 So a +20-point change-of-control effect is not expected. The set can detect one, or rule it out, with the sign-flip test. Over all 136 positives, the whole router's effect is detectable from about +15 points with either test.
 
