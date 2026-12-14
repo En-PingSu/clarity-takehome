@@ -127,10 +127,35 @@ export function analyze(cases: Case[], bundles: RunBundle[], world: World, split
   };
 }
 
+/**
+ * The visible-test run's route and cross-check, as counts only (no deal ids: CONTRIBUTING's rule on visible-test
+ * per-item results). The T9 score itself comes from the standard scorer (scripts/score.ts).
+ */
+export function visibleSummary(b: RunBundle) {
+  const routes = bEvents(b, "ownership_route") as { buyer_node: string | null; units: string[]; detector: { kind: string } }[];
+  const checks = bEvents(b, "ownership_check") as { agree: boolean | null; overridden: boolean; agent: { disposition: string | null; cited: string[] }; detector: { kind: string } }[];
+  const n = <T>(xs: T[], f: (x: T) => boolean) => xs.filter(f).length;
+  const totals = b.run.totals as { cost_usd?: number; cost_unknown_usd?: number; model_calls?: number; entities?: number } | undefined;
+  return {
+    run_id: b.run.run_id, split: b.run.split, deals: totals?.entities ?? null, cost_usd: (totals?.cost_usd ?? 0) + (totals?.cost_unknown_usd ?? 0), model_calls: totals?.model_calls ?? 0,
+    route: { deals: routes.length, buyer_in_graph: n(routes, (r) => r.buyer_node !== null), with_records: n(routes, (r) => r.units.length > 0), detector: { competitor: n(routes, (r) => r.detector.kind === "competitor"), restricted: n(routes, (r) => r.detector.kind === "restricted"), none: n(routes, (r) => r.detector.kind === "none") } },
+    cross_check: { agree: n(checks, (c) => c.agree === true), disagree: n(checks, (c) => c.agree === false), not_compared: n(checks, (c) => c.agree === null), overridden: n(checks, (c) => c.overridden), agent_cited_ownership_rule: n(checks, (c) => c.agent.cited.length > 0) },
+  };
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const { flags } = parseArgs();
+  const { flags, positional } = parseArgs();
   const phase = String(flags.phase);
-  if (phase !== "smoke" && phase !== "test") { console.error("--phase smoke or test"); process.exit(2); }
+  if (phase === "visible") {
+    if (positional.length !== 1 || typeof flags.out !== "string") { console.error("--phase visible <bundle dir> --out <file>"); process.exit(2); }
+    const out = visibleSummary(loadBundle(resolve(positional[0])));
+    const path = resolve(REPO_ROOT, flags.out);
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, `${JSON.stringify(out, null, 2)}\n`);
+    console.log(JSON.stringify(out));
+    process.exit(0);
+  }
+  if (phase !== "smoke" && phase !== "test") { console.error("--phase smoke, test or visible"); process.exit(2); }
   if (typeof flags.data !== "string" || typeof flags.out !== "string") { console.error("--data <dir> and --out <file> are required"); process.exit(2); }
   const data = resolve(flags.data);
   const runs = typeof flags.runs === "string" ? resolve(flags.runs) : join(data, "runs");
