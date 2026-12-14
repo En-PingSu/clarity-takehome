@@ -13,7 +13,8 @@
  * The shared spend ledger (local D1 spend_ledger) is reached through node:sqlite on the local D1 file, as
  * the ownership ablation did, because wrangler's local proxy cannot listen in the worker sandbox.
  */
-import { closeSync, existsSync, openSync, readFileSync, readdirSync, unlinkSync, writeSync } from "node:fs";
+import { createHash, createHmac } from "node:crypto";
+import { closeSync, existsSync, openSync, readFileSync, unlinkSync, writeSync } from "node:fs";
 import { join } from "node:path";
 import type Anthropic from "@anthropic-ai/sdk";
 import { worstCaseUsd } from "../../src/graph/round2.js";
@@ -136,12 +137,33 @@ export function holdRound(dir = realismDir()): () => void {
 }
 
 // ---- the shared spend ledger, through the local D1 file (the ownership ablation's reserveSharedLocal) ----
-/** The local D1 file of this checkout's `clarity` database. Refuses unless there is exactly one. */
+/**
+ * The name of a local D1 database's file: workerd's idFromName for Miniflare's D1 object namespace
+ * (key = SHA-256 of the namespace's unique key; id = HMAC-SHA-256(key, name) with its last 16 bytes
+ * replaced by the first 16 of HMAC-SHA-256(key, its first 16)), where wrangler names a local database
+ * by its binding's database_id.
+ */
+export function localD1Name(databaseId: string): string {
+  const key = createHash("sha256").update("miniflare-D1DatabaseObject").digest();
+  const id = createHmac("sha256", key).update(databaseId).digest();
+  createHmac("sha256", key).update(id.subarray(0, 16)).digest().copy(id, 16, 0, 16);
+  return id.toString("hex");
+}
+/** The database_id of the top-level `DB` binding in wrangler.toml (not SANDBOX_DB, not an [env.*] one). */
+export function dbBindingId(root = REPO_ROOT): string {
+  const top = readFileSync(join(root, "wrangler.toml"), "utf8").split(/^\[env\./m)[0];
+  const blocks = top.split(/^\[\[d1_databases\]\]\s*$/m).slice(1).map((b) => b.split(/^\[/m)[0]);
+  const db = blocks.filter((b) => /^binding\s*=\s*"DB"\s*$/m.test(b));
+  const id = db.length === 1 ? /^database_id\s*=\s*"([^"]+)"/m.exec(db[0])?.[1] : undefined;
+  if (!id) throw new Error(`wrangler.toml has ${db.length} top-level DB bindings with a database_id; expected one`);
+  return id;
+}
+/** The local D1 file of this checkout's DB binding (the `clarity` database), checked by name, not by count. */
 export function localD1File(root = REPO_ROOT): string {
   const dir = join(root, ".wrangler", "state", "v3", "d1", "miniflare-D1DatabaseObject");
-  const files = readdirSync(dir).filter((f) => f.endsWith(".sqlite") && f !== "metadata.sqlite");
-  if (files.length !== 1) throw new Error(`expected one local D1 file in ${dir}, found ${files.length}`);
-  return join(dir, files[0]);
+  const file = join(dir, `${localD1Name(dbBindingId(root))}.sqlite`);
+  if (!existsSync(file)) throw new Error(`the DB binding's local D1 file ${file} does not exist; run npm run db:migrate`);
+  return file;
 }
 /** MONTHLY_SPEND_CAP_USD from wrangler.toml's top-level [vars] (the local Worker's cap on this ledger). */
 export function localMonthlyCap(root = REPO_ROOT): number {

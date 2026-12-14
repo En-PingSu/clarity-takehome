@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { corpusName } from "../scripts/realism/retrieval-round-lib.js";
-import { CapReached, ROUTER, agreementBlocks, coldUsd, guard, holm, population, routeOf, roundSpend, routerCapUsd, signFlipExact, signTest, worstCase } from "../scripts/realism/router-round-lib.js";
+import { CapReached, ROUTER, agreementBlocks, coldUsd, dbBindingId, localD1File, localD1Name, guard, holm, population, routeOf, roundSpend, routerCapUsd, signFlipExact, signTest, worstCase } from "../scripts/realism/router-round-lib.js";
 import { frozenExternal, loadHeldoutCorpus, loadKey } from "../scripts/realism/heldout/corpus.js";
 import { gradeRecords, paired, testsOf, type Rec } from "../scripts/realism/router-round-report.js";
 import type { RubricRow } from "../scripts/realism/rubric-lib.js";
@@ -120,6 +120,19 @@ describe("the round's guard", () => {
     expect(() => roundSpend(file)).toThrow(/not JSON/);
     writeFileSync(file, `${JSON.stringify({ cost_usd: -1 })}\n`);
     expect(() => roundSpend(file)).toThrow();
+  });
+});
+
+describe("the shared ledger's local file", () => {
+  it("is the DB binding's, named by workerd's idFromName of its database_id, never SANDBOX_DB's", () => {
+    expect(dbBindingId()).toBe("00000000-0000-0000-0000-000000000000");
+    // The file this checkout's earlier rounds recorded spend in, and the one SANDBOX_DB (id ...0001) would use.
+    expect(localD1Name("00000000-0000-0000-0000-000000000000")).toBe("9ba2b04bf514d9facfd57ed57d849e77241a7adc99d1c1545d06688b43d84248");
+    expect(localD1Name("00000000-0000-0000-0000-000000000001")).toBe("a36f84ea60804f30bb0c7f7cad9f5336a6cca0165abdab8b9241d93dbf0b6006");
+    const d = mkdtempSync(join(tmpdir(), "router-d1-"));
+    writeFileSync(join(d, "wrangler.toml"), '[[d1_databases]]\nbinding = "SANDBOX_DB"\ndatabase_id = "s"\n\n[[d1_databases]]\nbinding = "DB"\ndatabase_id = "d"\n\n[[env.demo.d1_databases]]\nbinding = "DB"\ndatabase_id = "x"\n');
+    expect(dbBindingId(d)).toBe("d");
+    expect(() => localD1File(d)).toThrow(/does not exist/);
   });
 });
 
