@@ -239,6 +239,23 @@ describe("the ownership route in the agent loop (scripted model, no API calls)",
     expect(bEvents(events, "check_disposition").at(-1)).toMatchObject({ outcome: "needs_human", finding_ids: [r.findings[0].finding_id] });
   });
 
+  it("does not compare or override when the buyer has no graph node, even if the agent cites 6.2", async () => {
+    const d = own.deal("D-002")!;
+    const policy = own.policy(d.issuer_id)!.sections.find((x) => x.section === "6.2")!.text;
+    const sentence = "No Transfer may be made to a competitor of the Company or to any affiliate of a competitor.";
+    expect(policy).toContain(sentence);
+    const path = ownershipGraph(own)!.query(d.deal_id);
+    expect(path).toMatchObject({ kind: "none", buyer: null });
+    const buyer = `party:${d.buyer_id}`;
+    const finding = { issue_type: "T9", severity: "critical", evidence: [{ source_id: buyer, quote: own.render(buyer)!.split("\n").find((l) => l.startsWith("name:"))! }],
+      citation: [{ doc_id: `policy:${d.issuer_id}`, section: "6.2", quote: sentence }], action: "escalate", rationale: "scripted" };
+    const client = scripted((turn) => (turn === 0 ? [use("record_finding", finding)] : turn === 1 ? [use("dispose_check", { check_id: "issuer_restrictions", outcome: "finding_recorded", note: "named competitor" })] : [text("done")]));
+    const { run: r, events } = await run(PROTO_B_OWNERSHIP, own, [`deal:${d.deal_id}`], client);
+    expect(r.findings.filter((f) => f.issue_type === "T9")).toHaveLength(1);
+    expect(bEvents(events, "ownership_check")[0]).toMatchObject({ agree: null, overridden: false, agent: { cited: ["6.2"] }, detector: { kind: "none" } });
+    expect(bEvents(events, "check_disposition").filter((x) => x.check_id === "issuer_restrictions").at(-1)).toMatchObject({ outcome: "finding_recorded" });
+  });
+
   it("on the frozen world, reviews like proto-b: same plan, same tool calls before the model, same first message", async () => {
     const deals = loadSplits().dev.deals.slice(0, 3).map((d) => `deal:${d}`);
     const done = () => [text("done")];
@@ -289,5 +306,18 @@ describe("the round's analysis (scripts/ownership-route/analyze.ts)", () => {
 describe("OwnershipGraph", () => {
   it("refuses a world without a registry", () => {
     expect(() => new OwnershipGraph(frozen)).toThrow(/no ownership registry/);
+  });
+
+  it("shows the active list entry for a listed node, whatever its name's casing or punctuation, not an earlier removed one", () => {
+    const listed = ownershipGraph(own)!.query(dealOf("R3-031")).units.find((u) => u.startsWith("list:"))!;
+    const entry = fx.list.find((e) => `list:RESTRICTED#${e.rp_id}` === listed)!;
+    expect(entry.removed).toBeNull();
+    const removed = { rp_id: "RP-99", name: entry.name, listed: "2020-01-15", removed: "2021-01-15" };
+    const list = [removed, ...fx.list.map((e) => (e === entry ? { ...e, name: ` ${e.name.toUpperCase()}.` } : e))];
+    const w = new World(buildOwnershipWorld(loadWorldData(), { ...fx, list }, links));
+    const p = new OwnershipGraph(w).query(dealOf("R3-031"));
+    expect(p.kind).toBe("restricted");
+    expect(p.units).toContain(listed);
+    expect(p.units).not.toContain("list:RESTRICTED#RP-99");
   });
 });

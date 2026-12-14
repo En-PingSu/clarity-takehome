@@ -46,7 +46,7 @@ This page reports the ownership route: graph round 3's entity graph built into t
   - the agent's: the rules its T9 findings cite (6.2 of the deal's policy, FIRM-KYC 3.1, or neither);
   - the detector's: the rule of the path it found, or none.
 
-  On a disagreement it closes `issuer_restrictions` as `needs_human`, with both views in the note (a new `check_disposition` event, plus `ownership_check`). A check the agent left open or sent to a person is not overridden.
+  On a disagreement it closes `issuer_restrictions` as `needs_human`, with both views in the note (a new `check_disposition` event, plus `ownership_check`). A check the agent left open or sent to a person is not overridden. A buyer with no graph node is not compared: the detector has no view of it, so `ownership_check` logs `agree: null` and nothing is overridden (departure 4).
 - **The verifier** accepts a FIRM-KYC 3.1 citation in place of an issuer-policy citation for T9, and registry and list records as T9 evidence. Both exist only in a world with a registry.
 - **The graph is code, not SQL.** `OwnershipGraph` ports round 3's `EntityGraph` query and matches it on all 90 cases (kind, rule and units; a unit test). Round 3 already showed the D1 link table answers the same queries (`store-check`). The Worker does not use the route.
 
@@ -161,6 +161,7 @@ The plumbing worked, so nothing changed after it. A $0 run of the agent's script
    - It applied the repo's 11 migrations and recorded them in wrangler's `d1_migrations` table, so a later `db:migrate` sees them as applied.
    - So the ledger's month total started at $0 for this checkout.
 3. **The visible-test run's commit reads `09246d8…-dirty`.** The one uncommitted change at the time was the counts-only visible summary in `analyze.ts`. It has no effect on the agent or the driver, and it was committed with these records. The smoke and test runs read a clean `09246d8`.
+4. **A buyer with no graph node is not compared (a code change after registration).** The pre-registration counts "the detector found no path" as a disagreement when the agent cites a rule, including when the buyer has no node and the detector has no view. That would send a correct flag on an unregistered buyer to a person. The change, made at review after all measured runs (which used commit `09246d8`), sets `agree` to null with no override when the buyer has no node, as for a check the agent left open or sent to a person. It has no effect on the measured numbers: there were 0 disagreements in every run, and every synthetic buyer has a graph node. Under the new code, the visible-test run's 28 deals whose buyers have no node would log `not_compared` rather than `agree`; its 0 overrides would not change.
 
 ## Limits
 

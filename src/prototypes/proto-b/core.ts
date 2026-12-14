@@ -16,9 +16,9 @@
  * The ownership route (makeB's ownershipRoute, off by default; proto-b-ownership turns it on): in a
  * world with an ownership registry, the plan step also reads, through get_ownership_records, the
  * registry and list records the ownership graph links to the buyer for the T9 check, with no path or
- * verdict line; after the loop, the graph's path detector is compared with the agent's T9 outcome,
- * and a disagreement closes the check as needs_human with both views (src/graph/ownership.ts,
- * docs/evaluation/ownership-route.md).
+ * verdict line; after the loop, when the buyer has a graph node, the graph's path detector is
+ * compared with the agent's T9 outcome, and a disagreement closes the check as needs_human with
+ * both views (src/graph/ownership.ts, docs/evaluation/ownership-route.md).
  *
  * This file is B itself, moved verbatim from agent.ts (deployment adapter, after the freeze): it
  * imports nothing a Worker lacks (node:crypto is in nodejs_compat), so the Worker can run B. How
@@ -84,7 +84,8 @@ async function ownershipPlanStep(ctx: EntityContext, plan: ReturnType<typeof bui
  * The cross-check after the loop. The agent's ownership view is "issue 6.2" / "issue 3.1" when it recorded a T9
  * finding citing section 6.2 of the deal's policy / FIRM-KYC 3.1, else "clear". They disagree when the detector's
  * rule is not among the agent's, or the detector found no path and the agent cited one; then the check closes as
- * needs_human with both views. A check the agent left open or sent to a person is not overridden.
+ * needs_human with both views. A check the agent left open or sent to a person, or a buyer with no graph node (the
+ * detector has no view), is not compared or overridden.
  */
 async function ownershipCheck(ctx: EntityContext, st: DealState, path: OwnershipPath): Promise<void> {
   const d = ctx.world.deal(ctx.entity)!;
@@ -95,7 +96,7 @@ async function ownershipCheck(ctx: EntityContext, st: DealState, path: Ownership
     if (c === `${RESTRICTED_RULE.doc_id}#${RESTRICTED_RULE.section}`) cited.add("3.1");
   }
   const disp = st.dispositions.get(T9_CHECK);
-  const agree = !disp || disp.outcome === "needs_human" ? null : path.rule ? cited.has(path.rule) : cited.size === 0;
+  const agree = !disp || disp.outcome === "needs_human" || path.buyer === null ? null : path.rule ? cited.has(path.rule) : cited.size === 0;
   const name = (r: "6.2" | "3.1") => (r === "6.2" ? `policy:${d.issuer_id} section 6.2` : "FIRM-KYC 3.1");
   let override: Disposition | null = null;
   if (agree === false && disp) {

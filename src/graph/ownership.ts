@@ -6,7 +6,8 @@
  *     path (control edges up to 4 hops each way; FIRM-KYC 3.1's 50 percent rule by fixpoint), or,
  *     with no path, of the buyer's owners up to 2 hops by any ownership edge (round 3's units);
  *   - its path verdict is the detector that runs beside the model. The verdict and the path are
- *     never put in the agent's prompt (the ablation, docs/evaluation/ownership-ablation.md).
+ *     never put in the agent's prompt (the ablation, docs/evaluation/ownership-ablation.md). A buyer
+ *     with no node gives the detector no view, so the cross-check does not compare it.
  *
  * Links are the registry's link rows. A row is kept only if its quote is verbatim in its source
  * record (the shared verifier's quoteProblems) and both names resolve to registry organisations.
@@ -110,7 +111,7 @@ export class OwnershipGraph {
   /** Restricted Parties as of the as-of date, and every node 50 percent or more held by them (fixpoint). */
   private restricted(edges: Edge[]): Map<string, Edge[]> {
     const S = new Map<string, Edge[]>();
-    for (const e of this.list) if (e.listed <= this.asOf && (!e.removed || e.removed > this.asOf)) { const id = this.orgByName.get(norm(e.name)); if (id) S.set(id, []); }
+    for (const e of this.list) if (this.active(e)) { const id = this.orgByName.get(norm(e.name)); if (id) S.set(id, []); }
     for (let changed = true; changed;) {
       changed = false;
       for (const x of new Set(edges.map((e) => e.to))) {
@@ -122,9 +123,13 @@ export class OwnershipGraph {
     return S;
   }
 
+  private active(e: RestrictedEntry): boolean { return e.listed <= this.asOf && (!e.removed || e.removed > this.asOf); }
+
+  /** The node's restricted-list record: the entry active at the as-of date, else the first entry with its name. */
   private listUnit(node: string): string | null {
-    const name = this.name(node);
-    const e = this.list.find((x) => x.name === name);
+    const name = norm(this.name(node));
+    const all = this.list.filter((x) => norm(x.name) === name);
+    const e = all.find((x) => this.active(x)) ?? all[0];
     return e ? `list:RESTRICTED#${e.rp_id}` : null;
   }
   private unitsOf(nodes: string[]): string[] {
