@@ -1,0 +1,1698 @@
+// Rubric v3 and key v3 for the held-out set (docs/evaluation/heldout-keyfix-prereg.md, sections 3 and 4): key v2's
+// source (eval/realism/heldout/fix/facts.src) with the pre-registered row fixes. Written from the frozen agreement
+// text, the frozen key and rubric, key v2 and the review of key v2; no saved answer, arm or draw was read.
+// Format: scripts/realism/heldout/fix-lib.ts plus context: and retire: lines (fix3-lib.ts). Built by fix3-build.ts.
+// Every frozen accepted section that is not in a group or accept: line is written as context: (or retire:).
+
+# HO-C01-change_of_control
+verdict: positive
+reread: yes
+parties: the Company = Ashworth, Inc.; Nantz Communications = Nantz Communications, Inc.; Nantz = James W. Nantz III
+groups: 23/p2
+F nantz-terminates-on-company-merger G <23/p2> <merger-trigger> | Nantz Communications | the Company merges or consolidates with any other entity | may terminate the Agreement by written notice to the Company
+F termination-notice-window G <23/p2> <notice-60-days> | Nantz Communications | the Company merges or consolidates with any other entity | must give its notice of termination | 60 day; on or before; after Nantz Communications has received notice of the merger or consolidation
+F only-if-prior-agreement-default G <23/p2> <prior-agreement-default> | Nantz Communications | the Company merges or consolidates with any other entity | may terminate only if, because of the merger or consolidation, Nantz Communications or Nantz would be in default under, or violating, an agreement entered into before June 1, 1994
+F company-cannot-terminate O <23/p2> <-> | the Company | it merges or consolidates | has no termination right of its own under this clause || a restatement of who holds the right; the right itself is graded
+change: the holder (Nantz Communications) is now part of the graded right; the frozen rubric left it optional and graded the merger trigger alone
+
+# HO-C02-change_of_control
+verdict: positive
+reread: yes
+parties: the Manufacturer = Organic Preparations Inc.; the Customer = Agape ATP International Holding Limited
+groups: 6/p2
+context: 6
+F unsuitable-control-terminates G <6/p2> <terminate-right-holder,unsuitable-control> | each party | control of the other party passes from its present shareholders, owners or controllers to persons the first party, in its absolute discretion, regards as unsuitable | may summarily terminate the Agreement
+F voting-stock-transfer-terminates G <6/p2> <voting-stock-transfer> | each party | the other party's voting stock is transferred to a third party so as to change effective control, or its ownership or active management changes in any other manner | may summarily terminate the Agreement
+F written-notice-immediate O <6/p2> <written-notice-immediate> | the terminating party | - | must serve written notice of termination, which takes effect immediately on service || mechanics of termination (notice form and effect), not a consequence the question asks for
+change: the holder is now inside each trigger's fact ("each party", against the other's change); notice form and timing are optional mechanics
+
+# HO-C04-change_of_control
+verdict: positive
+reread: yes
+parties: Biocept = Biocept, Inc.; Life Technologies = Life Technologies Corporation
+groups: 14.5 ; 11.2
+F assign-on-coc-event G <14.5> <assign-without-consent-on-coc> | each party | it transfers or sells all or substantially all of its business to which the Agreement relates to a Third Party, by merger, sale of stock, sale of assets or otherwise (a Change of Control Event) | may assign the Agreement without the other party's consent
+F other-party-terminates-on-coc G <11.2> <other-party-may-terminate-on-coc> | the other party | a party undergoes a Change of Control Event | may terminate the Agreement by written notice to the party undergoing it
+F coc-termination-notice-period G <11.2> <coc-termination-notice-30-days> | the terminating party | a party undergoes a Change of Control Event | must give written notice of termination to the party undergoing it | 30 day; a notice period of; before the termination takes effect
+change: two independent consequences (assignment without consent; the other party's termination right) are now two required groups
+
+# HO-C05-change_of_control
+verdict: positive
+reread: yes
+parties: the Company = BioPure Corporation; the Agent = the sales agent named in the Agreement
+groups: 4.2
+context: 5.2, 5.1
+F company-terminates-on-agent-change G <4.2> <company-terminate-agent-change> | the Company | there is a material change in the organization, ownership, management or control of the Agent's business | may, at its option, terminate the Agreement by written notice to the Agent
+F agent-must-advise G <4.2> <agent-must-notify> | the Agent | such a material change occurs | must promptly advise the Company of it in writing
+F company-vet-business-sale O <4.2> <company-sale-vet-business-terminate,vet-sale-90-day-notice> | the Company | it terminates, sells or transfers its veterinary products business in its entirety | may terminate the Agreement on at least 90 days' prior written notice to the Agent || a sale of one line of business, not a party-level change of control (review, scope)
+change: the Company's sale of its veterinary products business (4.2(f)) is out of scope and no longer graded (review: remove it from the strict reading)
+
+# HO-C06-change_of_control
+verdict: positive
+reread: yes
+parties: Auriemma = Geno Auriemma; Berkshire = Berkshire Bank
+groups: para-4 ; para-18
+F license-conveyed-on-merger G <para-4> <merger-exception-license> | Berkshire | it merges with another entity offering Banking Services | may convey the exclusive License Rights without Auriemma's written consent
+F berkshire-assignment-needs-consent O <para-18> <assignment-consent> | Berkshire | - | may not assign the Agreement, in whole or in part, without Auriemma's written consent || the general consent rule; its application to Berkshire's reorganization, merger or asset sale is graded in reorg-assignment-void
+F reorg-assignment-void G <para-18> <unpermitted-assignment-void> | Berkshire | it undergoes a reorganization, merger, consolidation or sale of all or substantially all of its assets | still needs Auriemma's written consent to assign the Agreement; any other attempted assignment is null and void
+change: the license carve-out (para-4) and the assignment rule (para-18) are two required groups
+
+# HO-C07-change_of_control
+verdict: positive
+reread: yes
+parties: the Company = Coral Gold Resources Ltd.; the Consultant = Intermark Capital Corp.
+groups: 5.1
+accept: 5.1/p2
+context: 20.1
+F consultant-may-terminate G <5.1> <consultant-termination-right> | the Consultant | a Change of Control of the Company occurs [defined in 5.1(d): a 20% holder using its voting power to change a Board majority, or a sale of all or substantially all assets, reorganization, merger or consolidation, with two exceptions] | may elect to terminate the Agreement by notice to the Company
+F election-window G <5.1> <six-month-window> | the Consultant | a Change of Control of the Company occurs | must give its notice of termination | 6 month; within; of the effective date of the Change of Control
+F termination-payment G <5.1> <payment-750k> | the Consultant | it terminates the Agreement for a Change of Control | is immediately entitled to a termination payment of CDN$750,000
+F def-20pct-board O <5.1> <trigger-20pct-voting> | the Company | a person or group becomes the beneficial owner of 20% or more of the voting power and uses it to change a majority of the Board | a Change of Control occurs || definition of the trigger; the right it triggers is graded
+F def-asset-sale-merger O <5.1> <trigger-asset-sale-merger> | the Company | a sale of all or substantially all of its assets, or a reorganization, merger or consolidation with another entity, is completed | a Change of Control occurs || definition of the trigger
+F def-continuity-exception O <5.1> <exception-50pct-continuity> | the Company | a reorganization, merger or consolidation leaves its prior voting securities with more than 50.1% of the combined voting power | no Change of Control occurs || definition of the trigger
+F def-recap-exception O <5.1/p2> <exception-recap-reincorp> | the Company | a reorganization, merger or consolidation implements a recapitalization or reincorporation with no material change in beneficial ownership | no Change of Control occurs || definition of the trigger
+F options-exercisable O <5.1/p2> <options-remain-exercisable> | the Consultant | the Agreement is terminated under 5.1(a), (b) or (c) | its outstanding stock options remain exercisable under their option agreements || a consequence of every termination route, not one the question asks for
+change: the definition terms (20% holder, asset sale or merger, two exceptions) are optional: a definition on its own (prereg 3.2); the right, its six-month window and the payment stay graded
+change: key v3 (scan for rows like review finding 1): 5.1/p2 (the definition's continuation) leaves the group for accept: it holds no graded fact
+
+# HO-C08-change_of_control
+verdict: positive
+reread: yes
+parties: Corio = Corio Inc.; Commerce One = Commerce One, Inc.
+groups: 14.1
+F assign-on-merger-without-consent G <14.1> <assign-without-consent-on-merger> | each party | it merges or is acquired, or sells all or substantially all of its assets related to the Agreement | may assign the Agreement without the other party's consent
+F competitor-transaction-needs-consent G <14.1> <competitor-consent-required> | each party | that merger, acquisition or asset sale involves a direct competitor of the other party | needs the other party's consent to assign the Agreement
+F default-consent O <14.1> <-> | each party | - | may not otherwise assign the Agreement, by operation of law or otherwise, without the other party's prior written consent || the general consent rule, which the graded transaction facts qualify
+F violation-void O <14.1> <violation-null-void> | each party | - | an assignment in violation of 14.1 is null and void || a general consequence of any assignment in breach, not one tied to the party's own change of control
+
+# HO-C09-change_of_control
+verdict: positive
+reread: yes
+parties: Stryker = Howmedica Osteonics Corp. (Stryker Orthopaedics); Conformis = Conformis, Inc.
+groups: Article IX ; Article IX/p2
+context: Article II/p4, 5.10/p6, preamble/p2
+F merger-stock-needs-consent G <Article IX> <consent-merger-stock> | each party | it would assign its rights or obligations through a merger, sale of stock or otherwise | needs the other party's prior written consent [unless an exception applies]
+F sale-of-business-no-consent G <Article IX> <no-consent-sale-of-business> | each party | it sells or transfers all or substantially all of its business or assets relating to the Agreement's subject matter to a Third Party, by Change of Control, merger, sale of assets or otherwise | may assign the Agreement to that Third Party without the other party's consent
+F assignee-assumes G <Article IX, Article IX/p2> <assignee-assumes-in-writing> | the assignee | the Agreement is assigned on such a sale of the business | must assume the assigning party's obligations in a written instrument, copied to the other party, or the assignment is void
+F other-agreements-together G <Article IX/p2> <other-agreements-assets-together> | the assigning party | it assigns the Agreement on such a sale | must at the same time assign the Other Agreements [and its interest in the Purchased Assets, unless Conformis agrees otherwise in advance] to the same assignee
+F conformis-waiver O <Article IX/p2> <conformis-waiver-assets> | Conformis | - | may agree in advance to waive the Purchased Assets requirement, and may not unreasonably withhold that agreement || a detail of the graded condition
+F noncompliant-void O <Article IX/p2> <noncompliant-void> | each party | - | any assignment not in accordance with 10.2 is void || a general consequence of any assignment in breach
+F acquirer-psi-carveout O <Article II/p4> <acquirer-psi-carveout> | Conformis or an Acquirer in a Change of Control of Conformis | - | may still develop Patient-Specific Instrumentation for its own Off-The-Shelf Implants despite the exclusivity covenant || a carve-out from an exclusivity covenant, not consent, notice, termination, a purchase right or transfer treatment
+change: key v3 (scan for rows like review finding 1): Article IX and Article IX/p2 are separate groups: the assumption and Other Agreements conditions are only in p2
+
+# HO-C10-change_of_control
+verdict: positive
+reread: yes
+parties: Purolator = Purolator Courier Ltd.; Dynamex = Parcelway Courier Systems Canada Ltd. (a subsidiary of Dynamex Inc.)
+groups: 19.2 ; 42.2 ; 17.1 ; 17.2
+context: 17.3, 20.1
+F other-party-terminates-on-cic G <19.2> <cic-termination-right,terminate-holder-other-party> | each party | the other party undergoes a change in control | may terminate the Agreement on prior written notice
+F changed-party-noncompete G <42.2> <non-compete-12-months> | the party whose control changed | the Agreement is terminated under 19.2 | may not enter into an agreement with any other party to provide services similar to the Agreement's, nor provide its similar services without an agreement | 12 month; for; from the effective date of termination
+F asset-sale-resolution-default G <17.1, 17.2> <asset-sale-default> | each party | the other party passes a resolution to sell all or substantially all of its assets, or agrees to a bulk sale of its assets (an Event of Default) | may terminate the Agreement
+F default-termination-notice G <17.2> <default-120-day-notice> | the party not in default | it terminates for that Event of Default | must give written notice of termination | 120 day; a notice period of; before the termination takes effect
+F no-consent-needed O <19.2> <written-notice-no-consent> | the party whose control changed | - | its consent is not needed for the other party's termination || a restatement of the graded right
+F default-other-remedies O <17.2> <-> | the party not in default | an Event of Default occurs | may also recover monies due and take possession of its property and Freight || remedies beyond termination; not asked
+change: review finding (key defect): 17.1(b) and 17.2(a) make a resolution to sell all or substantially all assets, or a bulk sale, a default with a 120-day termination route; they become a required group and their facts are graded
+change: 42.2's non-compete is its own required group (a distinct consequence of a 19.2 termination)
+change: key v3: 17.1 (the resolution or bulk-sale default) and 17.2 (the 120-day termination route) are separate required groups, since they hold different graded facts; the 42.2 fact adds providing similar services without an agreement (review finding 1)
+
+# HO-C11-change_of_control
+verdict: positive
+reread: yes
+parties: PrimeCall = RSL COM PrimeCall, Inc.; DeltaThree = deltathree.com, Inc.; RSL = RSL Communications, Ltd. (DeltaThree's controlling shareholder)
+groups: 1.01 ; 9.09
+F primecall-terminates-below-50 G <1.01> <rsl-control-trigger,primecall-terminate> | PrimeCall | RSL Communications and its Affiliates together hold less than 50% of the voting control of DeltaThree's outstanding shares | may elect to terminate the Agreement
+F primecall-notice-period G <1.01> <termination-notice-period> | PrimeCall | it terminates for that loss of control | must give written notice of termination | 30 day; a notice period of; before the termination takes effect
+F primecall-assigns-on-merger G <9.09> <primecall-assign-merger> | PrimeCall | it merges or consolidates, or sells all or substantially all of its business | may assign the Agreement without DeltaThree's consent
+F deltathree-needs-consent O <9.09> <deltathree-assign-consent> | DeltaThree | - | may not assign the Agreement without PrimeCall's prior written consent, with no merger exception || the general consent rule; the text ties no rule to DeltaThree's own merger
+change: review: PrimeCall's termination right on RSL's loss of control is now graded with its trigger (the frozen rubric graded the threshold and the notice period, and left the holder optional)
+change: two independent consequences, two required groups
+
+# HO-C12-change_of_control
+verdict: positive
+reread: yes
+parties: BSP = Bank of South Pacific Ltd; Datec = Datec, the network management service provider
+groups: 14.1
+context: 18.1, 20.1/p6
+F bsp-terminates-on-datec-coc G <14.1> <bsp-terminate-on-datec-change-of-control> | BSP | there is a change of control or major shareholding of Datec | may terminate the Agreement by written notice to Datec
+F bsp-acts-reasonably G <14.1> <reasonableness-limit> | BSP | it decides to terminate for that change of control | must give due consideration to all the circumstances and not act unreasonably
+F bsp-pays-on-competitor-or-harm G <14.1> <bsp-pays-datec-on-termination> | BSP | it terminates for a change of control that puts a BSP competitor in control of Datec, or that it reasonably expects to harm Datec's ability to provide the Services | must pay Datec under Section 14 and the Termination Table in Schedule C
+F bsp-restructure-assign O <18.1> <-> | BSP | it restructures or reorganises its business | may assign or novate the Agreement to any person as part of a restructure, or to a Related Company || a restructure is not a change of control of BSP
+
+# HO-C13-change_of_control
+verdict: positive
+reread: yes
+parties: DIALOG = Dialog Semiconductor (UK) Ltd; ENERGOUS = Energous Corporation
+groups: 15 ; 15/p2 ; 20.5
+accept: preamble/p2
+context: 15/p3
+F acquirer-may-terminate G <15, 15/p2> <energous-acquirer-terminates,dialog-acquirer-terminates> | each party's acquirer | that party (ENERGOUS or DIALOG) is acquired by a third party | may terminate the Agreement [by written notice to the other party]
+F acquirer-window G <15, 15/p2> <-> | each party's acquirer | that party is acquired by a third party | must exercise that termination right | redacted; within; following the closing of the acquisition
+F competitor-coc-terminates G <15, 15/p2> <energous-terminates-dialog-coc,dialog-terminates-energous-coc> | each party | the other party undergoes a Change of Control involving a competitor of the first party [as reasonably determined by the first party] | may terminate the Agreement [immediately, by written notice]
+F competitor-coc-notice G <15, 15/p2> <dialog-notice-energous-window,energous-notice-dialog-window> | the party that undergoes such a Change of Control | it closes | must notify the other party of it | redacted; within; after the closing
+F competitor-right-expires G <15, 15/p2> <-> | the other party | it receives that notice | its right to terminate for that Change of Control expires | redacted; at the end of; after receipt of the notice
+F competitor-acquisition-terminates O <15, 15/p2> <-> | each party | the other party (for DIALOG, also its Affiliates) acquires a competitor of the first party, by an asset purchase, a Change of Control transaction or otherwise | may terminate the Agreement immediately on written notice || an acquisition made by a party, not a change of control of that party (review finding 2: split from the change-of-control branch)
+F assign-to-successor G <20.5> <assign-to-successor-on-coc> | each party | it undergoes a Change of Control | may assign the Agreement in its entirety to any successor without the other party's consent, but with notice to the other party
+F merger-notice-redacted O <20.5> <-> | ENERGOUS | until the Agreement terminates | has a further undertaking on notice of a merger or acquisition (20.11), whose content the filing redacts || its content is redacted
+change: review finding (rubric): each acquirer's right and each party's competitor right are now facts held by "each party", so an answer naming one direction is partial; the notice and expiry windows are graded for both directions (the frozen rubric graded DIALOG's notice only)
+change: key v3: the graded competitor right is branch (A), the other party's Change of Control involving a competitor; branch (B), a party acquiring a competitor, is optional as outside the question's own change of control; notice form and "immediately" are context (standard S5)
+
+# HO-C14-change_of_control
+verdict: positive
+reread: yes
+parties: Vendor = VendingData Corporation; Distributor = Technical Casino Supplies Ltd
+groups: 1.1.4 ; 1.6 ; 1.6.2
+context: 1.1.5, 1.6.1, 1.2
+F vendor-terminates-on-coc G <1.1.4> <vendor-terminate-on-coc,coc-definition> | Vendor (or its successor) | an unaffiliated third party acquires a majority of Vendor's voting power (a change of control of Vendor) | may elect to terminate the Agreement by written notice to Distributor
+F distributor-monthly-compensation G <1.6> <monthly-compensation> | Distributor | the Agreement is terminated for Vendor's change of control | is entitled to monthly compensation for its lost profit from Vendor or its successor [the termination is not itself a breach]
+F compensation-duration G <1.6.2> <compensation-duration> | Vendor (or its successor) | it pays that compensation | must pay it for the months remaining in the Term or 24 calendar months, whichever is less
+F payment-due O <1.6.2> <payment-due-30-days> | Vendor (or its successor) | - | must pay each month's compensation no later than 30 calendar days after the end of that month || payment mechanics
+F shuffler-line-transfer O <1.1.5> <-> | Vendor | it transfers ownership of a shuffler line to an unaffiliated third party that elects to terminate | may terminate the Agreement for that line, with the same compensation || a transfer of one product line, not a party-level change of control
+change: the compensation clause (1.6; 1.6.1 and 1.6.2 stay accepted) is its own required group
+change: key v3 (scan for rows like review finding 1): 1.6.2 is a required group: the graded compensation-duration fact is only there
+
+# HO-C15-change_of_control
+verdict: positive
+reread: yes
+parties: WGT = WatchGuard Technologies, Inc.; Distributor = European Micro
+groups: 5.2
+F wgt-terminates-on-distributor-change G <5.2> <distributor-change-trigger,wgt-may-terminate> | WGT | there is a material change in Distributor's general management, ownership or control, including a sale, transfer or relinquishment of any substantial ownership interest in its business | may terminate the Term by written notice to Distributor
+F advance-approval-removes-right G <5.2> <advance-written-approval> | WGT | an officer of WGT approved the change in advance and in writing | may not terminate for that change
+F wgt-only O <5.2> <wgt-only-holder> | Distributor | WGT undergoes a change of control | has no matching termination right || a restatement of who holds the graded right
+
+# HO-C16-change_of_control
+verdict: positive
+reread: yes
+parties: Women.com = Women.com Networks, Inc.; eDiets = eDiets.com, Inc.
+groups: 15.1
+F assign-to-successor-without-consent G <15.1> <cic-successor-no-consent> | each party | it undergoes a Change in Control (a merger or consolidation, or a sale of all or substantially all of its assets) | may assign the Agreement to its successor without the other party's consent, if the successor is not a competitor of the other party
+F competitor-successor-needs-consent G <15.1> <successor-not-competitor> | each party | its successor in a Change in Control is a competitor of the other party | needs the other party's written consent to assign the Agreement to that successor
+F cic-continuity-exception O <15.1> <cic-definition> | each party | its prior voting holders keep at least 50% of the voting power after the merger, consolidation or asset sale | no Change in Control occurs || definition of the trigger
+F void-assignment O <15.1> <void-assignment> | each party | - | any other attempted assignment is null and void || a general consequence of any assignment in breach
+change: the definition of Change in Control is optional (a definition on its own)
+
+# HO-C17-change_of_control
+verdict: positive
+reread: yes
+parties: ETON = Eton Pharmaceuticals, Inc.; Aucta = Aucta Pharmaceuticals, Inc.
+groups: para-48
+accept: para-47
+F assign-on-sale-or-merger G <para-47, para-48> <assign-without-consent> | each party | it transfers or sells all or substantially all of its business, or undergoes a merger, consolidation or change in control | may assign the Agreement in whole, without the other party's consent, to a Third Party or Affiliate
+F assignee-assumes G <para-48> <assignee-assumes> | the assignee | the Agreement is assigned on such a transaction | must assume in writing, and become directly obligated to the other party for, all of the assignor's obligations
+F other-transfers-need-consent O <para-47> <other-assignment-consent> | each party | - | may not otherwise assign, encumber or transfer the Agreement to a Third Party without the other party's prior written consent || the general consent rule
+change: review finding (key defect): 15.8 crosses from para-47 (consent default, ending mid-word at "each Pa") to para-48 (the transaction exception and the written assumption); para-48 is now the required section and the assumption is graded
+
+# HO-C17-assignment
+verdict: positive
+reread: yes
+parties: ETON = Eton Pharmaceuticals, Inc.; Aucta = Aucta Pharmaceuticals, Inc.
+groups: para-47 ; para-48
+accept: para-9
+F consent-default G <para-47, para-9> <consent-required,affiliate-excluded> | each party (ETON and Aucta alike) | - | may not assign, encumber or otherwise transfer the Agreement or any part of it to a Third Party, a term that excludes the parties and their Affiliates, without the other party's prior written consent
+F business-sale-exception G <para-47, para-48> <business-sale-exception> | each party | it transfers or sells all or substantially all of its business, or undergoes a merger, consolidation or change in control | may assign the Agreement in whole without the other party's consent, to a Third Party or Affiliate
+F assignee-assumes G <para-48> <assignee-assumes> | the assignee | the Agreement is assigned on such a transaction | must assume in writing, and become directly obligated to the other party for, all of the assignor's obligations
+F same-for-both O <para-47> <both-parties-same> | ETON and Aucta | - | are bound by the same rule || folded into the graded consent fact ("each party")
+change: review finding (key defect): the transaction exception and the written assumption in para-48 are graded and para-48 is a required group; the frozen rubric graded the consent default alone
+change: key v3: the consent default's scope is essential: it covers transfers to a Third Party, which (1.39, para-9) excludes the parties' Affiliates; the optional affiliate fact is folded into it (review finding 1)
+
+# HO-C18-change_of_control
+verdict: positive
+reread: yes
+parties: the Company = Freeze Tag, Inc.; the Association = American Diabetes Association, Inc.
+groups: 9/p2
+F asset-sale-terminates G <9/p2> <asset-sale-trigger,either-party-terminate,written-notice> | each party | the other party is subject to a sale, lease or other transfer of all or substantially all of its assets | may terminate the Agreement [by written notice]
+F coc-terminates G <9/p2> <change-of-control-trigger> | each party | the other party is subject to a change of control, by merger, stock transfer or otherwise | may terminate the Agreement [by written notice]
+F ipo-excluded G <9/p2> <ipo-exception> | each party | the other party's change of control comes through an initial public offering | may not terminate for it
+
+# HO-C19-change_of_control
+verdict: positive
+reread: yes
+parties: SONY = Sony Electronics Inc.; PURCHASER = GSI Technology, Inc.
+groups: 8.11/p3 ; 8.11/p4
+F assign-on-merger-without-consent G <8.11/p3> <trigger-merger-asset-sale,assign-without-consent> | each party | it undergoes a merger, acquisition or sale of all or substantially all of its assets | may transfer or assign its rights under the IP Agreement in connection with that transaction without the other party's consent
+F notice-condition G <8.11/p3, 8.11/p4> <notice-only> | each party | it transfers or assigns its rights on such a transaction | must give the other party notice of the transfer or assignment
+F default-consent O <8.11/p3> <-> | each party | - | may not otherwise assign or delegate the IP Agreement without the other party's prior written consent || the general consent rule, which the graded facts qualify
+F void-transfer O <8.11/p4> <void-noncompliant-transfer> | each party | - | any attempted transfer in contravention of 9.3 is null and void || a general consequence of any transfer in breach
+change: review finding (rubric): the transaction trigger and the consent-free transfer are graded; the frozen rubric graded only "notice", which "neither party may assign without notice" satisfied
+change: key v3 (scan for rows like review finding 1): 8.11/p3 and 8.11/p4 are separate groups: the notice condition is only in p4
+
+# HO-C20-change_of_control
+verdict: positive
+reread: yes
+parties: Honeywell = Honeywell International Inc.; SpinCo = Garrett Motion Inc. (with its Group)
+groups: 8.01 ; 3.03 ; 3.03/p2
+accept: 8.02
+F successor-without-consent G <8.01> <merger-asset-transfer-no-consent> | each party | it merges or consolidates and does not survive (the survivor taking substantially all its assets), or transfers all or substantially all of its assets to any Person | need not seek the other party's consent for the Agreement to pass to the successor or assignee
+F successor-assumes G <8.01> <assumption-and-notice> | the assigning party | such a merger or asset transfer | must ensure the successor or assignee expressly assumes in writing all its obligations under the Agreement
+F notice-and-evidence G <8.01> <assumption-and-notice> | the assigning party | such a merger or asset transfer | must give the other party written notice and evidence of the assignment, assumption or succession
+F no-license-to-acquirer-products G <8.01> <license-scope-limit> | the assignee or successor | such a merger or asset transfer | gets no license for its own products or offerings existing on or before the transaction, except as already licensed
+F honeywell-content-license-ends G <3.03, 3.03/p2> <auto-termination-honeywell-content,trigger-merger-acquisition,trigger-control-transfer,trigger-sale-assets-interests> | the SpinCo Group's license to the Honeywell Content | a member of the SpinCo Group is acquired by, consolidated or merged with a third party, its ownership interests or assets are sold substantially all to third parties, or control of it (including over 50% of its voting power) passes to third parties | terminates automatically
+F divested-business-keeps-license O <8.02> <-> | a Divested Entity | a party spins off or sells a Group member or a line of business | keeps its licenses, limited to its business, if it (or its acquirer) signs an undertaking within 90 days || a divestiture of a group member or business line, not the party's own change of control
+change: 8.01's consent-free succession and 3.03(c)'s automatic termination are two required groups
+change: key v3 (scan for rows like review finding 1): 3.03 and 3.03/p2 are separate groups: the content license's ending has its trigger in p2 and its consequence in 3.03
+
+# HO-C22-change_of_control
+verdict: positive
+reread: yes
+parties: Licensor = Hertz Investment Group, LLC; Licensee = Hertz Group Realty Trust, Inc.
+groups: para-5
+F terminates-on-licensee-acquisition G <para-5> <licensee-acquired-trigger> | the Agreement and every right and license under it | Licensee is acquired by a third party | terminate
+F termination-timing G <para-5> <termination-within-30-days-of-acquisition> | the Agreement | Licensee is acquired by a third party | terminates as soon as practicable | 30 day; no later than; after the acquisition
+F cease-use O <para-5> <cease-use-within-30-days> | the Licensed Users | the Agreement terminates for any reason | must stop using the Licensed Trade Name and Licensed Mark as soon as practicable, no later than 30 days after termination || a consequence of every termination, not one tied to the change of control
+F manager-change O <para-5> <-> | the Agreement | Licensor or its affiliate ceases to manage Licensee | terminates within 30 days || a change of manager, not a change of control of a party
+change: the post-termination cease-use window is optional (it follows any termination)
+
+# HO-C23-change_of_control
+verdict: positive
+reread: yes
+parties: DSS = Document Security Systems, Inc.; Developer = HotApp International Ltd.
+groups: para-9 ; para-10
+F rights-end-on-asset-sale G <para-9> <asset-sale-trigger,rights-terminate> | Developer's rights under the Agreement | all or substantially all of Developer's assets are sold or transferred | immediately cease and terminate
+F rights-end-on-control-transfer G <para-9, para-10> <share-transfer-trigger> | Developer's rights under the Agreement | a majority of, or a controlling interest in, Developer's voting or ownership capital is sold or transferred | immediately cease and terminate
+F dss-prior-approval-saves G <para-10> <dss-prior-approval> | Developer's rights | DSS previously approved in writing an assignment of those rights in that sale or transfer | do not terminate
+F developer-only O <para-9> <developer-only> | DSS | it undergoes a sale or change of control | is under no matching rule || a restatement of who is bound
+F general-consent O <para-9> <-> | Developer | - | may not assign the Agreement, by operation of law or otherwise, without DSS's prior written approval; an assignment without it is void || the general consent rule
+change: key v3 (scan for rows like review finding 1): para-9 and para-10 are separate groups: each holds a distinct graded fact
+
+# HO-C24-change_of_control
+verdict: positive
+reread: yes
+parties: Party A = Dazzle Interactive Network Technologies Co., Ltd.; Party B = Shenzhen iDreamSky Technology Co., Ltd.
+groups: 13.9
+context: 3.22, 10.3
+F party-b-notifies G <13.9> <notify-party-a> | Party B | it undergoes a division, merger, dissolution, liquidation, bankruptcy or other event that changes its company nature, qualification or capacity | must notify Party A in time
+F terminates-on-division-or-merger G <13.9> <terminate-on-merger> | the Agreement | Party B divides or merges | terminates
+F successor-reapplies G <13.9> <successor-reapply> | the successor to Party B's wireless value-added business | Party B divides or merges | must re-apply to Party A for business opening [and update Party B's identifier code and other information in Party A's systems]
+F exit-grace-period O <13.9, 10.3> <exit-grace-period> | Party B | such an event | is subject to the exit grace period provisions || a cross-reference to termination mechanics
+F licence-holder-change O <3.22> <license-holder-change-approval> | Party B | the holding entity of its business or value-added telecommunications licence changes | may complete that change only after Party A approves it, once fees are settled || a change of licence holder, not expressly a change of control
+change: review finding (rubric): Party B's duty to notify Party A of its merger is graded beside termination and reapplication
+
+# HO-C26-change_of_control
+verdict: positive
+reread: yes
+parties: ISO = iPayment, Inc.; SERVICERS = First Data Merchant Services Corporation (FDMS) and Wells Fargo Bank, N.A. (Bank), together
+groups: 10.2/p2 ; 12.4
+accept: 1/p2
+context: 10.2
+F servicers-terminate-on-iso-coc G <10.2/p2> <servicers-terminate-on-coc> | SERVICERS | a Change of Control of ISO occurs | may terminate the Agreement
+F servicers-180-day-notice G <10.2/p2> <termination-notice-180> | SERVICERS | they terminate for a Change of Control of ISO | must give ISO prior written notice of termination | 180 day; at least; before the termination
+F prior-consent-bars-termination G <10.2/p2> <prior-consent-no-termination> | SERVICERS | they had previously consented to that change in control | may not terminate for it
+F iso-notice-3-business-days G <12.4> <coc-notice-3-days> | ISO | a Change of Control of ISO occurs | must give SERVICERS written notice of it | 3 business day; within; of the Change of Control
+F coc-definition-same-management O <1/p2> <coc-definition-limit> | ISO | it becomes a public company, or more than 51% of its equity changes hands, with the same management team | has no Change of Control || definition of the trigger
+F iso-assignment-consent O <12.4> <-> | ISO | - | may not assign or transfer the Agreement, by operation of law or otherwise, without SERVICERS' prior written consent (not unreasonably withheld) || the general consent rule
+change: review finding (rubric): the 180-day prior written notice for SERVICERS' termination (10.2(l)) and ISO's 3-business-day notice (12.4) are two distinct notices; both are graded (the frozen rubric left the 180-day notice optional)
+
+# HO-C27-change_of_control
+verdict: positive
+reread: yes
+parties: Dexcel = Dexcel Ltd.; Kitov = Kitov Pharma Ltd.
+groups: 4.3/p2 ; 9.3
+accept: preamble/p2
+F other-party-terminates G <4.3/p2> <terminate-on-coc,coc-definition> | the party not subject to the Change of Control | the other party undergoes a Change of Control, in which a third party that is a material competitor of the first party acquires all or substantially all of the other party's business or assets relating to the Agreement, or Control of it [an acquisition of Dexcel by a Family Member, or by an entity Controlled by Mr. **** or a Family Member, is not a Change of Control] | may terminate the Agreement by advance written notification
+F six-month-notification G <4.3/p2> <-> | the party terminating for a Change of Control | it terminates | must give advance written notification of the termination | 6 month; at least; before the termination takes effect
+F decision-within-30-days G <4.3/p2> <termination-notice-notice-period> | the "affected Party" (the clause's own term for the party giving notice of its decision to terminate) | it receives notice of the Change of Control | must notify the other party of its decision to terminate | 30 day; within; following notice of the Change of Control
+F kitov-coc-is-assignment G <9.3> <kitov-coc-assignment> | Kitov | a merger, consolidation or change of corporate structure results in a Change of Control of Kitov | the event is treated as an assignment by Kitov, allowing Dexcel to terminate the Agreement
+F dexcel-family-exception O <preamble/p2> <dexcel-family-exception> | Dexcel | the acquirer is a Family Member or an entity Controlled by Mr. **** or a Family Member | has no Change of Control || definition of the trigger; carried as context in the graded trigger
+change: review finding (key defect): printed 5.3 (indexed 4.3/p2) holds the bilateral six-month termination right and the 30-day election, and is now required; printed 11.1 (indexed 9.3) keeps the deemed-assignment rule as its own group; the definition (preamble/p2) stays accepted
+change: the deadlines are sourced to 4.3/p2, not 9.3; the 30-day notice keeps the source's "affected Party" wording
+change: key v3: the graded trigger carries the Dexcel family carve-out as context, so an answer that applies the right to a family acquisition contradicts it (review finding 1)
+
+# HO-C28-change_of_control
+verdict: positive
+reread: yes
+parties: Licensor = Beijing SINA Internet Information Service Co., Ltd.; Licensee = Beijing Yisheng Leju Information Services Co., Ltd.; CRIC = CRIC Holdings Limited (not a party)
+groups: para-29
+context: para-18, para-3, para-4
+F merger-transfer-needs-consent G <para-29> <merger-assignment-consent> | each party | it would transfer the Agreement or its rights, including by operation of law or by merger [the "Change of Control" termination right in 6.4 turns on a Competitor's holdings in, or board nominations at, CRIC Holdings Limited, which is not a party; it is not a right on a party's own merger or change of control] | needs the other party's express written consent
+F affiliate-assignments O <para-29> <-> | Licensor (to its Affiliates) and Licensee (to SINA Leju or an Affiliate controlled by SINA Leju) | - | may assign the Agreement without consent || transfers to affiliates, not a change of control
+F licensor-terminates-on-cric-coc O <para-18, para-3, para-4> <licensor-termination-right,only-licensor-holds-right,coc-def-share-threshold,coc-def-board-nomination> | Licensor | a Competitor comes to own more CRIC shares than E-House and SINA, or gains the right to nominate a CRIC director | may terminate the Agreement by prior written notice to Licensee || the trigger is defined by shares of CRIC, which is not a party (review: out of scope)
+change: review finding (key defect): 6.4's Change of Control is defined by a competitor's holding in CRIC Holdings Limited, a different entity; 6.4 (para-18) leaves the required sections and its holder term is no longer graded; the positive rests on 10.7's merger rule (para-29)
+change: key v3: 6.4 and its definitions (para-18, para-3, para-4) are context only; the graded fact's trigger carries a guard, so an answer that offers 6.4 as a party's own change-of-control right contradicts it (review finding 1)
+
+# HO-C30-change_of_control
+verdict: positive
+reread: yes
+parties: the Company = The Meet Group, Inc.; the Investors = the investor parties named in the Agreement
+groups: 3/p6
+context: 3/p7, 2/p2
+F sections-end-if-conditioned G <3/p6> <auto-termination-on-coc,acquirer-condition> | Sections 1, 2 and 3 of the Agreement | a Change of Control transaction involving the Company occurs and the acquirer or counter-party has conditioned the closing on their termination (only then) | terminate automatically
+F company-may-not-solicit-condition G <3/p6> <company-no-encourage> | the Company | a Change of Control transaction is in prospect | may not propose, seek, encourage or otherwise influence the acquirer or counter-party to condition the closing on terminating Sections 1, 2 and 3
+F coc-definition O <3/p7> <coc-definition> | the Company | a person comes to own more than 50% of its equity and voting power, or a stock-for-stock deal leaves its stockholders with less than 50% of the survivor | has a Change of Control || definition of the trigger
+F opposition-matters-vote O <2/p2> <-> | the Investors | the Board submits a sale of the Company, a merger or another Change of Control transaction to stockholders | are bound by the Agreement's voting terms on such Opposition Matters || a voting covenant, not consent, notice, termination, a purchase right or transfer treatment
+change: review finding (rubric): the automatic termination happens only if the counter-party conditions closing on it; the condition is now inside the graded fact, so an unconditional claim is partial
+
+# HO-C31-change_of_control
+verdict: positive
+reread: yes
+parties: Licensor = Morgan Stanley Investment Management Inc.; Licensee = Morgan Stanley Direct Lending Fund
+groups: para-9
+accept: para-4
+F coc-is-assignment-needing-consent G <para-9> <coc-deemed-assignment,licensor-consent> | Licensee | it undergoes a merger, change of control, reorganization or sale of all or substantially all of its stock, whether or not it survives | the transaction is deemed an assignment that needs Licensor's prior written consent, in Licensor's sole discretion
+F unconsented-void-and-terminates G <para-9> <void-and-terminate> | Licensee | such a transaction happens without Licensor's consent | the action is null and void and the Agreement terminates immediately
+F licensor-terminates-on-attempt O <para-4> <licensor-terminate-on-notice> | Licensor | Licensee attempts to violate Section 8 | may terminate the Agreement immediately on written notice || a restatement of the graded consequence through the termination clause
+
+# HO-C32-change_of_control
+verdict: positive
+reread: yes
+parties: Licensor = NLS-1 Pharma AG (NLS); Licensee = Eurofarma Laboratórios S.A. (Eurofarma)
+groups: 18/p3 ; 20.4
+accept: preamble/p3
+context: 9
+F licensor-terminates-on-licensee-coc G <18/p3> <licensee-coc-licensor-terminates> | Licensor | Licensee undergoes a Change of Control | may terminate the Agreement [with immediate effect, without compensation to Licensee]
+F licensee-terminates-on-licensor-coc G <18/p3> <licensor-coc-licensee-terminates> | Licensee | Licensor undergoes a Change of Control | may terminate the Agreement
+F licensor-assigns-on-own-transaction G <20.4> <licensor-assign-without-consent> | Licensor | it transfers or sells all or substantially all of its assets related to the Licensed Product or its business, or merges, consolidates or undergoes a change in control or similar transaction | may assign the Agreement without Licensee's consent
+F refrain-if-jeopardize G <20.4> <refrain-if-jeopardize> | Licensor | such an assignment could reasonably jeopardize Licensee's business of the Licensed Product in the Territory | must refrain from that assignment
+F transition-out-plan O <18/p3> <transition-out-plan> | NLS and Eurofarma | the Agreement is terminated | must immediately work on a transition-out plan to hand over the Licensed Product || a transition plan, which the question does not ask for
+F coc-definition O <preamble/p3> <coc-definition> | each party | it merges, consolidates or is acquired, or more than 50% of its voting stock or voting control changes | has a Change of Control || definition of the trigger
+change: review finding (key defect): printed 19.2 (indexed 18/p3) gives both parties' termination rights on the other's Change of Control; it is now a required group and both rights are graded
+
+# HO-C33-change_of_control
+verdict: positive
+reread: yes
+parties: NETTAXI = NETTAXI Online Communities, Inc.; SpinRecords.com = Solutions Media, Inc., dba SpinRecords.com
+groups: 8.3
+accept: 9.7
+context: 9.6
+F other-party-terminates G <8.3> <equity-change-trigger,other-party-holds-right,terminate-on-written-notice> | the other party | ownership of 50% or more of a party's equity changes | may, at its option, terminate the Agreement on written notice
+F assignment-by-law-consent O <9.7> <assignment-by-operation-of-law> | each party | it would assign its rights or delegate its obligations, by operation of law or otherwise | needs the other party's prior written consent; an assignment without it is void || a general assignment rule that does not name a merger
+
+# HO-C35-change_of_control
+verdict: positive
+reread: yes
+parties: Owner = Piñon Gathering Company, LLC; Operator = SandRidge Midstream, Inc.
+groups: 3.6 ; 3.3
+accept: Article I/p5
+F owner-terminates-on-operator-coc G <3.6, 3.3> <coc-definition,owner-terminate-on-coc,owner-terminates-by-notice> | Owner | an Operator Change of Control occurs | may terminate the Agreement by written notice of termination to Operator, effective on the date Owner specifies
+F termination-date-window G <3.3> <termination-date-window> | Owner | it terminates for an Operator Change of Control | must specify a termination date | 60 day; within; of the date the notice is delivered to Operator
+F coc-definition O <Article I/p5> <-> | Operator | at least 75% of its equity and at least 75% of the projected Dedicated Gas volumes cease to be owned, directly or indirectly, by the same Person | has an Operator Change of Control || definition of the trigger
+change: review finding (key defect): the Operator Change of Control trigger, "(b) an Operator Change of Control", sits in the block indexed 3.6; 3.6 is now required beside 3.3's notice mechanics
+
+# HO-C36-change_of_control
+verdict: positive
+reread: yes
+parties: Licensor = SFG Financial Corp, a/k/a E-Path FX; Licensee = 551 FX IB Associates, LLC
+groups: Article XIX ; Article XXII
+accept: Article XXIV/p2, Article XXI
+accept: Article XIX/p2
+F auto-termination G <Article XIX, Article XIX/p2> <coc-trigger,auto-termination> | the Agreement and all of Licensee's rights and licenses | Licensee undergoes a Change of Control [defined as (i) a sale or other disposition of all or substantially all of Licensee's assets; (ii) a merger or consolidation in which Licensee does not survive or after which its prior shareholders do not hold stock with a majority of its voting power and the power to elect a majority of its board; or (iii) a transaction or series of transactions, such as a tender offer or an issuance, sale or exchange of its stock, after which its prior shareholders do not hold that majority] | terminate automatically
+F prior-officer-consent-saves G <Article XIX> <prior-written-consent> | the Agreement | Licensor consented to the Change of Control in writing before it occurred [the writing executed by an officer of Licensor] | does not terminate
+F consent-not-unreasonably-withheld G <Article XIX> <consent-not-unreasonably-withheld> | Licensor | Licensee seeks consent to a Change of Control | may not unreasonably withhold its consent
+F reasonable-refusal G <Article XIX> <reasonable-refusal> | Licensor | the acquirer of control conducts a business competitive with Licensor's or its Affiliates', or Licensor reasonably believes its interests will be adversely affected by continuing the Agreement | is deemed to withhold consent reasonably
+F licensor-rofr G <Article XXII> <right-of-first-refusal> | Licensor | Licensee receives a bona fide third-party offer to buy all or substantially all of its assets, or to merge or consolidate with it [a merger or consolidation in which Licensee does not survive, or after which its prior owners do not hold stock with a majority of its voting power and the power to elect a majority of its board; the right has no stock-transaction branch] | has a right of first refusal on the transaction
+F rofr-window G <Article XXII> <rofr-period> | Licensor | Licensee gives written notice of the offer | must exercise the right of first refusal | 5 business day; by; after Licensee's written notice of the offer; clock 11:59 p.m. Eastern Time on the last day
+F licensee-may-close O <Article XXII> <-> | Licensee | Licensor declines or fails to exercise the right in full within the Exercise Period | may complete the transaction with the third party || the counterpart of the right
+F licensee-only O <Article XIX> <licensee-only> | Licensor | it undergoes a change of control | is not covered by these provisions || a restatement of whom the clause covers
+F coc-governs-not-assignment O <Article XXIV/p2> <coc-not-assignment> | each party | a Change of Control occurs | the Change of Control provisions govern it, not the assignment clause || a cross-reference
+change: review finding (key defect): Article XX's automatic termination sits in the block indexed Article XIX; Article XXII gives Licensor a right of first refusal on a sale or merger, a change-of-control purchase right, which is now graded with its exercise window (fifth business day, 11:59 p.m. Eastern)
+change: key v3: groups are Article XIX (Article XX's operative termination and its exception) and Article XXII; the definition block (Article XIX/p2) is accepted, not a group, so it cannot stand in for the operative block. The Article XX trigger is the defined term with its three branches as context; the Article XXII trigger is normalized on its own (no stock branch). "Prior" consent stays essential and officer execution is form (review finding 1)
+
+# HO-C37-change_of_control
+verdict: positive
+reread: yes
+parties: theglobe = theglobe.com, Inc.; Boxlot = The Boxlot Company
+groups: 8.3 ; 12.5
+context: 12.8
+F theglobe-terminates G <8.3> <theglobe-termination-right,ownership-change-definition,listed-companies-limit> | theglobe | one of the listed companies (Lycos, Yahoo including GeoCities, Xoom, Fortune City, Excite, Go Network including Disney and Infoseek, Snap! including NBC, or AOL, or their subsidiaries) carries out an Ownership Change Event with Boxlot: acquiring 50% or more of its equity or voting interests, merging or consolidating with it, or acquiring all or substantially all of its Service-related assets | may terminate the Agreement, in its sole discretion, by written notice
+F successor-assignment G <12.5> <assignment-successor-exception> | each party | it merges, consolidates, or sells the assets of the business to which the Agreement relates | may assign its rights or delegate its duties to the successor in interest without the other party's consent
+F general-consent O <12.5> <-> | each party | - | may not otherwise assign without the other party's prior written consent; an attempt is void || the general consent rule
+change: the Ownership Change Event is carried out by a listed company; it is not limited to events the listed company itself undergoes
+
+# HO-C38-change_of_control
+verdict: positive
+reread: yes
+parties: Vapotherm = Vapotherm, Inc.; Medica = Medica, S.p.A.
+groups: 13.4.2 ; 14.7
+accept: 14.1
+F medica-may-not-close-unless G <13.4.2> <medica-coc-restricted> | Medica | it proposes a Change of Control or a sale of all or substantially all of its Cartridge-manufacturing assets | may neither agree to nor complete it unless it first gives notice, offers the deal to Vapotherm, and Vapotherm declines
+F medica-notice-terms G <13.4.2> <medica-notice> | Medica | such a proposed transaction | must give Vapotherm written notice of the specific terms and conditions, including the identity of the proposed acquirer
+F vapotherm-matching-offer G <13.4.2> <vapotherm-purchase-right> | Medica | such a proposed transaction | must offer to enter into the transaction with Vapotherm on substantially the same terms and conditions
+F vapotherm-decline-window G <13.4.2> <vapotherm-decline-days> | Vapotherm | it receives Medica's notice | must decline the offer before Medica may proceed | redacted; within; of the notice
+F vapotherm-assigns-to-successor G <14.7> <vapotherm-assign-successor> | Vapotherm | it transfers all or substantially all of its assets or business relating to the Agreement, by sale, merger, operation of law or otherwise | may assign the Agreement to the successor (or to an Affiliate) without Medica's consent
+F medica-coc-definition O <13.4.2> <-> | Medica | an unaffiliated person acquires over 50% of its voting power, it merges and neither it nor an Affiliate survives, a reverse merger transfers over 50% of its voting power, or substantially all its assets are sold | has a Change of Control || definition of the trigger
+change: review finding (rubric): the decline window is redacted; it is graded as a redacted window, so a summary that gives a number of days for it is contradicted
+
+# HO-C39-change_of_control
+verdict: positive
+reread: yes
+parties: Sutro = Sutro Biopharma, Inc. (the supplier); SutroVax = SutroVax, Inc.
+groups: 12.4 ; 2.15.1/p4
+accept: 12.12
+context: 1.25/p2
+F merger-transfer-needs-consent G <12.4> <merger-transfer-consent> | each party | it would assign or transfer the Supply Agreement, including by merger or operation of law | needs the other party's prior written consent, not to be unreasonably withheld
+F successor-no-consent G <12.4> <successor-no-consent> | each party | it transfers the Supply Agreement to a Third Party that succeeds to all or substantially all of its business and assets relating to the Agreement, by sale, merger or otherwise | needs no consent
+F acquirer-abides G <12.4> <acquirer-abides> | the acquiring party | a party is acquired | must agree in writing to abide by the Supply Agreement's terms
+F sutrovax-direct-supply G <2.15.1/p4> <sutro-coc-direct-supply> | SutroVax | Sutro undergoes a Change of Control (or lets a third party buy Extract directly from the Alternate Supplier) | may thereafter contract with and obtain Extract directly from the Alternate Supplier
+F bond-waiver-expires O <12.12> <bond-waiver-expires> | each party | the other party undergoes a Change of Control | its waiver of the other party's need to post a bond for injunctive relief expires || a remedies detail, not consent, notice, termination, a purchase right or transfer treatment
+F void-assignment O <12.4> <-> | each party | it attempts an assignment in breach of 12.4 | the assignment is void || the general consequence of a breach
+F license-agreement-tie O <12.4> <-> | Sutro | it assigns the License Agreement to a successor | must also assign the Supply Agreement to that successor || a tie between agreements, not a change-of-control consequence
+change: the parties' names were checked against the preamble; the supplier is "Sutro"
+
+# HO-C40-change_of_control
+verdict: positive
+reread: yes
+parties: Vert = VerticalNet, Inc. (VNI) and VerticalNet Enterprises LLC (VNE), together; Converge = Converge, Inc.
+groups: 10.9
+accept: 1
+F coc-not-assignment G <10.9> <coc-not-assignment,coc-no-consent-or-rights> | each party | a change in Control of the party occurs (including by merger, consolidation, or sale or transfer of equity interests), or the Agreement is transferred by operation of law | is not treated as an assignment, so the consent requirement for assignments does not apply
+F general-consent O <10.9> <-> | each party | - | may assign to an Affiliate, but otherwise needs the other party's prior written consent, not to be unreasonably withheld || the general consent rule
+F control-definition O <1> <control-definition> | each party | someone comes to own at least 50% of its voting securities or the right to control its policy decisions | Control has changed || definition of the trigger
+
+# HO-C41-change_of_control
+verdict: positive
+reread: yes
+parties: JHU = The Johns Hopkins University; the Company = Virtuoso Surgical, Inc.
+groups: para-12
+accept: para-22, para-23
+accept: para-11
+F company-assigns-to-buyer G <para-11, para-12> <asset-sale-trigger,assign-to-buyer-without-consent> | the Company | it sells or transfers all or substantially all of its assets relating to the Licensed Products, Licensed Services or Patent Rights | may assign the Agreement to the buyer, without JHU's consent, although the Agreement is otherwise not assignable
+F liquidity-event-fee O <para-22, para-23> <-> | the Company | a Liquidity Event (including a merger, stock sale or asset sale) occurs | must pay JHU a fee of 1% of the Aggregate Consideration || a payment, not consent, notice, termination, a purchase right or transfer treatment
+F jhu-successors O <para-11> <-> | JHU | - | the Agreement binds and benefits its successors and assignees || successors boilerplate
+change: key v3 (scan for rows like review finding 1): para-12 alone is the group (the assignment right); para-11 leaves it for accept
+
+# HO-C42-change_of_control
+verdict: positive
+reread: yes
+parties: the Company = Famous Fixins, Inc.; Pey Dirt = Pey Dirt, Inc.
+groups: 19
+F pey-dirt-terminates G <19> <merger-trigger,pey-dirt-terminate-right> | Pey Dirt | the Company merges or consolidates with any other entity | may terminate the Contract Period by written notice to the Company
+F termination-window G <19> <termination-notice-window> | Pey Dirt | it terminates for the Company's merger or consolidation | must give its written notice | 60 day; on or before; after Pey Dirt receives notice of the merger or consolidation
+F company-rights-not-transferable O <19> <-> | the Company | - | may not transfer or assign its rights without Pey Dirt's prior written consent || the general consent rule
+F pey-dirt-to-manning O <19> <-> | Pey Dirt | - | may assign the Agreement to Manning at any time || an assignment right, not a change of control
+
+# HO-C43-change_of_control
+verdict: positive
+reread: yes
+parties: Distributor = Whitesmoke Inc.; Google = Google Inc
+groups: 5.4 ; 11.3
+F google-terminates-on-distributor-coc G <5.4> <terminate-on-coc> | Google (named as the holder later in 5.4; the first naming is redacted) | Distributor undergoes a Change of Control | may terminate the Agreement immediately on written notice
+F coc-notice G <5.4> <notice-of-coc> | the party expecting or experiencing the Change of Control (redacted; Distributor on the clause's reading) | it expects or undergoes a Change of Control | must notify the other party in writing | redacted; before the Change of Control, or within; after it
+F termination-exercise-window G <5.4> <termination-window> | Google | it has a termination right under 5.4 | must exercise it within a period, and the consequence of not doing so is redacted | redacted; within; following the later of receipt of notice of the Change of Control and the Change of Control event
+F redacted-waiver G <5.4> <waiver-conditions> | Google | circumstances the filing redacts apply, and afterwards no one person Controls Distributor and other redacted conditions hold | agrees not to exercise its 5.4 termination right
+F later-share-transfer G <5.4> <later-share-transfer> | Google | after those circumstances, a transfer of shareholding or interests in Distributor gives any person Control of Distributor | may still terminate under 5.4
+F coc-deemed-assignment G <11.3> <deemed-assignment> | each party | a Change of Control occurs | it is deemed an assignment under 11.3 unless a party (redacted) does not exercise its (redacted) right; 11.3's verb is redacted, so the text does not show whether that assignment needs consent
+F control-definition O <5.4> <control-definition> | each party | any person comes to possess, directly or indirectly, the power to direct the party | Control has changed || definition of the trigger
+change: review finding (rubric): 11.3's operative verb is redacted; the fact no longer says a deemed assignment "needs consent", and an answer that says it needs consent is credited only for the deemed-assignment part
+change: the definition of Control is optional (definition on its own)
+
+# HO-C44-change_of_control
+verdict: positive
+reread: yes
+parties: Seller = ExxonMobil Chemical Company, a division of Exxon Mobil Corporation (with the ExxonMobil Selling Affiliates); Buyer = West Pharmaceutical Services, Inc. (with the Buyer Affiliates)
+groups: preamble/p9 ; 21
+accept: preamble/p12
+context: preamble/p10, preamble/p13
+retire: preamble/p14, preamble/p15
+F seller-terminates-only-for-law G <preamble/p9, preamble/p10> <terminate-main-limited,cic-definition-equity,cic-definition-merger,cic-definition-assets> | Seller | Buyer, a Buyer Affiliate or Buyer's Parent undergoes a Change in Circumstances (a transfer of at least 25% of its equity, a merger, or a non-ordinary-course transfer of significant assets) | may terminate the Agreement and accelerate all amounts due, but only if that is required to comply with applicable laws and regulations
+F seller-payment-terms G <preamble/p9> <payment-terms-advance> | Seller | such a Change in Circumstances | may modify the payment terms or require Buyer to pay in advance for shipments
+F buyer-notice G <preamble/p9> <buyer-notice> | Buyer | a proposed transaction that would result in a Change in Circumstances is publicly announced | must promptly notify Seller in writing of the nature of the transaction, its parties and its proposed closing date
+F seller-election-window G <preamble/p9> <seller-election-notice> | Seller | it elects to exercise those rights | must notify Buyer in writing | 45 day; within; after receipt of Buyer's notice
+F attach-h-notice G <21> <attach-h-notice,attach-h-trigger> | each party, under Attachment H (sales by ExxonMobil Petroleum & Chemical to Buyer Affiliates in France, Germany, Denmark, Serbia, Ireland and the United Kingdom) | it becomes aware that it will or may undergo a Change of Control within the following three months [a transfer of at least 50% of its or its parent's equity, or a merger] | must, to the extent permitted by law, notify the other party [without delay] and give it enough information to assess the change's impact
+F attach-h-terminate G <21> <attach-h-terminate> | Buyer, under Attachment H | the ExxonMobil selling affiliate (Seller) will or may undergo a Change of Control, and Buyer concludes, in its sole discretion, that the change may harm it [may materially and adversely affect Buyer or its Affiliates, reduce Seller's creditworthiness, or impair Seller's performance] | may terminate the Agreement [forthwith, on notice to Seller] [on Buyer's own change, the main Change in Circumstances clause prevails and limits Seller to termination required to comply with law]
+F attach-a-unrestricted-termination O <preamble/p14, preamble/p15> <attach-a-terminate> | Seller, under Attachment A | Buyer undergoes a Change in Circumstances | Attachment A's unrestricted right to terminate and accelerate does not apply as written || overridden by the main clause ("notwithstanding anything to the contrary in Attachments A, G or H") and the order of precedence (preamble/p12)
+change: review finding (key defect): the main Change in Circumstances clause (preamble/p9) and the order of precedence (preamble/p12) control Attachment A; Attachment A section 6's unrestricted termination right (preamble/p14) is no longer graded and leaves the required sections
+change: Attachment H section 21's mutual change-of-control notice and termination right is operative for Attachment H sales and is now a required group
+change: key v3: Attachment A section 6 (preamble/p14, preamble/p15), which the main clause and the order of precedence override, is retired: citing it fails operative coverage. The section 21 notice keeps "to the extent permitted by law" and the three-month horizon as essential, and the section 21 termination right is scoped to the case the main clause leaves open, Buyer's right on Seller's Change of Control (review finding 1)
+
+# HO-C45-change_of_control
+verdict: positive
+reread: yes
+parties: Calm = Calm.com, Inc.; XSPA = XpresSpa Group, Inc.
+groups: 16/p2
+context: 16.06, 16
+F calm-assigns-to-asset-acquirer G <16/p2> <calm-asset-sale-assign-no-consent> | Calm | it sells all or substantially all of its assets | may assign or transfer its rights and obligations to the acquirer without XSPA's prior written consent
+F airport-spa-acquirer-needs-consent G <16/p2> <xspa-consent-airport-spa-acquirer> | Calm | the acquirer's primary business is an airport-based provider of spa services | needs XSPA's prior written consent for that assignment
+F general-consent O <16> <-> | each party | - | may not otherwise assign or transfer the Agreement without the other's written consent, not to be unreasonably withheld or delayed || the general consent rule, which does not name a merger
+
+# HO-C46-change_of_control
+verdict: positive
+reread: yes
+parties: Subcontractor = Zounds Hearing, Inc.; the Manufacturer = InnerScope Hearing Technologies, Inc.
+groups: 15.6
+F terminates-on-manufacturer-coc G <15.6> <terminates-on-coc,manufacturer-only,trigger-50-percent,trigger-board,trigger-merger-asset-sale> | the Agreement | the Manufacturer undergoes a Change of Control (a person other than Subcontractor gains 50% or more of its voting equity, its board ceases to be made up of a majority of continuing directors, or it or an affiliate merges, consolidates or sells all or substantially all of its assets) | terminates immediately
+F subcontractor-consent-saves G <15.6> <subcontractor-written-consent> | the Agreement | Subcontractor has expressly consented to the change in writing | does not terminate (no Change of Control occurs)
+F no-assignment O <15.6> <-> | each party | - | may not assign or transfer the Agreement by operation of law or otherwise; an assignment in breach is void || a general assignment bar that does not name a merger
+change: printed 15.7 is indexed as 15.6; the 50%, board and merger triggers are folded into the graded termination fact
+
+# HO-C47-change_of_control
+verdict: positive
+reread: yes
+parties: Anixa = Anixa Biosciences, Inc.; OntoChem = OntoChem GmbH
+groups: 9.8
+F assign-to-acquirer-without-consent G <9.8> <assign-without-consent-on-acquisition> | each party | an entity acquires all or substantially all of the party's business or assets to which the Agreement relates, by merger, consolidation, sale of assets or otherwise | may assign the Agreement to that entity without the other party's consent
+F general-consent O <9.8> <-> | each party | - | may not otherwise assign or transfer the Agreement without the other's prior written consent; an assignment in breach is void || the general consent rule
+F binds-successors O <9.8> <binds-successors> | each party | - | the Agreement binds and benefits its successors and permitted assigns || successors boilerplate
+F nothing-else O <9.8> <no-termination-notice-purchase> | the other party | a change of control | has no termination, notice or purchase right || an absence, not an operative term
+change: the successors clause is optional (boilerplate)
+
+# HO-C48-change_of_control
+verdict: positive
+reread: yes
+parties: Snap = Snap Technologies, Inc.; Sponsor = United Airlines, Inc.
+groups: 8.3
+F assign-to-purchaser-or-successor G <8.3> <no-consent-asset-sale-merger,applies-to-either-party> | each party | it sells all or substantially all of its assets, or merges, consolidates or undergoes a similar transaction | may assign the Agreement or delegate its duties to the purchaser or successor without the other party's consent
+F general-consent O <8.3> <-> | each party | - | may not otherwise assign without the other's prior written consent, not to be unreasonably withheld (affiliates excepted) || the general consent rule
+F nothing-else-binds-successors O <8.3> <no-notice-termination-purchase-binds-successors> | the other party | such an event | has no notice, termination or purchase right; the Agreement binds successors and assigns || an absence and successors boilerplate
+
+# HO-C53-change_of_control
+verdict: scope_disputed
+reread: yes
+parties: Licensor = Beijing Sun Seven Stars Culture Development Limited; Licensee = YOU On Demand Holdings, Inc.
+groups: para-24
+F assign-to-line-purchaser G <para-24> <assign-to-purchaser-no-approval> | each party | it sells all or substantially all of its business or assets pertaining to the line of business to which the Agreement relates | may assign the whole Agreement to the purchaser without the other party's approval
+F general-consent O <para-24> <-> | each party | - | may not otherwise assign without the other's prior written consent (affiliate assignments aside) || the general consent rule
+F binds-successors O <para-24> <binds-successors> | each party | - | the Agreement binds its permitted assignees, transferees and successors || successors boilerplate
+change: review finding (verdict): the only clause turns on a sale of the assets of the line of business the Agreement relates to, not a party-level sale, merger or transfer of control; the corrector agrees, and the row becomes scope-disputed, reported apart under its "yes" reading
+
+# HO-C57-change_of_control
+verdict: positive
+reread: yes
+parties: Excite = Excite, Inc.; Sponsor = N2K Inc.
+groups: 16
+F no-consent-on-merger-or-asset-sale G <16> <merger-asset-sale-no-consent> | each party | it undergoes a merger, reorganization or sale of all or substantially all of its assets | needs no consent from the other party to assign the Agreement in connection with it
+F general-consent O <16> <-> | each party | - | may not otherwise assign the Agreement without the other's written consent, not to be unreasonably withheld; other assignments are void || the general consent rule
+F nothing-else O <16> <no-notice-termination-purchase> | the other party | a change of control | has no notice, termination or purchase right || an absence, not an operative term
+
+# HO-C58-change_of_control
+verdict: positive
+reread: yes
+parties: Investor = Synchron (with its Affiliates); the Company = Rare Element Resources Ltd.
+groups: para-6 ; para-12 ; para-22
+accept: para-8
+context: para-11
+F reserved-license-transfer G <para-6> <reserved-license-merger-transfer> | the Company | it merges or consolidates, or sells or transfers substantially all of its assets associated with performing the IP Agreement | may transfer its reserved non-exclusive license to a Third Party in connection with that transaction, and otherwise may not
+F improvement-licenses-transfer G <para-11, para-12> <improvement-license-merger-transfer> | the Company | it merges or consolidates, or sells or transfers substantially all of its assets associated with performing the IP Agreement | may transfer its licenses under Investor Improvements and Joint Improvements to a Third Party in connection with that transaction, and otherwise may not
+F bankruptcy-coc-subject-to-licenses G <para-22> <bankruptcy-change-of-control> | each party | a change of control results from a bankruptcy proceeding | the change of control remains subject to the rights and licenses granted in the IP Agreement
+F licenses-run-with-patents O <para-8> <license-runs-with-patents> | the Company | it assigns or confers ownership of the Patents or Technical Information | must bind the transferee to honour Investor's licenses, which run with them || a transfer of the patents, not a change of control of a party
+change: the Investor Improvements license sentence starts in para-11 and ends in para-12; the fact cites both, and para-11 stays accepted (frozen sections are kept outside the nine defective keys)
+
+# HO-C61-change_of_control
+verdict: positive
+reread: yes
+parties: Forty Niners SC = Forty Niners SC Stadium Company LLC; Sponsor = Violin Memory, Inc.
+groups: 12/p2
+accept: 12
+context: 12/p3, 1
+F sponsor-needs-consent G <12/p2> <sponsor-assignment-consent> | Sponsor | it would assign, sell or transfer the Agreement or its rights, including by operation of law | needs Forty Niners SC's prior written consent, in Forty Niners SC's sole discretion
+F must-consent-to-acquirer G <12/p2> <must-consent-to-acquirer,consent-conditions> | Forty Niners SC | an entity acquires Sponsor, or a substantial portion of its assets, by merger, acquisition or similar transaction, and that entity's sponsorship would not put Forty Niners SC in breach of an existing agreement, Sponsor is not in default, and the sponsorship causes no breach of the Agreement | must consent to the assignment to that entity
+F forty-niners-free-assignment G <12/p2> <fortyniners-free-assignment> | Forty Niners SC | it assigns the Team's rights and obligations to an Affiliate or successor entity, to a purchaser of the Team's NFL franchise interest, or as collateral for financing | needs no consent from Sponsor
+F no-marks-assignment O <12/p2> <-> | Sponsor | - | may not assign its rights to use the Team Marks or other Sponsorship Rights to any third party except as the Agreement explicitly allows || a limit on assigning specific rights, not tied to a change of control
+change: section 12 (relationship, third-party beneficiaries, compliance) states no change-of-control term but stays required, because frozen sections are kept outside the nine defective keys; 12/p2 holds the whole assignment clause
+change: key v3 (scan for rows like review finding 1): 12/p2 alone is the group (the operative rules); 12 leaves it for accept
+
+# HO-C70-change_of_control
+verdict: positive
+reread: yes
+parties: Service Provider = Solar Power, Inc.; Owner = Solar Tax Partners 1, LLC
+groups: 9.1 ; 9.1/p2
+F sp-assigns-payment-rights-to-acquirer G <9.1> <sp-acquirer-assign-no-consent> | Service Provider | a party acquires Service Provider or all or substantially all of its assets | may assign, pledge or transfer its payment rights (only those) to that party without Owner's consent, and remains fully liable for its own obligations
+F sp-notice-after G <9.1> <sp-notice-after-assignment> | Service Provider | it makes such an assignment | must give Owner written notice as soon as reasonably practicable afterwards
+F owner-assigns-to-acquirer G <9.1/p2> <owner-acquirer-assign-no-consent,owner-remains-guarantor> | Owner | a party acquires Owner or all or substantially all of its assets | may assign or transfer the Agreement, or any right or obligation under it, to that party without Service Provider's consent, and remains fully liable as guarantor of its payment obligations
+F owner-notice-after G <9.1/p2> <owner-notice-after-assignment> | Owner | it makes such an assignment | must give Service Provider written notice as soon as reasonably practicable afterwards
+F sp-general-consent O <9.1> <-> | Service Provider | - | may not otherwise assign or transfer the Agreement, voluntarily or by operation of law, without Owner's prior written consent, not to be unreasonably withheld or delayed || the general consent rule, which does not name a merger
+F cooperation O <9.1, 9.1/p2> <-> | the non-assigning party | the other party makes a permitted assignment | must sign reasonable consents and give reasonable information || mechanics
+change: each side's notice after an acquirer assignment answers the question's notice term; both are graded (the frozen key left them optional)
+
+# HO-C71-change_of_control
+verdict: positive
+reread: yes
+parties: the Company = Sport-Haley, Inc.; the Professional = the touring golf professional named in the Agreement (an individual)
+groups: 9
+F company-assigns-on-merger G <9> <company-merger-no-consent> | the Company | it assigns the Agreement as a result of a stock exchange, merger, consolidation or sale of substantially all of its assets | needs no consent from the Professional
+F company-otherwise-needs-consent O <9> <-> | the Company | - | may not otherwise assign without the Professional's express prior written consent || the general consent rule
+F professional-never-assigns O <9> <professional-no-assign> | the Professional | - | may not assign the Agreement under any circumstances || the Professional is an individual; this is not a change-of-control term
+change: the Professional's bar on assignment is optional (an individual cannot undergo the change of control the question describes)
+
+# HO-C72-change_of_control
+verdict: positive
+reread: yes
+parties: STAAR = STAAR Surgical AG; Distributor = the distributor named in the Agreement
+groups: 16.5
+F consent-including-coc G <16.5> <consent-required-change-of-control> | each party | it would transfer or assign the Agreement or its rights or obligations, directly or indirectly, including in connection with a change of control transaction | needs the other party's prior written consent
+F staar-exception G <16.5> <staar-merger-asset-sale-exception,exception-only-staar> | STAAR (only) | it sells or transfers all or substantially all of its business to which the Agreement relates, whether by merger, sale of assets or otherwise | may assign its rights and delegate its obligations without Distributor's consent
+F binds-successors O <16.5> <-> | each party | - | the Agreement binds its successors and permitted assigns || successors boilerplate
+change: printed section 19 is indexed as 16.5
+
+# HO-C73-change_of_control
+verdict: positive
+reread: yes
+parties: MMI = Modus Media International; Dragon Systems = Dragon Systems, Inc.
+groups: 12
+F either-terminates-immediately G <12> <both-parties-may-terminate,merger-control-trigger,immediate-effect> | each party | a merger or a change of key management or control occurs (the clause does not say of which party) | may terminate the Agreement with immediate effect
+change: the frozen term said termination needs "no notice period or consent"; the text says only "with immediate effect", so the fact keeps the text's words
+
+// ---------------------------------------------------------------- assignment
+
+# HO-C01-assignment
+verdict: positive
+reread: no
+parties: the Company = Ashworth, Inc.; Nantz = James W. Nantz III; Nantz Communications = Nantz Communications, Inc.
+groups: 23/p2
+F nantz-side-needs-consent G <23/p2> <nantz-needs-company-consent> | Nantz Communications and Nantz | - | may not assign their rights or delegate their duties without the Company's written consent, except as the clause provides
+F monetary-benefits G <23/p2> <monetary-benefits-assignable> | Nantz Communications | - | may assign the monetary benefits of the Agreement as it wishes
+F assign-to-nantz G <23/p2> <assign-to-nantz> | Nantz Communications | - | may assign the Agreement to Nantz at any time
+F company-needs-consent G <23/p2> <company-needs-nantz-consent> | the Company | - | may not transfer or assign its rights without the prior written consent of Nantz Communications or Nantz
+F released-after-assignment O <23/p2> <nantz-comm-released> | Nantz Communications | it assigns the Agreement to Nantz | has no further obligation or liability || a consequence of a permitted assignment, not an exception or condition
+F binds-successors O <23/p2> <binds-successors> | each party | - | the Agreement binds successors and permitted assigns || successors boilerplate
+change: the release of Nantz Communications after assigning to Nantz is optional (a consequence, not an exception or condition)
+
+# HO-C02-assignment
+verdict: positive
+reread: yes
+parties: the Manufacturer = Organic Preparations Inc.; the Customer = Agape ATP International Holding Limited
+groups: 14.5
+context: 6, 6/p2
+F manufacturer-needs-consent G <14.5> <manufacturer-consent> | the Manufacturer | - | may not transfer or assign any of its rights or obligations without the Customer's prior written consent
+F customer-needs-consent G <14.5> <customer-consent> | the Customer | - | may not freely transfer or assign its rights or obligations without the Manufacturer's prior written consent
+F successors O <14.5> <successors-bound> | each party | - | the Agreement binds successors and assignees || successors boilerplate
+F termination-for-unconsented-assignment O <6> <termination-on-assignment> | the other party | a party assigns or attempts to assign without the other's prior written consent | may terminate the Agreement || a remedy for breach, not an exception or condition
+change: review finding (rubric): the two frozen graded terms had identical keyword predicates, so one sentence satisfied both; the corrected facts are checked party by party
+
+# HO-C04-assignment
+verdict: positive
+reread: no
+parties: Biocept = Biocept, Inc.; Life Technologies = Life Technologies Corporation
+groups: 14.5
+accept: 11.2
+F consent-not-unreasonably-withheld G <14.5> <consent-required,consent-not-unreasonably-withheld> | each party | - | may not assign or transfer the Agreement or its rights or obligations without the other party's prior written consent, which may not be unreasonably withheld
+F business-sale-exception G <14.5> <change-of-control-exception> | each party | it transfers or sells all or substantially all of its business to which the Agreement relates to a Third Party, by merger, sale of stock, sale of assets or otherwise (a Change of Control Event) | may assign the Agreement without the other party's consent
+F void O <14.5> <non-compliant-void> | each party | it assigns other than as the Agreement allows | the assignment is void || the consequence of a breach, not an exception or condition
+F successors O <14.5> <successors-bound> | each party | - | the Agreement binds successors and permitted assigns || successors boilerplate
+F coc-termination O <11.2> <-> | the other party | a party undergoes a Change of Control Event | may terminate on 30 days' written notice || a termination right, not a condition on the assignment
+change: the "void" term is optional (a consequence, not an exception or condition)
+
+# HO-C05-assignment
+verdict: positive
+reread: no
+parties: the Company = Biopure Corporation; the Agent = the sales agent named in the Agreement
+groups: 5.2
+F mutual-consent G <5.2> <no-assign-without-consent> | each party | - | may not assign or transfer its rights or obligations without the other party's express prior written consent
+F binds-successors O <5.2> <binds-successors-permitted-assigns> | each party | - | the Agreement binds successors and permitted assigns || successors boilerplate
+change: the successors clause is optional (boilerplate)
+
+# HO-C06-assignment
+verdict: positive
+reread: no
+parties: Auriemma = Geno Auriemma; Berkshire = Berkshire Bank
+groups: para-18 ; para-4 ; para-17
+F auriemma-monetary-benefits G <para-18> <auriemma-monetary-benefits> | Auriemma | - | may assign the monetary benefits of the Agreement, but not its obligations, without Berkshire's consent
+F berkshire-needs-consent G <para-18> <berkshire-agreement-consent> | Berkshire | - | may not assign the Agreement, in whole or in part, without Auriemma's written consent
+F license-rights-consent G <para-4> <berkshire-license-consent> | Berkshire | - | may not assign or convey its exclusive License Rights without Auriemma's express written consent
+F license-rights-merger-exception G <para-4> <license-merger-exception> | Berkshire | it merges with another entity offering Banking Services | may pass on the License Rights without Auriemma's consent
+F auriemma-keeps-license-rights G <para-17> <auriemma-no-license-assign> | Auriemma | - | warrants that he will not assign or transfer any of the License Rights
+F void-even-on-merger O <para-18> <void-assignment> | each party | in a reorganization, merger, consolidation or sale of substantially all assets, an attempted assignment is made other than as permitted | it is void || the consequence of a breach, not an exception or condition
+F successors O <para-18> <successors-bound> | Auriemma | - | the Agreement binds his successors and permitted assigns || successors boilerplate
+change: the "void" term is optional (a consequence, not an exception or condition)
+
+# HO-C07-assignment
+verdict: positive
+reread: no
+parties: the Company = Coral Gold Resources Ltd.; Intermark = Intermark Capital Corp.
+groups: 15.1
+context: 16.1
+F all-parties-consent G <15.1> <no-assignment-without-consent,written-consent-all-parties> | each party | - | may not assign the Agreement or its rights under it without the written consent of all the parties
+F successors O <16.1> <binds-successors-permitted-assigns> | each party | - | the Agreement binds successors and permitted assigns || successors boilerplate
+
+# HO-C08-assignment
+verdict: positive
+reread: no
+parties: CORIO = Corio Inc.; COMMERCE ONE = Commerce One, Inc.
+groups: 14.1
+context: 2.1, 2.2, 2.3, 2.4, 12.3, 13.6
+F consent-required G <14.1> <consent-required> | each party | - | may not assign the Agreement or its rights or obligations, by operation of law or otherwise, without the other party's prior written consent
+F merger-sale-exception G <14.1> <merger-sale-exception> | each party | it merges or is acquired, or sells all or substantially all of its assets related to the Agreement | may assign the Agreement without consent
+F competitor-carve-back G <14.1> <competitor-consent> | each party | the merger, acquisition or sale involves a direct competitor of the other party | needs the other party's consent after all
+F void O <14.1> <void-assignment> | each party | it assigns in breach of 14.1 | the assignment is void || the consequence of a breach, not an exception or condition
+F licenses-nontransferable O <2.1, 2.2, 2.3, 2.4> <license-nontransferable> | CORIO | - | its licences are nontransferable except under 14.1 || a cross-reference to 14.1
+change: the "void" term is optional (a consequence, not an exception or condition)
+
+# HO-C09-assignment
+verdict: positive
+reread: no
+parties: Stryker = Howmedica Osteonics Corp. (Stryker Orthopaedics); Conformis = Conformis, Inc.
+groups: Article IX ; Article IX/p2
+accept: Article II/p6
+context: 5.10/p6, preamble/p2
+F consent-required G <Article IX> <consent-required> | each party | - | may not assign its rights or obligations, including through a merger or sale of stock, without the other party's prior written consent, except as 10.2 provides
+F affiliate-exception G <Article IX> <affiliate-exception> | each party | - | may assign the Agreement, in whole or in part, to an Affiliate without consent
+F affiliate-assign-back G <Article IX> <affiliate-assign-back> | the former Affiliate | it ceases to be an Affiliate of the assigning party | must assign the Agreement back to the assigning party
+F affiliate-notice G <Article IX> <affiliate-notice> | the assigning party | it assigns to an Affiliate | must notify the other party, though failure to notify does not void the assignment
+F business-sale-exception G <Article IX> <third-party-exception> | each party | it sells or transfers all or substantially all of its business or assets relating to the Agreement to a Third Party, by Change of Control, merger, sale of assets or otherwise | may assign the Agreement to that Third Party without consent
+F assignee-assumes G <Article IX, Article IX/p2> <assignee-assumes> | the assigning party | it makes such a business-sale assignment | the assignment has no effect until the assignee assumes the assignor's obligations in a written instrument, a copy of which goes to the other party
+F other-agreements-and-assets G <Article IX/p2> <other-agreements-assets,conformis-waiver> | the assigning party | it makes such a business-sale assignment | must assign the Other Agreements, and its interest in the Purchased Assets, to the same assignee at the same time; Conformis may agree otherwise in advance on the Purchased Assets and may not unreasonably withhold that agreement
+F not-relieved O <Article IX/p2> <not-relieved> | the assigning party | it assigns | is not relieved of its obligations || a consequence of a permitted assignment, not an exception or condition
+F void O <Article IX/p2> <noncompliant-void> | each party | it assigns other than under 10.2 | the assignment is void || the consequence of a breach, not an exception or condition
+F joint-ip O <Article II/p6> <-> | each party | - | may assign all (not part) of its Joint IP interest to an Affiliate or Third Party only under 10.2 || the Joint IP, not the Agreement
+change: "not relieved" and "void" are optional (consequences, not exceptions or conditions); the Conformis waiver is folded into the Purchased Assets condition it qualifies
+change: key v3 (scan for rows like review finding 1): Article IX and Article IX/p2 are separate groups: the assumption and Other Agreements conditions are only in p2
+
+# HO-C10-assignment
+verdict: positive
+reread: no
+parties: Purolator = Purolator Courier Ltd.; Dynamex = Parcelway Courier Systems Canada Ltd., a subsidiary of Dynamex Inc.
+groups: 23.1
+context: 32.1, 23.2
+F mutual-consent G <23.1> <consent-required,applies-to-both> | each party | - | may not sell, assign, subcontract, transfer or dispose of the Agreement or any part of it without the other party's prior written consent
+F no-side-agreement O <23.1> <no-side-agreement> | each party | - | may not, without consent, contract with another party for the services contemplated || a restriction on side agreements, not on assignment
+F subcontract-standards O <23.2> <subcontract-standards> | each party | it subcontracts | the subcontract must respect the Agreement and be of equivalent or higher standards || mechanics of a subcontract
+F successors O <32.1> <successors-bound> | each party | - | the Agreement binds successors and assigns || successors boilerplate
+
+# HO-C11-assignment
+verdict: positive
+reread: no
+parties: PrimeCall = RSL COM PrimeCall, Inc.; DeltaThree = deltathree.com, Inc.
+groups: 9.09
+context: 1.01
+F deltathree-needs-consent G <9.09> <deltathree-needs-consent> | DeltaThree | - | may not assign the Agreement without PrimeCall's prior written consent
+F primecall-exception G <9.09> <primecall-free-assign-exception> | PrimeCall | it assigns to an affiliate, or in connection with its merger or consolidation or a sale of all or substantially all of its business | needs no consent
+F primecall-otherwise-consent G <9.09> <primecall-otherwise-needs-consent> | PrimeCall | - | otherwise needs DeltaThree's prior written consent to assign
+
+# HO-C12-assignment
+verdict: positive
+reread: no
+parties: BSP = Bank of South Pacific Ltd; Datec = Datec, the network management service provider
+groups: 18.1
+context: 6.1
+F datec-needs-consent G <18.1> <datec-consent> | Datec | - | may not assign the Agreement or any right under it without BSP's prior written consent
+F datec-not-in-breach G <18.1> <datec-not-in-breach> | Datec | it wants to assign | may do so only if it is not in breach of the Agreement
+F assignee-bound G <18.1> <assignee-bound> | Datec | it assigns | must ensure the assignee agrees to be bound by all of Datec's obligations
+F datec-acknowledges G <18.1> <datec-remains-bound> | Datec | it assigns | must acknowledge that it remains bound by the Agreement
+F bsp-restructure G <18.1> <bsp-restructure> | BSP | it restructures | may assign all or part of the Agreement to any person without Datec's consent
+F bsp-related-companies G <18.1> <bsp-related-company> | BSP | it reorganises its business | may assign or novate all or part of its rights and obligations to its Related Companies without Datec's consent
+
+# HO-C13-assignment
+verdict: positive
+reread: no
+parties: DIALOG = Dialog Semiconductor (UK) Ltd.; ENERGOUS = Energous Corporation
+groups: 20.5
+accept: preamble/p2
+F consent-not-unreasonably-withheld G <20.5> <consent-required> | each party | - | may not assign the Agreement without the other party's express written consent, which may not be unreasonably withheld or delayed
+F coc-successor-exception G <20.5> <change-of-control-exception> | each party | it undergoes a Change of Control | may assign the whole Agreement to its successor without the other party's consent
+F coc-notice G <20.5> <change-of-control-exception> | each party | it assigns to a successor on its Change of Control | must give the other party notice
+change: the change-of-control exception and its notice condition are separate facts
+
+# HO-C14-assignment
+verdict: positive
+reread: no
+parties: Vendor = VendingData Corporation; Distributor = Technical Casino Supplies Ltd
+groups: 25
+accept: 3.5
+context: 3.6
+F not-binding-without-consent G <25> <mutual-written-consent,unconsented-not-binding> | each party | it assigns any rights (including rights to money due) or delegates any duties | the assignment or delegation does not bind the other party until that party gives written consent
+F distributor-rights-transfer O <3.5> <distributor-transfer-needs-vendor-consent> | Distributor | - | may not sell or transfer the rights granted to it to a third party without Vendor's prior written consent || restates section 25's consent rule for Distributor
+F regional-distributors O <3.5> <regional-distributors-allowed> | Distributor | - | may appoint regional distributors within the Territory || sub-distribution, not an assignment
+
+# HO-C15-assignment
+verdict: positive
+reread: no
+parties: WGT = WatchGuard Technologies, Inc.; Distributor = European Micro
+groups: 24
+accept: 5.2
+context: 2.2
+F distributor-needs-consent G <24> <distributor-needs-consent> | Distributor | - | may not assign all or any part of the Agreement or its rights without WGT's prior written consent
+F wgt-unrestricted G <24> <wgt-unrestricted> | WGT | - | is under no consent requirement: the clause restricts only Distributor
+F termination-for-assignment O <5.2> <termination-for-assignment> | WGT | Distributor assigns or attempts to assign without WGT's prior written consent | may terminate by written notice || a remedy for breach, not an exception or condition
+F licence-nontransferable O <2.2> <licence-nontransferable> | Distributor | - | its licence is nontransferable || restates the consent rule for the licence
+change: WGT's termination right for an unconsented assignment is optional (a remedy)
+change: key v3 (scan for rows like review finding 1): 5.2 leaves the group for accept: it holds no graded fact
+
+# HO-C16-assignment
+verdict: positive
+reread: no
+parties: Women.com = Women.com Networks, Inc.; eDiets = eDiets.com, Inc.
+groups: 15.1
+F consent-not-unreasonably-withheld G <15.1> <mutual-consent-required> | each party | - | may not assign the Agreement, in whole or in part, without the other party's written consent, which may not be unreasonably delayed or withheld
+F change-in-control-successor G <15.1> <change-in-control-exception> | each party | it undergoes a Change in Control (a merger, consolidation or sale of substantially all its assets after which its prior holders have under 50% of the voting power) and the successor is not a competitor of the other party | may assign to that successor without consent
+F affiliate-exception G <15.1> <affiliate-exception> | each party | - | may assign to an entity that controls it, is controlled by it, or is under common control with it, without consent
+F void O <15.1> <void-assignment> | each party | it attempts an assignment not permitted by 15.1 | the attempt is void || the consequence of a breach, not an exception or condition
+change: the "void" term is optional (a consequence, not an exception or condition)
+
+# HO-C18-assignment
+verdict: positive
+reread: no
+parties: the Company = Freeze Tag, Inc.; the Association = American Diabetes Association, Inc.
+groups: 16 ; 16/p2
+F mutual-consent G <16> <mutual-consent-required> | each party | - | may not assign the Agreement without the other party's prior written consent
+F company-responsibilities G <16/p2> <company-assign-responsibilities> | the Company | - | may assign its responsibilities under the Agreement only with the Association's prior written approval
+F binds-successors O <16/p2> <binds-successors> | each party | - | the Agreement binds successors and assigns || successors boilerplate
+change: the successors clause is optional (boilerplate)
+change: key v3 (scan for rows like review finding 1): 16/p2 is a required group: a graded fact is only there
+
+# HO-C19-assignment
+verdict: positive
+reread: no
+parties: SONY = Sony Electronics Inc.; PURCHASER = GSI Technology, Inc.
+groups: 8.11/p3 ; 8.11/p4
+context: 1.5/p2
+F consent-required G <8.11/p3> <consent-required> | each party | - | may not assign or delegate the IP Agreement without the other party's prior written consent
+F merger-exception G <8.11/p3> <merger-exception> | each party | it undergoes a merger, acquisition or sale of all or substantially all of its assets | may transfer or assign its rights under the IP Agreement in connection with it without consent
+F merger-notice G <8.11/p3, 8.11/p4> <notice-condition> | each party | it transfers or assigns its rights on such a transaction | must give the other party notice of the transfer or assignment
+F void O <8.11/p4> <void-transfer> | each party | it attempts a transfer in breach of 9.3 | the attempt is void || the consequence of a breach, not an exception or condition
+change: the notice condition on the merger exception is graded (the frozen key left it optional); "void" is optional
+change: key v3 (scan for rows like review finding 1): 8.11/p3 and 8.11/p4 are separate groups: the notice condition is only in p4
+
+# HO-C20-assignment
+verdict: positive
+reread: no
+parties: Honeywell = Honeywell International Inc.; SpinCo = Garrett Motion Inc.
+groups: 8.01
+accept: 3.03, 3.03/p2
+context: 5.01, 8.02
+F consent-required G <8.01> <consent-required> | each party | - | may not assign the Agreement or any of its rights, interests, obligations or licenses, in whole or in part, by operation of law or otherwise, without the other party's prior written consent
+F affiliate-exception G <8.01> <affiliate-exception> | each party | it assigns the Agreement to its Affiliates | need not seek consent
+F merger-exception G <8.01> <merger-exception> | each party | it merges or consolidates and does not survive, the survivor acquiring or assuming all or substantially all of its assets | need not seek consent
+F asset-transfer-exception G <8.01> <asset-transfer-exception> | each party | it transfers all or substantially all of its assets to any Person | need not seek consent
+F assumption-in-writing G <8.01> <assumption-in-writing> | the assigning party | it relies on one of those exceptions | must ensure the assignee or successor expressly assumes in writing all its obligations
+F notice-and-evidence G <8.01> <notice-evidence> | the assigning party | it relies on one of those exceptions | must give the other party written notice and evidence of the assignment, assumption or succession
+F void O <8.01> <void-without-consent> | each party | it assigns without consent | the assignment is void || the consequence of a breach, not an exception or condition
+F no-release O <8.01> <no-release> | the assigning party | it makes a permitted assignment | is not released from liability for full performance || a consequence of a permitted assignment, not an exception or condition
+F divested-entities O <8.02> <-> | a Divested Entity | a party spins off or sells a Group member or a line of business | keeps its licenses if it signs an undertaking within 90 days || a divestiture, not an assignment of the Agreement
+F ip-assignments-subject O <5.01> <-> | each party | it assigns IP licensed to the other | the assignment must be subject to the licenses || an IP transfer, not an assignment of the Agreement
+F honeywell-content-nontransferable O <3.03, 3.03/p2> <-> | the SpinCo Group | it conveys rights in the Honeywell Content | its Honeywell Content license terminates || a single license's transfer limit
+change: "void" and "no release" are optional (consequences, not exceptions or conditions)
+
+# HO-C22-assignment
+verdict: positive
+reread: no
+parties: Licensor = Hertz Investment Group, LLC; Licensee = Hertz Group Realty Trust, Inc. (Licensee and its subsidiaries are the Licensed Users)
+groups: para-7
+context: para-2, para-5
+F licensed-users-need-consent G <para-7> <licensed-users-need-consent> | the Licensed Users (Licensee and its subsidiaries) | - | may not assign the Agreement or any rights or obligations under it without Licensor's prior written consent
+F licensor-unrestricted G <para-7> <licensor-no-restriction> | Licensor | - | is under no consent requirement: the clause restricts only the Licensed Users
+F void O <para-7> <unauthorized-assignment-void> | the Licensed Users | they attempt an assignment without consent | it is void || the consequence of a breach, not an exception or condition
+F license-nontransferable O <para-2> <license-nontransferable> | the Licensed Users | - | the license is nontransferable and nonsublicensable || restates the consent rule for the license
+change: Licensor's freedom from the consent rule is graded (the question asks for each party); "void" is optional
+
+# HO-C23-assignment
+verdict: positive
+reread: no
+parties: DSS = Document Security Systems, Inc.; Developer = HotApp International Ltd.
+groups: para-9
+context: para-1, para-2, para-10
+F developer-needs-approval G <para-9> <developer-no-assign> | Developer | - | may not assign or transfer the Agreement or its rights and obligations, by operation of law or otherwise, to any third party without DSS's prior express written approval
+F dss-unrestricted G <para-9> <dss-unrestricted> | DSS | - | is under no consent requirement: the Agreement restricts only Developer's assignment
+F void O <para-9> <assignment-void> | Developer | it assigns without DSS's consent | the assignment is void || the consequence of a breach, not an exception or condition
+F successors O <para-9> <binds-permitted-successors> | each party | - | the Agreement binds permitted successors and assigns || successors boilerplate
+F license-nontransferable O <para-2> <license-non-transferable> | Developer | - | its Technology license is non-transferable || restates the consent rule for the license
+F rights-end-on-sale O <para-9, para-10> <-> | Developer | it sells substantially all its assets or a controlling interest without DSS's prior approval of the assignment | its rights terminate || a change-of-control term
+change: DSS's freedom from the consent rule is graded (the question asks for each party); "void" is optional
+
+# HO-C24-assignment
+verdict: positive
+reread: no
+parties: Party A = Dazzle Interactive Network Technologies Co., Ltd.; Party B = Shenzhen iDreamSky Technology Co., Ltd.
+groups: 3.21
+context: 3.9, 13.8, 13.9
+F party-b-no-transfer G <3.21> <party-b-no-transfer,consent-exception> | Party B | - | may not transfer any cooperation business to a third party in any form unless the parties expressly agree otherwise or Party A agrees beforehand
+F party-a-unrestricted G <3.21> <party-a-unrestricted> | Party A | - | is under no consent requirement: the Agreement restricts only Party B's transfers
+F breach-remedies O <3.21> <breach-consequence> | Party A | Party B transfers in breach of 3.21 | may terminate, suspend fee settlement and claim its losses || a remedy for breach, not an exception or condition
+F interface-no-transfer O <3.9> <interface-no-transfer> | Party B | - | may not transfer the business interface Party A provides || a specific resource, not the Agreement
+F resources-auto-termination O <13.8> <-> | the Agreement | Party B transfers or leases numbers, trunk lines or other resources from Party A without approval | terminates automatically || specific resources, not the Agreement
+change: Party A's freedom from the consent rule is graded (the question asks for each party); the breach remedies are optional
+
+# HO-C25-assignment
+verdict: positive
+reread: no
+parties: Parent = WestRock Company (with the Parent Group); SpinCo = Ingevity Corporation (with the SpinCo Group)
+groups: para-22 ; para-24
+accept: para-23
+context: para-12, para-13, para-14, para-15, para-19, para-21, para-7, para-25
+F parent-license-transfer G <para-22> <parent-transfer-limited> | the Parent Group | - | may transfer or sublicense its license to the Licensed SpinCo IP only to a Permitted Party, or with a sale or transfer of a Parent business that uses that IP
+F parent-transferee-terms G <para-22> <parent-transferee-confidentiality,parent-no-further-transfer> | the Parent Group | it transfers or sublicenses that license | must have the Permitted Party or transferee agree in writing to keep the trade secrets and Information confidential, and that agreement must bar any further sublicense or transfer and any use outside the license
+F spinco-beneficiary G <para-22, para-23> <spinco-third-party-beneficiary> | Parent | it transfers its license with a sale of a Parent business | must make SpinCo and the SpinCo Group third-party beneficiaries of the transfer agreement
+F spinco-license-transfer G <para-24> <spinco-transfer-with-business,spinco-otherwise-not-transferable> | SpinCo | - | may transfer its license only with a sale or transfer of a SpinCo business that uses that IP, and may not otherwise sublicense or transfer it
+F spinco-transferee-terms G <para-24> <spinco-transferee-confidentiality> | SpinCo | it transfers that license | must have the transferee agree in writing to keep the trade secrets and Information confidential, and that agreement must bar any further transfer and any use outside the license
+F parent-beneficiary G <para-24> <-> | SpinCo | it transfers its license with a sale of a SpinCo business | must make Parent and the Parent Group third-party beneficiaries of the transfer agreement
+F permitted-party-consent O <para-7> <spinco-consent-permitted-party> | SpinCo | Parent proposes a third party as a sublicensee | may consent (not unreasonably withheld) to it being a Permitted Party || definition of Permitted Party
+F parent-remains-liable O <para-22> <parent-remains-liable> | Parent | Permitted Parties exercise sublicensed rights | remains liable for them || a consequence, not an exception or condition
+change: each side's third-party-beneficiary requirement is a condition on its license transfer and is graded
+change: key v3 (scan for rows like review finding 1): para-22 and para-24 are separate groups: Parent's and SpinCo's transfer rules are distinct
+
+# HO-C26-assignment
+verdict: positive
+reread: yes
+parties: ISO = iPayment, Inc.; SERVICERS = First Data Merchant Services Corporation (FDMS) and Wells Fargo Bank, N.A. (Bank), together
+groups: 12.4 ; 10.3
+accept: 2.4, 8.4/p2
+accept: 10.2
+context: 10.2/p2, 12.9, 5.1
+F iso-needs-consent G <12.4> <iso-no-assign,consent-not-unreasonably-withheld,except-as-expressly-set-forth> | ISO | - | may not assign or transfer the Agreement or its rights or obligations, by operation of law or otherwise, without SERVICERS' prior written consent, which may not be unreasonably withheld (except as the Agreement expressly provides)
+F servicers-assignment G <10.3> <iso-terminate-on-servicers-assignment> | SERVICERS | they assign the Agreement without ISO's prior written consent | ISO may terminate the Agreement for cause; nothing expressly lets SERVICERS assign without ISO's consent
+F servicers-terminate O <10.2> <servicers-terminate-on-iso-assignment> | SERVICERS | ISO assigns without their prior written consent | may terminate for cause || a remedy for breach, not an exception or condition
+F program-rights O <2.4, 8.4/p2> <-> | ISO | - | may not subcontract, assign or extend its rights in the Program to third parties except as the Agreement provides || restates the consent rule for the Program
+F coc-notice O <12.4> <-> | ISO | a Change of Control of ISO occurs | must notify SERVICERS within three Business Days || a change-of-control term
+change: review finding (rubric): two frozen graded terms had identical keyword predicates; ISO's consent rule is now one fact, and SERVICERS' position (ISO may terminate if they assign without its consent) is a separate fact for the other party
+change: SERVICERS' termination right for ISO's unconsented assignment is optional (a remedy)
+change: key v3 (scan for rows like review finding 1): 12.4 and 10.3 are the groups; 10.2 leaves the group for accept: it holds no graded fact
+
+# HO-C27-assignment
+verdict: positive
+reread: no
+parties: Dexcel = Dexcel Ltd.; Kitov = Kitov Pharma Ltd.
+groups: 9.3
+context: preamble/p2, 4.3/p2
+F affiliate-assignment G <9.3> <affiliate-assignment> | each party | it assigns, delegates or subcontracts its rights and obligations, in whole or in part, to one or more of its Affiliates | may do so on prior written notice to the other party, without consent
+F third-party-assignment-is-coc G <9.3, preamble/p2, 4.3/p2> <successors-assigns,third-party-assignment-coc,coc-termination-notice> | each party | it assigns or transfers its rights and obligations to a third party | the Agreement sets no consent requirement, but the transfer is a Change of Control (1.6(ii)), so the other party may terminate on six months' advance written notice
+F kitov-merger-is-assignment O <9.3> <kitov-coc-assignment> | Kitov | a merger, consolidation or change of corporate structure gives it a Change of Control | it counts as an assignment by Kitov, letting Dexcel terminate || a change-of-control term
+change: the definition makes any third-party transfer of a party's rights a Change of Control with a termination right; that is the Agreement's only rule for non-Affiliate assignment and is graded
+
+# HO-C28-assignment
+verdict: positive
+reread: no
+parties: Licensor = Beijing SINA Internet Information Service Co., Ltd.; Licensee = Beijing Yisheng Leju Information Services Co., Ltd.; SINA Leju = the SINA Leju company named in the recitals
+groups: para-29
+context: para-7, para-8, para-2
+F consent-including-merger G <para-29> <consent-required> | each party | - | may not assign or transfer the Agreement or any rights under it, including by operation of law or merger, without the other party's express written consent
+F licensor-affiliates G <para-29> <licensor-affiliate-exception> | Licensor | - | may assign the Agreement to any of its Affiliates without consent
+F licensee-sina-leju G <para-29> <licensee-sina-leju-exception> | Licensee | - | may assign the Agreement without consent to SINA Leju or to an Affiliate of Licensee controlled by SINA Leju
+F licenses-nontransferable O <para-7> <license-non-transferable> | Licensee | - | its licenses are non-transferable except under 10.7 || a cross-reference to 10.7
+
+# HO-C30-assignment
+verdict: positive
+reread: no
+parties: the Company = The Meet Group, Inc.; the Investors = the investor parties named in the Agreement, represented by the Investor Group Representative (Jeffrey B. Osher)
+groups: 22
+accept: 12/p2
+F investor-needs-board-approved-consent G <22> <no-assign-without-consent,investor-needs-company-consent,board-unanimous-resolution> | each Investor | - | may not assign the Agreement or its rights or obligations without the Company's express prior written consent, which must be authorized by a written resolution adopted by the unanimous vote of the entire Board
+F company-needs-igr-consent G <22> <company-needs-igr-consent> | the Company | - | may not assign the Agreement or its rights or obligations without the prior written consent of the Investor Group Representative
+F successors O <22> <successors-permitted-assigns> | each party | - | the Agreement binds successors and permitted assigns || successors boilerplate
+F igr-identity O <12/p2> <igr-identity> | the Investors | - | appoint Jeffrey B. Osher as the Investor Group Representative || an appointment, not an assignment term
+change: the successors clause is optional (boilerplate)
+
+# HO-C31-assignment
+verdict: positive
+reread: no
+parties: Licensor = Morgan Stanley Investment Management Inc.; Licensee = Morgan Stanley Direct Lending Fund
+groups: para-9
+context: para-2, para-4
+F licensee-needs-sole-discretion-consent G <para-9> <licensee-needs-consent,sole-discretion> | Licensee | - | may not assign, transfer, pledge or otherwise encumber the Agreement or its right to use the Brand (or assume it in bankruptcy) without Licensor's prior written consent, which Licensor gives in its sole discretion
+F name-change-exception G <para-9> <name-change-exception> | Licensee | it assigns, outside bankruptcy, to a successor organization that results solely from a change of its name | needs no consent
+F merger-deemed-assignment G <para-9> <-> | Licensee | it undergoes a merger, change of control, reorganization or sale of all or substantially all of its stock, whether or not it survives | the transaction is deemed an assignment that needs Licensor's consent
+F licensor-unrestricted G <para-9> <-> | Licensor | - | is under no consent requirement: the Agreement restricts only Licensee's assignment
+F void-and-terminates O <para-9> <void-and-terminate> | Licensee | it attempts an assignment in breach | the attempt is void and the Agreement terminates immediately || the consequence of a breach, not an exception or condition
+F licensor-terminates O <para-4> <licensor-terminate-on-notice> | Licensor | Licensee attempts to violate Section 8 | may terminate on written notice || a remedy for breach
+F license-nontransferable O <para-2> <license-non-transferable> | Licensee | - | its license is non-transferable || restates the consent rule for the license
+change: the deemed-assignment rule for Licensee's merger and Licensor's freedom from the consent rule are graded (the question asks for each party); "void and terminate" is optional
+
+# HO-C32-assignment
+verdict: positive
+reread: no
+parties: Licensor = NLS-1 Pharma AG (NLS); Licensee = Eurofarma Laboratórios S.A. (Eurofarma)
+groups: 20.4
+accept: preamble/p3
+context: preamble/p6, preamble/p2
+F general-consent G <20.4> <general-consent-required> | each party | - | may not assign or transfer the Agreement or any right or obligation under it without the other party's prior written consent
+F licensor-exceptions G <20.4> <licensor-assign-without-consent,licensor-assign-exceptions> | Licensor | it assigns to an Affiliate, or in connection with a transfer or sale of all or substantially all of its assets related to the Licensed Product or that business, or on its merger, consolidation, change in control or similar transaction | may assign the Agreement, in whole or in part, without consent
+F licensor-no-jeopardy G <20.4> <licensor-no-jeopardize> | Licensor | such an assignment could reasonably jeopardize Licensee's business of the Licensed Product in the Territory | must refrain from it
+F licensee-license-nontransferable O <preamble/p6> <licensee-no-assign> | Licensee | - | its distribution right and licenses are non-transferable and not sublicensable || restates the consent rule for the licenses
+change: the non-transferable license grant is optional (it restates the consent rule for Licensee's licenses)
+
+# HO-C33-assignment
+verdict: positive
+reread: no
+parties: NETTAXI = NETTAXI Online Communities, Inc.; SpinRecords.com = Solutions Media, Inc., dba SpinRecords.com
+groups: 9.7
+context: 3.1, 3.2
+F mutual-consent G <9.7> <mutual-consent-required,whole-or-part-operation-of-law> | each party | - | may not assign its rights or delegate its obligations, in whole or in part, by operation of law or otherwise, without the other party's prior written consent
+F void O <9.7> <void-without-consent> | each party | it assigns or delegates without consent | the attempt is void || the consequence of a breach, not an exception or condition
+F brand-licences O <3.1, 3.2> <brand-licence-nontransferable> | each party | - | the brand feature licences are nontransferable || restates the consent rule for the licences
+
+// Assignment rule used below for termination rights: a termination right that the assignment clause itself
+// attaches to a consent-free assignment (the price of assigning without consent) is graded; a termination right
+// for an unconsented assignment (a breach remedy) or for a change of control is optional.
+
+# HO-C34-assignment
+verdict: positive
+reread: no
+parties: Dassault Systemes = Dassault Systemes (with certain affiliates); PlanetCAD = PlanetCAD Inc. (formerly Spatial Technology Inc.)
+groups: 11.17
+accept: 1, 1/p2
+context: 9.3, 3.4, 11.6
+F either-may-assign G <11.17> <either-may-assign-no-consent> | each party | - | may assign or transfer the Agreement, by operation of law or otherwise, without the other party's express written consent
+F assignment-notice G <11.17> <notice-required> | the assigning party | it assigns or transfers the Agreement | must give the other party notice
+F termination-window G <11.17> <termination-right-30-days> | the non-assigning party | it receives notice of an assignment | may terminate the Agreement | 30 day; within; following receipt of the assignment notice
+F affiliate-assignment G <11.17> <affiliate-assignment> | each party | - | may assign or transfer all or part of the Agreement to any of its Affiliates, for as long as they remain Affiliates
+F affiliate-assign-back G <11.17> <assign-back-6-months> | the assigning party | an Affiliate holding the Agreement stops being its Affiliate through a change of Control | must have the Agreement assigned back to it | 6 month; within; of the effective date of the change of Control
+F affiliate-no-relief O <11.17> <affiliate-no-relief> | the assigning party | it assigns to an Affiliate | is not relieved of its obligations || a consequence of a permitted assignment, not an exception or condition
+change: the assign-back duty and its six-month window are a condition on the Affiliate exception and are graded (the frozen key left them optional)
+
+# HO-C35-assignment
+verdict: positive
+reread: no
+parties: Owner = Piñon Gathering Company, LLC; Operator = SandRidge Midstream, Inc.
+groups: 9.13
+context: 9.15
+F operator-needs-consent G <9.13> <operator-needs-owner-consent,consent-not-unreasonably-withheld> | Operator | - | may not assign all or any part of the Agreement or its rights or obligations without Owner's prior written consent, which may not be unreasonably withheld, conditioned or delayed
+F owner-only-with-system-sale G <9.13> <owner-assign-only-with-sale> | Owner | - | may assign all or part of the Agreement only in connection with a sale or conveyance of all or part of the Gathering System; the clause requires no consent from Operator for that
+F void O <9.13> <violating-assignment-void> | each party | it attempts an assignment in breach of 9.13 | the attempt is void || the consequence of a breach, not an exception or condition
+F successors O <9.13, 9.15> <-> | each party | - | the Agreement binds successors and assigns || successors boilerplate
+
+# HO-C36-assignment
+verdict: positive
+reread: no
+parties: Licensor = SFG Financial Corp, a/k/a E-Path FX; Licensee = 551 FX IB Associates, LLC
+groups: Article XXIV ; Article XXIV/p2
+accept: Article VI
+context: Article II/p2, Article II/p4, preamble, Article II/p5
+F licensee-needs-consent G <Article XXIV> <licensee-needs-consent-assign> | Licensee | - | may not assign the Agreement, or assign, sublicense or transfer its license rights in whole or in part, without Licensor's prior written consent
+F coc-governed-separately G <Article XXIV/p2> <change-of-control-separate> | each party | a Change of Control occurs | it is governed by the Change of Control provisions, not the assignment clause
+F licensor-unrestricted G <Article XXIV> <licensor-free-to-assign> | Licensor | - | is under no consent requirement: the Agreement restricts only Licensee's assignment
+F technology-rights O <Article VI> <licensee-no-transfer-technology-rights> | Licensee | - | may not transfer any right or interest in the License Technology without Licensor's prior written consent || restates the consent rule for the License Technology
+F void O <Article XXIV> <void-without-consent> | Licensee | it attempts an assignment without consent | the attempt is void || the consequence of a breach, not an exception or condition
+F successors O <Article XXIV/p2> <binds-successors-permitted-assigns> | each party | - | the Agreement binds successors and permitted assigns || successors boilerplate
+F breach-termination O <Article II/p5> <breach-allows-termination> | Licensor | Licensee breaches the transfer restrictions | may terminate || a remedy for breach
+change: Licensor's freedom from the consent rule is graded (the question asks for each party); Article VI's restatement, "void" and the successors clause are optional
+change: key v3 (scan for rows like review finding 1): Article XXIV and Article XXIV/p2 are separate groups (the conditions are in p2); Article VI leaves the group for accept: it holds no graded fact
+
+# HO-C37-assignment
+verdict: positive
+reread: no
+parties: theglobe = theglobe.com, Inc.; Boxlot = The Boxlot Company
+groups: 12.5
+F consent-required G <12.5> <no-assign-without-consent> | each party | - | may not assign its rights or delegate its duties without the other party's prior written consent
+F affiliate-exception G <12.5> <affiliate-exception> | each party | - | may assign to an affiliated company without consent
+F successor-exception G <12.5> <successor-exception> | each party | it merges or consolidates, or sells the assets of the business to which the Agreement relates | may assign to the successor in interest without consent
+F void O <12.5> <void-assignment> | each party | it attempts an assignment in breach | the attempt is void || the consequence of a breach, not an exception or condition
+
+# HO-C38-assignment
+verdict: positive
+reread: no
+parties: Vapotherm = Vapotherm, Inc.; Medica = Medica, S.p.A.
+groups: 14.7
+accept: 14.1
+F consent-required G <14.7> <consent-required> | each party | - | may not assign any of its rights or obligations without the other party's prior written consent, subject to Vapotherm's exception
+F vapotherm-exception G <14.7> <vapotherm-exception> | Vapotherm (only) | it assigns to an Affiliate, or to a successor to all or substantially all of its assets or business relating to the Agreement, by sale, merger, operation of law or otherwise | may assign the Agreement without Medica's consent
+F medica-no-exception O <14.7> <medica-no-exception> | Medica | - | has no matching exception || restates the consent rule for Medica
+F successors O <14.7> <binds-successors> | each party | - | the Agreement binds successors and assignees || successors boilerplate
+
+# HO-C39-assignment
+verdict: positive
+reread: no
+parties: Sutro = Sutro Biopharma, Inc.; SutroVax = SutroVax, Inc.
+groups: 12.4
+context: Article 1/p4, 1.25/p2
+F consent-including-merger G <12.4> <consent-required> | each party | - | may not assign or transfer the Supply Agreement, including by merger or operation of law, without the other party's prior written consent, which may not be unreasonably withheld
+F successor-exception G <12.4> <successor-exception> | each party | it assigns or transfers to a Third Party that succeeds to all or substantially all of its business and assets relating to the Supply Agreement, by sale, merger, operation of law or otherwise | needs no consent
+F sutro-license-tie G <12.4> <sutro-license-assign> | Sutro | it assigns the License Agreement to a successor under that agreement | must also assign the Supply Agreement to the same successor, under 12.4
+F void O <12.4> <void-assignment> | each party | it attempts an assignment in breach | the attempt is void || the consequence of a breach, not an exception or condition
+
+# HO-C40-assignment
+verdict: positive
+reread: no
+parties: Vert = VerticalNet, Inc. (VNI) and VerticalNet Enterprises LLC (VNE), together; Converge = Converge, Inc.
+groups: 10.9
+context: 10.10, 1
+F affiliate-assignment G <10.9> <affiliate-assignment> | each party | - | may assign the Agreement to any Affiliate without consent
+F consent-otherwise G <10.9> <consent-otherwise> | each party | - | otherwise may not assign without the other party's prior written consent, not to be unreasonably withheld
+F law-or-coc-not-assignment G <10.9> <operation-of-law-not-assignment> | each party | the Agreement passes by operation of law, or the party undergoes a change in Control (including by merger, consolidation or a sale or transfer of equity) | the transfer is not treated as an assignment, so it needs no consent
+F successors O <10.9, 10.10> <binds-successors> | each party | - | the Agreement binds successors and permitted assigns || successors boilerplate
+change: the successors clause is optional (boilerplate)
+
+# HO-C41-assignment
+verdict: positive
+reread: no
+parties: JHU = The Johns Hopkins University; the Company = Virtuoso Surgical, Inc.
+groups: para-11 ; para-12
+context: para-4, para-17
+F not-assignable G <para-11> <general-no-assign> | the Agreement | - | is not assignable to another party, except as below (the clause does not name which party it binds)
+F company-asset-sale-exception G <para-11, para-12> <company-asset-sale-exception> | the Company | it sells or transfers all or substantially all of its assets relating to the Licensed Products, Licensed Services or Patent Rights | may assign the Agreement to the buyer
+F jhu-position-unclear G <para-11> <jhu-successors-assignees> | JHU | - | the clause binds JHU's successors and assignees but also says the Agreement is not assignable; it does not say whether JHU may assign
+F license-nontransferable O <para-4> <license-non-transferable> | the Company | - | its license is non-transferable || restates the rule for the license
+F binding-effect O <para-17> <-> | each party | - | the Agreement binds successors and permitted assigns || successors boilerplate
+change: key v3 (scan for rows like review finding 1): para-11 and para-12 are separate groups: the default and the exception are in different blocks
+
+# HO-C42-assignment
+verdict: positive
+reread: no
+parties: the Company = Famous Fixins, Inc.; Pey Dirt = Pey Dirt, Inc. (Manning's representative)
+groups: 19
+F assign-to-manning G <19> <pey-dirt-assign-to-manning> | Pey Dirt | - | may assign the Agreement to Manning at any time
+F monetary-benefits G <19> <pey-dirt-assign-monetary-benefits> | Pey Dirt | - | may assign the monetary benefits of the Agreement as it wishes
+F company-needs-consent G <19> <company-needs-consent> | the Company | - | may not transfer or assign the rights granted to it without Pey Dirt's prior written consent
+F released-after-assignment O <19> <-> | Pey Dirt | it assigns the Agreement to Manning | has no further obligation or liability || a consequence of a permitted assignment, not an exception or condition
+F successors O <19> <binds-successors-assigns> | Pey Dirt | - | the Agreement binds its successors and assigns || successors boilerplate
+F merger-termination O <19> <-> | Pey Dirt | the Company merges or consolidates | may terminate within 60 days of notice || a change-of-control term
+
+# HO-C43-assignment
+verdict: positive
+reread: no
+parties: Distributor = Whitesmoke Inc.; Google = Google Inc
+groups: 11.3
+accept: 5.4
+F redacted-consent-rule G <11.3> <assign-needs-consent> | a party (the name is redacted) | - | the assignment clause's actor and verb are redacted ("[*] may [*] any of its rights or obligations ... without the prior written consent of [*]"), so the text does not show which party needs consent to assign
+F coc-deemed-assignment G <11.3> <change-of-control-deemed-assignment> | each party | a Change of Control occurs | it is deemed an assignment under 11.3 unless a party (redacted) does not exercise its (redacted) right
+F google-coc-termination O <5.4> <-> | Google | Distributor undergoes a Change of Control | may terminate immediately on written notice || a change-of-control term
+change: review finding (rubric, from HO-C43 change of control): 11.3's actor and verb are redacted; the frozen consent term asserted a mutual consent rule the text does not show, and the fact now says the rule is redacted
+
+# HO-C44-assignment
+verdict: positive
+reread: no
+parties: Seller = ExxonMobil Chemical Company, a division of Exxon Mobil Corporation (with the ExxonMobil Selling Affiliates); Buyer = West Pharmaceutical Services, Inc. (with the Buyer Affiliates)
+groups: preamble/p20 ; preamble/p29 ; 18
+accept: preamble/p4
+context: preamble/p21, preamble/p12, 11
+F a-mutual-consent G <preamble/p20> <a-consent> | each party, under Attachment A (sales by ExxonMobil Chemical Company and ExxonMobil Chemical Services Americas to Buyer Affiliates in the U.S., Mexico and Brazil) | - | may not assign the Agreement in whole or in part without the other party's written consent
+F a-seller-exxon-entity G <preamble/p20> <a-seller-exxon-affiliate> | Seller, under Attachment A | - | may assign all its rights and obligations without consent to an entity at least 50% owned, directly or indirectly, by Exxon Mobil Corporation (Buyer has no such exception)
+F g-mutual-consent G <preamble/p29> <g-consent> | each party, under Attachment G (sales by ExxonMobil Chemical Asia Pacific to Buyer Affiliates in Singapore, China and India) | - | may not assign the Agreement, in whole or in part, without the other party's prior consent
+F g-seller-affiliate G <preamble/p29> <g-seller-affiliate> | Seller, under Attachment G | - | may assign the Agreement, in whole or in part, to any affiliate without consent
+F h-mutual-consent G <18> <h-consent> | each party, under Attachment H (sales by ExxonMobil Petroleum & Chemical to Buyer Affiliates in France, Germany, Denmark, Serbia, Ireland and the United Kingdom) | - | may not assign the Agreement without the other party's written consent
+F h-em-affiliate G <18> <h-em-affiliate> | Seller (EM), under Attachment H | it assigns to an EM Affiliate | needs no consent, provided it gives Buyer prior written notice
+F a-void O <preamble/p20> <a-void> | each party | it attempts an assignment without consent under Attachment A | the attempt is void || the consequence of a breach, not an exception or condition
+F g-successors O <preamble/p29> <g-successors> | each party | - | the Agreement binds legal successors || successors boilerplate
+change: the main agreement has no assignment clause; each attachment governs its own sales, so Attachment H section 18 is graded beside Attachments A and G (the frozen key left it optional)
+change: key v3 (scan for rows like review finding 1): preamble/p20, preamble/p29 and 18 are separate groups: Attachments A, G and H each have graded rules
+
+# HO-C45-assignment
+verdict: positive
+reread: no
+parties: Calm = Calm.com, Inc.; XSPA = XpresSpa Group, Inc.
+groups: 16/p2
+accept: 8.06/p3
+context: 16.06, 16
+F general-consent G <16, 16/p2> <general-consent-required> | each party | - | may not assign or transfer the Agreement or its rights without first obtaining the other's written consent, which may not be unreasonably withheld or delayed
+F calm-exception G <16/p2> <calm-affiliate-acquirer-exception> | Calm | it assigns to an affiliate, or to the acquirer of all or substantially all of its assets | needs no consent from XSPA
+F airport-spa-carve-back G <16/p2> <airport-spa-acquirer-consent> | Calm | the asset acquirer's primary business is an airport-based provider of spa services | needs XSPA's prior written consent after all
+F xspa-no-exception O <16> <xspa-no-exception> | XSPA | - | has no matching exception || restates the consent rule for XSPA
+F successors O <16/p2> <permitted-successors-bound> | each party | - | the Agreement binds permitted successors and assigns || successors boilerplate
+F marks-licenses O <8.06/p3> <-> | each party | - | its mark license is assignable only under 16.05 || a cross-reference
+
+# HO-C46-assignment
+verdict: positive
+reread: no
+parties: Subcontractor = Zounds Hearing, Inc.; the Manufacturer = InnerScope Hearing Technologies, Inc.
+groups: 15.6
+context: 15.12/p2
+F no-assignment-at-all G <15.6> <no-assign-either-party> | each party | - | may not assign or transfer the Agreement, by operation of law or otherwise; the clause gives no consent route
+F void O <15.6> <assignment-void> | each party | it assigns in breach | the assignment is void || the consequence of a breach, not an exception or condition
+F successors O <15.12/p2> <successors-and-assigns> | each party | - | the Agreement binds successors and assigns || successors boilerplate
+F coc-termination O <15.6> <-> | the Agreement | the Manufacturer undergoes a Change of Control without Subcontractor's written consent | terminates immediately || a change-of-control term
+
+# HO-C47-assignment
+verdict: positive
+reread: no
+parties: Anixa = Anixa Biosciences, Inc.; OntoChem = OntoChem GmbH
+groups: 9.8
+F consent-required G <9.8> <consent-required> | each party | - | may not assign or transfer the Agreement or any of its rights or obligations without the other party's prior written consent
+F acquirer-exception G <9.8> <acquirer-exception> | each party | an entity acquires all or substantially all of its business or assets to which the Agreement relates, by merger, consolidation, sale of assets or otherwise | may assign the Agreement to that entity without consent
+F void O <9.8> <void-violation> | each party | it assigns in breach | the assignment is void || the consequence of a breach, not an exception or condition
+
+# HO-C48-assignment
+verdict: positive
+reread: no
+parties: Snap = Snap Technologies, Inc.; Sponsor = United Airlines, Inc.
+groups: 8.3
+F consent-not-unreasonably-withheld G <8.3> <consent-required> | each party | - | may not assign the Agreement or its rights, or delegate its duties, without the other party's prior written consent, not to be unreasonably withheld
+F affiliate-exception G <8.3> <affiliate-exception> | each party | - | may assign or delegate to any corporate affiliate without consent
+F purchaser-successor-exception G <8.3> <asset-purchaser-successor-exception> | each party | it sells all or substantially all of its assets, or merges, consolidates or undergoes a similar transaction | may assign or delegate to the purchaser or successor without consent
+F successors O <8.3> <binding-on-successors> | each party | - | the Agreement binds successors and assigns || successors boilerplate
+
+# HO-C49-assignment
+verdict: positive
+reread: no
+parties: Developer = IMRS Operations Inc. d/b/a IMRS Inc.; Distributor = Delteq Pte Ltd
+groups: 10.5
+accept: 1.1
+F mutual-consent G <10.5> <mutual-consent> | each party | - | may not assign the Agreement without the other party's prior written consent
+F developer-affiliate G <10.5> <developer-affiliate> | Developer | - | may assign the Agreement to an affiliated entity without consent
+F developer-purchaser G <10.5> <developer-purchaser> | Developer | it sells its right to license and sublicense the Products | may assign the Agreement to the purchaser of that right without consent
+F distributor-no-exception O <1.1, 10.5> <distributor-no-exception> | Distributor | - | has no exception, and its license is non-transferable || restates the consent rule for Distributor
+F successors O <10.5> <successors-bound> | each party | - | the Agreement binds successors and permitted assigns || successors boilerplate
+
+# HO-C50-assignment
+verdict: positive
+reread: no
+parties: T&L = Tate & Lyle Fermentation Products Ltd.; Igene = Igene Biotechnology, Inc.
+groups: 17
+accept: 12.1
+context: 1, 7.2
+F consent-not-unreasonably-withheld G <17> <consent-required> | each party | - | may not assign or transfer the Agreement, or its related rights and obligations in the Joint Venture or related agreements, without the other party's prior written consent, which may not be unreasonably withheld or delayed
+F affiliate-exception G <17> <affiliate-exception,parent-guarantee> | each party | it assigns its interests in the Agreement or the Operating Company to a wholly-owned subsidiary (which must stay wholly owned) or a commonly-owned affiliate, and its ultimate parent guarantees that entity's performance | needs no consent
+F assignee-assumes G <17> <assignee-assumption> | any permitted assignee | before the assignment takes effect | must agree in writing, in a form satisfactory to the non-assigning party, to be bound by and assume each of the assignor's obligations under the Agreement and the Joint Venture documents
+F pledge-consent G <17> <pledge-consent> | each party | - | may not pledge, encumber or grant a security interest in its interest in the Operating Company without the other party's prior written consent
+F operating-company-transfers O <12.1> <transfer-lockup> | each party | - | may not transfer its Operating Company interest in the first year, and later only on a Third Party Offer subject to the right of first refusal || a transfer of the Joint Venture interest, governed by the right of first refusal
+change: the parent guarantee and the assignee's written assumption are conditions on the exceptions and are graded (the frozen key left them optional)
+
+# HO-C52-assignment
+verdict: positive
+reread: no
+parties: iBio = iBio Inc.; CC-Pharming = Beijing CC-Pharming Ltd.
+groups: 9.3/p2
+context: 9.10, preamble
+F mutual-consent G <9.3/p2> <no-assign-without-consent> | each party | - | may not assign its rights or delegate any of its duties without the other party's prior written consent
+F void O <9.3/p2> <unauthorized-assignment-void> | each party | it assigns without authorization | the assignment is void || the consequence of a breach, not an exception or condition
+F license-non-assignable O <preamble> <license-non-assignable> | CC-Pharming | - | its technology licence is non-assignable and non-sublicensable || restates the consent rule for the licence
+change: "void" is optional (a consequence, not an exception or condition)
+
+# HO-C53-assignment
+verdict: positive
+reread: no
+parties: Licensor = Beijing Sun Seven Stars Culture Development Limited; Licensee = YOU On Demand Holdings, Inc.
+groups: para-24 ; para-5
+context: para-1
+F general-consent G <para-24> <general-consent-required> | each party | - | may not assign its rights, duties or obligations to any third party, in whole or in part, without the other party's prior written consent
+F licensee-affiliates-with-consent G <para-24> <licensee-affiliate-consent> | Licensee | - | may assign its rights and obligations to its Affiliates or subsidiaries only with Licensor's prior written consent
+F licensor-affiliates-free G <para-24> <licensor-affiliate-free> | Licensor | - | may assign its rights and obligations to its Affiliates or subsidiaries without consent
+F whole-agreement-sale-or-affiliate G <para-24> <either-sale-or-affiliate> | each party | it assigns the Agreement in its entirety to a purchaser of all or substantially all of its business or assets in the line of business the Agreement relates to, or to any of its Affiliates | needs no approval from the other party
+F licensee-exhibitors G <para-5> <licensee-sublicense-exhibitors> | Licensee | it assigns or sublicenses its rights to third parties exhibiting the Titles in the ordinary course of its business | needs no consent, but must give Licensor prior written notice
+F successors O <para-24> <binds-permitted-assignees> | each party | - | the Agreement binds permitted assignees, transferees and successors || successors boilerplate
+change: Licensee's ordinary-course assignment to exhibitors on notice (para-5) is an operative exception and is graded (the frozen key left it optional); the clause's two affiliate rules for Licensee are kept as written
+change: key v3 (scan for rows like review finding 1): para-5 is a required group: a graded fact is only there
+
+# HO-C54-assignment
+verdict: positive
+reread: no
+parties: the Company = Electric City Corp.; Distributor = Electric City of Illinois LLC
+groups: 6.1
+F distributor-needs-consent G <6.1> <distributor-needs-consent,consent-not-unreasonably-withheld> | Distributor | - | may not assign the Agreement or any right under it, in whole or in part, without the Company's prior written consent, which may not be unreasonably withheld
+F assignee-assumes G <6.1> <assignee-assumes-obligations> | Distributor's assignee | as a condition of the Company's consent | must first agree in writing, in a form satisfactory to the Company, to assume all of Distributor's obligations, and must show it has the economic and legal capability to perform them
+F company-may-assign G <6.1> <company-may-assign-freely> | the Company | it assigns its interest to a person or entity with the authority and economic ability to perform the Company's obligations | needs no consent from Distributor
+F assignor-released O <6.1> <assignor-released> | the assigning party | it assigns its interest | is relieved of all further obligations || a consequence of a permitted assignment, not an exception or condition
+change: the assignor's release is optional (a consequence, not an exception or condition)
+
+# HO-C55-assignment
+verdict: positive
+reread: no
+parties: LKPL = Link Plus Corporation; Axiometric = Axiometric, LLC
+groups: 7.1
+F mutual-consent G <7.1> <lkpl-no-assign,axiometric-no-assign> | each party | - | may not assign the Agreement, in whole or in part, without the other party's prior written consent
+F no-standard O <7.1> <prior-written-consent-no-exceptions> | each party | - | the clause states no reasonableness standard and no exception || an absence, not an operative term
+change: the two per-party consent terms are one "each party" fact (identical terms)
+
+# HO-C56-assignment
+verdict: positive
+reread: no
+parties: UTEK = UTEK Corporation; MKOS = Manakoa Services Corporation
+groups: VIII/p2
+F utek-needs-consent G <VIII/p2> <utek-needs-mkos-consent> | UTEK | - | may not assign or delegate its rights and obligations without MKOS's prior written consent
+F utek-subsidiaries G <VIII/p2> <utek-subsidiary-exception> | UTEK | - | may assign the Agreement, or any portion of its Compensation, to its subsidiaries in its sole discretion, without consent
+F mkos-unrestricted G <VIII/p2> <mkos-no-restriction> | MKOS | - | is under no consent requirement: the clause restricts only UTEK
+F void O <VIII/p2> <unconsented-assignment-void> | UTEK | it assigns without MKOS's consent | the assignment is void || the consequence of a breach, not an exception or condition
+change: "void" is optional (a consequence, not an exception or condition)
+
+# HO-C57-assignment
+verdict: positive
+reread: no
+parties: Excite = Excite, Inc.; Sponsor = N2K Inc.
+groups: 16
+F consent-not-unreasonably-withheld G <16> <consent-required> | each party | - | may not assign the Agreement, in whole or in part, without the other party's written consent, which may not be unreasonably withheld
+F merger-asset-sale G <16> <exception-merger-asset-sale> | each party | it undergoes a merger, reorganization or sale of all or substantially all of its assets | needs no consent to assign in connection with it
+F subsidiary-jv G <16> <exception-subsidiary-jv> | each party | it assigns or delegates to a wholly-owned subsidiary or a joint venture in which it holds a controlling interest | needs no consent
+F void O <16> <void-assignment> | each party | it attempts an assignment not permitted by 16 | the attempt is void || the consequence of a breach, not an exception or condition
+
+# HO-C58-assignment
+verdict: positive
+reread: no
+parties: Investor = Synchron (with its Affiliates); the Company = Rare Element Resources Ltd.
+groups: para-17 ; para-8 ; para-6, para-12
+context: para-11, para-4
+F investor-needs-consent G <para-17> <investor-consent> | Investor | - | may not assign to a Third Party any rights under the IP Agreement that are not specifically transferable by its terms without the Company's prior written consent, not to be unreasonably withheld
+F investor-affiliate G <para-17> <investor-affiliate> | Investor | - | may assign those rights to an Affiliate without consent
+F investor-improvements G <para-17> <investor-improvements> | Investor | - | may freely assign its rights in Investor Improvements and Joint Improvements to any Person
+F company-flow-down G <para-8> <company-flow-down> | the Company | it assigns or confers an ownership interest or enforcement right in the Patents or Technical Information | must bind the transferee to honour all of Investor's rights and licenses and to flow that obligation down to later transferees
+F company-licenses-transfer G <para-6, para-12> <company-license-transfer> | the Company | - | may not transfer its reserved license, or its licenses under Investor and Joint Improvements, to a Third Party except in connection with a merger, consolidation or sale of substantially all of its assets associated with the IP Agreement
+F company-void O <para-8> <company-void> | the Company | it makes a non-compliant assignment or transaction | it is void || the consequence of a breach, not an exception or condition
+change: the Company's licence-transfer limits are its rule on transferring its interest and are graded (the frozen key left them optional); "void" is optional
+change: key v3 (scan for rows like review finding 1): para-17, para-8 and para-6/para-12 are separate groups; para-6 and para-12 carry the same transfer rule and stay interchangeable
+
+# HO-C59-assignment
+verdict: positive
+reread: no
+parties: DCL = Dairy Crest Limited; SEV = SEV Group Limited
+groups: para-52
+F consent-not-unreasonably-withheld G <para-52> <no-assign-without-consent,consent-not-unreasonably-withheld> | each party | - | may not assign the benefit of the Agreement without the other party's prior written consent, which may not be unreasonably withheld
+
+# HO-C61-assignment
+verdict: positive
+reread: no
+parties: Forty Niners SC = Forty Niners SC Stadium Company LLC; Sponsor = Violin Memory, Inc.
+groups: 12/p2
+accept: 12
+context: 12/p3, 8, 1
+F sponsor-needs-consent G <12/p2> <sponsor-consent-required> | Sponsor | - | may not assign, sell, transfer, pledge or exchange the Agreement or its rights, by operation of law or otherwise, without Forty Niners SC's prior written consent, in Forty Niners SC's sole discretion
+F must-consent-to-acquirer G <12/p2> <merger-acquirer-must-consent,merger-consent-conditions> | Forty Niners SC | an entity acquires Sponsor, or a substantial portion of its assets, by merger, acquisition or similar transaction, and that entity's sponsorship would not put Forty Niners SC in breach of an existing agreement, Sponsor is not in default, and the sponsorship causes no breach of the Agreement | must consent to the assignment to that entity
+F no-marks-assignment G <12/p2> <no-assign-team-marks> | Sponsor | - | may not assign its rights to use the Team Marks or any other Sponsorship Rights to a third party, except as the Agreement explicitly provides
+F forty-niners-free-assignment G <12/p2> <fns-may-assign-without-consent,fns-permitted-assignees> | Forty Niners SC | it assigns the Team's rights and obligations as collateral for financing, to an Affiliate or successor entity, or to a purchaser of the Team's NFL franchise interest | needs no consent from Sponsor
+F successors O <12/p3> <binding-on-successors> | each party | - | the Agreement binds successors and permitted assigns || successors boilerplate
+change: key v3 (scan for rows like review finding 1): 12/p2 alone is the group (the operative rules); 12 leaves it for accept
+
+# HO-C62-assignment
+verdict: positive
+reread: no
+parties: ANTHEMIC = Anthemic, LLC; the Sponsor = VNUE Inc
+groups: para-14
+F mutual-consent G <para-14> <no-assign-without-consent> | each party | - | may not assign or delegate any of its rights or obligations without first obtaining the other party's written consent
+F personal O <para-14> <agreement-personal> | each party | - | the Agreement is personal to each party || the reason for the rule, not an exception or condition
+
+# HO-C63-assignment
+verdict: positive
+reread: no
+parties: Licensor = Data Call Technologies, Inc.; plan_b = PLAN_B Media AG
+groups: 8.2
+F mutual-consent G <8.2> <mutual-assignment-restriction,prior-written-consent> | each party | - | may not assign or transfer the Agreement or any rights granted under it to a third party without the other party's prior written consent
+change: the two frozen terms describe one "each party" consent rule and are one fact
+
+# HO-C64-assignment
+verdict: positive
+reread: no
+parties: Emerald = Emerald Health Naturals, Inc.; the Contractor = Dr. Gaetano Morello N.D. Inc.
+groups: 8.2
+F mutual-consent G <8.2> <both-parties-restricted,prior-written-consent> | each party | - | may not assign the Agreement without the other party's prior written consent
+F successors O <8.2> <binds-successors> | each party | - | the Agreement binds heirs, successors and permitted assigns || successors boilerplate
+change: the two frozen terms describe one "each party" consent rule and are one fact
+
+# HO-C66-assignment
+verdict: positive
+reread: no
+parties: NPC = National Processing Company; NCB = National City Bank of Kentucky
+groups: 10.5
+F mutual-consent G <10.5> <no-assign-without-consent> | each party | - | may not assign the Agreement or any rights under it without the other party's prior written consent
+F no-standard O <10.5> <consent-no-standard-no-exception> | each party | - | the clause states no reasonableness standard and no exception || an absence, not an operative term
+F successors O <10.5> <binds-successors> | each party | - | the Agreement binds successors and permitted assigns || successors boilerplate
+
+# HO-C67-assignment
+verdict: positive
+reread: no
+parties: the Fund = Nuveen AMT-Free Municipal Credit Income Fund; the Investment Adviser = Nuveen Fund Advisors, LLC; the Remarketing Agent = the remarketing agent named in the Agreement
+groups: 17
+context: 23
+F fund-adviser-need-agent-consent G <17> <fund-adviser-need-agent-consent> | the Fund and the Investment Adviser | - | may not assign or delegate their rights and obligations to any other person without the Remarketing Agent's prior written consent
+F agent-needs-fund-consent G <17> <agent-needs-fund-consent> | the Remarketing Agent | - | may not assign or delegate its rights and obligations to any other person without the Fund's prior written consent
+F successors O <17, 23> <binds-permitted-successors> | each party | - | the Agreement binds permitted successors and assigns || successors boilerplate
+F share-purchaser O <17> <share-purchaser-not-successor> | a purchaser of VRRM-MFP Shares | it buys shares | is not a successor or assign merely because of the purchase || a definition of "successors"
+
+# HO-C68-assignment
+verdict: positive
+reread: no
+parties: North = Andy North; Golfers = Golfers Incorporated
+groups: 19
+F mutual-consent G <19> <no-assign-without-consent,restriction-mutual> | each party | - | may not assign its rights and benefits under the Agreement without the other party's prior written consent
+F no-standard O <19> <no-reasonableness-standard> | each party | - | the clause states no reasonableness standard || an absence, not an operative term
+
+# HO-C69-assignment
+verdict: positive
+reread: no
+parties: YEC = Yaskawa Electric Corporation; Argo = Argo Medical Technologies Ltd.
+groups: 12.1
+F mutual-consent G <12.1> <no-assign-without-consent> | each party | - | may not assign or transfer the Agreement or any part of it without the other party's prior written consent
+F void O <12.1> <void-without-consent> | each party | it assigns without consent | the assignment is void || the consequence of a breach, not an exception or condition
+change: "void" is optional (a consequence, not an exception or condition)
+
+# HO-C70-assignment
+verdict: positive
+reread: no
+parties: Owner = Solar Tax Partners 1, LLC; Service Provider = Solar Power, Inc.
+groups: 9.1 ; 9.1/p2
+context: 9.2
+F sp-needs-consent G <9.1> <sp-consent-required> | Service Provider | - | may not assign, pledge or transfer all or any part of the Agreement, or any right or obligation under it, voluntarily or by operation of law, without Owner's prior written consent, which may not be unreasonably withheld or delayed
+F sp-payment-rights G <9.1> <sp-payment-rights-exception> | Service Provider | it assigns, pledges or transfers only its payment rights, to an affiliate, to a party that acquires it or substantially all its assets, or as security for financing | needs no consent
+F sp-remains-liable G <9.1> <sp-remains-liable-notice> | Service Provider | it makes such a payment-rights assignment | remains fully liable for all its obligations
+F sp-notice G <9.1> <sp-remains-liable-notice> | Service Provider | it makes such a payment-rights assignment | must give Owner written notice as soon as reasonably practicable afterwards
+F owner-free-assignment G <9.1/p2> <owner-free-assign> | Owner | it assigns, pledges or transfers the Agreement or any right or obligation under it to an affiliate (including an affiliate of its manager), to a party that acquires it or substantially all its assets, to User, or as security for financing | needs no consent from Service Provider
+F owner-remains-guarantor G <9.1/p2> <owner-guarantor-liability> | Owner | it makes such an assignment | remains fully liable as guarantor of its payment obligations
+F owner-notice G <9.1/p2> <owner-guarantor-liability> | Owner | it makes such an assignment | must give Service Provider written notice as soon as reasonably practicable afterwards
+F sp-void O <9.1> <sp-void-without-consent> | Service Provider | it assigns without consent | the assignment is void || the consequence of a breach, not an exception or condition
+F cooperation O <9.1, 9.1/p2, 9.2> <-> | the non-assigning party | the other makes a permitted assignment, or Owner finances the SEF | must sign reasonable consents and cooperate || mechanics
+change: the liability and notice conditions are split into separate facts; "void" is optional
+change: key v3 (scan for rows like review finding 1): 9.1 and 9.1/p2 are separate groups: each holds distinct graded facts
+
+# HO-C71-assignment
+verdict: positive
+reread: no
+parties: the Company = Sport-Haley, Inc.; the Professional = the touring golf professional named in the Agreement (an individual)
+groups: 9
+F professional-never-assigns G <9> <professional-no-assign> | the Professional | - | may not assign the Agreement under any circumstances
+F company-needs-consent G <9> <company-needs-consent> | the Company | - | may not assign the Agreement to any other party without the Professional's express prior written consent
+F company-merger-exception G <9> <company-merger-exception> | the Company | it assigns as a result of a stock exchange, merger, consolidation or sale of substantially all of its assets | needs no consent
+
+# HO-C72-assignment
+verdict: positive
+reread: no
+parties: STAAR = STAAR Surgical AG; Distributor = the distributor named in the Agreement
+groups: 16.5
+F mutual-consent G <16.5> <mutual-consent-required,direct-indirect-covered> | each party | - | may not transfer or assign the Agreement or its rights or obligations, directly or indirectly (including in connection with a change of control transaction), without the other party's prior written consent
+F staar-affiliates G <16.5> <staar-affiliate-exception> | STAAR | - | may assign its rights and delegate its obligations to its subsidiaries and affiliated companies without Distributor's consent
+F staar-business-sale G <16.5> <staar-business-sale-exception> | STAAR | it sells or transfers all or substantially all of its business to which the Agreement relates, by merger, sale of assets or otherwise | may assign and delegate without Distributor's consent
+F distributor-no-exception O <16.5> <distributor-no-exception> | Distributor | - | has no matching exception || restates the consent rule for Distributor
+
+# HO-C76-assignment
+verdict: positive
+reread: no
+parties: the Employer = Prudential Bank; the Employee = Jeffrey Hanuscin
+groups: Article X
+accept: Article IV
+context: Article XIII/p2
+F either-may-assign G <Article X> <either-party-may-assign,no-consent-needed> | each party | - | may assign its interest and obligations under the Agreement; the clause sets no consent requirement
+F subject-to-article-iv G <Article X> <assignment-subject-to-article-iv-and-terms> | each party | it assigns | the assignment is subject to the limitations of Article IV and to the terms of the Agreement
+change: "no consent needed" is folded into the graded assignment fact it describes
+
+// ---------------------------------------------------------------- right of first refusal, offer or negotiation
+// ROFR rule used below (prereg 3.2: "each holder's right ... and its exercise period"): graded are the right
+// (holder, what it covers, what it gives) and its exercise period. For a right of first negotiation, the election
+// window and the exclusive negotiation period are both its exercise period (the review reads HO-C52 this way).
+// The notice that starts a period is the period's start event, not a separate fact. Optional are the seller's
+// constraints once the right lapses (same terms, a sale window, revival), stand-still promises, the notice's
+// contents, and what follows exercise (negotiating terms, closing).
+
+# HO-C02-rofr
+verdict: positive
+reread: yes
+parties: the Manufacturer = Organic Preparations Inc.; the Customer = Agape ATP International Holding Limited
+groups: 12
+F customer-rofr G <12> <customer-rofr-ip> | the Customer | - | holds a first right of refusal to purchase the intellectual property for the products listed in Schedule A, on agreed terms
+F customer-rofr-period G <12> <rofr-scope-agreed-terms> | the Customer | it is offered that intellectual property | must exercise the right of first refusal | unstated
+change: review finding (rubric): section 12 states no exercise period; the period fact is "the agreement states no period", so an answer that gives a number of days is contradicted
+
+# HO-C13-rofr
+verdict: positive
+reread: yes
+parties: DIALOG = Dialog Semiconductor (UK) Ltd.; ENERGOUS = Energous Corporation
+groups: 8
+accept: preamble/p4
+F dialog-first-negotiation G <8> <dialog-first-negotiation-holder> | DIALOG | ENERGOUS develops a New Product | has a right of first negotiation: ENERGOUS must give DIALOG written notice describing the New Product before marketing, selling or distributing it with or to any third party
+F dialog-election-window G <8> <dialog-election-period> | DIALOG | it receives ENERGOUS's notice of a New Product | must notify ENERGOUS in writing that it wants to add the New Product to the Agreement | redacted; within; after receiving ENERGOUS's notice
+F negotiation-window G <8> <negotiation-period> | ENERGOUS and DIALOG | DIALOG elects to add the New Product | must negotiate in good faith the terms for adding it | redacted; for; following ENERGOUS's receipt of DIALOG's notice
+F no-third-party-talks O <8> <no-third-party-negotiation> | ENERGOUS | - | may not negotiate the New Product's marketing, sale or distribution rights with any third party until DIALOG fails to elect in time, the negotiation period ends without agreement, or DIALOG declines in writing || a stand-still while the windows run; the windows are graded
+F energous-free-after O <8> <energous-free-after> | ENERGOUS | one of those events occurs | is free to exploit the New Product || the consequence once the right lapses
+F successor-products-excluded O <preamble/p4> <successor-product-exclusion> | ENERGOUS's successor or acquirer | it develops a product | the product is not a New Product || definition of the subject matter
+change: the stand-still on third-party talks is optional (ROFR rule above)
+change: the election and negotiation windows are redacted; they are graded as redacted windows (the frozen key left them optional because the readers' lengths differed), so an answer that gives a number for either is contradicted
+
+# HO-C16-rofr
+verdict: positive
+reread: no
+parties: Women.com = Women.com Networks, Inc.; eDiets = eDiets.com, Inc.
+groups: 5.1/p2
+context: 15.4
+F ediets-rofr G <5.1/p2> <ediets-rofr-holder,scope-limit> | eDiets | during the Term | holds a right of first refusal to participate in all diet and diet-counselling promotion opportunities (Diet Promos) that Women.com makes available on channels or sub-channels created after the Effective Date
+F women-com-notice O <5.1/p2> <notice-trigger> | Women.com | it proposes to make Diet Promos available | must give eDiets written notice of its intention, describing the terms and conditions of participation || the notice is the period's start event; its contents are mechanics
+change: the notice duty is optional; it is the 15-day period's start event (ROFR rule above)
+F ediets-15-days G <5.1/p2> <ediets-15-days> | eDiets | it receives that notice | must agree in writing to participate on the notified terms | 15 day; within; from the giving of Women.com's notice
+
+# HO-C36-rofr
+verdict: positive
+reread: yes
+parties: Licensor = SFG Financial Corp, a/k/a E-Path FX; Licensee = 551 FX IB Associates, LLC
+groups: Article XXII
+context: Article XXIV/p2
+F licensor-rofr G <Article XXII> <licensor-rofr-holder,trigger-asset-sale,trigger-merger> | Licensor | during the term, Licensee gives written notice that it has received a bona fide third-party offer to buy all or substantially all of its assets, or to merge or consolidate with it [a merger or consolidation in which Licensee does not survive, or after which its prior owners do not hold stock with a majority of its voting power and the power to elect a majority of its board] | holds a right of first refusal on the transaction
+F exercise-period G <Article XXII> <exercise-period> | Licensor | Licensee gives written notice of the offer | must exercise the right of first refusal | 5 business day; by the end of; after the giving of Licensee's written notice of the offer; clock 11:59 p.m. Eastern Time
+F licensee-may-proceed O <Article XXII> <licensee-may-proceed> | Licensee | Licensor declines or fails to exercise the right in full before the Exercise Period ends | may complete the transaction with the third party || the counterpart once the right lapses
+change: review finding (rubric): the period runs after Licensee's notice and ends at 11:59 p.m. Eastern on the fifth business day; an answer that reverses the direction ("before the notice"), drops "business", or gives another number is contradicted on that element
+change: Licensee's freedom to close after the right lapses is optional
+change: key v3: the trigger's survival and voting detail is context; the offer's two families (an asset purchase, a merger or consolidation) are essential (review finding 2)
+
+# HO-C38-rofr
+verdict: positive
+reread: yes
+parties: Vapotherm = Vapotherm, Inc.; Medica = Medica, S.p.A.
+groups: 13.4.2
+accept: 14.1
+F vapotherm-matching-offer G <13.4.2> <vapotherm-holder,trigger-change-of-control> | Vapotherm | Medica proposes a Change of Control or a sale of all or substantially all of its assets relating to Cartridge manufacture | must be offered the transaction on substantially the same terms and conditions before Medica may agree to or complete it
+F vapotherm-decline-window G <13.4.2> <vapotherm-period> | Vapotherm | it receives Medica's written notice of the proposed transaction | must decline the offer before Medica may proceed | redacted; within; of Medica's notice
+F notice-contents O <13.4.2> <notice-contents> | Medica | it gives notice of such a transaction | must state the specific terms and conditions and the identity of the proposed acquirer || notice mechanics
+change: review finding (rubric): the response window is redacted and central to the question; it is graded as a redacted window, so an answer that gives a number of days is contradicted
+
+# HO-C41-rofr
+verdict: positive
+reread: no
+parties: JHU = The Johns Hopkins University; the Company = Virtuoso Surgical, Inc.
+groups: para-20
+accept: para-21
+F jhu-preemptive-right G <para-20> <jhu-preemptive-holder,new-financing-trigger> | JHU and/or its Assignee | the Company proposes to sell equity or convertible securities in any new round of financing | must be offered an opportunity to purchase some of those Equity Securities
+F pro-rata-limit G <para-20> <pro-rata-limit,same-terms> | JHU and/or its Assignee | it receives such an offer | may buy up to its then fully diluted ownership percentage of the Equity Securities, or up to 5% if the percentage offered is less, on the same terms and conditions as in the financing
+F exercise-period G <para-20> <-> | JHU and/or its Assignee | it receives the offer | must exercise the right | unstated
+F assignee-definition O <para-21> <assignee-definition> | an Assignee | - | is an entity to which JHU's preemptive rights were assigned, or one JHU controls || definition of the holder
+change: the text states no exercise period; the question asks for one, so an "unstated" period fact is graded (the frozen key had none)
+
+# HO-C45-rofr
+verdict: positive
+reread: no
+parties: Calm = Calm.com, Inc.; XSPA = XpresSpa Group, Inc.
+groups: 2.02
+accept: 2.02/p2
+context: 14, 12.02
+F calm-rofr G <2.02> <calm-rofr-holder,rofr-duration> | Calm | throughout the Term and for six months after it expires or is terminated | holds a right of first refusal to expand the Agreement's rights and obligations to Stores outside the Territory
+F rofr-notice O <2.02> <rofr-notice-trigger> | XSPA | it offers, proposes to offer, or receives an offer for an arrangement for meditation or sleep digital products at a Store outside the Territory | must give Calm prompt written notice (a ROFR Notice) || the notice is the period's start event
+F rofr-period G <2.02> <rofr-exercise-period> | Calm | it receives a ROFR Notice | must exercise the ROFR for the region or Stores described | 30 business day; within; from receipt of the ROFR Notice
+F same-terms O <2.02/p2> <rofr-same-terms> | XSPA | Calm does not exercise within the ROFR Period | may contract with a third party only on the terms offered to Calm, and must give a new ROFR Notice if it modifies them || the seller's constraint once the right lapses
+F amendment O <2.02> <rofr-exercise-amendment> | Calm and XSPA | Calm exercises the ROFR | must amend the Agreement to add the region or Stores || the consequence of exercise
+change: the notice duty and the seller's same-terms constraint are optional (ROFR rule above)
+change: the right's duration (Term plus six months) is folded into the holder fact; it is not an exercise period
+change: key v3 (scan for rows like review finding 1): 2.02/p2 leaves the group for accept: the right and its period are in 2.02
+
+# HO-C47-rofr
+verdict: positive
+reread: no
+parties: Anixa = Anixa Biosciences, Inc.; OntoChem = OntoChem GmbH
+groups: 2.4
+context: 4.6
+F anixa-rofn G <2.4> <anixa-rofn-holder,notice-trigger,two-year-window> | Anixa | OntoChem finds, within two years after the Selection Deadline, a novel and unexpected antiviral use of Rejected Hit Compounds, and must notify Anixa of it | holds a right of first negotiation over that use
+F negotiation-period G <2.4> <negotiation-period> | Anixa | OntoChem notifies it of the finding | has the right of first negotiation | 6 month; during; after OntoChem's notification
+F free-if-declined O <2.4> <free-if-declined> | OntoChem | Anixa decides not to license those uses or compounds | may develop the molecules as its own IP without restriction || the counterpart once the right lapses
+change: OntoChem's freedom after Anixa declines is optional
+
+# HO-C48-rofr
+verdict: positive
+reread: no
+parties: Snap = Snap Technologies, Inc.; Sponsor = United Airlines, Inc.
+groups: 4.4
+context: 4.1, 4.2, 8.7
+F sponsor-negotiation-right G <4.4> <sponsor-negotiation-right,trigger-expiry-not-sponsor-breach> | Sponsor | the Agreement terminates or expires other than for Sponsor's material breach, and Sponsor has given timely notice | may require Snap to negotiate in good faith an agreement giving Sponsor similar sponsorship rights
+F notice-45-days G <4.4> <notice-45-days> | Sponsor | it wants to use that right | must deliver notice to Snap | 45 day; at least; before the expiration or termination
+F negotiation-30-days G <4.4> <negotiation-30-days,snap-free-third-party> | Snap | no agreement is executed in the window | is then free to enter into such an agreement with any third party | 30 day; within; following delivery of Sponsor's notice
+change: Snap's freedom after the 30 days is folded into the window fact it qualifies
+
+# HO-C50-rofr
+verdict: positive
+reread: no
+parties: T&L = Tate & Lyle Fermentation Products Ltd.; Igene = Igene Biotechnology, Inc.
+groups: 12.1
+accept: 1/p2
+context: 19.1, 19.2
+F offeree-rofr G <12.1> <offeree-holder,third-party-offer-trigger> | the Offeree (the non-selling party) | the other party (the Selling Party) receives a good-faith, arm's-length cash offer from an unaffiliated party for its entire Operating Company interest, intends to accept it, and notifies the Offeree with a copy of the Offer | may elect to buy the Selling Party's interest, or to sell its own interest to the Selling Party, on the Offer's terms
+F option-period G <12.1> <offeree-election-period> | the Offeree | it receives the Selling Party's notice | must make its election | 30 day; within; after receipt of the Selling Party's notice
+F third-party-sale-window O <12.1> <third-party-sale-window,revival-of-rofr> | the Selling Party | the Offeree does not elect within the Option Period | may sell to the third-party offeror, for cash and on terms no more favorable to it, only within that window; otherwise the offer is deemed revoked and any later offer is again subject to the right of first refusal | 60 day; within; after the Option Period expires || the seller's constraint once the right lapses
+F transfer-lockup O <12.1> <transfer-restriction> | each party | - | may not transfer its Operating Company interest in the first year, and later only its entire interest for cash to an unaffiliated buyer || a transfer restriction, not the right or its exercise period
+F closing-60-days O <12.1> <closing-after-election> | the parties | the Offeree elects | must close within 60 days after the election || closing mechanics after exercise
+change: the lock-up, the post-election closing period and the seller's 60-day sale window (with the right's revival) are optional (ROFR rule above)
+
+# HO-C52-rofr
+verdict: positive
+reread: yes
+parties: iBio = iBio Inc.; CC-Pharming = Beijing CC-Pharming Ltd.
+groups: 4.3 ; 4.3/p2
+F invention-rofn G <4.3> <invention-election-holder> | the other party (the one that did not make an Agreement Invention) | the Inventing Party discloses an Agreement Invention to it | may elect to negotiate a license to commercial rights in that invention
+F invention-election G <4.3> <invention-election-period> | the other party | the Inventing Party discloses an Agreement Invention to it | must advise the Inventing Party in writing whether it elects to negotiate a license | 60 day; within; of each disclosure
+F invention-negotiation-cap G <4.3> <invention-negotiation-cap> | the parties | the other party elects to negotiate an invention license | must negotiate it [in good faith], for no longer than the window unless both parties consent | 90 day; not beyond; from notice of election
+F copyright-rofn G <4.3> <copyright-first-negotiation-holder> | the other party (the one that did not create the Copyright Materials) | the Creating Party produces commercially valuable Copyright Materials | holds a time-limited first right to negotiate a commercial license to them
+F copyright-election G <4.3/p2> <copyright-election-period> | the other party | the Copyright Materials are disclosed or delivered to it | must advise the Creating Party in writing whether it elects to negotiate a license | 60 day; within; following disclosure or delivery of the Copyright Materials
+F copyright-negotiation-cap G <4.3/p2> <copyright-negotiation-cap> | the parties | the other party elects to negotiate a copyright license | must negotiate it [in good faith], for no longer than the window unless both parties consent | 90 day; not beyond; from notice of election
+change: review finding (rubric): the invention and copyright tracks each have their own right, 60-day election and 90-day cap; the invention right is graded (the frozen key left it optional), and each track's windows are separate facts
+change: key v3: "in good faith" is manner, context under standard S5 (the key v2 fixture ok-c52-rofr left it out and reader A graded it partial)
+
+# HO-C53-rofr
+verdict: positive
+reread: no
+parties: Licensor = Beijing Sun Seven Stars Culture Development Limited; Licensee = YOU On Demand Holdings, Inc.
+groups: para-9
+context: para-25
+F licensee-rofn G <para-9> <licensee-first-negotiation,additional-title-trigger> | Licensee | during the Term, Licensor develops or obtains the rights to license a live-action or animated feature-length motion picture (an Additional Title) | holds the first right of negotiation for that title (as preferred vendor)
+F licensor-notice O <para-9> <prompt-written-notice> | Licensor | it has Additional Titles | must promptly give Licensee written notice listing each one || the notice is the response period's start event
+F response-period G <para-9> <prompt-written-notice> | Licensee | it receives that notice | must say whether it agrees to be the vendor | unstated
+F good-faith-terms O <para-9> <good-faith-negotiation> | Licensor and Licensee | Licensee agrees to be the vendor | must negotiate pricing and terms in good faith in an amendment || the consequence of exercise
+change: no response period is stated; the question asks for one, so an "unstated" period fact is graded; the negotiation that follows exercise is optional
+
+# HO-C54-rofr
+verdict: positive
+reread: no
+parties: the Company = Electric City Corp.; Distributor = Electric City of Illinois LLC
+groups: 7.1 ; 7.2
+accept: 7.3, preamble
+F distributor-option G <7.1> <distributor-option,trigger-new-products,market-limit> | Distributor | the Company introduces other products or devices | has the option to become the Company's exclusive distributor of them within the Market
+F exercise-period G <7.2> <exercise-period> | Distributor | the Company informs it in writing of its intention to introduce other products or devices | must exercise the option by written notice of its election | 30 day; within; after the Company's written notice of intention
+F lapse O <7.2> <lapse-consequence> | the Company | Distributor does not exercise the option | may distribute the other products itself or through other distributors || the counterpart once the right lapses
+F separate-agreement O <7.3> <separate-agreement-terms> | the parties | Distributor exercises | the new products are sold under a separate agreement on essentially the same terms, with price, quotas and term reasonably adjusted || the consequence of exercise
+change: the option (7.1) and its exercise period (7.2) are separate required groups; the Company's freedom after lapse is optional
+
+# HO-C55-rofr
+verdict: positive
+reread: no
+parties: LKPL = Link Plus Corporation; Axiometric = Axiometric, LLC
+groups: 3.4
+context: 6
+F lkpl-rofr G <3.4> <lkpl-rofr-holder> | LKPL | during the Term, Axiometric issues a Request for Manufacture (RFM) for AMR hardware it will sell under the Agreement | holds the first right of refusal on the RFM as preferred manufacturer
+F response-period G <3.4> <lkpl-response-period,axiometric-free-to-award> | LKPL | Axiometric issues an RFM | must respond, on competitive terms, or Axiometric is free to award the contract to another manufacturer | 30 day; within; of the RFM
+change: Axiometric's freedom after the 30 days is folded into the window fact it qualifies
+
+# HO-C57-rofr
+verdict: positive
+reread: yes
+parties: Excite = Excite, Inc.; Sponsor = N2K Inc.
+groups: 1/p2 ; 1/p3
+accept: 1
+accept: 1/p4
+F renewal-rofn G <1/p2> <sponsor-rofr-holder> | Sponsor | - | holds a right of first refusal to negotiate with Excite for renewal of the sponsorship
+F renewal-exclusive-period G <1/p3> <exclusive-renewal-negotiation> | Excite | starting no later than a redacted time before the term expires | must negotiate the renewal in good faith exclusively with Sponsor | redacted; for; from the start of renewal negotiations before the term expires
+F match-right G <1/p3> <sponsor-rofr-holder,excite-notice-trigger> | Sponsor | Excite intends to enter into an agreement with a third party for retail music store sponsorship of the Excite Site before the term expires, and gives Sponsor written notice describing the opportunity | may match: it may agree to contract with Excite on the same terms and conditions Excite proposes to accept from the third party
+F match-period G <1/p3> <sponsor-match-period> | Sponsor | it receives Excite's written notice | must notify Excite that it is prepared to contract on the same terms | redacted; within; after receipt of Excite's notice
+F no-solicitation O <1/p2> <no-third-party-until> | Excite | - | may not propose, solicit or negotiate third-party retail music store sponsorship offers until a redacted time before the term expires || a stand-still promise
+F third-party-window O <1/p4> <excite-free-after-decline,excite-90-day-window> | Excite | Sponsor rejects or does not accept within its period | may contract with the third party, on terms not less favourable to Excite than offered to Sponsor if it does so within the next 90 days || the seller's constraint once the right lapses
+change: review finding (rubric): Sponsor's match window is redacted and graded as a redacted window, so an answer that gives a number is contradicted; the renewal negotiation right and the match right are separate rights, each with its own (redacted) period
+change: Excite's 90-day third-party window is optional (ROFR rule above)
+change: key v3 (scan for rows like review finding 1): 1/p2 and 1/p3 are separate groups; 1/p4 leaves the group for accept: it holds no graded fact
+
+# HO-C59-rofr
+verdict: positive
+reread: no
+parties: SEV = the service provider named in the Agreement (SEV); DCL = the customer named in the Agreement (DCL)
+groups: para-22
+accept: para-8
+F sev-first-offer G <para-22> <sev-first-offer-holder,trigger-dcl-wishes-to-sell> | SEV | DCL wishes to sell Surplus Vehicles | must first be offered all of them for sale
+F acceptance-period G <para-22> <removal-ten-working-days> | SEV | DCL offers it Surplus Vehicles | must accept the offer | unstated
+F removal O <para-22> <removal-ten-working-days> | SEV | it buys a Surplus Vehicle | must remove it from DCL's site within ten working days || what follows exercise, not an exercise period
+F dcl-disposal O <para-22> <dcl-disposal-if-not-bought> | DCL | SEV does not buy a Surplus Vehicle | is responsible for disposing of it || the counterpart once the right lapses
+change: the frozen term bundled "no period to accept is stated" with the ten-working-day removal; the unstated acceptance period is graded and the removal period is optional, so an answer that gives ten working days as the period to accept is contradicted
+
+# HO-C60-rofr
+verdict: positive
+reread: no
+parties: TKCI = Turnkey Capital Inc.; SIC = the Seminole Indian Company to be formed
+groups: para-9
+F tkci-rofr G <para-9> <tkci-rofr-holder,rofr-scope-alliance-assets> | TKCI | there is a sale or disposition of all or part of a company or project developed in relationship with the alliance | holds a first right of refusal on it
+F tkci-period G <para-9> <rofr-scope-alliance-assets> | TKCI | such a sale or disposition is proposed | must exercise the first right of refusal | unstated
+
+# HO-C62-rofr
+verdict: positive
+reread: no
+parties: ANTHEMIC = Anthemic, LLC; the Sponsor = VNUE Inc
+groups: para-6
+accept: para-7
+context: para-13
+F sponsor-first-right G <para-6> <sponsor-first-right,trigger-2016-event> | the Sponsor | ANTHEMIC produces the Event in 2016 and seeks a sponsor in the Video App category | must first be contacted and given written Notice of the terms on which it can be the category sponsor
+F sponsor-15-days G <para-6> <sponsor-15-days> | the Sponsor | it receives the Notice | must accept the terms | 15 day; within; from receipt of the Notice
+F no-talks-before-april O <para-6> <exclusivity-before-april-2016> | ANTHEMIC | before April 1, 2016 | may not discuss Video App category sponsorship of the Event with anyone other than the Sponsor || a stand-still promise
+F lapse O <para-7> <lapse-free-to-approach-others> | ANTHEMIC | the Sponsor declines or does not respond in time | may approach other parties to be the category sponsor || the counterpart once the right lapses
+change: the stand-still before April 1, 2016 and ANTHEMIC's freedom after lapse are optional (ROFR rule above); the clause's "2014 Event" is a drafting slip and is not asserted
+
+// ---------------------------------------------------------------- verdict changes (prereg 3.3, "Verdicts")
+// The corrector's own reading agrees with the review on the three rows below, so they move from disputed to none.
+// HO-C34 change of control (11.17(a) covers assignment "by operation of law" but does not deem a party's merger a
+// transfer), HO-C56 ROFR (30 days to decide on a technology licence before UTEK may show it to other clients) and
+// HO-C78 assignment (Party A's approval to transfer carriage to a third party, which can describe subcontracting)
+// were re-read and stay disputed: no row, so the frozen verdict stands. HO-C74 assignment is a smoke row and is
+// not changed.
+change: key v3 (scan for rows like review finding 1): para-7 leaves the group for accept: the right and its period are in para-6
+
+# HO-C24-rofr
+verdict: none
+reread: yes
+change: review finding (verdict): 2.1 gives Party A a bare "preemptive right to carry out mobile game services with Party B on a nationwide basis", a priority right to perform services; no party is given a right to be offered, or to match, an interest another proposes to sell, transfer or issue (prereg 3.2, "Scope"); a whole-text search for first refusal, first offer, first negotiation and pre-emption finds nothing else
+
+# HO-C39-rofr
+verdict: none
+reread: yes
+change: review finding (verdict): 2.15.4 gives SutroVax the first right, as against Sutro and its other customers, to obtain Extract made by the Alternate Supplier up to the agreed Capacity, a supply-priority right; no party is given a right to be offered, or to match, an interest another proposes to sell, transfer or issue (prereg 3.2, "Scope"); a whole-text search finds no other first-refusal, first-offer or first-negotiation language
+
+# HO-C60-assignment
+verdict: none
+reread: yes
+change: review finding (verdict): para-11 says only that the Agreement binds the parties' assigns and successors; a bare successors clause with no consent rule says nothing about whether a party may assign (prereg 3.2, "Scope"); a whole-text search for assign, transfer and consent finds no other assignment term
