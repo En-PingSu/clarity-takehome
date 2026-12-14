@@ -21,6 +21,7 @@ import { openNodeDb } from "../../src/obs/node-db.js";
 import { PRICES, costUsd, normalizeUsage, type ApiUsage } from "../../src/obs/pricing.js";
 import { newReservationRef, reserveSpend, settleSpend, type Reservation } from "../../src/obs/spend-ledger.js";
 import { REPO_ROOT } from "../../src/world/load-node.js";
+import { retryableRefusal } from "../../src/obs/model.js";
 import { priceRecordingUnknown, sendRecordingUnknown } from "../lib/unknown-spend.js";
 import { realismDir } from "./lib.js";
 import { CHARS_PER_TOKEN, CapReached } from "./retrieval-round-lib.js";
@@ -100,6 +101,25 @@ export async function paidCall(client: Pick<Anthropic, "messages">, params: Anth
   const ms = performance.now() - t;
   const usd = priceRecordingUnknown(ledger, worst, e, () => record({ ...e, usage: msg.usage as ApiUsage, ms: Math.round(ms) }));
   return { msg, usd, ms };
+}
+
+/**
+ * A client whose messages.create retries only the provider's own pre-inference refusals (rate limit,
+ * overloaded), which are not billed, up to 5 attempts with backoff. Build the SDK client with retries off,
+ * so a billed call is never sent twice.
+ */
+export function refusalRetrying(client: Anthropic): Anthropic {
+  const create = async (p: Anthropic.MessageCreateParamsNonStreaming): Promise<Anthropic.Message> => {
+    for (let attempt = 1; ; attempt++) {
+      try {
+        return (await client.messages.create(p)) as Anthropic.Message;
+      } catch (e) {
+        if (attempt >= 5 || !retryableRefusal(e)) throw e;
+        await new Promise((r) => setTimeout(r, 2000 * 2 ** (attempt - 1)));
+      }
+    }
+  };
+  return { messages: { create } } as unknown as Anthropic;
 }
 
 /** Takes the round's lock ($CLARITY_REALISM_DIR/round.lock, created exclusively); throws when another invocation holds it. */
@@ -234,4 +254,23 @@ export function holm(ps: number[]): number[] {
   let run = 0;
   idx.forEach(({ p, i }, r) => { run = Math.max(run, Math.min(1, (ps.length - r) * p)); out[i] = run; });
   return out;
+}
+
+// ---- population (router-round-prereg.md section 4, shrink order section 7) ------------------------
+export type Scope = "full" | "no-disputed" | "coc";
+export const SCOPES: readonly Scope[] = ["full", "no-disputed", "coc"];
+/**
+ * The measured questions for a scope, from the held-out key's rows: splits A and B only.
+ * full: every graded positive, the change-of-control "none" questions and the disputed rows (162);
+ * no-disputed: the same without the disputed rows (156); coc: every change-of-control question (72).
+ */
+export function population(rows: { qid: string; half: string; kind: string; grade: string }[], scope: Scope): string[] {
+  const measured = rows.filter((r) => r.half === "A" || r.half === "B");
+  const keep = (r: (typeof measured)[number]) => {
+    if (scope === "coc") return r.kind === "change_of_control";
+    if (r.grade === "positive") return true;
+    if (r.grade === "none") return r.kind === "change_of_control";
+    return scope === "full" && r.grade === "scope_disputed";
+  };
+  return measured.filter(keep).map((r) => r.qid);
 }
