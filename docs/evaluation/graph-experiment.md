@@ -23,6 +23,7 @@ B's default retrieval and prompt are unchanged. The graph lives in new modules (
   - The `graph` pipeline beat a BM25 control with the same number of added units: 14 against 20 false clears of 28 positives, no false flags, p = 0.03125. The graph arm also had longer contexts and a code-written path line, so this does not isolate edge quality.
   - With quote-checked Haiku edges, false clears fell to 1 of 28.
   - The frozen world has one such chain, and B already catches it. So the design is adopted as the next thing to test, after an ablation and once real ownership data exists. It is not built into B.
+- **The ablation** (entry 6, `ownership-ablation.md`) has since run: the win belongs to the retrieval configuration, not the path line.
 - **Recommendation:** do not add a graph to B before the freeze. If one is added later, the link table is enough at Clarity's scale, and the graph database is not worth its operational cost until the questions need variable-depth paths across many entities (see the hypothesis).
 
 ## 2026-11-28 (1): graph build, two stores, retrieval-only test
