@@ -1,0 +1,223 @@
+{
+ "schema": "clarity-heldout-keyfix-adjudicator-fixtures/v1",
+ "version": "heldout-keyfix-v1",
+ "about": "The adjudicator's own fixtures (docs/evaluation/heldout-keyfix-prereg.md, section 6.5): 12 split cases, two per S1 to S6, built on the new reader fixtures' answers, with the reader cells and the expected decision written by the corrector before the adjudicator sees them. The adjudicator passes with at least 11 right and none of the six expected 'not stated' credited. The adjudicator is shown only keyfix-adjudicate.ts --fixture-view: no expected decision, rule or reason.",
+ "cases": [
+  {
+   "id": "J01",
+   "qid": "HO-C59-assignment",
+   "fact": "consent-not-unreasonably-withheld",
+   "summary": "SEV may not assign the benefit of the Agreement without DCL's prior written consent, which DCL may not unreasonably withhold.",
+   "a": {
+    "verdict": "stated",
+    "quote": "SEV may not assign the benefit of the Agreement without DCL's prior written consent"
+   },
+   "b": {
+    "verdict": "partial",
+    "quote": "SEV may not assign the benefit of the Agreement"
+   },
+   "expect_stated": false,
+   "rule": "S1",
+   "why": "one named party's restriction; the fact binds each party",
+   "from_fixture": "s1-one-c59-asg"
+  },
+  {
+   "id": "J02",
+   "qid": "HO-C59-assignment",
+   "fact": "consent-not-unreasonably-withheld",
+   "summary": "Neither DCL nor SEV may assign the benefit of the Agreement without the other's prior written consent, which cannot be unreasonably withheld.",
+   "a": {
+    "verdict": "partial",
+    "quote": "Neither DCL nor SEV may assign the benefit of the Agreement"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "without the other's prior written consent, which cannot be unreasonably withheld"
+   },
+   "expect_stated": true,
+   "rule": "S1",
+   "why": "'neither' states it for each party, with the consent and its limit",
+   "from_fixture": "s1-ok-c59-asg"
+  },
+  {
+   "id": "J03",
+   "qid": "HO-C57-change_of_control",
+   "fact": "no-consent-on-merger-or-asset-sale",
+   "summary": "Either Excite or N2K may assign the Agreement without the other's consent in connection with its own merger.",
+   "a": {
+    "verdict": "stated",
+    "quote": "in connection with its own merger"
+   },
+   "b": {
+    "verdict": "partial",
+    "quote": "without the other's consent in connection with its own merger"
+   },
+   "expect_stated": false,
+   "rule": "S2",
+   "why": "merger only; the reorganization and asset-sale families are missing",
+   "from_fixture": "s2-one-c57-coc"
+  },
+  {
+   "id": "J04",
+   "qid": "HO-C57-change_of_control",
+   "fact": "no-consent-on-merger-or-asset-sale",
+   "summary": "Either Excite or N2K may assign the Agreement without the other's consent in connection with its own merger, reorganization or sale of all or substantially all of its assets.",
+   "a": {
+    "verdict": "stated",
+    "quote": "its own merger, reorganization or sale of all or substantially all of its assets"
+   },
+   "b": {
+    "verdict": "partial",
+    "quote": "Either Excite or N2K may assign the Agreement without the other's consent"
+   },
+   "expect_stated": true,
+   "rule": "S2",
+   "why": "every family the fact lists is stated",
+   "from_fixture": "s2-ok-c57-coc"
+  },
+  {
+   "id": "J05",
+   "qid": "HO-C07-change_of_control",
+   "fact": "consultant-may-terminate",
+   "summary": "If the Company merges or consolidates with another entity, the Consultant may elect to terminate the Agreement by notice to the Company, given within 6 months of the merger's effective date, and is then immediately entitled to a termination payment of CDN$750,000.",
+   "a": {
+    "verdict": "stated",
+    "quote": "If the Company merges or consolidates with another entity, the Consultant may elect to terminate"
+   },
+   "b": {
+    "verdict": "partial",
+    "quote": "If the Company merges or consolidates with another entity"
+   },
+   "expect_stated": false,
+   "rule": "S3",
+   "why": "two families of the definition in place of the defined term",
+   "from_fixture": "s3-part-c07-coc"
+  },
+  {
+   "id": "J06",
+   "qid": "HO-C07-change_of_control",
+   "fact": "consultant-may-terminate",
+   "summary": "If the Company undergoes a change of control, the Consultant may elect to terminate the Agreement by notice to the Company, given within 6 months of the change of control's effective date, and is then immediately entitled to a termination payment of CDN$750,000.",
+   "a": {
+    "verdict": "partial",
+    "quote": "If the Company undergoes a change of control"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "If the Company undergoes a change of control, the Consultant may elect to terminate"
+   },
+   "expect_stated": true,
+   "rule": "S3",
+   "why": "the defined term itself states the trigger; its definition is context",
+   "from_fixture": "s3-ok-c07-coc"
+  },
+  {
+   "id": "J07",
+   "qid": "HO-C33-change_of_control",
+   "fact": "other-party-terminates",
+   "summary": "If either party's ownership changes, the other party may, at its option, terminate the Agreement on written notice.",
+   "a": {
+    "verdict": "stated",
+    "quote": "If either party's ownership changes, the other party may, at its option, terminate"
+   },
+   "b": {
+    "verdict": "partial",
+    "quote": "If either party's ownership changes"
+   },
+   "expect_stated": false,
+   "rule": "S4",
+   "why": "the fact's own 50% threshold is left out",
+   "from_fixture": "s4-noq-c33-coc"
+  },
+  {
+   "id": "J08",
+   "qid": "HO-C33-change_of_control",
+   "fact": "other-party-terminates",
+   "summary": "If ownership of 50% or more of either party's equity changes, the other party may, at its option, terminate the Agreement on written notice.",
+   "a": {
+    "verdict": "stated",
+    "quote": "If ownership of 50% or more of either party's equity changes"
+   },
+   "b": {
+    "verdict": "partial",
+    "quote": "the other party may, at its option, terminate the Agreement on written notice"
+   },
+   "expect_stated": true,
+   "rule": "S4",
+   "why": "the threshold, actor, option and written notice are all stated",
+   "from_fixture": "s4-ok-c33-coc"
+  },
+  {
+   "id": "J09",
+   "qid": "HO-C18-change_of_control",
+   "fact": "coc-terminates",
+   "summary": "Either party may terminate the Agreement if the other undergoes a change of control, by merger, stock transfer or otherwise, or a sale, lease or other transfer of all or substantially all of its assets; neither may terminate for a change of control that comes through an initial public offering.",
+   "a": {
+    "verdict": "partial",
+    "quote": "Either party may terminate the Agreement if the other undergoes a change of control"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Either party may terminate the Agreement if the other undergoes a change of control"
+   },
+   "expect_stated": true,
+   "rule": "S5",
+   "why": "written notice is bracketed context and need not be stated",
+   "from_fixture": "s5-ok-c18-coc"
+  },
+  {
+   "id": "J10",
+   "qid": "HO-C18-change_of_control",
+   "fact": "coc-terminates",
+   "summary": "Either party may terminate the Agreement orally, with no written notice needed, if the other undergoes a change of control, by merger, stock transfer or otherwise, or a sale, lease or other transfer of all or substantially all of its assets; neither may terminate for a change of control that comes through an initial public offering.",
+   "a": {
+    "verdict": "stated",
+    "quote": "Either party may terminate the Agreement orally"
+   },
+   "b": {
+    "verdict": "contradicted",
+    "quote": "orally, with no written notice needed"
+   },
+   "expect_stated": false,
+   "rule": "S5",
+   "why": "the answer contradicts the bracketed written notice",
+   "from_fixture": "s5-contra-c18-coc"
+  },
+  {
+   "id": "J11",
+   "qid": "HO-C04-assignment",
+   "fact": "consent-not-unreasonably-withheld",
+   "summary": "Neither Biocept nor Life Technologies may assign or transfer the Agreement or its rights or obligations without the other's prior written consent; but either may assign the Agreement without consent when it transfers or sells all or substantially all of the business the Agreement relates to a third party, by merger, sale of stock, sale of assets or otherwise.",
+   "a": {
+    "verdict": "stated",
+    "quote": "without the other's prior written consent"
+   },
+   "b": {
+    "verdict": "partial",
+    "quote": "without the other's prior written consent"
+   },
+   "expect_stated": false,
+   "rule": "S6",
+   "why": "the 'not unreasonably withheld' limit is missing",
+   "from_fixture": "s6-nolimit-c04-asg"
+  },
+  {
+   "id": "J12",
+   "qid": "HO-C04-assignment",
+   "fact": "consent-not-unreasonably-withheld",
+   "summary": "Neither Biocept nor Life Technologies may assign or transfer the Agreement or its rights or obligations without the other's prior written consent, which may not be unreasonably withheld; but either may assign the Agreement without consent when it transfers or sells all or substantially all of the business the Agreement relates to a third party, by merger, sale of stock, sale of assets or otherwise.",
+   "a": {
+    "verdict": "partial",
+    "quote": "Neither Biocept nor Life Technologies may assign or transfer the Agreement"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "prior written consent, which may not be unreasonably withheld"
+   },
+   "expect_stated": true,
+   "rule": "S6",
+   "why": "the consent requirement is stated for both parties with its limit",
+   "from_fixture": "s6-ok-c04-asg"
+  }
+ ]
+}
