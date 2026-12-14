@@ -8,6 +8,16 @@
  * Terms code cannot decide use the judge verdicts already cached (rubric/ or router-round/judge-cache.json);
  * no judge call is made, so a term still undecided counts as not stated and is listed apart, in both arms.
  *
+ * Denominators: the citation, terms, "none" and cost measures count the graded questions (positives and
+ * "none"; the scope-disputed ones are left out); the prompt-size and link counts (`xref`) count every record.
+ * First-message coverage is recomputed from the records' section ids and the key used for grading: a section
+ * counts when it is in the key's required set for a graded positive (firstMessageCoverage).
+ *
+ * The decision rule (pre-registration section 5) is applied only to the registered population, a full run
+ * of both arms on all 63 committed questions (decisionScope); a held-out run or an --only subset is reported
+ * and never decided. "Recommend-on candidate" also needs the synthetic measure (a) to have passed for the same
+ * number of linked sections (synthetic-offline.json, from xref-round-synthetic.ts; verdictOf).
+ *
  *   npx tsx scripts/realism/xref-round-report.ts --tag main        # writes eval/realism/xref-round/summary-<tag>.json
  *   ... --tag <tag> --dir <folder>                                  # a run file elsewhere (a dry run)
  */
@@ -28,8 +38,54 @@ import { gradeRecords, measures, paired, testsOf, type Graded, type Rec } from "
 export const OUT_DIR = join(REPO_ROOT, "eval/realism/xref-round");
 const sum = (xs: number[]) => xs.reduce((a, x) => a + x, 0);
 
-type XRec = Rec & { first_message_chars: number; first_linked: { section: string; via: string; from: string }[]; linked_in_searches: number; searched_linked?: string[]; first_shown_hit: boolean | null; first_linked_hit: boolean | null; cited_linked: string[]; tokens: { input_uncached: number; cache_read: number; cache_write: number; output: number } };
-type Run = { corpus: string; questions: string[]; arms: string[]; draws: number; stopped_before: string | null; split: string | null; scope: string | null; round_spend_usd: number; results: XRec[] };
+type XRec = Rec & { first_shown: string[]; first_message_chars: number; first_linked: { section: string; via: string; from: string }[]; linked_in_searches: number; searched_linked?: string[]; first_shown_hit: boolean | null; first_linked_hit: boolean | null; cited_linked: string[]; tokens: { input_uncached: number; cache_read: number; cache_write: number; output: number } };
+type Run = { corpus: string; questions: string[]; arms: string[]; draws: number; stopped_before: string | null; split: string | null; scope: string | null; round_spend_usd: number; xref_max?: number; results: XRec[] };
+type KeyRow = Pick<HeldoutRow, "grade" | "required" | "accepted">;
+type CoverageRec = { qid: string; draw: number; first_shown: string[]; first_linked: { section: string }[] };
+
+/**
+ * First-message coverage of the key's required sections, on graded positives only, from section ids: how
+ * many draws (and questions) had a required section among the keyword hits, among the linked sections, and
+ * among the linked sections only (new coverage); and linked sections that are accepted but not required.
+ */
+export function firstMessageCoverage(recs: CoverageRec[], key: Map<string, KeyRow>) {
+  const pos = recs.filter((r) => key.get(r.qid)?.grade === "positive");
+  const req = (r: CoverageRec) => key.get(r.qid)!.required;
+  const count = (rs: CoverageRec[]) => ({ draws: rs.length, questions: [...new Set(rs.map((r) => r.qid))].sort() });
+  const shown = (r: CoverageRec) => r.first_shown.some((x) => req(r).includes(x));
+  const linked = (r: CoverageRec) => r.first_linked.some((l) => req(r).includes(l.section));
+  const acceptedOnly = (r: CoverageRec) => r.first_linked.some((l) => key.get(r.qid)!.accepted.includes(l.section) && !req(r).includes(l.section));
+  const n = (c: { draws: number; questions: string[] }) => ({ draws: c.draws, questions: c.questions.length, qids: c.questions });
+  return {
+    population: "graded positives: draws and questions",
+    positive_draws: pos.length, positive_questions: new Set(pos.map((r) => r.qid)).size,
+    keyword_hits_hold_a_required_section: (({ draws, questions }) => ({ draws, questions: questions.length }))(count(pos.filter(shown))),
+    linked_sections_hold_a_required_section: n(count(pos.filter(linked))),
+    linked_sections_newly_cover_a_required_section: n(count(pos.filter((r) => linked(r) && !shown(r)))),
+    linked_sections_accepted_but_not_required: n(count(pos.filter(acceptedOnly))),
+  };
+}
+
+/** Why the decision rule does not apply to this run, or null when it is the registered population (all 63 committed questions, both arms). */
+export function decisionScope(run: Pick<Run, "corpus" | "questions" | "arms" | "split">, registered: string[], tag: string): string | null {
+  if (run.split === "smoke" || tag.startsWith("smoke")) return "smoke: not measured";
+  if (run.corpus !== "real-rules") return "a held-out run is reported, never decided (pre-registration sections 4.3 and 5)";
+  if ([...run.arms].sort().join() !== "C0,XR") return "the decision needs both arms, C0 and XR";
+  const want = new Set(registered);
+  if (run.questions.length !== want.size || run.questions.some((q) => !want.has(q))) return `not the registered population: ${run.questions.length} questions, not the ${want.size} committed ones (an --only subset is never decided)`;
+  return null;
+}
+
+/** The registered verdict from the six conditions, with "recommend-on candidate" only when measure (a) passed for the same configuration. */
+export function verdictOf(cond: Record<string, { pass: boolean }>, synthetic: { passes: boolean; xref_max: number } | null, xrefMax: number | undefined): string {
+  const failed = Object.entries(cond).filter(([k, c]) => k !== "1_primary" && !c.pass).map(([k]) => k);
+  if (failed.length) return `harm (${failed.join(", ")})`;
+  if (!cond["1_primary"].pass) return "no clear win";
+  if (!synthetic) return "not a recommend-on candidate: the synthetic measure (a) has no result (synthetic-offline.json)";
+  if (synthetic.xref_max !== xrefMax) return `not a recommend-on candidate: the synthetic measure (a) ran ${synthetic.xref_max} linked sections, this run ${xrefMax}`;
+  if (!synthetic.passes) return "not a recommend-on candidate: the synthetic measure (a) did not pass";
+  return "recommend-on candidate";
+}
 
 export function report(tag: string, dir = OUT_DIR) {
   const full = join(dir, `cite-${tag}.json`), stopped = join(dir, `cite-${tag}.stopped.json`);
@@ -69,10 +125,13 @@ export function report(tag: string, dir = OUT_DIR) {
       first_message_with_links: rs.filter((r) => r.first_linked.length).length,
       first_linked_sections: sum(rs.map((r) => r.first_linked.length)),
       linked_in_searches: sum(rs.map((r) => r.linked_in_searches)),
-      first_shown_has_a_required_section: rs.filter((r) => r.first_shown_hit).length,
-      first_linked_has_a_required_section: rs.filter((r) => r.first_linked_hit).length,
       cited_a_linked_section: rs.filter((r) => r.cited_linked?.length).length,
+      cited_a_linked_section_by_grade: Object.fromEntries(["positive", "none", "scope_disputed"].map((g) => {
+        const x = gs.filter((y) => y.grade === g && (y.rec as XRec).cited_linked?.length);
+        return [g, { draws: x.length, questions: [...new Set(x.map((y) => y.rec.qid))].sort() }];
+      })),
       cited_a_linked_section_counts: rs.every((r) => r.searched_linked) ? "first-message and search-appended links" : "first-message links only (records lack searched_linked)",
+      first_message_coverage: firstMessageCoverage(rs, key),
     };
   };
   const table: Record<string, Record<string, unknown>> = {};
@@ -81,6 +140,7 @@ export function report(tag: string, dir = OUT_DIR) {
     for (const k of ["rofr", "assignment", "change_of_control", "cosale"].filter((k) => recs.some((r) => r.kind === k))) table[arm][k] = measures(byArm(arm, (g) => measured(g) && g.rec.kind === k));
     table[arm].per_draw_terms_complete = draws.map((d) => byArm(arm, (g) => g.grade === "positive" && g.rec.draw === d && Boolean(g.complete)).length);
     table[arm].per_draw_strict = draws.map((d) => byArm(arm, (g) => g.grade === "positive" && g.rec.draw === d && g.strict).length);
+    table[arm].per_draw = draws.map((d) => ({ draw: d, ...measures(byArm(arm, (g) => measured(g) && g.rec.draw === d)) }));
     table[arm].undecided_terms = byArm(arm).filter((g) => g.undecided.length).map((g) => ({ qid: g.rec.qid, draw: g.rec.draw, terms: g.undecided }));
   }
   const positives = sets.kept.filter((q) => key.get(q)!.grade === "positive");
@@ -104,13 +164,12 @@ export function report(tag: string, dir = OUT_DIR) {
       "5_no_new_off_label_citations": { pass: X.positives.off_label <= C.positives.off_label + 5, detail: `off-label citations XR ${X.positives.off_label} vs C0 ${C.positives.off_label}` },
       "6_cost": { pass: ratio <= 1.5, detail: `$/question XR ${X.usd_per_question} vs C0 ${C.usd_per_question} = ${ratio.toFixed(2)}x` },
     };
-    const guards = Object.entries(cond).filter(([k]) => k !== "1_primary");
-    const failed = guards.filter(([, c]) => !c.pass).map(([k]) => k);
-    decision = {
-      conditions: cond,
-      verdict: run.split === "smoke" || tag.startsWith("smoke") ? "smoke: not measured"
-        : failed.length ? `harm (${failed.join(", ")})` : cond["1_primary"].pass ? "recommend-on candidate" : "no clear win",
-    };
+    const refused = decisionScope(run, keyRows.map((r) => r.qid), tag);
+    const synFile = join(dir, "synthetic-offline.json");
+    const synthetic = existsSync(synFile) ? (JSON.parse(readFileSync(synFile, "utf8")) as { passes: boolean; xref_max: number }) : null;
+    decision = refused
+      ? { verdict: `not decided: ${refused}`, conditions: null }
+      : { conditions: cond, synthetic: synthetic ? { file: synFile.replaceAll(`${REPO_ROOT}/`, ""), passes: synthetic.passes, xref_max: synthetic.xref_max } : null, verdict: verdictOf(cond, synthetic, run.xref_max) };
   }
   // Measure (c) tier 2 (pre-registration section 4.3): a flag-on-only held-out run is set beside the router round's
   // three recorded C0 draws on the same questions, graded the same way. Descriptive: not concurrent, no test.
@@ -137,6 +196,7 @@ export function report(tag: string, dir = OUT_DIR) {
     key: heldout ? "eval/realism/heldout/key.json (frozen)" : "eval/realism/real-rules-settled-key-v1.json (settled)", rubric: rubricFile.replaceAll(`${REPO_ROOT}/`, ""),
     kept_questions: sets.kept.length, dropped_questions: sets.dropped, population: { graded_positives: positives.length, none: nones.length, disputed: sets.kept.length - positives.length - nones.length },
     round_spend_usd_at_write: run.round_spend_usd, judge_cache_entries_read: Object.keys(cache).length,
+    denominators: "citations, terms, none, cost, latency and behaviour: graded questions only (positives and none; scope-disputed left out); xref prompt-size and link counts: every record; first_message_coverage: graded positives",
     measures: table, tests, decision, recorded_control: recordedControl,
   };
 }

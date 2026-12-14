@@ -17,6 +17,7 @@
  },
  "round_spend_usd_at_write": 6.4709,
  "judge_cache_entries_read": 19,
+ "denominators": "citations, terms, none, cost, latency and behaviour: graded questions only (positives and none; scope-disputed left out); xref prompt-size and link counts: every record; first_message_coverage: graded positives",
  "measures": {
   "C0": {
    "overall": {
@@ -58,10 +59,46 @@
      "first_message_with_links": 0,
      "first_linked_sections": 0,
      "linked_in_searches": 0,
-     "first_shown_has_a_required_section": 150,
-     "first_linked_has_a_required_section": 0,
      "cited_a_linked_section": 0,
-     "cited_a_linked_section_counts": "first-message links only (records lack searched_linked)"
+     "cited_a_linked_section_by_grade": {
+      "positive": {
+       "draws": 0,
+       "questions": []
+      },
+      "none": {
+       "draws": 0,
+       "questions": []
+      },
+      "scope_disputed": {
+       "draws": 0,
+       "questions": []
+      }
+     },
+     "cited_a_linked_section_counts": "first-message links only (records lack searched_linked)",
+     "first_message_coverage": {
+      "population": "graded positives: draws and questions",
+      "positive_draws": 159,
+      "positive_questions": 53,
+      "keyword_hits_hold_a_required_section": {
+       "draws": 147,
+       "questions": 49
+      },
+      "linked_sections_hold_a_required_section": {
+       "draws": 0,
+       "questions": 0,
+       "qids": []
+      },
+      "linked_sections_newly_cover_a_required_section": {
+       "draws": 0,
+       "questions": 0,
+       "qids": []
+      },
+      "linked_sections_accepted_but_not_required": {
+       "draws": 0,
+       "questions": 0,
+       "qids": []
+      }
+     }
     }
    },
    "rofr": {
@@ -210,6 +247,113 @@
     53,
     53
    ],
+   "per_draw": [
+    {
+     "draw": 1,
+     "records": 58,
+     "positives": {
+      "draws": 53,
+      "terms_complete": 30,
+      "terms_stated": 146,
+      "terms_of": 177,
+      "terms_undecided": 0,
+      "strict": 52,
+      "clause": 53,
+      "off_label": 2
+     },
+     "none": {
+      "draws": 5,
+      "correct_none": 5
+     },
+     "unfaithful_citations": 0,
+     "usd_per_question": 0.012935,
+     "cold_usd_per_question": 0.012935,
+     "usd_total": 0.7502,
+     "p50_s": 2.4,
+     "p95_s": 4.8,
+     "turns": 82,
+     "searches": 14,
+     "none_checks": 5,
+     "retried": 5,
+     "rerank_fills": 0,
+     "rerank_errors": 0,
+     "malformed": 0,
+     "no_answer": 0,
+     "routes": {
+      "C0": 58
+     }
+    },
+    {
+     "draw": 2,
+     "records": 58,
+     "positives": {
+      "draws": 53,
+      "terms_complete": 32,
+      "terms_stated": 149,
+      "terms_of": 177,
+      "terms_undecided": 0,
+      "strict": 53,
+      "clause": 53,
+      "off_label": 2
+     },
+     "none": {
+      "draws": 5,
+      "correct_none": 5
+     },
+     "unfaithful_citations": 0,
+     "usd_per_question": 0.013694,
+     "cold_usd_per_question": 0.013694,
+     "usd_total": 0.7942,
+     "p50_s": 2.4,
+     "p95_s": 5.9,
+     "turns": 85,
+     "searches": 15,
+     "none_checks": 5,
+     "retried": 5,
+     "rerank_fills": 0,
+     "rerank_errors": 0,
+     "malformed": 0,
+     "no_answer": 0,
+     "routes": {
+      "C0": 58
+     }
+    },
+    {
+     "draw": 3,
+     "records": 58,
+     "positives": {
+      "draws": 53,
+      "terms_complete": 34,
+      "terms_stated": 150,
+      "terms_of": 177,
+      "terms_undecided": 0,
+      "strict": 53,
+      "clause": 53,
+      "off_label": 2
+     },
+     "none": {
+      "draws": 5,
+      "correct_none": 5
+     },
+     "unfaithful_citations": 0,
+     "usd_per_question": 0.013066,
+     "cold_usd_per_question": 0.013066,
+     "usd_total": 0.7578,
+     "p50_s": 2.4,
+     "p95_s": 4.4,
+     "turns": 81,
+     "searches": 15,
+     "none_checks": 5,
+     "retried": 3,
+     "rerank_fills": 0,
+     "rerank_errors": 0,
+     "malformed": 0,
+     "no_answer": 0,
+     "routes": {
+      "C0": 58
+     }
+    }
+   ],
    "undecided_terms": []
   },
   "XR": {
@@ -252,10 +396,69 @@
      "first_message_with_links": 171,
      "first_linked_sections": 318,
      "linked_in_searches": 91,
-     "first_shown_has_a_required_section": 150,
-     "first_linked_has_a_required_section": 12,
      "cited_a_linked_section": 7,
-     "cited_a_linked_section_counts": "first-message links only (records lack searched_linked)"
+     "cited_a_linked_section_by_grade": {
+      "positive": {
+       "draws": 4,
+       "questions": [
+        "REAL-C12-change_of_control",
+        "REAL-C15-change_of_control"
+       ]
+      },
+      "none": {
+       "draws": 0,
+       "questions": []
+      },
+      "scope_disputed": {
+       "draws": 3,
+       "questions": [
+        "REAL-C02-rofr"
+       ]
+      }
+     },
+     "cited_a_linked_section_counts": "first-message links only (records lack searched_linked)",
+     "first_message_coverage": {
+      "population": "graded positives: draws and questions",
+      "positive_draws": 159,
+      "positive_questions": 53,
+      "keyword_hits_hold_a_required_section": {
+       "draws": 147,
+       "questions": 49
+      },
+      "linked_sections_hold_a_required_section": {
+       "draws": 9,
+       "questions": 3,
+       "qids": [
+        "REAL-C05-change_of_control",
+        "REAL-C10-change_of_control",
+        "REAL-C12-change_of_control"
+       ]
+      },
+      "linked_sections_newly_cover_a_required_section": {
+       "draws": 0,
+       "questions": 0,
+       "qids": []
+      },
+      "linked_sections_accepted_but_not_required": {
+       "draws": 39,
+       "questions": 13,
+       "qids": [
+        "REAL-C04-rofr",
+        "REAL-C07-rofr",
+        "REAL-C08-assignment",
+        "REAL-C10-rofr",
+        "REAL-C11-change_of_control",
+        "REAL-C12-rofr",
+        "REAL-C13-rofr",
+        "REAL-C15-change_of_control",
+        "REAL-E02-rofr",
+        "REAL-E04-cosale",
+        "REAL-E06-rofr",
+        "REAL-E11-rofr",
+        "REAL-E12-rofr"
+       ]
+      }
+     }
     }
    },
    "rofr": {
@@ -404,6 +607,113 @@
     52,
     53
    ],
+   "per_draw": [
+    {
+     "draw": 1,
+     "records": 58,
+     "positives": {
+      "draws": 53,
+      "terms_complete": 34,
+      "terms_stated": 151,
+      "terms_of": 177,
+      "terms_undecided": 0,
+      "strict": 53,
+      "clause": 53,
+      "off_label": 1
+     },
+     "none": {
+      "draws": 5,
+      "correct_none": 5
+     },
+     "unfaithful_citations": 0,
+     "usd_per_question": 0.01651,
+     "cold_usd_per_question": 0.01651,
+     "usd_total": 0.9576,
+     "p50_s": 2.4,
+     "p95_s": 4.9,
+     "turns": 81,
+     "searches": 15,
+     "none_checks": 5,
+     "retried": 3,
+     "rerank_fills": 0,
+     "rerank_errors": 0,
+     "malformed": 0,
+     "no_answer": 0,
+     "routes": {
+      "XR": 58
+     }
+    },
+    {
+     "draw": 2,
+     "records": 58,
+     "positives": {
+      "draws": 53,
+      "terms_complete": 33,
+      "terms_stated": 148,
+      "terms_of": 177,
+      "terms_undecided": 0,
+      "strict": 52,
+      "clause": 52,
+      "off_label": 2
+     },
+     "none": {
+      "draws": 5,
+      "correct_none": 5
+     },
+     "unfaithful_citations": 0,
+     "usd_per_question": 0.016006,
+     "cold_usd_per_question": 0.016006,
+     "usd_total": 0.9284,
+     "p50_s": 2.5,
+     "p95_s": 5.4,
+     "turns": 79,
+     "searches": 15,
+     "none_checks": 5,
+     "retried": 1,
+     "rerank_fills": 0,
+     "rerank_errors": 0,
+     "malformed": 0,
+     "no_answer": 0,
+     "routes": {
+      "XR": 58
+     }
+    },
+    {
+     "draw": 3,
+     "records": 58,
+     "positives": {
+      "draws": 53,
+      "terms_complete": 33,
+      "terms_stated": 150,
+      "terms_of": 177,
+      "terms_undecided": 0,
+      "strict": 53,
+      "clause": 53,
+      "off_label": 1
+     },
+     "none": {
+      "draws": 5,
+      "correct_none": 5
+     },
+     "unfaithful_citations": 0,
+     "usd_per_question": 0.01509,
+     "cold_usd_per_question": 0.01509,
+     "usd_total": 0.8752,
+     "p50_s": 2.5,
+     "p95_s": 5,
+     "turns": 78,
+     "searches": 13,
+     "none_checks": 5,
+     "retried": 2,
+     "rerank_fills": 0,
+     "rerank_errors": 0,
+     "malformed": 0,
+     "no_answer": 0,
+     "routes": {
+      "XR": 58
+     }
+    }
+   ],
    "undecided_terms": []
   }
  },
@@ -545,6 +855,11 @@
     "pass": true,
     "detail": "$/question XR 0.015869 vs C0 0.013232 = 1.20x"
    }
+  },
+  "synthetic": {
+   "file": "eval/realism/xref-round/synthetic-offline.json",
+   "passes": true,
+   "xref_max": 2
   },
   "verdict": "no clear win"
  },

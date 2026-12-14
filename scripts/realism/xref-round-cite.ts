@@ -5,9 +5,9 @@
  * per model response, the answer's shape validated, a malformed answer rejected like a verifier failure,
  * accepted citations keeping their quotes), the router round's C0 harness (scripts/realism/router-round-cite.ts):
  *   C0  the control: BM25 top 3 first message, search tool, none check, verifier and one retry;
- *   XR  C0 with cross-reference following on (src/prototypes/proto-b/xref.ts, the agent's own code): the
- *       first message and every search keep their BM25 hits exactly and append up to XREF_MAX sections the
- *       hits refer to or whose defined terms they use, rendered as the agent's search tool renders them.
+ *   XR  C0 with cross-reference following on (xref-lib.ts): the first message and every search keep their
+ *       BM25 hits exactly, rendered by the agent's own search tool (renderHits), and append up to XREF_MAX
+ *       sections the hits refer to or whose defined terms they use.
  * The system prompt, tools and everything else are the same in both arms.
  *
  * Corpus: the 63 committed real-agreement questions (default; measure b), or the held-out set
@@ -20,17 +20,23 @@
  *
  * Every Sonnet call goes through the router round's per-call guard (router-round-lib.ts) under this round's
  * cap, XREF_CAP_USD (default and maximum US$10); each invocation holds the round and reserves its headroom in
- * the shared spend ledger (local D1, through node:sqlite).
+ * the shared spend ledger (local D1, through node:sqlite). The guard is an estimate made before each call
+ * (input at 2.4 characters per token plus margins, output at max_tokens), not a bound the provider enforces.
+ *
+ * Provenance: the run file records the commit at start and at write (each with "-dirty" when the tree had
+ * changes), the sha256 of the corpus files read, and for every record the sha256 of its exact first request
+ * and the guard's worst-case estimate summed over its calls. Records written before these fields existed
+ * (the round's paid runs of 2026-12-14) have only the commit at write.
  */
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
 import { quoteProblems } from "../../src/findings/evidence.js";
 import { addressHint } from "../../src/prototypes/proto-b/addresses.js";
 import { B_MODEL } from "../../src/prototypes/proto-b/agent.js";
-import { renderHits, type ClauseHit } from "../../src/prototypes/proto-b/clause-search.js";
+import type { ClauseHit } from "../../src/prototypes/proto-b/clause-search.js";
 import { secondLook, secondLookMessage } from "../../src/prototypes/proto-b/none-check.js";
-import { XREF_MAX, linkedHits } from "../../src/prototypes/proto-b/xref.js";
 import { REPO_ROOT } from "../../src/world/load-node.js";
 import { gitSha, parseArgs } from "../lib/common.js";
 import { apiKeyFromEnvFile } from "../lib/env-file.js";
@@ -39,6 +45,7 @@ import { loadKey } from "./heldout/corpus.js";
 import { realismDir } from "./lib.js";
 import { CapReached, corpusName, loadCorpus, rawCitationCount, scoreOutcome } from "./retrieval-round-lib.js";
 import { SCOPES, dbBindingId, localD1File, localD1Name, openRound, paidCall, population, refusalRetrying, roundSpend, type Scope } from "./router-round-lib.js";
+import { XREF_MAX, linkedHits, renderWithLinks } from "./xref-lib.js";
 
 
 /** This round's cap on all its model calls: US$10, as approved; XREF_CAP_USD can only lower it. */
@@ -159,11 +166,12 @@ Rules (the same citation rules the pipeline monitor follows):
     const linkedFor = (hits: ClauseHit[]) => (arm === "XR" ? linkedHits(world, hits, XREF_MAX) : []);
     const preHits = await search.search(q.issuer_id, q.query, 3);
     const preLinked = linkedFor(preHits);
-    const firstContent = `${header}\n\nQuestion: ${q.question}\n\n## Retrieved sections (FTS5, plan step; search_issuer_rules for more)\n${renderHits(preHits, undefined, preLinked)}`;
+    const firstContent = `${header}\n\nQuestion: ${q.question}\n\n## Retrieved sections (FTS5, plan step; search_issuer_rules for more)\n${renderWithLinks(preHits, preLinked)}`;
     const shown = new Set([...preHits, ...preLinked].map((h) => h.section));
     const messages: Anthropic.MessageParam[] = [{ role: "user", content: firstContent }];
     let noneCheck = null as null | { searched: string[]; definitions: string[] };
     let answer = null as Answer | null;
+    let firstRequestSha: string | null = null, worstUsd = 0;
     let turns = 0, searches = 0, retried = false, sonnetUsd = 0, inTok = 0, cacheRead = 0, cacheWrite = 0, outTok = 0, refusedExtra = 0, sonnetMs = 0;
     const searchedLinked: string[] = [];
     let firstPass = null as Answer | null;
@@ -172,8 +180,10 @@ Rules (the same citation rules the pipeline monitor follows):
       turns++;
       const inputChars = SYSTEM.length + JSON.stringify(tools).length + JSON.stringify(messages).length;
       const params = { model: B_MODEL, max_tokens: 8_000, system: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }], tools, messages, output_config: { effort: "medium" } } as Anthropic.MessageCreateParamsNonStreaming;
-      const { msg, usd, ms } = await paidCall(sonnet, params, { step: `cite-${tag}`, qid: q.qid, arm, draw, turn: turns }, inputChars, true, cap);
-      sonnetUsd += usd; sonnetMs += ms;
+      // The exact first request's bytes, hashed, so a later reader can check what was sent.
+      if (turns === 1) firstRequestSha = createHash("sha256").update(JSON.stringify(params)).digest("hex");
+      const { msg, usd, ms, worst } = await paidCall(sonnet, params, { step: `cite-${tag}`, qid: q.qid, arm, draw, turn: turns }, inputChars, true, cap);
+      sonnetUsd += usd; sonnetMs += ms; worstUsd += worst;
       const u = msg.usage;
       inTok += u.input_tokens; cacheRead += u.cache_read_input_tokens ?? 0; cacheWrite += u.cache_creation_input_tokens ?? 0; outTok += u.output_tokens;
       messages.push({ role: "assistant", content: msg.content as Anthropic.ContentBlockParam[] });
@@ -211,7 +221,7 @@ Rules (the same citation rules the pipeline monitor follows):
         const linked = ok ? linkedFor(found) : [];
         searchedLinked.push(...linked.map((h) => h.section));
         for (const h of [...found, ...linked]) shown.add(h.section);
-        results.push({ type: "tool_result", tool_use_id: b.id, content: ok ? renderHits(found, undefined, linked) : `issuer ${a.issuer_id} is out of scope for this question`, is_error: !ok });
+        results.push({ type: "tool_result", tool_use_id: b.id, content: ok ? renderWithLinks(found, linked) : `issuer ${a.issuer_id} is out of scope for this question`, is_error: !ok });
       }
       if (answer) break;
       const last: Anthropic.TextBlockParam[] = turns === budget() - 1 ? [{ type: "text", text: "This is your last turn: call answer now." }] : [];
@@ -226,7 +236,10 @@ Rules (the same citation rules the pipeline monitor follows):
       qid: q.qid, arm, route: arm, draw, half: halfOf(q.qid), source: q.source, kind: q.kind, positive, answered: Boolean(answer), found: answer?.found ?? null, turns, searches,
       ms: Math.round(performance.now() - t0), sonnet_ms: Math.round(sonnetMs), usd: Math.round(sonnetUsd * 1e6) / 1e6, sonnet_usd: Math.round(sonnetUsd * 1e6) / 1e6,
       tokens: { input_uncached: inTok, cache_read: cacheRead, cache_write: cacheWrite, output: outTok }, first_message_chars: firstContent.length,
+      first_request_sha256: firstRequestSha, guard_worst_case_usd: Math.round(worstUsd * 1e6) / 1e6,
       first_shown: preHits.map((h) => h.section), first_linked: preLinked.map((h) => ({ section: h.section, via: h.via, from: h.from })), linked_in_searches: searchedLinked.length, searched_linked: searchedLinked,
+      // Overlap with the question's committed `expected` labels, not the settled or frozen key's required
+      // sections: xref-round-report.ts recomputes coverage from the section ids and the key it grades with.
       first_shown_hit: positive ? preHits.some((h) => q.expected.includes(h.section)) : null, first_linked_hit: positive ? preLinked.some((h) => q.expected.includes(h.section)) : null,
       citations: cits.length, faithful: cits.filter((c) => c.faithful).length, correct,
       false_citations: positive ? cits.filter((c) => !c.faithful).length : cits.length,
@@ -253,6 +266,14 @@ Rules (the same citation rules the pipeline monitor follows):
   const sandboxId = /^binding\s*=\s*"SANDBOX_DB"\s*$[^[]*?^database_id\s*=\s*"([^"]+)"/m.exec(readFileSync(join(REPO_ROOT, "wrangler.toml"), "utf8"))?.[1];
   if (!sandboxId || basename(d1) !== `${localD1Name(dbBindingId())}.sqlite` || basename(d1) === `${localD1Name(sandboxId)}.sqlite`) throw new Error(`${d1} is not the DB binding's local D1 file (or SANDBOX_DB's id was not found to rule it out)`);
   console.log(`shared ledger: DB binding ${dbBindingId()}, ${d1.replace(`${REPO_ROOT}/`, "")}`);
+  // Provenance, taken before the first call: the code's commit (and whether the tree had changes) and the
+  // sha256 of every corpus file the run reads.
+  const corpusDir = join(realismDir(), corpus.corpus === "heldout" ? "heldout" : "real-rules");
+  const provenance = {
+    git_sha_at_start: gitSha(),
+    inputs: Object.fromEntries((corpus.corpus === "heldout" ? ["issuers.json", "policies.json", "questions.json"] : ["policies.json", "questions.json"])
+      .map((f) => [`${corpus.corpus}/${f}`, createHash("sha256").update(readFileSync(join(corpusDir, f))).digest("hex")])),
+  };
   const round = await openRound(`xref-round-cite-${tag}`, cap);
   let stoppedBefore: string | null = null;
   console.log(`round spend before: $${round.startSpend.toFixed(4)} of $${cap}; ${questions.length} questions (${corpus.corpus}${split ? `, ${split}${scope ? `/${scope}` : ""}` : ""}) x ${ARMS.join(",")} x ${DRAWS} draws`);
@@ -280,7 +301,7 @@ Rules (the same citation rules the pipeline monitor follows):
     const spent = await round.finish();
     console.log(`this invocation $${spent.toFixed(4)}, round $${roundSpend().toFixed(4)}`);
   }
-  const out = { schema: "clarity-xref-round-cite/v1", tag, git_sha: gitSha(), corpus: corpus.corpus, model: B_MODEL, effort: "medium", prompt_version: "rr-v2", xref_max: XREF_MAX, cap_usd: cap,
+  const out = { schema: "clarity-xref-round-cite/v1", tag, git_sha: gitSha(), provenance, corpus: corpus.corpus, model: B_MODEL, effort: "medium", prompt_version: "rr-v2", xref_max: XREF_MAX, cap_usd: cap,
     arms: ARMS, draws: DRAWS, split, scope, questions: questions.map((q) => q.qid), stopped_before: stoppedBefore, round_spend_usd: Math.round(roundSpend() * 1e4) / 1e4, results };
   const file = join(OUT, `cite-${tag}${stoppedBefore ? ".stopped" : ""}.json`);
   writeFileSync(file, `${JSON.stringify(out, null, 1)}\n`);

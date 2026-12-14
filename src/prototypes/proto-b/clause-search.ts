@@ -29,7 +29,6 @@ import type { Db } from "../../obs/db.js";
 import { aliasesOf } from "./addresses.js";
 import type { World } from "../../world/world.js";
 import { broaderQuery } from "./terms.js";
-import { LINKED_HEADER, linkNote, type LinkedHit } from "./xref.js";
 
 export interface ClauseHit {
   doc_id: string;
@@ -117,15 +116,10 @@ function numbering(h: ClauseHit): string {
   return a.length ? `(the agreement's own clause numbers printed in this section: ${a.join(", ")}; cite it as section ${h.section})\n` : "";
 }
 
-/**
- * Render hits as citation-ready blocks (the quote must be copied verbatim from the text). `docId` names the deal issuer's policy in the citation hint (default: the first hit's).
- * `linked` (cross-reference following, xref.ts; off by default) adds the linked sections after the hits, under their own header; with none, the text is unchanged.
- */
-export function renderHits(hits: ClauseHit[], docId = hits[0]?.doc_id, linked: LinkedHit[] = []): string {
+/** Render hits as citation-ready blocks (the quote must be copied verbatim from the text). `docId` names the deal issuer's policy in the citation hint (default: the first hit's). */
+export function renderHits(hits: ClauseHit[], docId = hits[0]?.doc_id): string {
   if (!hits.length) return "(no matching section)";
-  const block = (h: ClauseHit, note = "") => `[${h.doc_id} section ${h.section}] ${h.heading}${note}\n${numbering(h)}${h.text}`;
-  const tail = linked.length ? `\n\n${LINKED_HEADER}\n\n${linked.map((h) => block(h, ` ${linkNote(h)}`)).join("\n\n")}` : "";
-  return `${hits.map((h) => block(h)).join("\n\n")}${tail}\n\nCite a section as {"doc_id": "${docId}", "section": "<section>", "quote": "<a verbatim sentence of at least 20 characters from that section>"}.`;
+  return `${hits.map((h) => `[${h.doc_id} section ${h.section}] ${h.heading}\n${numbering(h)}${h.text}`).join("\n\n")}\n\nCite a section as {"doc_id": "${docId}", "section": "<section>", "quote": "<a verbatim sentence of at least 20 characters from that section>"}.`;
 }
 
 /** Interleave true hits with noise hits by bm25 score (lower is better); ties keep the true hit first. */

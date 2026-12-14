@@ -17,6 +17,7 @@
  },
  "round_spend_usd_at_write": 7.941,
  "judge_cache_entries_read": 0,
+ "denominators": "citations, terms, none, cost, latency and behaviour: graded questions only (positives and none; scope-disputed left out); xref prompt-size and link counts: every record; first_message_coverage: graded positives",
  "measures": {
   "XR": {
    "overall": {
@@ -58,10 +59,59 @@
      "first_message_with_links": 54,
      "first_linked_sections": 88,
      "linked_in_searches": 53,
-     "first_shown_has_a_required_section": 48,
-     "first_linked_has_a_required_section": 5,
      "cited_a_linked_section": 3,
-     "cited_a_linked_section_counts": "first-message links only (records lack searched_linked)"
+     "cited_a_linked_section_by_grade": {
+      "positive": {
+       "draws": 3,
+       "questions": [
+        "HO-C14-change_of_control",
+        "HO-C35-change_of_control",
+        "HO-C41-change_of_control"
+       ]
+      },
+      "none": {
+       "draws": 0,
+       "questions": []
+      },
+      "scope_disputed": {
+       "draws": 0,
+       "questions": []
+      }
+     },
+     "cited_a_linked_section_counts": "first-message links only (records lack searched_linked)",
+     "first_message_coverage": {
+      "population": "graded positives: draws and questions",
+      "positive_draws": 51,
+      "positive_questions": 51,
+      "keyword_hits_hold_a_required_section": {
+       "draws": 44,
+       "questions": 44
+      },
+      "linked_sections_hold_a_required_section": {
+       "draws": 2,
+       "questions": 2,
+       "qids": [
+        "HO-C14-change_of_control",
+        "HO-C35-change_of_control"
+       ]
+      },
+      "linked_sections_newly_cover_a_required_section": {
+       "draws": 1,
+       "questions": 1,
+       "qids": [
+        "HO-C35-change_of_control"
+       ]
+      },
+      "linked_sections_accepted_but_not_required": {
+       "draws": 3,
+       "questions": 3,
+       "qids": [
+        "HO-C26-change_of_control",
+        "HO-C28-change_of_control",
+        "HO-C38-change_of_control"
+       ]
+      }
+     }
     }
    },
    "change_of_control": {
@@ -103,6 +153,43 @@
    ],
    "per_draw_strict": [
     48
+   ],
+   "per_draw": [
+    {
+     "draw": 1,
+     "records": 71,
+     "positives": {
+      "draws": 51,
+      "terms_complete": 26,
+      "terms_stated": 123,
+      "terms_of": 165,
+      "terms_undecided": 0,
+      "strict": 48,
+      "clause": 49,
+      "off_label": 1
+     },
+     "none": {
+      "draws": 20,
+      "correct_none": 20
+     },
+     "unfaithful_citations": 0,
+     "usd_per_question": 0.020561,
+     "cold_usd_per_question": 0.020561,
+     "usd_total": 1.4598,
+     "p50_s": 3,
+     "p95_s": 5.3,
+     "turns": 129,
+     "searches": 38,
+     "none_checks": 20,
+     "retried": 0,
+     "rerank_fills": 0,
+     "rerank_errors": 0,
+     "malformed": 0,
+     "no_answer": 0,
+     "routes": {
+      "XR": 71
+     }
+    }
    ],
    "undecided_terms": []
   }

@@ -767,7 +767,13 @@ A new real-agreement set for the next route comparison, built so that nothing tu
 
 ## The cross-reference round (2026-12-14)
 
-The Deal Monitor agent can follow clause cross-references behind a flag that is off by default (`RetrievalConfig.xref`, registered as `proto-b-xref`). Each issuer-rule search keeps its keyword hits and appends up to 2 sections they refer to, or whose defined terms they use, as supporting text. On the 63 questions under the settled key, with 3 draws per arm, the result is no clear win: terms complete 100 against 96 of 159 (exact sign-flip p = 0.55), and citations 158 of 159 in both arms, at 1.20 times the cost per question. The flag stays off. Pre-registration: `xref-round-prereg.md`. Results: `xref-round.md`.
+The round tested following clause cross-references in the Deal Monitor agent's issuer-rule searches. Each search keeps its keyword hits and appends up to 2 sections they refer to, or whose defined terms they use, as supporting text. On the 63 questions under the settled key, with 3 draws per arm, the registered classification is no clear win:
+
+- terms complete: 100 against 96 of 159 (exact sign-flip p = 0.55);
+- settled strict found-and-cited: 158 of 159 in both arms;
+- cost: 1.20 times as much per question over the 58 graded questions, and 1.18 times over all 63.
+
+It is not turned on. After review, the agent-level wiring was withdrawn, and the agent is unchanged from main. The study, its records and the offline grader are kept, with `scripts/realism/xref-lib.ts` as the helper. Pre-registration: `xref-round-prereg.md`. Results: `xref-round.md`.
 
 ## Known limitations of the report scripts
 

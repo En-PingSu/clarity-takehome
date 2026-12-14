@@ -14,7 +14,6 @@ import { PROMPT_VERSION } from "./prompt.js";
 import { REFLECTIONS_VERSION, ReflectionSearch } from "./reflections.js";
 import { loadReflections } from "./reflections-file.js";
 import type { RetrievalConfig } from "./tools.js";
-import { XREF_MAX } from "./xref.js";
 
 export { B_MODEL, BUDGET, LATENCY_BUDGET_MS, MAX_TURNS, makeB, reviewDeal } from "./core.js";
 
@@ -69,11 +68,4 @@ export const MEMO_BUDGET = { ...BUDGET, max_usd: 2.6 };
 const memo = (retrieval: RetrievalConfig) => ({ retrieval: retrieval.kind === "reflections" ? "fts5-reflection" : "fts5-clause", ...(retrieval.kind === "reflections" ? { reflections_version: REFLECTIONS_VERSION } : {}), retrieval_noise: retrieval.noise, experiment: "memo" });
 export const PROTO_B_REFL = makeB({ id: "proto-b-refl", system: "B-refl", model: B_MODEL, budget: MEMO_BUDGET, retrieval: { kind: "reflections", noise: 0 }, config: memo({ kind: "reflections", noise: 0 }) }, NODE_INDEXES);
 export const PROTO_B_NOISE = makeB({ id: "proto-b-noise4", system: "B-noise4", model: B_MODEL, budget: MEMO_BUDGET, retrieval: { kind: "clauses", noise: MEMO_NOISE }, config: memo({ kind: "clauses", noise: MEMO_NOISE }) }, NODE_INDEXES);
-/**
- * Cross-reference following (docs/evaluation/xref-round.md): the Deal Monitor agent with the flag on. Each issuer-rule search
- * (the plan step's and the model's) keeps its keyword hits exactly as they are and appends up to XREF_MAX
- * sections they refer to or whose defined terms they use, as supporting text (xref.ts). Prompt, plan,
- * verifier, tools and budget are the agent's own. The agent's default (PROTO_B) has the flag off.
- */
-export const PROTO_B_XREF = makeB({ id: "proto-b-xref", system: "B-xref", model: B_MODEL, retrieval: { kind: "clauses", noise: 0, xref: XREF_MAX }, config: { retrieval_xref: XREF_MAX, experiment: "xref" } }, NODE_INDEXES);
 export const PROTO_B_REFL_NOISE = makeB({ id: "proto-b-refl-noise4", system: "B-refl-noise4", model: B_MODEL, budget: MEMO_BUDGET, retrieval: { kind: "reflections", noise: MEMO_NOISE }, config: memo({ kind: "reflections", noise: MEMO_NOISE }) }, NODE_INDEXES);

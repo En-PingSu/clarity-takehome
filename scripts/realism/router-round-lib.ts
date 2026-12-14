@@ -93,7 +93,7 @@ function writeLine(file: string, o: unknown) {
  * fails other than by the provider's pre-inference refusal, or whose usage cannot be priced, is written at
  * its worst case as unknown spend, so a resume does not reuse that headroom.
  */
-export async function paidCall(client: Pick<Anthropic, "messages">, params: Anthropic.MessageCreateParamsNonStreaming, entry: { step: string; [k: string]: unknown }, inputChars: number, cacheWrite: boolean, cap = routerCapUsd()): Promise<{ msg: Anthropic.Message; usd: number; ms: number }> {
+export async function paidCall(client: Pick<Anthropic, "messages">, params: Anthropic.MessageCreateParamsNonStreaming, entry: { step: string; [k: string]: unknown }, inputChars: number, cacheWrite: boolean, cap = routerCapUsd()): Promise<{ msg: Anthropic.Message; usd: number; ms: number; worst: number }> {
   const worst = guard(params.model, inputChars, params.max_tokens, cacheWrite, cap);
   const ledger = roundLedger();
   const e = { ...entry, model: params.model };
@@ -101,7 +101,7 @@ export async function paidCall(client: Pick<Anthropic, "messages">, params: Anth
   const msg = await sendRecordingUnknown(ledger, worst, e, () => client.messages.create(params) as Promise<Anthropic.Message>);
   const ms = performance.now() - t;
   const usd = priceRecordingUnknown(ledger, worst, e, () => record({ ...e, usage: msg.usage as ApiUsage, ms: Math.round(ms) }));
-  return { msg, usd, ms };
+  return { msg, usd, ms, worst };
 }
 
 /**

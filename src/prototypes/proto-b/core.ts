@@ -26,7 +26,6 @@ import { PROMPT_VERSION, systemPrompt, withoutSectionNumbers } from "./prompt.js
 import { boundaryFor } from "./spotlight.js";
 import { bEvent, setState, type DealState } from "./state.js";
 import { B_TOOLS, bRegistry, CLAUSE_RETRIEVAL, toolDescriptions, type ReflectionProvider, type RetrievalConfig, type SearchProvider } from "./tools.js";
-import { LINKED_HEADER } from "./xref.js";
 
 export const B_MODEL = "claude-sonnet-5-5";
 /** B stops its own loop here, below the harness cap, so one long deal never aborts the run. */
@@ -43,7 +42,6 @@ function firstMessage(ctx: EntityContext, plan: ReturnType<typeof buildPlan>, pr
     "", "## Plan (written by code before you read anything; close every check with dispose_check)", planText,
     ...(pre.reflections ? ["", `## Retrieved policy reflections (checked question-and-answer summaries of policy:${d.issuer_id}, FTS5 in the plan step; each names its source sections, whose text follows)`, pre.reflections] : []),
     ...(pre.clauses ? ["", `## Retrieved policy clauses (policy:${d.issuer_id}, FTS5 in the plan step; search_issuer_rules for more)`, pre.clauses] : []),
-    ...(pre.linked ? ["", `## Linked policy clauses (policy:${d.issuer_id}, supporting text added by code: a retrieved clause refers to each one, or uses a term it defines)`, pre.linked] : []),
     "", "## Deal record (deal:" + plan.deal_id + ")", pre.deal,
     "", `## Seller (party:${d.seller_id})`, pre.seller, "", `## Buyer (party:${d.buyer_id})`, pre.buyer,
     "", `## Checklist (checklist:${plan.deal_id})`, pre.checklist,
@@ -76,23 +74,12 @@ export async function reviewDeal(ctx: EntityContext, model = B_MODEL, sectionHin
   // overwrites the issuer's own section. Reflection blocks (B-reflections) are kept apart.
   const clauses = new Map<string, string>();
   const reflections = new Map<string, string>();
-  // Cross-reference following (xref.ts; off by default): the search appends linked sections after a
-  // header. They are kept apart from the keyword hits (c.retrieved and "Retrieved policy clauses" are
-  // unchanged) and shown once, under "Linked policy clauses", unless a search already retrieved them.
-  const linkedClauses = new Map<string, string>();
   const own = `policy:${d.issuer_id}`;
   for (const c of plan.checks) {
     if (!c.policy_query) continue;
     const out = (await ctx.tool("search_issuer_rules", { issuer_id: d.issuer_id, query: c.policy_query, limit: Math.max(3, c.policy_sections.length) })).content;
     c.retrieved = [];
-    let inLinked = false;
     for (const block of out.split("\n\n")) {
-      if (block === LINKED_HEADER) { inLinked = true; continue; }
-      if (inLinked) {
-        const l = /^\[(policy:[\w-]+) section ([^\]]+)\]/.exec(block);
-        if (l && l[1] === own) { (c.linked ??= []).push(l[2]); if (!linkedClauses.has(l[2])) linkedClauses.set(l[2], block); }
-        continue;
-      }
       const refl = /^\[reflection ([\w-]+);/.exec(block)?.[1];
       if (refl) {
         (c.retrieved_reflections ??= []).push(refl);
@@ -110,8 +97,6 @@ export async function reviewDeal(ctx: EntityContext, model = B_MODEL, sectionHin
   if (reflections.size) pre.reflections = [...reflections.entries()].sort(byKey).map(([, t]) => t).join("\n\n");
   pre.clauses = [...clauses.entries()].sort(byKey).map(([, t]) => t).join("\n\n")
     + (clauses.size ? `\n\nCite a section as {"doc_id": "policy:${d.issuer_id}", "section": "<section>", "quote": "<a verbatim sentence of at least 20 characters from that section>"}.` : "");
-  const linkedOnly = [...linkedClauses.entries()].filter(([sec]) => !clauses.has(sec));
-  if (linkedOnly.length) pre.linked = linkedOnly.sort(byKey).map(([, t]) => t).join("\n\n");
   await bEvent(ctx.span, "plan", { deal_id: id, stage: plan.stage, checks: plan.checks.map((c) => ({ id: c.id, status: c.status, issue_types: c.issue_types, facts: c.facts, policy_sections: c.policy_sections })) });
 
   // 2. loop.

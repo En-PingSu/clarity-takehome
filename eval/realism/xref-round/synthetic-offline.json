@@ -1,0 +1,151 @@
+{
+ "schema": "clarity-xref-round-synthetic-offline/v1",
+ "git_sha": "a4d58762193952b3c90497b64af61358481be4c3-dirty",
+ "xref_max": 2,
+ "model_calls": 0,
+ "passes": true,
+ "reproduces": "eval/realism/xref-round/synthetic.json (the agent-level measure, wiring at commit 11bd1cf)",
+ "problems": [],
+ "splits": {
+  "dev": {
+   "deals": 10,
+   "checks": 39,
+   "deciding_sections": 109,
+   "delivered_off": 107,
+   "delivered_on": 109,
+   "gained": [
+    "D-006/closing_docs_issuer/7.1",
+    "D-008/closing_docs_issuer/7.1"
+   ],
+   "lost": [],
+   "checks_with_links": 34,
+   "linked_sections": 64,
+   "text_missing": [],
+   "hits_changed": [],
+   "by_check": {
+    "rofr_deadline_record": {
+     "checks": 8,
+     "deciding": 32,
+     "off": 32,
+     "on": 32
+    },
+    "post_rofr_window": {
+     "checks": 5,
+     "deciding": 5,
+     "off": 5,
+     "on": 5
+    },
+    "closing_docs_issuer": {
+     "checks": 5,
+     "deciding": 15,
+     "off": 13,
+     "on": 15
+    },
+    "issuer_restrictions": {
+     "checks": 10,
+     "deciding": 40,
+     "off": 40,
+     "on": 40
+    },
+    "terms_changed_after_notice": {
+     "checks": 8,
+     "deciding": 8,
+     "off": 8,
+     "on": 8
+    },
+    "rofr_watch": {
+     "checks": 3,
+     "deciding": 9,
+     "off": 9,
+     "on": 9
+    }
+   },
+   "sensitivity_top3": {
+    "deciding": 109,
+    "off": 89,
+    "on": 91,
+    "gained": [
+     "D-006/closing_docs_issuer/7.1",
+     "D-008/closing_docs_issuer/7.1"
+    ]
+   },
+   "tool_result_chars": {
+    "off_mean": 1079,
+    "on_mean": 1611
+   }
+  },
+  "visible-test": {
+   "deals": 30,
+   "checks": 125,
+   "deciding_sections": 345,
+   "delivered_off": 340,
+   "delivered_on": 345,
+   "gained": [
+    "D-010/closing_docs_issuer/7.1",
+    "D-013/closing_docs_issuer/7.1",
+    "D-015/closing_docs_issuer/7.1",
+    "D-028/closing_docs_issuer/7.1",
+    "D-037/closing_docs_issuer/7.1"
+   ],
+   "lost": [],
+   "checks_with_links": 108,
+   "linked_sections": 206,
+   "text_missing": [],
+   "hits_changed": [],
+   "by_check": {
+    "rofr_deadline_record": {
+     "checks": 27,
+     "deciding": 108,
+     "off": 108,
+     "on": 108
+    },
+    "rofr_watch": {
+     "checks": 10,
+     "deciding": 30,
+     "off": 30,
+     "on": 30
+    },
+    "issuer_restrictions": {
+     "checks": 29,
+     "deciding": 116,
+     "off": 116,
+     "on": 116
+    },
+    "terms_changed_after_notice": {
+     "checks": 27,
+     "deciding": 27,
+     "off": 27,
+     "on": 27
+    },
+    "post_rofr_window": {
+     "checks": 16,
+     "deciding": 16,
+     "off": 16,
+     "on": 16
+    },
+    "closing_docs_issuer": {
+     "checks": 16,
+     "deciding": 48,
+     "off": 43,
+     "on": 48
+    }
+   },
+   "sensitivity_top3": {
+    "deciding": 345,
+    "off": 284,
+    "on": 289,
+    "gained": [
+     "D-010/closing_docs_issuer/7.1",
+     "D-013/closing_docs_issuer/7.1",
+     "D-015/closing_docs_issuer/7.1",
+     "D-028/closing_docs_issuer/7.1",
+     "D-037/closing_docs_issuer/7.1"
+    ]
+   },
+   "tool_result_chars": {
+    "off_mean": 1099,
+    "on_mean": 1628
+   }
+  }
+ }
+}
