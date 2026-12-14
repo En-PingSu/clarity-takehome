@@ -136,3 +136,24 @@ Failures are recorded per reading and kept in the readings file. A term that fai
   - the selection, questions, agreements, readings, settled key, rubric and split in the repo.
 
   `build.ts --check` and `settle.ts --check` re-derive what they can.
+
+## Amendment 1: address repair (2026-12-14, after the readings, before any adjudication or term merge)
+
+**What was seen.** Both readers' batches finished: 156 readings, all complete, none refused or truncated. The checks of section 5 then found that reader A (Sonnet) often cites the clause number printed in the agreement ("18.2", "Article XX") where the index holds that clause inside another section (the segmenter cut HO-C12's 14.2 to 14.5 into index section 14.1). Reader A had 219 check problems and 85 quotes not found in their cited sections; reader B had 19 and 1. Dropping those ids, as section 5 says, would send 13 rows where both readers answer "yes" on the same clause to the adjudicator, only because one reader named the clause by its printed number.
+
+The prompt told both readers to copy index ids. This is the same address error B itself makes on real agreements (`src/prototypes/proto-b/addresses.ts`, `realism.md` iterations 2 and 4).
+
+**The rule added (`settle-lib.ts`, `repairAddresses`).** It is applied to both readers before the checks, and reads only the policy text:
+- **Tiers and terms.** An id not in the index is mapped by the repo's own address rule, `addressMap`, the map B's verifier hints use:
+  - if the id is the agreement's own clause number, printed as a heading in exactly one index section outside the preamble and its table of contents, it becomes that section;
+  - `X/pN`, where the index has `X` but not `X/pN`, becomes `X`.
+- **Terms only.** A term whose quote is not verbatim in its (mapped) section, but is verbatim in exactly one index section, moves to that section.
+- **Anything else** is left as it was, and the checks drop it as before.
+- **Recording.** Each repair is recorded in the reading (`repaired`).
+
+**Effect, measured before any adjudication.**
+- Reader A's check problems fall from 219 to 38, and its failed quotes from 85 to 5. Reader B's fall from 19 to 5, and from 1 to 0.
+- The rows R1 and R2 cannot settle fall from 22 to 9; all 9 are different verdicts or an "ambiguous".
+- `agreement.json` keeps the counts without the repair (`without_address_repair`).
+
+Nothing else changes: the prompts, readings, settlement rules, adjudicator and merger are as registered.

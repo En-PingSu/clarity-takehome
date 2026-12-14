@@ -27,6 +27,8 @@ export function client(): Anthropic {
 
 const textOf = (m: Anthropic.Message) => m.content.map((b) => (b.type === "text" ? b.text : "")).join("");
 const save = (p: string, r: JobResult) => { mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, `${JSON.stringify(r, null, 1)}\n`); };
+/** A batch custom_id allows only letters, digits, "_" and "-": job ids like "a:HO-C03" become "a_HO-C03". */
+export const customId = (id: string) => id.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 64);
 export const pending = (jobs: Job[]) => jobs.filter((j) => !existsSync(j.out));
 export const loadResult = (p: string): JobResult => JSON.parse(readFileSync(p, "utf8")) as JobResult;
 
@@ -66,7 +68,7 @@ export async function runBatch(jobs: Job[], label: string, resumeId?: string, po
   const c = client();
   const todo = pending(jobs);
   if (!todo.length && !resumeId) { console.log(`${label}: nothing pending`); return; }
-  const stateFile = join(heldoutDir(), "batches.json");
+  const stateFile = join(heldoutDir(), `batches-${label}.json`);
   const state: Record<string, { batch_id: string; reservation: string; jobs: Record<string, string>; models: Record<string, string>; submitted: string }> = existsSync(stateFile) ? JSON.parse(readFileSync(stateFile, "utf8")) : {};
   let batchId = resumeId;
   let rid: string;
@@ -74,9 +76,16 @@ export async function runBatch(jobs: Job[], label: string, resumeId?: string, po
     const worst = todo.reduce((s, j) => s + worstCase(String(j.params.model), j.params, j.params.max_tokens, true), 0);
     rid = `batch:${label}@${new Date().toISOString()}`;
     reserve(rid, worst, `batch ${label} of ${todo.length} requests`);
-    const b = await c.messages.batches.create({ requests: todo.map((j) => ({ custom_id: j.id, params: j.params })) });
+    let b: Anthropic.Messages.MessageBatch;
+    try {
+      b = await c.messages.batches.create({ requests: todo.map((j) => ({ custom_id: customId(j.id), params: j.params })) });
+    } catch (e) {
+      // A refusal before inference bills nothing; anything else leaves the reservation open at its worst case.
+      if (refusedBeforeInference(e)) settle(rid, 0, { label, batch: true, refused_before_inference: true });
+      throw e;
+    }
     batchId = b.id;
-    state[batchId] = { batch_id: b.id, reservation: rid, jobs: Object.fromEntries(todo.map((j) => [j.id, j.out])), models: Object.fromEntries(todo.map((j) => [j.id, String(j.params.model)])), submitted: new Date().toISOString() };
+    state[batchId] = { batch_id: b.id, reservation: rid, jobs: Object.fromEntries(todo.map((j) => [customId(j.id), j.out])), models: Object.fromEntries(todo.map((j) => [customId(j.id), String(j.params.model)])), submitted: new Date().toISOString() };
     writeFileSync(stateFile, `${JSON.stringify(state, null, 1)}\n`);
     console.log(`${label}: submitted batch ${b.id} with ${todo.length} requests; worst case $${worst.toFixed(4)} reserved`);
   } else {

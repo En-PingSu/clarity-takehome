@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import type { IssuerPolicy } from "../src/world/types.js";
 import { grade, settledLabel, type SettledRow } from "../scripts/realism/settled-key-lib.js";
 import {
-  applyAdjudication, checkReading, cohenKappa, duplicateGroups, expandDuplicates, gradeTerm, jaccard, mechanical, readersAgree,
+  applyAdjudication, checkReading, cohenKappa, duplicateGroups, expandDuplicates, gradeTerm, jaccard, mechanical, readersAgree, repairAddresses,
   type MergedTerm, type RawReading, type Reading,
 } from "../scripts/realism/heldout/settle-lib.js";
 import { capUsd, readGuard, reserve, settle } from "../scripts/realism/heldout/spend-guard.js";
@@ -55,6 +55,30 @@ describe("checkReading", () => {
   it("flags a verdict that contradicts the required tier", () => {
     expect(read({ verdict: "yes", required: [] }).problems).toContain("verdict yes with no required section");
     expect(read({ verdict: "none", required: ["9"] }).problems).toContain("verdict none with required sections");
+  });
+});
+
+describe("address repair (amendment 1)", () => {
+  const flat: IssuerPolicy = {
+    ...policy,
+    sections: [
+      { section: "preamble", heading: "Contents", text: "1. Definitions\n14.1 Transfers\n14.2 Change of Control" },
+      { section: "13", heading: "Transfers", text: "14. TRANSFERS 14.1. Transfer by You. You may not transfer this Agreement. 14.2 Change of Control. A change of control of You is a transfer requiring our consent." },
+      { section: "15.1", heading: "Notices", text: "15.1 Notices must be in writing." },
+    ],
+  };
+  it("maps a printed clause number to the one index section that prints it, outside the table of contents", () => {
+    const { reading, repaired } = repairAddresses(raw({ required: ["14.2"], acceptable: ["15.1/p2"], terms: [{ kind: "consent", statement: "consent", section: "14.1", quote: "A change of control of You is a transfer requiring our consent", period: null }] }), flat);
+    expect(reading.required).toEqual(["13"]);
+    expect(reading.acceptable).toEqual(["15.1"]);
+    expect(reading.terms[0].section).toBe("13");
+    expect(repaired.map((x) => x.how).sort()).toEqual(["own clause number", "own clause number", "part of an index section"]);
+    expect(checkReading(reading, flat).problems).toEqual([]);
+  });
+  it("moves a term to the one section that holds its quote, and leaves an id it cannot place", () => {
+    const { reading } = repairAddresses(raw({ required: ["99.9"], terms: [{ kind: "limit", statement: "s", section: "15.1", quote: "You may not transfer this Agreement", period: null }] }), flat);
+    expect(reading.required).toEqual(["99.9"]);
+    expect(reading.terms[0].section).toBe("13");
   });
 });
 

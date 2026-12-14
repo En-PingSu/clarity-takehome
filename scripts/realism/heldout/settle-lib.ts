@@ -6,6 +6,7 @@
  * settled-key-lib.ts's grade() and settledLabel() grade a citation record against them unchanged.
  */
 import type { IssuerPolicy } from "../../../src/world/types.js";
+import { addressMap } from "../../../src/prototypes/proto-b/addresses.js";
 import { carries, durations, sameDuration, type Groups, type Unit } from "../rubric-lib.js";
 import { quoteIn } from "../segment.js";
 import { clauseOf, underClause } from "../settled-key-lib.js";
@@ -17,7 +18,53 @@ export type RawReading = {
   not_answering: { section: string; why: string }[]; terms: RawTerm[]; ambiguity: string | null; note: string;
 };
 export type CheckedTerm = RawTerm & { index: number; quote_ok: boolean; period_ok: boolean | null; in_tiers: boolean };
-export type Reading = Omit<RawReading, "terms"> & { terms: CheckedTerm[]; problems: string[]; duplicates_added: string[] };
+export type Repair = { field: string; from: string; to: string; how: "own clause number" | "part of an index section" | "quote location" };
+export type Reading = Omit<RawReading, "terms"> & { terms: CheckedTerm[]; problems: string[]; duplicates_added: string[]; repaired: Repair[] };
+
+// ---- address repair (amendment 1) ------------------------------------------------------------------
+
+/**
+ * Amendment 1 (docs/evaluation/heldout-prereg.md): a reader's section id that is not in the index is mapped to
+ * the index section it means, by the repo's own address rule (proto-b/addresses.ts, the map B's verifier hints
+ * use), before the checks. Applied the same way to both readers; it reads only the policy text.
+ * - Tiers and terms: an id that is the agreement's own clause number, printed as a heading in exactly one index
+ *   section (outside the preamble and its table of contents), becomes that section; "X/pN" where the index has
+ *   X but not X/pN becomes X.
+ * - Terms only: a term whose quote is not verbatim in its (mapped) section but is verbatim in exactly one index
+ *   section moves to that section.
+ * Anything else is left as it was (the checks then drop it).
+ */
+export function repairAddresses(r: RawReading, p: IssuerPolicy): { reading: RawReading; repaired: Repair[] } {
+  const ids = new Set(p.sections.map((s) => s.section));
+  const byNumber = addressMap(p).byNumber;
+  const repaired: Repair[] = [];
+  const map = (id: string, field: string): string => {
+    if (ids.has(id)) return id;
+    const base = id.replace(/\/p\d+$/, "");
+    if (base !== id && ids.has(base)) { repaired.push({ field, from: id, to: base, how: "part of an index section" }); return base; }
+    const own = byNumber.get(base.replace(/\.$/, "").replace(/^(?:section|article|clause)\s+/i, "")) ?? [];
+    if (own.length === 1) { repaired.push({ field, from: id, to: own[0], how: "own clause number" }); return own[0]; }
+    return id;
+  };
+  const tier = (xs: string[], field: string) => xs.map((x) => map(x, field));
+  const textOf = new Map(p.sections.map((s) => [s.section, s.text]));
+  const terms = r.terms.map((t, i) => {
+    let section = map(t.section, `term ${i}`);
+    const text = textOf.get(section);
+    if (!(text !== undefined && quoteIn(t.quote, text))) {
+      const holders = p.sections.filter((s) => quoteIn(t.quote, s.text)).map((s) => s.section);
+      if (holders.length === 1 && holders[0] !== section) { repaired.push({ field: `term ${i}`, from: section, to: holders[0], how: "quote location" }); section = holders[0]; }
+    }
+    return { ...t, section };
+  });
+  return {
+    reading: {
+      ...r, required: tier(r.required, "required"), acceptable: tier(r.acceptable, "acceptable"), scope: tier(r.scope, "scope"),
+      not_answering: r.not_answering.map((n) => ({ ...n, section: map(n.section, "not_answering") })), terms,
+    },
+    repaired,
+  };
+}
 
 const uniq = (xs: string[]) => [...new Set(xs)];
 
@@ -51,7 +98,7 @@ export function checkReading(r: RawReading, p: IssuerPolicy): Reading {
   });
   if (r.verdict === "yes" && !required.length) problems.push("verdict yes with no required section");
   if (r.verdict === "none" && required.length) problems.push("verdict none with required sections");
-  return { ...r, required, acceptable, scope, not_answering, terms, problems, duplicates_added: [] };
+  return { ...r, required, acceptable, scope, not_answering, terms, problems, duplicates_added: [], repaired: [] };
 }
 
 // ---- duplicate clauses ----------------------------------------------------------------------------
