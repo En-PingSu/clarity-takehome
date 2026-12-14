@@ -93,8 +93,8 @@ function writeLine(file: string, o: unknown) {
  * fails other than by the provider's pre-inference refusal, or whose usage cannot be priced, is written at
  * its worst case as unknown spend, so a resume does not reuse that headroom.
  */
-export async function paidCall(client: Pick<Anthropic, "messages">, params: Anthropic.MessageCreateParamsNonStreaming, entry: { step: string; [k: string]: unknown }, inputChars: number, cacheWrite: boolean): Promise<{ msg: Anthropic.Message; usd: number; ms: number }> {
-  const worst = guard(params.model, inputChars, params.max_tokens, cacheWrite);
+export async function paidCall(client: Pick<Anthropic, "messages">, params: Anthropic.MessageCreateParamsNonStreaming, entry: { step: string; [k: string]: unknown }, inputChars: number, cacheWrite: boolean, cap = routerCapUsd()): Promise<{ msg: Anthropic.Message; usd: number; ms: number }> {
+  const worst = guard(params.model, inputChars, params.max_tokens, cacheWrite, cap);
   const ledger = roundLedger();
   const e = { ...entry, model: params.model };
   const t = performance.now();
@@ -199,12 +199,12 @@ export async function reserveSharedLocal(label: string, usd: number, file = loca
 
 /**
  * For one paid invocation: hold the round, reserve the round's remaining headroom in the shared ledger, and
- * settle at what this invocation added to the round ledger when it ends (also on an error).
+ * settle at what this invocation added to the round ledger when it ends (also on an error). `cap` is the
+ * round's cap: the router round's by default; a later round that reuses this guard passes its own.
  */
-export async function openRound(label: string): Promise<{ startSpend: number; finish(): Promise<number> }> {
+export async function openRound(label: string, cap = routerCapUsd()): Promise<{ startSpend: number; finish(): Promise<number> }> {
   const release = holdRound();
   const startSpend = roundSpend();
-  const cap = routerCapUsd();
   let shared: Awaited<ReturnType<typeof reserveSharedLocal>>;
   try { shared = await reserveSharedLocal(label, cap - startSpend); } catch (e) { release(); throw e; }
   return {

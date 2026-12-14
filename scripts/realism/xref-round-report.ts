@@ -1,0 +1,140 @@
+/**
+ * Cross-reference round, measures, tests and the decision rule (docs/evaluation/xref-round-prereg.md,
+ * sections 4 and 5). Offline, no model call. Reads eval/realism/xref-round/cite-<tag>.json (or its .stopped
+ * file) and grades it with the router round's grader (router-round-report.ts gradeRecords: settled strict
+ * and clause-level citations, rubric-v1.3 prose terms):
+ *   real-rules (measure b): the settled key (real-rules-settled-key-v1.json) and the real-rules rubric;
+ *   held-out (measure c): the frozen key and rubric (eval/realism/heldout/key.json, rubric.json).
+ * Terms code cannot decide use the judge verdicts already cached (rubric/ or router-round/judge-cache.json);
+ * no judge call is made, so a term still undecided counts as not stated and is listed apart, in both arms.
+ *
+ *   npx tsx scripts/realism/xref-round-report.ts --tag main        # writes eval/realism/xref-round/summary-<tag>.json
+ *   ... --tag <tag> --dir <folder>                                  # a run file elsewhere (a dry run)
+ */
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { REPO_ROOT } from "../../src/world/load-node.js";
+import { parseArgs } from "../lib/common.js";
+import { RUBRIC_PATH } from "./build-rubric.js";
+import { SETTLED_KEY_PATH, checkKey } from "./build-settled-key.js";
+import type { HeldoutRow } from "./heldout/corpus.js";
+import { HELDOUT_REPO_DIR } from "./heldout/lib.js";
+import { REALISM_REPO_DIR } from "./lib.js";
+import { completeSets } from "./retrieval-round-lib.js";
+import type { Judge, RubricRow } from "./rubric-lib.js";
+import { gradeRecords, measures, paired, testsOf, type Graded, type Rec } from "./router-round-report.js";
+
+export const OUT_DIR = join(REPO_ROOT, "eval/realism/xref-round");
+const sum = (xs: number[]) => xs.reduce((a, x) => a + x, 0);
+
+type XRec = Rec & { first_message_chars: number; first_linked: { section: string; via: string; from: string }[]; linked_in_searches: number; first_shown_hit: boolean | null; first_linked_hit: boolean | null; cited_linked: string[]; tokens: { input_uncached: number; cache_read: number; cache_write: number; output: number } };
+type Run = { corpus: string; questions: string[]; arms: string[]; draws: number; stopped_before: string | null; split: string | null; scope: string | null; round_spend_usd: number; results: XRec[] };
+
+export function report(tag: string, dir = OUT_DIR) {
+  const full = join(dir, `cite-${tag}.json`), stopped = join(dir, `cite-${tag}.stopped.json`);
+  if (existsSync(full) && existsSync(stopped)) throw new Error(`both ${full} and ${stopped} exist; move the older aside`);
+  const runFile = existsSync(full) ? full : stopped;
+  const run = JSON.parse(readFileSync(runFile, "utf8")) as Run;
+  const heldout = run.corpus === "heldout";
+  let keyRows: HeldoutRow[];
+  if (heldout) keyRows = (JSON.parse(readFileSync(join(HELDOUT_REPO_DIR, "key.json"), "utf8")) as { questions: HeldoutRow[] }).questions;
+  else {
+    const key = JSON.parse(readFileSync(SETTLED_KEY_PATH, "utf8")) as { questions: HeldoutRow[] };
+    const problems = checkKey(key as unknown as Parameters<typeof checkKey>[0]);
+    if (problems.length) throw new Error(`the settled key does not match its own provenance:\n${problems.join("\n")}`);
+    keyRows = key.questions;
+  }
+  const key = new Map(keyRows.map((r) => [r.qid, r]));
+  const rubricFile = heldout ? join(HELDOUT_REPO_DIR, "rubric.json") : RUBRIC_PATH;
+  const rubric = new Map((JSON.parse(readFileSync(rubricFile, "utf8")) as { questions: RubricRow[] }).questions.map((r) => [r.qid, r]));
+  const cacheFile = heldout ? join(REALISM_REPO_DIR, "router-round", "judge-cache.json") : join(REALISM_REPO_DIR, "rubric", "judge-cache.json");
+  const cache = existsSync(cacheFile) ? (JSON.parse(readFileSync(cacheFile, "utf8")).verdicts as Record<string, { field: number | null }>) : {};
+  const judge: Judge = (a) => (a.key in cache ? cache[a.key].field : undefined);
+
+  const draws = Array.from({ length: run.draws }, (_, i) => i + 1);
+  const sets = completeSets(run.results, run.questions, run.arms, draws, run.stopped_before !== null);
+  if (sets.refuse) throw new Error(`the run's records are not a complete paired set: ${sets.refuse}`);
+  const kept = new Set(sets.kept);
+  const recs = run.results.filter((r) => kept.has(r.qid));
+  const gs = gradeRecords(recs, key, rubric, judge, []);
+  const byArm = (arm: string, f: (g: Graded) => boolean = () => true) => gs.filter((g) => g.rec.arm === arm && f(g));
+  const measured = (g: Graded) => g.grade !== "scope_disputed";
+  const xref = (gs: Graded[]) => {
+    const rs = gs.map((g) => g.rec as XRec);
+    const chars = rs.map((r) => r.first_message_chars);
+    return {
+      first_message_chars_mean: chars.length ? Math.round(sum(chars) / chars.length) : null,
+      input_tokens_per_question: rs.length ? Math.round(sum(rs.map((r) => r.tokens.input_uncached + r.tokens.cache_read + r.tokens.cache_write)) / rs.length) : null,
+      first_message_with_links: rs.filter((r) => r.first_linked.length).length,
+      first_linked_sections: sum(rs.map((r) => r.first_linked.length)),
+      linked_in_searches: sum(rs.map((r) => r.linked_in_searches)),
+      first_shown_has_a_required_section: rs.filter((r) => r.first_shown_hit).length,
+      first_linked_has_a_required_section: rs.filter((r) => r.first_linked_hit).length,
+      cited_a_linked_section: rs.filter((r) => r.cited_linked?.length).length,
+    };
+  };
+  const table: Record<string, Record<string, unknown>> = {};
+  for (const arm of run.arms) {
+    table[arm] = { overall: { ...measures(byArm(arm, measured)), xref: xref(byArm(arm)) } };
+    for (const k of ["rofr", "assignment", "change_of_control"]) table[arm][k] = measures(byArm(arm, (g) => measured(g) && g.rec.kind === k));
+    table[arm].per_draw_terms_complete = draws.map((d) => byArm(arm, (g) => g.grade === "positive" && g.rec.draw === d && Boolean(g.complete)).length);
+    table[arm].per_draw_strict = draws.map((d) => byArm(arm, (g) => g.grade === "positive" && g.rec.draw === d && g.strict).length);
+    table[arm].undecided_terms = byArm(arm).filter((g) => g.undecided.length).map((g) => ({ qid: g.rec.qid, draw: g.rec.draw, terms: g.undecided }));
+  }
+  const positives = sets.kept.filter((q) => key.get(q)!.grade === "positive");
+  const nones = sets.kept.filter((q) => key.get(q)!.grade === "none");
+  let tests: Record<string, unknown> | null = null, decision: Record<string, unknown> | null = null;
+  if (run.arms.includes("XR") && run.arms.includes("C0")) {
+    const complete = paired(gs, positives, (g) => Boolean(g.complete), "XR", "C0");
+    const strict = paired(gs, positives, (g) => g.strict, "XR", "C0");
+    const clause = paired(gs, positives, (g) => g.clause, "XR", "C0");
+    const none = paired(gs, nones, (g) => g.correctNone, "XR", "C0");
+    const primary = testsOf(complete), s = testsOf(strict);
+    tests = { primary_terms_complete: { population: `${positives.length} graded positives`, ...primary }, settled_strict: s, settled_clause: testsOf(clause), correct_none: testsOf(none),
+      per_question: complete.filter((x, i) => x.d || strict[i].d).map((x) => ({ ...x, strict_d: strict.find((y) => y.qid === x.qid)!.d })) };
+    const X = (table.XR.overall as ReturnType<typeof measures>), C = (table.C0.overall as ReturnType<typeof measures>);
+    const ratio = X.usd_per_question! / C.usd_per_question!;
+    const cond = {
+      "1_primary": { pass: primary.sum_d > 0 && primary.signflip_p < 0.05, detail: `sum d ${primary.sum_d}, exact sign-flip p ${primary.signflip_p.toPrecision(3)}; complete draws XR ${X.positives.terms_complete} vs C0 ${C.positives.terms_complete} of ${X.positives.draws}` },
+      "2_no_citation_loss": { pass: !(s.sum_d < 0 && s.signflip_p < 0.05), detail: `settled strict XR ${X.positives.strict} vs C0 ${C.positives.strict} of ${X.positives.draws}; sum d ${s.sum_d}, sign-flip p ${s.signflip_p.toPrecision(3)}` },
+      "3_no_invented_answers": { pass: X.none.correct_none >= C.none.correct_none - 1, detail: `correct none XR ${X.none.correct_none} vs C0 ${C.none.correct_none} of ${X.none.draws}` },
+      "4_no_new_false_citations": { pass: X.unfaithful_citations <= C.unfaithful_citations + 3, detail: `unfaithful citations XR ${X.unfaithful_citations} vs C0 ${C.unfaithful_citations}` },
+      "5_no_new_off_label_citations": { pass: X.positives.off_label <= C.positives.off_label + 5, detail: `off-label citations XR ${X.positives.off_label} vs C0 ${C.positives.off_label}` },
+      "6_cost": { pass: ratio <= 1.5, detail: `$/question XR ${X.usd_per_question} vs C0 ${C.usd_per_question} = ${ratio.toFixed(2)}x` },
+    };
+    const guards = Object.entries(cond).filter(([k]) => k !== "1_primary");
+    const failed = guards.filter(([, c]) => !c.pass).map(([k]) => k);
+    decision = {
+      conditions: cond,
+      verdict: run.split === "smoke" || tag.startsWith("smoke") ? "smoke: not measured"
+        : failed.length ? `harm (${failed.join(", ")})` : cond["1_primary"].pass ? "recommend-on candidate" : "no clear win",
+    };
+  }
+  return {
+    schema: "clarity-xref-round-summary/v1", tag, run_file: runFile.replaceAll(`${REPO_ROOT}/`, ""), corpus: run.corpus, split: run.split, scope: run.scope, stopped_before: run.stopped_before,
+    key: heldout ? "eval/realism/heldout/key.json (frozen)" : "eval/realism/real-rules-settled-key-v1.json (settled)", rubric: rubricFile.replaceAll(`${REPO_ROOT}/`, ""),
+    kept_questions: sets.kept.length, dropped_questions: sets.dropped, population: { graded_positives: positives.length, none: nones.length, disputed: sets.kept.length - positives.length - nones.length },
+    round_spend_usd_at_write: run.round_spend_usd, judge_cache_entries_read: Object.keys(cache).length,
+    measures: table, tests, decision,
+  };
+}
+
+function cli() {
+  const { flags } = parseArgs();
+  const tag = typeof flags.tag === "string" ? flags.tag : "main";
+  const dir = typeof flags.dir === "string" ? flags.dir : OUT_DIR;
+  const out = report(tag, dir);
+  const file = join(dir, `summary-${tag}.json`);
+  writeFileSync(file, `${JSON.stringify(out, null, 1)}\n`);
+  for (const [arm, t] of Object.entries(out.measures)) {
+    const o = t.overall as ReturnType<typeof measures> & { xref: Record<string, unknown> };
+    console.log(`${arm.padEnd(3)} complete ${o.positives.terms_complete}/${o.positives.draws} terms ${o.positives.terms_stated}/${o.positives.terms_of} (undecided ${o.positives.terms_undecided}) strict ${o.positives.strict} clause ${o.positives.clause} none ${o.none.correct_none}/${o.none.draws} off-label ${o.positives.off_label} unfaithful ${o.unfaithful_citations} $/q ${o.usd_per_question} p50 ${o.p50_s}s p95 ${o.p95_s}s turns ${o.turns} searches ${o.searches} malformed ${o.malformed} no-answer ${o.no_answer}`);
+    console.log(`    ${JSON.stringify(o.xref)}`);
+  }
+  if (out.tests) console.log(JSON.stringify((out.tests as Record<string, unknown>).primary_terms_complete));
+  if (out.decision) console.log(JSON.stringify(out.decision, null, 1));
+  console.log(`wrote ${file}`);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) cli();

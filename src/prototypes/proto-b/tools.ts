@@ -27,6 +27,7 @@ import { secondLook, secondLookMessage } from "./none-check.js";
 import { renderReflectionHits, type ReflectionSearch } from "./reflections.js";
 import { spotlight, spotlightThread } from "./spotlight.js";
 import { bEvent, stateOf } from "./state.js";
+import { linkedHits } from "./xref.js";
 
 const S = (description: string) => ({ type: "string" as const, description });
 const def = <A>(d: ToolDef<A>): ToolDef<never> => d as unknown as ToolDef<never>;
@@ -157,8 +158,12 @@ export type ReflectionProvider = (world: World) => Promise<ReflectionSearch>;
  * clauses. noise N > 0 mixes N same-query hits from OTHER issuers' policies (or their
  * reflections) into every result, ordered by bm25 score with the true hits; the model is
  * not told.
+ *
+ * xref N > 0 (cross-reference following, xref.ts; off when absent or 0, as in the agent's default) appends
+ * up to N sections that the clause hits refer to or whose defined terms they use, after the hits,
+ * as supporting text. The hits themselves are unchanged. Clause retrieval only.
  */
-export interface RetrievalConfig { kind: "clauses" | "reflections"; noise: number }
+export interface RetrievalConfig { kind: "clauses" | "reflections"; noise: number; xref?: number }
 export const CLAUSE_RETRIEVAL: RetrievalConfig = { kind: "clauses", noise: 0 };
 
 const SEARCH_SCHEMA: JsonSchema = { type: "object", properties: { issuer_id: S("Issuer id, e.g. ISS-04"), query: S("What to look for, e.g. 'ROFR period business days investor'"), limit: { type: "integer", description: "max sections (default 3, at most 8)" } }, required: ["issuer_id", "query"], additionalProperties: false };
@@ -187,8 +192,9 @@ function searchIssuerRules(search: SearchProvider, retrieval: RetrievalConfig = 
       const issuer = a.issuer_id.replace(/^policy:/, "");
       const s = await search(c.world);
       const hits = await s.search(issuer, a.query, a.limit ?? 3);
-      if (!retrieval.noise) return renderHits(hits);
-      return renderHits(mergeByScore(hits, await s.search(issuer, a.query, retrieval.noise, "others")), `policy:${issuer}`);
+      const linked = retrieval.xref ? linkedHits(c.world, hits, retrieval.xref) : [];
+      if (!retrieval.noise) return renderHits(hits, undefined, linked);
+      return renderHits(mergeByScore(hits, await s.search(issuer, a.query, retrieval.noise, "others")), `policy:${issuer}`, linked);
     },
   });
 }

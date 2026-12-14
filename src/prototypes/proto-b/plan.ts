@@ -34,6 +34,8 @@ export interface PlanCheck {
   policy_query?: string;
   /** Sections the plan step retrieved for this check (filled by the agent through search_issuer_rules). */
   retrieved?: string[];
+  /** Sections linked from the retrieved ones by a cross-reference or a defined term (cross-reference following only, xref.ts; off by default). */
+  linked?: string[];
   /** Reflections the plan step retrieved for this check (B-reflections only; docs/evaluation/memo-experiment.md). */
   retrieved_reflections?: string[];
 }
@@ -273,6 +275,7 @@ export function renderPlan(p: DealPlan, opts: { sectionHints?: boolean } = {}): 
     ...(hints && c.policy_sections.length ? [`   policy sections that usually decide this: ${c.policy_sections.join(", ")}`] : []),
     ...(c.retrieved_reflections ? [`   reflections retrieved by the plan step (FTS5): ${c.retrieved_reflections.join(", ") || "none"} (text below)`] : []),
     ...(c.retrieved ? [`   retrieved by the plan step (FTS5): sections ${c.retrieved.join(", ") || "none"} (text below)`] : []),
+    ...(c.linked?.length ? [`   linked from those by a cross-reference or a defined term (supporting text, code): sections ${c.linked.join(", ")} (text below)`] : []),
     ...(c.quotable.length ? [`   quotable evidence: ${c.quotable.map((q) => JSON.stringify(q)).join(" ")}`] : []),
   ].join("\n")).join("\n");
 }
