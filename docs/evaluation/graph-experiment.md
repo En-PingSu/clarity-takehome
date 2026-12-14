@@ -580,7 +580,7 @@ Full report: `ownership-ablation.md`, pre-registered in `ownership-ablation-prer
 - **A BM25 token floor does not close the gap.** BM25 with at least the graph arm's input tokens still cleared 18 of 28.
 - **The win belongs to the retrieval configuration.** Post hoc and descriptive: over 308 positive decisions in 11 arms (the same 28 positives each time), right answers went with all of the deciding chain's gold units being in the prompt, apart from 3 ambiguous voting-unit cases. That measures evidence availability, not whether the rationale established each link.
   - With Haiku edges: 18 to 0 against token-matched BM25, Holm p = 3.1e-5.
-  - With code edges: 5 to 1, p = 0.22. That is "not separated at n = 60": round 3's p = 0.031 does not hold at matched tokens.
+  - With code edges: 5 to 1, p = 0.22, Holm 0.66. That is "not separated at n = 60": round 3's p = 0.031 does not hold at matched tokens.
 - **Design consequence.** Use the graph to choose what B reads, keep the verdict line out of the prompt, and run the detector beside the model as a cross-check. Edge coverage sets recall. Spend: $3.28 of a $6 cap.
 
 ## Hypothesis: which store fits which scale and complexity
