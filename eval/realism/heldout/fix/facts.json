@@ -2,7 +2,7 @@
  "schema": "clarity-heldout-facts/v2",
  "version": "heldout-fix-v1",
  "about": "Corrected atomic facts for the held-out set's measured positives and the rows whose verdict moved (docs/evaluation/heldout-fix-prereg.md, section 3). Built from facts.src by fix-build.ts. A graded fact is what a complete answer states; an optional fact is listed with why it is not graded.",
- "source_sha256": "1c84f4db6a01eeee36d6cc0c4accdcfb28c6eb9c769098c01a9e9acf16674f7c",
+ "source_sha256": "ece3a148ae19604bd691cf63371395834dadc75689e94a3d8372f571f730ec1b",
  "counts": {
   "rows": 139,
   "positive": 135,
@@ -482,7 +482,7 @@
      "consequence": "a Change of Control occurs",
      "deadline": null,
      "why_optional": "definition of the trigger; the right it triggers is graded",
-     "statement": "When a person or group becomes the beneficial owner of 20% or more of the voting power and uses it to change a majority of the Board, the Company a Change of Control occurs."
+     "statement": "When a person or group becomes the beneficial owner of 20% or more of the voting power and uses it to change a majority of the Board, the Company: a Change of Control occurs."
     },
     {
      "id": "def-asset-sale-merger",
@@ -498,7 +498,7 @@
      "consequence": "a Change of Control occurs",
      "deadline": null,
      "why_optional": "definition of the trigger",
-     "statement": "When a sale of all or substantially all of its assets, or a reorganization, merger or consolidation with another entity, is completed, the Company a Change of Control occurs."
+     "statement": "When a sale of all or substantially all of its assets, or a reorganization, merger or consolidation with another entity, is completed, the Company: a Change of Control occurs."
     },
     {
      "id": "def-continuity-exception",
@@ -514,7 +514,7 @@
      "consequence": "no Change of Control occurs",
      "deadline": null,
      "why_optional": "definition of the trigger",
-     "statement": "When a reorganization, merger or consolidation leaves its prior voting securities with more than 50.1% of the combined voting power, the Company no Change of Control occurs."
+     "statement": "When a reorganization, merger or consolidation leaves its prior voting securities with more than 50.1% of the combined voting power, the Company: no Change of Control occurs."
     },
     {
      "id": "def-recap-exception",
@@ -530,7 +530,7 @@
      "consequence": "no Change of Control occurs",
      "deadline": null,
      "why_optional": "definition of the trigger",
-     "statement": "When a reorganization, merger or consolidation implements a recapitalization or reincorporation with no material change in beneficial ownership, the Company no Change of Control occurs."
+     "statement": "When a reorganization, merger or consolidation implements a recapitalization or reincorporation with no material change in beneficial ownership, the Company: no Change of Control occurs."
     },
     {
      "id": "options-exercisable",
@@ -546,7 +546,7 @@
      "consequence": "its outstanding stock options remain exercisable under their option agreements",
      "deadline": null,
      "why_optional": "a consequence of every termination route, not one the question asks for",
-     "statement": "When the Agreement is terminated under 5.1(a), (b) or (c), the Consultant its outstanding stock options remain exercisable under their option agreements."
+     "statement": "When the Agreement is terminated under 5.1(a), (b) or (c), the Consultant: its outstanding stock options remain exercisable under their option agreements."
     }
    ],
    "dropped_frozen_terms": [],
@@ -630,7 +630,7 @@
      "consequence": "an assignment in violation of 14.1 is null and void",
      "deadline": null,
      "why_optional": "a general consequence of any assignment in breach, not one tied to the party's own change of control",
-     "statement": "Each party an assignment in violation of 14.1 is null and void."
+     "statement": "Each party: an assignment in violation of 14.1 is null and void."
     }
    ],
    "dropped_frozen_terms": [],
@@ -879,7 +879,7 @@
      "consequence": "its consent is not needed for the other party's termination",
      "deadline": null,
      "why_optional": "a restatement of the graded right",
-     "statement": "The party whose control changed its consent is not needed for the other party's termination."
+     "statement": "The party whose control changed: its consent is not needed for the other party's termination."
     },
     {
      "id": "default-other-remedies",
@@ -1189,11 +1189,11 @@
      "consequence": "its right to terminate for that Change of Control or acquisition expires",
      "deadline": {
       "kind": "redacted",
-      "direction": "on the expiry of a period",
+      "direction": "at the end of",
       "start": "after receipt of the notice"
      },
      "why_optional": null,
-     "statement": "When it receives that notice, the other party its right to terminate for that Change of Control or acquisition expires (on the expiry of a period a period the filing redacts, after receipt of the notice)."
+     "statement": "When it receives that notice, the other party: its right to terminate for that Change of Control or acquisition expires (at the end of a period the filing redacts, after receipt of the notice)."
     },
     {
      "id": "assign-to-successor",
@@ -1223,7 +1223,7 @@
      "consequence": "has a further undertaking on notice of a merger or acquisition (20.11), whose content the filing redacts",
      "deadline": null,
      "why_optional": "its content is redacted",
-     "statement": "When until the Agreement terminates, ENERGOUS has a further undertaking on notice of a merger or acquisition (20.11), whose content the filing redacts."
+     "statement": "Until the Agreement terminates, ENERGOUS has a further undertaking on notice of a merger or acquisition (20.11), whose content the filing redacts."
     }
    ],
    "dropped_frozen_terms": [],
@@ -1463,7 +1463,7 @@
      "consequence": "no Change in Control occurs",
      "deadline": null,
      "why_optional": "definition of the trigger",
-     "statement": "When its prior voting holders keep at least 50% of the voting power after the merger, consolidation or asset sale, each party no Change in Control occurs."
+     "statement": "When its prior voting holders keep at least 50% of the voting power after the merger, consolidation or asset sale, each party: no Change in Control occurs."
     },
     {
      "id": "void-assignment",
@@ -2452,7 +2452,7 @@
      "consequence": "the event is treated as an assignment by Kitov, allowing Dexcel to terminate the Agreement",
      "deadline": null,
      "why_optional": null,
-     "statement": "When a merger, consolidation or change of corporate structure results in a Change of Control of Kitov, Kitov the event is treated as an assignment by Kitov, allowing Dexcel to terminate the Agreement."
+     "statement": "When a merger, consolidation or change of corporate structure results in a Change of Control of Kitov, Kitov: the event is treated as an assignment by Kitov, allowing Dexcel to terminate the Agreement."
     },
     {
      "id": "dexcel-family-exception",
@@ -2670,7 +2670,7 @@
      "consequence": "the transaction is deemed an assignment that needs Licensor's prior written consent, in Licensor's sole discretion",
      "deadline": null,
      "why_optional": null,
-     "statement": "When it undergoes a merger, change of control, reorganization or sale of all or substantially all of its stock, whether or not it survives, Licensee the transaction is deemed an assignment that needs Licensor's prior written consent, in Licensor's sole discretion."
+     "statement": "When it undergoes a merger, change of control, reorganization or sale of all or substantially all of its stock, whether or not it survives, Licensee: the transaction is deemed an assignment that needs Licensor's prior written consent, in Licensor's sole discretion."
     },
     {
      "id": "unconsented-void-and-terminates",
@@ -2686,7 +2686,7 @@
      "consequence": "the action is null and void and the Agreement terminates immediately",
      "deadline": null,
      "why_optional": null,
-     "statement": "When such a transaction happens without Licensor's consent, Licensee the action is null and void and the Agreement terminates immediately."
+     "statement": "When such a transaction happens without Licensor's consent, Licensee: the action is null and void and the Agreement terminates immediately."
     },
     {
      "id": "licensor-terminates-on-attempt",
@@ -3123,7 +3123,7 @@
      "consequence": "the Change of Control provisions govern it, not the assignment clause",
      "deadline": null,
      "why_optional": "a cross-reference",
-     "statement": "When a Change of Control occurs, each party the Change of Control provisions govern it, not the assignment clause."
+     "statement": "When a Change of Control occurs, each party: the Change of Control provisions govern it, not the assignment clause."
     }
    ],
    "dropped_frozen_terms": [],
@@ -3415,7 +3415,7 @@
      "consequence": "its waiver of the other party's need to post a bond for injunctive relief expires",
      "deadline": null,
      "why_optional": "a remedies detail, not consent, notice, termination, a purchase right or transfer treatment",
-     "statement": "When the other party undergoes a Change of Control, each party its waiver of the other party's need to post a bond for injunctive relief expires."
+     "statement": "When the other party undergoes a Change of Control, each party: its waiver of the other party's need to post a bond for injunctive relief expires."
     },
     {
      "id": "void-assignment",
@@ -3429,7 +3429,7 @@
      "consequence": "the assignment is void",
      "deadline": null,
      "why_optional": "the general consequence of a breach",
-     "statement": "When it attempts an assignment in breach of 12.4, each party the assignment is void."
+     "statement": "When it attempts an assignment in breach of 12.4, each party: the assignment is void."
     },
     {
      "id": "license-agreement-tie",
@@ -3512,7 +3512,7 @@
      "consequence": "Control has changed",
      "deadline": null,
      "why_optional": "definition of the trigger",
-     "statement": "When someone comes to own at least 50% of its voting securities or the right to control its policy decisions, each party Control has changed."
+     "statement": "When someone comes to own at least 50% of its voting securities or the right to control its policy decisions, each party: Control has changed."
     }
    ],
    "dropped_frozen_terms": [],
@@ -3579,7 +3579,7 @@
      "consequence": "the Agreement binds and benefits its successors and assignees",
      "deadline": null,
      "why_optional": "successors boilerplate",
-     "statement": "JHU the Agreement binds and benefits its successors and assignees."
+     "statement": "JHU: the Agreement binds and benefits its successors and assignees."
     }
    ],
    "dropped_frozen_terms": [],
@@ -3719,11 +3719,11 @@
      "consequence": "must notify the other party in writing",
      "deadline": {
       "kind": "redacted",
-      "direction": "before, or within a period after",
-      "start": "the Change of Control"
+      "direction": "before the Change of Control, or within",
+      "start": "after it"
      },
      "why_optional": null,
-     "statement": "When it expects or undergoes a Change of Control, the party expecting or experiencing the Change of Control (redacted; Distributor on the clause's reading) must notify the other party in writing (before, or within a period after a period the filing redacts, the Change of Control)."
+     "statement": "When it expects or undergoes a Change of Control, the party expecting or experiencing the Change of Control (redacted; Distributor on the clause's reading) must notify the other party in writing (before the Change of Control, or within a period the filing redacts, after it)."
     },
     {
      "id": "termination-exercise-window",
@@ -3775,7 +3775,7 @@
      "consequence": "may still terminate under 5.4",
      "deadline": null,
      "why_optional": null,
-     "statement": "When after those circumstances, a transfer of shareholding or interests in Distributor gives any person Control of Distributor, Google may still terminate under 5.4."
+     "statement": "After those circumstances, a transfer of shareholding or interests in Distributor gives any person Control of Distributor, Google may still terminate under 5.4."
     },
     {
      "id": "coc-deemed-assignment",
@@ -3791,7 +3791,7 @@
      "consequence": "it is deemed an assignment under 11.3 unless a party (redacted) does not exercise its (redacted) right; 11.3's verb is redacted, so the text does not show whether that assignment needs consent",
      "deadline": null,
      "why_optional": null,
-     "statement": "When a Change of Control occurs, each party it is deemed an assignment under 11.3 unless a party (redacted) does not exercise its (redacted) right; 11.3's verb is redacted, so the text does not show whether that assignment needs consent."
+     "statement": "When a Change of Control occurs, each party: it is deemed an assignment under 11.3 unless a party (redacted) does not exercise its (redacted) right; 11.3's verb is redacted, so the text does not show whether that assignment needs consent."
     },
     {
      "id": "control-definition",
@@ -3807,7 +3807,7 @@
      "consequence": "Control has changed",
      "deadline": null,
      "why_optional": "definition of the trigger",
-     "statement": "When any person comes to possess, directly or indirectly, the power to direct the party, each party Control has changed."
+     "statement": "When any person comes to possess, directly or indirectly, the power to direct the party, each party: Control has changed."
     }
    ],
    "dropped_frozen_terms": [],
@@ -3955,7 +3955,7 @@
      "consequence": "Attachment A's unrestricted right to terminate and accelerate does not apply as written",
      "deadline": null,
      "why_optional": "overridden by the main clause (\"notwithstanding anything to the contrary in Attachments A, G or H\") and the order of precedence (preamble/p12)",
-     "statement": "When Buyer undergoes a Change in Circumstances, Seller, under Attachment A Attachment A's unrestricted right to terminate and accelerate does not apply as written."
+     "statement": "When Buyer undergoes a Change in Circumstances, Seller, under Attachment A: Attachment A's unrestricted right to terminate and accelerate does not apply as written."
     }
    ],
    "dropped_frozen_terms": [],
@@ -4162,7 +4162,7 @@
      "consequence": "the Agreement binds and benefits its successors and permitted assigns",
      "deadline": null,
      "why_optional": "successors boilerplate",
-     "statement": "Each party the Agreement binds and benefits its successors and permitted assigns."
+     "statement": "Each party: the Agreement binds and benefits its successors and permitted assigns."
     },
     {
      "id": "nothing-else",
@@ -4313,7 +4313,7 @@
      "consequence": "the Agreement binds its permitted assignees, transferees and successors",
      "deadline": null,
      "why_optional": "successors boilerplate",
-     "statement": "Each party the Agreement binds its permitted assignees, transferees and successors."
+     "statement": "Each party: the Agreement binds its permitted assignees, transferees and successors."
     }
    ],
    "dropped_frozen_terms": [],
@@ -4450,7 +4450,7 @@
      "consequence": "the change of control remains subject to the rights and licenses granted in the IP Agreement",
      "deadline": null,
      "why_optional": null,
-     "statement": "When a change of control results from a bankruptcy proceeding, each party the change of control remains subject to the rights and licenses granted in the IP Agreement."
+     "statement": "When a change of control results from a bankruptcy proceeding, each party: the change of control remains subject to the rights and licenses granted in the IP Agreement."
     },
     {
      "id": "licenses-run-with-patents",
@@ -4804,7 +4804,7 @@
      "consequence": "the Agreement binds its successors and permitted assigns",
      "deadline": null,
      "why_optional": "successors boilerplate",
-     "statement": "Each party the Agreement binds its successors and permitted assigns."
+     "statement": "Each party: the Agreement binds its successors and permitted assigns."
     }
    ],
    "dropped_frozen_terms": [],
@@ -4966,7 +4966,7 @@
      "consequence": "the Agreement binds successors and permitted assigns",
      "deadline": null,
      "why_optional": "successors boilerplate",
-     "statement": "Each party the Agreement binds successors and permitted assigns."
+     "statement": "Each party: the Agreement binds successors and permitted assigns."
     }
    ],
    "dropped_frozen_terms": [],
@@ -5036,7 +5036,7 @@
      "consequence": "the Agreement binds successors and assignees",
      "deadline": null,
      "why_optional": "successors boilerplate",
-     "statement": "Each party the Agreement binds successors and assignees."
+     "statement": "Each party: the Agreement binds successors and assignees."
     },
     {
      "id": "termination-for-unconsented-assignment",
@@ -5123,7 +5123,7 @@
      "consequence": "the assignment is void",
      "deadline": null,
      "why_optional": "the consequence of a breach, not an exception or condition",
-     "statement": "When it assigns other than as the Agreement allows, each party the assignment is void."
+     "statement": "When it assigns other than as the Agreement allows, each party: the assignment is void."
     },
     {
      "id": "successors",
@@ -5139,7 +5139,7 @@
      "consequence": "the Agreement binds successors and permitted assigns",
      "deadline": null,
      "why_optional": "successors boilerplate",
-     "statement": "Each party the Agreement binds successors and permitted assigns."
+     "statement": "Each party: the Agreement binds successors and permitted assigns."
     },
     {
      "id": "coc-termination",
@@ -5207,7 +5207,7 @@
      "consequence": "the Agreement binds successors and permitted assigns",
      "deadline": null,
      "why_optional": "successors boilerplate",
-     "statement": "Each party the Agreement binds successors and permitted assigns."
+     "statement": "Each party: the Agreement binds successors and permitted assigns."
     }
    ],
    "dropped_frozen_terms": [],
@@ -5325,7 +5325,7 @@
      "consequence": "it is void",
      "deadline": null,
      "why_optional": "the consequence of a breach, not an exception or condition",
-     "statement": "When in a reorganization, merger, consolidation or sale of substantially all assets, an attempted assignment is made other than as permitted, each party it is void."
+     "statement": "In a reorganization, merger, consolidation or sale of substantially all assets, an attempted assignment is made other than as permitted, each party: it is void."
     },
     {
      "id": "successors",
@@ -5341,7 +5341,7 @@
      "consequence": "the Agreement binds his successors and permitted assigns",
      "deadline": null,
      "why_optional": "successors boilerplate",
-     "statement": "Auriemma the Agreement binds his successors and permitted assigns."
+     "statement": "Auriemma: the Agreement binds his successors and permitted assigns."
     }
    ],
    "dropped_frozen_terms": [],
@@ -5396,7 +5396,7 @@
      "consequence": "the Agreement binds successors and permitted assigns",
      "deadline": null,
      "why_optional": "successors boilerplate",
-     "statement": "Each party the Agreement binds successors and permitted assigns."
+     "statement": "Each party: the Agreement binds successors and permitted assigns."
     }
    ],
    "dropped_frozen_terms": [],
@@ -5480,7 +5480,7 @@
      "consequence": "the assignment is void",
      "deadline": null,
      "why_optional": "the consequence of a breach, not an exception or condition",
-     "statement": "When it assigns in breach of 14.1, each party the assignment is void."
+     "statement": "When it assigns in breach of 14.1, each party: the assignment is void."
     },
     {
      "id": "licenses-nontransferable",
@@ -5499,7 +5499,7 @@
      "consequence": "its licences are nontransferable except under 14.1",
      "deadline": null,
      "why_optional": "a cross-reference to 14.1",
-     "statement": "CORIO its licences are nontransferable except under 14.1."
+     "statement": "CORIO: its licences are nontransferable except under 14.1."
     }
    ],
    "dropped_frozen_terms": [],
@@ -5618,7 +5618,7 @@
      "consequence": "the assignment has no effect until the assignee assumes the assignor's obligations in a written instrument, a copy of which goes to the other party",
      "deadline": null,
      "why_optional": null,
-     "statement": "When it makes such a business-sale assignment, the assigning party the assignment has no effect until the assignee assumes the assignor's obligations in a written instrument, a copy of which goes to the other party."
+     "statement": "When it makes such a business-sale assignment, the assigning party: the assignment has no effect until the assignee assumes the assignor's obligations in a written instrument, a copy of which goes to the other party."
     },
     {
      "id": "other-agreements-and-assets",
@@ -5667,7 +5667,7 @@
      "consequence": "the assignment is void",
      "deadline": null,
      "why_optional": "the consequence of a breach, not an exception or condition",
-     "statement": "When it assigns other than under 10.2, each party the assignment is void."
+     "statement": "When it assigns other than under 10.2, each party: the assignment is void."
     },
     {
      "id": "joint-ip",
@@ -5752,7 +5752,7 @@
      "consequence": "the subcontract must respect the Agreement and be of equivalent or higher standards",
      "deadline": null,
      "why_optional": "mechanics of a subcontract",
-     "statement": "When it subcontracts, each party the subcontract must respect the Agreement and be of equivalent or higher standards."
+     "statement": "When it subcontracts, each party: the subcontract must respect the Agreement and be of equivalent or higher standards."
     },
     {
      "id": "successors",
@@ -5768,7 +5768,7 @@
      "consequence": "the Agreement binds successors and assigns",
      "deadline": null,
      "why_optional": "successors boilerplate",
-     "statement": "Each party the Agreement binds successors and assigns."
+     "statement": "Each party: the Agreement binds successors and assigns."
     }
    ],
    "dropped_frozen_terms": [],
@@ -6059,7 +6059,7 @@
      "consequence": "the assignment or delegation does not bind the other party until that party gives written consent",
      "deadline": null,
      "why_optional": null,
-     "statement": "When it assigns any rights (including rights to money due) or delegates any duties, each party the assignment or delegation does not bind the other party until that party gives written consent."
+     "statement": "When it assigns any rights (including rights to money due) or delegates any duties, each party: the assignment or delegation does not bind the other party until that party gives written consent."
     },
     {
      "id": "distributor-rights-transfer",
@@ -6175,7 +6175,7 @@
      "consequence": "its licence is nontransferable",
      "deadline": null,
      "why_optional": "restates the consent rule for the licence",
-     "statement": "Distributor its licence is nontransferable."
+     "statement": "Distributor: its licence is nontransferable."
     }
    ],
    "dropped_frozen_terms": [],
@@ -6261,7 +6261,7 @@
      "consequence": "the attempt is void",
      "deadline": null,
      "why_optional": "the consequence of a breach, not an exception or condition",
-     "statement": "When it attempts an assignment not permitted by 15.1, each party the attempt is void."
+     "statement": "When it attempts an assignment not permitted by 15.1, each party: the attempt is void."
     }
    ],
    "dropped_frozen_terms": [],
@@ -6331,7 +6331,7 @@
      "consequence": "the Agreement binds successors and assigns",
      "deadline": null,
      "why_optional": "successors boilerplate",
-     "statement": "Each party the Agreement binds successors and assigns."
+     "statement": "Each party: the Agreement binds successors and assigns."
     }
    ],
    "dropped_frozen_terms": [],
@@ -6418,7 +6418,7 @@
      "consequence": "the attempt is void",
      "deadline": null,
      "why_optional": "the consequence of a breach, not an exception or condition",
-     "statement": "When it attempts a transfer in breach of 9.3, each party the attempt is void."
+     "statement": "When it attempts a transfer in breach of 9.3, each party: the attempt is void."
     }
    ],
    "dropped_frozen_terms": [],
@@ -6552,7 +6552,7 @@
      "consequence": "the assignment is void",
      "deadline": null,
      "why_optional": "the consequence of a breach, not an exception or condition",
-     "statement": "When it assigns without consent, each party the assignment is void."
+     "statement": "When it assigns without consent, each party: the assignment is void."
     },
     {
      "id": "no-release",
@@ -6596,7 +6596,7 @@
      "consequence": "the assignment must be subject to the licenses",
      "deadline": null,
      "why_optional": "an IP transfer, not an assignment of the Agreement",
-     "statement": "When it assigns IP licensed to the other, each party the assignment must be subject to the licenses."
+     "statement": "When it assigns IP licensed to the other, each party: the assignment must be subject to the licenses."
     },
     {
      "id": "honeywell-content-nontransferable",
@@ -6611,7 +6611,7 @@
      "consequence": "its Honeywell Content license terminates",
      "deadline": null,
      "why_optional": "a single license's transfer limit",
-     "statement": "When it conveys rights in the Honeywell Content, the SpinCo Group its Honeywell Content license terminates."
+     "statement": "When it conveys rights in the Honeywell Content, the SpinCo Group: its Honeywell Content license terminates."
     }
    ],
    "dropped_frozen_terms": [],
@@ -6681,7 +6681,7 @@
      "consequence": "it is void",
      "deadline": null,
      "why_optional": "the consequence of a breach, not an exception or condition",
-     "statement": "When they attempt an assignment without consent, the Licensed Users it is void."
+     "statement": "When they attempt an assignment without consent, the Licensed Users: it is void."
     },
     {
      "id": "license-nontransferable",
@@ -6697,7 +6697,7 @@
      "consequence": "the license is nontransferable and nonsublicensable",
      "deadline": null,
      "why_optional": "restates the consent rule for the license",
-     "statement": "The Licensed Users the license is nontransferable and nonsublicensable."
+     "statement": "The Licensed Users: the license is nontransferable and nonsublicensable."
     }
    ],
    "dropped_frozen_terms": [],
@@ -6767,7 +6767,7 @@
      "consequence": "the assignment is void",
      "deadline": null,
      "why_optional": "the consequence of a breach, not an exception or condition",
-     "statement": "When it assigns without DSS's consent, Developer the assignment is void."
+     "statement": "When it assigns without DSS's consent, Developer: the assignment is void."
     },
     {
      "id": "successors",
@@ -6783,7 +6783,7 @@
      "consequence": "the Agreement binds permitted successors and assigns",
      "deadline": null,
      "why_optional": "successors boilerplate",
-     "statement": "Each party the Agreement binds permitted successors and assigns."
+     "statement": "Each party: the Agreement binds permitted successors and assigns."
     },
     {
      "id": "license-nontransferable",
@@ -6799,7 +6799,7 @@
      "consequence": "its Technology license is non-transferable",
      "deadline": null,
      "why_optional": "restates the consent rule for the license",
-     "statement": "Developer its Technology license is non-transferable."
+     "statement": "Developer: its Technology license is non-transferable."
     },
     {
      "id": "rights-end-on-sale",
@@ -6814,7 +6814,7 @@
      "consequence": "its rights terminate",
      "deadline": null,
      "why_optional": "a change-of-control term",
-     "statement": "When it sells substantially all its assets or a controlling interest without DSS's prior approval of the assignment, Developer its rights terminate."
+     "statement": "When it sells substantially all its assets or a controlling interest without DSS's prior approval of the assignment, Developer: its rights terminate."
     }
    ],
    "dropped_frozen_terms": [],
@@ -7122,7 +7122,7 @@
      "consequence": "ISO may terminate the Agreement for cause; nothing expressly lets SERVICERS assign without ISO's consent",
      "deadline": null,
      "why_optional": null,
-     "statement": "When they assign the Agreement without ISO's prior written consent, SERVICERS ISO may terminate the Agreement for cause; nothing expressly lets SERVICERS assign without ISO's consent."
+     "statement": "When they assign the Agreement without ISO's prior written consent, SERVICERS: ISO may terminate the Agreement for cause; nothing expressly lets SERVICERS assign without ISO's consent."
     },
     {
      "id": "servicers-terminate",
@@ -7226,7 +7226,7 @@
      "consequence": "the Agreement sets no consent requirement, but the transfer is a Change of Control (1.6(ii)), so the other party may terminate on six months' advance written notice",
      "deadline": null,
      "why_optional": null,
-     "statement": "When it assigns or transfers its rights and obligations to a third party, each party the Agreement sets no consent requirement, but the transfer is a Change of Control (1.6(ii)), so the other party may terminate on six months' advance written notice."
+     "statement": "When it assigns or transfers its rights and obligations to a third party, each party: the Agreement sets no consent requirement, but the transfer is a Change of Control (1.6(ii)), so the other party may terminate on six months' advance written notice."
     },
     {
      "id": "kitov-merger-is-assignment",
@@ -7242,7 +7242,7 @@
      "consequence": "it counts as an assignment by Kitov, letting Dexcel terminate",
      "deadline": null,
      "why_optional": "a change-of-control term",
-     "statement": "When a merger, consolidation or change of corporate structure gives it a Change of Control, Kitov it counts as an assignment by Kitov, letting Dexcel terminate."
+     "statement": "When a merger, consolidation or change of corporate structure gives it a Change of Control, Kitov: it counts as an assignment by Kitov, letting Dexcel terminate."
     }
    ],
    "dropped_frozen_terms": [],
@@ -7332,7 +7332,7 @@
      "consequence": "its licenses are non-transferable except under 10.7",
      "deadline": null,
      "why_optional": "a cross-reference to 10.7",
-     "statement": "Licensee its licenses are non-transferable except under 10.7."
+     "statement": "Licensee: its licenses are non-transferable except under 10.7."
     }
    ],
    "dropped_frozen_terms": [],
@@ -7402,7 +7402,7 @@
      "consequence": "the Agreement binds successors and permitted assigns",
      "deadline": null,
      "why_optional": "successors boilerplate",
-     "statement": "Each party the Agreement binds successors and permitted assigns."
+     "statement": "Each party: the Agreement binds successors and permitted assigns."
     },
     {
      "id": "igr-identity",
@@ -7487,7 +7487,7 @@
      "consequence": "the transaction is deemed an assignment that needs Licensor's consent",
      "deadline": null,
      "why_optional": null,
-     "statement": "When it undergoes a merger, change of control, reorganization or sale of all or substantially all of its stock, whether or not it survives, Licensee the transaction is deemed an assignment that needs Licensor's consent."
+     "statement": "When it undergoes a merger, change of control, reorganization or sale of all or substantially all of its stock, whether or not it survives, Licensee: the transaction is deemed an assignment that needs Licensor's consent."
     },
     {
      "id": "licensor-unrestricted",
@@ -7517,7 +7517,7 @@
      "consequence": "the attempt is void and the Agreement terminates immediately",
      "deadline": null,
      "why_optional": "the consequence of a breach, not an exception or condition",
-     "statement": "When it attempts an assignment in breach, Licensee the attempt is void and the Agreement terminates immediately."
+     "statement": "When it attempts an assignment in breach, Licensee: the attempt is void and the Agreement terminates immediately."
     },
     {
      "id": "licensor-terminates",
@@ -7549,7 +7549,7 @@
      "consequence": "its license is non-transferable",
      "deadline": null,
      "why_optional": "restates the consent rule for the license",
-     "statement": "Licensee its license is non-transferable."
+     "statement": "Licensee: its license is non-transferable."
     }
    ],
    "dropped_frozen_terms": [],
@@ -7636,7 +7636,7 @@
      "consequence": "its distribution right and licenses are non-transferable and not sublicensable",
      "deadline": null,
      "why_optional": "restates the consent rule for the licenses",
-     "statement": "Licensee its distribution right and licenses are non-transferable and not sublicensable."
+     "statement": "Licensee: its distribution right and licenses are non-transferable and not sublicensable."
     }
    ],
    "dropped_frozen_terms": [],
@@ -7691,7 +7691,7 @@
      "consequence": "the attempt is void",
      "deadline": null,
      "why_optional": "the consequence of a breach, not an exception or condition",
-     "statement": "When it assigns or delegates without consent, each party the attempt is void."
+     "statement": "When it assigns or delegates without consent, each party: the attempt is void."
     },
     {
      "id": "brand-licences",
@@ -7708,7 +7708,7 @@
      "consequence": "the brand feature licences are nontransferable",
      "deadline": null,
      "why_optional": "restates the consent rule for the licences",
-     "statement": "Each party the brand feature licences are nontransferable."
+     "statement": "Each party: the brand feature licences are nontransferable."
     }
    ],
    "dropped_frozen_terms": [],
@@ -7909,7 +7909,7 @@
      "consequence": "the attempt is void",
      "deadline": null,
      "why_optional": "the consequence of a breach, not an exception or condition",
-     "statement": "When it attempts an assignment in breach of 9.13, each party the attempt is void."
+     "statement": "When it attempts an assignment in breach of 9.13, each party: the attempt is void."
     },
     {
      "id": "successors",
@@ -7924,7 +7924,7 @@
      "consequence": "the Agreement binds successors and assigns",
      "deadline": null,
      "why_optional": "successors boilerplate",
-     "statement": "Each party the Agreement binds successors and assigns."
+     "statement": "Each party: the Agreement binds successors and assigns."
     }
    ],
    "dropped_frozen_terms": [],
@@ -7976,7 +7976,7 @@
      "consequence": "it is governed by the Change of Control provisions, not the assignment clause",
      "deadline": null,
      "why_optional": null,
-     "statement": "When a Change of Control occurs, each party it is governed by the Change of Control provisions, not the assignment clause."
+     "statement": "When a Change of Control occurs, each party: it is governed by the Change of Control provisions, not the assignment clause."
     },
     {
      "id": "licensor-unrestricted",
@@ -8024,7 +8024,7 @@
      "consequence": "the attempt is void",
      "deadline": null,
      "why_optional": "the consequence of a breach, not an exception or condition",
-     "statement": "When it attempts an assignment without consent, Licensee the attempt is void."
+     "statement": "When it attempts an assignment without consent, Licensee: the attempt is void."
     },
     {
      "id": "successors",
@@ -8040,7 +8040,7 @@
      "consequence": "the Agreement binds successors and permitted assigns",
      "deadline": null,
      "why_optional": "successors boilerplate",
-     "statement": "Each party the Agreement binds successors and permitted assigns."
+     "statement": "Each party: the Agreement binds successors and permitted assigns."
     },
     {
      "id": "breach-termination",
@@ -8142,7 +8142,7 @@
      "consequence": "the attempt is void",
      "deadline": null,
      "why_optional": "the consequence of a breach, not an exception or condition",
-     "statement": "When it attempts an assignment in breach, each party the attempt is void."
+     "statement": "When it attempts an assignment in breach, each party: the attempt is void."
     }
    ],
    "dropped_frozen_terms": [],
@@ -8226,7 +8226,7 @@
      "consequence": "the Agreement binds successors and assignees",
      "deadline": null,
      "why_optional": "successors boilerplate",
-     "statement": "Each party the Agreement binds successors and assignees."
+     "statement": "Each party: the Agreement binds successors and assignees."
     }
    ],
    "dropped_frozen_terms": [],
@@ -8310,7 +8310,7 @@
      "consequence": "the attempt is void",
      "deadline": null,
      "why_optional": "the consequence of a breach, not an exception or condition",
-     "statement": "When it attempts an assignment in breach, each party the attempt is void."
+     "statement": "When it attempts an assignment in breach, each party: the attempt is void."
     }
    ],
    "dropped_frozen_terms": [],
@@ -8378,7 +8378,7 @@
      "consequence": "the transfer is not treated as an assignment, so it needs no consent",
      "deadline": null,
      "why_optional": null,
-     "statement": "When the Agreement passes by operation of law, or the party undergoes a change in Control (including by merger, consolidation or a sale or transfer of equity), each party the transfer is not treated as an assignment, so it needs no consent."
+     "statement": "When the Agreement passes by operation of law, or the party undergoes a change in Control (including by merger, consolidation or a sale or transfer of equity), each party: the transfer is not treated as an assignment, so it needs no consent."
     },
     {
      "id": "successors",
@@ -8395,7 +8395,7 @@
      "consequence": "the Agreement binds successors and permitted assigns",
      "deadline": null,
      "why_optional": "successors boilerplate",
-     "statement": "Each party the Agreement binds successors and permitted assigns."
+     "statement": "Each party: the Agreement binds successors and permitted assigns."
     }
    ],
    "dropped_frozen_terms": [],
@@ -8466,7 +8466,7 @@
      "consequence": "the clause binds JHU's successors and assignees but also says the Agreement is not assignable; it does not say whether JHU may assign",
      "deadline": null,
      "why_optional": null,
-     "statement": "JHU the clause binds JHU's successors and assignees but also says the Agreement is not assignable; it does not say whether JHU may assign."
+     "statement": "JHU: the clause binds JHU's successors and assignees but also says the Agreement is not assignable; it does not say whether JHU may assign."
     },
     {
      "id": "license-nontransferable",
@@ -8482,7 +8482,7 @@
      "consequence": "its license is non-transferable",
      "deadline": null,
      "why_optional": "restates the rule for the license",
-     "statement": "The Company its license is non-transferable."
+     "statement": "The Company: its license is non-transferable."
     },
     {
      "id": "binding-effect",
@@ -8496,7 +8496,7 @@
      "consequence": "the Agreement binds successors and permitted assigns",
      "deadline": null,
      "why_optional": "successors boilerplate",
-     "statement": "Each party the Agreement binds successors and permitted assigns."
+     "statement": "Each party: the Agreement binds successors and permitted assigns."
     }
    ],
    "dropped_frozen_terms": [],
@@ -8594,7 +8594,7 @@
      "consequence": "the Agreement binds its successors and assigns",
      "deadline": null,
      "why_optional": "successors boilerplate",
-     "statement": "Pey Dirt the Agreement binds its successors and assigns."
+     "statement": "Pey Dirt: the Agreement binds its successors and assigns."
     },
     {
      "id": "merger-termination",
@@ -8644,7 +8644,7 @@
      "consequence": "the assignment clause's actor and verb are redacted (\"[*] may [*] any of its rights or obligations ... without the prior written consent of [*]\"), so the text does not show which party needs consent to assign",
      "deadline": null,
      "why_optional": null,
-     "statement": "A party (the name is redacted) the assignment clause's actor and verb are redacted (\"[*] may [*] any of its rights or obligations ... without the prior written consent of [*]\"), so the text does not show which party needs consent to assign."
+     "statement": "A party (the name is redacted): the assignment clause's actor and verb are redacted (\"[*] may [*] any of its rights or obligations ... without the prior written consent of [*]\"), so the text does not show which party needs consent to assign."
     },
     {
      "id": "coc-deemed-assignment",
@@ -8660,7 +8660,7 @@
      "consequence": "it is deemed an assignment under 11.3 unless a party (redacted) does not exercise its (redacted) right",
      "deadline": null,
      "why_optional": null,
-     "statement": "When a Change of Control occurs, each party it is deemed an assignment under 11.3 unless a party (redacted) does not exercise its (redacted) right."
+     "statement": "When a Change of Control occurs, each party: it is deemed an assignment under 11.3 unless a party (redacted) does not exercise its (redacted) right."
     },
     {
      "id": "google-coc-termination",
@@ -8808,7 +8808,7 @@
      "consequence": "the attempt is void",
      "deadline": null,
      "why_optional": "the consequence of a breach, not an exception or condition",
-     "statement": "When it attempts an assignment without consent under Attachment A, each party the attempt is void."
+     "statement": "When it attempts an assignment without consent under Attachment A, each party: the attempt is void."
     },
     {
      "id": "g-successors",
@@ -8824,7 +8824,7 @@
      "consequence": "the Agreement binds legal successors",
      "deadline": null,
      "why_optional": "successors boilerplate",
-     "statement": "Each party the Agreement binds legal successors."
+     "statement": "Each party: the Agreement binds legal successors."
     }
    ],
    "dropped_frozen_terms": [],
@@ -8927,7 +8927,7 @@
      "consequence": "the Agreement binds permitted successors and assigns",
      "deadline": null,
      "why_optional": "successors boilerplate",
-     "statement": "Each party the Agreement binds permitted successors and assigns."
+     "statement": "Each party: the Agreement binds permitted successors and assigns."
     },
     {
      "id": "marks-licenses",
@@ -8941,7 +8941,7 @@
      "consequence": "its mark license is assignable only under 16.05",
      "deadline": null,
      "why_optional": "a cross-reference",
-     "statement": "Each party its mark license is assignable only under 16.05."
+     "statement": "Each party: its mark license is assignable only under 16.05."
     }
    ],
    "dropped_frozen_terms": [],
@@ -8993,7 +8993,7 @@
      "consequence": "the assignment is void",
      "deadline": null,
      "why_optional": "the consequence of a breach, not an exception or condition",
-     "statement": "When it assigns in breach, each party the assignment is void."
+     "statement": "When it assigns in breach, each party: the assignment is void."
     },
     {
      "id": "successors",
@@ -9009,7 +9009,7 @@
      "consequence": "the Agreement binds successors and assigns",
      "deadline": null,
      "why_optional": "successors boilerplate",
-     "statement": "Each party the Agreement binds successors and assigns."
+     "statement": "Each party: the Agreement binds successors and assigns."
     },
     {
      "id": "coc-termination",
@@ -9091,7 +9091,7 @@
      "consequence": "the assignment is void",
      "deadline": null,
      "why_optional": "the consequence of a breach, not an exception or condition",
-     "statement": "When it assigns in breach, each party the assignment is void."
+     "statement": "When it assigns in breach, each party: the assignment is void."
     }
    ],
    "dropped_frozen_terms": [],
@@ -9175,7 +9175,7 @@
      "consequence": "the Agreement binds successors and assigns",
      "deadline": null,
      "why_optional": "successors boilerplate",
-     "statement": "Each party the Agreement binds successors and assigns."
+     "statement": "Each party: the Agreement binds successors and assigns."
     }
    ],
    "dropped_frozen_terms": [],
@@ -9276,7 +9276,7 @@
      "consequence": "the Agreement binds successors and permitted assigns",
      "deadline": null,
      "why_optional": "successors boilerplate",
-     "statement": "Each party the Agreement binds successors and permitted assigns."
+     "statement": "Each party: the Agreement binds successors and permitted assigns."
     }
    ],
    "dropped_frozen_terms": [],
@@ -9345,7 +9345,7 @@
      "consequence": "must agree in writing, in a form satisfactory to the non-assigning party, to be bound by and assume each of the assignor's obligations under the Agreement and the Joint Venture documents",
      "deadline": null,
      "why_optional": null,
-     "statement": "When before the assignment takes effect, any permitted assignee must agree in writing, in a form satisfactory to the non-assigning party, to be bound by and assume each of the assignor's obligations under the Agreement and the Joint Venture documents."
+     "statement": "Before the assignment takes effect, any permitted assignee must agree in writing, in a form satisfactory to the non-assigning party, to be bound by and assume each of the assignor's obligations under the Agreement and the Joint Venture documents."
     },
     {
      "id": "pledge-consent",
@@ -9431,7 +9431,7 @@
      "consequence": "the assignment is void",
      "deadline": null,
      "why_optional": "the consequence of a breach, not an exception or condition",
-     "statement": "When it assigns without authorization, each party the assignment is void."
+     "statement": "When it assigns without authorization, each party: the assignment is void."
     },
     {
      "id": "license-non-assignable",
@@ -9447,7 +9447,7 @@
      "consequence": "its technology licence is non-assignable and non-sublicensable",
      "deadline": null,
      "why_optional": "restates the consent rule for the licence",
-     "statement": "CC-Pharming its technology licence is non-assignable and non-sublicensable."
+     "statement": "CC-Pharming: its technology licence is non-assignable and non-sublicensable."
     }
    ],
    "dropped_frozen_terms": [],
@@ -9565,7 +9565,7 @@
      "consequence": "the Agreement binds permitted assignees, transferees and successors",
      "deadline": null,
      "why_optional": "successors boilerplate",
-     "statement": "Each party the Agreement binds permitted assignees, transferees and successors."
+     "statement": "Each party: the Agreement binds permitted assignees, transferees and successors."
     }
    ],
    "dropped_frozen_terms": [],
@@ -9620,7 +9620,7 @@
      "consequence": "must first agree in writing, in a form satisfactory to the Company, to assume all of Distributor's obligations, and must show it has the economic and legal capability to perform them",
      "deadline": null,
      "why_optional": null,
-     "statement": "When as a condition of the Company's consent, Distributor's assignee must first agree in writing, in a form satisfactory to the Company, to assume all of Distributor's obligations, and must show it has the economic and legal capability to perform them."
+     "statement": "As a condition of the Company's consent, Distributor's assignee must first agree in writing, in a form satisfactory to the Company, to assume all of Distributor's obligations, and must show it has the economic and legal capability to perform them."
     },
     {
      "id": "company-may-assign",
@@ -9707,7 +9707,7 @@
      "consequence": "the clause states no reasonableness standard and no exception",
      "deadline": null,
      "why_optional": "an absence, not an operative term",
-     "statement": "Each party the clause states no reasonableness standard and no exception."
+     "statement": "Each party: the clause states no reasonableness standard and no exception."
     }
    ],
    "dropped_frozen_terms": [],
@@ -9793,7 +9793,7 @@
      "consequence": "the assignment is void",
      "deadline": null,
      "why_optional": "the consequence of a breach, not an exception or condition",
-     "statement": "When it assigns without MKOS's consent, UTEK the assignment is void."
+     "statement": "When it assigns without MKOS's consent, UTEK: the assignment is void."
     }
    ],
    "dropped_frozen_terms": [],
@@ -9879,7 +9879,7 @@
      "consequence": "the attempt is void",
      "deadline": null,
      "why_optional": "the consequence of a breach, not an exception or condition",
-     "statement": "When it attempts an assignment not permitted by 16, each party the attempt is void."
+     "statement": "When it attempts an assignment not permitted by 16, each party: the attempt is void."
     }
    ],
    "dropped_frozen_terms": [],
@@ -9996,7 +9996,7 @@
      "consequence": "it is void",
      "deadline": null,
      "why_optional": "the consequence of a breach, not an exception or condition",
-     "statement": "When it makes a non-compliant assignment or transaction, the Company it is void."
+     "statement": "When it makes a non-compliant assignment or transaction, the Company: it is void."
     }
    ],
    "dropped_frozen_terms": [],
@@ -10137,7 +10137,7 @@
      "consequence": "the Agreement binds successors and permitted assigns",
      "deadline": null,
      "why_optional": "successors boilerplate",
-     "statement": "Each party the Agreement binds successors and permitted assigns."
+     "statement": "Each party: the Agreement binds successors and permitted assigns."
     }
    ],
    "dropped_frozen_terms": [],
@@ -10189,7 +10189,7 @@
      "consequence": "the Agreement is personal to each party",
      "deadline": null,
      "why_optional": "the reason for the rule, not an exception or condition",
-     "statement": "Each party the Agreement is personal to each party."
+     "statement": "Each party: the Agreement is personal to each party."
     }
    ],
    "dropped_frozen_terms": [],
@@ -10281,7 +10281,7 @@
      "consequence": "the Agreement binds heirs, successors and permitted assigns",
      "deadline": null,
      "why_optional": "successors boilerplate",
-     "statement": "Each party the Agreement binds heirs, successors and permitted assigns."
+     "statement": "Each party: the Agreement binds heirs, successors and permitted assigns."
     }
    ],
    "dropped_frozen_terms": [],
@@ -10335,7 +10335,7 @@
      "consequence": "the clause states no reasonableness standard and no exception",
      "deadline": null,
      "why_optional": "an absence, not an operative term",
-     "statement": "Each party the clause states no reasonableness standard and no exception."
+     "statement": "Each party: the clause states no reasonableness standard and no exception."
     },
     {
      "id": "successors",
@@ -10351,7 +10351,7 @@
      "consequence": "the Agreement binds successors and permitted assigns",
      "deadline": null,
      "why_optional": "successors boilerplate",
-     "statement": "Each party the Agreement binds successors and permitted assigns."
+     "statement": "Each party: the Agreement binds successors and permitted assigns."
     }
    ],
    "dropped_frozen_terms": [],
@@ -10424,7 +10424,7 @@
      "consequence": "the Agreement binds permitted successors and assigns",
      "deadline": null,
      "why_optional": "successors boilerplate",
-     "statement": "Each party the Agreement binds permitted successors and assigns."
+     "statement": "Each party: the Agreement binds permitted successors and assigns."
     },
     {
      "id": "share-purchaser",
@@ -10493,7 +10493,7 @@
      "consequence": "the clause states no reasonableness standard",
      "deadline": null,
      "why_optional": "an absence, not an operative term",
-     "statement": "Each party the clause states no reasonableness standard."
+     "statement": "Each party: the clause states no reasonableness standard."
     }
    ],
    "dropped_frozen_terms": [],
@@ -10545,7 +10545,7 @@
      "consequence": "the assignment is void",
      "deadline": null,
      "why_optional": "the consequence of a breach, not an exception or condition",
-     "statement": "When it assigns without consent, each party the assignment is void."
+     "statement": "When it assigns without consent, each party: the assignment is void."
     }
    ],
    "dropped_frozen_terms": [],
@@ -10695,7 +10695,7 @@
      "consequence": "the assignment is void",
      "deadline": null,
      "why_optional": "the consequence of a breach, not an exception or condition",
-     "statement": "When it assigns without consent, Service Provider the assignment is void."
+     "statement": "When it assigns without consent, Service Provider: the assignment is void."
     },
     {
      "id": "cooperation",
@@ -10919,7 +10919,7 @@
      "consequence": "the assignment is subject to the limitations of Article IV and to the terms of the Agreement",
      "deadline": null,
      "why_optional": null,
-     "statement": "When it assigns, each party the assignment is subject to the limitations of Article IV and to the terms of the Agreement."
+     "statement": "When it assigns, each party: the assignment is subject to the limitations of Article IV and to the terms of the Agreement."
     }
    ],
    "dropped_frozen_terms": [],
@@ -11101,7 +11101,7 @@
      "consequence": "the product is not a New Product",
      "deadline": null,
      "why_optional": "definition of the subject matter",
-     "statement": "When it develops a product, ENERGOUS's successor or acquirer the product is not a New Product."
+     "statement": "When it develops a product, ENERGOUS's successor or acquirer: the product is not a New Product."
     }
    ],
    "dropped_frozen_terms": [],
@@ -11141,7 +11141,7 @@
      "consequence": "holds a right of first refusal to participate in all diet and diet-counselling promotion opportunities (Diet Promos) that Women.com makes available on channels or sub-channels created after the Effective Date",
      "deadline": null,
      "why_optional": null,
-     "statement": "When during the Term, eDiets holds a right of first refusal to participate in all diet and diet-counselling promotion opportunities (Diet Promos) that Women.com makes available on channels or sub-channels created after the Effective Date."
+     "statement": "During the Term, eDiets holds a right of first refusal to participate in all diet and diet-counselling promotion opportunities (Diet Promos) that Women.com makes available on channels or sub-channels created after the Effective Date."
     },
     {
      "id": "women-com-notice",
@@ -11220,7 +11220,7 @@
      "consequence": "holds a right of first refusal on the transaction",
      "deadline": null,
      "why_optional": null,
-     "statement": "When during the term, Licensee gives written notice that it has received a bona fide third-party offer to buy all or substantially all of its assets, or to merge or consolidate in a deal after which it does not survive or its prior owners lose majority voting power, Licensor holds a right of first refusal on the transaction."
+     "statement": "During the term, Licensee gives written notice that it has received a bona fide third-party offer to buy all or substantially all of its assets, or to merge or consolidate in a deal after which it does not survive or its prior owners lose majority voting power, Licensor holds a right of first refusal on the transaction."
     },
     {
      "id": "exercise-period",
@@ -11387,11 +11387,11 @@
       "same-terms"
      ],
      "actor": "JHU and/or its Assignee",
-     "trigger": "such an offer",
+     "trigger": "it receives such an offer",
      "consequence": "may buy up to its then fully diluted ownership percentage of the Equity Securities, or up to 5% if the percentage offered is less, on the same terms and conditions as in the financing",
      "deadline": null,
      "why_optional": null,
-     "statement": "When such an offer, JHU and/or its Assignee may buy up to its then fully diluted ownership percentage of the Equity Securities, or up to 5% if the percentage offered is less, on the same terms and conditions as in the financing."
+     "statement": "When it receives such an offer, JHU and/or its Assignee may buy up to its then fully diluted ownership percentage of the Equity Securities, or up to 5% if the percentage offered is less, on the same terms and conditions as in the financing."
     },
     {
      "id": "exercise-period",
@@ -11462,7 +11462,7 @@
      "consequence": "holds a right of first refusal to expand the Agreement's rights and obligations to Stores outside the Territory",
      "deadline": null,
      "why_optional": null,
-     "statement": "When throughout the Term and for six months after it expires or is terminated, Calm holds a right of first refusal to expand the Agreement's rights and obligations to Stores outside the Territory."
+     "statement": "Throughout the Term and for six months after it expires or is terminated, Calm holds a right of first refusal to expand the Agreement's rights and obligations to Stores outside the Territory."
     },
     {
      "id": "rofr-notice",
@@ -11867,7 +11867,7 @@
       "invention-election-period"
      ],
      "actor": "the other party",
-     "trigger": "each Agreement Invention disclosure",
+     "trigger": "the Inventing Party discloses an Agreement Invention to it",
      "consequence": "must advise the Inventing Party in writing whether it elects to negotiate a license",
      "deadline": {
       "kind": "period",
@@ -11878,7 +11878,7 @@
       "clock": null
      },
      "why_optional": null,
-     "statement": "When each Agreement Invention disclosure, the other party must advise the Inventing Party in writing whether it elects to negotiate a license (within 60 days of each disclosure)."
+     "statement": "When the Inventing Party discloses an Agreement Invention to it, the other party must advise the Inventing Party in writing whether it elects to negotiate a license (within 60 days of each disclosure)."
     },
     {
      "id": "invention-negotiation-cap",
@@ -12002,7 +12002,7 @@
      "consequence": "holds the first right of negotiation for that title (as preferred vendor)",
      "deadline": null,
      "why_optional": null,
-     "statement": "When during the Term, Licensor develops or obtains the rights to license a live-action or animated feature-length motion picture (an Additional Title), Licensee holds the first right of negotiation for that title (as preferred vendor)."
+     "statement": "During the Term, Licensor develops or obtains the rights to license a live-action or animated feature-length motion picture (an Additional Title), Licensee holds the first right of negotiation for that title (as preferred vendor)."
     },
     {
      "id": "licensor-notice",
@@ -12147,7 +12147,7 @@
      "consequence": "the new products are sold under a separate agreement on essentially the same terms, with price, quotas and term reasonably adjusted",
      "deadline": null,
      "why_optional": "the consequence of exercise",
-     "statement": "When Distributor exercises, the parties the new products are sold under a separate agreement on essentially the same terms, with price, quotas and term reasonably adjusted."
+     "statement": "When Distributor exercises, the parties: the new products are sold under a separate agreement on essentially the same terms, with price, quotas and term reasonably adjusted."
     }
    ],
    "dropped_frozen_terms": [],
@@ -12185,7 +12185,7 @@
      "consequence": "holds the first right of refusal on the RFM as preferred manufacturer",
      "deadline": null,
      "why_optional": null,
-     "statement": "When during the Term, Axiometric issues a Request for Manufacture (RFM) for AMR hardware it will sell under the Agreement, LKPL holds the first right of refusal on the RFM as preferred manufacturer."
+     "statement": "During the Term, Axiometric issues a Request for Manufacture (RFM) for AMR hardware it will sell under the Agreement, LKPL holds the first right of refusal on the RFM as preferred manufacturer."
     },
     {
      "id": "response-period",
@@ -12267,7 +12267,7 @@
       "start": "from the start of renewal negotiations before the term expires"
      },
      "why_optional": null,
-     "statement": "When starting no later than a redacted time before the term expires, Excite must negotiate the renewal in good faith exclusively with Sponsor (for a period the filing redacts, from the start of renewal negotiations before the term expires)."
+     "statement": "Starting no later than a redacted time before the term expires, Excite must negotiate the renewal in good faith exclusively with Sponsor (for a period the filing redacts, from the start of renewal negotiations before the term expires)."
     },
     {
      "id": "match-right",
@@ -12560,7 +12560,7 @@
      "consequence": "may not discuss Video App category sponsorship of the Event with anyone other than the Sponsor",
      "deadline": null,
      "why_optional": "a stand-still promise",
-     "statement": "When before April 1, 2016, ANTHEMIC may not discuss Video App category sponsorship of the Event with anyone other than the Sponsor."
+     "statement": "Before April 1, 2016, ANTHEMIC may not discuss Video App category sponsorship of the Event with anyone other than the Sponsor."
     },
     {
      "id": "lapse",

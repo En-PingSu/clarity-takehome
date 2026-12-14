@@ -137,7 +137,7 @@ F acquirer-may-terminate G <15, 15/p2> <energous-acquirer-terminates,dialog-acqu
 F acquirer-window G <15, 15/p2> <-> | each party's acquirer | that party is acquired by a third party | must exercise that termination right | redacted; within; following the closing of the acquisition
 F competitor-coc-terminates G <15, 15/p2> <energous-terminates-dialog-coc,dialog-terminates-energous-coc> | each party | the other party undergoes a Change of Control involving a competitor of the first party, or the other party (or its Affiliate) acquires a competitor of the first party | may terminate the Agreement immediately on written notice
 F competitor-coc-notice G <15, 15/p2> <dialog-notice-energous-window,energous-notice-dialog-window> | the party that undergoes such a Change of Control or acquisition | it closes | must notify the other party of it | redacted; within; after the closing
-F competitor-right-expires G <15, 15/p2> <-> | the other party | it receives that notice | its right to terminate for that Change of Control or acquisition expires | redacted; on the expiry of a period; after receipt of the notice
+F competitor-right-expires G <15, 15/p2> <-> | the other party | it receives that notice | its right to terminate for that Change of Control or acquisition expires | redacted; at the end of; after receipt of the notice
 F assign-to-successor G <20.5> <assign-to-successor-on-coc> | each party | it undergoes a Change of Control | may assign the Agreement in its entirety to any successor without the other party's consent, but with notice to the other party
 F merger-notice-redacted O <20.5> <-> | ENERGOUS | until the Agreement terminates | has a further undertaking on notice of a merger or acquisition (20.11), whose content the filing redacts || its content is redacted
 change: review finding (rubric): each acquirer's right and each party's competitor right are now facts held by "each party", so an answer naming one direction is partial; the notice and expiry windows are graded for both directions (the frozen rubric graded DIALOG's notice only)
@@ -450,7 +450,7 @@ reread: yes
 parties: Distributor = Whitesmoke Inc.; Google = Google Inc
 groups: 5.4 ; 11.3
 F google-terminates-on-distributor-coc G <5.4> <terminate-on-coc> | Google (named as the holder later in 5.4; the first naming is redacted) | Distributor undergoes a Change of Control | may terminate the Agreement immediately on written notice
-F coc-notice G <5.4> <notice-of-coc> | the party expecting or experiencing the Change of Control (redacted; Distributor on the clause's reading) | it expects or undergoes a Change of Control | must notify the other party in writing | redacted; before, or within a period after; the Change of Control
+F coc-notice G <5.4> <notice-of-coc> | the party expecting or experiencing the Change of Control (redacted; Distributor on the clause's reading) | it expects or undergoes a Change of Control | must notify the other party in writing | redacted; before the Change of Control, or within; after it
 F termination-exercise-window G <5.4> <termination-window> | Google | it has a termination right under 5.4 | must exercise it within a period, and the consequence of not doing so is redacted | redacted; within; following the later of receipt of notice of the Change of Control and the Change of Control event
 F redacted-waiver G <5.4> <waiver-conditions> | Google | circumstances the filing redacts apply, and afterwards no one person Controls Distributor and other redacted conditions hold | agrees not to exercise its 5.4 termination right
 F later-share-transfer G <5.4> <later-share-transfer> | Google | after those circumstances, a transfer of shareholding or interests in Distributor gives any person Control of Distributor | may still terminate under 5.4
@@ -1419,7 +1419,7 @@ parties: JHU = The Johns Hopkins University; the Company = Virtuoso Surgical, In
 groups: para-20
 accept: para-21
 F jhu-preemptive-right G <para-20> <jhu-preemptive-holder,new-financing-trigger> | JHU and/or its Assignee | the Company proposes to sell equity or convertible securities in any new round of financing | must be offered an opportunity to purchase some of those Equity Securities
-F pro-rata-limit G <para-20> <pro-rata-limit,same-terms> | JHU and/or its Assignee | such an offer | may buy up to its then fully diluted ownership percentage of the Equity Securities, or up to 5% if the percentage offered is less, on the same terms and conditions as in the financing
+F pro-rata-limit G <para-20> <pro-rata-limit,same-terms> | JHU and/or its Assignee | it receives such an offer | may buy up to its then fully diluted ownership percentage of the Equity Securities, or up to 5% if the percentage offered is less, on the same terms and conditions as in the financing
 F exercise-period G <para-20> <-> | JHU and/or its Assignee | it receives the offer | must exercise the right | unstated
 F assignee-definition O <para-21> <assignee-definition> | an Assignee | - | is an entity to which JHU's preemptive rights were assigned, or one JHU controls || definition of the holder
 change: the text states no exercise period; the question asks for one, so an "unstated" period fact is graded (the frozen key had none)
@@ -1476,7 +1476,7 @@ reread: yes
 parties: iBio = iBio Inc.; CC-Pharming = Beijing CC-Pharming Ltd.
 groups: 4.3 ; 4.3/p2
 F invention-rofn G <4.3> <invention-election-holder> | the other party (the one that did not make an Agreement Invention) | the Inventing Party discloses an Agreement Invention to it | may elect to negotiate a license to commercial rights in that invention
-F invention-election G <4.3> <invention-election-period> | the other party | each Agreement Invention disclosure | must advise the Inventing Party in writing whether it elects to negotiate a license | 60 day; within; of each disclosure
+F invention-election G <4.3> <invention-election-period> | the other party | the Inventing Party discloses an Agreement Invention to it | must advise the Inventing Party in writing whether it elects to negotiate a license | 60 day; within; of each disclosure
 F invention-negotiation-cap G <4.3> <invention-negotiation-cap> | the parties | the other party elects to negotiate an invention license | must negotiate it in good faith, for no longer than the window unless both parties consent | 90 day; not beyond; from notice of election
 F copyright-rofn G <4.3> <copyright-first-negotiation-holder> | the other party (the one that did not create the Copyright Materials) | the Creating Party produces commercially valuable Copyright Materials | holds a time-limited first right to negotiate a commercial license to them
 F copyright-election G <4.3/p2> <copyright-election-period> | the other party | the Copyright Materials are disclosed or delivered to it | must advise the Creating Party in writing whether it elects to negotiate a license | 60 day; within; following disclosure or delivery of the Copyright Materials

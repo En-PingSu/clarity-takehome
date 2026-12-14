@@ -75,10 +75,15 @@ export function deadlineText(d: Deadline): string {
   return `${d.direction} ${d.n} ${unit} ${d.start}${d.clock ? `, by ${d.clock}` : ""}`;
 }
 
-/** The fact as one sentence: "When <trigger>, <actor> <consequence>[, <deadline>]." */
+/** A trigger that is already a time or condition phrase ("during the Term", "before the assignment takes effect") takes no "When". */
+const PHRASE_TRIGGER = /^(during|throughout|before|until|after|starting|as|in)\b/i;
+/** A consequence that is its own clause ("the transaction is deemed an assignment", "ISO may terminate") follows the actor after a colon. */
+const OWN_SUBJECT = /^(the|it|its|this|that|these|those|a|an|no|nothing)\b|^[A-Z]/;
+
+/** The fact as one sentence: "When <trigger>, <actor> <consequence>[ (<deadline>)]." */
 export function statementOf(f: Pick<Fact, "actor" | "trigger" | "consequence" | "deadline">): string {
-  const core = `${f.actor} ${f.consequence}${f.deadline ? ` (${deadlineText(f.deadline)})` : ""}`;
-  const s = f.trigger ? `When ${f.trigger}, ${core}` : core;
+  const core = `${f.actor}${OWN_SUBJECT.test(f.consequence) ? ":" : ""} ${f.consequence}${f.deadline ? ` (${deadlineText(f.deadline)})` : ""}`;
+  const s = f.trigger ? `${PHRASE_TRIGGER.test(f.trigger) ? f.trigger : `When ${f.trigger}`}, ${core}` : core;
   return `${s.charAt(0).toUpperCase()}${s.slice(1)}${/[.?!]$/.test(s) ? "" : "."}`;
 }
 

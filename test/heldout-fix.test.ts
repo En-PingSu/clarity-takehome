@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { HeldoutRow } from "../scripts/realism/heldout/corpus.js";
-import { citesEveryGroup, deadlineText, keyV2, parseDeadline, parseFactsSource, validateRows } from "../scripts/realism/heldout/fix-lib.js";
+import { citesEveryGroup, deadlineText, keyV2, parseDeadline, parseFactsSource, statementOf, validateRows } from "../scripts/realism/heldout/fix-lib.js";
 
 const frozenRow = (qid: string, over: Partial<HeldoutRow> = {}): HeldoutRow => ({
   qid, half: "A", source: "test", kind: qid.replace(/^HO-C\d{2}-/, ""), grade: "positive", required: ["5.1"], accepted: ["5.1", "12"],
@@ -77,6 +77,11 @@ describe("the facts source", () => {
   });
   it("builds each fact's sentence from its elements", () => {
     expect(rows[0].facts[1].statement).toBe("When it receives the Company's notice, the Holder must exercise (within 30 business days after receipt of the notice, by 5:00 p.m. New York time).");
+  });
+  it("drops the \"When\" before a trigger that is already a phrase, and sets off a consequence with its own subject", () => {
+    expect(statementOf({ actor: "eDiets", trigger: "during the Term", consequence: "holds a right of first refusal", deadline: null })).toBe("During the Term, eDiets holds a right of first refusal.");
+    expect(statementOf({ actor: "Licensee", trigger: "it merges", consequence: "the merger is deemed an assignment", deadline: null })).toBe("When it merges, Licensee: the merger is deemed an assignment.");
+    expect(statementOf({ actor: "SERVICERS", trigger: null, consequence: "ISO may terminate", deadline: null })).toBe("SERVICERS: ISO may terminate.");
   });
   it("refuses a graded fact with a reason to be optional, and an optional fact without one", () => {
     expect(() => parseFactsSource("# HO-C01-rofr\nF x G <5.1> <-> | a | - | b || why")).toThrow(/graded/);
