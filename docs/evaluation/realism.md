@@ -763,7 +763,7 @@ Reproduce:
 
 ## The held-out set (2026-12-14)
 
-A new real-agreement set for the next route comparison, built so that nothing tuned so far has seen it: 234 questions on 78 unused CUAD contracts, two blind model readers, a settled key and a terms rubric in this section's shapes, split by template family. No agent or retriever has been run on it. See `heldout-set.md` (datasheet) and `heldout-prereg.md` (protocol, committed before labelling); files in `eval/realism/heldout/`.
+A new real-agreement set for the next route comparison, built so that nothing tuned so far has seen it: 234 questions on 78 unused CUAD contracts, two blind model readers, a settled key and a terms rubric in this section's shapes, split by template family. No agent or retriever was run on it until the router round (`router-round.md`). See `heldout-set.md` (datasheet) and `heldout-prereg.md` (protocol, committed before labelling); files in `eval/realism/heldout/`.
 
 ## Known limitations of the report scripts
 

@@ -2,7 +2,7 @@
 
 A fresh set of real-agreement questions for the next comparison of retrieval routes (the "router round"), built so that nothing tuned so far has seen it. It is the "M3" set that the miss analysis and the question audit recommended. The protocol was committed before any labelling call (`heldout-prereg.md`, with one recorded amendment). Files are in `eval/realism/heldout/`, scripts in `scripts/realism/heldout/`, and the test is `test/heldout.test.ts`.
 
-**Unseen by design.** No agent, no prototype and no retriever (ClauseSearch, BM25, FTS5, a reranker or a whole-policy arm) has been run on these questions, and no retrieval statistic has been computed on them. The only model calls were the two readers, the adjudicator and the term merger. Keep it that way until the router round's pre-registration is committed.
+**Unseen by design until the router round.** Until the router round (`router-round.md`), no agent, no prototype and no retriever (ClauseSearch, BM25, FTS5, a reranker or a whole-policy arm) was run on these questions, and no retrieval statistic was computed on them. Before then the only model calls were the two readers, the adjudicator and the term merger. The router round, run after its pre-registration was committed, is the first use of the set.
 
 ## 1. At a glance
 

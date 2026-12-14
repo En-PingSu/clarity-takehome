@@ -133,6 +133,12 @@ The pre-registration's section 9 applies. In addition:
 - **Stage 2 was added after the smoke run** and before any measured result. It is secondary by registration.
 - **No judge verdict was needed,** so terms the code could not see as broadened were all graded in code.
 
+**Departures from the pre-registrations.** None of these changes any reported value.
+- No exact McNemar per draw on settled strict was produced (`router-round-prereg.md`).
+- The retrieval round's recorded A2 pass is not reported beside the fresh synthetic draws (`router-round-prereg.md` §5.3).
+- Held-out build: `select.ts` carries the A/B turn across strata, where `heldout-prereg.md` says splits alternate within each stratum.
+- Held-out build: `settle.ts` throws on a bad reading instead of rerunning it once, as `heldout-prereg.md` says.
+
 ## 5. Spend
 
 The round spent **US$14.86** of its $24 cap. Every call was recorded; none was of unknown cost.

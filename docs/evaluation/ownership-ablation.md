@@ -228,4 +228,4 @@ ABL_DIR=... npx tsx scripts/graph3/ablation-posthoc.ts                # $0, post
 npx vitest run test/graph3-ablation.test.ts
 ```
 
-To re-score without a model call, copy `eval/graph/ablation/` and round 3's `fixture.json` and `llm-edges.json` into a fresh directory outside the repo, point `ABL_DIR` at it, and run the two $0 scripts. They refuse to overwrite an existing analysis.
+To re-score without a model call, copy `eval/graph/ablation/` (leaving out `analysis-test.json` and `posthoc-test.json`) and round 3's `fixture.json` and `llm-edges.json` into a fresh directory outside the repo, point `ABL_DIR` at it, and run the two $0 scripts. They refuse to overwrite an existing analysis.

@@ -181,6 +181,10 @@ The section 11 rules gave these outcomes:
   - each session saw the question text once per kind, without fact ids.
 - **Condition 6** is read strictly, a reading decided before unblinding (section 5).
 - **Quote length:** the readers' quotes often exceeded the 15-word limit (section 2). The check reports this. It does not change any verdict.
+- **Guards not built as registered.** None of these changes any reported value.
+  - No test drives the whole local path to show that `keyfix-report.ts` exits before reading the seal; the tests cover `preflight()` and `checkSeal()` only.
+  - `keyfix-report.ts` writes `summary.json` and `seal.json` without flag `wx`.
+  - `rescore-report.ts` records `reproduced` but does not stop when it is false.
 
 ## 8. Limits
 
