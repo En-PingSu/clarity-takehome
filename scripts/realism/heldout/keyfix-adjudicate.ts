@@ -149,7 +149,7 @@ function main() {
     if (existsSync(ADJUDICATION3)) throw new Error(`${ADJUDICATION3} exists`);
     const ans = readAnswers(String(flags.record ?? positional[0]), stored.map((s) => s.id));
     const decisions = Object.fromEntries(stored.map((s) => [s.id, { ...ans.get(s.id)!, hash: s.hash }]));
-    writeFileSync(ADJUDICATION3, `${JSON.stringify({ schema: "clarity-heldout-keyfix-adjudication/v1", adjudicator: "claude-opus-5-5, a separate agent session with no tools, given only section 5 of the pre-registration and adjudicator-view.json", at: new Date().toISOString(), decisions }, null, 1)}\n`, { flag: "wx" });
+    writeFileSync(ADJUDICATION3, `${JSON.stringify({ schema: "clarity-heldout-keyfix-adjudication/v1", adjudicator: "claude-opus-5-5, four separate agent sessions (46, 46, 46 and 44 splits in the view's shuffled order), each of whose only tool call was one Read of its input file outside the repo: an instruction preamble, section 5 of the pre-registration and its share of adjudicator-view.json. Decisions were taken from each session's own transcript.", at: new Date().toISOString(), decisions }, null, 1)}\n`, { flag: "wx" });
     console.log(`${stored.length} decisions recorded`);
     return;
   }
