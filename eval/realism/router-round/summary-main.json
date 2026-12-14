@@ -1,0 +1,1033 @@
+{
+ "schema": "clarity-router-round-summary/v1",
+ "tag": "main",
+ "run_file": "eval/realism/router-round/cite-main.json",
+ "split": "AB",
+ "scope": "coc",
+ "stopped_before": null,
+ "kept_questions": 72,
+ "dropped_questions": [],
+ "population": {
+  "graded_positives": 51,
+  "none": 20,
+  "disputed": 1
+ },
+ "judge": {
+  "cached_verdicts_used": 0,
+  "undecided_pending": 0
+ },
+ "measures": {
+  "C0": {
+   "overall": {
+    "records": 213,
+    "positives": {
+     "draws": 153,
+     "terms_complete": 73,
+     "terms_stated": 346,
+     "terms_of": 495,
+     "terms_undecided": 0,
+     "strict": 142,
+     "clause": 145,
+     "off_label": 4
+    },
+    "none": {
+     "draws": 60,
+     "correct_none": 59
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": 0.01839,
+    "cold_usd_per_question": 0.01839,
+    "usd_total": 3.917,
+    "p50_s": 3.3,
+    "p95_s": 5.8,
+    "turns": 409,
+    "searches": 119,
+    "none_checks": 59,
+    "retried": 18,
+    "rerank_fills": 0,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {
+     "C0": 213
+    }
+   },
+   "rofr": {
+    "records": 0,
+    "positives": {
+     "draws": 0,
+     "terms_complete": 0,
+     "terms_stated": 0,
+     "terms_of": 0,
+     "terms_undecided": 0,
+     "strict": 0,
+     "clause": 0,
+     "off_label": 0
+    },
+    "none": {
+     "draws": 0,
+     "correct_none": 0
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": null,
+    "cold_usd_per_question": null,
+    "usd_total": 0,
+    "p50_s": null,
+    "p95_s": null,
+    "turns": 0,
+    "searches": 0,
+    "none_checks": 0,
+    "retried": 0,
+    "rerank_fills": 0,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {}
+   },
+   "assignment": {
+    "records": 0,
+    "positives": {
+     "draws": 0,
+     "terms_complete": 0,
+     "terms_stated": 0,
+     "terms_of": 0,
+     "terms_undecided": 0,
+     "strict": 0,
+     "clause": 0,
+     "off_label": 0
+    },
+    "none": {
+     "draws": 0,
+     "correct_none": 0
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": null,
+    "cold_usd_per_question": null,
+    "usd_total": 0,
+    "p50_s": null,
+    "p95_s": null,
+    "turns": 0,
+    "searches": 0,
+    "none_checks": 0,
+    "retried": 0,
+    "rerank_fills": 0,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {}
+   },
+   "change_of_control": {
+    "records": 213,
+    "positives": {
+     "draws": 153,
+     "terms_complete": 73,
+     "terms_stated": 346,
+     "terms_of": 495,
+     "terms_undecided": 0,
+     "strict": 142,
+     "clause": 145,
+     "off_label": 4
+    },
+    "none": {
+     "draws": 60,
+     "correct_none": 59
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": 0.01839,
+    "cold_usd_per_question": 0.01839,
+    "usd_total": 3.917,
+    "p50_s": 3.3,
+    "p95_s": 5.8,
+    "turns": 409,
+    "searches": 119,
+    "none_checks": 59,
+    "retried": 18,
+    "rerank_fills": 0,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {
+     "C0": 213
+    }
+   },
+   "half_B": {
+    "records": 105,
+    "positives": {
+     "draws": 78,
+     "terms_complete": 42,
+     "terms_stated": 186,
+     "terms_of": 252,
+     "terms_undecided": 0,
+     "strict": 76,
+     "clause": 76,
+     "off_label": 4
+    },
+    "none": {
+     "draws": 27,
+     "correct_none": 27
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": 0.017795,
+    "cold_usd_per_question": 0.017795,
+    "usd_total": 1.8685,
+    "p50_s": 2.7,
+    "p95_s": 5.8,
+    "turns": 197,
+    "searches": 53,
+    "none_checks": 27,
+    "retried": 12,
+    "rerank_fills": 0,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {
+     "C0": 105
+    }
+   },
+   "half_A": {
+    "records": 108,
+    "positives": {
+     "draws": 75,
+     "terms_complete": 31,
+     "terms_stated": 160,
+     "terms_of": 243,
+     "terms_undecided": 0,
+     "strict": 66,
+     "clause": 69,
+     "off_label": 0
+    },
+    "none": {
+     "draws": 33,
+     "correct_none": 32
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": 0.018968,
+    "cold_usd_per_question": 0.018968,
+    "usd_total": 2.0485,
+    "p50_s": 3.4,
+    "p95_s": 5.8,
+    "turns": 212,
+    "searches": 66,
+    "none_checks": 32,
+    "retried": 6,
+    "rerank_fills": 0,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {
+     "C0": 108
+    }
+   },
+   "per_draw_terms_complete": [
+    24,
+    25,
+    24
+   ],
+   "per_draw_strict": [
+    47,
+    48,
+    47
+   ]
+  },
+  "R": {
+   "overall": {
+    "records": 213,
+    "positives": {
+     "draws": 153,
+     "terms_complete": 89,
+     "terms_stated": 382,
+     "terms_of": 495,
+     "terms_undecided": 0,
+     "strict": 150,
+     "clause": 150,
+     "off_label": 6
+    },
+    "none": {
+     "draws": 60,
+     "correct_none": 60
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": 0.020356,
+    "cold_usd_per_question": 0.048697,
+    "usd_total": 4.3358,
+    "p50_s": 2.6,
+    "p95_s": 5.1,
+    "turns": 223,
+    "searches": 0,
+    "none_checks": 0,
+    "retried": 10,
+    "rerank_fills": 0,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {
+     "A1": 213
+    }
+   },
+   "rofr": {
+    "records": 0,
+    "positives": {
+     "draws": 0,
+     "terms_complete": 0,
+     "terms_stated": 0,
+     "terms_of": 0,
+     "terms_undecided": 0,
+     "strict": 0,
+     "clause": 0,
+     "off_label": 0
+    },
+    "none": {
+     "draws": 0,
+     "correct_none": 0
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": null,
+    "cold_usd_per_question": null,
+    "usd_total": 0,
+    "p50_s": null,
+    "p95_s": null,
+    "turns": 0,
+    "searches": 0,
+    "none_checks": 0,
+    "retried": 0,
+    "rerank_fills": 0,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {}
+   },
+   "assignment": {
+    "records": 0,
+    "positives": {
+     "draws": 0,
+     "terms_complete": 0,
+     "terms_stated": 0,
+     "terms_of": 0,
+     "terms_undecided": 0,
+     "strict": 0,
+     "clause": 0,
+     "off_label": 0
+    },
+    "none": {
+     "draws": 0,
+     "correct_none": 0
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": null,
+    "cold_usd_per_question": null,
+    "usd_total": 0,
+    "p50_s": null,
+    "p95_s": null,
+    "turns": 0,
+    "searches": 0,
+    "none_checks": 0,
+    "retried": 0,
+    "rerank_fills": 0,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {}
+   },
+   "change_of_control": {
+    "records": 213,
+    "positives": {
+     "draws": 153,
+     "terms_complete": 89,
+     "terms_stated": 382,
+     "terms_of": 495,
+     "terms_undecided": 0,
+     "strict": 150,
+     "clause": 150,
+     "off_label": 6
+    },
+    "none": {
+     "draws": 60,
+     "correct_none": 60
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": 0.020356,
+    "cold_usd_per_question": 0.048697,
+    "usd_total": 4.3358,
+    "p50_s": 2.6,
+    "p95_s": 5.1,
+    "turns": 223,
+    "searches": 0,
+    "none_checks": 0,
+    "retried": 10,
+    "rerank_fills": 0,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {
+     "A1": 213
+    }
+   },
+   "half_B": {
+    "records": 105,
+    "positives": {
+     "draws": 78,
+     "terms_complete": 51,
+     "terms_stated": 197,
+     "terms_of": 252,
+     "terms_undecided": 0,
+     "strict": 78,
+     "clause": 78,
+     "off_label": 6
+    },
+    "none": {
+     "draws": 27,
+     "correct_none": 27
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": 0.021024,
+    "cold_usd_per_question": 0.050219,
+    "usd_total": 2.2075,
+    "p50_s": 2.6,
+    "p95_s": 5.4,
+    "turns": 111,
+    "searches": 0,
+    "none_checks": 0,
+    "retried": 6,
+    "rerank_fills": 0,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {
+     "A1": 105
+    }
+   },
+   "half_A": {
+    "records": 108,
+    "positives": {
+     "draws": 75,
+     "terms_complete": 38,
+     "terms_stated": 185,
+     "terms_of": 243,
+     "terms_undecided": 0,
+     "strict": 72,
+     "clause": 72,
+     "off_label": 0
+    },
+    "none": {
+     "draws": 33,
+     "correct_none": 33
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": 0.019706,
+    "cold_usd_per_question": 0.047218,
+    "usd_total": 2.1283,
+    "p50_s": 2.6,
+    "p95_s": 5,
+    "turns": 112,
+    "searches": 0,
+    "none_checks": 0,
+    "retried": 4,
+    "rerank_fills": 0,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {
+     "A1": 108
+    }
+   },
+   "per_draw_terms_complete": [
+    32,
+    30,
+    27
+   ],
+   "per_draw_strict": [
+    50,
+    50,
+    50
+   ]
+  }
+ },
+ "tests": {
+  "primary_terms_complete": {
+   "population": "51 graded positives",
+   "n": 51,
+   "sum_d": 16,
+   "nonzero": 19,
+   "signflip_p": 0.09331512451171875,
+   "sign": {
+    "router_more": 13,
+    "control_more": 6,
+    "p": 0.1670684814453124
+   }
+  },
+  "terms_complete_by_kind": [
+   {
+    "kind": "rofr",
+    "n": 0,
+    "sum_d": 0,
+    "nonzero": 0,
+    "signflip_p": 1,
+    "sign": {
+     "router_more": 0,
+     "control_more": 0,
+     "p": 1
+    },
+    "holm_p": 1
+   },
+   {
+    "kind": "assignment",
+    "n": 0,
+    "sum_d": 0,
+    "nonzero": 0,
+    "signflip_p": 1,
+    "sign": {
+     "router_more": 0,
+     "control_more": 0,
+     "p": 1
+    },
+    "holm_p": 1
+   },
+   {
+    "kind": "change_of_control",
+    "n": 51,
+    "sum_d": 16,
+    "nonzero": 19,
+    "signflip_p": 0.09331512451171875,
+    "sign": {
+     "router_more": 13,
+     "control_more": 6,
+     "p": 0.1670684814453124
+    },
+    "holm_p": 0.27994537353515625
+   }
+  ],
+  "terms_complete_agreement_level": {
+   "agreements": 51,
+   "n": 51,
+   "sum_d": 16,
+   "nonzero": 19,
+   "signflip_p": 0.09331512451171875,
+   "sign": {
+    "router_more": 13,
+    "control_more": 6,
+    "p": 0.1670684814453124
+   }
+  },
+  "terms_complete_by_half": {
+   "A": {
+    "n": 25,
+    "sum_d": 7,
+    "nonzero": 10,
+    "signflip_p": 0.32421875,
+    "sign": {
+     "router_more": 7,
+     "control_more": 3,
+     "p": 0.34375000000000006
+    }
+   },
+   "B": {
+    "n": 26,
+    "sum_d": 9,
+    "nonzero": 9,
+    "signflip_p": 0.2421875,
+    "sign": {
+     "router_more": 6,
+     "control_more": 3,
+     "p": 0.5078125
+    }
+   }
+  },
+  "settled_strict": {
+   "n": 51,
+   "sum_d": 8,
+   "nonzero": 5,
+   "signflip_p": 0.375,
+   "sign": {
+    "router_more": 4,
+    "control_more": 1,
+    "p": 0.375
+   }
+  },
+  "settled_clause": {
+   "n": 51,
+   "sum_d": 5,
+   "nonzero": 4,
+   "signflip_p": 0.625,
+   "sign": {
+    "router_more": 3,
+    "control_more": 1,
+    "p": 0.625
+   }
+  },
+  "correct_none": {
+   "n": 20,
+   "sum_d": 1,
+   "nonzero": 1,
+   "signflip_p": 1,
+   "sign": {
+    "router_more": 1,
+    "control_more": 0,
+    "p": 1
+   }
+  },
+  "per_question": [
+   {
+    "qid": "HO-C01-change_of_control",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C02-change_of_control",
+    "a": 2,
+    "b": 3,
+    "d": -1,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C04-change_of_control",
+    "a": 3,
+    "b": 0,
+    "d": 3,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C05-change_of_control",
+    "a": 0,
+    "b": 2,
+    "d": -2,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C06-change_of_control",
+    "a": 2,
+    "b": 3,
+    "d": -1,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C07-change_of_control",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C08-change_of_control",
+    "a": 3,
+    "b": 1,
+    "d": 2,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C09-change_of_control",
+    "a": 0,
+    "b": 1,
+    "d": -1,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C10-change_of_control",
+    "a": 2,
+    "b": 0,
+    "d": 2,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C11-change_of_control",
+    "a": 3,
+    "b": 0,
+    "d": 3,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C12-change_of_control",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C13-change_of_control",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C14-change_of_control",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C15-change_of_control",
+    "a": 3,
+    "b": 2,
+    "d": 1,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C16-change_of_control",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C17-change_of_control",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 3
+   },
+   {
+    "qid": "HO-C18-change_of_control",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C19-change_of_control",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C20-change_of_control",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C22-change_of_control",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C23-change_of_control",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C24-change_of_control",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C26-change_of_control",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C27-change_of_control",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C28-change_of_control",
+    "a": 3,
+    "b": 2,
+    "d": 1,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C30-change_of_control",
+    "a": 3,
+    "b": 0,
+    "d": 3,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C31-change_of_control",
+    "a": 3,
+    "b": 2,
+    "d": 1,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C32-change_of_control",
+    "a": 3,
+    "b": 0,
+    "d": 3,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C33-change_of_control",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C35-change_of_control",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 2
+   },
+   {
+    "qid": "HO-C36-change_of_control",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 3
+   },
+   {
+    "qid": "HO-C37-change_of_control",
+    "a": 2,
+    "b": 0,
+    "d": 2,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C38-change_of_control",
+    "a": 1,
+    "b": 3,
+    "d": -2,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C39-change_of_control",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C40-change_of_control",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C41-change_of_control",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C42-change_of_control",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C43-change_of_control",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C44-change_of_control",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 3
+   },
+   {
+    "qid": "HO-C45-change_of_control",
+    "a": 0,
+    "b": 3,
+    "d": -3,
+    "strict_d": -3
+   },
+   {
+    "qid": "HO-C46-change_of_control",
+    "a": 3,
+    "b": 1,
+    "d": 2,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C47-change_of_control",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C48-change_of_control",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C53-change_of_control",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C57-change_of_control",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C58-change_of_control",
+    "a": 2,
+    "b": 0,
+    "d": 2,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C61-change_of_control",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C70-change_of_control",
+    "a": 2,
+    "b": 2,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C71-change_of_control",
+    "a": 1,
+    "b": 0,
+    "d": 1,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C72-change_of_control",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C73-change_of_control",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   }
+  ]
+ },
+ "adopt_rule": {
+  "conditions": {
+   "1_primary": {
+    "pass": false,
+    "detail": "sum d 16, exact sign-flip p 0.0933; complete draws R 89 vs C0 73 of 153"
+   },
+   "2_no_citation_loss": {
+    "pass": true,
+    "detail": "settled strict R 150 vs C0 142; sign-flip p 0.375"
+   },
+   "3_no_invented_none": {
+    "pass": true,
+    "detail": "correct none R 60 vs C0 59 of 60"
+   },
+   "4_no_new_false_citations": {
+    "pass": true,
+    "detail": "unfaithful citations R 0 vs C0 0"
+   },
+   "5_cost_latency": {
+    "pass": true,
+    "detail": "cold $/question R 0.048697 (measured 0.020356) vs C0 0.01839 = 2.65x; p95 R 5.1 s, C0 5.8 s"
+   },
+   "6_synthetic_gate": {
+    "pass": false,
+    "detail": "eval/realism/router-round/synthetic.json"
+   }
+  },
+  "verdict": "no clear win"
+ },
+ "disputed": [
+  {
+   "qid": "HO-C34-change_of_control",
+   "yes_reading": [
+    "11.17",
+    "1/p2",
+    "1"
+   ],
+   "by_arm": {
+    "C0": [
+     {
+      "draw": 1,
+      "route": "C0",
+      "found": true,
+      "cited": [
+       "11.17"
+      ],
+      "passes_yes_reading": true,
+      "summary": "No express change-of-control clause. Section 11.17(a) covers assignment or transfer by operation of law (e.g. merger): no consent is needed, but the assigning party must give notice, and the other party may terminate within 30 days of receiving it. No purchase right."
+     },
+     {
+      "draw": 2,
+      "route": "C0",
+      "found": true,
+      "cited": [
+       "11.17"
+      ],
+      "passes_yes_reading": true,
+      "summary": "No express change-of-control clause. Section 11.17(a) allows assignment or transfer, including by operation of law (e.g., merger), without consent. The assigning party must give notice, and the other party may terminate within 30 days of receiving it."
+     },
+     {
+      "draw": 3,
+      "route": "C0",
+      "found": true,
+      "cited": [
+       "11.17"
+      ],
+      "passes_yes_reading": true,
+      "summary": "Section 11.17(a) treats a transfer by operation of law (e.g. merger) as an assignment. No consent is needed, but the assigning party must notify the other, who may terminate within 30 days of notice. No purchase right. No separate clause covers a share-level change of control."
+     }
+    ],
+    "R": [
+     {
+      "draw": 1,
+      "route": "A1",
+      "found": true,
+      "cited": [
+       "11.17"
+      ],
+      "passes_yes_reading": true,
+      "summary": "No express change-of-control clause. Assignment or transfer by operation of law (e.g., merger) needs no consent, but the assigning party must give notice and the other party may terminate within 30 days of receiving it. No purchase right."
+     },
+     {
+      "draw": 2,
+      "route": "A1",
+      "found": true,
+      "cited": [
+       "11.17"
+      ],
+      "passes_yes_reading": true,
+      "summary": "No express change-of-control clause for a party itself. Section 11.17(a) treats assignment or transfer by operation of law (e.g., a merger) as permitted without consent, but the assigning party must give notice and the other party may terminate within 30 days. No purchase right."
+     },
+     {
+      "draw": 3,
+      "route": "A1",
+      "found": true,
+      "cited": [
+       "11.17"
+      ],
+      "passes_yes_reading": true,
+      "summary": "Assignment or transfer by operation of law (e.g., merger) needs no consent, but the assigning party must give notice and the other party may terminate within 30 days of receiving it. No purchase right. A pure share-based change of control isn't addressed."
+     }
+    ]
+   }
+  }
+ ]
+}

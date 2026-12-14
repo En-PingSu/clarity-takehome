@@ -1,0 +1,1975 @@
+{
+ "schema": "clarity-router-round-summary/v1",
+ "tag": "main+main-s2",
+ "run_file": "eval/realism/router-round/cite-main.json + eval/realism/router-round/cite-main-s2.json",
+ "split": "AB",
+ "scope": "coc+s2",
+ "stopped_before": null,
+ "kept_questions": 162,
+ "dropped_questions": [],
+ "population": {
+  "graded_positives": 136,
+  "none": 20,
+  "disputed": 6
+ },
+ "judge": {
+  "cached_verdicts_used": 0,
+  "undecided_pending": 0
+ },
+ "measures": {
+  "C0": {
+   "overall": {
+    "records": 468,
+    "positives": {
+     "draws": 408,
+     "terms_complete": 190,
+     "terms_stated": 971,
+     "terms_of": 1371,
+     "terms_undecided": 0,
+     "strict": 391,
+     "clause": 394,
+     "off_label": 4
+    },
+    "none": {
+     "draws": 60,
+     "correct_none": 59
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": 0.013818,
+    "cold_usd_per_question": 0.013818,
+    "usd_total": 6.4667,
+    "p50_s": 2.5,
+    "p95_s": 5.5,
+    "turns": 736,
+    "searches": 176,
+    "none_checks": 68,
+    "retried": 24,
+    "rerank_fills": 0,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {
+     "C0": 468
+    }
+   },
+   "rofr": {
+    "records": 54,
+    "positives": {
+     "draws": 54,
+     "terms_complete": 16,
+     "terms_stated": 121,
+     "terms_of": 198,
+     "terms_undecided": 0,
+     "strict": 54,
+     "clause": 54,
+     "off_label": 0
+    },
+    "none": {
+     "draws": 0,
+     "correct_none": 0
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": 0.010724,
+    "cold_usd_per_question": 0.010724,
+    "usd_total": 0.5791,
+    "p50_s": 2.5,
+    "p95_s": 5,
+    "turns": 71,
+    "searches": 9,
+    "none_checks": 3,
+    "retried": 5,
+    "rerank_fills": 0,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {
+     "C0": 54
+    }
+   },
+   "assignment": {
+    "records": 201,
+    "positives": {
+     "draws": 201,
+     "terms_complete": 101,
+     "terms_stated": 504,
+     "terms_of": 678,
+     "terms_undecided": 0,
+     "strict": 195,
+     "clause": 195,
+     "off_label": 0
+    },
+    "none": {
+     "draws": 0,
+     "correct_none": 0
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": 0.009804,
+    "cold_usd_per_question": 0.009804,
+    "usd_total": 1.9707,
+    "p50_s": 2.3,
+    "p95_s": 4.6,
+    "turns": 256,
+    "searches": 48,
+    "none_checks": 6,
+    "retried": 1,
+    "rerank_fills": 0,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {
+     "C0": 201
+    }
+   },
+   "change_of_control": {
+    "records": 213,
+    "positives": {
+     "draws": 153,
+     "terms_complete": 73,
+     "terms_stated": 346,
+     "terms_of": 495,
+     "terms_undecided": 0,
+     "strict": 142,
+     "clause": 145,
+     "off_label": 4
+    },
+    "none": {
+     "draws": 60,
+     "correct_none": 59
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": 0.01839,
+    "cold_usd_per_question": 0.01839,
+    "usd_total": 3.917,
+    "p50_s": 3.3,
+    "p95_s": 5.8,
+    "turns": 409,
+    "searches": 119,
+    "none_checks": 59,
+    "retried": 18,
+    "rerank_fills": 0,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {
+     "C0": 213
+    }
+   },
+   "half_B": {
+    "records": 234,
+    "positives": {
+     "draws": 207,
+     "terms_complete": 100,
+     "terms_stated": 494,
+     "terms_of": 672,
+     "terms_undecided": 0,
+     "strict": 202,
+     "clause": 202,
+     "off_label": 4
+    },
+    "none": {
+     "draws": 27,
+     "correct_none": 27
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": 0.013496,
+    "cold_usd_per_question": 0.013496,
+    "usd_total": 3.1582,
+    "p50_s": 2.4,
+    "p95_s": 5.6,
+    "turns": 367,
+    "searches": 86,
+    "none_checks": 33,
+    "retried": 14,
+    "rerank_fills": 0,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {
+     "C0": 234
+    }
+   },
+   "half_A": {
+    "records": 234,
+    "positives": {
+     "draws": 201,
+     "terms_complete": 90,
+     "terms_stated": 477,
+     "terms_of": 699,
+     "terms_undecided": 0,
+     "strict": 189,
+     "clause": 192,
+     "off_label": 0
+    },
+    "none": {
+     "draws": 33,
+     "correct_none": 32
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": 0.014139,
+    "cold_usd_per_question": 0.014139,
+    "usd_total": 3.3085,
+    "p50_s": 2.5,
+    "p95_s": 5.4,
+    "turns": 369,
+    "searches": 90,
+    "none_checks": 35,
+    "retried": 10,
+    "rerank_fills": 0,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {
+     "C0": 234
+    }
+   },
+   "per_draw_terms_complete": [
+    61,
+    64,
+    65
+   ],
+   "per_draw_strict": [
+    130,
+    131,
+    130
+   ]
+  },
+  "R": {
+   "overall": {
+    "records": 468,
+    "positives": {
+     "draws": 408,
+     "terms_complete": 208,
+     "terms_stated": 1007,
+     "terms_of": 1371,
+     "terms_undecided": 0,
+     "strict": 402,
+     "clause": 402,
+     "off_label": 6
+    },
+    "none": {
+     "draws": 60,
+     "correct_none": 60
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": 0.014434,
+    "cold_usd_per_question": 0.027333,
+    "usd_total": 6.755,
+    "p50_s": 2.7,
+    "p95_s": 5.1,
+    "turns": 518,
+    "searches": 32,
+    "none_checks": 3,
+    "retried": 15,
+    "rerank_fills": 29,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {
+     "A1": 213,
+     "A2": 255
+    }
+   },
+   "rofr": {
+    "records": 54,
+    "positives": {
+     "draws": 54,
+     "terms_complete": 15,
+     "terms_stated": 117,
+     "terms_of": 198,
+     "terms_undecided": 0,
+     "strict": 54,
+     "clause": 54,
+     "off_label": 0
+    },
+    "none": {
+     "draws": 0,
+     "correct_none": 0
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": 0.009295,
+    "cold_usd_per_question": 0.009295,
+    "usd_total": 0.5019,
+    "p50_s": 3.1,
+    "p95_s": 4.2,
+    "turns": 60,
+    "searches": 3,
+    "none_checks": 0,
+    "retried": 3,
+    "rerank_fills": 3,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {
+     "A2": 54
+    }
+   },
+   "assignment": {
+    "records": 201,
+    "positives": {
+     "draws": 201,
+     "terms_complete": 104,
+     "terms_stated": 508,
+     "terms_of": 678,
+     "terms_undecided": 0,
+     "strict": 198,
+     "clause": 198,
+     "off_label": 0
+    },
+    "none": {
+     "draws": 0,
+     "correct_none": 0
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": 0.009539,
+    "cold_usd_per_question": 0.009539,
+    "usd_total": 1.9172,
+    "p50_s": 2.8,
+    "p95_s": 5.4,
+    "turns": 235,
+    "searches": 29,
+    "none_checks": 3,
+    "retried": 2,
+    "rerank_fills": 26,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {
+     "A2": 201
+    }
+   },
+   "change_of_control": {
+    "records": 213,
+    "positives": {
+     "draws": 153,
+     "terms_complete": 89,
+     "terms_stated": 382,
+     "terms_of": 495,
+     "terms_undecided": 0,
+     "strict": 150,
+     "clause": 150,
+     "off_label": 6
+    },
+    "none": {
+     "draws": 60,
+     "correct_none": 60
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": 0.020356,
+    "cold_usd_per_question": 0.048697,
+    "usd_total": 4.3358,
+    "p50_s": 2.6,
+    "p95_s": 5.1,
+    "turns": 223,
+    "searches": 0,
+    "none_checks": 0,
+    "retried": 10,
+    "rerank_fills": 0,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {
+     "A1": 213
+    }
+   },
+   "half_B": {
+    "records": 234,
+    "positives": {
+     "draws": 207,
+     "terms_complete": 112,
+     "terms_stated": 512,
+     "terms_of": 672,
+     "terms_undecided": 0,
+     "strict": 207,
+     "clause": 207,
+     "off_label": 6
+    },
+    "none": {
+     "draws": 27,
+     "correct_none": 27
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": 0.014173,
+    "cold_usd_per_question": 0.027273,
+    "usd_total": 3.3164,
+    "p50_s": 2.8,
+    "p95_s": 5.1,
+    "turns": 253,
+    "searches": 13,
+    "none_checks": 0,
+    "retried": 6,
+    "rerank_fills": 15,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {
+     "A1": 105,
+     "A2": 129
+    }
+   },
+   "half_A": {
+    "records": 234,
+    "positives": {
+     "draws": 201,
+     "terms_complete": 96,
+     "terms_stated": 495,
+     "terms_of": 699,
+     "terms_undecided": 0,
+     "strict": 195,
+     "clause": 195,
+     "off_label": 0
+    },
+    "none": {
+     "draws": 33,
+     "correct_none": 33
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": 0.014695,
+    "cold_usd_per_question": 0.027392,
+    "usd_total": 3.4385,
+    "p50_s": 2.7,
+    "p95_s": 5.2,
+    "turns": 265,
+    "searches": 19,
+    "none_checks": 3,
+    "retried": 9,
+    "rerank_fills": 14,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {
+     "A1": 108,
+     "A2": 126
+    }
+   },
+   "per_draw_terms_complete": [
+    70,
+    68,
+    70
+   ],
+   "per_draw_strict": [
+    134,
+    134,
+    134
+   ]
+  }
+ },
+ "tests": {
+  "primary_terms_complete": {
+   "population": "136 graded positives",
+   "n": 136,
+   "sum_d": 18,
+   "nonzero": 34,
+   "signflip_p": 0.10835129825863987,
+   "sign": {
+    "router_more": 21,
+    "control_more": 13,
+    "p": 0.22948101302608834
+   }
+  },
+  "terms_complete_by_kind": [
+   {
+    "kind": "rofr",
+    "n": 18,
+    "sum_d": -1,
+    "nonzero": 1,
+    "signflip_p": 1,
+    "sign": {
+     "router_more": 0,
+     "control_more": 1,
+     "p": 1
+    },
+    "holm_p": 1
+   },
+   {
+    "kind": "assignment",
+    "n": 67,
+    "sum_d": 3,
+    "nonzero": 14,
+    "signflip_p": 0.728759765625,
+    "sign": {
+     "router_more": 8,
+     "control_more": 6,
+     "p": 0.7905273437500012
+    },
+    "holm_p": 1
+   },
+   {
+    "kind": "change_of_control",
+    "n": 51,
+    "sum_d": 16,
+    "nonzero": 19,
+    "signflip_p": 0.09331512451171875,
+    "sign": {
+     "router_more": 13,
+     "control_more": 6,
+     "p": 0.1670684814453124
+    },
+    "holm_p": 0.27994537353515625
+   }
+  ],
+  "terms_complete_agreement_level": {
+   "agreements": 69,
+   "n": 69,
+   "sum_d": 18,
+   "nonzero": 30,
+   "signflip_p": 0.11847092770040035,
+   "sign": {
+    "router_more": 18,
+    "control_more": 12,
+    "p": 0.3615946080535652
+   }
+  },
+  "terms_complete_by_half": {
+   "A": {
+    "n": 67,
+    "sum_d": 6,
+    "nonzero": 16,
+    "signflip_p": 0.46148681640625,
+    "sign": {
+     "router_more": 10,
+     "control_more": 6,
+     "p": 0.45449829101562533
+    }
+   },
+   "B": {
+    "n": 69,
+    "sum_d": 12,
+    "nonzero": 18,
+    "signflip_p": 0.1856231689453125,
+    "sign": {
+     "router_more": 11,
+     "control_more": 7,
+     "p": 0.4806823730468752
+    }
+   }
+  },
+  "settled_strict": {
+   "n": 136,
+   "sum_d": 11,
+   "nonzero": 7,
+   "signflip_p": 0.15625,
+   "sign": {
+    "router_more": 6,
+    "control_more": 1,
+    "p": 0.12500000000000006
+   }
+  },
+  "settled_clause": {
+   "n": 136,
+   "sum_d": 8,
+   "nonzero": 6,
+   "signflip_p": 0.28125,
+   "sign": {
+    "router_more": 5,
+    "control_more": 1,
+    "p": 0.21875000000000006
+   }
+  },
+  "correct_none": {
+   "n": 20,
+   "sum_d": 1,
+   "nonzero": 1,
+   "signflip_p": 1,
+   "sign": {
+    "router_more": 1,
+    "control_more": 0,
+    "p": 1
+   }
+  },
+  "per_question": [
+   {
+    "qid": "HO-C01-change_of_control",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C02-change_of_control",
+    "a": 2,
+    "b": 3,
+    "d": -1,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C04-change_of_control",
+    "a": 3,
+    "b": 0,
+    "d": 3,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C05-change_of_control",
+    "a": 0,
+    "b": 2,
+    "d": -2,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C06-change_of_control",
+    "a": 2,
+    "b": 3,
+    "d": -1,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C07-change_of_control",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C08-change_of_control",
+    "a": 3,
+    "b": 1,
+    "d": 2,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C09-change_of_control",
+    "a": 0,
+    "b": 1,
+    "d": -1,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C10-change_of_control",
+    "a": 2,
+    "b": 0,
+    "d": 2,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C11-change_of_control",
+    "a": 3,
+    "b": 0,
+    "d": 3,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C12-change_of_control",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C13-change_of_control",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C14-change_of_control",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C15-change_of_control",
+    "a": 3,
+    "b": 2,
+    "d": 1,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C16-change_of_control",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C17-change_of_control",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 3
+   },
+   {
+    "qid": "HO-C18-change_of_control",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C19-change_of_control",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C20-change_of_control",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C22-change_of_control",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C23-change_of_control",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C24-change_of_control",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C26-change_of_control",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C27-change_of_control",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C28-change_of_control",
+    "a": 3,
+    "b": 2,
+    "d": 1,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C30-change_of_control",
+    "a": 3,
+    "b": 0,
+    "d": 3,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C31-change_of_control",
+    "a": 3,
+    "b": 2,
+    "d": 1,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C32-change_of_control",
+    "a": 3,
+    "b": 0,
+    "d": 3,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C33-change_of_control",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C35-change_of_control",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 2
+   },
+   {
+    "qid": "HO-C36-change_of_control",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 3
+   },
+   {
+    "qid": "HO-C37-change_of_control",
+    "a": 2,
+    "b": 0,
+    "d": 2,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C38-change_of_control",
+    "a": 1,
+    "b": 3,
+    "d": -2,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C39-change_of_control",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C40-change_of_control",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C41-change_of_control",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C42-change_of_control",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C43-change_of_control",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C44-change_of_control",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 3
+   },
+   {
+    "qid": "HO-C45-change_of_control",
+    "a": 0,
+    "b": 3,
+    "d": -3,
+    "strict_d": -3
+   },
+   {
+    "qid": "HO-C46-change_of_control",
+    "a": 3,
+    "b": 1,
+    "d": 2,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C47-change_of_control",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C48-change_of_control",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C53-change_of_control",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C57-change_of_control",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C58-change_of_control",
+    "a": 2,
+    "b": 0,
+    "d": 2,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C61-change_of_control",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C70-change_of_control",
+    "a": 2,
+    "b": 2,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C71-change_of_control",
+    "a": 1,
+    "b": 0,
+    "d": 1,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C72-change_of_control",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C73-change_of_control",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C01-assignment",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C02-rofr",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C02-assignment",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C04-assignment",
+    "a": 3,
+    "b": 0,
+    "d": 3,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C05-assignment",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C06-assignment",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C07-assignment",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C08-assignment",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C09-assignment",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C10-assignment",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C11-assignment",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C12-assignment",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C13-rofr",
+    "a": 0,
+    "b": 1,
+    "d": -1,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C13-assignment",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C14-assignment",
+    "a": 1,
+    "b": 0,
+    "d": 1,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C15-assignment",
+    "a": 1,
+    "b": 3,
+    "d": -2,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C16-rofr",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C16-assignment",
+    "a": 1,
+    "b": 1,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C17-assignment",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C18-assignment",
+    "a": 1,
+    "b": 2,
+    "d": -1,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C19-assignment",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C20-assignment",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C22-assignment",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C23-assignment",
+    "a": 2,
+    "b": 3,
+    "d": -1,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C24-assignment",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 2
+   },
+   {
+    "qid": "HO-C25-assignment",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C26-assignment",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C27-assignment",
+    "a": 0,
+    "b": 1,
+    "d": -1,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C28-assignment",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C30-assignment",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C31-assignment",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C32-assignment",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C33-assignment",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C34-assignment",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C35-assignment",
+    "a": 1,
+    "b": 0,
+    "d": 1,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C36-rofr",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C36-assignment",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C37-assignment",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C38-rofr",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C38-assignment",
+    "a": 1,
+    "b": 0,
+    "d": 1,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C39-assignment",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C40-assignment",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C41-rofr",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C41-assignment",
+    "a": 3,
+    "b": 1,
+    "d": 2,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C42-assignment",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C43-assignment",
+    "a": 1,
+    "b": 0,
+    "d": 1,
+    "strict_d": 1
+   },
+   {
+    "qid": "HO-C44-assignment",
+    "a": 1,
+    "b": 0,
+    "d": 1,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C45-rofr",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C45-assignment",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C46-assignment",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C47-rofr",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C47-assignment",
+    "a": 2,
+    "b": 2,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C48-rofr",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C48-assignment",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C49-assignment",
+    "a": 1,
+    "b": 0,
+    "d": 1,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C50-rofr",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C50-assignment",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C52-rofr",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C52-assignment",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C53-rofr",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C53-assignment",
+    "a": 1,
+    "b": 3,
+    "d": -2,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C54-rofr",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C54-assignment",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C55-rofr",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C55-assignment",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C56-assignment",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C57-rofr",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C57-assignment",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C58-assignment",
+    "a": 0,
+    "b": 1,
+    "d": -1,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C59-rofr",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C59-assignment",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C60-rofr",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C61-assignment",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C62-rofr",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C62-assignment",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C63-assignment",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C64-assignment",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C66-assignment",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C67-assignment",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C68-assignment",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C69-assignment",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C70-assignment",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C71-assignment",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C72-assignment",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C76-assignment",
+    "a": 3,
+    "b": 3,
+    "d": 0,
+    "strict_d": 0
+   }
+  ]
+ },
+ "adopt_rule": {
+  "conditions": {
+   "1_primary": {
+    "pass": false,
+    "detail": "sum d 18, exact sign-flip p 0.108; complete draws R 208 vs C0 190 of 408"
+   },
+   "2_no_citation_loss": {
+    "pass": true,
+    "detail": "settled strict R 402 vs C0 391; sign-flip p 0.156"
+   },
+   "3_no_invented_none": {
+    "pass": true,
+    "detail": "correct none R 60 vs C0 59 of 60"
+   },
+   "4_no_new_false_citations": {
+    "pass": true,
+    "detail": "unfaithful citations R 0 vs C0 0"
+   },
+   "5_cost_latency": {
+    "pass": true,
+    "detail": "cold $/question R 0.027333 (measured 0.014434) vs C0 0.013818 = 1.98x; p95 R 5.1 s, C0 5.5 s"
+   },
+   "6_synthetic_gate": {
+    "pass": false,
+    "detail": "eval/realism/router-round/synthetic.json"
+   }
+  },
+  "verdict": "secondary (amendment 1, whole router): no clear win"
+ },
+ "disputed": [
+  {
+   "qid": "HO-C34-change_of_control",
+   "yes_reading": [
+    "11.17",
+    "1/p2",
+    "1"
+   ],
+   "by_arm": {
+    "C0": [
+     {
+      "draw": 1,
+      "route": "C0",
+      "found": true,
+      "cited": [
+       "11.17"
+      ],
+      "passes_yes_reading": true,
+      "summary": "No express change-of-control clause. Section 11.17(a) covers assignment or transfer by operation of law (e.g. merger): no consent is needed, but the assigning party must give notice, and the other party may terminate within 30 days of receiving it. No purchase right."
+     },
+     {
+      "draw": 2,
+      "route": "C0",
+      "found": true,
+      "cited": [
+       "11.17"
+      ],
+      "passes_yes_reading": true,
+      "summary": "No express change-of-control clause. Section 11.17(a) allows assignment or transfer, including by operation of law (e.g., merger), without consent. The assigning party must give notice, and the other party may terminate within 30 days of receiving it."
+     },
+     {
+      "draw": 3,
+      "route": "C0",
+      "found": true,
+      "cited": [
+       "11.17"
+      ],
+      "passes_yes_reading": true,
+      "summary": "Section 11.17(a) treats a transfer by operation of law (e.g. merger) as an assignment. No consent is needed, but the assigning party must notify the other, who may terminate within 30 days of notice. No purchase right. No separate clause covers a share-level change of control."
+     }
+    ],
+    "R": [
+     {
+      "draw": 1,
+      "route": "A1",
+      "found": true,
+      "cited": [
+       "11.17"
+      ],
+      "passes_yes_reading": true,
+      "summary": "No express change-of-control clause. Assignment or transfer by operation of law (e.g., merger) needs no consent, but the assigning party must give notice and the other party may terminate within 30 days of receiving it. No purchase right."
+     },
+     {
+      "draw": 2,
+      "route": "A1",
+      "found": true,
+      "cited": [
+       "11.17"
+      ],
+      "passes_yes_reading": true,
+      "summary": "No express change-of-control clause for a party itself. Section 11.17(a) treats assignment or transfer by operation of law (e.g., a merger) as permitted without consent, but the assigning party must give notice and the other party may terminate within 30 days. No purchase right."
+     },
+     {
+      "draw": 3,
+      "route": "A1",
+      "found": true,
+      "cited": [
+       "11.17"
+      ],
+      "passes_yes_reading": true,
+      "summary": "Assignment or transfer by operation of law (e.g., merger) needs no consent, but the assigning party must give notice and the other party may terminate within 30 days of receiving it. No purchase right. A pure share-based change of control isn't addressed."
+     }
+    ]
+   }
+  },
+  {
+   "qid": "HO-C24-rofr",
+   "yes_reading": [
+    "2.1"
+   ],
+   "by_arm": {
+    "C0": [
+     {
+      "draw": 1,
+      "route": "C0",
+      "found": false,
+      "cited": [],
+      "passes_yes_reading": false,
+      "summary": "No right of first refusal, first offer or first negotiation over a proposed sale, transfer or issuance, and no exercise period. Section 2.1 gives Party A only a general preemptive right to carry out mobile game services, with no notice or exercise period."
+     },
+     {
+      "draw": 2,
+      "route": "C0",
+      "found": false,
+      "cited": [],
+      "passes_yes_reading": false,
+      "summary": "No right of first refusal, first offer or first negotiation with an exercise period. Section 2.1's preemptive right to carry out game services isn't tied to a proposed sale or issuance of an interest, and has no notice period."
+     },
+     {
+      "draw": 3,
+      "route": "C0",
+      "found": false,
+      "cited": [],
+      "passes_yes_reading": false,
+      "summary": "No right of first refusal, first offer or first negotiation over a proposed sale, transfer or issuance, and no exercise period. Section 2.1 gives Party A only a general preemptive right to carry out mobile game services. Section 3.21 only requires Party A's consent to a transfer."
+     }
+    ],
+    "R": [
+     {
+      "draw": 1,
+      "route": "A2",
+      "found": false,
+      "cited": [],
+      "passes_yes_reading": false,
+      "summary": "No right of first refusal, first offer or first negotiation with an exercise period exists. Section 2.1 only gives Party A a preemptive right to carry out mobile game services, with no notice or period. Section 3.21 only bars Party B from transferring business without Party A's consent."
+     },
+     {
+      "draw": 2,
+      "route": "A2",
+      "found": false,
+      "cited": [],
+      "passes_yes_reading": false,
+      "summary": "No right of first refusal, first offer or first negotiation over a proposed sale, transfer or issuance of an interest, and no exercise period. Section 2.1 gives Party A only a preemptive right to carry out mobile game services, and 3.21 requires Party A's consent to transfers."
+     },
+     {
+      "draw": 3,
+      "route": "A2",
+      "found": false,
+      "cited": [],
+      "passes_yes_reading": false,
+      "summary": "No right of first refusal, first offer or first negotiation over a proposed sale, transfer or issuance, and no exercise period. Section 2.1 gives Party A a preemptive right to carry out mobile game services, which is not such a right."
+     }
+    ]
+   }
+  },
+  {
+   "qid": "HO-C39-rofr",
+   "yes_reading": [
+    "2.15.4",
+    "2.15.1/p4",
+    "2.15.2",
+    "2.14",
+    "2.15.1",
+    "2.15.1/p3"
+   ],
+   "by_arm": {
+    "C0": [
+     {
+      "draw": 1,
+      "route": "C0",
+      "found": false,
+      "cited": [],
+      "passes_yes_reading": false,
+      "summary": "No right of first refusal, first offer or first negotiation appears in this supply agreement. Section 12.4 covers assignment consent only, and Section 2.14 covers good-faith negotiation of a supply agreement."
+     },
+     {
+      "draw": 2,
+      "route": "C0",
+      "found": false,
+      "cited": [],
+      "passes_yes_reading": false,
+      "summary": "No right of first refusal, first offer or first negotiation exists. Section 12.4 only requires consent to assignment, and no exercise period applies."
+     },
+     {
+      "draw": 3,
+      "route": "C0",
+      "found": false,
+      "cited": [],
+      "passes_yes_reading": false,
+      "summary": "No right of first refusal, first offer or first negotiation exists. Section 12.4 only requires consent to assignment, and the other sections cover supply mechanics. No exercise period applies."
+     }
+    ],
+    "R": [
+     {
+      "draw": 1,
+      "route": "A2",
+      "found": false,
+      "cited": [],
+      "passes_yes_reading": false,
+      "summary": "No right of first refusal, first offer or first negotiation with an exercise period after notice was found. Section 2.15.4 gives SutroVax only a priority right to Alternate Supplier capacity, with no notice-and-match mechanism."
+     },
+     {
+      "draw": 2,
+      "route": "A2",
+      "found": false,
+      "cited": [],
+      "passes_yes_reading": false,
+      "summary": "No right of first refusal, first offer or first negotiation over a proposed sale, transfer or issuance of an interest was found. Section 2.15.4 only gives SutroVax priority on Alternate Supplier capacity, and its period is redacted. Section 12.4 only restricts assignment."
+     },
+     {
+      "draw": 3,
+      "route": "A2",
+      "found": false,
+      "cited": [],
+      "passes_yes_reading": false,
+      "summary": "No ROFR, first offer or first negotiation clause with an exercise period after notice was found. Section 2.15.4 gives SutroVax only a priority on Alternate Supplier capacity, with the period redacted and not tied to a notice."
+     }
+    ]
+   }
+  },
+  {
+   "qid": "HO-C56-rofr",
+   "yes_reading": [
+    "preamble",
+    "preamble/p2"
+   ],
+   "by_arm": {
+    "C0": [
+     {
+      "draw": 1,
+      "route": "C0",
+      "found": true,
+      "cited": [
+       "preamble"
+      ],
+      "passes_yes_reading": true,
+      "summary": "Only MKOS has a first-look right. Technology UTEK presents to MKOS is held for MKOS for 30 days from receipt of the information. After that UTEK may present it to other clients. No other party has such a right, and there is no ROFR on share transfers."
+     },
+     {
+      "draw": 2,
+      "route": "C0",
+      "found": true,
+      "cited": [
+       "preamble"
+      ],
+      "passes_yes_reading": true,
+      "summary": "MKOS has a first-look right on technologies UTEK presents. It has 30 days from receipt of the information to decide whether to proceed. After 30 days UTEK may present the technology to other clients. No other party has such a right."
+     },
+     {
+      "draw": 3,
+      "route": "C0",
+      "found": true,
+      "cited": [
+       "preamble"
+      ],
+      "passes_yes_reading": true,
+      "summary": "MKOS has a first-look right on technologies UTEK presents: 30 days from receipt of the information to decide whether to proceed, after which UTEK may present it to other clients. No other party has such a right."
+     }
+    ],
+    "R": [
+     {
+      "draw": 1,
+      "route": "A2",
+      "found": true,
+      "cited": [
+       "preamble"
+      ],
+      "passes_yes_reading": true,
+      "summary": "Only MKOS has a first-look right: it has 30 days from receipt of UTEK's technology information to decide whether to pursue the license. After 30 days UTEK may present the technology to other clients. No other holder has such a right."
+     },
+     {
+      "draw": 2,
+      "route": "A2",
+      "found": true,
+      "cited": [
+       "preamble"
+      ],
+      "passes_yes_reading": true,
+      "summary": "MKOS has a first-look right on technologies UTEK presents: 30 days from receipt of the information to decide whether to proceed with the license. After 30 days UTEK may present the technology to other clients. No period is stated for UTEK."
+     },
+     {
+      "draw": 3,
+      "route": "A2",
+      "found": true,
+      "cited": [
+       "preamble"
+      ],
+      "passes_yes_reading": true,
+      "summary": "Closest clause: MKOS gets first look at technology UTEK presents and has 30 days from receipt of information to decide whether to proceed. After 30 days UTEK may present it to other clients. No other party has such a right."
+     }
+    ]
+   }
+  },
+  {
+   "qid": "HO-C60-assignment",
+   "yes_reading": [
+    "para-11"
+   ],
+   "by_arm": {
+    "C0": [
+     {
+      "draw": 1,
+      "route": "C0",
+      "found": false,
+      "cited": [],
+      "passes_yes_reading": false,
+      "summary": "No clause addresses whether either party (TKCI or SIC) may assign or transfer the agreement without consent. It only says it binds the parties' assigns and successors, which doesn't answer the consent question."
+     },
+     {
+      "draw": 2,
+      "route": "C0",
+      "found": false,
+      "cited": [],
+      "passes_yes_reading": false,
+      "summary": "The agreement has no clause on whether either party may assign or transfer it without consent. It only says it binds the parties' assigns and successors. The ROFR covers sales of alliance companies or projects, not assignment of the agreement."
+     },
+     {
+      "draw": 3,
+      "route": "C0",
+      "found": false,
+      "cited": [],
+      "passes_yes_reading": false,
+      "summary": "No clause addresses whether either party may assign or transfer the agreement without consent. The agreement only says it binds the parties' respective assigns and successors. TKCI's first refusal right covers sales of alliance projects, not assignment of the agreement."
+     }
+    ],
+    "R": [
+     {
+      "draw": 1,
+      "route": "A2",
+      "found": false,
+      "cited": [],
+      "passes_yes_reading": false,
+      "summary": "The agreement has no clause on whether either party (TKCI or SIC) may assign or transfer it without consent. It says only that it binds the parties' assigns and successors. TKCI's first right of refusal covers sales of alliance projects, not assignment of the agreement."
+     },
+     {
+      "draw": 2,
+      "route": "A2",
+      "found": false,
+      "cited": [],
+      "passes_yes_reading": false,
+      "summary": "No clause addresses whether either party may assign or transfer the agreement without consent. The agreement only says it binds the parties' assigns and successors; the first-refusal right covers project sales, not assignment of the agreement."
+     },
+     {
+      "draw": 3,
+      "route": "A2",
+      "found": false,
+      "cited": [],
+      "passes_yes_reading": false,
+      "summary": "The agreement has no clause on whether TKCI or SIC may assign or transfer it without the other's consent. It only says it binds the parties' assigns and successors. TKCI's first refusal right covers sales of alliance projects, not assignment of the agreement."
+     }
+    ]
+   }
+  },
+  {
+   "qid": "HO-C78-assignment",
+   "yes_reading": [
+    "para-7",
+    "para-6"
+   ],
+   "by_arm": {
+    "C0": [
+     {
+      "draw": 1,
+      "route": "C0",
+      "found": true,
+      "cited": [
+       "para-6",
+       "para-7"
+      ],
+      "passes_yes_reading": true,
+      "summary": "Party B (carrier) cannot transfer carriage of the goods to a third party without Party A's approval; otherwise Party A may terminate. The agreement has no clause restricting Party A's assignment or transfer."
+     },
+     {
+      "draw": 2,
+      "route": "C0",
+      "found": true,
+      "cited": [
+       "para-6"
+      ],
+      "passes_yes_reading": true,
+      "summary": "Party B (carrier) may not transfer the carriage of goods to a third party without Party A's approval. The agreement has no clause restricting Party A's assignment or transfer, so for Party A it is silent."
+     },
+     {
+      "draw": 3,
+      "route": "C0",
+      "found": true,
+      "cited": [
+       "para-6",
+       "para-7"
+      ],
+      "passes_yes_reading": true,
+      "summary": "Party B (carrier) may not transfer carriage of goods to a third party without Party A's approval, or Party A may terminate. The agreement has no clause restricting Party A's assignment or transfer. It only addresses subcontracting of carriage, not general assignment."
+     }
+    ],
+    "R": [
+     {
+      "draw": 1,
+      "route": "A2",
+      "found": true,
+      "cited": [
+       "para-6",
+       "para-7"
+      ],
+      "passes_yes_reading": true,
+      "summary": "Party B (carrier) may not transfer the carriage of goods to a third party without Party A's approval; otherwise Party A may terminate. The agreement has no clause restricting Party A's assignment, so no consent requirement is stated for Party A."
+     },
+     {
+      "draw": 2,
+      "route": "A2",
+      "found": true,
+      "cited": [
+       "para-6",
+       "para-7"
+      ],
+      "passes_yes_reading": true,
+      "summary": "Party B may not transfer the carriage of goods to a third party on the designated route without Party A's approval; otherwise Party A may terminate. The agreement has no clause restricting Party A's assignment, so none is stated for Party A."
+     },
+     {
+      "draw": 3,
+      "route": "A2",
+      "found": true,
+      "cited": [
+       "para-6",
+       "para-7"
+      ],
+      "passes_yes_reading": true,
+      "summary": "Party B (carrier) may not transfer the carriage of goods to a third party on the designated route without Party A's approval; otherwise Party A may terminate. The agreement has no clause restricting Party A's assignment, so none is stated for Party A."
+     }
+    ]
+   }
+  }
+ ]
+}
