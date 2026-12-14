@@ -23,6 +23,7 @@ B's default retrieval and prompt are unchanged. The graph lives in new modules (
   - The `graph` pipeline beat a BM25 control with the same number of added units: 14 against 20 false clears of 28 positives, no false flags, p = 0.03125. The graph arm also had longer contexts and a code-written path line, so this does not isolate edge quality.
   - With quote-checked Haiku edges, false clears fell to 1 of 28.
   - The frozen world has one such chain, and B already catches it. So the design is adopted as the next thing to test, after an ablation and once real ownership data exists. It is not built into B.
+- **The ablation** (entry 6, `ownership-ablation.md`) has since run: the win belongs to the retrieval configuration, not the path line.
 - **Recommendation:** do not add a graph to B before the freeze. If one is added later, the link table is enough at Clarity's scale, and the graph database is not worth its operational cost until the questions need variable-depth paths across many entities (see the hypothesis).
 
 ## 2026-11-28 (1): graph build, two stores, retrieval-only test
@@ -571,6 +572,17 @@ All three conditions are met. H1 and H2 hold on the stress set, for the combined
   - false clears on positives the analysts know;
   - edge yield and quote-reject rate on real registry text;
   - the p95 latency added.
+
+## 2026-12-13 (6): the ablation round 3 recommended
+
+Full report: `ownership-ablation.md`, pre-registered in `ownership-ablation-prereg.md`. Same 60 test cases and harness; the arms drop the path line or match BM25 on input tokens.
+
+- **The win did not need the path line on this set.** Without it, the code graph reached the same verdicts on all 60 cases (14 false clears). The Haiku graph cleared 0 of 28 positives, against 2 for its rerun with the line. This is not an equivalence test: it does not show the line has no effect, or that the result carries over to B's full loop.
+- **A BM25 token floor does not close the gap.** BM25 with at least the graph arm's input tokens still cleared 18 of 28.
+- **The win belongs to the retrieval configuration.** Post hoc and descriptive: over 308 positive decisions in 11 arms (the same 28 positives each time), right answers went with all of the deciding chain's gold units being in the prompt, apart from 3 ambiguous voting-unit cases. That measures evidence availability, not whether the rationale established each link.
+  - With Haiku edges: 18 to 0 against token-matched BM25, Holm p = 3.1e-5.
+  - With code edges: 5 to 1, p = 0.22, Holm 0.66. That is "not separated at n = 60": round 3's p = 0.031 does not hold at matched tokens.
+- **Design consequence.** Use the graph to choose what B reads, keep the verdict line out of the prompt, and run the detector beside the model as a cross-check. Edge coverage sets recall. Spend: $3.28 of a $6 cap.
 
 ## Hypothesis: which store fits which scale and complexity
 

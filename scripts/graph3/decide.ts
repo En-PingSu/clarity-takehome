@@ -12,8 +12,8 @@ import Anthropic from "@anthropic-ai/sdk";
 import { B_MODEL } from "../../src/prototypes/proto-b/agent.js";
 import { parseArgs } from "../lib/common.js";
 import { apiKeyFromEnvFile } from "../lib/env-file.js";
-import type { Fixture } from "./fixture.js";
-import { renderContext, Retrievers, Sources, type Edge, type Variant } from "./lib.js";
+import type { Case, Fixture } from "./fixture.js";
+import { renderContext, Retrievers, Sources, type Context, type Edge, type Variant } from "./lib.js";
 import { CapReached, ROUND_CAP_USD, guard, holdRound, ledgerSpend, paidCall } from "./spend.js";
 import { reserveShared } from "../lib/spend-ledger.js";
 
@@ -40,6 +40,11 @@ export const DECISION_TOOL = {
     required: ["verdict", "rule", "rationale", "evidence", "citations"], additionalProperties: false,
   },
 };
+
+/** The user message of one decision call: the deal's header line, then the arm's rendered context. */
+export function userMessage(src: Sources, c: Case, ctx: Context): string {
+  return `Deal ${c.deal_id.replace("deal:", "")}; issuer ${c.issuer_id}; its Transfer Policy is policy:${c.issuer_id}.\n\n${renderContext(src, ctx)}`;
+}
 
 /**
  * Takes the round's lock, then reads the case-arm pairs already decided. The order matters: a set
@@ -80,7 +85,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     for (const c of cases) for (const arm of arms) {
       if (done.has(`${c.case_id}|${arm}`)) continue;
       const ctx = await R.context(c, arm);
-      const messages: Anthropic.MessageParam[] = [{ role: "user", content: `Deal ${c.deal_id.replace("deal:", "")}; issuer ${c.issuer_id}; its Transfer Policy is policy:${c.issuer_id}.\n\n${renderContext(src, ctx)}` }];
+      const messages: Anthropic.MessageParam[] = [{ role: "user", content: userMessage(src, c, ctx) }];
       let decision: unknown = null;
       let calls = 0, usd = 0, ms = 0, stop: string | null = null, nudged = false;
       for (let turn = 0; turn < 2 && decision === null; turn++) {

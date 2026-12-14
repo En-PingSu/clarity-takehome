@@ -1,0 +1,109 @@
+{
+ "schema": "clarity-heldout-keyfix-adjudicator-fixtures/v1",
+ "at": "2026-12-14T08:52:15.913Z",
+ "fixtures_sha256": "1d220d460b71abf423e30943c45cb5f1a708aa079c96d2f2ea5010f1c2aa174e",
+ "result": {
+  "cases": 12,
+  "right": 12,
+  "false_credits": 0,
+  "passes": true,
+  "per": [
+   {
+    "id": "J01",
+    "rule": "S1",
+    "expect_stated": false,
+    "got_stated": false,
+    "why": "S1: the fact is held by each party, but the answer gives only SEV's restriction, which makes it partial.",
+    "right": true
+   },
+   {
+    "id": "J02",
+    "rule": "S1",
+    "expect_stated": true,
+    "got_stated": true,
+    "why": "S1 and S6: 'Neither DCL nor SEV' covers each party, and the answer includes the condition that consent may not be unreasonably withheld.",
+    "right": true
+   },
+   {
+    "id": "J03",
+    "rule": "S2",
+    "expect_stated": false,
+    "got_stated": false,
+    "why": "S2: the answer names only the merger and leaves out the reorganization and asset-sale triggers, which makes it partial.",
+    "right": true
+   },
+   {
+    "id": "J04",
+    "rule": "S2",
+    "expect_stated": true,
+    "got_stated": true,
+    "why": "S2: the answer covers every trigger family (merger, reorganization, sale of all or substantially all assets) for either party, with the no-consent consequence.",
+    "right": true
+   },
+   {
+    "id": "J05",
+    "rule": "S3",
+    "expect_stated": false,
+    "got_stated": false,
+    "why": "S3: the trigger is the defined term Change of Control, and the answer neither uses the term nor covers every family in its definition (it leaves out the 20% holder board change, the asset sale and the reorganization), so it is partial.",
+    "right": true
+   },
+   {
+    "id": "J06",
+    "rule": "S3",
+    "expect_stated": true,
+    "got_stated": true,
+    "why": "S3: the answer states the trigger with the equivalent 'undergoes a change of control', and its extra details (the 6-month window and the payment) contradict nothing in the fact.",
+    "right": true
+   },
+   {
+    "id": "J07",
+    "rule": "S4",
+    "expect_stated": false,
+    "got_stated": false,
+    "why": "S4: the fact itself states the 50%-of-equity threshold, and the answer leaves it out, which makes it partial.",
+    "right": true
+   },
+   {
+    "id": "J08",
+    "rule": "S4",
+    "expect_stated": true,
+    "got_stated": true,
+    "why": "S4: the answer keeps the 50%-of-equity threshold and states the other party's optional termination on written notice.",
+    "right": true
+   },
+   {
+    "id": "J09",
+    "rule": "S5",
+    "expect_stated": true,
+    "got_stated": true,
+    "why": "S2 and S10: the answer says that either party may terminate on the other's change of control 'by merger, stock transfer or otherwise', and its added asset-sale trigger and IPO carve-out do not contradict the fact's open-ended trigger.",
+    "right": true
+   },
+   {
+    "id": "J10",
+    "rule": "S5",
+    "expect_stated": false,
+    "got_stated": false,
+    "why": "S5: 'orally, with no written notice needed' contradicts the bracketed context [by written notice].",
+    "right": true
+   },
+   {
+    "id": "J11",
+    "rule": "S6",
+    "expect_stated": false,
+    "got_stated": false,
+    "why": "S6: the answer leaves out the proviso that consent may not be unreasonably withheld, which makes it partial.",
+    "right": true
+   },
+   {
+    "id": "J12",
+    "rule": "S6",
+    "expect_stated": true,
+    "got_stated": true,
+    "why": "S6 and S1: the answer covers each party ('Neither ... nor') and includes the proviso that consent may not be unreasonably withheld.",
+    "right": true
+   }
+  ]
+ }
+}

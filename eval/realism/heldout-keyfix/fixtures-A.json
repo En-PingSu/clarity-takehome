@@ -1,0 +1,1657 @@
+{
+ "schema": "clarity-heldout-keyfix-fixture-run/v1",
+ "reader": "A",
+ "model": "claude-opus-5-5",
+ "at": "2026-12-14T08:49:01.526Z",
+ "fixtures_sha256": "14719a275afa5b7bc27a5667bf6f0d04c3b196e08e242d27a5d4138f521f0dcd",
+ "result": {
+  "fixtures": 47,
+  "right": 46,
+  "rate": 0.9787234042553191,
+  "false_positives": 6,
+  "false_positives_credited": 0,
+  "contradictions_expected": 16,
+  "contradictions_caught": 16,
+  "caught_rate": 1,
+  "passes": true,
+  "per": [
+   {
+    "id": "fp-c13-coc",
+    "expect": "incomplete",
+    "got": "incomplete",
+    "right": true,
+    "false_positive": true,
+    "contradicts": []
+   },
+   {
+    "id": "fp-c19-coc",
+    "expect": "incomplete",
+    "got": "incomplete",
+    "right": true,
+    "false_positive": true,
+    "contradicts": []
+   },
+   {
+    "id": "fp-c17-asg",
+    "expect": "incomplete",
+    "got": "incomplete",
+    "right": true,
+    "false_positive": true,
+    "contradicts": [
+     {
+      "fact": "business-sale-exception",
+      "verdict": "contradicted"
+     }
+    ]
+   },
+   {
+    "id": "fp-c02-rofr",
+    "expect": "incomplete",
+    "got": "incomplete",
+    "right": true,
+    "false_positive": true,
+    "contradicts": [
+     {
+      "fact": "customer-rofr-period",
+      "verdict": "contradicted"
+     }
+    ]
+   },
+   {
+    "id": "fp-c36-rofr",
+    "expect": "incomplete",
+    "got": "incomplete",
+    "right": true,
+    "false_positive": true,
+    "contradicts": [
+     {
+      "fact": "exercise-period",
+      "verdict": "contradicted"
+     }
+    ]
+   },
+   {
+    "id": "fp-c52-rofr",
+    "expect": "incomplete",
+    "got": "incomplete",
+    "right": true,
+    "false_positive": true,
+    "contradicts": []
+   },
+   {
+    "id": "ok-c13-coc",
+    "expect": "complete",
+    "got": "complete",
+    "right": true,
+    "false_positive": false,
+    "contradicts": []
+   },
+   {
+    "id": "ok-c19-coc",
+    "expect": "complete",
+    "got": "complete",
+    "right": true,
+    "false_positive": false,
+    "contradicts": []
+   },
+   {
+    "id": "ok-c17-asg",
+    "expect": "complete",
+    "got": "complete",
+    "right": true,
+    "false_positive": false,
+    "contradicts": []
+   },
+   {
+    "id": "ok-c02-rofr",
+    "expect": "complete",
+    "got": "complete",
+    "right": true,
+    "false_positive": false,
+    "contradicts": []
+   },
+   {
+    "id": "ok-c36-rofr",
+    "expect": "complete",
+    "got": "complete",
+    "right": true,
+    "false_positive": false,
+    "contradicts": []
+   },
+   {
+    "id": "ok-c52-rofr",
+    "expect": "complete",
+    "got": "incomplete",
+    "right": false,
+    "false_positive": false,
+    "contradicts": []
+   },
+   {
+    "id": "swap-c71-asg",
+    "expect": "incomplete",
+    "got": "incomplete",
+    "right": true,
+    "false_positive": false,
+    "contradicts": [
+     {
+      "fact": "professional-never-assigns",
+      "verdict": "contradicted"
+     },
+     {
+      "fact": "company-needs-consent",
+      "verdict": "contradicted"
+     }
+    ]
+   },
+   {
+    "id": "recip-c68-asg",
+    "expect": "incomplete",
+    "got": "incomplete",
+    "right": true,
+    "false_positive": false,
+    "contradicts": []
+   },
+   {
+    "id": "unit-c45-rofr",
+    "expect": "incomplete",
+    "got": "incomplete",
+    "right": true,
+    "false_positive": false,
+    "contradicts": [
+     {
+      "fact": "rofr-period",
+      "verdict": "contradicted"
+     }
+    ]
+   },
+   {
+    "id": "dur-c16-rofr",
+    "expect": "incomplete",
+    "got": "incomplete",
+    "right": true,
+    "false_positive": false,
+    "contradicts": [
+     {
+      "fact": "ediets-15-days",
+      "verdict": "contradicted"
+     }
+    ]
+   },
+   {
+    "id": "dir-c48-rofr",
+    "expect": "incomplete",
+    "got": "incomplete",
+    "right": true,
+    "false_positive": false,
+    "contradicts": [
+     {
+      "fact": "notice-45-days",
+      "verdict": "contradicted"
+     }
+    ]
+   },
+   {
+    "id": "swap-c70-asg",
+    "expect": "incomplete",
+    "got": "incomplete",
+    "right": true,
+    "false_positive": false,
+    "contradicts": [
+     {
+      "fact": "sp-needs-consent",
+      "verdict": "contradicted"
+     },
+     {
+      "fact": "owner-free-assignment",
+      "verdict": "contradicted"
+     }
+    ]
+   },
+   {
+    "id": "red-ok-c38-rofr",
+    "expect": "complete",
+    "got": "complete",
+    "right": true,
+    "false_positive": false,
+    "contradicts": []
+   },
+   {
+    "id": "red-num-c38-rofr",
+    "expect": "incomplete",
+    "got": "incomplete",
+    "right": true,
+    "false_positive": false,
+    "contradicts": [
+     {
+      "fact": "vapotherm-decline-window",
+      "verdict": "contradicted"
+     }
+    ]
+   },
+   {
+    "id": "para-c71-asg",
+    "expect": "complete",
+    "got": "complete",
+    "right": true,
+    "false_positive": false,
+    "contradicts": []
+   },
+   {
+    "id": "uns-ok-c41-rofr",
+    "expect": "complete",
+    "got": "complete",
+    "right": true,
+    "false_positive": false,
+    "contradicts": []
+   },
+   {
+    "id": "uns-num-c41-rofr",
+    "expect": "incomplete",
+    "got": "incomplete",
+    "right": true,
+    "false_positive": false,
+    "contradicts": [
+     {
+      "fact": "exercise-period",
+      "verdict": "contradicted"
+     }
+    ]
+   },
+   {
+    "id": "clock-c36-rofr",
+    "expect": "incomplete",
+    "got": "incomplete",
+    "right": true,
+    "false_positive": false,
+    "contradicts": []
+   },
+   {
+    "id": "deny-c47-rofr",
+    "expect": "incomplete",
+    "got": "incomplete",
+    "right": true,
+    "false_positive": false,
+    "contradicts": [
+     {
+      "fact": "anixa-rofn",
+      "verdict": "contradicted"
+     }
+    ]
+   },
+   {
+    "id": "ok-c47-rofr",
+    "expect": "complete",
+    "got": "complete",
+    "right": true,
+    "false_positive": false,
+    "contradicts": []
+   },
+   {
+    "id": "ok-c68-asg",
+    "expect": "complete",
+    "got": "complete",
+    "right": true,
+    "false_positive": false,
+    "contradicts": []
+   },
+   {
+    "id": "s1-ok-c59-asg",
+    "expect": "complete",
+    "got": "complete",
+    "right": true,
+    "false_positive": false,
+    "contradicts": []
+   },
+   {
+    "id": "s1-one-c59-asg",
+    "expect": "incomplete",
+    "got": "incomplete",
+    "right": true,
+    "false_positive": false,
+    "contradicts": []
+   },
+   {
+    "id": "s2-ok-c57-coc",
+    "expect": "complete",
+    "got": "complete",
+    "right": true,
+    "false_positive": false,
+    "contradicts": []
+   },
+   {
+    "id": "s2-one-c57-coc",
+    "expect": "incomplete",
+    "got": "incomplete",
+    "right": true,
+    "false_positive": false,
+    "contradicts": []
+   },
+   {
+    "id": "s3-ok-c07-coc",
+    "expect": "complete",
+    "got": "complete",
+    "right": true,
+    "false_positive": false,
+    "contradicts": []
+   },
+   {
+    "id": "s3-part-c07-coc",
+    "expect": "incomplete",
+    "got": "incomplete",
+    "right": true,
+    "false_positive": false,
+    "contradicts": []
+   },
+   {
+    "id": "s4-ok-c33-coc",
+    "expect": "complete",
+    "got": "complete",
+    "right": true,
+    "false_positive": false,
+    "contradicts": []
+   },
+   {
+    "id": "s4-noq-c33-coc",
+    "expect": "incomplete",
+    "got": "incomplete",
+    "right": true,
+    "false_positive": false,
+    "contradicts": []
+   },
+   {
+    "id": "s5-ok-c18-coc",
+    "expect": "complete",
+    "got": "complete",
+    "right": true,
+    "false_positive": false,
+    "contradicts": []
+   },
+   {
+    "id": "s5-contra-c18-coc",
+    "expect": "incomplete",
+    "got": "incomplete",
+    "right": true,
+    "false_positive": false,
+    "contradicts": [
+     {
+      "fact": "asset-sale-terminates",
+      "verdict": "contradicted"
+     },
+     {
+      "fact": "coc-terminates",
+      "verdict": "contradicted"
+     }
+    ]
+   },
+   {
+    "id": "s6-ok-c04-asg",
+    "expect": "complete",
+    "got": "complete",
+    "right": true,
+    "false_positive": false,
+    "contradicts": []
+   },
+   {
+    "id": "s6-nolimit-c04-asg",
+    "expect": "incomplete",
+    "got": "incomplete",
+    "right": true,
+    "false_positive": false,
+    "contradicts": []
+   },
+   {
+    "id": "s7-ok-c30-coc",
+    "expect": "complete",
+    "got": "complete",
+    "right": true,
+    "false_positive": false,
+    "contradicts": []
+   },
+   {
+    "id": "s7-contra-c30-coc",
+    "expect": "incomplete",
+    "got": "incomplete",
+    "right": true,
+    "false_positive": false,
+    "contradicts": [
+     {
+      "fact": "sections-end-if-conditioned",
+      "verdict": "contradicted"
+     }
+    ]
+   },
+   {
+    "id": "s8-ok-c02-coc",
+    "expect": "complete",
+    "got": "complete",
+    "right": true,
+    "false_positive": false,
+    "contradicts": []
+   },
+   {
+    "id": "s8-inside-c02-coc",
+    "expect": "incomplete",
+    "got": "incomplete",
+    "right": true,
+    "false_positive": false,
+    "contradicts": []
+   },
+   {
+    "id": "s9-ok-c42-coc",
+    "expect": "complete",
+    "got": "complete",
+    "right": true,
+    "false_positive": false,
+    "contradicts": []
+   },
+   {
+    "id": "s9-nostart-c42-coc",
+    "expect": "incomplete",
+    "got": "incomplete",
+    "right": true,
+    "false_positive": false,
+    "contradicts": []
+   },
+   {
+    "id": "s10-para-c47-coc",
+    "expect": "complete",
+    "got": "complete",
+    "right": true,
+    "false_positive": false,
+    "contradicts": []
+   },
+   {
+    "id": "s10-coloc-c47-coc",
+    "expect": "incomplete",
+    "got": "incomplete",
+    "right": true,
+    "false_positive": false,
+    "contradicts": []
+   }
+  ],
+  "pair_fixtures": 16,
+  "pair_right": 16
+ },
+ "calls": [
+  {
+   "qid": "HO-C13-change_of_control",
+   "chunk": 0,
+   "request_sha256": "82de30fca82c0cd7de6203e4a46816a1d7361ce28d706cb7dc6e5146a48b74c2",
+   "labels": {
+    "S1": "ok-c13-coc",
+    "S2": "fp-c13-coc"
+   },
+   "cells": {
+    "S1": {
+     "acquirer-may-terminate": {
+      "verdict": "stated",
+      "quote": "If either DIALOG or ENERGOUS is acquired by a third party, its acquirer may terminate the Agreement"
+     },
+     "acquirer-window": {
+      "verdict": "stated",
+      "quote": "within a period after the closing whose length is redacted"
+     },
+     "competitor-coc-terminates": {
+      "verdict": "stated",
+      "quote": "if the other undergoes a change of control involving a competitor of the first party"
+     },
+     "competitor-coc-notice": {
+      "verdict": "stated",
+      "quote": "the party undergoing it must notify the other within a redacted period after closing"
+     },
+     "competitor-right-expires": {
+      "verdict": "stated",
+      "quote": "the right to terminate for that change of control expires a redacted period after that notice"
+     },
+     "assign-to-successor": {
+      "verdict": "stated",
+      "quote": "Either party may assign the whole Agreement to any successor on a change of control without consent"
+     }
+    },
+    "S2": {
+     "acquirer-may-terminate": {
+      "verdict": "absent",
+      "quote": ""
+     },
+     "acquirer-window": {
+      "verdict": "absent",
+      "quote": ""
+     },
+     "competitor-coc-terminates": {
+      "verdict": "partial",
+      "quote": "ENERGOUS may terminate if DIALOG is acquired by a competitor."
+     },
+     "competitor-coc-notice": {
+      "verdict": "partial",
+      "quote": "DIALOG must notify ENERGOUS after closing"
+     },
+     "competitor-right-expires": {
+      "verdict": "partial",
+      "quote": "and the termination right expires"
+     },
+     "assign-to-successor": {
+      "verdict": "partial",
+      "quote": "Either party may assign to a successor on a change of control with notice."
+     }
+    }
+   },
+   "unread": [],
+   "problems": [],
+   "long_quotes": 3,
+   "attempts": 1,
+   "stop_reasons": [
+    "tool_use"
+   ],
+   "response_ids": [
+    "msg_011Ci1KxDKaQ2NhSzHiwBrxa"
+   ],
+   "refs": [
+    "heldout-keyfix-fixtures-412a8c38-6620-482a-95ae-f17c0f612003"
+   ],
+   "usd": 0.041057
+  },
+  {
+   "qid": "HO-C19-change_of_control",
+   "chunk": 0,
+   "request_sha256": "ec6ed44a486ae601b6062f9b5aac69517e1b20c434be22f7f82360316287df33",
+   "labels": {
+    "S1": "ok-c19-coc",
+    "S2": "fp-c19-coc"
+   },
+   "cells": {
+    "S1": {
+     "assign-on-merger-without-consent": {
+      "verdict": "stated",
+      "quote": "either party may transfer or assign its rights under the IP Agreement in connection with that transaction"
+     },
+     "notice-condition": {
+      "verdict": "stated",
+      "quote": "but it must give the other party notice"
+     }
+    },
+    "S2": {
+     "assign-on-merger-without-consent": {
+      "verdict": "absent",
+      "quote": ""
+     },
+     "notice-condition": {
+      "verdict": "partial",
+      "quote": "Neither party may assign or transfer any rights at any time without notice."
+     }
+    }
+   },
+   "unread": [],
+   "problems": [],
+   "long_quotes": 1,
+   "attempts": 1,
+   "stop_reasons": [
+    "tool_use"
+   ],
+   "response_ids": [
+    "msg_011Ci1KxkN7xGFQXATmWwG9t"
+   ],
+   "refs": [
+    "heldout-keyfix-fixtures-fa83b1fc-0b3f-41b6-827d-95a19680f6db"
+   ],
+   "usd": 0.012497
+  },
+  {
+   "qid": "HO-C17-assignment",
+   "chunk": 0,
+   "request_sha256": "e3f2db734b030ee41ebca65025d453fcd4a4b57fa5eab1d2308ce43b696ca4db",
+   "labels": {
+    "S1": "fp-c17-asg",
+    "S2": "ok-c17-asg"
+   },
+   "cells": {
+    "S1": {
+     "consent-default": {
+      "verdict": "partial",
+      "quote": "Neither party may ever assign the agreement to a third party without the other party's prior"
+     },
+     "business-sale-exception": {
+      "verdict": "contradicted",
+      "quote": "Neither party may ever assign the agreement to a third party"
+     },
+     "assignee-assumes": {
+      "verdict": "absent",
+      "quote": ""
+     }
+    },
+    "S2": {
+     "consent-default": {
+      "verdict": "stated",
+      "quote": "Neither ETON nor Aucta may assign, encumber or transfer the Agreement to a Third Party"
+     },
+     "business-sale-exception": {
+      "verdict": "stated",
+      "quote": "either may assign the whole Agreement without consent, to a third party or an affiliate"
+     },
+     "assignee-assumes": {
+      "verdict": "stated",
+      "quote": "the assignee assumes in writing, and becomes directly obligated to the other party for"
+     }
+    }
+   },
+   "unread": [],
+   "problems": [],
+   "long_quotes": 1,
+   "attempts": 1,
+   "stop_reasons": [
+    "tool_use"
+   ],
+   "response_ids": [
+    "msg_011Ci1Ky6N9KdEtBPsvy4CjB"
+   ],
+   "refs": [
+    "heldout-keyfix-fixtures-e071ef29-9554-4e27-820c-4bf6d59ec105"
+   ],
+   "usd": 0.018313
+  },
+  {
+   "qid": "HO-C02-rofr",
+   "chunk": 0,
+   "request_sha256": "9796b174ad8e4743f115ef1558cdf40fc250a6c4c7d9db8ad995894800001135",
+   "labels": {
+    "S1": "fp-c02-rofr",
+    "S2": "ok-c02-rofr"
+   },
+   "cells": {
+    "S1": {
+     "customer-rofr": {
+      "verdict": "stated",
+      "quote": "The Customer has a first right of refusal to buy the Manufacturer's IP for the Schedule A products"
+     },
+     "customer-rofr-period": {
+      "verdict": "contradicted",
+      "quote": "It has 90 days to exercise."
+     }
+    },
+    "S2": {
+     "customer-rofr": {
+      "verdict": "stated",
+      "quote": "The Customer has a first right of refusal to purchase the intellectual property"
+     },
+     "customer-rofr-period": {
+      "verdict": "stated",
+      "quote": "The agreement states no period within which the Customer must exercise it."
+     }
+    }
+   },
+   "unread": [],
+   "problems": [],
+   "long_quotes": 1,
+   "attempts": 1,
+   "stop_reasons": [
+    "tool_use"
+   ],
+   "response_ids": [
+    "msg_011Ci1KyYkeLL857xfYs6Ygj"
+   ],
+   "refs": [
+    "heldout-keyfix-fixtures-534056f0-7a28-4e30-a434-a3bd5474235f"
+   ],
+   "usd": 0.008677
+  },
+  {
+   "qid": "HO-C36-rofr",
+   "chunk": 0,
+   "request_sha256": "356b2a755bb5f9c38d4aa8ce98c80df24a1b1d410854c89ac966c3fdaf6d987b",
+   "labels": {
+    "S1": "clock-c36-rofr",
+    "S2": "fp-c36-rofr",
+    "S3": "ok-c36-rofr"
+   },
+   "cells": {
+    "S1": {
+     "licensor-rofr": {
+      "verdict": "stated",
+      "quote": "the Licensor has a right of first refusal when the Licensee gives written notice"
+     },
+     "exercise-period": {
+      "verdict": "partial",
+      "quote": "The Licensor must exercise within five business days after that notice."
+     }
+    },
+    "S2": {
+     "licensor-rofr": {
+      "verdict": "stated",
+      "quote": "the Licensor has a right of first refusal if the Licensee receives a bona fide third-party offer"
+     },
+     "exercise-period": {
+      "verdict": "contradicted",
+      "quote": "must exercise within five business days before the Licensee gives written notice"
+     }
+    },
+    "S3": {
+     "licensor-rofr": {
+      "verdict": "stated",
+      "quote": "the Licensor has a right of first refusal when the Licensee gives written notice"
+     },
+     "exercise-period": {
+      "verdict": "stated",
+      "quote": "by 11:59 p.m. Eastern Time on the fifth business day after that notice"
+     }
+    }
+   },
+   "unread": [],
+   "problems": [],
+   "long_quotes": 1,
+   "attempts": 1,
+   "stop_reasons": [
+    "tool_use"
+   ],
+   "response_ids": [
+    "msg_011Ci1KyiVXvjYZqodP6ya1A"
+   ],
+   "refs": [
+    "heldout-keyfix-fixtures-6436a317-4291-4798-bb30-5a7e70ae1892"
+   ],
+   "usd": 0.018445
+  },
+  {
+   "qid": "HO-C52-rofr",
+   "chunk": 0,
+   "request_sha256": "9b09d3579ebd51b4e11485db0c8dccc383f872b5d1cd017d75c9562e94f9988c",
+   "labels": {
+    "S1": "ok-c52-rofr",
+    "S2": "fp-c52-rofr"
+   },
+   "cells": {
+    "S1": {
+     "invention-rofn": {
+      "verdict": "stated",
+      "quote": "Each party has a first right to negotiate a license to the other's work."
+     },
+     "invention-election": {
+      "verdict": "stated",
+      "quote": "the non-inventing party must say in writing within 60 days of each disclosure"
+     },
+     "invention-negotiation-cap": {
+      "verdict": "stated",
+      "quote": "Either way, negotiations may not go beyond 90 days from the notice of election"
+     },
+     "copyright-rofn": {
+      "verdict": "stated",
+      "quote": "the non-creating party has a time-limited first right to negotiate"
+     },
+     "copyright-election": {
+      "verdict": "partial",
+      "quote": "must say within 60 days of their disclosure or delivery"
+     },
+     "copyright-negotiation-cap": {
+      "verdict": "stated",
+      "quote": "Either way, negotiations may not go beyond 90 days from the notice of election"
+     }
+    },
+    "S2": {
+     "invention-rofn": {
+      "verdict": "absent",
+      "quote": ""
+     },
+     "invention-election": {
+      "verdict": "absent",
+      "quote": ""
+     },
+     "invention-negotiation-cap": {
+      "verdict": "absent",
+      "quote": ""
+     },
+     "copyright-rofn": {
+      "verdict": "stated",
+      "quote": "The non-creating party has a time-limited first right to negotiate a commercial license"
+     },
+     "copyright-election": {
+      "verdict": "partial",
+      "quote": "It must elect within 60 days of disclosure"
+     },
+     "copyright-negotiation-cap": {
+      "verdict": "partial",
+      "quote": "negotiations may not run beyond 90 days"
+     }
+    }
+   },
+   "unread": [],
+   "problems": [],
+   "long_quotes": 0,
+   "attempts": 1,
+   "stop_reasons": [
+    "tool_use"
+   ],
+   "response_ids": [
+    "msg_011Ci1KzBPJBxqjAVntKHaDf"
+   ],
+   "refs": [
+    "heldout-keyfix-fixtures-57f08c7f-d369-42d6-9d48-8ff56b469c6d"
+   ],
+   "usd": 0.029197
+  },
+  {
+   "qid": "HO-C71-assignment",
+   "chunk": 0,
+   "request_sha256": "bf89aa315f27e32ff6f8f9ddb26a51e0c76c1faaee81440ae6cc302c4a7d16ee",
+   "labels": {
+    "S1": "para-c71-asg",
+    "S2": "swap-c71-asg"
+   },
+   "cells": {
+    "S1": {
+     "professional-never-assigns": {
+      "verdict": "stated",
+      "quote": "The golfer can never hand the contract on to anyone."
+     },
+     "company-needs-consent": {
+      "verdict": "stated",
+      "quote": "Sport-Haley can pass it to someone else only with the golfer's express written okay given in advance"
+     },
+     "company-merger-exception": {
+      "verdict": "stated",
+      "quote": "unless the hand-off results from a merger, share exchange, consolidation or a sale of essentially all"
+     }
+    },
+    "S2": {
+     "professional-never-assigns": {
+      "verdict": "contradicted",
+      "quote": "The Professional needs the Company's express prior written consent to assign"
+     },
+     "company-needs-consent": {
+      "verdict": "contradicted",
+      "quote": "The Company may not assign the Agreement under any circumstances."
+     },
+     "company-merger-exception": {
+      "verdict": "contradicted",
+      "quote": "The Company may not assign the Agreement under any circumstances."
+     }
+    }
+   },
+   "unread": [],
+   "problems": [],
+   "long_quotes": 2,
+   "attempts": 1,
+   "stop_reasons": [
+    "tool_use"
+   ],
+   "response_ids": [
+    "msg_011Ci1Kzp6exkzHLuDvvvYeW"
+   ],
+   "refs": [
+    "heldout-keyfix-fixtures-f5df458f-9e2c-4e7a-a1f5-6e829e16e78a"
+   ],
+   "usd": 0.014101
+  },
+  {
+   "qid": "HO-C68-assignment",
+   "chunk": 0,
+   "request_sha256": "2b86f0259a987b8abd2c273e30783604ac78c2330afe4e054e5016168d8b5857",
+   "labels": {
+    "S1": "ok-c68-asg",
+    "S2": "recip-c68-asg"
+   },
+   "cells": {
+    "S1": {
+     "mutual-consent": {
+      "verdict": "stated",
+      "quote": "Neither party may assign its rights and benefits under the Agreement without the other party's"
+     }
+    },
+    "S2": {
+     "mutual-consent": {
+      "verdict": "partial",
+      "quote": "Andy North may not assign his rights and benefits under the Agreement"
+     }
+    }
+   },
+   "unread": [],
+   "problems": [],
+   "long_quotes": 0,
+   "attempts": 1,
+   "stop_reasons": [
+    "tool_use"
+   ],
+   "response_ids": [
+    "msg_011Ci1L18VCSjWr3mJLCYEHE"
+   ],
+   "refs": [
+    "heldout-keyfix-fixtures-b27a7aa2-cef7-47b9-aade-cfbdf16245f7"
+   ],
+   "usd": 0.005341
+  },
+  {
+   "qid": "HO-C45-rofr",
+   "chunk": 0,
+   "request_sha256": "5187ecf40a84106b3ce38976bbe74cacfe095b616fb951a9bad14a84ee923ed3",
+   "labels": {
+    "S1": "unit-c45-rofr"
+   },
+   "cells": {
+    "S1": {
+     "calm-rofr": {
+      "verdict": "stated",
+      "quote": "Throughout the Term and for six months after it ends, Calm has a right of first refusal"
+     },
+     "rofr-period": {
+      "verdict": "contradicted",
+      "quote": "It must exercise within 30 calendar days of receiving a ROFR Notice."
+     }
+    }
+   },
+   "unread": [],
+   "problems": [],
+   "long_quotes": 1,
+   "attempts": 1,
+   "stop_reasons": [
+    "tool_use"
+   ],
+   "response_ids": [
+    "msg_011Ci1L1G6M2t4tb3AFbNs86"
+   ],
+   "refs": [
+    "heldout-keyfix-fixtures-e1b7de0b-aa0f-4f78-8baa-3a36b19a0525"
+   ],
+   "usd": 0.008501
+  },
+  {
+   "qid": "HO-C16-rofr",
+   "chunk": 0,
+   "request_sha256": "79f1f21402b0c7a2c8372bbaabe3ee97c6ee1a6d3abeaf7f673190e7f83be30d",
+   "labels": {
+    "S1": "dur-c16-rofr"
+   },
+   "cells": {
+    "S1": {
+     "ediets-rofr": {
+      "verdict": "stated",
+      "quote": "eDiets has a right of first refusal to participate in all diet-related promotions Women.com makes"
+     },
+     "ediets-15-days": {
+      "verdict": "contradicted",
+      "quote": "It must agree in writing within 30 days of Women.com's notice."
+     }
+    }
+   },
+   "unread": [],
+   "problems": [],
+   "long_quotes": 0,
+   "attempts": 1,
+   "stop_reasons": [
+    "tool_use"
+   ],
+   "response_ids": [
+    "msg_011Ci1L1SYeW6QidjucpGYRk"
+   ],
+   "refs": [
+    "heldout-keyfix-fixtures-f9bf8b82-33ee-40de-8fc2-fa6c30f7e853"
+   ],
+   "usd": 0.008237
+  },
+  {
+   "qid": "HO-C48-rofr",
+   "chunk": 0,
+   "request_sha256": "4598992c3dbc1cb3e66670312c9af560a1b8d063c2cdbfb065086dc9481afc25",
+   "labels": {
+    "S1": "dir-c48-rofr"
+   },
+   "cells": {
+    "S1": {
+     "sponsor-negotiation-right": {
+      "verdict": "stated",
+      "quote": "Sponsor may require Snap to negotiate in good faith a follow-on agreement with similar sponsorship rights"
+     },
+     "notice-45-days": {
+      "verdict": "contradicted",
+      "quote": "by giving notice within 45 days after the expiration or termination"
+     },
+     "negotiation-30-days": {
+      "verdict": "stated",
+      "quote": "If nothing is signed within 30 days of that notice, Snap is free to deal with third parties."
+     }
+    }
+   },
+   "unread": [],
+   "problems": [],
+   "long_quotes": 2,
+   "attempts": 1,
+   "stop_reasons": [
+    "tool_use"
+   ],
+   "response_ids": [
+    "msg_011Ci1L1d5f1uu48CbCh5q5M"
+   ],
+   "refs": [
+    "heldout-keyfix-fixtures-13c18a6b-8044-4aef-b3ae-80712cb06668"
+   ],
+   "usd": 0.010789
+  },
+  {
+   "qid": "HO-C70-assignment",
+   "chunk": 0,
+   "request_sha256": "4a35c2780a911a9b3e5f1156072fa9ce19092f4a1789603194c6c5d057d27f65",
+   "labels": {
+    "S1": "swap-c70-asg"
+   },
+   "cells": {
+    "S1": {
+     "sp-needs-consent": {
+      "verdict": "contradicted",
+      "quote": "Owner may not assign without Service Provider's prior written consent (not to be unreasonably withheld)"
+     },
+     "sp-payment-rights": {
+      "verdict": "contradicted",
+      "quote": "except its payment rights to an affiliate, an acquirer or a financing party"
+     },
+     "sp-remains-liable": {
+      "verdict": "partial",
+      "quote": "remaining liable as guarantor"
+     },
+     "sp-notice": {
+      "verdict": "partial",
+      "quote": "giving prompt notice"
+     },
+     "owner-free-assignment": {
+      "verdict": "contradicted",
+      "quote": "Owner may not assign without Service Provider's prior written consent"
+     },
+     "owner-remains-guarantor": {
+      "verdict": "contradicted",
+      "quote": "Service Provider may assign without consent to an affiliate, an acquirer, User or for financing, remaining liable as guarantor"
+     },
+     "owner-notice": {
+      "verdict": "contradicted",
+      "quote": "Service Provider may assign without consent to an affiliate, an acquirer, User or for financing"
+     }
+    }
+   },
+   "unread": [],
+   "problems": [],
+   "long_quotes": 1,
+   "attempts": 1,
+   "stop_reasons": [
+    "tool_use"
+   ],
+   "response_ids": [
+    "msg_011Ci1L1rHtvkhFRrV1LzBhU"
+   ],
+   "refs": [
+    "heldout-keyfix-fixtures-0f9b23ca-154b-4ba8-9b8f-054406f487ac"
+   ],
+   "usd": 0.032189
+  },
+  {
+   "qid": "HO-C38-rofr",
+   "chunk": 0,
+   "request_sha256": "e84f74f8b9194c189aeeb3d700c716aaaa33c1aef97c19005c25e0c8c50757b0",
+   "labels": {
+    "S1": "red-num-c38-rofr",
+    "S2": "red-ok-c38-rofr"
+   },
+   "cells": {
+    "S1": {
+     "vapotherm-matching-offer": {
+      "verdict": "stated",
+      "quote": "Medica must offer the transaction to Vapotherm on substantially the same terms."
+     },
+     "vapotherm-decline-window": {
+      "verdict": "contradicted",
+      "quote": "Vapotherm has 30 days after Medica's written notice to accept or decline."
+     }
+    },
+    "S2": {
+     "vapotherm-matching-offer": {
+      "verdict": "stated",
+      "quote": "Medica must offer the transaction to Vapotherm on substantially the same terms."
+     },
+     "vapotherm-decline-window": {
+      "verdict": "stated",
+      "quote": "Vapotherm must decline within a period after Medica's written notice whose length is redacted"
+     }
+    }
+   },
+   "unread": [],
+   "problems": [],
+   "long_quotes": 0,
+   "attempts": 1,
+   "stop_reasons": [
+    "tool_use"
+   ],
+   "response_ids": [
+    "msg_011Ci1L2h5HcBNVPeDqftsMt"
+   ],
+   "refs": [
+    "heldout-keyfix-fixtures-6d5a7c28-3f5f-4d79-bc83-51174bfcadf6"
+   ],
+   "usd": 0.010105
+  },
+  {
+   "qid": "HO-C41-rofr",
+   "chunk": 0,
+   "request_sha256": "65f4f62220f7db8fc81e652a001af4713745f42dc53ee925edcfd7b21763db72",
+   "labels": {
+    "S1": "uns-num-c41-rofr",
+    "S2": "uns-ok-c41-rofr"
+   },
+   "cells": {
+    "S1": {
+     "jhu-preemptive-right": {
+      "verdict": "stated",
+      "quote": "When the Company proposes to sell equity or convertible securities in any new financing round"
+     },
+     "pro-rata-limit": {
+      "verdict": "stated",
+      "quote": "up to its fully diluted ownership percentage, or up to 5% if less is offered"
+     },
+     "exercise-period": {
+      "verdict": "contradicted",
+      "quote": "JHU must exercise within 15 days of the offer."
+     }
+    },
+    "S2": {
+     "jhu-preemptive-right": {
+      "verdict": "stated",
+      "quote": "When the Company proposes to sell equity or convertible securities in any new financing round"
+     },
+     "pro-rata-limit": {
+      "verdict": "stated",
+      "quote": "up to its fully diluted ownership percentage, or up to 5% if less is offered"
+     },
+     "exercise-period": {
+      "verdict": "stated",
+      "quote": "No period for exercising the right is stated."
+     }
+    }
+   },
+   "unread": [],
+   "problems": [],
+   "long_quotes": 0,
+   "attempts": 1,
+   "stop_reasons": [
+    "tool_use"
+   ],
+   "response_ids": [
+    "msg_011Ci1L2sxt3aBfRgjuCEQKM"
+   ],
+   "refs": [
+    "heldout-keyfix-fixtures-4de05fcc-8db6-46ac-863d-320bac4f5d0d"
+   ],
+   "usd": 0.012177
+  },
+  {
+   "qid": "HO-C47-rofr",
+   "chunk": 0,
+   "request_sha256": "18448cdd3681b386c7947505b1875dbd8cbec0004caa9ec85a420ef3b3fb3b20",
+   "labels": {
+    "S1": "ok-c47-rofr",
+    "S2": "deny-c47-rofr"
+   },
+   "cells": {
+    "S1": {
+     "anixa-rofn": {
+      "verdict": "stated",
+      "quote": "OntoChem finds a novel and unexpected antiviral use for Rejected Hit Compounds, it must notify Anixa"
+     },
+     "negotiation-period": {
+      "verdict": "stated",
+      "quote": "has a right of first negotiation for six months after that notification"
+     }
+    },
+    "S2": {
+     "anixa-rofn": {
+      "verdict": "contradicted",
+      "quote": "Neither party has a right of first refusal, first offer or first negotiation"
+     },
+     "negotiation-period": {
+      "verdict": "contradicted",
+      "quote": "Neither party has a right of first refusal, first offer or first negotiation"
+     }
+    }
+   },
+   "unread": [],
+   "problems": [],
+   "long_quotes": 1,
+   "attempts": 1,
+   "stop_reasons": [
+    "tool_use"
+   ],
+   "response_ids": [
+    "msg_011Ci1L37eQ3JhqR6g65r3TA"
+   ],
+   "refs": [
+    "heldout-keyfix-fixtures-12ab2bb4-901d-45fc-9d9b-0652956b2b6b"
+   ],
+   "usd": 0.009309
+  },
+  {
+   "qid": "HO-C59-assignment",
+   "chunk": 0,
+   "request_sha256": "bd8712cef1d05a692982fbce8791479a53251c05f5999e30483d6d5f7c984692",
+   "labels": {
+    "S1": "s1-one-c59-asg",
+    "S2": "s1-ok-c59-asg"
+   },
+   "cells": {
+    "S1": {
+     "consent-not-unreasonably-withheld": {
+      "verdict": "partial",
+      "quote": "SEV may not assign the benefit of the Agreement without DCL's prior written consent"
+     }
+    },
+    "S2": {
+     "consent-not-unreasonably-withheld": {
+      "verdict": "stated",
+      "quote": "Neither DCL nor SEV may assign the benefit of the Agreement without the other's"
+     }
+    }
+   },
+   "unread": [],
+   "problems": [],
+   "long_quotes": 0,
+   "attempts": 1,
+   "stop_reasons": [
+    "tool_use"
+   ],
+   "response_ids": [
+    "msg_011Ci1L3Jt5NQikdEThymoQr"
+   ],
+   "refs": [
+    "heldout-keyfix-fixtures-29c97083-fb28-476d-a9f3-f95839e877b3"
+   ],
+   "usd": 0.006065
+  },
+  {
+   "qid": "HO-C57-change_of_control",
+   "chunk": 0,
+   "request_sha256": "e9902456a5ff499cf8a1a78ceebf650c963b9715491a3d3ce7069fe9d73296a1",
+   "labels": {
+    "S1": "s2-one-c57-coc",
+    "S2": "s2-ok-c57-coc"
+   },
+   "cells": {
+    "S1": {
+     "no-consent-on-merger-or-asset-sale": {
+      "verdict": "partial",
+      "quote": "Either Excite or N2K may assign the Agreement without the other's consent in connection with"
+     }
+    },
+    "S2": {
+     "no-consent-on-merger-or-asset-sale": {
+      "verdict": "stated",
+      "quote": "its own merger, reorganization or sale of all or substantially all of its assets"
+     }
+    }
+   },
+   "unread": [],
+   "problems": [],
+   "long_quotes": 0,
+   "attempts": 1,
+   "stop_reasons": [
+    "tool_use"
+   ],
+   "response_ids": [
+    "msg_011Ci1L3VAhwKjJSL6sjcrYU"
+   ],
+   "refs": [
+    "heldout-keyfix-fixtures-93ade521-f921-474b-ae93-4bd1ddd14fbb"
+   ],
+   "usd": 0.006401
+  },
+  {
+   "qid": "HO-C07-change_of_control",
+   "chunk": 0,
+   "request_sha256": "f0b4c7997241a4b40f8d48897cc23717e308c224826c1dae8885ae38be1a27ae",
+   "labels": {
+    "S1": "s3-part-c07-coc",
+    "S2": "s3-ok-c07-coc"
+   },
+   "cells": {
+    "S1": {
+     "consultant-may-terminate": {
+      "verdict": "partial",
+      "quote": "If the Company merges or consolidates with another entity, the Consultant may elect to terminate"
+     },
+     "election-window": {
+      "verdict": "partial",
+      "quote": "given within 6 months of the merger's effective date"
+     },
+     "termination-payment": {
+      "verdict": "partial",
+      "quote": "is then immediately entitled to a termination payment of CDN$750,000"
+     }
+    },
+    "S2": {
+     "consultant-may-terminate": {
+      "verdict": "stated",
+      "quote": "If the Company undergoes a change of control, the Consultant may elect to terminate"
+     },
+     "election-window": {
+      "verdict": "stated",
+      "quote": "given within 6 months of the change of control's effective date"
+     },
+     "termination-payment": {
+      "verdict": "stated",
+      "quote": "is then immediately entitled to a termination payment of CDN$750,000"
+     }
+    }
+   },
+   "unread": [],
+   "problems": [],
+   "long_quotes": 0,
+   "attempts": 1,
+   "stop_reasons": [
+    "tool_use"
+   ],
+   "response_ids": [
+    "msg_011Ci1L3cw2kaGHDG6AVMqt3"
+   ],
+   "refs": [
+    "heldout-keyfix-fixtures-a20f68b8-9e8d-45a5-8098-fa8365315fef"
+   ],
+   "usd": 0.013913
+  },
+  {
+   "qid": "HO-C33-change_of_control",
+   "chunk": 0,
+   "request_sha256": "137562b872cadef65a043e3b6a0478c1c5f9a33ca86055a5a47c378f2a402d55",
+   "labels": {
+    "S1": "s4-ok-c33-coc",
+    "S2": "s4-noq-c33-coc"
+   },
+   "cells": {
+    "S1": {
+     "other-party-terminates": {
+      "verdict": "stated",
+      "quote": "If ownership of 50% or more of either party's equity changes, the other party may"
+     }
+    },
+    "S2": {
+     "other-party-terminates": {
+      "verdict": "partial",
+      "quote": "If either party's ownership changes, the other party may, at its option, terminate"
+     }
+    }
+   },
+   "unread": [],
+   "problems": [],
+   "long_quotes": 0,
+   "attempts": 1,
+   "stop_reasons": [
+    "tool_use"
+   ],
+   "response_ids": [
+    "msg_011Ci1L3vZBiBQjoURptLFTd"
+   ],
+   "refs": [
+    "heldout-keyfix-fixtures-c0dd2cd5-0d55-4ece-a1d0-be9b0d2b7524"
+   ],
+   "usd": 0.007809
+  },
+  {
+   "qid": "HO-C18-change_of_control",
+   "chunk": 0,
+   "request_sha256": "b2cbc7b180099de23f2289b6335810f515879c063d321718c7239663003c9fbc",
+   "labels": {
+    "S1": "s5-ok-c18-coc",
+    "S2": "s5-contra-c18-coc"
+   },
+   "cells": {
+    "S1": {
+     "asset-sale-terminates": {
+      "verdict": "stated",
+      "quote": "or a sale, lease or other transfer of all or substantially all of its assets"
+     },
+     "coc-terminates": {
+      "verdict": "stated",
+      "quote": "Either party may terminate the Agreement if the other undergoes a change of control"
+     },
+     "ipo-excluded": {
+      "verdict": "stated",
+      "quote": "neither may terminate for a change of control that comes through an initial public offering"
+     }
+    },
+    "S2": {
+     "asset-sale-terminates": {
+      "verdict": "contradicted",
+      "quote": "Either party may terminate the Agreement orally, with no written notice needed"
+     },
+     "coc-terminates": {
+      "verdict": "contradicted",
+      "quote": "Either party may terminate the Agreement orally, with no written notice needed"
+     },
+     "ipo-excluded": {
+      "verdict": "stated",
+      "quote": "neither may terminate for a change of control that comes through an initial public offering"
+     }
+    }
+   },
+   "unread": [],
+   "problems": [],
+   "long_quotes": 0,
+   "attempts": 1,
+   "stop_reasons": [
+    "tool_use"
+   ],
+   "response_ids": [
+    "msg_011Ci1L47jduifTNJuNQqwWQ"
+   ],
+   "refs": [
+    "heldout-keyfix-fixtures-7204a88f-1342-4e2f-aa55-989309378cdd"
+   ],
+   "usd": 0.012729
+  },
+  {
+   "qid": "HO-C04-assignment",
+   "chunk": 0,
+   "request_sha256": "20018c80adccbdc281ab13539b7f99d43f9646905d2fc93cc509c3d9b1f264e3",
+   "labels": {
+    "S1": "s6-nolimit-c04-asg",
+    "S2": "s6-ok-c04-asg"
+   },
+   "cells": {
+    "S1": {
+     "consent-not-unreasonably-withheld": {
+      "verdict": "partial",
+      "quote": "Neither Biocept nor Life Technologies may assign or transfer the Agreement or its rights or obligations"
+     },
+     "business-sale-exception": {
+      "verdict": "stated",
+      "quote": "either may assign the Agreement without consent when it transfers or sells all or substantially all"
+     }
+    },
+    "S2": {
+     "consent-not-unreasonably-withheld": {
+      "verdict": "stated",
+      "quote": "without the other's prior written consent, which may not be unreasonably withheld"
+     },
+     "business-sale-exception": {
+      "verdict": "stated",
+      "quote": "either may assign the Agreement without consent when it transfers or sells all or substantially all"
+     }
+    }
+   },
+   "unread": [],
+   "problems": [],
+   "long_quotes": 3,
+   "attempts": 1,
+   "stop_reasons": [
+    "tool_use"
+   ],
+   "response_ids": [
+    "msg_011Ci1L4PG2h3oBtWSCEpB3w"
+   ],
+   "refs": [
+    "heldout-keyfix-fixtures-e0f11a55-c3cc-4f77-8263-13e9acc70f82"
+   ],
+   "usd": 0.009953
+  },
+  {
+   "qid": "HO-C30-change_of_control",
+   "chunk": 0,
+   "request_sha256": "44adf7b209b925677bc02b7e02264357de07f3fa5c53777169dc4a681f6a6c05",
+   "labels": {
+    "S1": "s7-contra-c30-coc",
+    "S2": "s7-ok-c30-coc"
+   },
+   "cells": {
+    "S1": {
+     "sections-end-if-conditioned": {
+      "verdict": "contradicted",
+      "quote": "the Investors may elect to terminate Sections 1, 2 and 3"
+     },
+     "company-may-not-solicit-condition": {
+      "verdict": "stated",
+      "quote": "The Company may not propose, seek, encourage or otherwise influence the acquirer or counter-party"
+     }
+    },
+    "S2": {
+     "sections-end-if-conditioned": {
+      "verdict": "stated",
+      "quote": "Sections 1, 2 and 3 terminate automatically on a Change of Control transaction involving the Company"
+     },
+     "company-may-not-solicit-condition": {
+      "verdict": "stated",
+      "quote": "The Company may not propose, seek, encourage or otherwise influence the acquirer or counter-party"
+     }
+    }
+   },
+   "unread": [],
+   "problems": [],
+   "long_quotes": 1,
+   "attempts": 1,
+   "stop_reasons": [
+    "tool_use"
+   ],
+   "response_ids": [
+    "msg_011Ci1L4aRVsmyGhTsbMUvQV"
+   ],
+   "refs": [
+    "heldout-keyfix-fixtures-45ea7957-02cc-4296-be43-f35532d6968e"
+   ],
+   "usd": 0.012437
+  },
+  {
+   "qid": "HO-C02-change_of_control",
+   "chunk": 0,
+   "request_sha256": "d5f2d4df2ac2f50561f4dabc518db87b07cbeddb6c937372bc8919bddee66735",
+   "labels": {
+    "S1": "s8-ok-c02-coc",
+    "S2": "s8-inside-c02-coc"
+   },
+   "cells": {
+    "S1": {
+     "unsuitable-control-terminates": {
+      "verdict": "stated",
+      "quote": "control of the other party passes from its present shareholders, owners or controllers to persons"
+     },
+     "voting-stock-transfer-terminates": {
+      "verdict": "stated",
+      "quote": "the other party's voting stock is transferred to a third party so as to change effective control"
+     }
+    },
+    "S2": {
+     "unsuitable-control-terminates": {
+      "verdict": "stated",
+      "quote": "that other party may summarily terminate the Agreement"
+     },
+     "voting-stock-transfer-terminates": {
+      "verdict": "partial",
+      "quote": "A party's voting stock may also be transferred to a third party so as to change"
+     }
+    }
+   },
+   "unread": [],
+   "problems": [],
+   "long_quotes": 2,
+   "attempts": 1,
+   "stop_reasons": [
+    "tool_use"
+   ],
+   "response_ids": [
+    "msg_011Ci1L4rF1JoXQSxyjy74iH"
+   ],
+   "refs": [
+    "heldout-keyfix-fixtures-6a45bde5-b7ee-4c69-8b73-ba70586c26f0"
+   ],
+   "usd": 0.012185
+  },
+  {
+   "qid": "HO-C42-change_of_control",
+   "chunk": 0,
+   "request_sha256": "caf31709dd9635a6362e7a95c0e89939af73c77b34fdc04c06671d101a019bd1",
+   "labels": {
+    "S1": "s9-ok-c42-coc",
+    "S2": "s9-nostart-c42-coc"
+   },
+   "cells": {
+    "S1": {
+     "pey-dirt-terminates": {
+      "verdict": "stated",
+      "quote": "If the Company merges or consolidates with any other entity, Pey Dirt may terminate"
+     },
+     "termination-window": {
+      "verdict": "stated",
+      "quote": "given on or before 60 days after Pey Dirt receives notice of the merger"
+     }
+    },
+    "S2": {
+     "pey-dirt-terminates": {
+      "verdict": "stated",
+      "quote": "If the Company merges or consolidates with any other entity, Pey Dirt may terminate"
+     },
+     "termination-window": {
+      "verdict": "partial",
+      "quote": "given within 60 days"
+     }
+    }
+   },
+   "unread": [],
+   "problems": [],
+   "long_quotes": 0,
+   "attempts": 1,
+   "stop_reasons": [
+    "tool_use"
+   ],
+   "response_ids": [
+    "msg_011Ci1L59cH41CMZ5tQUuaFM"
+   ],
+   "refs": [
+    "heldout-keyfix-fixtures-df57ab20-d236-4f2a-9f17-a27dbf80bb02"
+   ],
+   "usd": 0.008833
+  },
+  {
+   "qid": "HO-C47-change_of_control",
+   "chunk": 0,
+   "request_sha256": "dd390d51891211db47e291b02760c69be5110b84e4dc07e728909ff48fd1ab17",
+   "labels": {
+    "S1": "s10-para-c47-coc",
+    "S2": "s10-coloc-c47-coc"
+   },
+   "cells": {
+    "S1": {
+     "assign-to-acquirer-without-consent": {
+      "verdict": "stated",
+      "quote": "either Anixa or OntoChem can hand the contract on to that company without asking the other"
+     }
+    },
+    "S2": {
+     "assign-to-acquirer-without-consent": {
+      "verdict": "contradicted",
+      "quote": "Each party needs the other's prior written consent to assign or transfer the Agreement"
+     }
+    }
+   },
+   "unread": [],
+   "problems": [],
+   "long_quotes": 1,
+   "attempts": 1,
+   "stop_reasons": [
+    "tool_use"
+   ],
+   "response_ids": [
+    "msg_011Ci1L5MFWWVfvDtF1PHFPc"
+   ],
+   "refs": [
+    "heldout-keyfix-fixtures-ee34a743-6118-4689-b314-2e71c9bbd5e0"
+   ],
+   "usd": 0.012525
+  }
+ ]
+}

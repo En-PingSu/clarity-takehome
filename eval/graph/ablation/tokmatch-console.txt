@@ -1,0 +1,231 @@
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+✘ [ERROR] Failed to write to log file Error: EPERM: operation not permitted, open '/Users/eps/.wrangler/logs/wrangler-2026-12-14_04-19-46_200.log'
+
+      at async open (node:internal/fs/promises:1345:25)
+      at async writeFile (node:internal/fs/promises:1972:14)
+      at async /Users/eps/.treehouse/clarity-takehome-d7f620/1/clarity-takehome/node_modules/wrangler/wrangler-dist/cli.js:25348:4
+      at async Mutex.runWith (/Users/eps/.treehouse/clarity-takehome-d7f620/1/clarity-takehome/node_modules/miniflare/dist/src/index.js:24389:20)
+      at async appendToDebugLogFile (/Users/eps/.treehouse/clarity-takehome-d7f620/1/clarity-takehome/node_modules/wrangler/wrangler-dist/cli.js:25345:2) {
+    errno: -1,
+    code: 'EPERM',
+    syscall: 'open',
+    path: '/Users/eps/.wrangler/logs/wrangler-2026-12-14_04-19-46_200.log'
+  }
+
+
+✘ [ERROR] Would have written: 
+
+  --- 2026-12-14T04:19:46.200Z debug
+  🪵  Writing logs to "/Users/eps/.wrangler/logs/wrangler-2026-12-14_04-19-46_200.log"
+  ---
+  
+
+
+R3-001 C1 graph: T=2281 (archived 2281) -> bm25-tok k=3 (2317 tokens); counts 3
+R3-001 C1 graph-llm: T=2281 (archived 2281) -> bm25-tok-llm k=3 (2317 tokens); counts 6
+R3-002 C1 graph: T=2285 (archived 2285) -> bm25-tok k=4 (2364 tokens); counts 10
+R3-002 C1 graph-llm: T=2285 (archived 2285) -> bm25-tok-llm k=4 (2364 tokens); counts 14
+R3-003 C1 graph: T=2286 (archived 2286) -> bm25-tok k=4 (2368 tokens); counts 18
+R3-003 C1 graph-llm: T=2286 (archived 2286) -> bm25-tok-llm k=4 (2368 tokens); counts 22
+R3-004 C1 graph: T=2291 (archived 2291) -> bm25-tok k=4 (2430 tokens); counts 26
+R3-004 C1 graph-llm: T=2290 (archived 2290) -> bm25-tok-llm k=4 (2430 tokens); counts 30
+R3-005 C1 graph: T=2285 -> bm25-tok k=4 (2366 tokens); counts 34
+R3-005 C1 graph-llm: T=2285 -> bm25-tok-llm k=4 (2366 tokens); counts 38
+R3-006 C1 graph: T=2274 -> bm25-tok k=4 (2358 tokens); counts 42
+R3-006 C1 graph-llm: T=2274 -> bm25-tok-llm k=4 (2358 tokens); counts 46
+R3-007 C2 graph: T=2294 (archived 2294) -> bm25-tok k=3 (2296 tokens); counts 49
+R3-007 C2 graph-llm: T=2469 (archived 2469) -> bm25-tok-llm k=5 (2524 tokens); counts 53
+R3-008 C2 graph: T=2201 (archived 2201) -> bm25-tok k=3 (2300 tokens); counts 57
+R3-008 C2 graph-llm: T=2486 (archived 2486) -> bm25-tok-llm k=5 (2520 tokens); counts 61
+R3-009 C2 graph: T=2293 (archived 2293) -> bm25-tok k=3 (2300 tokens); counts 64
+R3-009 C2 graph-llm: T=2456 (archived 2456) -> bm25-tok-llm k=5 (2512 tokens); counts 68
+R3-010 C2 graph: T=2421 -> bm25-tok k=5 (2473 tokens); counts 72
+R3-010 C2 graph-llm: T=2421 -> bm25-tok-llm k=5 (2473 tokens); counts 76
+R3-012 C2 graph: T=2429 (archived 2429) -> bm25-tok k=5 (2473 tokens); counts 80
+R3-012 C2 graph-llm: T=2429 (archived 2429) -> bm25-tok-llm k=5 (2473 tokens); counts 84
+R3-014 C3 graph: T=2179 (archived 2179) -> bm25-tok k=3 (2270 tokens); counts 88
+R3-014 C3 graph-llm: T=2603 (archived 2603) -> bm25-tok-llm k=6 (2660 tokens); counts 92
+R3-015 C3 graph: T=2188 (archived 2188) -> bm25-tok k=3 (2296 tokens); counts 96
+R3-015 C3 graph-llm: T=2613 (archived 2613) -> bm25-tok-llm k=7 (2719 tokens); counts 101
+R3-016 C3 graph: T=2604 (archived 2604) -> bm25-tok k=7 (2698 tokens); counts 106
+R3-016 C3 graph-llm: T=2604 (archived 2604) -> bm25-tok-llm k=7 (2698 tokens); counts 111
+R3-018 C3 graph: T=2277 (archived 2277) -> bm25-tok k=4 (2375 tokens); counts 115
+R3-018 C3 graph-llm: T=2586 (archived 2586) -> bm25-tok-llm k=6 (2643 tokens); counts 119
+R3-020 C4 graph: T=2305 (archived 2305) -> bm25-tok k=3 (2315 tokens); counts 122
+R3-020 C4 graph-llm: T=2599 (archived 2599) -> bm25-tok-llm k=6 (2661 tokens); counts 126
+R3-021 C4 graph: T=2597 (archived 2597) -> bm25-tok k=6 (2685 tokens); counts 130
+R3-021 C4 graph-llm: T=2597 (archived 2597) -> bm25-tok-llm k=6 (2685 tokens); counts 134
+R3-022 C4 graph: T=2165 (archived 2165) -> bm25-tok k=2 (2166 tokens); counts 137
+R3-022 C4 graph-llm: T=2577 (archived 2577) -> bm25-tok-llm k=5 (2644 tokens); counts 140
+R3-023 C4 graph: T=2191 (archived 2191) -> bm25-tok k=3 (2294 tokens); counts 144
+R3-023 C4 graph-llm: T=2587 (archived 2587) -> bm25-tok-llm k=6 (2693 tokens); counts 148
+R3-025 R1 graph: T=2341 (archived 2341) -> bm25-tok k=5 (2445 tokens); counts 152
+R3-025 R1 graph-llm: T=2389 (archived 2389) -> bm25-tok-llm k=5 (2445 tokens); counts 156
+R3-026 R1 graph: T=2344 (archived 2344) -> bm25-tok k=4 (2394 tokens); counts 159
+R3-026 R1 graph-llm: T=2344 (archived 2344) -> bm25-tok-llm k=4 (2394 tokens); counts 162
+R3-027 R1 graph: T=2151 (archived 2151) -> bm25-tok k=3 (2332 tokens); counts 166
+R3-027 R1 graph-llm: T=2314 (archived 2314) -> bm25-tok-llm k=3 (2332 tokens); counts 169
+R3-029 R1 graph: T=2341 (archived 2341) -> bm25-tok k=4 (2439 tokens); counts 172
+R3-029 R1 graph-llm: T=2341 (archived 2341) -> bm25-tok-llm k=4 (2439 tokens); counts 175
+R3-032 R2 graph: T=2494 (archived 2494) -> bm25-tok k=6 (2607 tokens); counts 179
+R3-032 R2 graph-llm: T=2494 (archived 2494) -> bm25-tok-llm k=6 (2607 tokens); counts 183
+R3-034 R2 graph: T=2102 (archived 2102) -> bm25-tok k=3 (2217 tokens); counts 187
+R3-034 R2 graph-llm: T=2438 (archived 2438) -> bm25-tok-llm k=5 (2480 tokens); counts 190
+R3-035 R2 graph: T=2183 (archived 2183) -> bm25-tok k=2 (2187 tokens); counts 193
+R3-035 R2 graph-llm: T=2499 (archived 2499) -> bm25-tok-llm k=5 (2527 tokens); counts 196
+R3-036 R2 graph: T=2130 (archived 2130) -> bm25-tok k=2 (2131 tokens); counts 199
+R3-036 R2 graph-llm: T=2459 (archived 2459) -> bm25-tok-llm k=5 (2476 tokens); counts 202
+R3-037 R3 graph: T=2268 (archived 2268) -> bm25-tok k=3 (2375 tokens); counts 206
+R3-037 R3 graph-llm: T=2627 (archived 2627) -> bm25-tok-llm k=5 (2666 tokens); counts 209
+R3-038 R3 graph: T=2397 (archived 2397) -> bm25-tok k=4 (2529 tokens); counts 212
+R3-038 R3 graph-llm: T=2629 (archived 2629) -> bm25-tok-llm k=5 (2644 tokens); counts 215
+R3-040 R3 graph: T=2588 (archived 2588) -> bm25-tok k=5 (2691 tokens); counts 218
+R3-040 R3 graph-llm: T=2588 (archived 2588) -> bm25-tok-llm k=5 (2691 tokens); counts 221
+R3-041 R3 graph: T=2266 (archived 2266) -> bm25-tok k=3 (2356 tokens); counts 224
+R3-041 R3 graph-llm: T=2546 (archived 2546) -> bm25-tok-llm k=5 (2571 tokens); counts 227
+R3-043 D1 graph: T=2341 (archived 2341) -> bm25-tok k=4 (2518 tokens); counts 231
+R3-043 D1 graph-llm: T=2515 (archived 2515) -> bm25-tok-llm k=4 (2518 tokens); counts 234
+R3-044 D1 graph: T=2170 (archived 2170) -> bm25-tok k=2 (2227 tokens); counts 237
+R3-044 D1 graph-llm: T=2515 (archived 2515) -> bm25-tok-llm k=4 (2561 tokens); counts 240
+R3-045 D1 graph: T=2362 (archived 2362) -> bm25-tok k=3 (2368 tokens); counts 243
+R3-045 D1 graph-llm: T=2536 (archived 2536) -> bm25-tok-llm k=5 (2608 tokens); counts 246
+R3-047 D1 graph: T=2484 (archived 2484) -> bm25-tok k=4 (2500 tokens); counts 249
+R3-047 D1 graph-llm: T=2562 (archived 2562) -> bm25-tok-llm k=5 (2619 tokens); counts 252
+R3-051 D2 graph: T=2181 (archived 2181) -> bm25-tok k=2 (2243 tokens); counts 255
+R3-051 D2 graph-llm: T=2531 (archived 2531) -> bm25-tok-llm k=5 (2566 tokens); counts 258
+R3-052 D2 graph: T=2545 (archived 2545) -> bm25-tok k=5 (2591 tokens); counts 261
+R3-052 D2 graph-llm: T=2545 (archived 2545) -> bm25-tok-llm k=5 (2591 tokens); counts 264
+R3-053 D2 graph: T=2521 (archived 2521) -> bm25-tok k=5 (2650 tokens); counts 267
+R3-053 D2 graph-llm: T=2521 (archived 2521) -> bm25-tok-llm k=5 (2650 tokens); counts 270
+R3-054 D2 graph: T=2421 (archived 2421) -> bm25-tok k=4 (2445 tokens); counts 273
+R3-054 D2 graph-llm: T=2522 (archived 2522) -> bm25-tok-llm k=5 (2554 tokens); counts 276
+R3-056 D3 graph: T=2255 (archived 2255) -> bm25-tok k=4 (2361 tokens); counts 280
+R3-056 D3 graph-llm: T=2255 (archived 2255) -> bm25-tok-llm k=4 (2361 tokens); counts 284
+R3-057 D3 graph: T=2235 (archived 2235) -> bm25-tok k=4 (2410 tokens); counts 288
+R3-057 D3 graph-llm: T=2235 (archived 2235) -> bm25-tok-llm k=4 (2410 tokens); counts 292
+R3-058 D3 graph: T=2171 (archived 2171) -> bm25-tok k=3 (2242 tokens); counts 296
+R3-058 D3 graph-llm: T=2243 (archived 2243) -> bm25-tok-llm k=4 (2336 tokens); counts 300
+R3-060 D3 graph: T=2283 (archived 2283) -> bm25-tok k=3 (2287 tokens); counts 303
+R3-060 D3 graph-llm: T=2283 (archived 2283) -> bm25-tok-llm k=3 (2287 tokens); counts 306
+R3-061 D4 graph: T=2278 (archived 2278) -> bm25-tok k=3 (2279 tokens); counts 309
+R3-061 D4 graph-llm: T=2379 (archived 2379) -> bm25-tok-llm k=4 (2387 tokens); counts 312
+R3-062 D4 graph: T=2398 (archived 2398) -> bm25-tok k=4 (2407 tokens); counts 315
+R3-062 D4 graph-llm: T=2398 (archived 2398) -> bm25-tok-llm k=4 (2407 tokens); counts 318
+R3-064 D4 graph: T=2171 (archived 2171) -> bm25-tok k=2 (2175 tokens); counts 321
+R3-064 D4 graph-llm: T=2387 (archived 2387) -> bm25-tok-llm k=4 (2388 tokens); counts 324
+R3-065 D4 graph: T=2177 (archived 2177) -> bm25-tok k=2 (2178 tokens); counts 327
+R3-065 D4 graph-llm: T=2390 (archived 2390) -> bm25-tok-llm k=4 (2398 tokens); counts 330
+R3-067 D5 graph: T=2299 (archived 2299) -> bm25-tok k=2 (2302 tokens); counts 333
+R3-067 D5 graph-llm: T=2429 (archived 2429) -> bm25-tok-llm k=4 (2519 tokens); counts 336
+R3-068 D5 graph: T=2472 (archived 2472) -> bm25-tok k=5 (2531 tokens); counts 339
+R3-068 D5 graph-llm: T=2606 (archived 2606) -> bm25-tok-llm k=6 (2632 tokens); counts 342
+R3-069 D5 graph: T=2424 (archived 2424) -> bm25-tok k=4 (2460 tokens); counts 345
+R3-069 D5 graph-llm: T=2560 (archived 2560) -> bm25-tok-llm k=5 (2660 tokens); counts 349
+R3-070 D5 graph: T=2456 (archived 2456) -> bm25-tok k=5 (2563 tokens); counts 352
+R3-070 D5 graph-llm: T=2592 (archived 2592) -> bm25-tok-llm k=6 (2672 tokens); counts 355
+R3-074 D6 graph: T=2342 (archived 2342) -> bm25-tok k=4 (2445 tokens); counts 359
+R3-074 D6 graph-llm: T=2518 (archived 2518) -> bm25-tok-llm k=5 (2547 tokens); counts 362
+R3-075 D6 graph: T=2509 (archived 2509) -> bm25-tok k=4 (2515 tokens); counts 365
+R3-075 D6 graph-llm: T=2509 (archived 2509) -> bm25-tok-llm k=4 (2515 tokens); counts 368
+R3-077 D6 graph: T=2441 (archived 2441) -> bm25-tok k=4 (2476 tokens); counts 371
+R3-077 D6 graph-llm: T=2544 (archived 2544) -> bm25-tok-llm k=5 (2593 tokens); counts 374
+R3-078 D6 graph: T=2510 (archived 2510) -> bm25-tok k=5 (2529 tokens); counts 377
+R3-078 D6 graph-llm: T=2510 (archived 2510) -> bm25-tok-llm k=5 (2529 tokens); counts 380
+R3-079 D7 graph: T=2162 (archived 2162) -> bm25-tok k=3 (2243 tokens); counts 384
+R3-079 D7 graph-llm: T=2317 (archived 2317) -> bm25-tok-llm k=4 (2350 tokens); counts 387
+R3-080 D7 graph: T=2285 (archived 2285) -> bm25-tok k=4 (2304 tokens); counts 390
+R3-080 D7 graph-llm: T=2285 (archived 2285) -> bm25-tok-llm k=4 (2304 tokens); counts 393
+R3-082 D7 graph: T=2127 (archived 2127) -> bm25-tok k=3 (2163 tokens); counts 397
+R3-082 D7 graph-llm: T=2282 (archived 2282) -> bm25-tok-llm k=4 (2282 tokens); counts 400
+R3-084 D7 graph: T=2282 (archived 2282) -> bm25-tok k=4 (2316 tokens); counts 403
+R3-084 D7 graph-llm: T=2282 (archived 2282) -> bm25-tok-llm k=4 (2316 tokens); counts 406
+R3-085 N graph: T=2294 (archived 2294) -> bm25-tok k=4 (2399 tokens); counts 410
+R3-085 N graph-llm: T=2374 (archived 2374) -> bm25-tok-llm k=4 (2399 tokens); counts 413
+R3-086 N graph: T=2372 (archived 2372) -> bm25-tok k=4 (2497 tokens); counts 416
+R3-086 N graph-llm: T=2372 (archived 2372) -> bm25-tok-llm k=4 (2497 tokens); counts 419
+R3-089 N graph: T=2217 (archived 2217) -> bm25-tok k=3 (2225 tokens); counts 422
+R3-089 N graph-llm: T=2217 (archived 2217) -> bm25-tok-llm k=3 (2225 tokens); counts 425
+R3-090 N graph: T=2348 (archived 2348) -> bm25-tok k=5 (2526 tokens); counts 429
+R3-090 N graph-llm: T=2348 (archived 2348) -> bm25-tok-llm k=5 (2526 tokens); counts 433
+{
+ "count_calls": 433,
+ "summary": {
+  "bm25-tok": {
+   "matched_to": "graph",
+   "complete": "10 of 28",
+   "clearing_present": "25 of 28",
+   "by_kind": {
+    "C1": "4/4",
+    "C2": "4/4",
+    "C3": "0/4",
+    "C4": "0/4",
+    "R1": "2/4",
+    "R2": "0/4",
+    "R3": "0/4",
+    "D1": "clear-ev 4/4",
+    "D2": "clear-ev 4/4",
+    "D3": "clear-ev 4/4",
+    "D4": "clear-ev 4/4",
+    "D5": "clear-ev 4/4",
+    "D6": "clear-ev 4/4",
+    "D7": "clear-ev 1/4",
+    "N": "-"
+   },
+   "mean_added": 3.68,
+   "ref_mean_added": 2.32,
+   "mean_tokens": 2383.75,
+   "ref_mean_tokens": 2316.73,
+   "mean_over_target": 67.02,
+   "max_over_target": 181,
+   "mean_chars": 2792,
+   "ref_mean_chars": 2721,
+   "ref_noline_mean_chars": 2401,
+   "shortfalls": [],
+   "target_vs_archived": {
+    "equal": 60,
+    "differ": [],
+    "missing": 0
+   }
+  },
+  "bm25-tok-llm": {
+   "matched_to": "graph-llm",
+   "complete": "10 of 28",
+   "clearing_present": "25 of 28",
+   "by_kind": {
+    "C1": "4/4",
+    "C2": "4/4",
+    "C3": "0/4",
+    "C4": "0/4",
+    "R1": "2/4",
+    "R2": "0/4",
+    "R3": "0/4",
+    "D1": "clear-ev 4/4",
+    "D2": "clear-ev 4/4",
+    "D3": "clear-ev 4/4",
+    "D4": "clear-ev 4/4",
+    "D5": "clear-ev 4/4",
+    "D6": "clear-ev 4/4",
+    "D7": "clear-ev 1/4",
+    "N": "-"
+   },
+   "mean_added": 4.7,
+   "ref_mean_added": 3.55,
+   "mean_tokens": 2506.5,
+   "ref_mean_tokens": 2449.63,
+   "mean_over_target": 56.87,
+   "max_over_target": 178,
+   "mean_chars": 3045,
+   "ref_mean_chars": 2983,
+   "ref_noline_mean_chars": 2623,
+   "shortfalls": [],
+   "target_vs_archived": {
+    "equal": 60,
+    "differ": [],
+    "missing": 0
+   }
+  }
+ }
+}
+🪵  Logs were written to "/Users/eps/.wrangler/logs/wrangler-2026-12-14_04-19-46_200.log"

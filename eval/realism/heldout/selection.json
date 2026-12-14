@@ -1,0 +1,1511 @@
+{
+ "schema": "clarity-realism-heldout-selection/v1",
+ "seed": "heldout-v1",
+ "rules": {
+  "MAX_CHARS": 100000,
+  "MIN_CHARS": 3000,
+  "DF_MAX": 8,
+  "FAMILY_OVERLAP": 0.2,
+  "TARGETS": {
+   "coc": 46,
+   "rofr": 16,
+   "asg_only": 10,
+   "bare": 6
+  },
+  "SMOKE": {
+   "coc": 3,
+   "rofr": 1,
+   "asg_only": 1,
+   "bare": 1
+  }
+ },
+ "source": "CUAD v1 (The Atticus Project, CC BY 4.0, https://zenodo.org/records/4595826)",
+ "pool": {
+  "cuad_contracts": 510,
+  "committed_cuad": 18,
+  "eligible": 389,
+  "excluded": 103,
+  "strata": {
+   "coc": {
+    "eligible": 75,
+    "families": 71,
+    "drawn": 46
+   },
+   "rofr": {
+    "eligible": 35,
+    "families": 33,
+    "drawn": 16
+   },
+   "asg_only": {
+    "eligible": 186,
+    "families": 168,
+    "drawn": 10
+   },
+   "bare": {
+    "eligible": 93,
+    "families": 85,
+    "drawn": 6
+   }
+  }
+ },
+ "splits": {
+  "smoke": [
+   "HO-C03",
+   "HO-C21",
+   "HO-C29",
+   "HO-C51",
+   "HO-C65",
+   "HO-C74"
+  ],
+  "A": [
+   "HO-C06",
+   "HO-C08",
+   "HO-C09",
+   "HO-C11",
+   "HO-C12",
+   "HO-C14",
+   "HO-C16",
+   "HO-C17",
+   "HO-C19",
+   "HO-C20",
+   "HO-C22",
+   "HO-C23",
+   "HO-C25",
+   "HO-C27",
+   "HO-C28",
+   "HO-C31",
+   "HO-C33",
+   "HO-C36",
+   "HO-C37",
+   "HO-C44",
+   "HO-C45",
+   "HO-C46",
+   "HO-C48",
+   "HO-C49",
+   "HO-C50",
+   "HO-C53",
+   "HO-C59",
+   "HO-C60",
+   "HO-C61",
+   "HO-C63",
+   "HO-C67",
+   "HO-C68",
+   "HO-C69",
+   "HO-C71",
+   "HO-C76",
+   "HO-C78"
+  ],
+  "B": [
+   "HO-C01",
+   "HO-C02",
+   "HO-C04",
+   "HO-C05",
+   "HO-C07",
+   "HO-C10",
+   "HO-C13",
+   "HO-C15",
+   "HO-C18",
+   "HO-C24",
+   "HO-C26",
+   "HO-C30",
+   "HO-C32",
+   "HO-C34",
+   "HO-C35",
+   "HO-C38",
+   "HO-C39",
+   "HO-C40",
+   "HO-C41",
+   "HO-C42",
+   "HO-C43",
+   "HO-C47",
+   "HO-C52",
+   "HO-C54",
+   "HO-C55",
+   "HO-C56",
+   "HO-C57",
+   "HO-C58",
+   "HO-C62",
+   "HO-C64",
+   "HO-C66",
+   "HO-C70",
+   "HO-C72",
+   "HO-C73",
+   "HO-C75",
+   "HO-C77"
+  ]
+ },
+ "agreements": [
+  {
+   "issuer_id": "HO-C01",
+   "title": "ASHWORTHINC_01_29_1999-EX-10.(D)-PROMOTION AGREEMENT AND NANTZ COMMUNICATIONS, INC.",
+   "company": "ASHWORTH",
+   "stratum": "coc",
+   "chars": 24999,
+   "family": "F-ASHWORTH",
+   "family_members": [
+    "ASHWORTHINC_01_29_1999-EX-10.(D)-PROMOTION AGREEMENT AND NANTZ COMMUNICATIONS, INC."
+   ],
+   "split": "B"
+  },
+  {
+   "issuer_id": "HO-C02",
+   "title": "AgapeAtpCorp_20191202_10-KA_EX-10.1_11911128_EX-10.1_Supply Agreement",
+   "company": "AGAPEATP",
+   "stratum": "coc",
+   "chars": 20693,
+   "family": "F-AGAPEATP",
+   "family_members": [
+    "AgapeAtpCorp_20191202_10-KA_EX-10.1_11911128_EX-10.1_Supply Agreement"
+   ],
+   "split": "B"
+  },
+  {
+   "issuer_id": "HO-C03",
+   "title": "ArconicRolledProductsCorp_20191217_10-12B_EX-2.7_11923804_EX-2.7_Trademark License Agreement",
+   "company": "ARCONICROLLEDPRODUCTS",
+   "stratum": "coc",
+   "chars": 18069,
+   "family": "F-ARCONICROLLEDPRODUCTS",
+   "family_members": [
+    "ArconicRolledProductsCorp_20191217_10-12B_EX-2.7_11923804_EX-2.7_Trademark License Agreement"
+   ],
+   "split": "smoke"
+  },
+  {
+   "issuer_id": "HO-C04",
+   "title": "BIOCEPTINC_08_19_2013-EX-10-COLLABORATION AGREEMENT",
+   "company": "BIOCEPT",
+   "stratum": "coc",
+   "chars": 79052,
+   "family": "F-BIOCEPT",
+   "family_members": [
+    "BIOCEPTINC_08_19_2013-EX-10-COLLABORATION AGREEMENT"
+   ],
+   "split": "B"
+  },
+  {
+   "issuer_id": "HO-C05",
+   "title": "BIOPURECORP_06_30_1999-EX-10.13-AGENCY AGREEMENT",
+   "company": "BIOPURE",
+   "stratum": "coc",
+   "chars": 40590,
+   "family": "F-BIOPURE",
+   "family_members": [
+    "BIOPURECORP_06_30_1999-EX-10.13-AGENCY AGREEMENT"
+   ],
+   "split": "B"
+  },
+  {
+   "issuer_id": "HO-C06",
+   "title": "BerkshireHillsBancorpInc_20120809_10-Q_EX-10.16_7708169_EX-10.16_Endorsement Agreement",
+   "company": "BERKSHIREHILLSBAN",
+   "stratum": "coc",
+   "chars": 29629,
+   "family": "F-BERKSHIREHILLSBAN",
+   "family_members": [
+    "BerkshireHillsBancorpInc_20120809_10-Q_EX-10.16_7708169_EX-10.16_Endorsement Agreement"
+   ],
+   "split": "A"
+  },
+  {
+   "issuer_id": "HO-C07",
+   "title": "CORALGOLDRESOURCES,LTD_05_28_2020-EX-4.1-CONSULTING AGREEMENT",
+   "company": "CORALGOLDRESOURCES",
+   "stratum": "coc",
+   "chars": 29749,
+   "family": "F-CORALGOLDRESOURCES",
+   "family_members": [
+    "CORALGOLDRESOURCES,LTD_05_28_2020-EX-4.1-CONSULTING AGREEMENT"
+   ],
+   "split": "B"
+  },
+  {
+   "issuer_id": "HO-C08",
+   "title": "CORIOINC_07_20_2000-EX-10.5-LICENSE AND HOSTING AGREEMENT",
+   "company": "CORIO",
+   "stratum": "coc",
+   "chars": 62324,
+   "family": "F-CORIO",
+   "family_members": [
+    "CHANGEPOINTCORP_03_08_2000-EX-10.6-LICENSE AND HOSTING AGREEMENT",
+    "CORIOINC_07_20_2000-EX-10.5-LICENSE AND HOSTING AGREEMENT"
+   ],
+   "split": "A"
+  },
+  {
+   "issuer_id": "HO-C09",
+   "title": "ConformisInc_20191101_10-Q_EX-10.6_11861402_EX-10.6_Development Agreement",
+   "company": "CONFORMIS",
+   "stratum": "coc",
+   "chars": 63217,
+   "family": "F-CONFORMIS",
+   "family_members": [
+    "ConformisInc_20191101_10-Q_EX-10.6_11861402_EX-10.6_Development Agreement"
+   ],
+   "split": "A"
+  },
+  {
+   "issuer_id": "HO-C10",
+   "title": "DYNAMEXINC_06_06_1996-EX-10.4-TRANSPORTATION SERVICES AGREEMENT",
+   "company": "DYNAMEX",
+   "stratum": "coc",
+   "chars": 49218,
+   "family": "F-DYNAMEX",
+   "family_members": [
+    "DYNAMEXINC_06_06_1996-EX-10.4-TRANSPORTATION SERVICES AGREEMENT"
+   ],
+   "split": "B"
+  },
+  {
+   "issuer_id": "HO-C11",
+   "title": "DeltathreeInc_19991102_S-1A_EX-10.19_6227850_EX-10.19_Co-Branding Agreement_ Service Agreement",
+   "company": "DELTATHREE",
+   "stratum": "coc",
+   "chars": 28825,
+   "family": "F-DELTATHREE",
+   "family_members": [
+    "DeltathreeInc_19991102_S-1A_EX-10.19_6227850_EX-10.19_Co-Branding Agreement_ Service Agreement"
+   ],
+   "split": "A"
+  },
+  {
+   "issuer_id": "HO-C12",
+   "title": "ELANDIAINTERNATIONALINC_04_25_2007-EX-10.21-Outsourcing Agreement",
+   "company": "ELANDIAINTERNATIONAL",
+   "stratum": "coc",
+   "chars": 82889,
+   "family": "F-ELANDIAINTERNATIONAL",
+   "family_members": [
+    "ELANDIAINTERNATIONALINC_04_25_2007-EX-10.21-Outsourcing Agreement"
+   ],
+   "split": "A"
+  },
+  {
+   "issuer_id": "HO-C13",
+   "title": "ENERGOUSCORP_03_16_2017-EX-10.24-STRATEGIC ALLIANCE AGREEMENT",
+   "company": "ENERGOUS",
+   "stratum": "coc",
+   "chars": 81926,
+   "family": "F-ENERGOUS",
+   "family_members": [
+    "ENERGOUSCORP_03_16_2017-EX-10.24-STRATEGIC ALLIANCE AGREEMENT"
+   ],
+   "split": "B"
+  },
+  {
+   "issuer_id": "HO-C14",
+   "title": "ENTERTAINMENTGAMINGASIAINC_02_15_2005-EX-10.5-DISTRIBUTOR AGREEMENT",
+   "company": "ENTERTAINMENTGAMINGASIA",
+   "stratum": "coc",
+   "chars": 44702,
+   "family": "F-ENTERTAINMENTGAMINGASIA",
+   "family_members": [
+    "ENTERTAINMENTGAMINGASIAINC_02_15_2005-EX-10.5-DISTRIBUTOR AGREEMENT"
+   ],
+   "split": "A"
+  },
+  {
+   "issuer_id": "HO-C15",
+   "title": "EUROPEANMICROHOLDINGSINC_03_06_1998-EX-10.6-DISTRIBUTOR AGREEMENT",
+   "company": "EUROPEANMICRO",
+   "stratum": "coc",
+   "chars": 56952,
+   "family": "F-EUROPEANMICRO",
+   "family_members": [
+    "EUROPEANMICROHOLDINGSINC_03_06_1998-EX-10.6-DISTRIBUTOR AGREEMENT"
+   ],
+   "split": "B"
+  },
+  {
+   "issuer_id": "HO-C16",
+   "title": "EdietsComInc_20001030_10QSB_EX-10.4_2606646_EX-10.4_Co-Branding Agreement",
+   "company": "EDIETSCOM",
+   "stratum": "coc",
+   "chars": 64192,
+   "family": "F-EDIETSCOM",
+   "family_members": [
+    "EdietsComInc_20001030_10QSB_EX-10.4_2606646_EX-10.4_Co-Branding Agreement"
+   ],
+   "split": "A"
+  },
+  {
+   "issuer_id": "HO-C17",
+   "title": "EtonPharmaceuticalsInc_20191114_10-Q_EX-10.1_11893941_EX-10.1_Development Agreement",
+   "company": "ETONPHARMACEUTICALS",
+   "stratum": "coc",
+   "chars": 65651,
+   "family": "F-ETONPHARMACEUTICALS",
+   "family_members": [
+    "EtonPharmaceuticalsInc_20191114_10-Q_EX-10.1_11893941_EX-10.1_Development Agreement"
+   ],
+   "split": "A"
+  },
+  {
+   "issuer_id": "HO-C18",
+   "title": "FreezeTagInc_20180411_8-K_EX-10.1_11139603_EX-10.1_Sponsorship Agreement",
+   "company": "FREEZET",
+   "stratum": "coc",
+   "chars": 26753,
+   "family": "F-FREEZET",
+   "family_members": [
+    "FreezeTagInc_20180411_8-K_EX-10.1_11139603_EX-10.1_Sponsorship Agreement"
+   ],
+   "split": "B"
+  },
+  {
+   "issuer_id": "HO-C19",
+   "title": "GSITECHNOLOGYINC_11_16_2009-EX-10.2-INTELLECTUAL PROPERTY AGREEMENT between SONY ELECTRONICS INC. and GSI TECHNOLOGY, INC.",
+   "company": "GSITECHNOLOGY",
+   "stratum": "coc",
+   "chars": 37337,
+   "family": "F-GSITECHNOLOGY",
+   "family_members": [
+    "GSITECHNOLOGYINC_11_16_2009-EX-10.2-INTELLECTUAL PROPERTY AGREEMENT between SONY ELECTRONICS INC. and GSI TECHNOLOGY, INC."
+   ],
+   "split": "A"
+  },
+  {
+   "issuer_id": "HO-C20",
+   "title": "GarrettMotionInc_20181001_8-K_EX-2.4_11364532_EX-2.4_Intellectual Property Agreement",
+   "company": "GARRETTMOTION",
+   "stratum": "coc",
+   "chars": 56509,
+   "family": "F-CERENCE",
+   "family_members": [
+    "CerenceInc_20191002_8-K_EX-10.4_11827494_EX-10.4_Intellectual Property Agreement",
+    "GarrettMotionInc_20181001_8-K_EX-2.4_11364532_EX-2.4_Intellectual Property Agreement"
+   ],
+   "split": "A"
+  },
+  {
+   "issuer_id": "HO-C21",
+   "title": "GpaqAcquisitionHoldingsInc_20200123_S-4A_EX-10.6_11951677_EX-10.6_License Agreement",
+   "company": "GPAQACQUISITION",
+   "stratum": "coc",
+   "chars": 45234,
+   "family": "F-GPAQACQUISITION",
+   "family_members": [
+    "GpaqAcquisitionHoldingsInc_20200123_S-4A_EX-10.6_11951677_EX-10.6_License Agreement",
+    "GpaqAcquisitionHoldingsInc_20200123_S-4A_EX-10.8_11951679_EX-10.8_Service Agreement"
+   ],
+   "split": "smoke"
+  },
+  {
+   "issuer_id": "HO-C22",
+   "title": "HertzGroupRealtyTrustInc_20190920_S-11A_EX-10.8_11816941_EX-10.8_Trademark License Agreement",
+   "company": "HERTZGROUPREALTYTRUST",
+   "stratum": "coc",
+   "chars": 14313,
+   "family": "F-HERTZGROUPREALTYTRUST",
+   "family_members": [
+    "HertzGroupRealtyTrustInc_20190920_S-11A_EX-10.8_11816941_EX-10.8_Trademark License Agreement"
+   ],
+   "split": "A"
+  },
+  {
+   "issuer_id": "HO-C23",
+   "title": "HfEnterprisesInc_20191223_S-1_EX-10.22_11931299_EX-10.22_Development Agreement",
+   "company": "HFENTERPRISES",
+   "stratum": "coc",
+   "chars": 19435,
+   "family": "F-HFENTERPRISES",
+   "family_members": [
+    "HfEnterprisesInc_20191223_S-1_EX-10.22_11931299_EX-10.22_Development Agreement"
+   ],
+   "split": "A"
+  },
+  {
+   "issuer_id": "HO-C24",
+   "title": "IDREAMSKYTECHNOLOGYLTD_07_03_2014-EX-10.39-Cooperation Agreement on Mobile Game Business",
+   "company": "IDREAMSKYTECHNOLOGY",
+   "stratum": "coc",
+   "chars": 76425,
+   "family": "F-IDREAMSKYTECHNOLOGY",
+   "family_members": [
+    "IDREAMSKYTECHNOLOGYLTD_07_03_2014-EX-10.39-Cooperation Agreement on Mobile Game Business"
+   ],
+   "split": "B"
+  },
+  {
+   "issuer_id": "HO-C25",
+   "title": "INGEVITYCORP_05_16_2016-EX-10.5-INTELLECTUAL PROPERTY AGREEMENT",
+   "company": "INGEVITY",
+   "stratum": "coc",
+   "chars": 63376,
+   "family": "F-INGEVITY",
+   "family_members": [
+    "INGEVITYCORP_05_16_2016-EX-10.5-INTELLECTUAL PROPERTY AGREEMENT"
+   ],
+   "split": "A"
+  },
+  {
+   "issuer_id": "HO-C26",
+   "title": "IPAYMENT,INC_05_14_2007-EX-10.1-SPONSORSHIP AGREEMENT",
+   "company": "IPAYMENT",
+   "stratum": "coc",
+   "chars": 96662,
+   "family": "F-IPAYMENT",
+   "family_members": [
+    "IPAYMENT,INC_05_14_2007-EX-10.1-SPONSORSHIP AGREEMENT"
+   ],
+   "split": "B"
+  },
+  {
+   "issuer_id": "HO-C27",
+   "title": "KitovPharmaLtd_20190326_20-F_EX-4.15_11584449_EX-4.15_Manufacturing Agreement",
+   "company": "KITOVPHARMA",
+   "stratum": "coc",
+   "chars": 57436,
+   "family": "F-KITOVPHARMA",
+   "family_members": [
+    "KitovPharmaLtd_20190326_20-F_EX-4.15_11584449_EX-4.15_Manufacturing Agreement"
+   ],
+   "split": "A"
+  },
+  {
+   "issuer_id": "HO-C28",
+   "title": "LejuHoldingsLtd_20140121_DRS (on F-1)_EX-10.26_8473102_EX-10.26_Content License Agreement1",
+   "company": "LEJU",
+   "stratum": "coc",
+   "chars": 46696,
+   "family": "F-CHINAREALESTATEINFORMATION",
+   "family_members": [
+    "ChinaRealEstateInformationCorp_20090929_F-1_EX-10.32_4771615_EX-10.32_Content License Agreement",
+    "LEJUHOLDINGSLTD_03_12_2014-EX-10.34-INTERNET CHANNEL COOPERATION AGREEMENT",
+    "LejuHoldingsLtd_20140121_DRS (on F-1)_EX-10.26_8473102_EX-10.26_Content License Agreement1",
+    "LejuHoldingsLtd_20140121_DRS (on F-1)_EX-10.26_8473102_EX-10.26_Content License Agreement2"
+   ],
+   "split": "A"
+  },
+  {
+   "issuer_id": "HO-C29",
+   "title": "MEDALISTDIVERSIFIEDREIT,INC_05_18_2020-EX-10.1-CONSULTING AGREEMENT",
+   "company": "MEDALISTDIVERSIFIEDREIT",
+   "stratum": "coc",
+   "chars": 24315,
+   "family": "F-MEDALISTDIVERSIFIEDREIT",
+   "family_members": [
+    "MEDALISTDIVERSIFIEDREIT,INC_05_18_2020-EX-10.1-CONSULTING AGREEMENT"
+   ],
+   "split": "smoke"
+  },
+  {
+   "issuer_id": "HO-C30",
+   "title": "MEETGROUP,INC_06_29_2017-EX-10.1-COOPERATION AGREEMENT",
+   "company": "MEET",
+   "stratum": "coc",
+   "chars": 59532,
+   "family": "F-MEET",
+   "family_members": [
+    "MEETGROUP,INC_06_29_2017-EX-10.1-COOPERATION AGREEMENT"
+   ],
+   "split": "B"
+  },
+  {
+   "issuer_id": "HO-C31",
+   "title": "MorganStanleyDirectLendingFund_20191119_10-12GA_EX-10.5_11898508_EX-10.5_Trademark License Agreement",
+   "company": "MORGANSTANLEYDIRECTLENDINGFUND",
+   "stratum": "coc",
+   "chars": 16153,
+   "family": "F-MORGANSTANLEYDIRECTLENDINGFUND",
+   "family_members": [
+    "MorganStanleyDirectLendingFund_20191119_10-12GA_EX-10.5_11898508_EX-10.5_Trademark License Agreement"
+   ],
+   "split": "A"
+  },
+  {
+   "issuer_id": "HO-C32",
+   "title": "NlsPharmaceuticsLtd_20200228_F-1_EX-10.14_12029046_EX-10.14_Development Agreement",
+   "company": "NLSPHARMACEUTICS",
+   "stratum": "coc",
+   "chars": 67932,
+   "family": "F-NLSPHARMACEUTICS",
+   "family_members": [
+    "NlsPharmaceuticsLtd_20200228_F-1_EX-10.14_12029046_EX-10.14_Development Agreement"
+   ],
+   "split": "B"
+  },
+  {
+   "issuer_id": "HO-C33",
+   "title": "RaeSystemsInc_20001114_10-Q_EX-10.57_2631790_EX-10.57_Co-Branding Agreement",
+   "company": "RAESYSTEMS",
+   "stratum": "coc",
+   "chars": 43179,
+   "family": "F-RAESYSTEMS",
+   "family_members": [
+    "RaeSystemsInc_20001114_10-Q_EX-10.57_2631790_EX-10.57_Co-Branding Agreement"
+   ],
+   "split": "A"
+  },
+  {
+   "issuer_id": "HO-C34",
+   "title": "RandWorldwideInc_20010402_8-KA_EX-10.2_2102464_EX-10.2_Co-Branding Agreement",
+   "company": "RANDWORLDWIDE",
+   "stratum": "coc",
+   "chars": 48159,
+   "family": "F-RANDWORLDWIDE",
+   "family_members": [
+    "RandWorldwideInc_20010402_8-KA_EX-10.2_2102464_EX-10.2_Co-Branding Agreement"
+   ],
+   "split": "B"
+  },
+  {
+   "issuer_id": "HO-C35",
+   "title": "SANDRIDGEENERGYINC_08_06_2009-EX-10.6-OPERATIONS AND MAINTENANCE AGREEMENT",
+   "company": "SANDRIDGEENERGY",
+   "stratum": "coc",
+   "chars": 73119,
+   "family": "F-VERTEXENERGY",
+   "family_members": [
+    "SANDRIDGEENERGYINC_08_06_2009-EX-10.6-OPERATIONS AND MAINTENANCE AGREEMENT",
+    "VERTEXENERGYINC_08_14_2014-EX-10.24-OPERATION AND MAINTENANCE AGREEMENT",
+    "VertexEnergyInc_20200113_8-K_EX-10.1_11943624_EX-10.1_Marketing Agreement"
+   ],
+   "split": "B"
+  },
+  {
+   "issuer_id": "HO-C36",
+   "title": "SFGFINANCIALCORP_05_12_2009-EX-10.1-SOFTWARE LICENSE AND MAINTENANCE AGREEMENT",
+   "company": "SFGFINANCIAL",
+   "stratum": "coc",
+   "chars": 51043,
+   "family": "F-SFGFINANCIAL",
+   "family_members": [
+    "SFGFINANCIALCORP_05_12_2009-EX-10.1-SOFTWARE LICENSE AND MAINTENANCE AGREEMENT"
+   ],
+   "split": "A"
+  },
+  {
+   "issuer_id": "HO-C37",
+   "title": "TheglobeComInc_19990503_S-1A_EX-10.20_5416126_EX-10.20_Co-Branding Agreement",
+   "company": "THEGLOBECOM",
+   "stratum": "coc",
+   "chars": 48004,
+   "family": "F-THEGLOBECOM",
+   "family_members": [
+    "TheglobeComInc_19990503_S-1A_EX-10.20_5416126_EX-10.20_Co-Branding Agreement"
+   ],
+   "split": "A"
+  },
+  {
+   "issuer_id": "HO-C38",
+   "title": "VAPOTHERM, INC. - Manufacturing and Supply Agreement",
+   "company": "VAPOTHERMINCMANUFACTURINGANDSUPPLYAGREEMENT",
+   "stratum": "coc",
+   "chars": 75632,
+   "family": "F-VAPOTHERMINCMANUFACTURINGANDSUPPLYAGREEMENT",
+   "family_members": [
+    "VAPOTHERM, INC. - Manufacturing and Supply Agreement"
+   ],
+   "split": "B"
+  },
+  {
+   "issuer_id": "HO-C39",
+   "title": "VAXCYTE,INC_05_22_2020-EX-10.19-SUPPLY AGREEMENT",
+   "company": "VAXCYTE",
+   "stratum": "coc",
+   "chars": 99696,
+   "family": "F-VAXCYTE",
+   "family_members": [
+    "VAXCYTE,INC_05_22_2020-EX-10.19-SUPPLY AGREEMENT"
+   ],
+   "split": "B"
+  },
+  {
+   "issuer_id": "HO-C40",
+   "title": "VERTICALNETINC_04_01_2002-EX-10.19-MAINTENANCE AND SUPPORT AGREEMENT",
+   "company": "VERTICALNET",
+   "stratum": "coc",
+   "chars": 78033,
+   "family": "F-VERTICALNET",
+   "family_members": [
+    "VERTICALNETINC_04_01_2002-EX-10.19-MAINTENANCE AND SUPPORT AGREEMENT"
+   ],
+   "split": "B"
+  },
+  {
+   "issuer_id": "HO-C41",
+   "title": "VirtuosoSurgicalInc_20191227_1-A_EX1A-6 MAT CTRCT_11933379_EX1A-6 MAT CTRCT_License Agreement",
+   "company": "VIRTUOSOSURGICAL",
+   "stratum": "coc",
+   "chars": 35902,
+   "family": "F-VIRTUOSOSURGICAL",
+   "family_members": [
+    "VirtuosoSurgicalInc_20191227_1-A_EX1A-6 MAT CTRCT_11933379_EX1A-6 MAT CTRCT_License Agreement"
+   ],
+   "split": "B"
+  },
+  {
+   "issuer_id": "HO-C42",
+   "title": "WARNINGMANAGEMENTSERVICESINC_12_10_1999-EX-10-ENDORSEMENT AGREEMENT",
+   "company": "WARNINGMANAGEMENTSERVICES",
+   "stratum": "coc",
+   "chars": 29724,
+   "family": "F-GRIDIRONBIONUTRIENTS",
+   "family_members": [
+    "GRIDIRONBIONUTRIENTS,INC_02_05_2020-EX-10.3-SUPPLY AGREEMENT",
+    "GridironBionutrientsInc_20171206_8-K_EX-10.1_10972555_EX-10.1_Endorsement Agreement",
+    "GridironBionutrientsInc_20171206_8-K_EX-10.2_10972556_EX-10.2_Endorsement Agreement",
+    "MOSSIMOINC_04_14_2000-EX-10.14-ENDORSEMENT AGREEMENT",
+    "WARNINGMANAGEMENTSERVICESINC_12_10_1999-EX-10-ENDORSEMENT AGREEMENT"
+   ],
+   "split": "B"
+  },
+  {
+   "issuer_id": "HO-C43",
+   "title": "WHITESMOKE,INC_11_08_2011-EX-10.26-PROMOTION AND DISTRIBUTION AGREEMENT",
+   "company": "WHITESMOKE",
+   "stratum": "coc",
+   "chars": 70383,
+   "family": "F-WHITESMOKE",
+   "family_members": [
+    "WHITESMOKE,INC_11_08_2011-EX-10.26-PROMOTION AND DISTRIBUTION AGREEMENT"
+   ],
+   "split": "B"
+  },
+  {
+   "issuer_id": "HO-C44",
+   "title": "WestPharmaceuticalServicesInc_20200116_8-K_EX-10.1_11947529_EX-10.1_Supply Agreement",
+   "company": "WESTPHARMACEUTICALSERVICES",
+   "stratum": "coc",
+   "chars": 82898,
+   "family": "F-WESTPHARMACEUTICALSERVICES",
+   "family_members": [
+    "WestPharmaceuticalServicesInc_20200116_8-K_EX-10.1_11947529_EX-10.1_Supply Agreement"
+   ],
+   "split": "A"
+  },
+  {
+   "issuer_id": "HO-C45",
+   "title": "XpresspaGroupInc_20190401_10-K_EX-10.28_11599457_EX-10.28_Marketing Agreement",
+   "company": "XPRESSPA",
+   "stratum": "coc",
+   "chars": 52106,
+   "family": "F-XPRESSPA",
+   "family_members": [
+    "XpresspaGroupInc_20190401_10-K_EX-10.28_11599457_EX-10.28_Marketing Agreement"
+   ],
+   "split": "A"
+  },
+  {
+   "issuer_id": "HO-C46",
+   "title": "Zounds Hearing, Inc. - MANUFACTURING DESIGN MARKETING AGREEMENT",
+   "company": "ZOUNDSHEARINGINCMANUFACTURINGDESIGNMARKETINGAGREEMENT",
+   "stratum": "coc",
+   "chars": 47001,
+   "family": "F-ZOUNDSHEARINGINCMANUFACTURINGDESIGNMARKETINGAGREEMENT",
+   "family_members": [
+    "Zounds Hearing, Inc. - MANUFACTURING DESIGN MARKETING AGREEMENT"
+   ],
+   "split": "A"
+  },
+  {
+   "issuer_id": "HO-C47",
+   "title": "ANIXABIOSCIENCESINC_06_09_2020-EX-10.1-COLLABORATION AGREEMENT",
+   "company": "ANIXABIOSCIENCES",
+   "stratum": "rofr",
+   "chars": 40519,
+   "family": "F-ANIXABIOSCIENCES",
+   "family_members": [
+    "ANIXABIOSCIENCESINC_06_09_2020-EX-10.1-COLLABORATION AGREEMENT"
+   ],
+   "split": "B"
+  },
+  {
+   "issuer_id": "HO-C48",
+   "title": "EmbarkComInc_19991008_S-1A_EX-10.10_6487661_EX-10.10_Co-Branding Agreement",
+   "company": "EMBARKCOM",
+   "stratum": "rofr",
+   "chars": 35136,
+   "family": "F-EMBARKCOM",
+   "family_members": [
+    "EmbarkComInc_19991008_S-1A_EX-10.10_6487661_EX-10.10_Co-Branding Agreement"
+   ],
+   "split": "A"
+  },
+  {
+   "issuer_id": "HO-C49",
+   "title": "HYPERIONSOFTWARECORP_09_28_1994-EX-10.47-EXCLUSIVE DISTRIBUTOR AGREEMENT",
+   "company": "HYPERIONSOFTWARE",
+   "stratum": "rofr",
+   "chars": 37682,
+   "family": "F-HYPERIONSOFTWARE",
+   "family_members": [
+    "HYPERIONSOFTWARECORP_09_28_1994-EX-10.47-EXCLUSIVE DISTRIBUTOR AGREEMENT"
+   ],
+   "split": "A"
+  },
+  {
+   "issuer_id": "HO-C50",
+   "title": "IGENEBIOTECHNOLOGYINC_05_13_2003-EX-1-JOINT VENTURE AGREEMENT",
+   "company": "IGENEBIOTECHNOLOGY",
+   "stratum": "rofr",
+   "chars": 70625,
+   "family": "F-IGENEBIOTECHNOLOGY",
+   "family_members": [
+    "IGENEBIOTECHNOLOGYINC_05_13_2003-EX-1-JOINT VENTURE AGREEMENT"
+   ],
+   "split": "A"
+  },
+  {
+   "issuer_id": "HO-C51",
+   "title": "IVILLAGEINC_03_17_1999-EX-10.16-SPONSORSHIP AGREEMENT",
+   "company": "IVILLAGE",
+   "stratum": "rofr",
+   "chars": 23723,
+   "family": "F-IVILLAGE",
+   "family_members": [
+    "IVILLAGEINC_03_17_1999-EX-10.16-SPONSORSHIP AGREEMENT"
+   ],
+   "split": "smoke"
+  },
+  {
+   "issuer_id": "HO-C52",
+   "title": "IbioInc_20200313_8-K_EX-10.1_12052678_EX-10.1_Development Agreement",
+   "company": "IBIO",
+   "stratum": "rofr",
+   "chars": 30544,
+   "family": "F-IBIO",
+   "family_members": [
+    "IbioInc_20200313_8-K_EX-10.1_12052678_EX-10.1_Development Agreement"
+   ],
+   "split": "B"
+  },
+  {
+   "issuer_id": "HO-C53",
+   "title": "IdeanomicsInc_20151124_8-K_EX-10.2_9354744_EX-10.2_Content License Agreement",
+   "company": "IDEANOMICS",
+   "stratum": "rofr",
+   "chars": 35189,
+   "family": "F-IDEANOMICS",
+   "family_members": [
+    "IdeanomicsInc_20151124_8-K_EX-10.2_9354744_EX-10.2_Content License Agreement",
+    "IdeanomicsInc_20160330_10-K_EX-10.26_9512211_EX-10.26_Content License Agreement"
+   ],
+   "split": "A"
+  },
+  {
+   "issuer_id": "HO-C54",
+   "title": "LIMEENERGYCO_09_09_1999-EX-10-DISTRIBUTOR AGREEMENT",
+   "company": "LIMEENERGY",
+   "stratum": "rofr",
+   "chars": 54290,
+   "family": "F-LIMEENERGY",
+   "family_members": [
+    "LIMEENERGYCO_09_09_1999-EX-10-DISTRIBUTOR AGREEMENT"
+   ],
+   "split": "B"
+  },
+  {
+   "issuer_id": "HO-C55",
+   "title": "LinkPlusCorp_20050802_8-K_EX-10_3240252_EX-10_Affiliate Agreement",
+   "company": "LINKPLUS",
+   "stratum": "rofr",
+   "chars": 25619,
+   "family": "F-LINKPLUS",
+   "family_members": [
+    "LinkPlusCorp_20050802_8-K_EX-10_3240252_EX-10_Affiliate Agreement"
+   ],
+   "split": "B"
+  },
+  {
+   "issuer_id": "HO-C56",
+   "title": "MANAKOASERVICESCORP_11_21_2007-EX-7.5-STRATEGIC ALLIANCE AGREEMENT",
+   "company": "MANAKOASERVICES",
+   "stratum": "rofr",
+   "chars": 14879,
+   "family": "F-ORBSAT",
+   "family_members": [
+    "MANAKOASERVICESCORP_11_21_2007-EX-7.5-STRATEGIC ALLIANCE AGREEMENT",
+    "ORBSATCORP_08_17_2007-EX-7.3-STRATEGIC ALLIANCE AGREEMENT"
+   ],
+   "split": "B"
+  },
+  {
+   "issuer_id": "HO-C57",
+   "title": "N2KINC_10_16_1997-EX-10.16-SPONSORSHIP AGREEMENT",
+   "company": "N2K",
+   "stratum": "rofr",
+   "chars": 49518,
+   "family": "F-N2K",
+   "family_members": [
+    "GSVINC_05_15_1998-EX-10-SPONSORSHIP AGREEMENT",
+    "N2KINC_10_16_1997-EX-10.16-SPONSORSHIP AGREEMENT",
+    "NETGROCERINC_07_31_1998-EX-10.15-SPONSORSHIP AGREEMENT",
+    "VITAMINSHOPPECOMINC_09_13_1999-EX-10.26-SPONSORSHIP AGREEMENT"
+   ],
+   "split": "B"
+  },
+  {
+   "issuer_id": "HO-C58",
+   "title": "RareElementResourcesLtd_20171019_SC 13D_EX-99.4_10897534_EX-99.4_Intellectual Property Agreement",
+   "company": "RAREELEMENTRESOURCES",
+   "stratum": "rofr",
+   "chars": 34461,
+   "family": "F-RAREELEMENTRESOURCES",
+   "family_members": [
+    "RareElementResourcesLtd_20171019_SC 13D_EX-99.4_10897534_EX-99.4_Intellectual Property Agreement"
+   ],
+   "split": "B"
+  },
+  {
+   "issuer_id": "HO-C59",
+   "title": "SMITHELECTRICVEHICLESCORP_04_04_2012-EX-10.26-FLEET MAINTENANCE AGREEMENT",
+   "company": "SMITHELECTRICVEHICLES",
+   "stratum": "rofr",
+   "chars": 85963,
+   "family": "F-SMITHELECTRICVEHICLES",
+   "family_members": [
+    "SMITHELECTRICVEHICLESCORP_04_04_2012-EX-10.26-FLEET MAINTENANCE AGREEMENT"
+   ],
+   "split": "A"
+  },
+  {
+   "issuer_id": "HO-C60",
+   "title": "TURNKEYCAPITAL,INC_07_20_2017-EX-1.1-Strategic Alliance Agreement",
+   "company": "TURNKEYCAPITAL",
+   "stratum": "rofr",
+   "chars": 12648,
+   "family": "F-TURNKEYCAPITAL",
+   "family_members": [
+    "TURNKEYCAPITAL,INC_07_20_2017-EX-1.1-Strategic Alliance Agreement"
+   ],
+   "split": "A"
+  },
+  {
+   "issuer_id": "HO-C61",
+   "title": "VIOLINMEMORYINC_12_12_2012-EX-10.14-SPONSORSHIP AGREEMENT",
+   "company": "VIOLINMEMORY",
+   "stratum": "rofr",
+   "chars": 53764,
+   "family": "F-VIOLINMEMORY",
+   "family_members": [
+    "VIOLINMEMORYINC_12_12_2012-EX-10.14-SPONSORSHIP AGREEMENT"
+   ],
+   "split": "A"
+  },
+  {
+   "issuer_id": "HO-C62",
+   "title": "VNUE,INC_07_10_2015-EX-10.1-SPONSORSHIP AGREEMENT",
+   "company": "VNUE",
+   "stratum": "rofr",
+   "chars": 20487,
+   "family": "F-VNUE",
+   "family_members": [
+    "VNUE,INC_07_10_2015-EX-10.1-SPONSORSHIP AGREEMENT",
+    "VnueInc_20150914_8-K_EX-10.1_9259571_EX-10.1_Promotion Agreement"
+   ],
+   "split": "B"
+  },
+  {
+   "issuer_id": "HO-C63",
+   "title": "DataCallTechnologies_20060918_SB-2A_EX-10.9_944510_EX-10.9_Content License Agreement",
+   "company": "DATACALLTECHNOLOGIES",
+   "stratum": "asg_only",
+   "chars": 14171,
+   "family": "F-DATACALLTECHNOLOGIES",
+   "family_members": [
+    "DataCallTechnologies_20060918_SB-2A_EX-10.9_944510_EX-10.9_Content License Agreement"
+   ],
+   "split": "A"
+  },
+  {
+   "issuer_id": "HO-C64",
+   "title": "EMERALDHEALTHTHERAPEUTICSINC_06_10_2020-EX-4.5-CONSULTING AGREEMENT - DR. GAETANO MORELLO N.D. INC.",
+   "company": "EMERALDHEALTHTHERAPEUTICS",
+   "stratum": "asg_only",
+   "chars": 20637,
+   "family": "F-EMERALDHEALTHTHERAPEUTICS",
+   "family_members": [
+    "EMERALDHEALTHTHERAPEUTICSINC_06_10_2020-EX-4.5-CONSULTING AGREEMENT - DR. GAETANO MORELLO N.D. INC."
+   ],
+   "split": "B"
+  },
+  {
+   "issuer_id": "HO-C65",
+   "title": "FEDERATEDGOVERNMENTINCOMESECURITIESINC_04_28_2020-EX-99.SERV AGREE-SERVICES AGREEMENT",
+   "company": "FEDERATEDGOVERNMENTINCOMESECURITIES",
+   "stratum": "asg_only",
+   "chars": 11043,
+   "family": "F-FEDERATEDGOVERNMENTINCOMESECURITIES",
+   "family_members": [
+    "FEDERATEDGOVERNMENTINCOMESECURITIESINC_04_28_2020-EX-99.SERV AGREE-SERVICES AGREEMENT",
+    "FEDERATEDGOVERNMENTINCOMESECURITIESINC_04_28_2020-EX-99.SERV AGREE-SERVICES AGREEMENT_AMENDMENT",
+    "FEDERATEDGOVERNMENTINCOMESECURITIESINC_04_28_2020-EX-99.SERV AGREE-SERVICES AGREEMENT_POWEROF",
+    "FEDERATEDGOVERNMENTINCOMESECURITIESINC_04_28_2020-EX-99.SERV AGREE-SERVICES AGREEMENT_SECONDAMENDMENT"
+   ],
+   "split": "smoke"
+  },
+  {
+   "issuer_id": "HO-C66",
+   "title": "NATIONALPROCESSINGINC_07_18_1996-EX-10.4-SPONSORSHIP AGREEMENT",
+   "company": "NATIONALPROCESSING",
+   "stratum": "asg_only",
+   "chars": 32860,
+   "family": "F-NATIONALPROCESSING",
+   "family_members": [
+    "NATIONALPROCESSINGINC_07_18_1996-EX-10.4-SPONSORSHIP AGREEMENT"
+   ],
+   "split": "B"
+  },
+  {
+   "issuer_id": "HO-C67",
+   "title": "NUVEEN - REMARKETING AGREEMENT",
+   "company": "NUVEENREMARKETINGAGREEMENT",
+   "stratum": "asg_only",
+   "chars": 70631,
+   "family": "F-NUVEENREMARKETINGAGREEMENT",
+   "family_members": [
+    "NUVEEN - REMARKETING AGREEMENT"
+   ],
+   "split": "A"
+  },
+  {
+   "issuer_id": "HO-C68",
+   "title": "PerformanceSportsBrandsInc_20110909_S-1_EX-10.10_7220214_EX-10.10_Endorsement Agreement",
+   "company": "PERFORMANCESPORTSBRANDS",
+   "stratum": "asg_only",
+   "chars": 27166,
+   "family": "F-PERFORMANCESPORTSBRANDS",
+   "family_members": [
+    "PerformanceSportsBrandsInc_20110909_S-1_EX-10.10_7220214_EX-10.10_Endorsement Agreement"
+   ],
+   "split": "A"
+  },
+  {
+   "issuer_id": "HO-C69",
+   "title": "REWALKROBOTICSLTD_07_10_2014-EX-10.2-STRATEGIC ALLIANCE AGREEMENT",
+   "company": "REWALKROBOTICS",
+   "stratum": "asg_only",
+   "chars": 14979,
+   "family": "F-REWALKROBOTICS",
+   "family_members": [
+    "REWALKROBOTICSLTD_07_10_2014-EX-10.2-STRATEGIC ALLIANCE AGREEMENT"
+   ],
+   "split": "A"
+  },
+  {
+   "issuer_id": "HO-C70",
+   "title": "SPIENERGYCO,LTD_03_09_2011-EX-99.5-OPERATIONS AND MAINTENANCE AGREEMENT",
+   "company": "SPIENERGY",
+   "stratum": "asg_only",
+   "chars": 54160,
+   "family": "F-SPIENERGY",
+   "family_members": [
+    "SPIENERGYCO,LTD_03_09_2011-EX-99.5-OPERATIONS AND MAINTENANCE AGREEMENT",
+    "SPIENERGYCO,LTD_07_10_2014-EX-10-Cooperation Agreement of 50MWp Photovoltaic Grid-connected Power Generation Project in Yangqiao of~1"
+   ],
+   "split": "B"
+  },
+  {
+   "issuer_id": "HO-C71",
+   "title": "SPORTHALEYINC_09_29_1997-EX-10.2-10-ENDORSEMENT AGREEMENT",
+   "company": "SPORTHALEY",
+   "stratum": "asg_only",
+   "chars": 11930,
+   "family": "F-SPORTHALEY",
+   "family_members": [
+    "SPORTHALEYINC_09_29_1997-EX-10.2-10-ENDORSEMENT AGREEMENT"
+   ],
+   "split": "A"
+  },
+  {
+   "issuer_id": "HO-C72",
+   "title": "StaarSurgicalCompany_20180801_10-Q_EX-10.37_11289449_EX-10.37_Distributor Agreement",
+   "company": "STAARSURGICAL",
+   "stratum": "asg_only",
+   "chars": 49760,
+   "family": "F-STAARSURGICAL",
+   "family_members": [
+    "StaarSurgicalCompany_20180801_10-Q_EX-10.37_11289449_EX-10.37_Distributor Agreement"
+   ],
+   "split": "B"
+  },
+  {
+   "issuer_id": "HO-C73",
+   "title": "DRAGONSYSTEMSINC_01_08_1999-EX-10.17-OUTSOURCING AGREEMENT",
+   "company": "DRAGONSYSTEMS",
+   "stratum": "bare",
+   "chars": 8599,
+   "family": "F-DRAGONSYSTEMS",
+   "family_members": [
+    "DRAGONSYSTEMSINC_01_08_1999-EX-10.17-OUTSOURCING AGREEMENT"
+   ],
+   "split": "B"
+  },
+  {
+   "issuer_id": "HO-C74",
+   "title": "GOCALLINC_03_30_2000-EX-10.7-Promotion Agreement",
+   "company": "GOCALL",
+   "stratum": "bare",
+   "chars": 22348,
+   "family": "F-GOCALL",
+   "family_members": [
+    "GOCALLINC_03_30_2000-EX-10.7-Promotion Agreement"
+   ],
+   "split": "smoke"
+  },
+  {
+   "issuer_id": "HO-C75",
+   "title": "PhotronicsInc_20171219_10-QA_EX-10.28_10982650_EX-10.28_Outsourcing Agreement",
+   "company": "PHOTRONICS",
+   "stratum": "bare",
+   "chars": 25392,
+   "family": "F-PHOTRONICS",
+   "family_members": [
+    "PhotronicsInc_20171219_10-QA_EX-10.28_10982650_EX-10.28_Outsourcing Agreement"
+   ],
+   "split": "B"
+  },
+  {
+   "issuer_id": "HO-C76",
+   "title": "PrudentialBancorpInc_20170606_8-K_EX-10.4_10474434_EX-10.4_Endorsement Agreement",
+   "company": "PRUDENTIALBAN",
+   "stratum": "bare",
+   "chars": 14155,
+   "family": "F-PRUDENTIALBAN",
+   "family_members": [
+    "PrudentialBancorpInc_20170606_8-K_EX-10.4_10474434_EX-10.4_Endorsement Agreement"
+   ],
+   "split": "A"
+  },
+  {
+   "issuer_id": "HO-C77",
+   "title": "XinhuaSportsEntertainmentLtd_20070221_F-1_EX-99.4_645553_EX-99.4_Content License Agreement",
+   "company": "XINHUASPORTSENTERTAINMENT",
+   "stratum": "bare",
+   "chars": 19128,
+   "family": "F-XINHUASPORTSENTERTAINMENT",
+   "family_members": [
+    "XinhuaSportsEntertainmentLtd_20070221_F-1_EX-99.4_645553_EX-99.4_Content License Agreement"
+   ],
+   "split": "B"
+  },
+  {
+   "issuer_id": "HO-C78",
+   "title": "ZtoExpressCaymanInc_20160930_F-1_EX-10.10_9752871_EX-10.10_Transportation Agreement",
+   "company": "ZTOEXPRESSCAYMAN",
+   "stratum": "bare",
+   "chars": 9174,
+   "family": "F-ZTOEXPRESSCAYMAN",
+   "family_members": [
+    "ZtoExpressCaymanInc_20160930_F-1_EX-10.10_9752871_EX-10.10_Transportation Agreement"
+   ],
+   "split": "A"
+  }
+ ],
+ "exclusions": [
+  {
+   "title": "ADAPTIMMUNETHERAPEUTICSPLC_04_06_2017-EX-10.11-STRATEGIC ALLIANCE AGREEMENT",
+   "reason": "over 100000 characters (101167)"
+  },
+  {
+   "title": "AFSALABANCORPINC_08_01_1996-EX-1.1-AGENCY AGREEMENT",
+   "reason": "over 100000 characters (121559)"
+  },
+  {
+   "title": "ALAMOGORDOFINANCIALCORP_12_16_1999-EX-1-AGENCY AGREEMENT",
+   "reason": "over 100000 characters (143307)"
+  },
+  {
+   "title": "ALLIANCEBANCORPINCOFPENNSYLVANIA_10_18_2006-EX-1.2-AGENCY AGREEMENT",
+   "reason": "over 100000 characters (130256)"
+  },
+  {
+   "title": "ATENTOSA_07_06_2020-EX-99.1-JOINT FILING AGREEMENT",
+   "reason": "under 3000 characters (2298)"
+  },
+  {
+   "title": "ATHENSBANCSHARESCORP_11_02_2009-EX-1.2-AGENCY AGREEMENT , 2009",
+   "reason": "over 100000 characters (145307)"
+  },
+  {
+   "title": "AimmuneTherapeuticsInc_20200205_8-K_EX-10.3_11967170_EX-10.3_Development Agreement",
+   "reason": "over 100000 characters (167973)"
+  },
+  {
+   "title": "Antares Pharma, Inc. - Manufacturing Agreement",
+   "reason": "over 100000 characters (106786)"
+  },
+  {
+   "title": "Array BioPharma Inc. - LICENSE, DEVELOPMENT AND COMMERCIALIZATION AGREEMENT",
+   "reason": "over 100000 characters (272018)"
+  },
+  {
+   "title": "AtnInternationalInc_20191108_10-Q_EX-10.1_11878541_EX-10.1_Maintenance Agreement",
+   "reason": "over 100000 characters (228943)"
+  },
+  {
+   "title": "AzulSa_20170303_F-1A_EX-10.3_9943903_EX-10.3_Maintenance Agreement1",
+   "reason": "over 100000 characters (233248)"
+  },
+  {
+   "title": "BABCOCK_WILCOXENTERPRISES,INC_08_04_2015-EX-10.17-INTELLECTUAL PROPERTY AGREEMENT between THE BABCOCK _ WILCOX COMPANY and BABCOCK _ WILCOX ENTERPRISES, INC.",
+   "reason": "over 100000 characters (112447)"
+  },
+  {
+   "title": "BANGIINC_05_25_2005-EX-10-Premium Managed Hosting Agreement",
+   "reason": "under 3000 characters (2010)"
+  },
+  {
+   "title": "BELLICUMPHARMACEUTICALS,INC_05_07_2019-EX-10.1-Supply Agreement",
+   "reason": "over 100000 characters (188674)"
+  },
+  {
+   "title": "BERKELEYLIGHTS,INC_06_26_2020-EX-10.12-COLLABORATION AGREEMENT",
+   "reason": "over 100000 characters (209067)"
+  },
+  {
+   "title": "BLACKROCKMUNIHOLDINGSINVESTMENTQUALITYFUND_04_07_2020-EX-99.01-JOINT FILING AGREEMENT",
+   "reason": "under 3000 characters (1283)"
+  },
+  {
+   "title": "BLUEHILLSBANCORP,INC_05_20_2014-EX-1.1-AGENCY AGREEMENT",
+   "reason": "over 100000 characters (130742)"
+  },
+  {
+   "title": "BLUEROCKRESIDENTIALGROWTHREIT,INC_06_01_2016-EX-1.1-AGENCY AGREEMENT",
+   "reason": "over 100000 characters (134179)"
+  },
+  {
+   "title": "BONTONSTORESINC_04_20_2018-EX-99.3-AGENCY AGREEMENT",
+   "reason": "over 100000 characters (161626)"
+  },
+  {
+   "title": "BellringBrandsInc_20190920_S-1_EX-10.12_11817081_EX-10.12_Manufacturing Agreement2",
+   "reason": "under 3000 characters (2274)"
+  },
+  {
+   "title": "BellringBrandsInc_20190920_S-1_EX-10.12_11817081_EX-10.12_Manufacturing Agreement4",
+   "reason": "under 3000 characters (1742)"
+  },
+  {
+   "title": "BloomEnergyCorp_20180321_DRSA (on S-1)_EX-10_11240356_EX-10_Maintenance Agreement",
+   "reason": "over 100000 characters (104732)"
+  },
+  {
+   "title": "CERES,INC_01_25_2012-EX-10.20-Collaboration Agreement",
+   "reason": "over 100000 characters (335282)"
+  },
+  {
+   "title": "CHANGEPOINTCORP_03_08_2000-EX-10.6-LICENSE AND HOSTING AGREEMENT",
+   "reason": "over 100000 characters (161066)"
+  },
+  {
+   "title": "CardlyticsInc_20180112_S-1_EX-10.16_11002987_EX-10.16_Maintenance Agreement1",
+   "reason": "over 100000 characters (165322)"
+  },
+  {
+   "title": "CardlyticsInc_20180112_S-1_EX-10.16_11002987_EX-10.16_Maintenance Agreement2",
+   "reason": "under 3000 characters (2819)"
+  },
+  {
+   "title": "CardlyticsInc_20180112_S-1_EX-10.16_11002987_EX-10.16_Maintenance Agreement3",
+   "reason": "under 3000 characters (1707)"
+  },
+  {
+   "title": "CoherusBiosciencesInc_20200227_10-K_EX-10.29_12021376_EX-10.29_Development Agreement",
+   "reason": "over 100000 characters (146058)"
+  },
+  {
+   "title": "CytodynInc_20200109_10-Q_EX-10.5_11941634_EX-10.5_License Agreement",
+   "reason": "over 100000 characters (159488)"
+  },
+  {
+   "title": "DigitalCinemaDestinationsCorp_20111220_S-1_EX-10.10_7346719_EX-10.10_Affiliate Agreement",
+   "reason": "over 100000 characters (109014)"
+  },
+  {
+   "title": "DovaPharmaceuticalsInc_20181108_10-Q_EX-10.2_11414857_EX-10.2_Promotion Agreement",
+   "reason": "over 100000 characters (175580)"
+  },
+  {
+   "title": "ExactSciencesCorp_20180822_8-K_EX-10.1_11331629_EX-10.1_Promotion Agreement",
+   "reason": "over 100000 characters (159187)"
+  },
+  {
+   "title": "FIBROGENINC_10_01_2014-EX-10.11-COLLABORATION AGREEMENT",
+   "reason": "over 100000 characters (155655)"
+  },
+  {
+   "title": "FIDELITYNATIONALINFORMATIONSERVICES,INC_08_05_2009-EX-10.3-INTELLECTUAL PROPERTY AGREEMENT",
+   "reason": "over 100000 characters (155463)"
+  },
+  {
+   "title": "FOUNDATIONMEDICINE,INC_02_02_2015-EX-10.2-Collaboration Agreement",
+   "reason": "over 100000 characters (172142)"
+  },
+  {
+   "title": "FuelcellEnergyInc_20191106_8-K_EX-10.1_11868007_EX-10.1_Development Agreement",
+   "reason": "over 100000 characters (105662)"
+  },
+  {
+   "title": "GALACTICOMMTECHNOLOGIESINC_11_07_1997-EX-10.46-WEB HOSTING AGREEMENT",
+   "reason": "under 3000 characters (1660)"
+  },
+  {
+   "title": "GOOSEHEADINSURANCE,INC_04_02_2018-EX-10.6-Franchise Agreement",
+   "reason": "same template family as committed PfHospitalityGroupInc_20150923_10-12G_EX-10.1_9266710_EX-10.1_Franchise Agreement1"
+  },
+  {
+   "title": "GRANTIERRAENERGYINC_05_07_2012-EX-10.6-TRANSPORTATION CONTRACT",
+   "reason": "over 100000 characters (229670)"
+  },
+  {
+   "title": "GluMobileInc_20070319_S-1A_EX-10.09_436630_EX-10.09_Content License Agreement1",
+   "reason": "over 100000 characters (112794)"
+  },
+  {
+   "title": "GluMobileInc_20070319_S-1A_EX-10.09_436630_EX-10.09_Content License Agreement4",
+   "reason": "under 3000 characters (1902)"
+  },
+  {
+   "title": "HEALTHGATEDATACORP_11_24_1999-EX-10.1-HOSTING AND MANAGEMENT AGREEMENT (1)",
+   "reason": "over 100000 characters (148691)"
+  },
+  {
+   "title": "HOSPITALITYINVESTORSTRUST,INC_04_07_2014-EX-10.26-FRANCHISE AGREEMENT",
+   "reason": "over 100000 characters (146992)"
+  },
+  {
+   "title": "HarpoonTherapeuticsInc_20200312_10-K_EX-10.18_12051356_EX-10.18_Development Agreement",
+   "reason": "over 100000 characters (249551)"
+  },
+  {
+   "title": "IMMUNOMEDICSINC_08_07_2019-EX-10.1-PROMOTION AGREEMENT",
+   "reason": "over 100000 characters (154812)"
+  },
+  {
+   "title": "INNOVIVA,INC_08_07_2014-EX-10.1-COLLABORATION AGREEMENT",
+   "reason": "over 100000 characters (191775)"
+  },
+  {
+   "title": "InvendaCorp_20000828_S-1A_EX-10.2_2588206_EX-10.2_Co-Branding Agreement",
+   "reason": "over 100000 characters (114759)"
+  },
+  {
+   "title": "KINGPHARMACEUTICALSINC_08_09_2006-EX-10.1-PROMOTION AGREEMENT",
+   "reason": "over 100000 characters (173240)"
+  },
+  {
+   "title": "KIROMICBIOPHARMA,INC_04_08_2020-EX-10.28-JOINT VENTURE AGREEMENT",
+   "reason": "same filer as a committed agreement (KIROMICBIOPHARMA)"
+  },
+  {
+   "title": "KIROMICBIOPHARMA,INC_05_11_2020-EX-10.23-CONSULTING AGREEMENT",
+   "reason": "same filer as a committed agreement (KIROMICBIOPHARMA)"
+  },
+  {
+   "title": "LOYALTYPOINTINC_11_16_2004-EX-10.2-RESELLER AGREEMENT",
+   "reason": "over 100000 characters (117478)"
+  },
+  {
+   "title": "LejuHoldingsLtd_20140121_DRS (on F-1)_EX-10.26_8473102_EX-10.26_Content License Agreement2",
+   "reason": "under 3000 characters (2180)"
+  },
+  {
+   "title": "MACROGENICSINC_08_02_2013-EX-10-COLLABORATION AGREEMENT",
+   "reason": "over 100000 characters (163199)"
+  },
+  {
+   "title": "MACY_S,INC_05_11_2020-EX-99.4-JOINT FILING AGREEMENT",
+   "reason": "under 3000 characters (1397)"
+  },
+  {
+   "title": "MANUFACTURERSSERVICESLTD_06_05_2000-EX-10.14-OUTSOURCING AGREEMENT",
+   "reason": "over 100000 characters (338211)"
+  },
+  {
+   "title": "MetLife, Inc. - Remarketing Agreement",
+   "reason": "over 100000 characters (111249)"
+  },
+  {
+   "title": "Microgenics Corporation - Collaborative Development and Commercialization Agreement",
+   "reason": "over 100000 characters (190261)"
+  },
+  {
+   "title": "Monsanto Company - SECOND A_R EXCLUSIVE AGENCY AND MARKETING AGREEMENT ",
+   "reason": "over 100000 characters (221382)"
+  },
+  {
+   "title": "NELNETINC_04_08_2020-EX-1-JOINT FILING AGREEMENT",
+   "reason": "under 3000 characters (1081)"
+  },
+  {
+   "title": "NEONSYSTEMSINC_03_01_1999-EX-10.5-DISTRIBUTOR AGREEMENT_New",
+   "reason": "same filer as a committed agreement (NEONSYSTEMS)"
+  },
+  {
+   "title": "NEXSTARFINANCEHOLDINGSINC_03_27_2002-EX-10.26-OUTSOURCING AGREEMENT",
+   "reason": "over 100000 characters (120459)"
+  },
+  {
+   "title": "NICELTD_06_26_2003-EX-4.5-OUTSOURCING AGREEMENT",
+   "reason": "over 100000 characters (148163)"
+  },
+  {
+   "title": "OFGBANCORP_03_28_2007-EX-10.23-OUTSOURCING AGREEMENT",
+   "reason": "over 100000 characters (159336)"
+  },
+  {
+   "title": "PACIRA PHARMACEUTICALS, INC. - A_R STRATEGIC LICENSING, DISTRIBUTION AND MARKETING AGREEMENT ",
+   "reason": "over 100000 characters (145168)"
+  },
+  {
+   "title": "PHLVARIABLEINSURANCECOCT_08_17_2009-EX-10.1-STRATEGIC ALLIANCE AGREEMENT",
+   "reason": "over 100000 characters (100746)"
+  },
+  {
+   "title": "PHREESIA,INC_05_28_2019-EX-10.18-STRATEGIC ALLIANCE AGREEMENT",
+   "reason": "over 100000 characters (120178)"
+  },
+  {
+   "title": "PRECIGEN,INC_01_22_2020-EX-99.1-JOINT FILING AGREEMENT",
+   "reason": "under 3000 characters (972)"
+  },
+  {
+   "title": "ParatekPharmaceuticalsInc_20170505_10-KA_EX-10.29_10323872_EX-10.29_Outsourcing Agreement",
+   "reason": "over 100000 characters (114893)"
+  },
+  {
+   "title": "PcquoteComInc_19990721_S-1A_EX-10.11_6377149_EX-10.11_Co-Branding Agreement2",
+   "reason": "under 3000 characters (857)"
+  },
+  {
+   "title": "PcquoteComInc_19990721_S-1A_EX-10.11_6377149_EX-10.11_Co-Branding Agreement3",
+   "reason": "under 3000 characters (2558)"
+  },
+  {
+   "title": "PfHospitalityGroupInc_20150923_10-12G_EX-10.1_9266710_EX-10.1_Franchise Agreement3",
+   "reason": "same filer as a committed agreement (PFHOSPITALITY)"
+  },
+  {
+   "title": "PhasebioPharmaceuticalsInc_20200330_10-K_EX-10.21_12086810_EX-10.21_Development Agreement",
+   "reason": "over 100000 characters (291873)"
+  },
+  {
+   "title": "PlayboyEnterprisesInc_20090220_10-QA_EX-10.2_4091580_EX-10.2_Content License Agreement_ Marketing Agreement_ Sales-Purchase Agreement1",
+   "reason": "over 100000 characters (117118)"
+  },
+  {
+   "title": "QBIOMEDINC_04_08_2020-EX-99.1-JOINT FILING AGREEMENT",
+   "reason": "under 3000 characters (2732)"
+  },
+  {
+   "title": "QuantumGroupIncFl_20090120_8-K_EX-99.2_3672910_EX-99.2_Hosting Agreement",
+   "reason": "over 100000 characters (116298)"
+  },
+  {
+   "title": "RMRGROUPINC_01_22_2020-EX-99.1-JOINT FILING AGREEMENT",
+   "reason": "under 3000 characters (645)"
+  },
+  {
+   "title": "RangeResourcesLouisianaInc_20150417_8-K_EX-10.5_9045501_EX-10.5_Transportation Agreement",
+   "reason": "over 100000 characters (100284)"
+  },
+  {
+   "title": "Reinsurance Group of America, Incorporated - A_R REMARKETING  AGREEMENT",
+   "reason": "over 100000 characters (102071)"
+  },
+  {
+   "title": "ReynoldsConsumerProductsInc_20200121_S-1A_EX-10.22_11948918_EX-10.22_Service Agreement",
+   "reason": "over 100000 characters (112910)"
+  },
+  {
+   "title": "RitterPharmaceuticalsInc_20200313_S-4A_EX-10.54_12055220_EX-10.54_Development Agreement",
+   "reason": "over 100000 characters (122688)"
+  },
+  {
+   "title": "SPIENERGYCO,LTD_07_10_2014-EX-10-Cooperation Agreement of 50MWp Photovoltaic Grid-connected Power Generation Project in Yangqiao of~1",
+   "reason": "under 3000 characters (2811)"
+  },
+  {
+   "title": "SPRINGBANKPHARMACEUTICALS,INC_04_08_2020-EX-99.A-JOINT FILING AGREEMENT",
+   "reason": "under 3000 characters (1556)"
+  },
+  {
+   "title": "STARTECGLOBALCOMMUNICATIONSCORP_11_16_1998-EX-10.30-CONSTRUCTION AND MAINTENANCE AGREEMENT",
+   "reason": "over 100000 characters (116260)"
+  },
+  {
+   "title": "SUMMAFOURINC_06_19_1998-EX-10.3-SOFTWARE LICENSE AND MAINTENANCE AGREEMENT",
+   "reason": "over 100000 characters (117803)"
+  },
+  {
+   "title": "SalesforcecomInc_20171122_10-Q_EX-10.1_10961535_EX-10.1_Reseller Agreement",
+   "reason": "under 3000 characters (2935)"
+  },
+  {
+   "title": "SigaTechnologiesInc_20190603_8-K_EX-10.1_11695818_EX-10.1_Promotion Agreement",
+   "reason": "over 100000 characters (144443)"
+  },
+  {
+   "title": "Sonos, Inc. - Manufacturing Agreement ",
+   "reason": "over 100000 characters (109219)"
+  },
+  {
+   "title": "SoupmanInc_20150814_8-K_EX-10.1_9230148_EX-10.1_Franchise Agreement1",
+   "reason": "same template family as committed PfHospitalityGroupInc_20150923_10-12G_EX-10.1_9266710_EX-10.1_Franchise Agreement1"
+  },
+  {
+   "title": "SoupmanInc_20150814_8-K_EX-10.1_9230148_EX-10.1_Franchise Agreement2",
+   "reason": "same template family as committed PfHospitalityGroupInc_20150923_10-12G_EX-10.1_9266710_EX-10.1_Franchise Agreement1"
+  },
+  {
+   "title": "SoupmanInc_20150814_8-K_EX-10.1_9230148_EX-10.1_Franchise Agreement3",
+   "reason": "same template family as committed PfHospitalityGroupInc_20150923_10-12G_EX-10.1_9266710_EX-10.1_Franchise Agreement1"
+  },
+  {
+   "title": "SoupmanInc_20150814_8-K_EX-10.1_9230148_EX-10.1_Franchise Agreement4",
+   "reason": "same template family as committed PfHospitalityGroupInc_20150923_10-12G_EX-10.1_9266710_EX-10.1_Franchise Agreement1"
+  },
+  {
+   "title": "TELKOMSALTD_01_30_2003-EX-10-LICENCE AND MAINTENANCE AGREEMENT",
+   "reason": "over 100000 characters (105748)"
+  },
+  {
+   "title": "TRICITYBANKSHARESCORP_05_15_1998-EX-10-OUTSOURCING AGREEMENT",
+   "reason": "over 100000 characters (101639)"
+  },
+  {
+   "title": "TomOnlineInc_20060501_20-F_EX-4.46_749700_EX-4.46_Co-Branding Agreement",
+   "reason": "over 100000 characters (112361)"
+  },
+  {
+   "title": "UNITEDNATIONALBANCORP_03_03_1999-EX-99-Outsourcing Agreement with the BISYS Group, Inc.",
+   "reason": "under 3000 characters (1952)"
+  },
+  {
+   "title": "UpjohnInc_20200121_10-12G_EX-2.6_11948692_EX-2.6_Manufacturing Agreement_ Supply Agreement",
+   "reason": "over 100000 characters (225094)"
+  },
+  {
+   "title": "VERICELCORP_08_06_2019-EX-10.10-SUPPLY AGREEMENT",
+   "reason": "over 100000 characters (102006)"
+  },
+  {
+   "title": "VIRGINGALACTICHOLDINGS,INC_04_08_2020-EX-99.1-JOINT FILING STATEMENT",
+   "reason": "under 3000 characters (1194)"
+  },
+  {
+   "title": "VerizonAbsLlc_20200123_8-K_EX-10.4_11952335_EX-10.4_Service Agreement",
+   "reason": "over 100000 characters (289615)"
+  },
+  {
+   "title": "WatchitMediaInc_20061201_8-K_EX-10.1_4148672_EX-10.1_Content License Agreement",
+   "reason": "under 3000 characters (2106)"
+  },
+  {
+   "title": "XENCORINC_10_25_2013-EX-10.24-COLLABORATION AGREEMENT (3)",
+   "reason": "over 100000 characters (140106)"
+  },
+  {
+   "title": "ZEBRATECHNOLOGIESCORP_04_16_2014-EX-10.1-INTELLECTUAL PROPERTY AGREEMENT",
+   "reason": "over 100000 characters (127205)"
+  },
+  {
+   "title": "ZogenixInc_20190509_10-Q_EX-10.2_11663313_EX-10.2_Distributor Agreement",
+   "reason": "over 100000 characters (175770)"
+  }
+ ]
+}

@@ -1,0 +1,623 @@
+{
+ "schema": "clarity-router-round-summary/v1",
+ "tag": "smoke",
+ "run_file": "eval/realism/router-round/cite-smoke.json",
+ "split": "smoke",
+ "scope": null,
+ "stopped_before": null,
+ "kept_questions": 18,
+ "dropped_questions": [],
+ "population": {
+  "graded_positives": 10,
+  "none": 7,
+  "disputed": 1
+ },
+ "judge": {
+  "cached_verdicts_used": 0,
+  "undecided_pending": 0
+ },
+ "measures": {
+  "C0": {
+   "overall": {
+    "records": 17,
+    "positives": {
+     "draws": 10,
+     "terms_complete": 3,
+     "terms_stated": 20,
+     "terms_of": 33,
+     "terms_undecided": 0,
+     "strict": 9,
+     "clause": 9,
+     "off_label": 0
+    },
+    "none": {
+     "draws": 7,
+     "correct_none": 7
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": 0.018547,
+    "cold_usd_per_question": 0.018547,
+    "usd_total": 0.3153,
+    "p50_s": 3.2,
+    "p95_s": 5.6,
+    "turns": 36,
+    "searches": 10,
+    "none_checks": 8,
+    "retried": 1,
+    "rerank_fills": 0,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {
+     "C0": 17
+    }
+   },
+   "rofr": {
+    "records": 6,
+    "positives": {
+     "draws": 2,
+     "terms_complete": 0,
+     "terms_stated": 6,
+     "terms_of": 12,
+     "terms_undecided": 0,
+     "strict": 2,
+     "clause": 2,
+     "off_label": 0
+    },
+    "none": {
+     "draws": 4,
+     "correct_none": 4
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": 0.022045,
+    "cold_usd_per_question": 0.022045,
+    "usd_total": 0.1323,
+    "p50_s": 3.3,
+    "p95_s": 5.2,
+    "turns": 14,
+    "searches": 4,
+    "none_checks": 4,
+    "retried": 0,
+    "rerank_fills": 0,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {
+     "C0": 6
+    }
+   },
+   "assignment": {
+    "records": 5,
+    "positives": {
+     "draws": 5,
+     "terms_complete": 2,
+     "terms_stated": 9,
+     "terms_of": 12,
+     "terms_undecided": 0,
+     "strict": 4,
+     "clause": 4,
+     "off_label": 0
+    },
+    "none": {
+     "draws": 0,
+     "correct_none": 0
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": 0.016618,
+    "cold_usd_per_question": 0.016618,
+    "usd_total": 0.0831,
+    "p50_s": 2.8,
+    "p95_s": 6.4,
+    "turns": 10,
+    "searches": 3,
+    "none_checks": 1,
+    "retried": 1,
+    "rerank_fills": 0,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {
+     "C0": 5
+    }
+   },
+   "change_of_control": {
+    "records": 6,
+    "positives": {
+     "draws": 3,
+     "terms_complete": 1,
+     "terms_stated": 5,
+     "terms_of": 9,
+     "terms_undecided": 0,
+     "strict": 3,
+     "clause": 3,
+     "off_label": 0
+    },
+    "none": {
+     "draws": 3,
+     "correct_none": 3
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": 0.016657,
+    "cold_usd_per_question": 0.016657,
+    "usd_total": 0.0999,
+    "p50_s": 3,
+    "p95_s": 4.2,
+    "turns": 12,
+    "searches": 3,
+    "none_checks": 3,
+    "retried": 0,
+    "rerank_fills": 0,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {
+     "C0": 6
+    }
+   },
+   "half_smoke": {
+    "records": 17,
+    "positives": {
+     "draws": 10,
+     "terms_complete": 3,
+     "terms_stated": 20,
+     "terms_of": 33,
+     "terms_undecided": 0,
+     "strict": 9,
+     "clause": 9,
+     "off_label": 0
+    },
+    "none": {
+     "draws": 7,
+     "correct_none": 7
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": 0.018547,
+    "cold_usd_per_question": 0.018547,
+    "usd_total": 0.3153,
+    "p50_s": 3.2,
+    "p95_s": 5.6,
+    "turns": 36,
+    "searches": 10,
+    "none_checks": 8,
+    "retried": 1,
+    "rerank_fills": 0,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {
+     "C0": 17
+    }
+   },
+   "per_draw_terms_complete": [
+    3
+   ],
+   "per_draw_strict": [
+    9
+   ]
+  },
+  "R": {
+   "overall": {
+    "records": 17,
+    "positives": {
+     "draws": 10,
+     "terms_complete": 4,
+     "terms_stated": 23,
+     "terms_of": 33,
+     "terms_undecided": 0,
+     "strict": 9,
+     "clause": 9,
+     "off_label": 0
+    },
+    "none": {
+     "draws": 7,
+     "correct_none": 7
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": 0.024104,
+    "cold_usd_per_question": 0.024697,
+    "usd_total": 0.4098,
+    "p50_s": 3.4,
+    "p95_s": 6,
+    "turns": 31,
+    "searches": 6,
+    "none_checks": 5,
+    "retried": 3,
+    "rerank_fills": 1,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {
+     "A2": 11,
+     "A1": 6
+    }
+   },
+   "rofr": {
+    "records": 6,
+    "positives": {
+     "draws": 2,
+     "terms_complete": 0,
+     "terms_stated": 7,
+     "terms_of": 12,
+     "terms_undecided": 0,
+     "strict": 2,
+     "clause": 2,
+     "off_label": 0
+    },
+    "none": {
+     "draws": 4,
+     "correct_none": 4
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": 0.025541,
+    "cold_usd_per_question": 0.025541,
+    "usd_total": 0.1532,
+    "p50_s": 4.1,
+    "p95_s": 5.5,
+    "turns": 15,
+    "searches": 4,
+    "none_checks": 4,
+    "retried": 1,
+    "rerank_fills": 1,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {
+     "A2": 6
+    }
+   },
+   "assignment": {
+    "records": 5,
+    "positives": {
+     "draws": 5,
+     "terms_complete": 3,
+     "terms_stated": 10,
+     "terms_of": 12,
+     "terms_undecided": 0,
+     "strict": 4,
+     "clause": 4,
+     "off_label": 0
+    },
+    "none": {
+     "draws": 0,
+     "correct_none": 0
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": 0.019272,
+    "cold_usd_per_question": 0.019272,
+    "usd_total": 0.0964,
+    "p50_s": 4.8,
+    "p95_s": 7,
+    "turns": 10,
+    "searches": 2,
+    "none_checks": 1,
+    "retried": 2,
+    "rerank_fills": 0,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {
+     "A2": 5
+    }
+   },
+   "change_of_control": {
+    "records": 6,
+    "positives": {
+     "draws": 3,
+     "terms_complete": 1,
+     "terms_stated": 6,
+     "terms_of": 9,
+     "terms_undecided": 0,
+     "strict": 3,
+     "clause": 3,
+     "off_label": 0
+    },
+    "none": {
+     "draws": 3,
+     "correct_none": 3
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": 0.026695,
+    "cold_usd_per_question": 0.028375,
+    "usd_total": 0.1602,
+    "p50_s": 2.3,
+    "p95_s": 3.5,
+    "turns": 6,
+    "searches": 0,
+    "none_checks": 0,
+    "retried": 0,
+    "rerank_fills": 0,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {
+     "A1": 6
+    }
+   },
+   "half_smoke": {
+    "records": 17,
+    "positives": {
+     "draws": 10,
+     "terms_complete": 4,
+     "terms_stated": 23,
+     "terms_of": 33,
+     "terms_undecided": 0,
+     "strict": 9,
+     "clause": 9,
+     "off_label": 0
+    },
+    "none": {
+     "draws": 7,
+     "correct_none": 7
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": 0.024104,
+    "cold_usd_per_question": 0.024697,
+    "usd_total": 0.4098,
+    "p50_s": 3.4,
+    "p95_s": 6,
+    "turns": 31,
+    "searches": 6,
+    "none_checks": 5,
+    "retried": 3,
+    "rerank_fills": 1,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {
+     "A2": 11,
+     "A1": 6
+    }
+   },
+   "per_draw_terms_complete": [
+    4
+   ],
+   "per_draw_strict": [
+    9
+   ]
+  }
+ },
+ "tests": {
+  "primary_terms_complete": {
+   "population": "10 graded positives",
+   "n": 10,
+   "sum_d": 1,
+   "nonzero": 1,
+   "signflip_p": 1,
+   "sign": {
+    "router_more": 1,
+    "control_more": 0,
+    "p": 1
+   }
+  },
+  "terms_complete_by_kind": [
+   {
+    "kind": "rofr",
+    "n": 2,
+    "sum_d": 0,
+    "nonzero": 0,
+    "signflip_p": 1,
+    "sign": {
+     "router_more": 0,
+     "control_more": 0,
+     "p": 1
+    },
+    "holm_p": 1
+   },
+   {
+    "kind": "assignment",
+    "n": 5,
+    "sum_d": 1,
+    "nonzero": 1,
+    "signflip_p": 1,
+    "sign": {
+     "router_more": 1,
+     "control_more": 0,
+     "p": 1
+    },
+    "holm_p": 1
+   },
+   {
+    "kind": "change_of_control",
+    "n": 3,
+    "sum_d": 0,
+    "nonzero": 0,
+    "signflip_p": 1,
+    "sign": {
+     "router_more": 0,
+     "control_more": 0,
+     "p": 1
+    },
+    "holm_p": 1
+   }
+  ],
+  "terms_complete_agreement_level": {
+   "agreements": 5,
+   "n": 5,
+   "sum_d": 1,
+   "nonzero": 1,
+   "signflip_p": 1,
+   "sign": {
+    "router_more": 1,
+    "control_more": 0,
+    "p": 1
+   }
+  },
+  "terms_complete_by_half": {
+   "smoke": {
+    "n": 10,
+    "sum_d": 1,
+    "nonzero": 1,
+    "signflip_p": 1,
+    "sign": {
+     "router_more": 1,
+     "control_more": 0,
+     "p": 1
+    }
+   }
+  },
+  "settled_strict": {
+   "n": 10,
+   "sum_d": 0,
+   "nonzero": 0,
+   "signflip_p": 1,
+   "sign": {
+    "router_more": 0,
+    "control_more": 0,
+    "p": 1
+   }
+  },
+  "settled_clause": {
+   "n": 10,
+   "sum_d": 0,
+   "nonzero": 0,
+   "signflip_p": 1,
+   "sign": {
+    "router_more": 0,
+    "control_more": 0,
+    "p": 1
+   }
+  },
+  "correct_none": {
+   "n": 7,
+   "sum_d": 0,
+   "nonzero": 0,
+   "signflip_p": 1,
+   "sign": {
+    "router_more": 0,
+    "control_more": 0,
+    "p": 1
+   }
+  },
+  "per_question": [
+   {
+    "qid": "HO-C03-assignment",
+    "a": 1,
+    "b": 0,
+    "d": 1,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C03-change_of_control",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C21-rofr",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C21-assignment",
+    "a": 1,
+    "b": 1,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C21-change_of_control",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C29-assignment",
+    "a": 1,
+    "b": 1,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C29-change_of_control",
+    "a": 1,
+    "b": 1,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C51-rofr",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C51-assignment",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   },
+   {
+    "qid": "HO-C65-assignment",
+    "a": 0,
+    "b": 0,
+    "d": 0,
+    "strict_d": 0
+   }
+  ]
+ },
+ "adopt_rule": {
+  "conditions": {
+   "1_primary": {
+    "pass": false,
+    "detail": "sum d 1, exact sign-flip p 1.00; complete draws R 4 vs C0 3 of 10"
+   },
+   "2_no_citation_loss": {
+    "pass": true,
+    "detail": "settled strict R 9 vs C0 9; sign-flip p 1.00"
+   },
+   "3_no_invented_none": {
+    "pass": true,
+    "detail": "correct none R 7 vs C0 7 of 7"
+   },
+   "4_no_new_false_citations": {
+    "pass": true,
+    "detail": "unfaithful citations R 0 vs C0 0"
+   },
+   "5_cost_latency": {
+    "pass": true,
+    "detail": "cold $/question R 0.024697 (measured 0.024104) vs C0 0.018547 = 1.33x; p95 R 6 s, C0 5.6 s"
+   },
+   "6_synthetic_gate": {
+    "pass": null,
+    "detail": "not run"
+   }
+  },
+  "verdict": "smoke: not measured"
+ },
+ "disputed": [
+  {
+   "qid": "HO-C74-assignment",
+   "yes_reading": [
+    "18"
+   ],
+   "by_arm": {
+    "C0": [
+     {
+      "draw": 1,
+      "route": "C0",
+      "found": false,
+      "cited": [],
+      "passes_yes_reading": false,
+      "summary": "No clause addresses whether either party may assign or transfer the agreement without consent. Section 18 only says it binds and benefits successors and assigns, with no consent requirement or restriction."
+     }
+    ],
+    "R": [
+     {
+      "draw": 1,
+      "route": "A2",
+      "found": false,
+      "cited": [],
+      "passes_yes_reading": false,
+      "summary": "No clause addresses whether either party may assign or transfer the agreement without consent. Section 18 only says the agreement binds and benefits the parties' successors and assigns, with no consent requirement or restriction for either party."
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,4359 @@
+{
+ "schema": "clarity-heldout-fix-seal/v1",
+ "version": "heldout-fix-v1",
+ "seed": "65562e3fa46ed6f72a565085c2974acece47089f9e9d6def45a2718ca79f95b6",
+ "map": {
+  "HO-C01-assignment": {
+   "S1": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   }
+  },
+  "HO-C01-change_of_control": {
+   "S1": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   }
+  },
+  "HO-C02-rofr": {
+   "S1": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   }
+  },
+  "HO-C02-assignment": {
+   "S1": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   }
+  },
+  "HO-C02-change_of_control": {
+   "S1": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   }
+  },
+  "HO-C04-assignment": {
+   "S1": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   }
+  },
+  "HO-C04-change_of_control": {
+   "S1": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   }
+  },
+  "HO-C05-assignment": {
+   "S1": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   }
+  },
+  "HO-C05-change_of_control": {
+   "S1": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   }
+  },
+  "HO-C06-assignment": {
+   "S1": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   }
+  },
+  "HO-C06-change_of_control": {
+   "S1": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   }
+  },
+  "HO-C07-assignment": {
+   "S1": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   }
+  },
+  "HO-C07-change_of_control": {
+   "S1": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   }
+  },
+  "HO-C08-assignment": {
+   "S1": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   }
+  },
+  "HO-C08-change_of_control": {
+   "S1": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   }
+  },
+  "HO-C09-assignment": {
+   "S1": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   }
+  },
+  "HO-C09-change_of_control": {
+   "S1": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   }
+  },
+  "HO-C10-assignment": {
+   "S1": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   }
+  },
+  "HO-C10-change_of_control": {
+   "S1": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   }
+  },
+  "HO-C11-assignment": {
+   "S1": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   }
+  },
+  "HO-C11-change_of_control": {
+   "S1": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   }
+  },
+  "HO-C12-assignment": {
+   "S1": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   }
+  },
+  "HO-C12-change_of_control": {
+   "S1": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   }
+  },
+  "HO-C13-rofr": {
+   "S1": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   }
+  },
+  "HO-C13-assignment": {
+   "S1": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   }
+  },
+  "HO-C13-change_of_control": {
+   "S1": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   }
+  },
+  "HO-C14-assignment": {
+   "S1": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   }
+  },
+  "HO-C14-change_of_control": {
+   "S1": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   }
+  },
+  "HO-C15-assignment": {
+   "S1": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   }
+  },
+  "HO-C15-change_of_control": {
+   "S1": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   }
+  },
+  "HO-C16-rofr": {
+   "S1": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   }
+  },
+  "HO-C16-assignment": {
+   "S1": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   }
+  },
+  "HO-C16-change_of_control": {
+   "S1": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   }
+  },
+  "HO-C17-assignment": {
+   "S1": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   }
+  },
+  "HO-C17-change_of_control": {
+   "S1": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   }
+  },
+  "HO-C18-assignment": {
+   "S1": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   }
+  },
+  "HO-C18-change_of_control": {
+   "S1": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   }
+  },
+  "HO-C19-assignment": {
+   "S1": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   }
+  },
+  "HO-C19-change_of_control": {
+   "S1": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   }
+  },
+  "HO-C20-assignment": {
+   "S1": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   }
+  },
+  "HO-C20-change_of_control": {
+   "S1": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   }
+  },
+  "HO-C22-assignment": {
+   "S1": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   }
+  },
+  "HO-C22-change_of_control": {
+   "S1": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   }
+  },
+  "HO-C23-assignment": {
+   "S1": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   }
+  },
+  "HO-C23-change_of_control": {
+   "S1": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   }
+  },
+  "HO-C24-assignment": {
+   "S1": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   }
+  },
+  "HO-C24-change_of_control": {
+   "S1": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   }
+  },
+  "HO-C25-assignment": {
+   "S1": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   }
+  },
+  "HO-C26-assignment": {
+   "S1": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   }
+  },
+  "HO-C26-change_of_control": {
+   "S1": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   }
+  },
+  "HO-C27-assignment": {
+   "S1": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   }
+  },
+  "HO-C27-change_of_control": {
+   "S1": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   }
+  },
+  "HO-C28-assignment": {
+   "S1": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   }
+  },
+  "HO-C28-change_of_control": {
+   "S1": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   }
+  },
+  "HO-C30-assignment": {
+   "S1": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   }
+  },
+  "HO-C30-change_of_control": {
+   "S1": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   }
+  },
+  "HO-C31-assignment": {
+   "S1": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   }
+  },
+  "HO-C31-change_of_control": {
+   "S1": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   }
+  },
+  "HO-C32-assignment": {
+   "S1": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   }
+  },
+  "HO-C32-change_of_control": {
+   "S1": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   }
+  },
+  "HO-C33-assignment": {
+   "S1": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   }
+  },
+  "HO-C33-change_of_control": {
+   "S1": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   }
+  },
+  "HO-C34-assignment": {
+   "S1": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   }
+  },
+  "HO-C35-assignment": {
+   "S1": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   }
+  },
+  "HO-C35-change_of_control": {
+   "S1": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   }
+  },
+  "HO-C36-rofr": {
+   "S1": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   }
+  },
+  "HO-C36-assignment": {
+   "S1": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   }
+  },
+  "HO-C36-change_of_control": {
+   "S1": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   }
+  },
+  "HO-C37-assignment": {
+   "S1": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   }
+  },
+  "HO-C37-change_of_control": {
+   "S1": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   }
+  },
+  "HO-C38-rofr": {
+   "S1": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   }
+  },
+  "HO-C38-assignment": {
+   "S1": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   }
+  },
+  "HO-C38-change_of_control": {
+   "S1": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   }
+  },
+  "HO-C39-assignment": {
+   "S1": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   }
+  },
+  "HO-C39-change_of_control": {
+   "S1": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   }
+  },
+  "HO-C40-assignment": {
+   "S1": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   }
+  },
+  "HO-C40-change_of_control": {
+   "S1": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   }
+  },
+  "HO-C41-rofr": {
+   "S1": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   }
+  },
+  "HO-C41-assignment": {
+   "S1": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   }
+  },
+  "HO-C41-change_of_control": {
+   "S1": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   }
+  },
+  "HO-C42-assignment": {
+   "S1": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   }
+  },
+  "HO-C42-change_of_control": {
+   "S1": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   }
+  },
+  "HO-C43-assignment": {
+   "S1": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   }
+  },
+  "HO-C43-change_of_control": {
+   "S1": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   }
+  },
+  "HO-C44-assignment": {
+   "S1": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   }
+  },
+  "HO-C44-change_of_control": {
+   "S1": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   }
+  },
+  "HO-C45-rofr": {
+   "S1": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   }
+  },
+  "HO-C45-assignment": {
+   "S1": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   }
+  },
+  "HO-C45-change_of_control": {
+   "S1": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   }
+  },
+  "HO-C46-assignment": {
+   "S1": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   }
+  },
+  "HO-C46-change_of_control": {
+   "S1": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   }
+  },
+  "HO-C47-rofr": {
+   "S1": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   }
+  },
+  "HO-C47-assignment": {
+   "S1": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   }
+  },
+  "HO-C47-change_of_control": {
+   "S1": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   }
+  },
+  "HO-C48-rofr": {
+   "S1": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   }
+  },
+  "HO-C48-assignment": {
+   "S1": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   }
+  },
+  "HO-C48-change_of_control": {
+   "S1": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   }
+  },
+  "HO-C49-assignment": {
+   "S1": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   }
+  },
+  "HO-C50-rofr": {
+   "S1": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   }
+  },
+  "HO-C50-assignment": {
+   "S1": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   }
+  },
+  "HO-C52-rofr": {
+   "S1": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   }
+  },
+  "HO-C52-assignment": {
+   "S1": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   }
+  },
+  "HO-C53-rofr": {
+   "S1": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   }
+  },
+  "HO-C53-assignment": {
+   "S1": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   }
+  },
+  "HO-C53-change_of_control": {
+   "S1": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   }
+  },
+  "HO-C54-rofr": {
+   "S1": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   }
+  },
+  "HO-C54-assignment": {
+   "S1": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   }
+  },
+  "HO-C55-rofr": {
+   "S1": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   }
+  },
+  "HO-C55-assignment": {
+   "S1": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   }
+  },
+  "HO-C56-assignment": {
+   "S1": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   }
+  },
+  "HO-C57-rofr": {
+   "S1": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   }
+  },
+  "HO-C57-assignment": {
+   "S1": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   }
+  },
+  "HO-C57-change_of_control": {
+   "S1": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   }
+  },
+  "HO-C58-assignment": {
+   "S1": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   }
+  },
+  "HO-C58-change_of_control": {
+   "S1": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   }
+  },
+  "HO-C59-rofr": {
+   "S1": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   }
+  },
+  "HO-C59-assignment": {
+   "S1": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   }
+  },
+  "HO-C60-rofr": {
+   "S1": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   }
+  },
+  "HO-C61-assignment": {
+   "S1": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   }
+  },
+  "HO-C61-change_of_control": {
+   "S1": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   }
+  },
+  "HO-C62-rofr": {
+   "S1": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   }
+  },
+  "HO-C62-assignment": {
+   "S1": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   }
+  },
+  "HO-C63-assignment": {
+   "S1": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   }
+  },
+  "HO-C64-assignment": {
+   "S1": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   }
+  },
+  "HO-C66-assignment": {
+   "S1": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   }
+  },
+  "HO-C67-assignment": {
+   "S1": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   }
+  },
+  "HO-C68-assignment": {
+   "S1": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   }
+  },
+  "HO-C69-assignment": {
+   "S1": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   }
+  },
+  "HO-C70-assignment": {
+   "S1": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   }
+  },
+  "HO-C70-change_of_control": {
+   "S1": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   }
+  },
+  "HO-C71-assignment": {
+   "S1": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   }
+  },
+  "HO-C71-change_of_control": {
+   "S1": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   }
+  },
+  "HO-C72-assignment": {
+   "S1": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   }
+  },
+  "HO-C72-change_of_control": {
+   "S1": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S5": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   }
+  },
+  "HO-C73-change_of_control": {
+   "S1": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A1"
+   },
+   "S3": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A1"
+   },
+   "S4": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A1"
+   },
+   "S6": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   }
+  },
+  "HO-C76-assignment": {
+   "S1": {
+    "arm": "C0",
+    "draw": 3,
+    "route": "C0"
+   },
+   "S2": {
+    "arm": "C0",
+    "draw": 2,
+    "route": "C0"
+   },
+   "S3": {
+    "arm": "C0",
+    "draw": 1,
+    "route": "C0"
+   },
+   "S4": {
+    "arm": "R",
+    "draw": 1,
+    "route": "A2"
+   },
+   "S5": {
+    "arm": "R",
+    "draw": 3,
+    "route": "A2"
+   },
+   "S6": {
+    "arm": "R",
+    "draw": 2,
+    "route": "A2"
+   }
+  }
+ }
+}

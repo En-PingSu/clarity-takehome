@@ -1,0 +1,117 @@
+{
+ "schema": "clarity-router-round-power/v1",
+ "note": "Power of the router round's tests (exact sign-flip, primary; exact sign test, secondary) on terms complete, paired by question, 3 draws per arm, two-sided p < 0.05, by simulation from the committed set's three saved C0 draws (eval/realism/rubric-rescore.json ma-C0-d1..d3), with the held-out build's model (router fixes some questions, breaks 5%). Effect = the router's mean per-draw complete rate minus C0's, in percentage points; +0pp is the false-win rate. null = the effect cannot be reached from that pool. No held-out answer is used.",
+ "method": {
+  "draws": 3,
+  "alpha": 0.05,
+  "sims": 2000,
+  "harm": 0.05,
+  "pools": {
+   "all": 53,
+   "assignment": 16,
+   "change_of_control": 9,
+   "rofr": 22,
+   "cosale": 6
+  }
+ },
+ "power": {
+  "all graded positives (136), primary": {
+   "+0pp": {
+    "signflip": 0.0115,
+    "sign": 0.0135
+   },
+   "+5pp": {
+    "signflip": 0.3315,
+    "sign": 0.1955
+   },
+   "+10pp": {
+    "signflip": 0.8195,
+    "sign": 0.6285
+   },
+   "+15pp": {
+    "signflip": 0.982,
+    "sign": 0.9115
+   },
+   "+20pp": {
+    "signflip": 0.998,
+    "sign": 0.9895
+   },
+   "+25pp": {
+    "signflip": 1,
+    "sign": 1
+   }
+  },
+  "change of control (51)": {
+   "+0pp": {
+    "signflip": 0.022,
+    "sign": 0.014
+   },
+   "+5pp": {
+    "signflip": 0.127,
+    "sign": 0.0765
+   },
+   "+10pp": {
+    "signflip": 0.388,
+    "sign": 0.201
+   },
+   "+15pp": {
+    "signflip": 0.6845,
+    "sign": 0.4435
+   },
+   "+20pp": {
+    "signflip": 0.8455,
+    "sign": 0.633
+   },
+   "+25pp": {
+    "signflip": 0.946,
+    "sign": 0.8355
+   }
+  },
+  "assignment (67)": {
+   "+0pp": {
+    "signflip": 0.0225,
+    "sign": 0.0175
+   },
+   "+5pp": {
+    "signflip": 0.1695,
+    "sign": 0.1
+   },
+   "+10pp": {
+    "signflip": 0.4805,
+    "sign": 0.335
+   },
+   "+15pp": {
+    "signflip": 0.776,
+    "sign": 0.6295
+   },
+   "+20pp": null,
+   "+25pp": null
+  },
+  "ROFR (18)": {
+   "+0pp": {
+    "signflip": 0.0025,
+    "sign": 0.002
+   },
+   "+5pp": {
+    "signflip": 0.029,
+    "sign": 0.02
+   },
+   "+10pp": {
+    "signflip": 0.0755,
+    "sign": 0.0515
+   },
+   "+15pp": {
+    "signflip": 0.172,
+    "sign": 0.106
+   },
+   "+20pp": {
+    "signflip": 0.2835,
+    "sign": 0.197
+   },
+   "+25pp": {
+    "signflip": 0.4575,
+    "sign": 0.32
+   }
+  }
+ }
+}

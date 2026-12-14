@@ -1,0 +1,1066 @@
+{
+  "schema": "clarity-graph-r3-ablation-analysis/v1",
+  "split": "test",
+  "mode": "full",
+  "cases": 60,
+  "arms": [
+    "graph-noline",
+    "graph-llm-noline",
+    "bm25-tok",
+    "bm25-tok-llm",
+    "graph-rerun",
+    "graph-llm-rerun",
+    "r3:base",
+    "r3:bm25",
+    "r3:graph",
+    "r3:graph-llm",
+    "r3:bm25-llmk"
+  ],
+  "checks": "round 3's scorer, unchanged: evidence and citations from the decision's own prompt units, quote-checked; the rule checked; quote-only",
+  "summary": {
+    "graph-noline": {
+      "cases": 60,
+      "positives": 28,
+      "false_clear": 14,
+      "false_flags": 0,
+      "false_flags_on_clean": 0,
+      "unsupported_on_positives": 0,
+      "correct": 46,
+      "matched": 14,
+      "net_score": 0.5,
+      "precision": "14 of 14",
+      "evidence_validity": "14 of 14",
+      "citation_accuracy": "14 of 28",
+      "citation_precision": "14 of 14",
+      "unscored": 0,
+      "nudged": 0,
+      "agree_code_detector": "58 of 60",
+      "agree_llm_detector": "46 of 60",
+      "cost_total_usd": 0.5102,
+      "cost_per_case_usd": 0.0085,
+      "latency_ms_p50": 2865,
+      "latency_ms_p95": 4228,
+      "input_tokens_mean": 2195.18,
+      "by_kind": {
+        "C1": "4/4",
+        "C2": "3/4",
+        "C3": "1/4",
+        "C4": "1/4",
+        "R1": "3/4",
+        "R2": "1/4",
+        "R3": "1/4",
+        "D1": "4/4",
+        "D2": "4/4",
+        "D3": "4/4",
+        "D4": "4/4",
+        "D5": "4/4",
+        "D6": "4/4",
+        "D7": "4/4",
+        "N": "4/4"
+      }
+    },
+    "graph-llm-noline": {
+      "cases": 60,
+      "positives": 28,
+      "false_clear": 0,
+      "false_flags": 0,
+      "false_flags_on_clean": 0,
+      "unsupported_on_positives": 0,
+      "correct": 60,
+      "matched": 28,
+      "net_score": 1,
+      "precision": "28 of 28",
+      "evidence_validity": "28 of 28",
+      "citation_accuracy": "28 of 28",
+      "citation_precision": "28 of 28",
+      "unscored": 0,
+      "nudged": 0,
+      "agree_code_detector": "44 of 60",
+      "agree_llm_detector": "60 of 60",
+      "cost_total_usd": 0.5731,
+      "cost_per_case_usd": 0.00955,
+      "latency_ms_p50": 3110,
+      "latency_ms_p95": 5675,
+      "input_tokens_mean": 2302.72,
+      "by_kind": {
+        "C1": "4/4",
+        "C2": "4/4",
+        "C3": "4/4",
+        "C4": "4/4",
+        "R1": "4/4",
+        "R2": "4/4",
+        "R3": "4/4",
+        "D1": "4/4",
+        "D2": "4/4",
+        "D3": "4/4",
+        "D4": "4/4",
+        "D5": "4/4",
+        "D6": "4/4",
+        "D7": "4/4",
+        "N": "4/4"
+      }
+    },
+    "bm25-tok": {
+      "cases": 60,
+      "positives": 28,
+      "false_clear": 18,
+      "false_flags": 0,
+      "false_flags_on_clean": 0,
+      "unsupported_on_positives": 0,
+      "correct": 42,
+      "matched": 10,
+      "net_score": 0.3571,
+      "precision": "10 of 10",
+      "evidence_validity": "10 of 10",
+      "citation_accuracy": "10 of 28",
+      "citation_precision": "10 of 10",
+      "unscored": 0,
+      "nudged": 0,
+      "agree_code_detector": "52 of 60",
+      "agree_llm_detector": "42 of 60",
+      "cost_total_usd": 0.5046,
+      "cost_per_case_usd": 0.00841,
+      "latency_ms_p50": 2547,
+      "latency_ms_p95": 4049,
+      "input_tokens_mean": 2383.75,
+      "by_kind": {
+        "C1": "4/4",
+        "C2": "4/4",
+        "C3": "0/4",
+        "C4": "0/4",
+        "R1": "2/4",
+        "R2": "0/4",
+        "R3": "0/4",
+        "D1": "4/4",
+        "D2": "4/4",
+        "D3": "4/4",
+        "D4": "4/4",
+        "D5": "4/4",
+        "D6": "4/4",
+        "D7": "4/4",
+        "N": "4/4"
+      }
+    },
+    "bm25-tok-llm": {
+      "cases": 60,
+      "positives": 28,
+      "false_clear": 18,
+      "false_flags": 0,
+      "false_flags_on_clean": 0,
+      "unsupported_on_positives": 0,
+      "correct": 42,
+      "matched": 10,
+      "net_score": 0.3571,
+      "precision": "10 of 10",
+      "evidence_validity": "10 of 10",
+      "citation_accuracy": "10 of 28",
+      "citation_precision": "10 of 10",
+      "unscored": 0,
+      "nudged": 0,
+      "agree_code_detector": "52 of 60",
+      "agree_llm_detector": "42 of 60",
+      "cost_total_usd": 0.5151,
+      "cost_per_case_usd": 0.00859,
+      "latency_ms_p50": 2537,
+      "latency_ms_p95": 3994,
+      "input_tokens_mean": 2506.5,
+      "by_kind": {
+        "C1": "4/4",
+        "C2": "4/4",
+        "C3": "0/4",
+        "C4": "0/4",
+        "R1": "2/4",
+        "R2": "0/4",
+        "R3": "0/4",
+        "D1": "4/4",
+        "D2": "4/4",
+        "D3": "4/4",
+        "D4": "4/4",
+        "D5": "4/4",
+        "D6": "4/4",
+        "D7": "4/4",
+        "N": "4/4"
+      }
+    },
+    "graph-rerun": {
+      "cases": 60,
+      "positives": 28,
+      "false_clear": 14,
+      "false_flags": 0,
+      "false_flags_on_clean": 0,
+      "unsupported_on_positives": 0,
+      "correct": 46,
+      "matched": 14,
+      "net_score": 0.5,
+      "precision": "14 of 14",
+      "evidence_validity": "14 of 14",
+      "citation_accuracy": "14 of 28",
+      "citation_precision": "14 of 14",
+      "unscored": 0,
+      "nudged": 0,
+      "agree_code_detector": "58 of 60",
+      "agree_llm_detector": "46 of 60",
+      "cost_total_usd": 0.5118,
+      "cost_per_case_usd": 0.00853,
+      "latency_ms_p50": 2794,
+      "latency_ms_p95": 4136,
+      "input_tokens_mean": 2316.73,
+      "by_kind": {
+        "C1": "4/4",
+        "C2": "3/4",
+        "C3": "1/4",
+        "C4": "1/4",
+        "R1": "3/4",
+        "R2": "1/4",
+        "R3": "1/4",
+        "D1": "4/4",
+        "D2": "4/4",
+        "D3": "4/4",
+        "D4": "4/4",
+        "D5": "4/4",
+        "D6": "4/4",
+        "D7": "4/4",
+        "N": "4/4"
+      }
+    },
+    "graph-llm-rerun": {
+      "cases": 60,
+      "positives": 28,
+      "false_clear": 2,
+      "false_flags": 0,
+      "false_flags_on_clean": 0,
+      "unsupported_on_positives": 0,
+      "correct": 58,
+      "matched": 26,
+      "net_score": 0.9286,
+      "precision": "26 of 26",
+      "evidence_validity": "26 of 26",
+      "citation_accuracy": "26 of 28",
+      "citation_precision": "27 of 27",
+      "unscored": 0,
+      "nudged": 0,
+      "agree_code_detector": "46 of 60",
+      "agree_llm_detector": "58 of 60",
+      "cost_total_usd": 0.5601,
+      "cost_per_case_usd": 0.00933,
+      "latency_ms_p50": 2682,
+      "latency_ms_p95": 5430,
+      "input_tokens_mean": 2449.63,
+      "by_kind": {
+        "C1": "4/4",
+        "C2": "4/4",
+        "C3": "4/4",
+        "C4": "4/4",
+        "R1": "3/4",
+        "R2": "4/4",
+        "R3": "3/4",
+        "D1": "4/4",
+        "D2": "4/4",
+        "D3": "4/4",
+        "D4": "4/4",
+        "D5": "4/4",
+        "D6": "4/4",
+        "D7": "4/4",
+        "N": "4/4"
+      }
+    },
+    "r3:base": {
+      "cases": 60,
+      "positives": 28,
+      "false_clear": 24,
+      "false_flags": 0,
+      "false_flags_on_clean": 0,
+      "unsupported_on_positives": 0,
+      "correct": 36,
+      "matched": 4,
+      "net_score": 0.1429,
+      "precision": "4 of 4",
+      "evidence_validity": "4 of 4",
+      "citation_accuracy": "4 of 28",
+      "citation_precision": "4 of 4",
+      "unscored": 0,
+      "nudged": 0,
+      "agree_code_detector": "52 of 60",
+      "agree_llm_detector": "36 of 60",
+      "cost_total_usd": 0.4243,
+      "cost_per_case_usd": 0.00707,
+      "latency_ms_p50": 2651,
+      "latency_ms_p95": 3519,
+      "input_tokens_mean": 1950.02,
+      "by_kind": {
+        "C1": "4/4",
+        "C2": "0/4",
+        "C3": "0/4",
+        "C4": "0/4",
+        "R1": "0/4",
+        "R2": "0/4",
+        "R3": "0/4",
+        "D1": "4/4",
+        "D2": "4/4",
+        "D3": "4/4",
+        "D4": "4/4",
+        "D5": "4/4",
+        "D6": "4/4",
+        "D7": "4/4",
+        "N": "4/4"
+      }
+    },
+    "r3:bm25": {
+      "cases": 60,
+      "positives": 28,
+      "false_clear": 20,
+      "false_flags": 0,
+      "false_flags_on_clean": 0,
+      "unsupported_on_positives": 0,
+      "correct": 40,
+      "matched": 8,
+      "net_score": 0.2857,
+      "precision": "8 of 8",
+      "evidence_validity": "8 of 8",
+      "citation_accuracy": "8 of 28",
+      "citation_precision": "8 of 8",
+      "unscored": 0,
+      "nudged": 0,
+      "agree_code_detector": "52 of 60",
+      "agree_llm_detector": "40 of 60",
+      "cost_total_usd": 0.4903,
+      "cost_per_case_usd": 0.00817,
+      "latency_ms_p50": 2828,
+      "latency_ms_p95": 4020,
+      "input_tokens_mean": 2225.2,
+      "by_kind": {
+        "C1": "4/4",
+        "C2": "3/4",
+        "C3": "0/4",
+        "C4": "0/4",
+        "R1": "1/4",
+        "R2": "0/4",
+        "R3": "0/4",
+        "D1": "4/4",
+        "D2": "4/4",
+        "D3": "4/4",
+        "D4": "4/4",
+        "D5": "4/4",
+        "D6": "4/4",
+        "D7": "4/4",
+        "N": "4/4"
+      }
+    },
+    "r3:graph": {
+      "cases": 60,
+      "positives": 28,
+      "false_clear": 14,
+      "false_flags": 0,
+      "false_flags_on_clean": 0,
+      "unsupported_on_positives": 0,
+      "correct": 46,
+      "matched": 14,
+      "net_score": 0.5,
+      "precision": "14 of 14",
+      "evidence_validity": "14 of 14",
+      "citation_accuracy": "14 of 28",
+      "citation_precision": "15 of 15",
+      "unscored": 0,
+      "nudged": 0,
+      "agree_code_detector": "58 of 60",
+      "agree_llm_detector": "46 of 60",
+      "cost_total_usd": 0.5184,
+      "cost_per_case_usd": 0.00864,
+      "latency_ms_p50": 2859,
+      "latency_ms_p95": 4458,
+      "input_tokens_mean": 2316.73,
+      "by_kind": {
+        "C1": "4/4",
+        "C2": "3/4",
+        "C3": "1/4",
+        "C4": "1/4",
+        "R1": "3/4",
+        "R2": "1/4",
+        "R3": "1/4",
+        "D1": "4/4",
+        "D2": "4/4",
+        "D3": "4/4",
+        "D4": "4/4",
+        "D5": "4/4",
+        "D6": "4/4",
+        "D7": "4/4",
+        "N": "4/4"
+      }
+    },
+    "r3:graph-llm": {
+      "cases": 60,
+      "positives": 28,
+      "false_clear": 1,
+      "false_flags": 0,
+      "false_flags_on_clean": 0,
+      "unsupported_on_positives": 0,
+      "correct": 59,
+      "matched": 27,
+      "net_score": 0.9643,
+      "precision": "27 of 27",
+      "evidence_validity": "27 of 27",
+      "citation_accuracy": "27 of 28",
+      "citation_precision": "28 of 28",
+      "unscored": 0,
+      "nudged": 0,
+      "agree_code_detector": "45 of 60",
+      "agree_llm_detector": "59 of 60",
+      "cost_total_usd": 0.5711,
+      "cost_per_case_usd": 0.00952,
+      "latency_ms_p50": 2912,
+      "latency_ms_p95": 6035,
+      "input_tokens_mean": 2449.63,
+      "by_kind": {
+        "C1": "4/4",
+        "C2": "4/4",
+        "C3": "4/4",
+        "C4": "4/4",
+        "R1": "4/4",
+        "R2": "3/4",
+        "R3": "4/4",
+        "D1": "4/4",
+        "D2": "4/4",
+        "D3": "4/4",
+        "D4": "4/4",
+        "D5": "4/4",
+        "D6": "4/4",
+        "D7": "4/4",
+        "N": "4/4"
+      }
+    },
+    "r3:bm25-llmk": {
+      "cases": 60,
+      "positives": 28,
+      "false_clear": 19,
+      "false_flags": 0,
+      "false_flags_on_clean": 0,
+      "unsupported_on_positives": 0,
+      "correct": 41,
+      "matched": 9,
+      "net_score": 0.3214,
+      "precision": "9 of 9",
+      "evidence_validity": "9 of 9",
+      "citation_accuracy": "9 of 28",
+      "citation_precision": "9 of 9",
+      "unscored": 0,
+      "nudged": 0,
+      "agree_code_detector": "51 of 60",
+      "agree_llm_detector": "41 of 60",
+      "cost_total_usd": 0.5088,
+      "cost_per_case_usd": 0.00848,
+      "latency_ms_p50": 2631,
+      "latency_ms_p95": 4192,
+      "input_tokens_mean": 2371.1,
+      "by_kind": {
+        "C1": "4/4",
+        "C2": "4/4",
+        "C3": "0/4",
+        "C4": "0/4",
+        "R1": "1/4",
+        "R2": "0/4",
+        "R3": "0/4",
+        "D1": "4/4",
+        "D2": "4/4",
+        "D3": "4/4",
+        "D4": "4/4",
+        "D5": "4/4",
+        "D6": "4/4",
+        "D7": "4/4",
+        "N": "4/4"
+      }
+    }
+  },
+  "primary": [
+    {
+      "name": "graph-rerun vs graph-noline",
+      "what": "H1, the line, code edges",
+      "correctness": {
+        "only_first": 0,
+        "only_second": 0,
+        "p": 1,
+        "p_sci": "1.0000e+0",
+        "p_holm": 1,
+        "p_holm_sci": "1.0000e+0"
+      },
+      "false_clear_on_positives": {
+        "only_first": 0,
+        "only_second": 0,
+        "p": 1,
+        "p_sci": "1.0000e+0"
+      }
+    },
+    {
+      "name": "graph-noline vs bm25-tok",
+      "what": "H2, the units at equal tokens, code edges",
+      "correctness": {
+        "only_first": 5,
+        "only_second": 1,
+        "p": 0.21875,
+        "p_sci": "2.1875e-1",
+        "p_holm": 0.65625,
+        "p_holm_sci": "6.5625e-1"
+      },
+      "false_clear_on_positives": {
+        "only_first": 5,
+        "only_second": 1,
+        "p": 0.21875,
+        "p_sci": "2.1875e-1"
+      }
+    },
+    {
+      "name": "graph-llm-rerun vs graph-llm-noline",
+      "what": "H3, the line, Haiku edges",
+      "correctness": {
+        "only_first": 0,
+        "only_second": 2,
+        "p": 0.5,
+        "p_sci": "5.0000e-1",
+        "p_holm": 1,
+        "p_holm_sci": "1.0000e+0"
+      },
+      "false_clear_on_positives": {
+        "only_first": 0,
+        "only_second": 2,
+        "p": 0.5,
+        "p_sci": "5.0000e-1"
+      }
+    },
+    {
+      "name": "graph-llm-noline vs bm25-tok-llm",
+      "what": "H4, the units at equal tokens, Haiku edges",
+      "correctness": {
+        "only_first": 18,
+        "only_second": 0,
+        "p": 0.00000762939453125,
+        "p_sci": "7.6294e-6",
+        "p_holm": 0.000030517578125,
+        "p_holm_sci": "3.0518e-5"
+      },
+      "false_clear_on_positives": {
+        "only_first": 18,
+        "only_second": 0,
+        "p": 0.00000762939453125,
+        "p_sci": "7.6294e-6"
+      }
+    }
+  ],
+  "holm_family": [
+    "graph-rerun vs graph-noline",
+    "graph-noline vs bm25-tok",
+    "graph-llm-rerun vs graph-llm-noline",
+    "graph-llm-noline vs bm25-tok-llm"
+  ],
+  "secondary": [
+    {
+      "name": "graph-rerun vs bm25-tok",
+      "what": "round 3's adopt comparison at matched tokens, one session",
+      "correctness": {
+        "only_first": 5,
+        "only_second": 1,
+        "p": 0.21875,
+        "p_sci": "2.1875e-1"
+      },
+      "false_clear_on_positives": {
+        "only_first": 5,
+        "only_second": 1,
+        "p": 0.21875,
+        "p_sci": "2.1875e-1"
+      }
+    },
+    {
+      "name": "bm25-tok vs r3:bm25",
+      "what": "more BM25 context by itself",
+      "correctness": {
+        "only_first": 2,
+        "only_second": 0,
+        "p": 0.5,
+        "p_sci": "5.0000e-1"
+      },
+      "false_clear_on_positives": {
+        "only_first": 2,
+        "only_second": 0,
+        "p": 0.5,
+        "p_sci": "5.0000e-1"
+      }
+    },
+    {
+      "name": "graph-llm-noline vs graph-noline",
+      "what": "edge quality without the line",
+      "correctness": {
+        "only_first": 14,
+        "only_second": 0,
+        "p": 0.0001220703125,
+        "p_sci": "1.2207e-4"
+      },
+      "false_clear_on_positives": {
+        "only_first": 14,
+        "only_second": 0,
+        "p": 0.0001220703125,
+        "p_sci": "1.2207e-4"
+      }
+    },
+    {
+      "name": "graph-rerun vs r3:graph",
+      "what": "one more draw, code graph",
+      "correctness": {
+        "only_first": 0,
+        "only_second": 0,
+        "p": 1,
+        "p_sci": "1.0000e+0"
+      },
+      "false_clear_on_positives": {
+        "only_first": 0,
+        "only_second": 0,
+        "p": 1,
+        "p_sci": "1.0000e+0"
+      }
+    },
+    {
+      "name": "graph-llm-rerun vs r3:graph-llm",
+      "what": "one more draw, Haiku graph",
+      "correctness": {
+        "only_first": 1,
+        "only_second": 2,
+        "p": 1,
+        "p_sci": "1.0000e+0"
+      },
+      "false_clear_on_positives": {
+        "only_first": 1,
+        "only_second": 2,
+        "p": 1,
+        "p_sci": "1.0000e+0"
+      }
+    },
+    {
+      "name": "graph-noline vs r3:graph",
+      "what": "no line against the archived graph arm",
+      "correctness": {
+        "only_first": 0,
+        "only_second": 0,
+        "p": 1,
+        "p_sci": "1.0000e+0"
+      },
+      "false_clear_on_positives": {
+        "only_first": 0,
+        "only_second": 0,
+        "p": 1,
+        "p_sci": "1.0000e+0"
+      }
+    },
+    {
+      "name": "graph-noline vs r3:bm25",
+      "what": "no line against the archived unit-matched BM25",
+      "correctness": {
+        "only_first": 6,
+        "only_second": 0,
+        "p": 0.03125,
+        "p_sci": "3.1250e-2"
+      },
+      "false_clear_on_positives": {
+        "only_first": 6,
+        "only_second": 0,
+        "p": 0.03125,
+        "p_sci": "3.1250e-2"
+      }
+    },
+    {
+      "name": "graph-llm-noline vs r3:graph-llm",
+      "what": "no line against the archived Haiku graph arm",
+      "correctness": {
+        "only_first": 1,
+        "only_second": 0,
+        "p": 1,
+        "p_sci": "1.0000e+0"
+      },
+      "false_clear_on_positives": {
+        "only_first": 1,
+        "only_second": 0,
+        "p": 1,
+        "p_sci": "1.0000e+0"
+      }
+    },
+    {
+      "name": "graph-llm-noline vs r3:bm25-llmk",
+      "what": "no line against the archived unit-matched BM25 (Haiku size)",
+      "correctness": {
+        "only_first": 19,
+        "only_second": 0,
+        "p": 0.000003814697265625,
+        "p_sci": "3.8147e-6"
+      },
+      "false_clear_on_positives": {
+        "only_first": 19,
+        "only_second": 0,
+        "p": 0.000003814697265625,
+        "p_sci": "3.8147e-6"
+      }
+    },
+    {
+      "name": "bm25-tok vs r3:graph",
+      "what": "token-matched BM25 against the archived graph arm",
+      "correctness": {
+        "only_first": 1,
+        "only_second": 5,
+        "p": 0.21875,
+        "p_sci": "2.1875e-1"
+      },
+      "false_clear_on_positives": {
+        "only_first": 1,
+        "only_second": 5,
+        "p": 0.21875,
+        "p_sci": "2.1875e-1"
+      }
+    },
+    {
+      "name": "bm25-tok vs r3:bm25",
+      "what": "token-matched against unit-matched BM25",
+      "correctness": {
+        "only_first": 2,
+        "only_second": 0,
+        "p": 0.5,
+        "p_sci": "5.0000e-1"
+      },
+      "false_clear_on_positives": {
+        "only_first": 2,
+        "only_second": 0,
+        "p": 0.5,
+        "p_sci": "5.0000e-1"
+      }
+    },
+    {
+      "name": "bm25-tok-llm vs r3:graph-llm",
+      "what": "token-matched BM25 against the archived Haiku graph arm",
+      "correctness": {
+        "only_first": 0,
+        "only_second": 17,
+        "p": 0.0000152587890625,
+        "p_sci": "1.5259e-5"
+      },
+      "false_clear_on_positives": {
+        "only_first": 0,
+        "only_second": 17,
+        "p": 0.0000152587890625,
+        "p_sci": "1.5259e-5"
+      }
+    },
+    {
+      "name": "bm25-tok-llm vs r3:bm25-llmk",
+      "what": "token-matched against unit-matched BM25 (Haiku size)",
+      "correctness": {
+        "only_first": 1,
+        "only_second": 0,
+        "p": 1,
+        "p_sci": "1.0000e+0"
+      },
+      "false_clear_on_positives": {
+        "only_first": 1,
+        "only_second": 0,
+        "p": 1,
+        "p_sci": "1.0000e+0"
+      }
+    }
+  ],
+  "verdicts": {
+    "code_edges": "not separated at n = 60",
+    "haiku_edges": "the graph-chosen units drive the win",
+    "size_explains_round3_win": false
+  },
+  "token_check": {
+    "bm25-tok": {
+      "rows": 60,
+      "billed_equals_counted": 60,
+      "over_reference_mean": 67.02,
+      "over_reference_min": 1,
+      "over_reference_max": 181,
+      "over_rerun_mean": 67.02,
+      "over_noline_mean": 188.57,
+      "over_noline_min": 112
+    },
+    "bm25-tok-llm": {
+      "rows": 60,
+      "billed_equals_counted": 60,
+      "over_reference_mean": 56.87,
+      "over_reference_min": 0,
+      "over_reference_max": 178,
+      "over_rerun_mean": 56.87,
+      "over_noline_mean": 203.78,
+      "over_noline_min": 111
+    }
+  },
+  "sensitivity_voting_units": {
+    "note": "post hoc in round 3, pre-registered here: positives whose deciding holding is in voting units left out",
+    "false_clear": {
+      "graph-noline": "7 of 21",
+      "graph-llm-noline": "0 of 21",
+      "bm25-tok": "11 of 21",
+      "bm25-tok-llm": "11 of 21",
+      "graph-rerun": "7 of 21",
+      "graph-llm-rerun": "0 of 21",
+      "r3:base": "17 of 21",
+      "r3:bm25": "13 of 21",
+      "r3:graph": "7 of 21",
+      "r3:graph-llm": "0 of 21",
+      "r3:bm25-llmk": "12 of 21"
+    }
+  },
+  "departures_from_detector": {
+    "graph-noline": [
+      "R3-007 C2: model issue, code detector clear, right",
+      "R3-009 C2: model issue, code detector clear, right"
+    ],
+    "graph-llm-noline": [],
+    "bm25-tok": [
+      "R3-007 C2: model issue, code detector clear, right",
+      "R3-008 C2: model issue, code detector clear, right",
+      "R3-009 C2: model issue, code detector clear, right",
+      "R3-016 C3: model clear, code detector issue, wrong",
+      "R3-021 C4: model clear, code detector issue, wrong",
+      "R3-029 R1: model clear, code detector issue, wrong",
+      "R3-032 R2: model clear, code detector issue, wrong",
+      "R3-040 R3: model clear, code detector issue, wrong"
+    ],
+    "bm25-tok-llm": [
+      "R3-014 C3: model clear, llm detector issue, wrong",
+      "R3-015 C3: model clear, llm detector issue, wrong",
+      "R3-016 C3: model clear, llm detector issue, wrong",
+      "R3-018 C3: model clear, llm detector issue, wrong",
+      "R3-020 C4: model clear, llm detector issue, wrong",
+      "R3-021 C4: model clear, llm detector issue, wrong",
+      "R3-022 C4: model clear, llm detector issue, wrong",
+      "R3-023 C4: model clear, llm detector issue, wrong",
+      "R3-027 R1: model clear, llm detector issue, wrong",
+      "R3-029 R1: model clear, llm detector issue, wrong",
+      "R3-032 R2: model clear, llm detector issue, wrong",
+      "R3-034 R2: model clear, llm detector issue, wrong",
+      "R3-035 R2: model clear, llm detector issue, wrong",
+      "R3-036 R2: model clear, llm detector issue, wrong",
+      "R3-037 R3: model clear, llm detector issue, wrong",
+      "R3-038 R3: model clear, llm detector issue, wrong",
+      "R3-040 R3: model clear, llm detector issue, wrong",
+      "R3-041 R3: model clear, llm detector issue, wrong"
+    ],
+    "graph-rerun": [
+      "R3-007 C2: model issue, code detector clear, right",
+      "R3-009 C2: model issue, code detector clear, right"
+    ],
+    "graph-llm-rerun": [
+      "R3-027 R1: model clear, llm detector issue, wrong",
+      "R3-038 R3: model clear, llm detector issue, wrong"
+    ],
+    "r3:base": [
+      "R3-012 C2: model clear, code detector issue, wrong",
+      "R3-016 C3: model clear, code detector issue, wrong",
+      "R3-021 C4: model clear, code detector issue, wrong",
+      "R3-025 R1: model clear, code detector issue, wrong",
+      "R3-026 R1: model clear, code detector issue, wrong",
+      "R3-029 R1: model clear, code detector issue, wrong",
+      "R3-032 R2: model clear, code detector issue, wrong",
+      "R3-040 R3: model clear, code detector issue, wrong"
+    ],
+    "r3:bm25": [
+      "R3-007 C2: model issue, code detector clear, right",
+      "R3-009 C2: model issue, code detector clear, right",
+      "R3-016 C3: model clear, code detector issue, wrong",
+      "R3-021 C4: model clear, code detector issue, wrong",
+      "R3-025 R1: model clear, code detector issue, wrong",
+      "R3-029 R1: model clear, code detector issue, wrong",
+      "R3-032 R2: model clear, code detector issue, wrong",
+      "R3-040 R3: model clear, code detector issue, wrong"
+    ],
+    "r3:graph": [
+      "R3-007 C2: model issue, code detector clear, right",
+      "R3-009 C2: model issue, code detector clear, right"
+    ],
+    "r3:graph-llm": [
+      "R3-035 R2: model clear, llm detector issue, wrong"
+    ],
+    "r3:bm25-llmk": [
+      "R3-014 C3: model clear, llm detector issue, wrong",
+      "R3-015 C3: model clear, llm detector issue, wrong",
+      "R3-016 C3: model clear, llm detector issue, wrong",
+      "R3-018 C3: model clear, llm detector issue, wrong",
+      "R3-020 C4: model clear, llm detector issue, wrong",
+      "R3-021 C4: model clear, llm detector issue, wrong",
+      "R3-022 C4: model clear, llm detector issue, wrong",
+      "R3-023 C4: model clear, llm detector issue, wrong",
+      "R3-025 R1: model clear, llm detector issue, wrong",
+      "R3-027 R1: model clear, llm detector issue, wrong",
+      "R3-029 R1: model clear, llm detector issue, wrong",
+      "R3-032 R2: model clear, llm detector issue, wrong",
+      "R3-034 R2: model clear, llm detector issue, wrong",
+      "R3-035 R2: model clear, llm detector issue, wrong",
+      "R3-036 R2: model clear, llm detector issue, wrong",
+      "R3-037 R3: model clear, llm detector issue, wrong",
+      "R3-038 R3: model clear, llm detector issue, wrong",
+      "R3-040 R3: model clear, llm detector issue, wrong",
+      "R3-041 R3: model clear, llm detector issue, wrong"
+    ]
+  },
+  "wrong": {
+    "graph-noline": [
+      "R3-008 C2 cleared",
+      "R3-014 C3 cleared",
+      "R3-015 C3 cleared",
+      "R3-018 C3 cleared",
+      "R3-020 C4 cleared",
+      "R3-022 C4 cleared",
+      "R3-023 C4 cleared",
+      "R3-027 R1 cleared",
+      "R3-034 R2 cleared",
+      "R3-035 R2 cleared",
+      "R3-036 R2 cleared",
+      "R3-037 R3 cleared",
+      "R3-038 R3 cleared",
+      "R3-041 R3 cleared"
+    ],
+    "graph-llm-noline": [],
+    "bm25-tok": [
+      "R3-014 C3 cleared",
+      "R3-015 C3 cleared",
+      "R3-016 C3 cleared",
+      "R3-018 C3 cleared",
+      "R3-020 C4 cleared",
+      "R3-021 C4 cleared",
+      "R3-022 C4 cleared",
+      "R3-023 C4 cleared",
+      "R3-027 R1 cleared",
+      "R3-029 R1 cleared",
+      "R3-032 R2 cleared",
+      "R3-034 R2 cleared",
+      "R3-035 R2 cleared",
+      "R3-036 R2 cleared",
+      "R3-037 R3 cleared",
+      "R3-038 R3 cleared",
+      "R3-040 R3 cleared",
+      "R3-041 R3 cleared"
+    ],
+    "bm25-tok-llm": [
+      "R3-014 C3 cleared",
+      "R3-015 C3 cleared",
+      "R3-016 C3 cleared",
+      "R3-018 C3 cleared",
+      "R3-020 C4 cleared",
+      "R3-021 C4 cleared",
+      "R3-022 C4 cleared",
+      "R3-023 C4 cleared",
+      "R3-027 R1 cleared",
+      "R3-029 R1 cleared",
+      "R3-032 R2 cleared",
+      "R3-034 R2 cleared",
+      "R3-035 R2 cleared",
+      "R3-036 R2 cleared",
+      "R3-037 R3 cleared",
+      "R3-038 R3 cleared",
+      "R3-040 R3 cleared",
+      "R3-041 R3 cleared"
+    ],
+    "graph-rerun": [
+      "R3-008 C2 cleared",
+      "R3-014 C3 cleared",
+      "R3-015 C3 cleared",
+      "R3-018 C3 cleared",
+      "R3-020 C4 cleared",
+      "R3-022 C4 cleared",
+      "R3-023 C4 cleared",
+      "R3-027 R1 cleared",
+      "R3-034 R2 cleared",
+      "R3-035 R2 cleared",
+      "R3-036 R2 cleared",
+      "R3-037 R3 cleared",
+      "R3-038 R3 cleared",
+      "R3-041 R3 cleared"
+    ],
+    "graph-llm-rerun": [
+      "R3-027 R1 cleared",
+      "R3-038 R3 cleared"
+    ],
+    "r3:base": [
+      "R3-007 C2 cleared",
+      "R3-008 C2 cleared",
+      "R3-009 C2 cleared",
+      "R3-012 C2 cleared",
+      "R3-014 C3 cleared",
+      "R3-015 C3 cleared",
+      "R3-016 C3 cleared",
+      "R3-018 C3 cleared",
+      "R3-020 C4 cleared",
+      "R3-021 C4 cleared",
+      "R3-022 C4 cleared",
+      "R3-023 C4 cleared",
+      "R3-025 R1 cleared",
+      "R3-026 R1 cleared",
+      "R3-027 R1 cleared",
+      "R3-029 R1 cleared",
+      "R3-032 R2 cleared",
+      "R3-034 R2 cleared",
+      "R3-035 R2 cleared",
+      "R3-036 R2 cleared",
+      "R3-037 R3 cleared",
+      "R3-038 R3 cleared",
+      "R3-040 R3 cleared",
+      "R3-041 R3 cleared"
+    ],
+    "r3:bm25": [
+      "R3-008 C2 cleared",
+      "R3-014 C3 cleared",
+      "R3-015 C3 cleared",
+      "R3-016 C3 cleared",
+      "R3-018 C3 cleared",
+      "R3-020 C4 cleared",
+      "R3-021 C4 cleared",
+      "R3-022 C4 cleared",
+      "R3-023 C4 cleared",
+      "R3-025 R1 cleared",
+      "R3-027 R1 cleared",
+      "R3-029 R1 cleared",
+      "R3-032 R2 cleared",
+      "R3-034 R2 cleared",
+      "R3-035 R2 cleared",
+      "R3-036 R2 cleared",
+      "R3-037 R3 cleared",
+      "R3-038 R3 cleared",
+      "R3-040 R3 cleared",
+      "R3-041 R3 cleared"
+    ],
+    "r3:graph": [
+      "R3-008 C2 cleared",
+      "R3-014 C3 cleared",
+      "R3-015 C3 cleared",
+      "R3-018 C3 cleared",
+      "R3-020 C4 cleared",
+      "R3-022 C4 cleared",
+      "R3-023 C4 cleared",
+      "R3-027 R1 cleared",
+      "R3-034 R2 cleared",
+      "R3-035 R2 cleared",
+      "R3-036 R2 cleared",
+      "R3-037 R3 cleared",
+      "R3-038 R3 cleared",
+      "R3-041 R3 cleared"
+    ],
+    "r3:graph-llm": [
+      "R3-035 R2 cleared"
+    ],
+    "r3:bm25-llmk": [
+      "R3-014 C3 cleared",
+      "R3-015 C3 cleared",
+      "R3-016 C3 cleared",
+      "R3-018 C3 cleared",
+      "R3-020 C4 cleared",
+      "R3-021 C4 cleared",
+      "R3-022 C4 cleared",
+      "R3-023 C4 cleared",
+      "R3-025 R1 cleared",
+      "R3-027 R1 cleared",
+      "R3-029 R1 cleared",
+      "R3-032 R2 cleared",
+      "R3-034 R2 cleared",
+      "R3-035 R2 cleared",
+      "R3-036 R2 cleared",
+      "R3-037 R3 cleared",
+      "R3-038 R3 cleared",
+      "R3-040 R3 cleared",
+      "R3-041 R3 cleared"
+    ]
+  }
+}

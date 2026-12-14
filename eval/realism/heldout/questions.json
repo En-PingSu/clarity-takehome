@@ -1,0 +1,2346 @@
+{
+ "schema": "clarity-realism-heldout-questions/v1",
+ "note": "Reworded templates (question audit, section 7). Every agreement gets all three kinds. Never run an agent or retriever on these before the router round's pre-registration is committed.",
+ "questions": [
+  {
+   "qid": "HO-C01-rofr",
+   "issuer_id": "HO-C01",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C01-assignment",
+   "issuer_id": "HO-C01",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C01-change_of_control",
+   "issuer_id": "HO-C01",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "B",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C02-rofr",
+   "issuer_id": "HO-C02",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C02-assignment",
+   "issuer_id": "HO-C02",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C02-change_of_control",
+   "issuer_id": "HO-C02",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "B",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C03-rofr",
+   "issuer_id": "HO-C03",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "smoke",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C03-assignment",
+   "issuer_id": "HO-C03",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "smoke",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C03-change_of_control",
+   "issuer_id": "HO-C03",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "smoke",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C04-rofr",
+   "issuer_id": "HO-C04",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C04-assignment",
+   "issuer_id": "HO-C04",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C04-change_of_control",
+   "issuer_id": "HO-C04",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "B",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C05-rofr",
+   "issuer_id": "HO-C05",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C05-assignment",
+   "issuer_id": "HO-C05",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C05-change_of_control",
+   "issuer_id": "HO-C05",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "B",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C06-rofr",
+   "issuer_id": "HO-C06",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C06-assignment",
+   "issuer_id": "HO-C06",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C06-change_of_control",
+   "issuer_id": "HO-C06",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "A",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C07-rofr",
+   "issuer_id": "HO-C07",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C07-assignment",
+   "issuer_id": "HO-C07",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C07-change_of_control",
+   "issuer_id": "HO-C07",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "B",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C08-rofr",
+   "issuer_id": "HO-C08",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C08-assignment",
+   "issuer_id": "HO-C08",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C08-change_of_control",
+   "issuer_id": "HO-C08",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "A",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C09-rofr",
+   "issuer_id": "HO-C09",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C09-assignment",
+   "issuer_id": "HO-C09",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C09-change_of_control",
+   "issuer_id": "HO-C09",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "A",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C10-rofr",
+   "issuer_id": "HO-C10",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C10-assignment",
+   "issuer_id": "HO-C10",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C10-change_of_control",
+   "issuer_id": "HO-C10",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "B",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C11-rofr",
+   "issuer_id": "HO-C11",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C11-assignment",
+   "issuer_id": "HO-C11",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C11-change_of_control",
+   "issuer_id": "HO-C11",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "A",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C12-rofr",
+   "issuer_id": "HO-C12",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C12-assignment",
+   "issuer_id": "HO-C12",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C12-change_of_control",
+   "issuer_id": "HO-C12",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "A",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C13-rofr",
+   "issuer_id": "HO-C13",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C13-assignment",
+   "issuer_id": "HO-C13",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C13-change_of_control",
+   "issuer_id": "HO-C13",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "B",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C14-rofr",
+   "issuer_id": "HO-C14",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C14-assignment",
+   "issuer_id": "HO-C14",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C14-change_of_control",
+   "issuer_id": "HO-C14",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "A",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C15-rofr",
+   "issuer_id": "HO-C15",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C15-assignment",
+   "issuer_id": "HO-C15",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C15-change_of_control",
+   "issuer_id": "HO-C15",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "B",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C16-rofr",
+   "issuer_id": "HO-C16",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C16-assignment",
+   "issuer_id": "HO-C16",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C16-change_of_control",
+   "issuer_id": "HO-C16",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "A",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C17-rofr",
+   "issuer_id": "HO-C17",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C17-assignment",
+   "issuer_id": "HO-C17",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C17-change_of_control",
+   "issuer_id": "HO-C17",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "A",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C18-rofr",
+   "issuer_id": "HO-C18",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C18-assignment",
+   "issuer_id": "HO-C18",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C18-change_of_control",
+   "issuer_id": "HO-C18",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "B",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C19-rofr",
+   "issuer_id": "HO-C19",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C19-assignment",
+   "issuer_id": "HO-C19",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C19-change_of_control",
+   "issuer_id": "HO-C19",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "A",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C20-rofr",
+   "issuer_id": "HO-C20",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C20-assignment",
+   "issuer_id": "HO-C20",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C20-change_of_control",
+   "issuer_id": "HO-C20",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "A",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C21-rofr",
+   "issuer_id": "HO-C21",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "smoke",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C21-assignment",
+   "issuer_id": "HO-C21",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "smoke",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C21-change_of_control",
+   "issuer_id": "HO-C21",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "smoke",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C22-rofr",
+   "issuer_id": "HO-C22",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C22-assignment",
+   "issuer_id": "HO-C22",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C22-change_of_control",
+   "issuer_id": "HO-C22",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "A",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C23-rofr",
+   "issuer_id": "HO-C23",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C23-assignment",
+   "issuer_id": "HO-C23",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C23-change_of_control",
+   "issuer_id": "HO-C23",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "A",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C24-rofr",
+   "issuer_id": "HO-C24",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C24-assignment",
+   "issuer_id": "HO-C24",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C24-change_of_control",
+   "issuer_id": "HO-C24",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "B",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C25-rofr",
+   "issuer_id": "HO-C25",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C25-assignment",
+   "issuer_id": "HO-C25",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C25-change_of_control",
+   "issuer_id": "HO-C25",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "A",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C26-rofr",
+   "issuer_id": "HO-C26",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C26-assignment",
+   "issuer_id": "HO-C26",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C26-change_of_control",
+   "issuer_id": "HO-C26",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "B",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C27-rofr",
+   "issuer_id": "HO-C27",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C27-assignment",
+   "issuer_id": "HO-C27",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C27-change_of_control",
+   "issuer_id": "HO-C27",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "A",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C28-rofr",
+   "issuer_id": "HO-C28",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C28-assignment",
+   "issuer_id": "HO-C28",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C28-change_of_control",
+   "issuer_id": "HO-C28",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "A",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C29-rofr",
+   "issuer_id": "HO-C29",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "smoke",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C29-assignment",
+   "issuer_id": "HO-C29",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "smoke",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C29-change_of_control",
+   "issuer_id": "HO-C29",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "smoke",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C30-rofr",
+   "issuer_id": "HO-C30",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C30-assignment",
+   "issuer_id": "HO-C30",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C30-change_of_control",
+   "issuer_id": "HO-C30",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "B",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C31-rofr",
+   "issuer_id": "HO-C31",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C31-assignment",
+   "issuer_id": "HO-C31",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C31-change_of_control",
+   "issuer_id": "HO-C31",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "A",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C32-rofr",
+   "issuer_id": "HO-C32",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C32-assignment",
+   "issuer_id": "HO-C32",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C32-change_of_control",
+   "issuer_id": "HO-C32",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "B",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C33-rofr",
+   "issuer_id": "HO-C33",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C33-assignment",
+   "issuer_id": "HO-C33",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C33-change_of_control",
+   "issuer_id": "HO-C33",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "A",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C34-rofr",
+   "issuer_id": "HO-C34",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C34-assignment",
+   "issuer_id": "HO-C34",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C34-change_of_control",
+   "issuer_id": "HO-C34",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "B",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C35-rofr",
+   "issuer_id": "HO-C35",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C35-assignment",
+   "issuer_id": "HO-C35",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C35-change_of_control",
+   "issuer_id": "HO-C35",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "B",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C36-rofr",
+   "issuer_id": "HO-C36",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C36-assignment",
+   "issuer_id": "HO-C36",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C36-change_of_control",
+   "issuer_id": "HO-C36",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "A",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C37-rofr",
+   "issuer_id": "HO-C37",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C37-assignment",
+   "issuer_id": "HO-C37",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C37-change_of_control",
+   "issuer_id": "HO-C37",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "A",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C38-rofr",
+   "issuer_id": "HO-C38",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C38-assignment",
+   "issuer_id": "HO-C38",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C38-change_of_control",
+   "issuer_id": "HO-C38",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "B",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C39-rofr",
+   "issuer_id": "HO-C39",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C39-assignment",
+   "issuer_id": "HO-C39",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C39-change_of_control",
+   "issuer_id": "HO-C39",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "B",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C40-rofr",
+   "issuer_id": "HO-C40",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C40-assignment",
+   "issuer_id": "HO-C40",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C40-change_of_control",
+   "issuer_id": "HO-C40",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "B",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C41-rofr",
+   "issuer_id": "HO-C41",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C41-assignment",
+   "issuer_id": "HO-C41",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C41-change_of_control",
+   "issuer_id": "HO-C41",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "B",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C42-rofr",
+   "issuer_id": "HO-C42",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C42-assignment",
+   "issuer_id": "HO-C42",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C42-change_of_control",
+   "issuer_id": "HO-C42",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "B",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C43-rofr",
+   "issuer_id": "HO-C43",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C43-assignment",
+   "issuer_id": "HO-C43",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "B",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C43-change_of_control",
+   "issuer_id": "HO-C43",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "B",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C44-rofr",
+   "issuer_id": "HO-C44",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C44-assignment",
+   "issuer_id": "HO-C44",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C44-change_of_control",
+   "issuer_id": "HO-C44",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "A",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C45-rofr",
+   "issuer_id": "HO-C45",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C45-assignment",
+   "issuer_id": "HO-C45",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C45-change_of_control",
+   "issuer_id": "HO-C45",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "A",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C46-rofr",
+   "issuer_id": "HO-C46",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C46-assignment",
+   "issuer_id": "HO-C46",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "A",
+   "stratum": "coc",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C46-change_of_control",
+   "issuer_id": "HO-C46",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "A",
+   "stratum": "coc",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C47-rofr",
+   "issuer_id": "HO-C47",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "B",
+   "stratum": "rofr",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C47-assignment",
+   "issuer_id": "HO-C47",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "B",
+   "stratum": "rofr",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C47-change_of_control",
+   "issuer_id": "HO-C47",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "B",
+   "stratum": "rofr",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C48-rofr",
+   "issuer_id": "HO-C48",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "A",
+   "stratum": "rofr",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C48-assignment",
+   "issuer_id": "HO-C48",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "A",
+   "stratum": "rofr",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C48-change_of_control",
+   "issuer_id": "HO-C48",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "A",
+   "stratum": "rofr",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C49-rofr",
+   "issuer_id": "HO-C49",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "A",
+   "stratum": "rofr",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C49-assignment",
+   "issuer_id": "HO-C49",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "A",
+   "stratum": "rofr",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C49-change_of_control",
+   "issuer_id": "HO-C49",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "A",
+   "stratum": "rofr",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C50-rofr",
+   "issuer_id": "HO-C50",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "A",
+   "stratum": "rofr",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C50-assignment",
+   "issuer_id": "HO-C50",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "A",
+   "stratum": "rofr",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C50-change_of_control",
+   "issuer_id": "HO-C50",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "A",
+   "stratum": "rofr",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C51-rofr",
+   "issuer_id": "HO-C51",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "smoke",
+   "stratum": "rofr",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C51-assignment",
+   "issuer_id": "HO-C51",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "smoke",
+   "stratum": "rofr",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C51-change_of_control",
+   "issuer_id": "HO-C51",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "smoke",
+   "stratum": "rofr",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C52-rofr",
+   "issuer_id": "HO-C52",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "B",
+   "stratum": "rofr",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C52-assignment",
+   "issuer_id": "HO-C52",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "B",
+   "stratum": "rofr",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C52-change_of_control",
+   "issuer_id": "HO-C52",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "B",
+   "stratum": "rofr",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C53-rofr",
+   "issuer_id": "HO-C53",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "A",
+   "stratum": "rofr",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C53-assignment",
+   "issuer_id": "HO-C53",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "A",
+   "stratum": "rofr",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C53-change_of_control",
+   "issuer_id": "HO-C53",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "A",
+   "stratum": "rofr",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C54-rofr",
+   "issuer_id": "HO-C54",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "B",
+   "stratum": "rofr",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C54-assignment",
+   "issuer_id": "HO-C54",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "B",
+   "stratum": "rofr",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C54-change_of_control",
+   "issuer_id": "HO-C54",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "B",
+   "stratum": "rofr",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C55-rofr",
+   "issuer_id": "HO-C55",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "B",
+   "stratum": "rofr",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C55-assignment",
+   "issuer_id": "HO-C55",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "B",
+   "stratum": "rofr",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C55-change_of_control",
+   "issuer_id": "HO-C55",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "B",
+   "stratum": "rofr",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C56-rofr",
+   "issuer_id": "HO-C56",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "B",
+   "stratum": "rofr",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C56-assignment",
+   "issuer_id": "HO-C56",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "B",
+   "stratum": "rofr",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C56-change_of_control",
+   "issuer_id": "HO-C56",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "B",
+   "stratum": "rofr",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C57-rofr",
+   "issuer_id": "HO-C57",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "B",
+   "stratum": "rofr",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C57-assignment",
+   "issuer_id": "HO-C57",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "B",
+   "stratum": "rofr",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C57-change_of_control",
+   "issuer_id": "HO-C57",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "B",
+   "stratum": "rofr",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C58-rofr",
+   "issuer_id": "HO-C58",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "B",
+   "stratum": "rofr",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C58-assignment",
+   "issuer_id": "HO-C58",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "B",
+   "stratum": "rofr",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C58-change_of_control",
+   "issuer_id": "HO-C58",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "B",
+   "stratum": "rofr",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C59-rofr",
+   "issuer_id": "HO-C59",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "A",
+   "stratum": "rofr",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C59-assignment",
+   "issuer_id": "HO-C59",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "A",
+   "stratum": "rofr",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C59-change_of_control",
+   "issuer_id": "HO-C59",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "A",
+   "stratum": "rofr",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C60-rofr",
+   "issuer_id": "HO-C60",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "A",
+   "stratum": "rofr",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C60-assignment",
+   "issuer_id": "HO-C60",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "A",
+   "stratum": "rofr",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C60-change_of_control",
+   "issuer_id": "HO-C60",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "A",
+   "stratum": "rofr",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C61-rofr",
+   "issuer_id": "HO-C61",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "A",
+   "stratum": "rofr",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C61-assignment",
+   "issuer_id": "HO-C61",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "A",
+   "stratum": "rofr",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C61-change_of_control",
+   "issuer_id": "HO-C61",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "A",
+   "stratum": "rofr",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C62-rofr",
+   "issuer_id": "HO-C62",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "B",
+   "stratum": "rofr",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C62-assignment",
+   "issuer_id": "HO-C62",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "B",
+   "stratum": "rofr",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C62-change_of_control",
+   "issuer_id": "HO-C62",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "B",
+   "stratum": "rofr",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C63-rofr",
+   "issuer_id": "HO-C63",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "A",
+   "stratum": "asg_only",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C63-assignment",
+   "issuer_id": "HO-C63",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "A",
+   "stratum": "asg_only",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C63-change_of_control",
+   "issuer_id": "HO-C63",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "A",
+   "stratum": "asg_only",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C64-rofr",
+   "issuer_id": "HO-C64",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "B",
+   "stratum": "asg_only",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C64-assignment",
+   "issuer_id": "HO-C64",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "B",
+   "stratum": "asg_only",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C64-change_of_control",
+   "issuer_id": "HO-C64",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "B",
+   "stratum": "asg_only",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C65-rofr",
+   "issuer_id": "HO-C65",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "smoke",
+   "stratum": "asg_only",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C65-assignment",
+   "issuer_id": "HO-C65",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "smoke",
+   "stratum": "asg_only",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C65-change_of_control",
+   "issuer_id": "HO-C65",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "smoke",
+   "stratum": "asg_only",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C66-rofr",
+   "issuer_id": "HO-C66",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "B",
+   "stratum": "asg_only",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C66-assignment",
+   "issuer_id": "HO-C66",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "B",
+   "stratum": "asg_only",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C66-change_of_control",
+   "issuer_id": "HO-C66",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "B",
+   "stratum": "asg_only",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C67-rofr",
+   "issuer_id": "HO-C67",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "A",
+   "stratum": "asg_only",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C67-assignment",
+   "issuer_id": "HO-C67",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "A",
+   "stratum": "asg_only",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C67-change_of_control",
+   "issuer_id": "HO-C67",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "A",
+   "stratum": "asg_only",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C68-rofr",
+   "issuer_id": "HO-C68",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "A",
+   "stratum": "asg_only",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C68-assignment",
+   "issuer_id": "HO-C68",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "A",
+   "stratum": "asg_only",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C68-change_of_control",
+   "issuer_id": "HO-C68",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "A",
+   "stratum": "asg_only",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C69-rofr",
+   "issuer_id": "HO-C69",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "A",
+   "stratum": "asg_only",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C69-assignment",
+   "issuer_id": "HO-C69",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "A",
+   "stratum": "asg_only",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C69-change_of_control",
+   "issuer_id": "HO-C69",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "A",
+   "stratum": "asg_only",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C70-rofr",
+   "issuer_id": "HO-C70",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "B",
+   "stratum": "asg_only",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C70-assignment",
+   "issuer_id": "HO-C70",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "B",
+   "stratum": "asg_only",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C70-change_of_control",
+   "issuer_id": "HO-C70",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "B",
+   "stratum": "asg_only",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C71-rofr",
+   "issuer_id": "HO-C71",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "A",
+   "stratum": "asg_only",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C71-assignment",
+   "issuer_id": "HO-C71",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "A",
+   "stratum": "asg_only",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C71-change_of_control",
+   "issuer_id": "HO-C71",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "A",
+   "stratum": "asg_only",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C72-rofr",
+   "issuer_id": "HO-C72",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "B",
+   "stratum": "asg_only",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C72-assignment",
+   "issuer_id": "HO-C72",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "B",
+   "stratum": "asg_only",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C72-change_of_control",
+   "issuer_id": "HO-C72",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "B",
+   "stratum": "asg_only",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C73-rofr",
+   "issuer_id": "HO-C73",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "B",
+   "stratum": "bare",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C73-assignment",
+   "issuer_id": "HO-C73",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "B",
+   "stratum": "bare",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C73-change_of_control",
+   "issuer_id": "HO-C73",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "B",
+   "stratum": "bare",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C74-rofr",
+   "issuer_id": "HO-C74",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "smoke",
+   "stratum": "bare",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C74-assignment",
+   "issuer_id": "HO-C74",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "smoke",
+   "stratum": "bare",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C74-change_of_control",
+   "issuer_id": "HO-C74",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "smoke",
+   "stratum": "bare",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C75-rofr",
+   "issuer_id": "HO-C75",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "B",
+   "stratum": "bare",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C75-assignment",
+   "issuer_id": "HO-C75",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "B",
+   "stratum": "bare",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C75-change_of_control",
+   "issuer_id": "HO-C75",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "B",
+   "stratum": "bare",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C76-rofr",
+   "issuer_id": "HO-C76",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "A",
+   "stratum": "bare",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C76-assignment",
+   "issuer_id": "HO-C76",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "A",
+   "stratum": "bare",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C76-change_of_control",
+   "issuer_id": "HO-C76",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "A",
+   "stratum": "bare",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C77-rofr",
+   "issuer_id": "HO-C77",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "B",
+   "stratum": "bare",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C77-assignment",
+   "issuer_id": "HO-C77",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "B",
+   "stratum": "bare",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C77-change_of_control",
+   "issuer_id": "HO-C77",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "B",
+   "stratum": "bare",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  },
+  {
+   "qid": "HO-C78-rofr",
+   "issuer_id": "HO-C78",
+   "source": "cuad",
+   "kind": "rofr",
+   "split": "A",
+   "stratum": "bare",
+   "question": "Does any party have a right of first refusal, first offer or first negotiation — a right to be offered, or to match, an interest that another party proposes to sell, transfer or issue — and within what period after notice must it exercise it? Give each holder's period if there are several. Options that a party may exercise at its own election (puts, calls, purchase options on termination) are not included.",
+   "query": "right of first refusal first offer first negotiation transfer offer purchase same terms notice exercise days"
+  },
+  {
+   "qid": "HO-C78-assignment",
+   "issuer_id": "HO-C78",
+   "source": "cuad",
+   "kind": "assignment",
+   "split": "A",
+   "stratum": "bare",
+   "question": "Can each party assign or transfer this agreement, or its interest in it, without the other party's consent? Answer for each party.",
+   "query": "assign assignment transfer consent prior written approval"
+  },
+  {
+   "qid": "HO-C78-change_of_control",
+   "issuer_id": "HO-C78",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "split": "A",
+   "stratum": "bare",
+   "question": "If a party itself undergoes a change of control — a merger, a sale of all or substantially all of its assets, or a transfer of control of its own shares — what does the agreement require or allow: the other party's consent or notice, a right to terminate, a purchase right, or treatment as a transfer? (Shares a party holds in another company are not covered.)",
+   "query": "change of control merger acquisition sale substantially all assets stock control"
+  }
+ ]
+}

@@ -1,0 +1,464 @@
+{
+ "schema": "clarity-heldout-fix-partial/v1",
+ "version": "heldout-fix-v1",
+ "post_hoc": true,
+ "seal_opened": false,
+ "about": "What the rescore could compute without readers or the seal, when the provider's spend limit stopped reader A after 50 of 136 questions. No term-level corrected result is here: that needs every question read and the seal opened.",
+ "inputs": {
+  "run_files": [
+   "eval/realism/router-round/cite-main.json",
+   "eval/realism/router-round/cite-main-s2.json"
+  ],
+  "key_v2_sha256": "01cc2ec817af9026a3e2815d2c875cd47841b1220e8702206cad7e3b9535c2cf",
+  "seal_sha256": "1240f605fc3c933e87d19f74dc728f2d86335ada95114616aab2248efcaf31b0"
+ },
+ "reading_progress": {
+  "blinded_questions": 136,
+  "reader_A": {
+   "read": 50,
+   "by_kind": {
+    "change_of_control": 21,
+    "rofr": 5,
+    "assignment": 24
+   },
+   "usd": 1.8861,
+   "unread_pairs": 0
+  },
+  "reader_B": {
+   "read": 0
+  }
+ },
+ "frozen": {
+  "reproduced": true,
+  "terms_complete_change_of_control": {
+   "n": 51,
+   "sum_d": 16,
+   "nonzero": 19,
+   "signflip_p": 0.09331512451171875,
+   "sign": {
+    "router_more": 13,
+    "control_more": 6,
+    "p": 0.1670684814453124
+   },
+   "router_complete": 89,
+   "control_complete": 73,
+   "of": 153,
+   "rate_diff_points": 10.4575
+  },
+  "terms_complete_whole_router": {
+   "n": 136,
+   "sum_d": 18,
+   "nonzero": 34,
+   "signflip_p": 0.10835129825863987,
+   "sign": {
+    "router_more": 21,
+    "control_more": 13,
+    "p": 0.22948101302608834
+   },
+   "router_complete": 208,
+   "control_complete": 190,
+   "of": 408,
+   "rate_diff_points": 4.4118
+  }
+ },
+ "citations": {
+  "strict_change_of_control": {
+   "frozen": {
+    "n": 51,
+    "sum_d": 8,
+    "nonzero": 5,
+    "signflip_p": 0.375,
+    "sign": {
+     "router_more": 4,
+     "control_more": 1,
+     "p": 0.375
+    },
+    "router_complete": 150,
+    "control_complete": 142,
+    "of": 153,
+    "rate_diff_points": 5.2288
+   },
+   "key_v2": {
+    "n": 50,
+    "sum_d": -1,
+    "nonzero": 2,
+    "signflip_p": 1,
+    "sign": {
+     "router_more": 1,
+     "control_more": 1,
+     "p": 1
+    },
+    "router_complete": 147,
+    "control_complete": 148,
+    "of": 150,
+    "rate_diff_points": -0.6667
+   },
+   "key_v2_all_groups": {
+    "n": 50,
+    "sum_d": 18,
+    "nonzero": 9,
+    "signflip_p": 0.0390625,
+    "sign": {
+     "router_more": 8,
+     "control_more": 1,
+     "p": 0.03906249999999999
+    },
+    "router_complete": 142,
+    "control_complete": 124,
+    "of": 150,
+    "rate_diff_points": 12
+   }
+  },
+  "strict_whole_router": {
+   "frozen": {
+    "n": 136,
+    "sum_d": 11,
+    "nonzero": 7,
+    "signflip_p": 0.15625,
+    "sign": {
+     "router_more": 6,
+     "control_more": 1,
+     "p": 0.12500000000000006
+    },
+    "router_complete": 402,
+    "control_complete": 391,
+    "of": 408,
+    "rate_diff_points": 2.6961
+   },
+   "key_v2": {
+    "n": 135,
+    "sum_d": 2,
+    "nonzero": 4,
+    "signflip_p": 0.875,
+    "sign": {
+     "router_more": 3,
+     "control_more": 1,
+     "p": 0.625
+    },
+    "router_complete": 399,
+    "control_complete": 397,
+    "of": 405,
+    "rate_diff_points": 0.4938
+   },
+   "key_v2_all_groups": {
+    "n": 135,
+    "sum_d": 23,
+    "nonzero": 12,
+    "signflip_p": 0.0087890625,
+    "sign": {
+     "router_more": 11,
+     "control_more": 1,
+     "p": 0.006347656250000002
+    },
+    "router_complete": 390,
+    "control_complete": 367,
+    "of": 405,
+    "rate_diff_points": 5.679
+   }
+  },
+  "strict_by_kind": [
+   {
+    "kind": "change_of_control",
+    "frozen": {
+     "n": 51,
+     "sum_d": 8,
+     "nonzero": 5,
+     "signflip_p": 0.375,
+     "sign": {
+      "router_more": 4,
+      "control_more": 1,
+      "p": 0.375
+     },
+     "router_complete": 150,
+     "control_complete": 142,
+     "of": 153,
+     "rate_diff_points": 5.2288
+    },
+    "key_v2": {
+     "n": 50,
+     "sum_d": -1,
+     "nonzero": 2,
+     "signflip_p": 1,
+     "sign": {
+      "router_more": 1,
+      "control_more": 1,
+      "p": 1
+     },
+     "router_complete": 147,
+     "control_complete": 148,
+     "of": 150,
+     "rate_diff_points": -0.6667
+    },
+    "key_v2_holm_p": 1
+   },
+   {
+    "kind": "rofr",
+    "frozen": {
+     "n": 18,
+     "sum_d": 0,
+     "nonzero": 0,
+     "signflip_p": 1,
+     "sign": {
+      "router_more": 0,
+      "control_more": 0,
+      "p": 1
+     },
+     "router_complete": 54,
+     "control_complete": 54,
+     "of": 54,
+     "rate_diff_points": 0
+    },
+    "key_v2": {
+     "n": 18,
+     "sum_d": 0,
+     "nonzero": 0,
+     "signflip_p": 1,
+     "sign": {
+      "router_more": 0,
+      "control_more": 0,
+      "p": 1
+     },
+     "router_complete": 54,
+     "control_complete": 54,
+     "of": 54,
+     "rate_diff_points": 0
+    },
+    "key_v2_holm_p": 1
+   },
+   {
+    "kind": "assignment",
+    "frozen": {
+     "n": 67,
+     "sum_d": 3,
+     "nonzero": 2,
+     "signflip_p": 0.5,
+     "sign": {
+      "router_more": 2,
+      "control_more": 0,
+      "p": 0.5
+     },
+     "router_complete": 198,
+     "control_complete": 195,
+     "of": 201,
+     "rate_diff_points": 1.4925
+    },
+    "key_v2": {
+     "n": 67,
+     "sum_d": 3,
+     "nonzero": 2,
+     "signflip_p": 0.5,
+     "sign": {
+      "router_more": 2,
+      "control_more": 0,
+      "p": 0.5
+     },
+     "router_complete": 198,
+     "control_complete": 195,
+     "of": 201,
+     "rate_diff_points": 1.4925
+    },
+    "key_v2_holm_p": 1
+   }
+  ],
+  "correct_none_change_of_control": {
+   "frozen": {
+    "n": 20,
+    "sum_d": 1,
+    "nonzero": 1,
+    "signflip_p": 1,
+    "sign": {
+     "router_more": 1,
+     "control_more": 0,
+     "p": 1
+    },
+    "router_complete": 60,
+    "control_complete": 59,
+    "of": 60,
+    "rate_diff_points": 1.6667
+   },
+   "key_v2": {
+    "n": 20,
+    "sum_d": 1,
+    "nonzero": 1,
+    "signflip_p": 1,
+    "sign": {
+     "router_more": 1,
+     "control_more": 0,
+     "p": 1
+    },
+    "router_complete": 60,
+    "control_complete": 59,
+    "of": 60,
+    "rate_diff_points": 1.6667
+   }
+  },
+  "moved_to_none": [
+   {
+    "qid": "HO-C24-rofr",
+    "n": 1,
+    "sum_d": 0,
+    "nonzero": 0,
+    "signflip_p": 1,
+    "sign": {
+     "router_more": 0,
+     "control_more": 0,
+     "p": 1
+    },
+    "router_complete": 3,
+    "control_complete": 3,
+    "of": 3,
+    "rate_diff_points": 0
+   },
+   {
+    "qid": "HO-C39-rofr",
+    "n": 1,
+    "sum_d": 0,
+    "nonzero": 0,
+    "signflip_p": 1,
+    "sign": {
+     "router_more": 0,
+     "control_more": 0,
+     "p": 1
+    },
+    "router_complete": 3,
+    "control_complete": 3,
+    "of": 3,
+    "rate_diff_points": 0
+   },
+   {
+    "qid": "HO-C60-assignment",
+    "n": 1,
+    "sum_d": 0,
+    "nonzero": 0,
+    "signflip_p": 1,
+    "sign": {
+     "router_more": 0,
+     "control_more": 0,
+     "p": 1
+    },
+    "router_complete": 3,
+    "control_complete": 3,
+    "of": 3,
+    "rate_diff_points": 0
+   }
+  ],
+  "scope_disputed_yes_reading": [
+   {
+    "qid": "HO-C34-change_of_control",
+    "n": 1,
+    "sum_d": 0,
+    "nonzero": 0,
+    "signflip_p": 1,
+    "sign": {
+     "router_more": 0,
+     "control_more": 0,
+     "p": 1
+    },
+    "router_complete": 3,
+    "control_complete": 3,
+    "of": 3,
+    "rate_diff_points": 0
+   },
+   {
+    "qid": "HO-C53-change_of_control",
+    "n": 1,
+    "sum_d": 0,
+    "nonzero": 0,
+    "signflip_p": 1,
+    "sign": {
+     "router_more": 0,
+     "control_more": 0,
+     "p": 1
+    },
+    "router_complete": 3,
+    "control_complete": 3,
+    "of": 3,
+    "rate_diff_points": 0
+   },
+   {
+    "qid": "HO-C56-rofr",
+    "n": 1,
+    "sum_d": 0,
+    "nonzero": 0,
+    "signflip_p": 1,
+    "sign": {
+     "router_more": 0,
+     "control_more": 0,
+     "p": 1
+    },
+    "router_complete": 3,
+    "control_complete": 3,
+    "of": 3,
+    "rate_diff_points": 0
+   },
+   {
+    "qid": "HO-C78-assignment",
+    "n": 1,
+    "sum_d": 0,
+    "nonzero": 0,
+    "signflip_p": 1,
+    "sign": {
+     "router_more": 0,
+     "control_more": 0,
+     "p": 1
+    },
+    "router_complete": 3,
+    "control_complete": 3,
+    "of": 3,
+    "rate_diff_points": 0
+   }
+  ]
+ },
+ "population": {
+  "run_questions": 162,
+  "frozen_positives": 136,
+  "key_v2_positives": 135,
+  "key_v2_change_of_control_positives": 50,
+  "agreements_key_v2_positives": 69,
+  "agreements_run": 72,
+  "agreements_heldout_measured": 72,
+  "newly_eligible_without_answers": []
+ },
+ "cost_per_measured_positive": {
+  "change_of_control_frozen_51": {
+   "questions": 51,
+   "router_usd_per_answer": 0.0229,
+   "control_usd_per_answer": 0.0107,
+   "measured_ratio": 2.1325,
+   "router_cold_usd_per_answer": 0.0543,
+   "cold_ratio": 5.0611
+  },
+  "change_of_control": {
+   "questions": 50,
+   "router_usd_per_answer": 0.023,
+   "control_usd_per_answer": 0.0108,
+   "measured_ratio": 2.1274,
+   "router_cold_usd_per_answer": 0.0547,
+   "cold_ratio": 5.0495
+  },
+  "all_positives": {
+   "questions": 135,
+   "router_usd_per_answer": 0.0145,
+   "control_usd_per_answer": 0.0103,
+   "measured_ratio": 1.4073,
+   "router_cold_usd_per_answer": 0.0262,
+   "cold_ratio": 2.5442
+  },
+  "all_run_questions": {
+   "questions": 162,
+   "router_usd_per_answer": 0.0148,
+   "control_usd_per_answer": 0.0141,
+   "measured_ratio": 1.049,
+   "router_cold_usd_per_answer": 0.0274,
+   "cold_ratio": 1.9425
+  },
+  "stage1_72_questions": {
+   "questions": 72,
+   "router_usd_per_answer": 0.0204,
+   "control_usd_per_answer": 0.0184,
+   "measured_ratio": 1.1093,
+   "router_cold_usd_per_answer": 0.0488,
+   "cold_ratio": 2.6516
+  }
+ }
+}

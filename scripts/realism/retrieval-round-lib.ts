@@ -113,15 +113,33 @@ export function record(entry: { step: string; model: string; usage: ApiUsage; ms
 }
 
 // ---- corpus -------------------------------------------------------------------------
-export async function loadCorpus() {
-  const dir = join(realismDir(), "real-rules");
-  const policies = JSON.parse(readFileSync(join(dir, "policies.json"), "utf8")) as IssuerPolicy[];
-  const questions = JSON.parse(readFileSync(join(dir, "questions.json"), "utf8")) as Question[];
-  const split = JSON.parse(readFileSync(join(REPO_ROOT, "eval/realism/real-rules-split.json"), "utf8")) as { tune: { questions: string[] }; test: { questions: string[] } };
-  const world = new World({ manifest: { as_of: "2026-11-30T16:00:00Z", data_version: "real-rules" }, playbook: "", issuers: [], policies, parties: [], staff: [], deals: [], checklist: [], documents: [], messages: [], events: [], rules: [] } as unknown as WorldData);
+export const CORPUS_ENV = "CLARITY_REALISM_CORPUS";
+/**
+ * Which corpus router-round-cite.ts reads: the committed 63 questions ($CLARITY_REALISM_DIR/real-rules/,
+ * halves tune and test; the default) or the held-out set (CLARITY_REALISM_CORPUS=heldout:
+ * $CLARITY_REALISM_DIR/heldout/, sha256-checked against eval/realism/heldout/FROZEN.sha256, halves smoke,
+ * A and B; heldout/corpus.ts). Anything else is refused.
+ */
+export function corpusName(v = process.env[CORPUS_ENV]): "real-rules" | "heldout" {
+  if (v === undefined || v === "" || v === "real-rules") return "real-rules";
+  if (v === "heldout") return "heldout";
+  throw new Error(`${CORPUS_ENV} must be real-rules or heldout, got ${JSON.stringify(v)}`);
+}
+export async function loadCorpus(corpus: "real-rules" | "heldout" = "real-rules") {
+  let policies: IssuerPolicy[], questions: Question[], halfOf: (qid: string) => string;
+  if (corpus === "heldout") {
+    const { loadHeldoutCorpus } = await import("./heldout/corpus.js");
+    ({ policies, questions, halfOf } = loadHeldoutCorpus());
+  } else {
+    const dir = join(realismDir(), "real-rules");
+    policies = JSON.parse(readFileSync(join(dir, "policies.json"), "utf8")) as IssuerPolicy[];
+    questions = JSON.parse(readFileSync(join(dir, "questions.json"), "utf8")) as Question[];
+    const split = JSON.parse(readFileSync(join(REPO_ROOT, "eval/realism/real-rules-split.json"), "utf8")) as { tune: { questions: string[] }; test: { questions: string[] } };
+    halfOf = (qid: string) => (split.test.questions.includes(qid) ? "test" : split.tune.questions.includes(qid) ? "tune" : "none");
+  }
+  const world = new World({ manifest: { as_of: "2026-11-30T16:00:00Z", data_version: corpus }, playbook: "", issuers: [], policies, parties: [], staff: [], deals: [], checklist: [], documents: [], messages: [], events: [], rules: [] } as unknown as WorldData);
   const search = await ClauseSearch.load(openNodeDb(":memory:", { migrationsDir: join(REPO_ROOT, "migrations") }), world, KEYWORD);
-  const halfOf = (qid: string) => (split.test.questions.includes(qid) ? "test" : split.tune.questions.includes(qid) ? "tune" : "none");
-  return { policies, questions, split, world, search, halfOf };
+  return { corpus, policies, questions, world, search, halfOf };
 }
 
 /** Every section of a policy as hits, in document order (arm A1). */
@@ -148,8 +166,16 @@ export interface RerankOut { hits: ClauseHit[]; pulled: number; ranked: string[]
 export class Reranker {
   private cache: Record<string, { raw?: string[]; ranked: string[]; dropped: string[]; error: string | null; ms: number; usd: number }>;
   private readonly file: string;
-  constructor(private readonly client: Anthropic | null, private readonly search: ClauseSearch, private readonly step: string) {
-    this.file = join(realismDir(), "rerank-cache.json");
+  private readonly guard: (model: string, inputChars: number, maxTokens: number, cacheWrite: boolean) => unknown;
+  private readonly record: (entry: { step: string; model: string; usage: ApiUsage; ms: number; [k: string]: unknown }) => number;
+  /**
+   * `opts` lets a later round keep its own cache file (the router round: one per draw) and its own spend
+   * guard and ledger; the defaults are this round's. The prompt, the pool and the parsing are unchanged.
+   */
+  constructor(private readonly client: Anthropic | null, private readonly search: ClauseSearch, private readonly step: string, opts: { file?: string; guard?: Reranker["guard"]; record?: Reranker["record"] } = {}) {
+    this.file = opts.file ?? join(realismDir(), "rerank-cache.json");
+    this.guard = opts.guard ?? guard;
+    this.record = opts.record ?? record;
     this.cache = existsSync(this.file) ? JSON.parse(readFileSync(this.file, "utf8")) : {};
   }
   async rerank(issuerId: string, question: string, query: string, limit: number, tag: Record<string, unknown> = {}): Promise<RerankOut> {
@@ -164,7 +190,7 @@ export class Reranker {
       cached = false;
       if (!this.client) throw new Error("rerank needs a model client (no cached ranking)");
       const prompt = rerankPrompt(question, query, pool, k);
-      guard(RERANK_MODEL, RERANK_SYSTEM.length + JSON.stringify(RANK_TOOL).length + prompt.length, 400, false);
+      this.guard(RERANK_MODEL, RERANK_SYSTEM.length + JSON.stringify(RANK_TOOL).length + prompt.length, 400, false);
       const t0 = performance.now();
       let ranked: string[] = [];
       let raw: string[] = [];
@@ -172,7 +198,7 @@ export class Reranker {
       let usd = 0;
       try {
         const msg = await this.client.messages.create({ model: RERANK_MODEL, max_tokens: 400, system: RERANK_SYSTEM, tools: [RANK_TOOL] as Anthropic.Tool[], tool_choice: { type: "tool", name: "rank" }, messages: [{ role: "user", content: prompt }] });
-        usd = record({ step: this.step, model: RERANK_MODEL, usage: msg.usage as ApiUsage, ms: performance.now() - t0, issuer: issuerId, ...tag });
+        usd = this.record({ step: this.step, model: RERANK_MODEL, usage: msg.usage as ApiUsage, ms: performance.now() - t0, issuer: issuerId, ...tag });
         const tu = msg.content.find((b) => b.type === "tool_use") as Anthropic.ToolUseBlock | undefined;
         let ids = (tu?.input as { ids?: unknown })?.ids;
         if (typeof ids === "string") { try { ids = JSON.parse(ids); } catch { /* malformed */ } }

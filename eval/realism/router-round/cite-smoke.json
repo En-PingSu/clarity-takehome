@@ -1,0 +1,2460 @@
+{
+ "schema": "clarity-router-round-cite/v1",
+ "tag": "smoke",
+ "git_sha": "8fbe79a6c0298fe91290140ca495384acb9940eb-dirty",
+ "corpus": "heldout",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "prompt_version": "rr-v2 (A1: first rule replaced)",
+ "rerank_model": "claude-haiku-5-5",
+ "router": "rofr->A2, assignment->A2, change_of_control->A1, cosale->C0",
+ "arms": [
+  "C0",
+  "R"
+ ],
+ "draws": 1,
+ "split": "smoke",
+ "scope": null,
+ "questions": [
+  "HO-C03-rofr",
+  "HO-C03-assignment",
+  "HO-C03-change_of_control",
+  "HO-C21-rofr",
+  "HO-C21-assignment",
+  "HO-C21-change_of_control",
+  "HO-C29-rofr",
+  "HO-C29-assignment",
+  "HO-C29-change_of_control",
+  "HO-C51-rofr",
+  "HO-C51-assignment",
+  "HO-C51-change_of_control",
+  "HO-C65-rofr",
+  "HO-C65-assignment",
+  "HO-C65-change_of_control",
+  "HO-C74-rofr",
+  "HO-C74-assignment",
+  "HO-C74-change_of_control"
+ ],
+ "stopped_before": null,
+ "round_spend_usd": 0.7714,
+ "results": [
+  {
+   "qid": "HO-C03-rofr",
+   "arm": "C0",
+   "route": "C0",
+   "draw": 1,
+   "half": "smoke",
+   "source": "cuad",
+   "kind": "rofr",
+   "positive": false,
+   "answered": true,
+   "found": false,
+   "turns": 3,
+   "searches": 1,
+   "ms": 5327,
+   "sonnet_ms": 5319,
+   "usd": 0.038764,
+   "sonnet_usd": 0.038764,
+   "rerank_usd": 0,
+   "rerank_calls": 0,
+   "rerank_fills": 0,
+   "rerank_errors": 0,
+   "tokens": {
+    "input_uncached": 15819,
+    "cache_read": 2264,
+    "cache_write": 1132,
+    "output": 407
+   },
+   "first_turn": {
+    "cache_read": 0,
+    "cache_write": 1132
+   },
+   "first_message_chars": 8227,
+   "first_shown": [
+    "1.6",
+    "6.3",
+    "preamble"
+   ],
+   "first_shown_hit": null,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "none_check": {
+    "searched": [
+     "1",
+     "1/p3",
+     "1/p2"
+    ],
+    "definitions": [],
+    "label_shown": false,
+    "answer_after": "none"
+   },
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [],
+   "summary": "No right of first refusal, first offer or first negotiation exists in this trademark license. The only transfer clause requires Licensor's consent to assignment by Licensee, which is not a purchase or matching right.",
+   "raw_citations": 0,
+   "strict_found": false,
+   "outcome": "correct_none"
+  },
+  {
+   "qid": "HO-C03-rofr",
+   "arm": "R",
+   "route": "A2",
+   "draw": 1,
+   "half": "smoke",
+   "source": "cuad",
+   "kind": "rofr",
+   "positive": false,
+   "answered": true,
+   "found": false,
+   "turns": 4,
+   "searches": 1,
+   "ms": 5660,
+   "sonnet_ms": 4475,
+   "usd": 0.05389,
+   "sonnet_usd": 0.052661,
+   "rerank_usd": 0.0012296,
+   "rerank_calls": 2,
+   "rerank_fills": 0,
+   "rerank_errors": 0,
+   "tokens": {
+    "input_uncached": 23424,
+    "cache_read": 4528,
+    "cache_write": 0,
+    "output": 536
+   },
+   "first_turn": {
+    "cache_read": 1132,
+    "cache_write": 0
+   },
+   "first_message_chars": 7895,
+   "first_shown": [
+    "6.3",
+    "6.9",
+    "1.6"
+   ],
+   "first_shown_hit": null,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "none_check": {
+    "searched": [
+     "preamble",
+     "1",
+     "1.6/p2"
+    ],
+    "definitions": [],
+    "label_shown": false,
+    "answer_after": "none"
+   },
+   "retried": true,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [],
+   "summary": "The agreement has no right of first refusal, first offer or first negotiation. Its assignment clause only requires Licensor consent, with exceptions for a Change of Control of Licensee.",
+   "raw_citations": 0,
+   "strict_found": false,
+   "outcome": "correct_none"
+  },
+  {
+   "qid": "HO-C03-assignment",
+   "arm": "R",
+   "route": "A2",
+   "draw": 1,
+   "half": "smoke",
+   "source": "cuad",
+   "kind": "assignment",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2950,
+   "sonnet_ms": 2050,
+   "usd": 0.009377,
+   "sonnet_usd": 0.008699,
+   "rerank_usd": 0.0006775,
+   "rerank_calls": 1,
+   "rerank_fills": 0,
+   "rerank_errors": 0,
+   "tokens": {
+    "input_uncached": 2653,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 328
+   },
+   "first_turn": {
+    "cache_read": 1132,
+    "cache_write": 0
+   },
+   "first_message_chars": 7239,
+   "first_shown": [
+    "6.9",
+    "1",
+    "1/p2"
+   ],
+   "first_shown_hit": true,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "6.9",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "This Agreement may not be assigned by Licensee without the consent of Licensor which consent shall not be unreasonably withheld."
+    },
+    {
+     "section": "6.9",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Notwithstanding the foregoing, no such consent of Licensor is required under this Agreement in the event of a Change of Control of Licensee so long as:"
+    }
+   ],
+   "expected_sections": [
+    "6.9"
+   ],
+   "summary": "Licensee may not assign without Licensor's consent (not to be unreasonably withheld), except no consent is needed on a Change of Control if the successor assumes obligations and licenses don't extend to new Affiliates. The agreement imposes no assignment restriction on Licensor.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C03-assignment",
+   "arm": "C0",
+   "route": "C0",
+   "draw": 1,
+   "half": "smoke",
+   "source": "cuad",
+   "kind": "assignment",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2740,
+   "sonnet_ms": 2739,
+   "usd": 0.007495,
+   "sonnet_usd": 0.007495,
+   "rerank_usd": 0,
+   "rerank_calls": 0,
+   "rerank_fills": 0,
+   "rerank_errors": 0,
+   "tokens": {
+    "input_uncached": 2096,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 319
+   },
+   "first_turn": {
+    "cache_read": 1132,
+    "cache_write": 0
+   },
+   "first_message_chars": 5786,
+   "first_shown": [
+    "6.9",
+    "1.6/p2",
+    "1/p2"
+   ],
+   "first_shown_hit": true,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "6.9",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "This Agreement may not be assigned by Licensee without the consent of Licensor which consent shall not be unreasonably withheld."
+    },
+    {
+     "section": "6.9",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Notwithstanding the foregoing, no such consent of Licensor is required under this Agreement in the event of a Change of Control of Licensee so long as:"
+    }
+   ],
+   "expected_sections": [
+    "6.9"
+   ],
+   "summary": "Licensee may not assign without Licensor's consent (not to be unreasonably withheld), except no consent is needed on a Change of Control meeting conditions. The agreement has no assignment restriction on Licensor, so Licensor appears free to assign.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C03-change_of_control",
+   "arm": "C0",
+   "route": "C0",
+   "draw": 1,
+   "half": "smoke",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2310,
+   "sonnet_ms": 2308,
+   "usd": 0.008083,
+   "sonnet_usd": 0.008083,
+   "rerank_usd": 0,
+   "rerank_calls": 0,
+   "rerank_fills": 0,
+   "rerank_errors": 0,
+   "tokens": {
+    "input_uncached": 2715,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 254
+   },
+   "first_turn": {
+    "cache_read": 1132,
+    "cache_write": 0
+   },
+   "first_message_chars": 7302,
+   "first_shown": [
+    "6.9",
+    "1/p2",
+    "preamble"
+   ],
+   "first_shown_hit": true,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "6.9",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Notwithstanding the foregoing, no such consent of Licensor is required under this Agreement in the event of a Change of Control of Licensee so long as:"
+    }
+   ],
+   "expected_sections": [
+    "6.9"
+   ],
+   "summary": "Licensee needs Licensor's consent (not unreasonably withheld) to assign, but no consent is needed on Licensee's Change of Control if the successor assumes all obligations and the licenses don't extend to new Affiliates. No termination or purchase right appears.",
+   "raw_citations": 1,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C03-change_of_control",
+   "arm": "R",
+   "route": "A1",
+   "draw": 1,
+   "half": "smoke",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2661,
+   "sonnet_ms": 2661,
+   "usd": 0.025216,
+   "sonnet_usd": 0.025216,
+   "rerank_usd": 0,
+   "rerank_calls": 0,
+   "rerank_fills": 0,
+   "rerank_errors": 0,
+   "tokens": {
+    "input_uncached": 114,
+    "cache_read": 0,
+    "cache_write": 8395,
+    "output": 400
+   },
+   "first_turn": {
+    "cache_read": 0,
+    "cache_write": 8395
+   },
+   "first_message_chars": 20742,
+   "first_shown": [
+    "(all)"
+   ],
+   "first_shown_hit": true,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "6.9",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Notwithstanding the foregoing, no such consent of Licensor is required under this Agreement in the event of a Change of Control of Licensee so long as: (a) the resulting, surviving or transferee Person assumes all the obligations of the Licensee by operation of Law or pursuant to an agreement in form and substance reasonably satisfactory to the Licensor; and (b) the licenses granted herein shall n"
+    }
+   ],
+   "expected_sections": [
+    "6.9"
+   ],
+   "summary": "Only Licensee's change of control is addressed: Licensor's consent isn't required if the surviving/transferee Person assumes all obligations, and licenses aren't transferable or sublicensable to its new Affiliates. Nothing covers Licensor's change of control, nor any termination or purchase right or notice.",
+   "raw_citations": 1,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C21-rofr",
+   "arm": "R",
+   "route": "A2",
+   "draw": 1,
+   "half": "smoke",
+   "source": "cuad",
+   "kind": "rofr",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 3163,
+   "sonnet_ms": 2486,
+   "usd": 0.009974,
+   "sonnet_usd": 0.008435,
+   "rerank_usd": 0.001539,
+   "rerank_calls": 1,
+   "rerank_fills": 1,
+   "rerank_errors": 0,
+   "tokens": {
+    "input_uncached": 2271,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 378
+   },
+   "first_turn": {
+    "cache_read": 1132,
+    "cache_write": 0
+   },
+   "first_message_chars": 6483,
+   "first_shown": [
+    "2.7",
+    "2.10",
+    "2.7/p2"
+   ],
+   "first_shown_hit": true,
+   "citations": 3,
+   "faithful": 3,
+   "correct": 3,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "2.7",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "provide the Village Media Company with at least fourteen (14) days to exercise its right of first refusal."
+    },
+    {
+     "section": "2.7",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "The Village Media Company will have fourteen (14) days to review such business plan and elect to proceed under the business plan."
+    },
+    {
+     "section": "2.7/p2",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "If the Parties cannot reach an agreement within thirty (30) days, then PFHOF shall have the right to exploit or license the PFHOF Work itself."
+    }
+   ],
+   "expected_sections": [
+    "2.7",
+    "2.7/p2",
+    "2.4/p2",
+    "4.4/p8",
+    "5"
+   ],
+   "summary": "Village Media Company holds rights against PFHOF: ROFR on third-party licenses to create new works (14 days after notice); right of first offer on creating new works (14 days to review plan); right of first offer on licensing existing works (30 days to agree).",
+   "raw_citations": 3,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C21-rofr",
+   "arm": "C0",
+   "route": "C0",
+   "draw": 1,
+   "half": "smoke",
+   "source": "cuad",
+   "kind": "rofr",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2388,
+   "sonnet_ms": 2386,
+   "usd": 0.009077,
+   "sonnet_usd": 0.009077,
+   "rerank_usd": 0,
+   "rerank_calls": 0,
+   "rerank_fills": 0,
+   "rerank_errors": 0,
+   "tokens": {
+    "input_uncached": 2607,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 375
+   },
+   "first_turn": {
+    "cache_read": 1132,
+    "cache_write": 0
+   },
+   "first_message_chars": 7349,
+   "first_shown": [
+    "2.7",
+    "2.7/p2",
+    "4.4"
+   ],
+   "first_shown_hit": true,
+   "citations": 3,
+   "faithful": 3,
+   "correct": 3,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "2.7",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "provide the Village Media Company with at least fourteen (14) days to exercise its right of first refusal."
+    },
+    {
+     "section": "2.7",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "The Village Media Company will have fourteen (14) days to review such business plan and elect to proceed under the business plan."
+    },
+    {
+     "section": "2.7/p2",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "If the Parties cannot reach an agreement within thirty (30) days, then PFHOF shall have the right to exploit or license the PFHOF Work itself."
+    }
+   ],
+   "expected_sections": [
+    "2.7",
+    "2.7/p2",
+    "2.4/p2",
+    "4.4/p8",
+    "5"
+   ],
+   "summary": "The Village Media Company holds a ROFR on new third-party licenses (14 days), a right of first offer on creating new PFHOF Works (14 days to review and elect), and a right of first offer on licensing existing works (30 days to agree).",
+   "raw_citations": 3,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C21-assignment",
+   "arm": "C0",
+   "route": "C0",
+   "draw": 1,
+   "half": "smoke",
+   "source": "cuad",
+   "kind": "assignment",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2348,
+   "sonnet_ms": 2347,
+   "usd": 0.008609,
+   "sonnet_usd": 0.008609,
+   "rerank_usd": 0,
+   "rerank_calls": 0,
+   "rerank_fills": 0,
+   "rerank_errors": 0,
+   "tokens": {
+    "input_uncached": 2548,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 340
+   },
+   "first_turn": {
+    "cache_read": 1132,
+    "cache_write": 0
+   },
+   "first_message_chars": 6987,
+   "first_shown": [
+    "4.4/p6",
+    "3.4/p2",
+    "2/p2"
+   ],
+   "first_shown_hit": true,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "4.4/p6",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "The Village Media Company shall not, directly or indirectly, assign, sublicense or otherwise transfer any of its rights or obligations hereunder without the prior written consent of PFHOF."
+    },
+    {
+     "section": "4.4/p6",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "The transfer of ownership of the Village Media Company pursuant to the Merger Agreement shall not require the consent of PFHOF."
+    }
+   ],
+   "expected_sections": [
+    "4.4/p6",
+    "2",
+    "2.4",
+    "preamble/p3"
+   ],
+   "summary": "The Village Media Company cannot assign, sublicense or transfer its rights or obligations without PFHOF's prior written consent, except that the ownership transfer under the Merger Agreement needs no consent. The text has no assignment restriction on PFHOF.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C21-assignment",
+   "arm": "R",
+   "route": "A2",
+   "draw": 1,
+   "half": "smoke",
+   "source": "cuad",
+   "kind": "assignment",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 2,
+   "searches": 1,
+   "ms": 4825,
+   "sonnet_ms": 3432,
+   "usd": 0.024254,
+   "sonnet_usd": 0.021534,
+   "rerank_usd": 0.0027196,
+   "rerank_calls": 2,
+   "rerank_fills": 0,
+   "rerank_errors": 0,
+   "tokens": {
+    "input_uncached": 8444,
+    "cache_read": 2264,
+    "cache_write": 0,
+    "output": 442
+   },
+   "first_turn": {
+    "cache_read": 1132,
+    "cache_write": 0
+   },
+   "first_message_chars": 7737,
+   "first_shown": [
+    "4.4/p6",
+    "2",
+    "2/p2"
+   ],
+   "first_shown_hit": true,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "4.4/p6",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "The Village Media Company shall not, directly or indirectly, assign, sublicense or otherwise transfer any of its rights or obligations hereunder without the prior written consent of PFHOF."
+    },
+    {
+     "section": "4.4/p6",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "The transfer of ownership of the Village Media Company pursuant to the Merger Agreement shall not require the consent of PFHOF."
+    }
+   ],
+   "expected_sections": [
+    "4.4/p6",
+    "2",
+    "2.4",
+    "preamble/p3"
+   ],
+   "summary": "Village Media Company cannot assign, sublicense or transfer rights or obligations without PFHOF's prior written consent (except the Merger Agreement ownership transfer). The agreement has no assignment restriction on PFHOF, so PFHOF is not restricted.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C21-change_of_control",
+   "arm": "R",
+   "route": "A1",
+   "draw": 1,
+   "half": "smoke",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2596,
+   "sonnet_ms": 2595,
+   "usd": 0.04949,
+   "sonnet_usd": 0.04949,
+   "rerank_usd": 0,
+   "rerank_calls": 0,
+   "rerank_fills": 0,
+   "rerank_errors": 0,
+   "tokens": {
+    "input_uncached": 114,
+    "cache_read": 840,
+    "cache_write": 17895,
+    "output": 444
+   },
+   "first_turn": {
+    "cache_read": 840,
+    "cache_write": 17895
+   },
+   "first_message_chars": 50832,
+   "first_shown": [
+    "(all)"
+   ],
+   "first_shown_hit": true,
+   "citations": 3,
+   "faithful": 3,
+   "correct": 3,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "4.4",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "if a Change of Control occurs at any time during the Term, PFHOF shall have the right to terminate this Agreement immediately upon giving notice of such termination to the Village Media Company."
+    },
+    {
+     "section": "4.4/p6",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "The transfer of ownership of the Village Media Company pursuant to the Merger Agreement shall not require the consent of PFHOF."
+    },
+    {
+     "section": "4.4/p6",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "The Village Media Company shall not, directly or indirectly, assign, sublicense or otherwise transfer any of its rights or obligations hereunder without the prior written consent of PFHOF."
+    }
+   ],
+   "expected_sections": [
+    "4.4",
+    "4.4/p6",
+    "3.4/p2",
+    "preamble/p2",
+    "4.4/p5"
+   ],
+   "summary": "If the Village Media Company stops being controlled by or under common control with HOFV, PFHOF may terminate immediately on notice. The Merger Agreement transfer needs no PFHOF consent. Other assignments or transfers need PFHOF's prior written consent. No purchase right or notice duty is given.",
+   "raw_citations": 3,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C21-change_of_control",
+   "arm": "C0",
+   "route": "C0",
+   "draw": 1,
+   "half": "smoke",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2321,
+   "sonnet_ms": 2320,
+   "usd": 0.009499,
+   "sonnet_usd": 0.009499,
+   "rerank_usd": 0,
+   "rerank_calls": 0,
+   "rerank_fills": 0,
+   "rerank_errors": 0,
+   "tokens": {
+    "input_uncached": 2928,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 353
+   },
+   "first_turn": {
+    "cache_read": 1132,
+    "cache_write": 0
+   },
+   "first_message_chars": 7541,
+   "first_shown": [
+    "preamble/p3",
+    "4.4/p7",
+    "4.4"
+   ],
+   "first_shown_hit": true,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "4.4",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "if a Change of Control occurs at any time during the Term, PFHOF shall have the right to terminate this Agreement immediately upon giving notice of such termination to the Village Media Company."
+    }
+   ],
+   "expected_sections": [
+    "4.4",
+    "4.4/p6",
+    "3.4/p2",
+    "preamble/p2",
+    "4.4/p5"
+   ],
+   "summary": "If a Change of Control occurs (Village Media Company ceasing to be controlled by or under common control with HOFV, including by merger), PFHOF may terminate immediately on notice. No consent, purchase right or transfer treatment is stated.",
+   "raw_citations": 1,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C29-rofr",
+   "arm": "C0",
+   "route": "C0",
+   "draw": 1,
+   "half": "smoke",
+   "source": "cuad",
+   "kind": "rofr",
+   "positive": false,
+   "answered": true,
+   "found": false,
+   "turns": 3,
+   "searches": 1,
+   "ms": 3441,
+   "sonnet_ms": 3430,
+   "usd": 0.02522,
+   "sonnet_usd": 0.02522,
+   "rerank_usd": 0,
+   "rerank_calls": 0,
+   "rerank_fills": 0,
+   "rerank_errors": 0,
+   "tokens": {
+    "input_uncached": 10520,
+    "cache_read": 3396,
+    "cache_write": 0,
+    "output": 384
+   },
+   "first_turn": {
+    "cache_read": 1132,
+    "cache_write": 0
+   },
+   "first_message_chars": 4752,
+   "first_shown": [
+    "para-10",
+    "para-6",
+    "para-12"
+   ],
+   "first_shown_hit": null,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "none_check": {
+    "searched": [
+     "para-17",
+     "para-8",
+     "para-5"
+    ],
+    "definitions": [],
+    "label_shown": false,
+    "answer_after": "none"
+   },
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [],
+   "summary": "The agreement has no right of first refusal, first offer or first negotiation. It is a consulting agreement, and its only transfer clause bars the consultant from assigning rights.",
+   "raw_citations": 0,
+   "strict_found": false,
+   "outcome": "correct_none"
+  },
+  {
+   "qid": "HO-C29-rofr",
+   "arm": "R",
+   "route": "A2",
+   "draw": 1,
+   "half": "smoke",
+   "source": "cuad",
+   "kind": "rofr",
+   "positive": false,
+   "answered": true,
+   "found": false,
+   "turns": 3,
+   "searches": 1,
+   "ms": 4361,
+   "sonnet_ms": 3250,
+   "usd": 0.029056,
+   "sonnet_usd": 0.027848,
+   "rerank_usd": 0.0012087,
+   "rerank_calls": 2,
+   "rerank_fills": 0,
+   "rerank_errors": 0,
+   "tokens": {
+    "input_uncached": 11829,
+    "cache_read": 3396,
+    "cache_write": 0,
+    "output": 385
+   },
+   "first_turn": {
+    "cache_read": 1132,
+    "cache_write": 0
+   },
+   "first_message_chars": 5933,
+   "first_shown": [
+    "para-13",
+    "para-11",
+    "para-10"
+   ],
+   "first_shown_hit": null,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "none_check": {
+    "searched": [
+     "para-6",
+     "para-12",
+     "para-17"
+    ],
+    "definitions": [],
+    "label_shown": false,
+    "answer_after": "none"
+   },
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [],
+   "summary": "The agreement has no right of first refusal, first offer or first negotiation. It only bars the consultant from assigning and provides a change-of-control termination fee.",
+   "raw_citations": 0,
+   "strict_found": false,
+   "outcome": "correct_none"
+  },
+  {
+   "qid": "HO-C29-assignment",
+   "arm": "R",
+   "route": "A2",
+   "draw": 1,
+   "half": "smoke",
+   "source": "cuad",
+   "kind": "assignment",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2912,
+   "sonnet_ms": 2071,
+   "usd": 0.007885,
+   "sonnet_usd": 0.007275,
+   "rerank_usd": 0.0006096,
+   "rerank_calls": 1,
+   "rerank_fills": 0,
+   "rerank_errors": 0,
+   "tokens": {
+    "input_uncached": 1991,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 318
+   },
+   "first_turn": {
+    "cache_read": 1132,
+    "cache_write": 0
+   },
+   "first_message_chars": 5544,
+   "first_shown": [
+    "para-13",
+    "para-1",
+    "para-5"
+   ],
+   "first_shown_hit": true,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "para-13",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "CONSULTANT shall not be entitled to assign any of CONSULTANT's rights or obligations under this Agreement."
+    },
+    {
+     "section": "para-13",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "The rights and obligations of REIT under this Agreement shall inure to the benefit of and shall be binding upon the successors and assigns of REIT."
+    }
+   ],
+   "expected_sections": [
+    "para-13",
+    "para-1"
+   ],
+   "summary": "CONSULTANT may not assign any of its rights or obligations (no consent exception stated; subcontracting the services needs the CEO's written agreement). REIT's rights and obligations bind and benefit its successors and assigns, so REIT may assign without consent.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C29-assignment",
+   "arm": "C0",
+   "route": "C0",
+   "draw": 1,
+   "half": "smoke",
+   "source": "cuad",
+   "kind": "assignment",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 2,
+   "searches": 1,
+   "ms": 2766,
+   "sonnet_ms": 2759,
+   "usd": 0.013346,
+   "sonnet_usd": 0.013346,
+   "rerank_usd": 0,
+   "rerank_calls": 0,
+   "rerank_fills": 0,
+   "rerank_errors": 0,
+   "tokens": {
+    "input_uncached": 4540,
+    "cache_read": 2264,
+    "cache_write": 0,
+    "output": 404
+   },
+   "first_turn": {
+    "cache_read": 1132,
+    "cache_write": 0
+   },
+   "first_message_chars": 4382,
+   "first_shown": [
+    "para-6",
+    "para-5",
+    "para-12"
+   ],
+   "first_shown_hit": false,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "para-13",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "CONSULTANT shall not be entitled to assign any of CONSULTANT's rights or obligations under this Agreement."
+    },
+    {
+     "section": "para-13",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "The rights and obligations of REIT under this Agreement shall inure to the benefit of and shall be binding upon the successors and assigns of REIT."
+    }
+   ],
+   "expected_sections": [
+    "para-13",
+    "para-1"
+   ],
+   "summary": "Consultant may not assign any rights or obligations (no consent exception stated). REIT's rights and obligations bind and benefit its successors and assigns, so REIT may assign without consent; the clause sets no consent requirement for REIT.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C29-change_of_control",
+   "arm": "C0",
+   "route": "C0",
+   "draw": 1,
+   "half": "smoke",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2251,
+   "sonnet_ms": 2248,
+   "usd": 0.007857,
+   "sonnet_usd": 0.007857,
+   "rerank_usd": 0,
+   "rerank_calls": 0,
+   "rerank_fills": 0,
+   "rerank_errors": 0,
+   "tokens": {
+    "input_uncached": 2007,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 373
+   },
+   "first_turn": {
+    "cache_read": 1132,
+    "cache_write": 0
+   },
+   "first_message_chars": 5785,
+   "first_shown": [
+    "para-11",
+    "para-9",
+    "para-15"
+   ],
+   "first_shown_hit": true,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "para-11",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "A Change of Control shall be any purchase of equity in the Company by a party that results in the party acquiring (i) voting control of the Company or (ii) the authority to replace or appoint, a majority of the Board, or the CEO or COO or CFO of the Company."
+    },
+    {
+     "section": "para-11",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "CONSULTANT shall receive a termination fee equal to twelve (12) months compensation hereunder at the then current monthly rate, including any stock compensation."
+    }
+   ],
+   "expected_sections": [
+    "para-11",
+    "para-10"
+   ],
+   "summary": "On a Change of Control of Company (equity purchase giving voting control or power to appoint a majority of the Board or the CEO, COO or CFO), a consultant terminated without cause within 12 months gets a termination fee of 12 months' compensation. No consent, notice or purchase right.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C29-change_of_control",
+   "arm": "R",
+   "route": "A1",
+   "draw": 1,
+   "half": "smoke",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 3824,
+   "sonnet_ms": 3824,
+   "usd": 0.02896,
+   "sonnet_usd": 0.02896,
+   "rerank_usd": 0,
+   "rerank_calls": 0,
+   "rerank_fills": 0,
+   "rerank_errors": 0,
+   "tokens": {
+    "input_uncached": 114,
+    "cache_read": 840,
+    "cache_write": 9347,
+    "output": 528
+   },
+   "first_turn": {
+    "cache_read": 840,
+    "cache_write": 9347
+   },
+   "first_message_chars": 28400,
+   "first_shown": [
+    "(all)"
+   ],
+   "first_shown_hit": true,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "para-11",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "In the event of a 'Change of Control' of Company, then if CONSULTANT's services are terminated without cause at any time within a twelve (12) month period following such Change of Control, CONSULTANT shall receive a termination fee equal to twelve (12) months compensation hereunder at the then current monthly rate, including any stock compensation."
+    }
+   ],
+   "expected_sections": [
+    "para-11",
+    "para-10"
+   ],
+   "summary": "Only Section 8.3: if the Company undergoes a Change of Control (equity purchase giving voting control or power to appoint Board/officers) and the consultant is terminated without cause within 12 months, it gets a 12-month compensation fee. No consent, notice, termination right, purchase right or transfer treatment.",
+   "raw_citations": 1,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C51-rofr",
+   "arm": "R",
+   "route": "A2",
+   "draw": 1,
+   "half": "smoke",
+   "source": "cuad",
+   "kind": "rofr",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 3366,
+   "sonnet_ms": 2840,
+   "usd": 0.009216,
+   "sonnet_usd": 0.008495,
+   "rerank_usd": 0.0007207,
+   "rerank_calls": 1,
+   "rerank_fills": 0,
+   "rerank_errors": 0,
+   "tokens": {
+    "input_uncached": 2161,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 406
+   },
+   "first_turn": {
+    "cache_read": 1132,
+    "cache_write": 0
+   },
+   "first_message_chars": 6132,
+   "first_shown": [
+    "4",
+    "1",
+    "13"
+   ],
+   "first_shown_hit": true,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "4",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Once presented with an opportunity, Hertz shall have five (5) business days in which to accept or reject such terms."
+    }
+   ],
+   "expected_sections": [
+    "4"
+   ],
+   "summary": "Hertz has a right of first offer: if iVillage wants a sponsorship with an automobile rental company, it must first offer Hertz the opportunity. Hertz has five business days to accept or reject; silence is deemed rejection.",
+   "raw_citations": 1,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C51-rofr",
+   "arm": "C0",
+   "route": "C0",
+   "draw": 1,
+   "half": "smoke",
+   "source": "cuad",
+   "kind": "rofr",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 1871,
+   "sonnet_ms": 1869,
+   "usd": 0.007475,
+   "sonnet_usd": 0.007475,
+   "rerank_usd": 0,
+   "rerank_calls": 0,
+   "rerank_fills": 0,
+   "rerank_errors": 0,
+   "tokens": {
+    "input_uncached": 2396,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 257
+   },
+   "first_turn": {
+    "cache_read": 1132,
+    "cache_write": 0
+   },
+   "first_message_chars": 6949,
+   "first_shown": [
+    "4",
+    "13/p2",
+    "1"
+   ],
+   "first_shown_hit": true,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "4",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Once presented with an opportunity, Hertz shall have five (5) business days in which to accept or reject such terms."
+    }
+   ],
+   "expected_sections": [
+    "4"
+   ],
+   "summary": "Hertz has a right of first opportunity: if iVillage wants a sponsorship with an automobile rental company, it must offer Hertz the opportunity first. Hertz has five business days to accept or reject; silence is rejection. FMM's renewal right (deadline Aug 31, 2000) is a separate renewal option.",
+   "raw_citations": 1,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C51-assignment",
+   "arm": "C0",
+   "route": "C0",
+   "draw": 1,
+   "half": "smoke",
+   "source": "cuad",
+   "kind": "assignment",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 2,
+   "searches": 0,
+   "ms": 4624,
+   "sonnet_ms": 4621,
+   "usd": 0.016018,
+   "sonnet_usd": 0.016018,
+   "rerank_usd": 0,
+   "rerank_calls": 0,
+   "rerank_fills": 0,
+   "rerank_errors": 0,
+   "tokens": {
+    "input_uncached": 3961,
+    "cache_read": 2264,
+    "cache_write": 0,
+    "output": 787
+   },
+   "first_turn": {
+    "cache_read": 1132,
+    "cache_write": 0
+   },
+   "first_message_chars": 4825,
+   "first_shown": [
+    "13/p2",
+    "2/p3",
+    "7"
+   ],
+   "first_shown_hit": true,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "none_check": null,
+   "retried": true,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 2,
+   "cited": [
+    {
+     "section": "13/p2",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Neither Party shall sell, transfer or assign this Agreement or the rights or obligations hereunder, without the prior written consent of the other Party, such consent not to be unreasonably withheld or delayed."
+    },
+    {
+     "section": "13/p2",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Notwithstanding the foregoing, upon prior written notice by Ford Motor Company to iVillage, this Agreement may be assigned by FMM to another advertising agency, and in such event, FMM will be released from all financial and other obligations under this Agreement."
+    }
+   ],
+   "expected_sections": [
+    "13/p2"
+   ],
+   "summary": "Neither party may sell, transfer or assign the Agreement or its rights/obligations without the other's prior written consent (not to be unreasonably withheld or delayed). Exception: on prior notice from Ford Motor Company to iVillage, FMM may assign to another advertising agency without consent.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C51-assignment",
+   "arm": "R",
+   "route": "A2",
+   "draw": 1,
+   "half": "smoke",
+   "source": "cuad",
+   "kind": "assignment",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 2,
+   "searches": 0,
+   "ms": 5304,
+   "sonnet_ms": 4756,
+   "usd": 0.01992,
+   "sonnet_usd": 0.01939,
+   "rerank_usd": 0.0005292,
+   "rerank_calls": 1,
+   "rerank_fills": 0,
+   "rerank_errors": 0,
+   "tokens": {
+    "input_uncached": 5707,
+    "cache_read": 2264,
+    "cache_write": 0,
+    "output": 775
+   },
+   "first_turn": {
+    "cache_read": 1132,
+    "cache_write": 0
+   },
+   "first_message_chars": 7547,
+   "first_shown": [
+    "13/p2",
+    "1",
+    "2"
+   ],
+   "first_shown_hit": true,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "none_check": null,
+   "retried": true,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 2,
+   "cited": [
+    {
+     "section": "13/p2",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Neither Party shall sell, transfer or assign this Agreement or the rights or obligations hereunder, without the prior written consent of the other Party, such consent not to be unreasonably withheld or delayed."
+    },
+    {
+     "section": "13/p2",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Notwithstanding the foregoing, upon prior written notice by Ford Motor Company to iVillage, this Agreement may be assigned by FMM to another advertising agency, and in such event, FMM will be released from all financial and other obligations under this Agreement."
+    }
+   ],
+   "expected_sections": [
+    "13/p2"
+   ],
+   "summary": "Neither party may sell, transfer or assign the agreement or its rights/obligations without the other's prior written consent (not to be unreasonably withheld or delayed). Exception: on prior notice from Ford to iVillage, FMM may assign to another advertising agency without consent.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C51-change_of_control",
+   "arm": "R",
+   "route": "A1",
+   "draw": 1,
+   "half": "smoke",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": false,
+   "answered": true,
+   "found": false,
+   "turns": 1,
+   "searches": 0,
+   "ms": 1970,
+   "sonnet_ms": 1969,
+   "usd": 0.023982,
+   "sonnet_usd": 0.023982,
+   "rerank_usd": 0,
+   "rerank_calls": 0,
+   "rerank_fills": 0,
+   "rerank_errors": 0,
+   "tokens": {
+    "input_uncached": 114,
+    "cache_read": 840,
+    "cache_write": 8360,
+    "output": 277
+   },
+   "first_turn": {
+    "cache_read": 840,
+    "cache_write": 8360
+   },
+   "first_message_chars": 24233,
+   "first_shown": [
+    "(all)"
+   ],
+   "first_shown_hit": null,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [],
+   "summary": "No clause addresses a party's change of control (merger, asset sale, share transfer). Assignment clause covers only direct assignment of the agreement; no change-of-control consent, notice, termination or purchase right.",
+   "raw_citations": 0,
+   "strict_found": false,
+   "outcome": "correct_none"
+  },
+  {
+   "qid": "HO-C51-change_of_control",
+   "arm": "C0",
+   "route": "C0",
+   "draw": 1,
+   "half": "smoke",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": false,
+   "answered": true,
+   "found": false,
+   "turns": 3,
+   "searches": 1,
+   "ms": 3712,
+   "sonnet_ms": 3705,
+   "usd": 0.029012,
+   "sonnet_usd": 0.029012,
+   "rerank_usd": 0,
+   "rerank_calls": 0,
+   "rerank_fills": 0,
+   "rerank_errors": 0,
+   "tokens": {
+    "input_uncached": 12006,
+    "cache_read": 3396,
+    "cache_write": 0,
+    "output": 466
+   },
+   "first_turn": {
+    "cache_read": 1132,
+    "cache_write": 0
+   },
+   "first_message_chars": 5697,
+   "first_shown": [
+    "preamble",
+    "13/p2",
+    "7"
+   ],
+   "first_shown_hit": null,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "none_check": {
+    "searched": [
+     "12",
+     "4",
+     "9"
+    ],
+    "definitions": [],
+    "label_shown": false,
+    "answer_after": "none"
+   },
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [],
+   "summary": "No clause addresses a party's own change of control (merger, sale of substantially all assets, or share control transfer). The agreement has only a general assignment consent clause and termination for breach, insolvency or underperformance.",
+   "raw_citations": 0,
+   "strict_found": false,
+   "outcome": "correct_none"
+  },
+  {
+   "qid": "HO-C65-rofr",
+   "arm": "C0",
+   "route": "C0",
+   "draw": 1,
+   "half": "smoke",
+   "source": "cuad",
+   "kind": "rofr",
+   "positive": false,
+   "answered": true,
+   "found": false,
+   "turns": 3,
+   "searches": 1,
+   "ms": 4709,
+   "sonnet_ms": 4703,
+   "usd": 0.028202,
+   "sonnet_usd": 0.028202,
+   "rerank_usd": 0,
+   "rerank_calls": 0,
+   "rerank_fills": 0,
+   "rerank_errors": 0,
+   "tokens": {
+    "input_uncached": 12066,
+    "cache_read": 3396,
+    "cache_write": 0,
+    "output": 373
+   },
+   "first_turn": {
+    "cache_read": 1132,
+    "cache_write": 0
+   },
+   "first_message_chars": 7644,
+   "first_shown": [
+    "5",
+    "4",
+    "8"
+   ],
+   "first_shown_hit": null,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "none_check": {
+    "searched": [
+     "4/p2",
+     "3",
+     "6"
+    ],
+    "definitions": [],
+    "label_shown": false,
+    "answer_after": "none"
+   },
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [],
+   "summary": "This services agreement has no right of first refusal, first offer or first negotiation. It covers only services, records, liability, duration and termination, amendment and fees.",
+   "raw_citations": 0,
+   "strict_found": false,
+   "outcome": "correct_none"
+  },
+  {
+   "qid": "HO-C65-rofr",
+   "arm": "R",
+   "route": "A2",
+   "draw": 1,
+   "half": "smoke",
+   "source": "cuad",
+   "kind": "rofr",
+   "positive": false,
+   "answered": true,
+   "found": false,
+   "turns": 3,
+   "searches": 1,
+   "ms": 3765,
+   "sonnet_ms": 3079,
+   "usd": 0.025023,
+   "sonnet_usd": 0.024654,
+   "rerank_usd": 0.0003698,
+   "rerank_calls": 1,
+   "rerank_fills": 0,
+   "rerank_errors": 0,
+   "tokens": {
+    "input_uncached": 10212,
+    "cache_read": 3396,
+    "cache_write": 0,
+    "output": 389
+   },
+   "first_turn": {
+    "cache_read": 1132,
+    "cache_write": 0
+   },
+   "first_message_chars": 6164,
+   "first_shown": [
+    "5",
+    "4",
+    "3"
+   ],
+   "first_shown_hit": null,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "none_check": {
+    "searched": [
+     "4/p2",
+     "6",
+     "7"
+    ],
+    "definitions": [],
+    "label_shown": false,
+    "answer_after": "none"
+   },
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [],
+   "summary": "The services agreement has no right of first refusal, first offer or first negotiation. No party has a right to be offered or to match an interest that another party proposes to sell, transfer or issue.",
+   "raw_citations": 0,
+   "strict_found": false,
+   "outcome": "correct_none"
+  },
+  {
+   "qid": "HO-C65-assignment",
+   "arm": "R",
+   "route": "A2",
+   "draw": 1,
+   "half": "smoke",
+   "source": "cuad",
+   "kind": "assignment",
+   "positive": true,
+   "answered": true,
+   "found": false,
+   "turns": 4,
+   "searches": 1,
+   "ms": 7448,
+   "sonnet_ms": 6405,
+   "usd": 0.034924,
+   "sonnet_usd": 0.034097,
+   "rerank_usd": 0.0008272,
+   "rerank_calls": 2,
+   "rerank_fills": 0,
+   "rerank_errors": 0,
+   "tokens": {
+    "input_uncached": 14057,
+    "cache_read": 4528,
+    "cache_write": 0,
+    "output": 553
+   },
+   "first_turn": {
+    "cache_read": 1132,
+    "cache_write": 0
+   },
+   "first_message_chars": 5924,
+   "first_shown": [
+    "5",
+    "8",
+    "6"
+   ],
+   "first_shown_hit": true,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "none_check": {
+    "searched": [
+     "3"
+    ],
+    "definitions": [],
+    "label_shown": false,
+    "answer_after": "none"
+   },
+   "retried": true,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [
+    "5",
+    "8"
+   ],
+   "summary": "No clause addresses either party's right to assign or transfer without consent. Only Section 5(b)(iv) says assignment (1940 Act) automatically terminates the agreement for registered-fund advisory services.",
+   "raw_citations": 0,
+   "strict_found": false,
+   "outcome": "missed"
+  },
+  {
+   "qid": "HO-C65-assignment",
+   "arm": "C0",
+   "route": "C0",
+   "draw": 1,
+   "half": "smoke",
+   "source": "cuad",
+   "kind": "assignment",
+   "positive": true,
+   "answered": true,
+   "found": false,
+   "turns": 4,
+   "searches": 2,
+   "ms": 6825,
+   "sonnet_ms": 6818,
+   "usd": 0.037621,
+   "sonnet_usd": 0.037621,
+   "rerank_usd": 0,
+   "rerank_calls": 0,
+   "rerank_fills": 0,
+   "rerank_errors": 0,
+   "tokens": {
+    "input_uncached": 15924,
+    "cache_read": 4528,
+    "cache_write": 0,
+    "output": 532
+   },
+   "first_turn": {
+    "cache_read": 1132,
+    "cache_write": 0
+   },
+   "first_message_chars": 5791,
+   "first_shown": [
+    "5",
+    "4",
+    "6"
+   ],
+   "first_shown_hit": true,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "none_check": {
+    "searched": [
+     "7",
+     "8",
+     "3"
+    ],
+    "definitions": [],
+    "label_shown": true,
+    "answer_after": "none"
+   },
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [
+    "5",
+    "8"
+   ],
+   "summary": "The agreement has no clause saying whether either party may assign or transfer it without the other's consent. Section 5(b)(iv) only says it automatically terminates on an \"assignment\" as defined in the 1940 Act, for registered-fund Accounts.",
+   "raw_citations": 0,
+   "strict_found": false,
+   "outcome": "missed"
+  },
+  {
+   "qid": "HO-C65-change_of_control",
+   "arm": "C0",
+   "route": "C0",
+   "draw": 1,
+   "half": "smoke",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": false,
+   "answered": true,
+   "found": false,
+   "turns": 3,
+   "searches": 1,
+   "ms": 4247,
+   "sonnet_ms": 4241,
+   "usd": 0.02316,
+   "sonnet_usd": 0.02316,
+   "rerank_usd": 0,
+   "rerank_calls": 0,
+   "rerank_fills": 0,
+   "rerank_errors": 0,
+   "tokens": {
+    "input_uncached": 9160,
+    "cache_read": 3396,
+    "cache_write": 0,
+    "output": 450
+   },
+   "first_turn": {
+    "cache_read": 1132,
+    "cache_write": 0
+   },
+   "first_message_chars": 4711,
+   "first_shown": [
+    "8/p2",
+    "4/p2",
+    "8"
+   ],
+   "first_shown_hit": null,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "none_check": {
+    "searched": [
+     "6",
+     "3",
+     "7"
+    ],
+    "definitions": [],
+    "label_shown": false,
+    "answer_after": "none"
+   },
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [],
+   "summary": "The agreement has no clause on a party's own merger, asset sale or change of control. It has no consent, notice, termination, purchase right or deemed-transfer rule for these events.",
+   "raw_citations": 0,
+   "strict_found": false,
+   "outcome": "correct_none"
+  },
+  {
+   "qid": "HO-C65-change_of_control",
+   "arm": "R",
+   "route": "A1",
+   "draw": 1,
+   "half": "smoke",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": false,
+   "answered": true,
+   "found": false,
+   "turns": 1,
+   "searches": 0,
+   "ms": 1371,
+   "sonnet_ms": 1370,
+   "usd": 0.012582,
+   "sonnet_usd": 0.012582,
+   "rerank_usd": 0,
+   "rerank_calls": 0,
+   "rerank_fills": 0,
+   "rerank_errors": 0,
+   "tokens": {
+    "input_uncached": 114,
+    "cache_read": 840,
+    "cache_write": 4288,
+    "output": 155
+   },
+   "first_turn": {
+    "cache_read": 840,
+    "cache_write": 4288
+   },
+   "first_message_chars": 12909,
+   "first_shown": [
+    "(all)"
+   ],
+   "first_shown_hit": null,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [],
+   "summary": "The agreement has no clause on a party's own change of control (merger, sale of substantially all assets, or share control transfer). It gives no consent, notice, termination, purchase right or transfer treatment for that event.",
+   "raw_citations": 0,
+   "strict_found": false,
+   "outcome": "correct_none"
+  },
+  {
+   "qid": "HO-C74-rofr",
+   "arm": "R",
+   "route": "A2",
+   "draw": 1,
+   "half": "smoke",
+   "source": "cuad",
+   "kind": "rofr",
+   "positive": false,
+   "answered": true,
+   "found": false,
+   "turns": 3,
+   "searches": 1,
+   "ms": 5046,
+   "sonnet_ms": 3689,
+   "usd": 0.026087,
+   "sonnet_usd": 0.025104,
+   "rerank_usd": 0.0009838,
+   "rerank_calls": 2,
+   "rerank_fills": 0,
+   "rerank_errors": 0,
+   "tokens": {
+    "input_uncached": 10427,
+    "cache_read": 3396,
+    "cache_write": 0,
+    "output": 391
+   },
+   "first_turn": {
+    "cache_read": 1132,
+    "cache_write": 0
+   },
+   "first_message_chars": 4282,
+   "first_shown": [
+    "13",
+    "12/p2",
+    "4/p2"
+   ],
+   "first_shown_hit": null,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "none_check": {
+    "searched": [
+     "1",
+     "4",
+     "11"
+    ],
+    "definitions": [],
+    "label_shown": false,
+    "answer_after": "none"
+   },
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [],
+   "summary": "No right of first refusal, first offer or first negotiation appears in this Promotion Agreement, so no exercise period applies.",
+   "raw_citations": 0,
+   "strict_found": false,
+   "outcome": "correct_none"
+  },
+  {
+   "qid": "HO-C74-rofr",
+   "arm": "C0",
+   "route": "C0",
+   "draw": 1,
+   "half": "smoke",
+   "source": "cuad",
+   "kind": "rofr",
+   "positive": false,
+   "answered": true,
+   "found": false,
+   "turns": 3,
+   "searches": 1,
+   "ms": 3195,
+   "sonnet_ms": 3189,
+   "usd": 0.023532,
+   "sonnet_usd": 0.023532,
+   "rerank_usd": 0,
+   "rerank_calls": 0,
+   "rerank_fills": 0,
+   "rerank_errors": 0,
+   "tokens": {
+    "input_uncached": 9496,
+    "cache_read": 3396,
+    "cache_write": 0,
+    "output": 420
+   },
+   "first_turn": {
+    "cache_read": 1132,
+    "cache_write": 0
+   },
+   "first_message_chars": 3615,
+   "first_shown": [
+    "13",
+    "1",
+    "6"
+   ],
+   "first_shown_hit": null,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "none_check": {
+    "searched": [
+     "4",
+     "11",
+     "preamble"
+    ],
+    "definitions": [],
+    "label_shown": false,
+    "answer_after": "none"
+   },
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [],
+   "summary": "No right of first refusal, first offer or first negotiation appears in this promotion agreement. Searches returned only notice, dispute resolution, successors and assigns, and deposit provisions.",
+   "raw_citations": 0,
+   "strict_found": false,
+   "outcome": "correct_none"
+  },
+  {
+   "qid": "HO-C74-assignment",
+   "arm": "C0",
+   "route": "C0",
+   "draw": 1,
+   "half": "smoke",
+   "source": "cuad",
+   "kind": "assignment",
+   "positive": false,
+   "answered": true,
+   "found": false,
+   "turns": 4,
+   "searches": 1,
+   "ms": 7435,
+   "sonnet_ms": 7429,
+   "usd": 0.024003,
+   "sonnet_usd": 0.024003,
+   "rerank_usd": 0,
+   "rerank_calls": 0,
+   "rerank_fills": 0,
+   "rerank_errors": 0,
+   "tokens": {
+    "input_uncached": 9065,
+    "cache_read": 4528,
+    "cache_write": 0,
+    "output": 542
+   },
+   "first_turn": {
+    "cache_read": 1132,
+    "cache_write": 0
+   },
+   "first_message_chars": 2271,
+   "first_shown": [
+    "9",
+    "18",
+    "5"
+   ],
+   "first_shown_hit": null,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "none_check": {
+    "searched": [
+     "11",
+     "8",
+     "12/p2"
+    ],
+    "definitions": [],
+    "label_shown": false,
+    "answer_after": "none"
+   },
+   "retried": true,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [],
+   "summary": "No clause addresses whether either party may assign or transfer the agreement without consent. Section 18 only says it binds and benefits successors and assigns, with no consent requirement or restriction.",
+   "raw_citations": 0,
+   "strict_found": false,
+   "outcome": "correct_none"
+  },
+  {
+   "qid": "HO-C74-assignment",
+   "arm": "R",
+   "route": "A2",
+   "draw": 1,
+   "half": "smoke",
+   "source": "cuad",
+   "kind": "assignment",
+   "positive": false,
+   "answered": true,
+   "found": false,
+   "turns": 3,
+   "searches": 1,
+   "ms": 4998,
+   "sonnet_ms": 3820,
+   "usd": 0.022353,
+   "sonnet_usd": 0.021236,
+   "rerank_usd": 0.0011177,
+   "rerank_calls": 2,
+   "rerank_fills": 0,
+   "rerank_errors": 0,
+   "tokens": {
+    "input_uncached": 8088,
+    "cache_read": 3396,
+    "cache_write": 0,
+    "output": 472
+   },
+   "first_turn": {
+    "cache_read": 1132,
+    "cache_write": 0
+   },
+   "first_message_chars": 3525,
+   "first_shown": [
+    "18",
+    "9",
+    "8"
+   ],
+   "first_shown_hit": null,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "none_check": {
+    "searched": [
+     "11",
+     "12/p2",
+     "6"
+    ],
+    "definitions": [],
+    "label_shown": false,
+    "answer_after": "none"
+   },
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [],
+   "summary": "No clause addresses whether either party may assign or transfer the agreement without consent. Section 18 only says the agreement binds and benefits the parties' successors and assigns, with no consent requirement or restriction for either party.",
+   "raw_citations": 0,
+   "strict_found": false,
+   "outcome": "correct_none"
+  },
+  {
+   "qid": "HO-C74-change_of_control",
+   "arm": "R",
+   "route": "A1",
+   "draw": 1,
+   "half": "smoke",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": false,
+   "answered": true,
+   "found": false,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2076,
+   "sonnet_ms": 2076,
+   "usd": 0.019937,
+   "sonnet_usd": 0.019937,
+   "rerank_usd": 0,
+   "rerank_calls": 0,
+   "rerank_fills": 0,
+   "rerank_errors": 0,
+   "tokens": {
+    "input_uncached": 114,
+    "cache_read": 840,
+    "cache_write": 7190,
+    "output": 165
+   },
+   "first_turn": {
+    "cache_read": 840,
+    "cache_write": 7190
+   },
+   "first_message_chars": 22005,
+   "first_shown": [
+    "(all)"
+   ],
+   "first_shown_hit": null,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [],
+   "summary": "The agreement has no change-of-control clause. It doesn't require consent or notice, give a termination or purchase right, or treat a merger, asset sale or share transfer as a transfer. Section 18 only says it binds successors and assigns.",
+   "raw_citations": 0,
+   "strict_found": false,
+   "outcome": "correct_none"
+  },
+  {
+   "qid": "HO-C74-change_of_control",
+   "arm": "C0",
+   "route": "C0",
+   "draw": 1,
+   "half": "smoke",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": false,
+   "answered": true,
+   "found": false,
+   "turns": 3,
+   "searches": 1,
+   "ms": 4208,
+   "sonnet_ms": 4201,
+   "usd": 0.02233,
+   "sonnet_usd": 0.02233,
+   "rerank_usd": 0,
+   "rerank_calls": 0,
+   "rerank_fills": 0,
+   "rerank_errors": 0,
+   "tokens": {
+    "input_uncached": 8660,
+    "cache_read": 3396,
+    "cache_write": 0,
+    "output": 467
+   },
+   "first_turn": {
+    "cache_read": 1132,
+    "cache_write": 0
+   },
+   "first_message_chars": 4094,
+   "first_shown": [
+    "2",
+    "13",
+    "12/p2"
+   ],
+   "first_shown_hit": null,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "none_check": {
+    "searched": [
+     "18",
+     "11",
+     "12"
+    ],
+    "definitions": [],
+    "label_shown": false,
+    "answer_after": "none"
+   },
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [],
+   "summary": "The agreement has no clause on a party's own change of control. It has no consent, notice, termination or purchase right and no transfer treatment for that event. Section 18 only says it binds successors and assigns.",
+   "raw_citations": 0,
+   "strict_found": false,
+   "outcome": "correct_none"
+  }
+ ]
+}

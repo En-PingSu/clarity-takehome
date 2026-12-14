@@ -1,0 +1,280 @@
+{
+ "schema": "clarity-router-round-synthetic/v1",
+ "git_sha": "8fbe79a6c0298fe91290140ca495384acb9940eb-dirty",
+ "routed_checks": [
+  "rofr_watch",
+  "rofr_deadline_record",
+  "post_rofr_window"
+ ],
+ "sensitivity_routed_checks": [
+  "rofr_watch",
+  "rofr_deadline_record",
+  "post_rofr_window",
+  "issuer_restrictions"
+ ],
+ "stopped": null,
+ "gate": {
+  "passes": false,
+  "rule": "condition 6: in each of 3 fresh rerank draws, the router's deciding sections delivered are at least BM25's on dev and on visible-test"
+ },
+ "draws": {
+  "d1": {
+   "registered": {
+    "dev": {
+     "checks": 39,
+     "routed_checks": 16,
+     "deciding_sections": 109,
+     "bm25": 107,
+     "router": 102,
+     "lost": [
+      "D-007/rofr_deadline_record/3.3",
+      "D-007/rofr_watch/3.3",
+      "D-012/rofr_deadline_record/3.3",
+      "D-012/rofr_watch/3.3",
+      "D-035/rofr_watch/3.3"
+     ],
+     "gained": [],
+     "rerank_errors": 0,
+     "filled": 0
+    },
+    "visible-test": {
+     "checks": 125,
+     "routed_checks": 53,
+     "deciding_sections": 345,
+     "bm25": 340,
+     "router": 330,
+     "lost": [
+      "D-001/rofr_watch/3.3",
+      "D-005/rofr_watch/3.3",
+      "D-014/rofr_deadline_record/3.3",
+      "D-018/rofr_deadline_record/3.3",
+      "D-025/rofr_watch/3.3",
+      "D-027/rofr_deadline_record/3.3",
+      "D-029/rofr_deadline_record/3.3",
+      "D-029/rofr_watch/3.3",
+      "D-036/rofr_deadline_record/3.3",
+      "D-040/rofr_deadline_record/3.3"
+     ],
+     "gained": [],
+     "rerank_errors": 0,
+     "filled": 0
+    }
+   },
+   "passes": false,
+   "sensitivity_t9_to_a2": {
+    "dev": {
+     "checks": 39,
+     "routed_checks": 26,
+     "deciding_sections": 109,
+     "bm25": 107,
+     "router": 102,
+     "lost": [
+      "D-007/rofr_deadline_record/3.3",
+      "D-007/rofr_watch/3.3",
+      "D-012/rofr_deadline_record/3.3",
+      "D-012/rofr_watch/3.3",
+      "D-035/rofr_watch/3.3"
+     ],
+     "gained": [],
+     "rerank_errors": 0,
+     "filled": 0
+    },
+    "visible-test": {
+     "checks": 125,
+     "routed_checks": 82,
+     "deciding_sections": 345,
+     "bm25": 340,
+     "router": 330,
+     "lost": [
+      "D-001/rofr_watch/3.3",
+      "D-005/rofr_watch/3.3",
+      "D-014/rofr_deadline_record/3.3",
+      "D-018/rofr_deadline_record/3.3",
+      "D-025/rofr_watch/3.3",
+      "D-027/rofr_deadline_record/3.3",
+      "D-029/rofr_deadline_record/3.3",
+      "D-029/rofr_watch/3.3",
+      "D-036/rofr_deadline_record/3.3",
+      "D-040/rofr_deadline_record/3.3"
+     ],
+     "gained": [],
+     "rerank_errors": 0,
+     "filled": 0
+    }
+   },
+   "sensitivity_passes": false
+  },
+  "d2": {
+   "registered": {
+    "dev": {
+     "checks": 39,
+     "routed_checks": 16,
+     "deciding_sections": 109,
+     "bm25": 107,
+     "router": 102,
+     "lost": [
+      "D-007/rofr_deadline_record/3.3",
+      "D-007/rofr_watch/3.3",
+      "D-012/rofr_deadline_record/3.3",
+      "D-012/rofr_watch/3.3",
+      "D-035/rofr_watch/3.3"
+     ],
+     "gained": [],
+     "rerank_errors": 0,
+     "filled": 0
+    },
+    "visible-test": {
+     "checks": 125,
+     "routed_checks": 53,
+     "deciding_sections": 345,
+     "bm25": 340,
+     "router": 330,
+     "lost": [
+      "D-001/rofr_watch/3.3",
+      "D-005/rofr_watch/3.3",
+      "D-014/rofr_deadline_record/3.3",
+      "D-018/rofr_deadline_record/3.3",
+      "D-025/rofr_watch/3.3",
+      "D-027/rofr_deadline_record/3.3",
+      "D-029/rofr_deadline_record/3.3",
+      "D-029/rofr_watch/3.3",
+      "D-036/rofr_deadline_record/3.3",
+      "D-040/rofr_deadline_record/3.3"
+     ],
+     "gained": [],
+     "rerank_errors": 0,
+     "filled": 0
+    }
+   },
+   "passes": false,
+   "sensitivity_t9_to_a2": {
+    "dev": {
+     "checks": 39,
+     "routed_checks": 26,
+     "deciding_sections": 109,
+     "bm25": 107,
+     "router": 102,
+     "lost": [
+      "D-007/rofr_deadline_record/3.3",
+      "D-007/rofr_watch/3.3",
+      "D-012/rofr_deadline_record/3.3",
+      "D-012/rofr_watch/3.3",
+      "D-035/rofr_watch/3.3"
+     ],
+     "gained": [],
+     "rerank_errors": 0,
+     "filled": 0
+    },
+    "visible-test": {
+     "checks": 125,
+     "routed_checks": 82,
+     "deciding_sections": 345,
+     "bm25": 340,
+     "router": 330,
+     "lost": [
+      "D-001/rofr_watch/3.3",
+      "D-005/rofr_watch/3.3",
+      "D-014/rofr_deadline_record/3.3",
+      "D-018/rofr_deadline_record/3.3",
+      "D-025/rofr_watch/3.3",
+      "D-027/rofr_deadline_record/3.3",
+      "D-029/rofr_deadline_record/3.3",
+      "D-029/rofr_watch/3.3",
+      "D-036/rofr_deadline_record/3.3",
+      "D-040/rofr_deadline_record/3.3"
+     ],
+     "gained": [],
+     "rerank_errors": 0,
+     "filled": 0
+    }
+   },
+   "sensitivity_passes": false
+  },
+  "d3": {
+   "registered": {
+    "dev": {
+     "checks": 39,
+     "routed_checks": 16,
+     "deciding_sections": 109,
+     "bm25": 107,
+     "router": 102,
+     "lost": [
+      "D-007/rofr_deadline_record/3.3",
+      "D-007/rofr_watch/3.3",
+      "D-012/rofr_deadline_record/3.3",
+      "D-012/rofr_watch/3.3",
+      "D-035/rofr_watch/3.3"
+     ],
+     "gained": [],
+     "rerank_errors": 0,
+     "filled": 0
+    },
+    "visible-test": {
+     "checks": 125,
+     "routed_checks": 53,
+     "deciding_sections": 345,
+     "bm25": 340,
+     "router": 330,
+     "lost": [
+      "D-001/rofr_watch/3.3",
+      "D-005/rofr_watch/3.3",
+      "D-014/rofr_deadline_record/3.3",
+      "D-018/rofr_deadline_record/3.3",
+      "D-025/rofr_watch/3.3",
+      "D-027/rofr_deadline_record/3.3",
+      "D-029/rofr_deadline_record/3.3",
+      "D-029/rofr_watch/3.3",
+      "D-036/rofr_deadline_record/3.3",
+      "D-040/rofr_deadline_record/3.3"
+     ],
+     "gained": [],
+     "rerank_errors": 0,
+     "filled": 0
+    }
+   },
+   "passes": false,
+   "sensitivity_t9_to_a2": {
+    "dev": {
+     "checks": 39,
+     "routed_checks": 26,
+     "deciding_sections": 109,
+     "bm25": 107,
+     "router": 102,
+     "lost": [
+      "D-007/rofr_deadline_record/3.3",
+      "D-007/rofr_watch/3.3",
+      "D-012/rofr_deadline_record/3.3",
+      "D-012/rofr_watch/3.3",
+      "D-035/rofr_watch/3.3"
+     ],
+     "gained": [],
+     "rerank_errors": 0,
+     "filled": 0
+    },
+    "visible-test": {
+     "checks": 125,
+     "routed_checks": 82,
+     "deciding_sections": 345,
+     "bm25": 340,
+     "router": 330,
+     "lost": [
+      "D-001/rofr_watch/3.3",
+      "D-005/rofr_watch/3.3",
+      "D-014/rofr_deadline_record/3.3",
+      "D-018/rofr_deadline_record/3.3",
+      "D-025/rofr_watch/3.3",
+      "D-027/rofr_deadline_record/3.3",
+      "D-029/rofr_deadline_record/3.3",
+      "D-029/rofr_watch/3.3",
+      "D-036/rofr_deadline_record/3.3",
+      "D-040/rofr_deadline_record/3.3"
+     ],
+     "gained": [],
+     "rerank_errors": 0,
+     "filled": 0
+    }
+   },
+   "sensitivity_passes": false
+  }
+ }
+}
