@@ -162,6 +162,24 @@ export function readerMessage(qid: string, parties: { label: string; name: strin
 
 // ---- parsing a reading -----------------------------------------------------------------------------
 
+/**
+ * The verdicts a reply carries: the record_verdicts call's input, or, if the model answered in text, the
+ * last JSON object in the text with a "verdicts" array. The readers' models do not accept a forced
+ * tool choice, so the tool is offered with tool_choice "auto" and the prompt asks for it.
+ */
+export function verdictsFromContent(content: { type: string; name?: string; input?: unknown; text?: string }[]): { input: unknown; via: "tool" | "text" | "none" } {
+  const tool = content.find((b) => b.type === "tool_use" && b.name === VERDICT_TOOL.name);
+  if (tool) return { input: tool.input, via: "tool" };
+  const text = content.filter((b) => b.type === "text").map((b) => b.text ?? "").join("\n");
+  for (let i = text.lastIndexOf("{"); i >= 0; i = text.lastIndexOf("{", i - 1)) {
+    if (!/^\{\s*"verdicts"/.test(text.slice(i))) continue;
+    for (let j = text.lastIndexOf("}"); j > i; j = text.lastIndexOf("}", j - 1)) {
+      try { const o = JSON.parse(text.slice(i, j + 1)); if (Array.isArray(o?.verdicts)) return { input: o, via: "text" }; } catch { /* try a shorter span */ }
+    }
+  }
+  return { input: undefined, via: "none" };
+}
+
 export type Cell = { verdict: Verdict; quote: string };
 export type Cells = Record<string, Record<string, Cell>>;
 

@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { Fact } from "../scripts/realism/heldout/fix-lib.js";
 import {
-  FIX_CAP_USD, READER_SYSTEM, blind, bootstrapDiff, consensus, fixtureVerdict, mergeAttempts, paidCallCapped, parseVerdicts, readable, readerMessage, secondStageFits, seededShuffle,
+  FIX_CAP_USD, READER_SYSTEM, blind, bootstrapDiff, consensus, fixtureVerdict, mergeAttempts, paidCallCapped, parseVerdicts, readable, readerMessage, secondStageFits, seededShuffle, verdictsFromContent,
   type Cell, type Fixture, type SavedRec,
 } from "../scripts/realism/heldout/rescore-lib.js";
 import { pairedBy, rescore } from "../scripts/realism/heldout/rescore-report.js";
@@ -98,6 +98,12 @@ describe("parsing a reading", () => {
     expect(p.missing).toEqual([["S1", "f2"], ["S2", "f1"], ["S2", "f2"]]);
     expect(p.problems).toEqual(["S1/f1: repeated", 'unknown answer "S3"', 'unknown fact "f9"', 'S2/f1: verdict "maybe"']);
     expect(parseVerdicts(undefined, labels, facts).problems).toEqual(["no verdicts array"]);
+  });
+  it("takes the verdicts from the tool call, or else from the last JSON object in the text", () => {
+    const v = { verdicts: [{ answer: "S1", fact: "f1", verdict: "stated", quote: "x" }] };
+    expect(verdictsFromContent([{ type: "text", text: "ok" }, { type: "tool_use", name: "record_verdicts", input: v }])).toEqual({ input: v, via: "tool" });
+    expect(verdictsFromContent([{ type: "text", text: `Here: ${JSON.stringify(v)} done {x}` }])).toEqual({ input: v, via: "text" });
+    expect(verdictsFromContent([{ type: "text", text: "no json" }]).via).toBe("none");
   });
   it("merges two attempts, the second first, and records what neither gave as unread and absent", () => {
     const m = mergeAttempts(labels, facts, [{ S1: { f1: cell("partial"), f2: cell("stated") }, S2: {} }, { S1: { f1: cell("stated") }, S2: { f1: cell("absent") } }]);

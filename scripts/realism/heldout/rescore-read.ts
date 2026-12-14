@@ -24,7 +24,7 @@ import { realismDir } from "../lib.js";
 import { kindOf, type Fact } from "./fix-lib.js";
 import { BLINDED, OUT } from "./rescore-blind.js";
 import {
-  FIX_CAP_USD, READERS, READER_SYSTEM, READ_MAX_TOKENS, VERDICT_TOOL, fixtureVerdict, mergeAttempts, paidCallCapped, parseVerdicts, readerMessage, secondStageFits, seededShuffle,
+  FIX_CAP_USD, READERS, READER_SYSTEM, READ_MAX_TOKENS, VERDICT_TOOL, fixtureVerdict, mergeAttempts, paidCallCapped, parseVerdicts, readerMessage, secondStageFits, seededShuffle, verdictsFromContent,
   type BlindQuestion, type Cells, type Fixture, type ReaderId,
 } from "./rescore-lib.js";
 
@@ -55,16 +55,16 @@ async function readOne(client: Anthropic, reader: ReaderId, step: string, qid: s
   for (let attempt = 1; attempt <= 2; attempt++) {
     const { msg, usd: u, ms: t } = await paidCallCapped(client, {
       model: READERS[reader], max_tokens: READ_MAX_TOKENS, system: READER_SYSTEM,
-      tools: [VERDICT_TOOL as unknown as Anthropic.Tool], tool_choice: { type: "tool", name: VERDICT_TOOL.name },
+      tools: [VERDICT_TOOL as unknown as Anthropic.Tool], tool_choice: { type: "auto" },
       messages: [{ role: "user", content: text }],
     }, { step, reader, qid, attempt }, inputChars);
     usd += u; ms += t; stops.push(String(msg.stop_reason));
-    const tool = msg.content.find((b) => b.type === "tool_use" && b.name === VERDICT_TOOL.name) as Anthropic.ToolUseBlock | undefined;
-    const p = parseVerdicts(tool?.input, labels, factIds);
+    const got = verdictsFromContent(msg.content as { type: string; name?: string; input?: unknown; text?: string }[]);
+    const p = parseVerdicts(got.input, labels, factIds);
     attempts.push(p.cells); longQuotes += p.longQuotes;
     problems.push(...p.problems.map((x) => `attempt ${attempt}: ${x}`));
-    if (!tool) problems.push(`attempt ${attempt}: no record_verdicts call`);
-    if (p.missing.length === 0 && tool && msg.stop_reason !== "max_tokens") break;
+    if (got.via !== "tool") problems.push(`attempt ${attempt}: no record_verdicts call (${got.via === "text" ? "verdicts read from the text" : "no verdicts"})`);
+    if (p.missing.length === 0 && got.via !== "none" && msg.stop_reason !== "max_tokens") break;
     if (attempt === 1) problems.push(`attempt 1: ${p.missing.length} pairs missing, stop ${msg.stop_reason}; asked again`);
   }
   const { cells, unread } = mergeAttempts(labels, factIds, attempts);
