@@ -1,0 +1,3469 @@
+{
+ "schema": "clarity-heldout-keyfix-disagreements/v1",
+ "facts_v3_sha256": "80c227445b7ebeeddca7a26c82b1f5eeb0db5af82f2632fdae133f4a5e635cfb",
+ "count": 182,
+ "quote_failures": {
+  "A": 24,
+  "B": 9
+ },
+ "items": [
+  {
+   "id": "K001",
+   "qid": "HO-C43-change_of_control",
+   "label": "S5",
+   "fact": "google-terminates-on-distributor-coc",
+   "a": {
+    "verdict": "partial",
+    "quote": "the other party may terminate immediately by written notice",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "the other party may terminate immediately by written notice",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "f32652bfc7295ca98577f4d284db611da7bd7bad6567d6075311e2ff5a4dda60"
+  },
+  {
+   "id": "K002",
+   "qid": "HO-C54-rofr",
+   "label": "S2",
+   "fact": "distributor-option",
+   "a": {
+    "verdict": "partial",
+    "quote": "right to be offered exclusive distribution of other Products or devices the Company intends to introduce",
+    "quote_ok": false,
+    "quote_why": "over 15 words"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "right to be offered exclusive distribution of other Products or devices the Company intends to introduce",
+    "quote_ok": false,
+    "quote_why": "over 15 words"
+   },
+   "hash": "e82ec132e72d1f1dac36872edafee273ef6e3f4aa61138e57cf53ccf88f77c1b"
+  },
+  {
+   "id": "K003",
+   "qid": "HO-C70-change_of_control",
+   "label": "S6",
+   "fact": "sp-notice-after",
+   "a": {
+    "verdict": "partial",
+    "quote": "also with notice",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "also with notice",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "ac47b7a4af13ba13057ad15e8913f24cab0b985af945ed48a19578e2789ee2f3"
+  },
+  {
+   "id": "K004",
+   "qid": "HO-C70-change_of_control",
+   "label": "S5",
+   "fact": "owner-notice-after",
+   "a": {
+    "verdict": "partial",
+    "quote": "with after-the-fact written notice",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "with after-the-fact written notice",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "e89827cb01f3bd49f2847655e5f267d7946e21bdce911184b46af9da6e7db528"
+  },
+  {
+   "id": "K005",
+   "qid": "HO-C31-assignment",
+   "label": "S2",
+   "fact": "merger-deemed-assignment",
+   "a": {
+    "verdict": "partial",
+    "quote": "mergers and change of control count",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "mergers and change of control count",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "f21a5d1446741787aaf938787559a47b6645b6732994b10a931b7a0410bce9a7"
+  },
+  {
+   "id": "K006",
+   "qid": "HO-C10-change_of_control",
+   "label": "S3",
+   "fact": "changed-party-noncompete",
+   "a": {
+    "verdict": "partial",
+    "quote": "The party whose control changed is barred from similar agreements for 12 months after termination.",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "barred from similar agreements for 12 months after termination",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "dfefc4b850fb9d55cad74efb09ef7f47962eb54629fd212cc0e4f1a00bb4a6ec"
+  },
+  {
+   "id": "K007",
+   "qid": "HO-C70-assignment",
+   "label": "S5",
+   "fact": "sp-needs-consent",
+   "a": {
+    "verdict": "partial",
+    "quote": "Service Provider needs Owner's prior written consent (not unreasonably withheld)",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Service Provider needs Owner's prior written consent (not unreasonably withheld)",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "8693af4872af98e5f45457c1f8d6ede45c576d6ac507918a9111151f038bbd6a"
+  },
+  {
+   "id": "K008",
+   "qid": "HO-C24-change_of_control",
+   "label": "S3",
+   "fact": "party-b-notifies",
+   "a": {
+    "verdict": "partial",
+    "quote": "Its merger or division must be notified to Party A in time",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Its merger or division must be notified to Party A in time",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "1dcd4d10f96db6f364c57fa695347b6fa0aa0c34c759190612e4478ddaaedce3"
+  },
+  {
+   "id": "K009",
+   "qid": "HO-C13-rofr",
+   "label": "S6",
+   "fact": "dialog-first-negotiation",
+   "a": {
+    "verdict": "partial",
+    "quote": "DIALOG has a right of first negotiation on ENERGOUS New Products.",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "DIALOG has a right of first negotiation on ENERGOUS New Products",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "16438c7cc5ec2a9d1e479afe5fe2699aeee7bb60db96c3927afd3632f417a016"
+  },
+  {
+   "id": "K010",
+   "qid": "HO-C70-assignment",
+   "label": "S4",
+   "fact": "sp-needs-consent",
+   "a": {
+    "verdict": "partial",
+    "quote": "Service Provider needs Owner's prior written consent (not unreasonably withheld)",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Service Provider needs Owner's prior written consent (not unreasonably withheld)",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "0fd70ce8551db1e158144fcde304e3122b1be4e6af9d13028a3812138a504f15"
+  },
+  {
+   "id": "K011",
+   "qid": "HO-C54-assignment",
+   "label": "S5",
+   "fact": "company-may-assign",
+   "a": {
+    "verdict": "partial",
+    "quote": "any entity able to fulfill and perform its obligations, with no consent required",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "any entity able to fulfill and perform its obligations, with no consent required",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "a1addf1feedba753e6607f8748e50b093c8a0a10c029b6b4f4924a818d93c61f"
+  },
+  {
+   "id": "K012",
+   "qid": "HO-C53-rofr",
+   "label": "S5",
+   "fact": "response-period",
+   "a": {
+    "verdict": "partial",
+    "quote": "No specific exercise period is stated.",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "No specific exercise period is stated.",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "171af57b6c7aaba9e1c6771b78f39a42eb28f441b915cb47e31ec4689caace51"
+  },
+  {
+   "id": "K013",
+   "qid": "HO-C17-assignment",
+   "label": "S5",
+   "fact": "assignee-assumes",
+   "a": {
+    "verdict": "partial",
+    "quote": "if the assignee assumes the obligations in writing",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "if the assignee assumes the obligations in writing",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "1eb18e5efa073bf872573d7190837d27908bf50d4144cea2b546ec65cd387aa2"
+  },
+  {
+   "id": "K014",
+   "qid": "HO-C05-change_of_control",
+   "label": "S3",
+   "fact": "agent-must-advise",
+   "a": {
+    "verdict": "partial",
+    "quote": "it must promptly notify the Company",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "it must promptly notify the Company",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "58fd31d07abad7827279d9efac75b052f5fee2415871827e9faa7468170c1fce"
+  },
+  {
+   "id": "K015",
+   "qid": "HO-C36-assignment",
+   "label": "S4",
+   "fact": "licensee-needs-consent",
+   "a": {
+    "verdict": "partial",
+    "quote": "Licensee cannot assign or transfer the agreement or its license rights without Licensor's prior written consent",
+    "quote_ok": false,
+    "quote_why": "over 15 words"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "cannot assign or transfer the agreement or its license rights without Licensor's prior written consent",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "577bbc95bb29480e1ea65556af9105072e276009fcad88295af4cfb94ae243fe"
+  },
+  {
+   "id": "K016",
+   "qid": "HO-C38-rofr",
+   "label": "S4",
+   "fact": "vapotherm-decline-window",
+   "a": {
+    "verdict": "partial",
+    "quote": "The period is \"[* * *] days\" after Medica's notice. The number is redacted",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "The period is \"[* * *] days\" after Medica's notice. The number is redacted",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "5e9245c405136654ffe0c4c05b61bcd55a01427676c3783238bb481a9e01275f"
+  },
+  {
+   "id": "K017",
+   "qid": "HO-C13-rofr",
+   "label": "S3",
+   "fact": "dialog-first-negotiation",
+   "a": {
+    "verdict": "partial",
+    "quote": "Dialog holds a right of first negotiation on Energous New Products.",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Dialog holds a right of first negotiation on Energous New Products",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "a490da7cbe4a8d9274adb33c6316b4388998487961b9050359266887d770a2d6"
+  },
+  {
+   "id": "K018",
+   "qid": "HO-C31-assignment",
+   "label": "S6",
+   "fact": "merger-deemed-assignment",
+   "a": {
+    "verdict": "partial",
+    "quote": "mergers and change of control count",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "mergers and change of control count",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "e9bd27ac55644274fb54bdc2e471c49ddd1ed1d2a5918a7c14683c3cc0b2b064"
+  },
+  {
+   "id": "K019",
+   "qid": "HO-C50-rofr",
+   "label": "S2",
+   "fact": "offeree-rofr",
+   "a": {
+    "verdict": "partial",
+    "quote": "if a Party receives a Third Party Offer it intends to accept, the other Party (Offeree)",
+    "quote_ok": false,
+    "quote_why": "over 15 words"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "to buy the Selling Party's interest or sell its own on the offer's terms",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "9aacb3bf6a6f8e30a1b24e690a5737635a4e082ae21cb5ed3db1bfc11b82432c"
+  },
+  {
+   "id": "K020",
+   "qid": "HO-C16-change_of_control",
+   "label": "S6",
+   "fact": "competitor-successor-needs-consent",
+   "a": {
+    "verdict": "partial",
+    "quote": "unless the successor is a competitor of the other party",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "unless the successor is a competitor of the other party",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "b3c4e2458052182821018126fa558c110e7fc4ab6b13098e4e5e4c77f01a05d5"
+  },
+  {
+   "id": "K021",
+   "qid": "HO-C44-assignment",
+   "label": "S6",
+   "fact": "g-mutual-consent",
+   "a": {
+    "verdict": "partial",
+    "quote": "Other regional terms say similar, with Seller affiliate exceptions.",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Neither Buyer nor Seller may assign without the other's written consent",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "a2d5db9ead047ae4da688a21daf165ccd6ef0a049e158b287fcf022d6f5f345e"
+  },
+  {
+   "id": "K022",
+   "qid": "HO-C17-change_of_control",
+   "label": "S2",
+   "fact": "assignee-assumes",
+   "a": {
+    "verdict": "partial",
+    "quote": "if the assignee assumes the obligations in writing",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "if the assignee assumes the obligations in writing",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "68fc03837c9ca9c132491654f09d1c96a86f1c383acce2aec4b6e3957d3c2fbf"
+  },
+  {
+   "id": "K023",
+   "qid": "HO-C70-assignment",
+   "label": "S6",
+   "fact": "sp-needs-consent",
+   "a": {
+    "verdict": "partial",
+    "quote": "Service Provider needs Owner's prior written consent (not unreasonably withheld)",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Service Provider needs Owner's prior written consent (not unreasonably withheld)",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "b3d96c38dd4a7a4cda80bcb955cbc2f069d606743f1500e2a5d7b143b4c438d1"
+  },
+  {
+   "id": "K024",
+   "qid": "HO-C09-assignment",
+   "label": "S6",
+   "fact": "business-sale-exception",
+   "a": {
+    "verdict": "partial",
+    "quote": "to a Third Party buyer of all or substantially all of the relevant business or assets",
+    "quote_ok": false,
+    "quote_why": "over 15 words"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "a Third Party buyer of all or substantially all of the relevant business or assets",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "dff603b12ab3f014826a66b0b5e3baf808d2f04cde29fcf5ec46dde4e1274620"
+  },
+  {
+   "id": "K025",
+   "qid": "HO-C38-change_of_control",
+   "label": "S3",
+   "fact": "vapotherm-assigns-to-successor",
+   "a": {
+    "verdict": "partial",
+    "quote": "Vapotherm may assign to a successor by merger or asset sale without consent.",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Vapotherm may assign to a successor by merger or asset sale without consent",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "40f362f9279e7810086673399bf3326f02d471debf95d0a92100a9ffb1cc35fc"
+  },
+  {
+   "id": "K026",
+   "qid": "HO-C52-rofr",
+   "label": "S1",
+   "fact": "invention-election",
+   "a": {
+    "verdict": "partial",
+    "quote": "It must elect within 60 days of disclosure",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "It must elect within 60 days of disclosure",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "394eda4080ea0eea7437ed0e2679b301e1bd229b40532745b54ace3542c5d90b"
+  },
+  {
+   "id": "K027",
+   "qid": "HO-C17-assignment",
+   "label": "S5",
+   "fact": "business-sale-exception",
+   "a": {
+    "verdict": "partial",
+    "quote": "it may assign in whole without consent in a sale of substantially all its business",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "it may assign in whole without consent in a sale of substantially all its business, merger",
+    "quote_ok": false,
+    "quote_why": "over 15 words"
+   },
+   "hash": "98228b97fea3bfd3002c997e347cf00c364488a9677f97527acdcb1cdd3a39be"
+  },
+  {
+   "id": "K028",
+   "qid": "HO-C70-assignment",
+   "label": "S3",
+   "fact": "sp-needs-consent",
+   "a": {
+    "verdict": "partial",
+    "quote": "Service Provider needs Owner's prior written consent (not unreasonably withheld)",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Service Provider needs Owner's prior written consent (not unreasonably withheld)",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "2413a4d78fc6759375b21c35bbd944b2b6f3c6901246133df77cd437ad330cc6"
+  },
+  {
+   "id": "K029",
+   "qid": "HO-C70-change_of_control",
+   "label": "S1",
+   "fact": "sp-notice-after",
+   "a": {
+    "verdict": "partial",
+    "quote": "with written notice afterward",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "with written notice afterward",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "d610cf7cc1a0213cf3aef343493e3b7a7a242e0a65b137ebe17205fcb510337c"
+  },
+  {
+   "id": "K030",
+   "qid": "HO-C36-rofr",
+   "label": "S5",
+   "fact": "licensor-rofr",
+   "a": {
+    "verdict": "partial",
+    "quote": "Licensor holds a right of first refusal over Licensee's proposed asset sale or merger.",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Licensor holds a right of first refusal over Licensee's proposed asset sale or merger",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "e91f6e9d36b1371e7f047eb93942d4816bde79163fe5513f3764022bc103cb5c"
+  },
+  {
+   "id": "K031",
+   "qid": "HO-C53-rofr",
+   "label": "S2",
+   "fact": "response-period",
+   "a": {
+    "verdict": "partial",
+    "quote": "The agreement states no exercise period after Licensor's notice",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "The agreement states no exercise period after Licensor's notice",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "692d1c34a8e8d31d9613c36c458a9049185fe331eafc32d2e0f47db737d76591"
+  },
+  {
+   "id": "K032",
+   "qid": "HO-C70-change_of_control",
+   "label": "S4",
+   "fact": "owner-notice-after",
+   "a": {
+    "verdict": "partial",
+    "quote": "then give notice afterward",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "then give notice afterward",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "caf4310285c2c9ab11201e780b5acea6d4a875839d589e464e912344c31eec00"
+  },
+  {
+   "id": "K033",
+   "qid": "HO-C48-change_of_control",
+   "label": "S5",
+   "fact": "assign-to-purchaser-or-successor",
+   "a": {
+    "verdict": "partial",
+    "quote": "Either party may assign the Agreement without the other's consent to an asset purchaser",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Either party may assign the Agreement without the other's consent to an asset purchaser",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "973d19eb6a6e4d9add7739bc5a5806650c569f3a6cbc002e7f4000e0ec01ab3c"
+  },
+  {
+   "id": "K034",
+   "qid": "HO-C05-change_of_control",
+   "label": "S2",
+   "fact": "agent-must-advise",
+   "a": {
+    "verdict": "partial",
+    "quote": "it must promptly notify the Company",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "it must promptly notify the Company",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "49cdcd493b55cb0679e0e43323192caab31bbbe609ee59f4dce27e0e9056a622"
+  },
+  {
+   "id": "K035",
+   "qid": "HO-C17-change_of_control",
+   "label": "S3",
+   "fact": "assignee-assumes",
+   "a": {
+    "verdict": "partial",
+    "quote": "The assignee must assume the obligations in writing.",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "The assignee must assume the obligations in writing",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "37be8306c7b925fc3db492827e47e95e8ff02852d7bfca10ff454359aec4c2a8"
+  },
+  {
+   "id": "K036",
+   "qid": "HO-C17-change_of_control",
+   "label": "S6",
+   "fact": "assignee-assumes",
+   "a": {
+    "verdict": "partial",
+    "quote": "if the assignee assumes the obligations in writing",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "if the assignee assumes the obligations in writing",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "c795696b1ca314c2bc79bd27032cc625125e0815d8e59fe2fc87502fd036f559"
+  },
+  {
+   "id": "K037",
+   "qid": "HO-C49-assignment",
+   "label": "S5",
+   "fact": "mutual-consent",
+   "a": {
+    "verdict": "partial",
+    "quote": "otherwise consent is required",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Distributor (non-Developer party) cannot assign without Developer's prior written consent",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "748b7776ba0bef1f8c9f929e1e636bdee84c20c22cf65785da233512a00b44b5"
+  },
+  {
+   "id": "K038",
+   "qid": "HO-C16-assignment",
+   "label": "S4",
+   "fact": "consent-not-unreasonably-withheld",
+   "a": {
+    "verdict": "partial",
+    "quote": "may assign without the other's written consent (not unreasonably withheld)",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Neither party (eDiets or Women.com) may assign without the other's written consent (not unreasonably withheld)",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "0db3662ca51a525d576450f4100bd104bbf1192724b22f9151d10e86dd08a737"
+  },
+  {
+   "id": "K039",
+   "qid": "HO-C12-change_of_control",
+   "label": "S1",
+   "fact": "bsp-pays-on-competitor-or-harm",
+   "a": {
+    "verdict": "stated",
+    "quote": "pays Datec per the Termination Table if a competitor gains control or it harms services",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "partial",
+    "quote": "pays Datec per the Termination Table if a competitor gains control or it harms services",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "3712a35c5a34cedb4430e32fd294c109a27e9bcdf851d1fe585943e80f68a162"
+  },
+  {
+   "id": "K040",
+   "qid": "HO-C14-change_of_control",
+   "label": "S4",
+   "fact": "distributor-monthly-compensation",
+   "a": {
+    "verdict": "partial",
+    "quote": "then owes Distributor Monthly Compensation",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "then owes Distributor Monthly Compensation",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "1381ee81ad24f7e9d6658669c0726c0d11dd6579c403849aa53f5aff15298edb"
+  },
+  {
+   "id": "K041",
+   "qid": "HO-C14-change_of_control",
+   "label": "S5",
+   "fact": "distributor-monthly-compensation",
+   "a": {
+    "verdict": "partial",
+    "quote": "with Distributor then entitled to Monthly Compensation",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "with Distributor then entitled to Monthly Compensation",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "a6877cd87b28a9b46a167aac150d536158f4d51dd26d1b04e0018d847567f82b"
+  },
+  {
+   "id": "K042",
+   "qid": "HO-C32-assignment",
+   "label": "S5",
+   "fact": "licensor-no-jeopardy",
+   "a": {
+    "verdict": "partial",
+    "quote": "unless it jeopardizes Licensee's business",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "(unless it jeopardizes Licensee's business)",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "0ed1d9772c8707979a3754c413d53c48a0e7620af9e9714e1e61c5d817ec6247"
+  },
+  {
+   "id": "K043",
+   "qid": "HO-C52-rofr",
+   "label": "S2",
+   "fact": "copyright-rofn",
+   "a": {
+    "verdict": "partial",
+    "quote": "first right to negotiate a commercial license to the other's Copyright Materials",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Each party gets a first right to negotiate a commercial license to the other's Copyright Materials",
+    "quote_ok": false,
+    "quote_why": "over 15 words"
+   },
+   "hash": "42ac0b2c01c55f3c148efa78ef2b489a57f8dee027e3a7da40c376dae4ae1863"
+  },
+  {
+   "id": "K044",
+   "qid": "HO-C70-change_of_control",
+   "label": "S3",
+   "fact": "owner-notice-after",
+   "a": {
+    "verdict": "partial",
+    "quote": "with written notice afterward",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "with written notice afterward",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "3e488a8cb91d87ccf83d8ef5f7e43060ca0750b7799278e7d9eba5739719ab37"
+  },
+  {
+   "id": "K045",
+   "qid": "HO-C52-rofr",
+   "label": "S2",
+   "fact": "copyright-election",
+   "a": {
+    "verdict": "partial",
+    "quote": "The other party must elect within 60 days of disclosure or delivery.",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "The other party must elect within 60 days of disclosure or delivery",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "51e0b574940f3a3344c7552fa917aff418616cfafbdce52210d1b0bec823a22a"
+  },
+  {
+   "id": "K046",
+   "qid": "HO-C24-change_of_control",
+   "label": "S1",
+   "fact": "party-b-notifies",
+   "a": {
+    "verdict": "partial",
+    "quote": "Only Party B's merger or division is addressed: Party B must promptly notify Party A",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Party B must promptly notify Party A",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "c6d6d3a03147616d220a962911bfeaa367517ba30ddc9da8fd634ef5479b3994"
+  },
+  {
+   "id": "K047",
+   "qid": "HO-C53-rofr",
+   "label": "S3",
+   "fact": "response-period",
+   "a": {
+    "verdict": "partial",
+    "quote": "The agreement states no specific exercise period.",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "The agreement states no specific exercise period.",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "1d79014b2d59fb2b8e208a2037d2f87d656929313c0334476fb386bff4ed8ce8"
+  },
+  {
+   "id": "K048",
+   "qid": "HO-C37-change_of_control",
+   "label": "S1",
+   "fact": "theglobe-terminates",
+   "a": {
+    "verdict": "partial",
+    "quote": "Only theglobe gets a termination right, and only if Boxlot has an Ownership Change Event",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "only if Boxlot has an Ownership Change Event",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "9a7f2580da69364656dac4d6098a12a36ac1f495d695e5fc398d5c32cbc553d7"
+  },
+  {
+   "id": "K049",
+   "qid": "HO-C32-assignment",
+   "label": "S3",
+   "fact": "licensor-no-jeopardy",
+   "a": {
+    "verdict": "partial",
+    "quote": "unless that would jeopardize Licensee's business",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "unless that would jeopardize Licensee's business",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "90f0b0273becc2768dd09a54bd7df922bd27c7a36823a6d5ce4b87f5cf4ac900"
+  },
+  {
+   "id": "K050",
+   "qid": "HO-C17-assignment",
+   "label": "S2",
+   "fact": "assignee-assumes",
+   "a": {
+    "verdict": "partial",
+    "quote": "if the assignee assumes the obligations in writing",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "if the assignee assumes the obligations in writing",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "a4857b45af8f6a9743e0c44025fb633faa1b2f4d0fb1cc4adb51de80a8089526"
+  },
+  {
+   "id": "K051",
+   "qid": "HO-C13-rofr",
+   "label": "S4",
+   "fact": "negotiation-window",
+   "a": {
+    "verdict": "stated",
+    "quote": "then a negotiation period follows. Both periods are redacted ([***]) in the text",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "partial",
+    "quote": "then a negotiation period follows",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "9b2d63ea01b0c7c32edd6493571d55930362d428c97d2b7c6896f027a78222ab"
+  },
+  {
+   "id": "K052",
+   "qid": "HO-C16-change_of_control",
+   "label": "S1",
+   "fact": "competitor-successor-needs-consent",
+   "a": {
+    "verdict": "partial",
+    "quote": "Other assignments need consent.",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Other assignments need consent.",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "7972b13f49e0836792c2912d9ab733d541ce81ea142b13db43b191f9ed471820"
+  },
+  {
+   "id": "K053",
+   "qid": "HO-C52-rofr",
+   "label": "S3",
+   "fact": "invention-election",
+   "a": {
+    "verdict": "partial",
+    "quote": "The other Party must elect within 60 days of disclosure",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "The other Party must elect within 60 days of disclosure",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "7926db4a8f1f6940cbb745a89ed87fad1829430ad943f201f69831877f406023"
+  },
+  {
+   "id": "K054",
+   "qid": "HO-C30-change_of_control",
+   "label": "S5",
+   "fact": "company-may-not-solicit-condition",
+   "a": {
+    "verdict": "partial",
+    "quote": "The Company may not encourage such a condition.",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "The Company may not encourage such a condition",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "9b1e79938a8f1e050fa3e63f0f2387245884574cd391c98d2ea8d3a7f1af12a2"
+  },
+  {
+   "id": "K055",
+   "qid": "HO-C53-rofr",
+   "label": "S4",
+   "fact": "response-period",
+   "a": {
+    "verdict": "partial",
+    "quote": "The clause states no exercise period after Licensor's notice.",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "The clause states no exercise period after Licensor's notice.",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "85170eb3f44a55a745118c3df6cca45a1aa94b112903a0046ba5cf97ade4562d"
+  },
+  {
+   "id": "K056",
+   "qid": "HO-C44-assignment",
+   "label": "S4",
+   "fact": "g-mutual-consent",
+   "a": {
+    "verdict": "partial",
+    "quote": "Neither Buyer nor Seller may assign without the other's written consent",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Neither Buyer nor Seller may assign without the other's written consent",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "8389da9070f36d803d8789711b415e3b6aa203a9a9f5b3413d324fcf971e6676"
+  },
+  {
+   "id": "K057",
+   "qid": "HO-C36-assignment",
+   "label": "S3",
+   "fact": "licensee-needs-consent",
+   "a": {
+    "verdict": "partial",
+    "quote": "transfer its license rights, in whole or part, without Licensor's prior written consent",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "cannot assign the agreement or transfer its license rights, in whole or part, without Licensor's",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "69254eb83531565b2746eb0b0716db29dd2c1357e632754f6998828bc4a1e002"
+  },
+  {
+   "id": "K058",
+   "qid": "HO-C48-change_of_control",
+   "label": "S6",
+   "fact": "assign-to-purchaser-or-successor",
+   "a": {
+    "verdict": "partial",
+    "quote": "Either party may assign the Agreement without consent to an asset purchaser or merger successor",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Either party may assign the Agreement without consent to an asset purchaser or merger successor",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "55285857f9eb5376d7059442655f2d17b93c2396f616a1132fe0e4465bb8e0c0"
+  },
+  {
+   "id": "K059",
+   "qid": "HO-C09-assignment",
+   "label": "S3",
+   "fact": "consent-required",
+   "a": {
+    "verdict": "partial",
+    "quote": "Neither party (Conformis or Stryker) may assign without the other's prior written consent",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Neither party (Conformis or Stryker) may assign without the other's prior written consent",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "b39a80f633efc29145c7d6829dc73239cfdbb31d250b56547fecd05a09c906af"
+  },
+  {
+   "id": "K060",
+   "qid": "HO-C31-assignment",
+   "label": "S1",
+   "fact": "merger-deemed-assignment",
+   "a": {
+    "verdict": "partial",
+    "quote": "Mergers and change of control count as assignments.",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Mergers and change of control count as assignments",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "0c149b299ee813cdaf8a3b7f8004370b58f66c01ac4d8ad865f25c854ad5b425"
+  },
+  {
+   "id": "K061",
+   "qid": "HO-C62-rofr",
+   "label": "S4",
+   "fact": "sponsor-first-right",
+   "a": {
+    "verdict": "stated",
+    "quote": "first-offer right on the 2016 FLOODfest Video App category sponsorship. ANTHEMIC must notify it first",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "partial",
+    "quote": "ANTHEMIC must notify it first",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "db6716a9cd78bc92ba0d35a294b1f1e755528064a8c3678f452edfd5d31161c6"
+  },
+  {
+   "id": "K062",
+   "qid": "HO-C36-change_of_control",
+   "label": "S1",
+   "fact": "licensor-rofr",
+   "a": {
+    "verdict": "partial",
+    "quote": "right of first refusal on a bona fide offer for Licensee's assets or a merger",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "right of first refusal on a bona fide offer for Licensee's assets or a merger",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "7846fac68c327f0ebb3db6e9f0891606d85b9c6788bf63f4237c015ac4750177"
+  },
+  {
+   "id": "K063",
+   "qid": "HO-C37-change_of_control",
+   "label": "S3",
+   "fact": "theglobe-terminates",
+   "a": {
+    "verdict": "partial",
+    "quote": "theglobe may terminate by written notice if Boxlot (or its subsidiaries) undergoes an Ownership Change Event",
+    "quote_ok": false,
+    "quote_why": "over 15 words"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "undergoes an Ownership Change Event, but only where the acquirer is a listed competitor",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "4ce4d887a89215d0f6a7e53e1b4433997da576694f3bc7a76a6f663ca6043fcf"
+  },
+  {
+   "id": "K064",
+   "qid": "HO-C61-change_of_control",
+   "label": "S1",
+   "fact": "sponsor-needs-consent",
+   "a": {
+    "verdict": "stated",
+    "quote": "Sponsor may not assign the agreement, including by operation of law, without Forty Niners SC's consent",
+    "quote_ok": false,
+    "quote_why": "over 15 words"
+   },
+   "b": {
+    "verdict": "partial",
+    "quote": "including by operation of law, without Forty Niners SC's consent (sole discretion)",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "42ae9d1688652054b498fa8c665d903891c25bcf4deeab93ef4c2d5dd330bc32"
+  },
+  {
+   "id": "K065",
+   "qid": "HO-C54-assignment",
+   "label": "S4",
+   "fact": "company-may-assign",
+   "a": {
+    "verdict": "partial",
+    "quote": "without Distributor's consent, to an entity able to perform its obligations",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "without Distributor's consent, to an entity able to perform its obligations",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "79926cb76c1979e1f0cf4663e8d6c089f133b8ff43350547567efe75ec2b1fac"
+  },
+  {
+   "id": "K066",
+   "qid": "HO-C37-change_of_control",
+   "label": "S2",
+   "fact": "theglobe-terminates",
+   "a": {
+    "verdict": "partial",
+    "quote": "Only theglobe gets a termination right, and only if Boxlot has an Ownership Change Event",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "only if Boxlot has an Ownership Change Event",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "bc0ce7e7e9b302039f3d21e02687e32e9b3e4e302aa20d6cc7cc55357296b705"
+  },
+  {
+   "id": "K067",
+   "qid": "HO-C13-rofr",
+   "label": "S4",
+   "fact": "dialog-first-negotiation",
+   "a": {
+    "verdict": "partial",
+    "quote": "DIALOG has a right of first negotiation on ENERGOUS New Products.",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "DIALOG has a right of first negotiation on ENERGOUS New Products",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "4c49e438c4ddc310e9193d4fab5535f65c87bbff197bd0abf0386562a65c5543"
+  },
+  {
+   "id": "K068",
+   "qid": "HO-C24-change_of_control",
+   "label": "S4",
+   "fact": "successor-reapplies",
+   "a": {
+    "verdict": "partial",
+    "quote": "the successor must re-apply",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "the successor must re-apply",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "69c3478426f0917b7991d96714da9edb50cc09b7fbf0a03bf60f552f949a6bc2"
+  },
+  {
+   "id": "K069",
+   "qid": "HO-C17-change_of_control",
+   "label": "S4",
+   "fact": "assignee-assumes",
+   "a": {
+    "verdict": "partial",
+    "quote": "if the assignee assumes the obligations in writing",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "if the assignee assumes the obligations in writing",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "e61818a3d7a984fae09d63822bd0e3bdfeda5fa3e04310234365d5b79b8ed1ff"
+  },
+  {
+   "id": "K070",
+   "qid": "HO-C50-rofr",
+   "label": "S5",
+   "fact": "offeree-rofr",
+   "a": {
+    "verdict": "partial",
+    "quote": "elect to buy the Selling Party's interest or sell its own interest on the same terms",
+    "quote_ok": false,
+    "quote_why": "over 15 words"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "elect to buy the Selling Party's interest or sell its own interest on the same terms",
+    "quote_ok": false,
+    "quote_why": "over 15 words"
+   },
+   "hash": "50f1ef29a684c66be8e703ac34f8616f1195821228457264583c096f410af75d"
+  },
+  {
+   "id": "K071",
+   "qid": "HO-C09-assignment",
+   "label": "S4",
+   "fact": "consent-required",
+   "a": {
+    "verdict": "partial",
+    "quote": "Neither party may assign without the other's prior written consent",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Neither party may assign without the other's prior written consent",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "281b97ae5941e54b67d3f55e6dd2803b9cdb8583715a38a27b494b9e343282cf"
+  },
+  {
+   "id": "K072",
+   "qid": "HO-C32-assignment",
+   "label": "S6",
+   "fact": "licensor-no-jeopardy",
+   "a": {
+    "verdict": "partial",
+    "quote": "unless this jeopardizes Licensee's business",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "unless this jeopardizes Licensee's business",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "4eee043101eae586e57451f7a00384a762d47cbac3bb00458ec4e35d87df7a2d"
+  },
+  {
+   "id": "K073",
+   "qid": "HO-C57-change_of_control",
+   "label": "S3",
+   "fact": "no-consent-on-merger-or-asset-sale",
+   "a": {
+    "verdict": "partial",
+    "quote": "A merger, reorganization or sale of all or substantially all of a party's assets needs no consent",
+    "quote_ok": false,
+    "quote_why": "over 15 words"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "sale of all or substantially all of a party's assets needs no consent from the other",
+    "quote_ok": false,
+    "quote_why": "over 15 words"
+   },
+   "hash": "8a86543b3ad2c06de7ae99f048d23b3641dd0d509b5a7467dda2d62d055eca92"
+  },
+  {
+   "id": "K074",
+   "qid": "HO-C05-change_of_control",
+   "label": "S4",
+   "fact": "agent-must-advise",
+   "a": {
+    "verdict": "partial",
+    "quote": "the Agent must promptly notify the Company",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "the Agent must promptly notify the Company",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "e0fb024c9efb9e7f07aa81536bd5197ff47f8510f05087905b4619158a104cfd"
+  },
+  {
+   "id": "K075",
+   "qid": "HO-C38-rofr",
+   "label": "S5",
+   "fact": "vapotherm-decline-window",
+   "a": {
+    "verdict": "partial",
+    "quote": "The exercise period is redacted (\"[* * *] days\" after notice)",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "The exercise period is redacted (\"[* * *] days\" after notice)",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "f4384427e34166e29a46637f55436dc4ce431c989df8f94eb58e67580250c561"
+  },
+  {
+   "id": "K076",
+   "qid": "HO-C09-assignment",
+   "label": "S6",
+   "fact": "consent-required",
+   "a": {
+    "verdict": "partial",
+    "quote": "Neither party may assign without the other's prior written consent",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Neither party may assign without the other's prior written consent",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "0bbb3b24b978ac0efcfec4599090d3f403335a0809c8ec8bcc170a608720a6e0"
+  },
+  {
+   "id": "K077",
+   "qid": "HO-C31-assignment",
+   "label": "S4",
+   "fact": "merger-deemed-assignment",
+   "a": {
+    "verdict": "partial",
+    "quote": "Mergers and change of control count as assignments.",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Mergers and change of control count as assignments",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "4eab8002081b060dd3ddb1abceb97ca143a5c13a83dc445380ef73ac7688c7a0"
+  },
+  {
+   "id": "K078",
+   "qid": "HO-C13-rofr",
+   "label": "S2",
+   "fact": "dialog-first-negotiation",
+   "a": {
+    "verdict": "partial",
+    "quote": "DIALOG has a right of first negotiation on ENERGOUS New Products (§8.1).",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "DIALOG has a right of first negotiation on ENERGOUS New Products",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "d87be33d5861c1a4bb3e9d48a6361099ccb0ab93929917841637e591038a626a"
+  },
+  {
+   "id": "K079",
+   "qid": "HO-C38-change_of_control",
+   "label": "S4",
+   "fact": "vapotherm-assigns-to-successor",
+   "a": {
+    "verdict": "partial",
+    "quote": "Vapotherm may assign to a successor in a merger or asset sale without consent.",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Vapotherm may assign to a successor in a merger or asset sale without consent",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "30f2ac857e1424162299ccf944cd92ff3275869377e82d6502bea1e9c8324443"
+  },
+  {
+   "id": "K080",
+   "qid": "HO-C06-assignment",
+   "label": "S5",
+   "fact": "license-rights-merger-exception",
+   "a": {
+    "verdict": "partial",
+    "quote": "The License Rights exception is a merger with a bank.",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "The License Rights exception is a merger with a bank",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "4f54ce86b1239a9f7d7c7c0ce677321a149d2e3a3b7264a0e477b569c25f8331"
+  },
+  {
+   "id": "K081",
+   "qid": "HO-C20-assignment",
+   "label": "S6",
+   "fact": "merger-exception",
+   "a": {
+    "verdict": "partial",
+    "quote": "merger where it isn't the survivor",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "merger where it isn't the survivor",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "68bff80dec0d1e0c35fc9ba2e88b7532ad809aaec57af907c07146d8c3c0ec00"
+  },
+  {
+   "id": "K082",
+   "qid": "HO-C52-rofr",
+   "label": "S3",
+   "fact": "copyright-rofn",
+   "a": {
+    "verdict": "partial",
+    "quote": "first right to negotiate a commercial license to the other's Agreement Inventions and Copyright Materials",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "first right to negotiate a commercial license to the other's Agreement Inventions and Copyright Materials",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "51aa8f37395efa501fca8b34204998217b732c63f8e1e3264e22b5b92a7ad581"
+  },
+  {
+   "id": "K083",
+   "qid": "HO-C52-rofr",
+   "label": "S3",
+   "fact": "copyright-election",
+   "a": {
+    "verdict": "partial",
+    "quote": "The other Party must elect within 60 days of disclosure",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "The other Party must elect within 60 days of disclosure",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "0258ee73354d2d7cb5008b1cca8bbeae305188f8d7ede24e0c7a7f4fa1420bb0"
+  },
+  {
+   "id": "K084",
+   "qid": "HO-C52-rofr",
+   "label": "S2",
+   "fact": "invention-election",
+   "a": {
+    "verdict": "partial",
+    "quote": "The other party must elect within 60 days of disclosure or delivery.",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "The other party must elect within 60 days of disclosure or delivery",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "8c020f9e30525d38fab6d189c112f10b709925ccb467c071cfb5403bccd9c55a"
+  },
+  {
+   "id": "K085",
+   "qid": "HO-C70-assignment",
+   "label": "S1",
+   "fact": "sp-needs-consent",
+   "a": {
+    "verdict": "partial",
+    "quote": "Service Provider needs Owner's prior written consent (not unreasonably withheld)",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Service Provider needs Owner's prior written consent (not unreasonably withheld)",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "625a4f5ba7ec58bf5ab3c4d8e6fdf81b04ffff280f5203dcdeef1808c84469e2"
+  },
+  {
+   "id": "K086",
+   "qid": "HO-C13-rofr",
+   "label": "S1",
+   "fact": "dialog-first-negotiation",
+   "a": {
+    "verdict": "partial",
+    "quote": "DIALOG has a right of first negotiation on ENERGOUS New Products (§8.1).",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "DIALOG has a right of first negotiation on ENERGOUS New Products",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "e95d4b50b0c3b70eb8c42a81f164d18f68f4061a1d73a3c9840cd3cff952556d"
+  },
+  {
+   "id": "K087",
+   "qid": "HO-C20-assignment",
+   "label": "S4",
+   "fact": "merger-exception",
+   "a": {
+    "verdict": "partial",
+    "quote": "merger where not the survivor",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "merger where not the survivor",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "d342cf252b53b7bacc803192622a02750e24fddd910f5c8af6eed52dc0675bfe"
+  },
+  {
+   "id": "K088",
+   "qid": "HO-C24-assignment",
+   "label": "S5",
+   "fact": "party-a-unrestricted",
+   "a": {
+    "verdict": "partial",
+    "quote": "has no clause on assigning or transferring the agreement or an interest in it, for either party",
+    "quote_ok": false,
+    "quote_why": "over 15 words"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "assigning or transferring the agreement or an interest in it, for either party",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "7b07a1d731de0cda764d50ba2adb549628ed1915f0fc459e5e1aaf668f0f9fce"
+  },
+  {
+   "id": "K089",
+   "qid": "HO-C45-change_of_control",
+   "label": "S5",
+   "fact": "calm-assigns-to-asset-acquirer",
+   "a": {
+    "verdict": "partial",
+    "quote": "consent required, with a Calm carve-out for affiliates and asset acquirers",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "consent required, with a Calm carve-out for affiliates and asset acquirers",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "85fa980f4f4dd3ba0b44c40e8d9058118d229e7d31072c32e0f37b05c863f5eb"
+  },
+  {
+   "id": "K090",
+   "qid": "HO-C53-rofr",
+   "label": "S6",
+   "fact": "response-period",
+   "a": {
+    "verdict": "partial",
+    "quote": "The agreement sets no time period for exercising it.",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "The agreement sets no time period for exercising it.",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "66d62d598b78476418623f10d0fad7188e1c1e3b569c89953e174b668b73c772"
+  },
+  {
+   "id": "K091",
+   "qid": "HO-C06-assignment",
+   "label": "S2",
+   "fact": "license-rights-consent",
+   "a": {
+    "verdict": "partial",
+    "quote": "License Rights excepted only for a merger with a banking-services entity",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "License Rights excepted only for a merger with a banking-services entity",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "58b3b3e0b96b26dcb75a5ff4cc5cffec8eb2c83d046931edd0ba8d70fa8e9e69"
+  },
+  {
+   "id": "K092",
+   "qid": "HO-C53-assignment",
+   "label": "S1",
+   "fact": "whole-agreement-sale-or-affiliate",
+   "a": {
+    "verdict": "partial",
+    "quote": "either party may assign the whole agreement to a buyer of its relevant business or to an Affiliate",
+    "quote_ok": false,
+    "quote_why": "over 15 words"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "either party may assign the whole agreement to a buyer of its relevant business or",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "d552a025625f05c65965099e5e5f42759161bf920c325000d71b3fa7dad2b53b"
+  },
+  {
+   "id": "K093",
+   "qid": "HO-C17-assignment",
+   "label": "S6",
+   "fact": "assignee-assumes",
+   "a": {
+    "verdict": "partial",
+    "quote": "if the assignee assumes the obligations in writing",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "if the assignee assumes the obligations in writing",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "9e387ccd0df5f64e8ba2da361559d823d35d44d5353c769a06d3380dc1af29b9"
+  },
+  {
+   "id": "K094",
+   "qid": "HO-C57-change_of_control",
+   "label": "S4",
+   "fact": "no-consent-on-merger-or-asset-sale",
+   "a": {
+    "verdict": "partial",
+    "quote": "A merger, reorganization or sale of all or substantially all of a party's assets needs no consent",
+    "quote_ok": false,
+    "quote_why": "over 15 words"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "sale of all or substantially all of a party's assets needs no consent from the other",
+    "quote_ok": false,
+    "quote_why": "over 15 words"
+   },
+   "hash": "583465963d5477881754f86af3114a087e7ce72fc25de480531c12d502f7195a"
+  },
+  {
+   "id": "K095",
+   "qid": "HO-C17-change_of_control",
+   "label": "S1",
+   "fact": "assignee-assumes",
+   "a": {
+    "verdict": "partial",
+    "quote": "if the assignee assumes all obligations in writing",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "if the assignee assumes all obligations in writing",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "3cbaa6df9bd16a44af7c1ea37dd2bb8164e9694dfea4be82cbc761b8c3721703"
+  },
+  {
+   "id": "K096",
+   "qid": "HO-C37-change_of_control",
+   "label": "S6",
+   "fact": "theglobe-terminates",
+   "a": {
+    "verdict": "partial",
+    "quote": "only if Boxlot has an Ownership Change Event involving a listed competitor (Lycos, Yahoo, etc.)",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "only if Boxlot has an Ownership Change Event involving a listed competitor",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "544e835dfe0731eb6e1d556d994de8e83c0ee11a418054d49972fa21f2a6bfd3"
+  },
+  {
+   "id": "K097",
+   "qid": "HO-C49-assignment",
+   "label": "S3",
+   "fact": "developer-purchaser",
+   "a": {
+    "verdict": "partial",
+    "quote": "upon sale of the right to license the Products to the purchaser",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "upon sale of the right to license the Products to the purchaser",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "1d8e7806b960a1ed3242fd2aa4554082cec99be40026e89a714392533fef2714"
+  },
+  {
+   "id": "K098",
+   "qid": "HO-C41-change_of_control",
+   "label": "S3",
+   "fact": "company-assigns-to-buyer",
+   "a": {
+    "verdict": "partial",
+    "quote": "It bars assignment, except that Company may assign it to a buyer",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "It bars assignment, except that Company may assign it to a buyer of all",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "e7f372dfd97e076fd3a65ab52c6da794db5322addb9913370303a3a744812c27"
+  },
+  {
+   "id": "K099",
+   "qid": "HO-C43-change_of_control",
+   "label": "S5",
+   "fact": "coc-deemed-assignment",
+   "a": {
+    "verdict": "partial",
+    "quote": "Change of Control is also deemed an assignment unless the termination right goes unexercised",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Change of Control is also deemed an assignment unless the termination right goes unexercised.",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "cbf9d1bf112a6f88c3be810a78df38bb4c7e09a46343e8664bc8a2051cb8e14c"
+  },
+  {
+   "id": "K100",
+   "qid": "HO-C43-change_of_control",
+   "label": "S2",
+   "fact": "google-terminates-on-distributor-coc",
+   "a": {
+    "verdict": "partial",
+    "quote": "the other party may terminate immediately by written notice",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "On a Change of Control, the other party may terminate immediately by written notice",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "6c82a178adcd57bee01602f08adbff48a241fc1fc398e2c11bbbb06e95b425ab"
+  },
+  {
+   "id": "K101",
+   "qid": "HO-C61-change_of_control",
+   "label": "S2",
+   "fact": "sponsor-needs-consent",
+   "a": {
+    "verdict": "stated",
+    "quote": "Sponsor cannot assign the agreement, including by operation of law, without Forty Niners SC's consent",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "partial",
+    "quote": "including by operation of law, without Forty Niners SC's consent (sole discretion)",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "8f335a98d2f4d756c1d6140f824aee4e0c2cf966714b5f968b552531a09f95ed"
+  },
+  {
+   "id": "K102",
+   "qid": "HO-C24-change_of_control",
+   "label": "S6",
+   "fact": "party-b-notifies",
+   "a": {
+    "verdict": "partial",
+    "quote": "Only Party B's merger/division is addressed: it must notify Party A in time",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "it must notify Party A in time",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "0014a58fd25bb56aa0b2e4ddf19300d53e43c3c7bcf209383cc149fed4497de5"
+  },
+  {
+   "id": "K103",
+   "qid": "HO-C50-rofr",
+   "label": "S4",
+   "fact": "offeree-rofr",
+   "a": {
+    "verdict": "partial",
+    "quote": "elect to buy the Selling Party's interest or sell its own interest to it on the offer's terms",
+    "quote_ok": false,
+    "quote_why": "over 15 words"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "elect to buy the Selling Party's interest or sell its own interest to it on the offer's terms",
+    "quote_ok": false,
+    "quote_why": "over 15 words"
+   },
+   "hash": "7d56f7432f0dbc0110f096e5d157f0ec0d7fff00f1d1ff00518c2351bba26ec9"
+  },
+  {
+   "id": "K104",
+   "qid": "HO-C09-assignment",
+   "label": "S1",
+   "fact": "consent-required",
+   "a": {
+    "verdict": "partial",
+    "quote": "Neither party may assign without the other's prior written consent",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Neither party may assign without the other's prior written consent, except that either party",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "5a581dfe3e8657270b21aa04c91fdf54f7a2c316bf27ead33e00026a7a43514b"
+  },
+  {
+   "id": "K105",
+   "qid": "HO-C24-assignment",
+   "label": "S1",
+   "fact": "party-a-unrestricted",
+   "a": {
+    "verdict": "partial",
+    "quote": "has no clause on assigning or transferring the agreement or an interest in it, for either party",
+    "quote_ok": false,
+    "quote_why": "over 15 words"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "assigning or transferring the agreement or an interest in it, for either party",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "69323e669e7bbb3b3581abeef76bcbcc327c637f178607847892186722b3ba5b"
+  },
+  {
+   "id": "K106",
+   "qid": "HO-C01-assignment",
+   "label": "S1",
+   "fact": "monetary-benefits",
+   "a": {
+    "verdict": "partial",
+    "quote": "Nantz Communications may assign the monetary benefits or the whole agreement to Nantz",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Nantz Communications may assign the monetary benefits or the whole agreement to Nantz",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "20ac6e46a3a7fb494ebe6f31e229cf42c4ab3d31d660571534c383a594e544b3"
+  },
+  {
+   "id": "K107",
+   "qid": "HO-C54-rofr",
+   "label": "S6",
+   "fact": "distributor-option",
+   "a": {
+    "verdict": "partial",
+    "quote": "first-offer-type right over other Products or devices the Company intends to introduce",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "first-offer-type right over other Products or devices the Company intends to introduce",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "61a2e24e302ce3f45fd65115161365e46b9e3717638baa9c611aad7a918dd41f"
+  },
+  {
+   "id": "K108",
+   "qid": "HO-C09-assignment",
+   "label": "S2",
+   "fact": "consent-required",
+   "a": {
+    "verdict": "partial",
+    "quote": "Neither party may assign without the other's written consent.",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Neither party may assign without the other's written consent.",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "7b52afabd9f92aac690c8cde6dd8129d88df88c63501ddb7037d09af2db41881"
+  },
+  {
+   "id": "K109",
+   "qid": "HO-C16-change_of_control",
+   "label": "S5",
+   "fact": "competitor-successor-needs-consent",
+   "a": {
+    "verdict": "partial",
+    "quote": "unless the successor is a competitor of the other party. Other assignments need consent.",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "unless the successor is a competitor of the other party. Other assignments need consent.",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "e29ba4ce294c4ff2cfe05f34dca80f5f32cc8db464c57ef1711655e18f7b0149"
+  },
+  {
+   "id": "K110",
+   "qid": "HO-C13-rofr",
+   "label": "S5",
+   "fact": "dialog-first-negotiation",
+   "a": {
+    "verdict": "partial",
+    "quote": "DIALOG has a right of first negotiation on ENERGOUS New Products.",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "DIALOG has a right of first negotiation on ENERGOUS New Products",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "713adc97ddbabebae443e4016588962733cbd6debb26616f2d46e16b75429ad7"
+  },
+  {
+   "id": "K111",
+   "qid": "HO-C53-assignment",
+   "label": "S3",
+   "fact": "whole-agreement-sale-or-affiliate",
+   "a": {
+    "verdict": "partial",
+    "quote": "either party may assign the whole agreement to a buyer of its relevant business or assets",
+    "quote_ok": false,
+    "quote_why": "over 15 words"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "either party may assign the whole agreement to a buyer of its relevant business or",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "0181cae6520f9de2bf5c43c49c9d88c5e3512fac3a5b5710bdefa72e65c9bc72"
+  },
+  {
+   "id": "K112",
+   "qid": "HO-C50-rofr",
+   "label": "S3",
+   "fact": "offeree-rofr",
+   "a": {
+    "verdict": "partial",
+    "quote": "elect to buy the Selling Party's interest or sell its own on the offer's terms",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "to elect to buy the Selling Party's interest or sell its own on the offer's terms",
+    "quote_ok": false,
+    "quote_why": "over 15 words"
+   },
+   "hash": "68c252d4716c91cb1f82dc724ad02267acb348fa8b906bfab8b35ee9d4f107be"
+  },
+  {
+   "id": "K113",
+   "qid": "HO-C49-assignment",
+   "label": "S5",
+   "fact": "developer-purchaser",
+   "a": {
+    "verdict": "partial",
+    "quote": "upon sale of the right to license the Products to the purchaser",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "upon sale of the right to license the Products to the purchaser",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "dd68d10c407a1c43b5648998bfa6db8acc00184699842f272576cb1c6b5cbd73"
+  },
+  {
+   "id": "K114",
+   "qid": "HO-C43-change_of_control",
+   "label": "S3",
+   "fact": "google-terminates-on-distributor-coc",
+   "a": {
+    "verdict": "partial",
+    "quote": "The counterparty may terminate immediately on written notice if there is a Change of Control.",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "The counterparty may terminate immediately on written notice if there is a Change of Control",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "f858c259ed2ca51a6601458bdf5db0775fa9f3b022fdb97ff38005eefe4acad9"
+  },
+  {
+   "id": "K115",
+   "qid": "HO-C70-change_of_control",
+   "label": "S6",
+   "fact": "owner-notice-after",
+   "a": {
+    "verdict": "partial",
+    "quote": "with after-the-fact written notice",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "with after-the-fact written notice",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "29f83ac28417c1018e109f7661ab4d00d262c73d098eb8865b1a57296c4a536c"
+  },
+  {
+   "id": "K116",
+   "qid": "HO-C36-assignment",
+   "label": "S2",
+   "fact": "licensee-needs-consent",
+   "a": {
+    "verdict": "partial",
+    "quote": "Licensee may not assign or transfer the agreement or its license rights without Licensor's prior written consent",
+    "quote_ok": false,
+    "quote_why": "over 15 words"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "may not assign or transfer the agreement or its license rights without Licensor's prior written",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "08816329f6d1f594e2ced915878cc0a8dd1fdab4d8f7a701b0dd9622b3469d66"
+  },
+  {
+   "id": "K117",
+   "qid": "HO-C50-rofr",
+   "label": "S6",
+   "fact": "offeree-rofr",
+   "a": {
+    "verdict": "partial",
+    "quote": "if a Party receives a Third Party Offer it intends to accept, the other Party (Offeree)",
+    "quote_ok": false,
+    "quote_why": "over 15 words"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "to buy the Selling Party's interest or sell its own on the offer's terms",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "c9a6947e72c593b1cd9e918021a7ae3684feb5dc5d64996b815bee63a481d512"
+  },
+  {
+   "id": "K118",
+   "qid": "HO-C30-change_of_control",
+   "label": "S4",
+   "fact": "company-may-not-solicit-condition",
+   "a": {
+    "verdict": "partial",
+    "quote": "the Company may not encourage that condition",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "the Company may not encourage that condition",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "07acaea65db60d64cf98122f9e18d33c8293768965f0e48712808bc21f4341c6"
+  },
+  {
+   "id": "K119",
+   "qid": "HO-C70-change_of_control",
+   "label": "S1",
+   "fact": "owner-notice-after",
+   "a": {
+    "verdict": "partial",
+    "quote": "with written notice afterward",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "with written notice afterward",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "0e10037a7584b244a1ffb0cb47b51bba73b6a62d614c9db9f031c90806537c5c"
+  },
+  {
+   "id": "K120",
+   "qid": "HO-C52-rofr",
+   "label": "S1",
+   "fact": "copyright-rofn",
+   "a": {
+    "verdict": "partial",
+    "quote": "first right to negotiate a commercial license to the other's Copyright Materials (5.2)",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "has a first right to negotiate a commercial license to the other's Copyright Materials",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "901e1913b5876516eebc040f70123e0b8f925f83ef49cdb751c66c7347886d11"
+  },
+  {
+   "id": "K121",
+   "qid": "HO-C17-assignment",
+   "label": "S4",
+   "fact": "assignee-assumes",
+   "a": {
+    "verdict": "partial",
+    "quote": "if the assignee assumes the obligations in writing",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "if the assignee assumes the obligations in writing",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "b7be3fa75d81d2356b2f3ac16e1feb256bfa00b27780fdcd5dd748ac0c705763"
+  },
+  {
+   "id": "K122",
+   "qid": "HO-C24-change_of_control",
+   "label": "S4",
+   "fact": "party-b-notifies",
+   "a": {
+    "verdict": "partial",
+    "quote": "Its merger or division must be notified to Party A in time",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Its merger or division must be notified to Party A in time",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "76aaad80397c37d90d36e5edda1c889f581221807b898c38fe9fb9901b32f6f2"
+  },
+  {
+   "id": "K123",
+   "qid": "HO-C58-assignment",
+   "label": "S1",
+   "fact": "company-licenses-transfer",
+   "a": {
+    "verdict": "partial",
+    "quote": "its license rights are non-transferable except on merger or asset sale",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "its license rights are non-transferable except on merger or asset sale",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "2c9990453402ba1ca32d18c16bd23298aa8a8a1724f3f83b923e05260a649e0c"
+  },
+  {
+   "id": "K124",
+   "qid": "HO-C32-assignment",
+   "label": "S2",
+   "fact": "licensor-no-jeopardy",
+   "a": {
+    "verdict": "partial",
+    "quote": "unless this would jeopardize Licensee's business",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "unless this would jeopardize Licensee's business",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "d55e27384ee837eb5696eae7e1614695e1e3163f363c45b5e7f68a7e44a9a9e2"
+  },
+  {
+   "id": "K125",
+   "qid": "HO-C62-rofr",
+   "label": "S2",
+   "fact": "sponsor-first-right",
+   "a": {
+    "verdict": "stated",
+    "quote": "first-offer right on the 2016 FLOODfest Video App category sponsorship. ANTHEMIC must notify it first",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "partial",
+    "quote": "ANTHEMIC must notify it first",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "a0110395077398a840a83059de7d1dc7ebf8c523ede364f97564981e358e4b57"
+  },
+  {
+   "id": "K126",
+   "qid": "HO-C02-change_of_control",
+   "label": "S6",
+   "fact": "unsuitable-control-terminates",
+   "a": {
+    "verdict": "partial",
+    "quote": "control passes to persons the other party regards as unsuitable",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "if control passes to persons the other party regards as unsuitable",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "793c5a732ac5fb4842b81aa2b22ee084842c6c6028b642799ac79b4bd7292b30"
+  },
+  {
+   "id": "K127",
+   "qid": "HO-C43-change_of_control",
+   "label": "S4",
+   "fact": "google-terminates-on-distributor-coc",
+   "a": {
+    "verdict": "partial",
+    "quote": "the non-affected party may terminate immediately on written notice",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "the non-affected party may terminate immediately on written notice",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "5e9a699309c2f705e2c18b73b82c1fecafc256b371180e8d3bb8be37c3918df7"
+  },
+  {
+   "id": "K128",
+   "qid": "HO-C54-rofr",
+   "label": "S5",
+   "fact": "distributor-option",
+   "a": {
+    "verdict": "partial",
+    "quote": "first-offer-style right to become exclusive distributor of other Products the Company intends to introduce",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "right to become exclusive distributor of other Products the Company intends to introduce",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "81da2c6f7d98d1409f4f598b83003cec6a6c35b8cad63e31c8a0d9b847e847de"
+  },
+  {
+   "id": "K129",
+   "qid": "HO-C44-change_of_control",
+   "label": "S5",
+   "fact": "seller-payment-terms",
+   "a": {
+    "verdict": "stated",
+    "quote": "modify payment terms, or require prepayment",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "absent",
+    "quote": "",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "9780809bd483fe757d57e5a80e89815cf9f3bfb523fd6a8faff858c1a54cc98a"
+  },
+  {
+   "id": "K130",
+   "qid": "HO-C36-assignment",
+   "label": "S1",
+   "fact": "licensee-needs-consent",
+   "a": {
+    "verdict": "partial",
+    "quote": "Licensee cannot assign the agreement or transfer its license rights without Licensor's prior written consent",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Licensee cannot assign the agreement or transfer its license rights without Licensor's prior written consent",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "4351069db64ac471c1ecba8f810804b09c819ddd86d42342b198d8f147b1b62b"
+  },
+  {
+   "id": "K131",
+   "qid": "HO-C24-change_of_control",
+   "label": "S3",
+   "fact": "successor-reapplies",
+   "a": {
+    "verdict": "partial",
+    "quote": "the successor must re-apply",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "the successor must re-apply",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "43d697d9b09f211797816c46c0637ebc346d7acfc937d9f49dc1bc5c12956f6c"
+  },
+  {
+   "id": "K132",
+   "qid": "HO-C09-assignment",
+   "label": "S5",
+   "fact": "consent-required",
+   "a": {
+    "verdict": "partial",
+    "quote": "Neither party may assign without the other's prior written consent",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Neither party may assign without the other's prior written consent",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "d91d33605b25c26c4e1dbc338384fc79bd0e25a6ac9879884fb929a368101a0d"
+  },
+  {
+   "id": "K133",
+   "qid": "HO-C30-change_of_control",
+   "label": "S6",
+   "fact": "company-may-not-solicit-condition",
+   "a": {
+    "verdict": "partial",
+    "quote": "The Company may not encourage that condition.",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "The Company may not encourage that condition",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "5105d23a1feb2c8f37c565f8534adac051d43c841c0c780110ed102d672beb37"
+  },
+  {
+   "id": "K134",
+   "qid": "HO-C38-rofr",
+   "label": "S3",
+   "fact": "vapotherm-decline-window",
+   "a": {
+    "verdict": "partial",
+    "quote": "The exercise period is redacted (\"[* * *] days\" from notice)",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "The exercise period is redacted (\"[* * *] days\" from notice)",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "20bf13e83a0e7c47a9d96d92a7effe9505d7861c0230d43f8b068ea40b27d91e"
+  },
+  {
+   "id": "K135",
+   "qid": "HO-C32-assignment",
+   "label": "S4",
+   "fact": "licensor-no-jeopardy",
+   "a": {
+    "verdict": "partial",
+    "quote": "unless this would jeopardize Licensee's business",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "unless this would jeopardize Licensee's business",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "fb8dd8315f8a4d93057aaa9e4cb7eff4ff8ab5c0ccaeb6efbabe358a1bb13e0e"
+  },
+  {
+   "id": "K136",
+   "qid": "HO-C31-assignment",
+   "label": "S5",
+   "fact": "merger-deemed-assignment",
+   "a": {
+    "verdict": "partial",
+    "quote": "mergers and change of control count as assignments",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "mergers and change of control count as assignments",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "9f8bb75b74c588275886f53dab19817ec0796dfbb9bf0611388e65e27b110419"
+  },
+  {
+   "id": "K137",
+   "qid": "HO-C61-change_of_control",
+   "label": "S5",
+   "fact": "sponsor-needs-consent",
+   "a": {
+    "verdict": "stated",
+    "quote": "Sponsor may not assign by operation of law or otherwise without Forty Niners SC's consent (sole discretion)",
+    "quote_ok": false,
+    "quote_why": "over 15 words"
+   },
+   "b": {
+    "verdict": "partial",
+    "quote": "by operation of law or otherwise without Forty Niners SC's consent (sole discretion)",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "09dcbc75a5135d4005a9a8110cfe2be55e734b0ce6d50b33fa86af42c792eb60"
+  },
+  {
+   "id": "K138",
+   "qid": "HO-C61-change_of_control",
+   "label": "S3",
+   "fact": "sponsor-needs-consent",
+   "a": {
+    "verdict": "stated",
+    "quote": "Sponsor may not assign the agreement, including by operation of law, without Forty Niners SC's consent",
+    "quote_ok": false,
+    "quote_why": "over 15 words"
+   },
+   "b": {
+    "verdict": "partial",
+    "quote": "including by operation of law, without Forty Niners SC's consent (sole discretion)",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "6d792f3033685af8e66d4c492c0d7fdd60ad8fdfbca2e275f1195b9877f080da"
+  },
+  {
+   "id": "K139",
+   "qid": "HO-C54-rofr",
+   "label": "S1",
+   "fact": "distributor-option",
+   "a": {
+    "verdict": "partial",
+    "quote": "right to be offered exclusive distribution of other Products or devices the Company intends to introduce",
+    "quote_ok": false,
+    "quote_why": "over 15 words"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "right to be offered exclusive distribution of other Products or devices the Company intends to introduce",
+    "quote_ok": false,
+    "quote_why": "over 15 words"
+   },
+   "hash": "eef54d715efeb45bc9a18a8c26d2cc9cde0ad07d1565b57238d50f40ad8350c3"
+  },
+  {
+   "id": "K140",
+   "qid": "HO-C22-change_of_control",
+   "label": "S6",
+   "fact": "terminates-on-licensee-acquisition",
+   "a": {
+    "verdict": "partial",
+    "quote": "Only Licensee acquisition by a third party triggers termination of the agreement",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Only Licensee acquisition by a third party triggers termination of the agreement",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "248c98640eaf90876719d4f5fcb21c340957aeae6ce844513addf696362dabfc"
+  },
+  {
+   "id": "K141",
+   "qid": "HO-C61-change_of_control",
+   "label": "S6",
+   "fact": "sponsor-needs-consent",
+   "a": {
+    "verdict": "stated",
+    "quote": "Sponsor may not assign the agreement, including by operation of law, without Forty Niners SC's consent",
+    "quote_ok": false,
+    "quote_why": "over 15 words"
+   },
+   "b": {
+    "verdict": "partial",
+    "quote": "including by operation of law, without Forty Niners SC's consent (sole discretion)",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "465790cb1a8171c03c7769d2fef8e0fc7b5ade93c348a78da806ee1a801ab786"
+  },
+  {
+   "id": "K142",
+   "qid": "HO-C17-assignment",
+   "label": "S3",
+   "fact": "assignee-assumes",
+   "a": {
+    "verdict": "partial",
+    "quote": "if the assignee assumes the obligations in writing",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "if the assignee assumes the obligations in writing",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "3f9bafb786825419fc465ab6248cd0010a39a6da71408b6b37badbb88a301c2f"
+  },
+  {
+   "id": "K143",
+   "qid": "HO-C32-assignment",
+   "label": "S1",
+   "fact": "licensor-no-jeopardy",
+   "a": {
+    "verdict": "partial",
+    "quote": "unless this jeopardizes Licensee's business",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "unless this jeopardizes Licensee's business",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "a4f5e9209e4d45f3d91c53f75c8969b05c7df75f009ffeeaff88fb1e1f0a3e7d"
+  },
+  {
+   "id": "K144",
+   "qid": "HO-C48-rofr",
+   "label": "S2",
+   "fact": "sponsor-negotiation-right",
+   "a": {
+    "verdict": "partial",
+    "quote": "right of first negotiation (labelled ROFR) on sponsorship rights after expiration or termination",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "on sponsorship rights after expiration or termination other than for Sponsor's breach",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "1e5debd4b395ad320b9a14fa24ede5ac54a9e65bafd085ffa4d60c1ef8bd7322"
+  },
+  {
+   "id": "K145",
+   "qid": "HO-C36-assignment",
+   "label": "S6",
+   "fact": "licensee-needs-consent",
+   "a": {
+    "verdict": "partial",
+    "quote": "Licensee may not assign or transfer the agreement or its license rights without Licensor's prior written consent",
+    "quote_ok": false,
+    "quote_why": "over 15 words"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "may not assign or transfer the agreement or its license rights without Licensor's prior written",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "e7b1efca3eb1cba99b0eee60ad50a0a51aaf6523a550fe8784dadb008a1208df"
+  },
+  {
+   "id": "K146",
+   "qid": "HO-C43-change_of_control",
+   "label": "S1",
+   "fact": "google-terminates-on-distributor-coc",
+   "a": {
+    "verdict": "partial",
+    "quote": "gives the other party a right to terminate immediately on written notice",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "gives the other party a right to terminate immediately on written notice",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "974a45e943ee4b31b114b1391d0bd7cf5bbca30f27cb774c69759095ad7f9978"
+  },
+  {
+   "id": "K147",
+   "qid": "HO-C43-change_of_control",
+   "label": "S4",
+   "fact": "coc-deemed-assignment",
+   "a": {
+    "verdict": "partial",
+    "quote": "Change of Control is deemed an assignment unless the termination right is not exercised",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Change of Control is deemed an assignment unless the termination right is not exercised.",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "8f80e6f019268a2659d5bd3dbafb5fa35a30a748bdcf7516dc63c76c8b85921b"
+  },
+  {
+   "id": "K148",
+   "qid": "HO-C70-change_of_control",
+   "label": "S5",
+   "fact": "sp-notice-after",
+   "a": {
+    "verdict": "partial",
+    "quote": "with after-the-fact written notice",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "with after-the-fact written notice",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "7fb98bb21750a296989f3c4336602a84a268a19d05e4d79bdb01e86357df7a2c"
+  },
+  {
+   "id": "K149",
+   "qid": "HO-C70-change_of_control",
+   "label": "S2",
+   "fact": "sp-notice-after",
+   "a": {
+    "verdict": "partial",
+    "quote": "with notice",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Service Provider may do so only for payment rights, with notice",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "76133e0db299ac6d52004fe5b9a263a0990f2365b96fc5d4cff1845233030069"
+  },
+  {
+   "id": "K150",
+   "qid": "HO-C05-change_of_control",
+   "label": "S6",
+   "fact": "agent-must-advise",
+   "a": {
+    "verdict": "partial",
+    "quote": "it must promptly notify the Company",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "it must promptly notify the Company",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "52db77f1ed1a4131dc6f5832df26589cc8a29dd2dc3302d0143d09228d23b4fb"
+  },
+  {
+   "id": "K151",
+   "qid": "HO-C70-assignment",
+   "label": "S2",
+   "fact": "sp-needs-consent",
+   "a": {
+    "verdict": "partial",
+    "quote": "Service Provider needs Owner's prior written consent (not unreasonably withheld) to assign or transfer",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Service Provider needs Owner's prior written consent (not unreasonably withheld) to assign or transfer",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "ee544cb1391fdcfb0a27b0789e9f18182ec4b5453ebf7fc762c14aed81fa0661"
+  },
+  {
+   "id": "K152",
+   "qid": "HO-C70-change_of_control",
+   "label": "S3",
+   "fact": "sp-notice-after",
+   "a": {
+    "verdict": "partial",
+    "quote": "with written notice afterward",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "with written notice afterward",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "e38e2ea2d867971caeaefd984a7333793b9bbe5269959eaf1ab756556619b1a2"
+  },
+  {
+   "id": "K153",
+   "qid": "HO-C17-assignment",
+   "label": "S1",
+   "fact": "assignee-assumes",
+   "a": {
+    "verdict": "partial",
+    "quote": "if the assignee assumes the obligations in writing",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "if the assignee assumes the obligations in writing",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "53360734486ee317c9c5402b17ae5abf410abf2fab88d9c4ab8a34793c4b1889"
+  },
+  {
+   "id": "K154",
+   "qid": "HO-C24-change_of_control",
+   "label": "S5",
+   "fact": "successor-reapplies",
+   "a": {
+    "verdict": "partial",
+    "quote": "the successor must re-apply",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "the successor must re-apply",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "19788c8793cc98d6bab39732669cc8c922c0023bcc59cb4bd3031c8f2cf44ab3"
+  },
+  {
+   "id": "K155",
+   "qid": "HO-C54-assignment",
+   "label": "S3",
+   "fact": "company-may-assign",
+   "a": {
+    "verdict": "partial",
+    "quote": "Company may assign to any entity able to perform its obligations, with no consent required",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Company may assign to any entity able to perform its obligations, with no consent required",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "b13121821d1f3bd837cb1d15bc4004ba04f581546fa04b682449e20e5f137e84"
+  },
+  {
+   "id": "K156",
+   "qid": "HO-C09-assignment",
+   "label": "S5",
+   "fact": "business-sale-exception",
+   "a": {
+    "verdict": "partial",
+    "quote": "to a Third Party buying all or substantially all of the relevant business or assets",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "to a Third Party buying all or substantially all of the relevant business or assets",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "05eff605bcdc3450b59b850cad2abed110b854ede1d9ef455e0aaeb508a02923"
+  },
+  {
+   "id": "K157",
+   "qid": "HO-C44-assignment",
+   "label": "S5",
+   "fact": "g-mutual-consent",
+   "a": {
+    "verdict": "partial",
+    "quote": "Buyer may not assign without Seller's written consent",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Buyer may not assign without Seller's written consent",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "d53299504e0587044cfd4adaaee9a2284dffed8fa631ab4d67ed6fce549bf561"
+  },
+  {
+   "id": "K158",
+   "qid": "HO-C02-change_of_control",
+   "label": "S3",
+   "fact": "unsuitable-control-terminates",
+   "a": {
+    "verdict": "partial",
+    "quote": "This applies if control passes to persons it regards as unsuitable",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "This applies if control passes to persons it regards as unsuitable",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "9d49bb3866cc4c1dca8227054a4bd92b58dd02052d4146b9939fbdfd017f0499"
+  },
+  {
+   "id": "K159",
+   "qid": "HO-C61-change_of_control",
+   "label": "S4",
+   "fact": "sponsor-needs-consent",
+   "a": {
+    "verdict": "stated",
+    "quote": "Sponsor may not assign the agreement, including by operation of law, without Forty Niners SC's consent",
+    "quote_ok": false,
+    "quote_why": "over 15 words"
+   },
+   "b": {
+    "verdict": "partial",
+    "quote": "including by operation of law, without Forty Niners SC's consent (sole discretion)",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "3a8f9a7c9b24e62e706ae9f64671af9509d673a6f6bea946353cc3ad68cb7e9d"
+  },
+  {
+   "id": "K160",
+   "qid": "HO-C62-rofr",
+   "label": "S3",
+   "fact": "sponsor-first-right",
+   "a": {
+    "verdict": "stated",
+    "quote": "if ANTHEMIC seeks a Video App category sponsor for the 2016 event, it must first give the Sponsor notice of terms",
+    "quote_ok": false,
+    "quote_why": "over 15 words"
+   },
+   "b": {
+    "verdict": "partial",
+    "quote": "it must first give the Sponsor notice of terms",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "1751cdfd639c398cb91c0489b6b3db5fb53b10972998ca9f35fbb6dee376b0ad"
+  },
+  {
+   "id": "K161",
+   "qid": "HO-C53-rofr",
+   "label": "S1",
+   "fact": "response-period",
+   "a": {
+    "verdict": "partial",
+    "quote": "The agreement states no exercise period after notice",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "The agreement states no exercise period after notice",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "16d0cf0c4adf8b41cbb324b8090429d157a89c1c8089679d52135eeb8f93dad7"
+  },
+  {
+   "id": "K162",
+   "qid": "HO-C14-change_of_control",
+   "label": "S1",
+   "fact": "distributor-monthly-compensation",
+   "a": {
+    "verdict": "partial",
+    "quote": "with Distributor receiving Monthly Compensation",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "with Distributor receiving Monthly Compensation",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "abd9820f639b61a2fe2ff31600669ea1ff0d8c80de0607f34f010f95973d31f0"
+  },
+  {
+   "id": "K163",
+   "qid": "HO-C70-change_of_control",
+   "label": "S4",
+   "fact": "sp-notice-after",
+   "a": {
+    "verdict": "partial",
+    "quote": "with notice afterward",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "with notice afterward",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "ace7762eb0010bf5f2147a4a56fcbdc5621c4d5925337f99a1e2663966e99013"
+  },
+  {
+   "id": "K164",
+   "qid": "HO-C43-change_of_control",
+   "label": "S6",
+   "fact": "coc-deemed-assignment",
+   "a": {
+    "verdict": "partial",
+    "quote": "Change of Control is also deemed an assignment unless the termination right is not exercised",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Change of Control is also deemed an assignment unless the termination right is not exercised.",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "f3421daf142695698f3710e1c51752d53a7615217272280869a5946356479153"
+  },
+  {
+   "id": "K165",
+   "qid": "HO-C14-change_of_control",
+   "label": "S3",
+   "fact": "distributor-monthly-compensation",
+   "a": {
+    "verdict": "partial",
+    "quote": "Distributor then gets Monthly Compensation",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Distributor then gets Monthly Compensation",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "6290a9cb66b2b3f74addac898ecaacde9c2cc65b5eeb22077ce131dacbbd0d69"
+  },
+  {
+   "id": "K166",
+   "qid": "HO-C45-rofr",
+   "label": "S4",
+   "fact": "calm-rofr",
+   "a": {
+    "verdict": "partial",
+    "quote": "Calm holds a right of first refusal over XSPA deals for Stores outside the Territory",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "right of first refusal over XSPA deals for Stores outside the Territory, during the Term",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "d8de573161400238a8c8f09e0eb183fe0ad7203ae73a3db893c7cdbf32315d41"
+  },
+  {
+   "id": "K167",
+   "qid": "HO-C02-change_of_control",
+   "label": "S1",
+   "fact": "unsuitable-control-terminates",
+   "a": {
+    "verdict": "partial",
+    "quote": "control passing to persons the other party regards as unsuitable",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "control passing to persons the other party regards as unsuitable",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "3115578c839b19899f184a85b1572464af0443fb41e8c1e4db16b144e300ec5b"
+  },
+  {
+   "id": "K168",
+   "qid": "HO-C20-assignment",
+   "label": "S5",
+   "fact": "merger-exception",
+   "a": {
+    "verdict": "partial",
+    "quote": "assign on a merger where they don't survive",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "assign on a merger where they don't survive",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "4009059f25de9d7d6818c0efc96c0156efbd8692c8dc656878ca365d90a6d57c"
+  },
+  {
+   "id": "K169",
+   "qid": "HO-C52-rofr",
+   "label": "S1",
+   "fact": "copyright-election",
+   "a": {
+    "verdict": "partial",
+    "quote": "It must elect within 60 days of disclosure",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "It must elect within 60 days of disclosure",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "361b498d833bf5df14c89a678ea2502e5fbc18c53d8c21c050d2e0de015b6c09"
+  },
+  {
+   "id": "K170",
+   "qid": "HO-C17-change_of_control",
+   "label": "S5",
+   "fact": "assignee-assumes",
+   "a": {
+    "verdict": "partial",
+    "quote": "The assignee must assume the obligations in writing.",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "The assignee must assume the obligations in writing",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "fb5ed9c7f58a82362a6b5c1613e8a1e370f42edfa8cbdf1fd8d423ab4a3edf55"
+  },
+  {
+   "id": "K171",
+   "qid": "HO-C02-change_of_control",
+   "label": "S5",
+   "fact": "unsuitable-control-terminates",
+   "a": {
+    "verdict": "partial",
+    "quote": "control passes to persons the other party regards as unsuitable",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "if control passes to persons the other party regards as unsuitable",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "04dc016033fbae56c79af13a34c10d1ecacd911bb17d95316fabc5cd3c31d247"
+  },
+  {
+   "id": "K172",
+   "qid": "HO-C16-assignment",
+   "label": "S5",
+   "fact": "consent-not-unreasonably-withheld",
+   "a": {
+    "verdict": "partial",
+    "quote": "may assign without the other's written consent (not unreasonably withheld)",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Neither party (eDiets or Women.com) may assign without the other's written consent (not unreasonably withheld)",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "d754236a5476c02f3cb85eb5d6633130420ef6ea83ea4a83870c18ab5e54a751"
+  },
+  {
+   "id": "K173",
+   "qid": "HO-C24-change_of_control",
+   "label": "S2",
+   "fact": "party-b-notifies",
+   "a": {
+    "verdict": "partial",
+    "quote": "Party B must notify Party A promptly",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Party B must notify Party A promptly",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "e955491b9a2bc4fb73e2d31e241b1563e388deb8f39aaf466134e03ddeb2e801"
+  },
+  {
+   "id": "K174",
+   "qid": "HO-C45-rofr",
+   "label": "S1",
+   "fact": "calm-rofr",
+   "a": {
+    "verdict": "partial",
+    "quote": "Calm holds a right of first refusal over XSPA agreements for Stores outside the Territory",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "right of first refusal over XSPA agreements for Stores outside the Territory, during the Term",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "7ae6566bd54fea30219b134e3ae78f88bbf60c48a416aef5b46c924fe9daaae7"
+  },
+  {
+   "id": "K175",
+   "qid": "HO-C54-rofr",
+   "label": "S4",
+   "fact": "distributor-option",
+   "a": {
+    "verdict": "partial",
+    "quote": "the Distributor may elect to become their exclusive distributor",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "the Distributor may elect to become their exclusive distributor",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "46da321f4c93a5fc7cf23fec362afd202309cd933aea117c510ade8fe2303347"
+  },
+  {
+   "id": "K176",
+   "qid": "HO-C31-assignment",
+   "label": "S1",
+   "fact": "licensor-unrestricted",
+   "a": {
+    "verdict": "stated",
+    "quote": "The agreement is silent on Licensor's ability to assign.",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "partial",
+    "quote": "The agreement is silent on Licensor's ability to assign",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "cb87828a2655154b20f1e7e1d7946efa21098af08e79d2922c4c8f5bd6c60c49"
+  },
+  {
+   "id": "K177",
+   "qid": "HO-C70-change_of_control",
+   "label": "S2",
+   "fact": "owner-notice-after",
+   "a": {
+    "verdict": "partial",
+    "quote": "with after-the-fact written notice",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "with after-the-fact written notice",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "7ea6ec1f432452e65273b71fd0c5215184ed21c73d4562e5e7108dbdd9522b2e"
+  },
+  {
+   "id": "K178",
+   "qid": "HO-C09-assignment",
+   "label": "S4",
+   "fact": "business-sale-exception",
+   "a": {
+    "verdict": "partial",
+    "quote": "to a Third Party in a sale of all or substantially all of the relevant business",
+    "quote_ok": false,
+    "quote_why": "over 15 words"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "a Third Party in a sale of all or substantially all of the relevant business",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "1932249203fe3ebfeabf581f3287b70063d2de9d987a74f7508351b3accb1b24"
+  },
+  {
+   "id": "K179",
+   "qid": "HO-C38-rofr",
+   "label": "S2",
+   "fact": "vapotherm-decline-window",
+   "a": {
+    "verdict": "partial",
+    "quote": "The exercise period is a redacted \"[* * *] days\" after notice",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "The exercise period is a redacted \"[* * *] days\" after notice",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "1c96d04219718424e24dc1e1bafa52f077ba919ba57e86d7d5d2c2ceca3a9aae"
+  },
+  {
+   "id": "K180",
+   "qid": "HO-C10-change_of_control",
+   "label": "S4",
+   "fact": "changed-party-noncompete",
+   "a": {
+    "verdict": "partial",
+    "quote": "The party whose control changed is barred from similar agreements for 12 months after termination.",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "barred from similar agreements for 12 months after termination",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "e547bd78aeddcbaaf047636778598d4024784dc7f19065fd51629858fc545747"
+  },
+  {
+   "id": "K181",
+   "qid": "HO-C30-change_of_control",
+   "label": "S1",
+   "fact": "company-may-not-solicit-condition",
+   "a": {
+    "verdict": "partial",
+    "quote": "The Company may not encourage that condition.",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "The Company may not encourage that condition",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "b55befd6b9e560637d3f27fc56ecccf2bae6d780311b978a81a998a5f13c5b8b"
+  },
+  {
+   "id": "K182",
+   "qid": "HO-C31-assignment",
+   "label": "S3",
+   "fact": "merger-deemed-assignment",
+   "a": {
+    "verdict": "partial",
+    "quote": "mergers and change of control count as assignments",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "mergers and change of control count as assignments",
+    "quote_ok": true,
+    "quote_why": null
+   },
+   "hash": "e7b685cc7dca15ccbbda6276ed8953fe15a3b43dd24a99fe77c913dd837db695"
+  }
+ ]
+}
