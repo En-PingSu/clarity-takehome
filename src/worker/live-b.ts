@@ -26,7 +26,11 @@ export async function bIndexSeeded(db: Db, world: World): Promise<boolean> {
   return Number(rows?.n ?? 0) === expected;
 }
 
-/** B (the submission's configuration: same id, system, model, prompt, tools, budget and config) over a D1 clause index. */
-export function liveB(db: Db): Prototype {
-  return makeB({ id: "proto-b", system: "B", model: B_MODEL }, { clauses: async () => new ClauseSearch(db) });
+/**
+ * B (the submission's configuration: same id, system, model, prompt, tools, budget and config) over a D1 clause index.
+ * With `precedents` (the Worker's PRECEDENTS var is "on"), the agent also reads reviewer precedents from the same D1
+ * (check_precedents); that changes its prompt and configuration hash. Off by default.
+ */
+export function liveB(db: Db, opts: { precedents?: boolean } = {}): Prototype {
+  return makeB({ id: "proto-b", system: "B", model: B_MODEL, ...(opts.precedents ? { precedents: db } : {}) }, { clauses: async () => new ClauseSearch(db) });
 }

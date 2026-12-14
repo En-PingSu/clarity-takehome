@@ -11,6 +11,7 @@ import { emptyState, layout, pageHead, pill, stat, stats, type ReviewerUi } from
 import { agentName, runIdentities } from "./run-labels.js";
 import { formatTimestamp } from "./queue-format.js";
 import { NEEDS_PERSON_SCRIPT, needsPersonSection, needsPersonStat, needsPersonView } from "./check-review.js";
+import { precedentsSection, precedentsView } from "./precedents.js";
 
 export const OVERRIDE_ACTIONS = ["pass", "flag", "escalate"] as const;
 export type OverrideAction = (typeof OVERRIDE_ACTIONS)[number];
@@ -85,14 +86,16 @@ async function findingsFor(db: Db, d: DecisionRow): Promise<Record<string, strin
 
 /**
  * The review queue: the Deal Monitor agent's checks that need a person (check-review.ts) first,
- * then C's latest decision per communication, escalations first.
+ * then C's latest decision per communication, escalations first. `opts.precedents` (the PRECEDENTS
+ * switch, src/worker/precedents.ts) adds the record option and the precedents panel; off, the page is unchanged.
  */
-export async function reviewPage(db: Db, identity?: ReviewerUi): Promise<string> {
+export async function reviewPage(db: Db, identity?: ReviewerUi, opts: { precedents?: boolean } = {}): Promise<string> {
   const rows = await latestDecisions(db, identity?.email);
   const cards = await Promise.all(rows.map(async (d) => decisionCard(d, await findingsFor(db, d), "", identity)));
   const n = (a: string) => rows.filter((r) => r.action === a).length;
   const b = await needsPersonView(db, identity?.email);
-  const bSection = await needsPersonSection(db, b, b.runs.length ? await runIdentities(db) : [], identity);
+  const bSection = await needsPersonSection(db, b, b.runs.length ? await runIdentities(db) : [], identity, new Map(), opts.precedents ?? false)
+    + (opts.precedents ? precedentsSection(await precedentsView(db), identity) : "");
   const bStat = b.runs.length ? [needsPersonStat(b.open.length)] : [];
   return layout("Review queue", `${pageHead({ label: agentName("C"), title: "Compliance review queue", lede: "The deal checks the Deal Monitor agent handed to a person, then the latest compliance decision per rep communication, escalations first. Both logs are append-only: an override or a resolution adds a reviewer row that supersedes the last one, and an audit entry." })}
 ${rows.length || b.runs.length ? stats([...bStat, ...(rows.length ? [stat(String(rows.length), "Communications reviewed"), stat(String(n("escalate")), "Escalated", n("escalate") ? "crit" : ""), stat(String(n("flag")), "Flagged", n("flag") ? "warn" : ""), stat(String(n("pass")), "Passed", "good")] : [])]) : ""}

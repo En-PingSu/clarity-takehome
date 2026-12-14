@@ -86,3 +86,35 @@ export function needsPersonChecks(logs: BLogEntry[]): NeedsPersonCheck[] {
 }
 
 export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+/** A check the agent closed on a reviewer precedent: its last disposition names a precedent_id (precedents on). */
+export interface PrecedentAnswer {
+  entity: string;
+  check_id: string;
+  precedent_id: string;
+  outcome: string;
+  note: string;
+  /** The disposition's time. */
+  answered_at: string;
+}
+
+/**
+ * The checks of one run's log events that the agent closed on a reviewer precedent, per deal (sorted) in
+ * the plan's check order: every check whose last disposition names a precedent_id. The review queue
+ * lists them for an override and the review-loop report counts them, from this one list.
+ */
+export function precedentAnswers(logs: BLogEntry[]): PrecedentAnswer[] {
+  const out: PrecedentAnswer[] = [];
+  for (const entity of [...new Set(logs.map((l) => l.entity))].sort()) {
+    const mine = logs.filter((l) => l.entity === entity);
+    const plan = (mine.find((l) => l.kind === "plan")?.data.checks ?? []) as { id: string }[];
+    const disp = new Map<string, BLogEntry>();
+    for (const l of mine.filter((x) => x.kind === "check_disposition")) disp.set(String(l.data.check_id), l);
+    const order = (id: string) => { const i = plan.findIndex((c) => c.id === id); return i < 0 ? plan.length : i; };
+    for (const [id, d] of [...disp.entries()].sort(([a], [b]) => order(a) - order(b))) {
+      if (typeof d.data.precedent_id !== "string" || !d.data.precedent_id) continue;
+      out.push({ entity, check_id: id, precedent_id: d.data.precedent_id, outcome: String(d.data.outcome ?? ""), note: String(d.data.note ?? ""), answered_at: d.ts });
+    }
+  }
+  return out;
+}

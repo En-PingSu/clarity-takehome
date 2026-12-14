@@ -21,7 +21,9 @@
 import { createHash } from "node:crypto";
 import type Anthropic from "@anthropic-ai/sdk";
 import type { EntityContext, Prototype } from "../../harness/harness.js";
+import type { Db } from "../../obs/db.js";
 import { buildPlan, renderPlan } from "./plan.js";
+import { planPrecedents, renderPrecedents, settledOn } from "./precedents.js";
 import { PROMPT_VERSION, systemPrompt, withoutSectionNumbers } from "./prompt.js";
 import { boundaryFor } from "./spotlight.js";
 import { bEvent, setState, type DealState } from "./state.js";
@@ -34,12 +36,13 @@ export const MAX_TURNS = 8;
 export const BUDGET = { max_usd: 2.0, max_model_calls: 300, max_tool_calls: 2_000, max_turns_per_entity: MAX_TURNS + 2 };
 export const LATENCY_BUDGET_MS = 60_000;
 
-function firstMessage(ctx: EntityContext, plan: ReturnType<typeof buildPlan>, pre: Record<string, string>, sectionHints = true): string {
+function firstMessage(ctx: EntityContext, plan: ReturnType<typeof buildPlan>, pre: Record<string, string>, sectionHints = true, precedents = ""): string {
   const d = ctx.world.deal(ctx.entity)!;
   const planText = sectionHints ? renderPlan(plan) : withoutSectionNumbers(renderPlan(plan, { sectionHints: false }));
   return [
     `Review deal ${plan.deal_id} as of ${ctx.as_of_date} 09:00 America/Vancouver (${new Date(`${ctx.as_of_date}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" })}). Issuer ${d.issuer_id}; its Transfer Policy is policy:${d.issuer_id}.`,
     "", "## Plan (written by code before you read anything; close every check with dispose_check)", planText,
+    ...(precedents ? ["", precedents] : []),
     ...(pre.reflections ? ["", `## Retrieved policy reflections (checked question-and-answer summaries of policy:${d.issuer_id}, FTS5 in the plan step; each names its source sections, whose text follows)`, pre.reflections] : []),
     ...(pre.clauses ? ["", `## Retrieved policy clauses (policy:${d.issuer_id}, FTS5 in the plan step; search_issuer_rules for more)`, pre.clauses] : []),
     "", "## Deal record (deal:" + plan.deal_id + ")", pre.deal,
@@ -51,7 +54,11 @@ function firstMessage(ctx: EntityContext, plan: ReturnType<typeof buildPlan>, pr
   ].join("\n");
 }
 
-export async function reviewDeal(ctx: EntityContext, model = B_MODEL, sectionHints = true): Promise<void> {
+/**
+ * `precedents`, when given, is the store of reviewer precedents (src/prototypes/proto-b/precedents.ts):
+ * the plan step hands each check the active ones of its issuer, kind and clause. Without it the agent is unchanged.
+ */
+export async function reviewDeal(ctx: EntityContext, model = B_MODEL, sectionHints = true, precedents?: Db): Promise<void> {
   const id = ctx.entity.replace(/^deal:/, "");
   // 1. plan: pre-fetch through the logged, permissioned tools, then the detectors.
   const plan = buildPlan(ctx.world, ctx.entity, ctx.as_of_date);
@@ -98,12 +105,22 @@ export async function reviewDeal(ctx: EntityContext, model = B_MODEL, sectionHin
   pre.clauses = [...clauses.entries()].sort(byKey).map(([, t]) => t).join("\n\n")
     + (clauses.size ? `\n\nCite a section as {"doc_id": "policy:${d.issuer_id}", "section": "<section>", "quote": "<a verbatim sentence of at least 20 characters from that section>"}.` : "");
   await bEvent(ctx.span, "plan", { deal_id: id, stage: plan.stage, checks: plan.checks.map((c) => ({ id: c.id, status: c.status, issue_types: c.issue_types, facts: c.facts, policy_sections: c.policy_sections })) });
+  let precedentText = "";
+  if (precedents) {
+    const found = await planPrecedents(precedents, ctx.world, plan);
+    st.precedents = found.handed;
+    precedentText = renderPrecedents(found, d.issuer_id);
+    await bEvent(ctx.span, "precedents", {
+      handed: [...found.handed.entries()].flatMap(([check_id, ps]) => ps.map((p) => ({ check_id, precedent_id: p.precedent_id, section: p.section, settled_by: p.settled_by, settled_on: settledOn(p), policy_sha256: p.policy_sha256 }))),
+      expired: found.expired,
+    });
+  }
 
   // 2. loop.
   const system = sectionHints ? systemPrompt(ctx.world.data.playbook) : withoutSectionNumbers(systemPrompt(ctx.world.data.playbook));
   const defs = ctx.registry.definitions(ctx.grant);
   const tools = (sectionHints ? defs : JSON.parse(withoutSectionNumbers(JSON.stringify(defs)))) as Anthropic.Tool[];
-  const messages: Anthropic.MessageParam[] = [{ role: "user", content: firstMessage(ctx, plan, pre, sectionHints) }];
+  const messages: Anthropic.MessageParam[] = [{ role: "user", content: firstMessage(ctx, plan, pre, sectionHints, precedentText) }];
   const needsHuman: string[] = [];
   let turns = 0;
   let nudged = false;
@@ -157,17 +174,22 @@ const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 /** Where B's indexes come from: in-memory node:sqlite in Node (agent.ts), the Worker's D1 binding on Cloudflare (src/worker/live-b.ts). */
 export interface BIndexes { clauses: SearchProvider; reflections?: ReflectionProvider }
 
-export function makeB(opts: { id: string; system: string; model: string; prompt_version?: string; config?: Record<string, unknown>; retrieval?: RetrievalConfig; sectionHints?: boolean; budget?: typeof BUDGET }, indexes: BIndexes): Prototype {
+/**
+ * `precedents` switches reviewer precedents on (off by default): the store the plan step reads them
+ * from (local D1 or the Worker's D1, table check_precedents). It adds the precedent_id argument to
+ * dispose_check, so the prompt hash and the configuration hash differ from the agent's without it.
+ */
+export function makeB(opts: { id: string; system: string; model: string; prompt_version?: string; config?: Record<string, unknown>; retrieval?: RetrievalConfig; sectionHints?: boolean; budget?: typeof BUDGET; precedents?: Db }, indexes: BIndexes): Prototype {
   const retrieval = opts.retrieval ?? CLAUSE_RETRIEVAL;
-  const registry = () => bRegistry(indexes.clauses, retrieval, indexes.reflections);
+  const registry = () => bRegistry(indexes.clauses, retrieval, indexes.reflections, { precedents: Boolean(opts.precedents) });
   const hints = opts.sectionHints ?? true;
   const text = `${systemPrompt("<playbook>")}\n${toolDescriptions(registry())}`;
   return {
     id: opts.id, system: opts.system, task: "ts", model: opts.model, prompt_version: opts.prompt_version ?? PROMPT_VERSION,
     prompt_sha256: sha(hints ? text : withoutSectionNumbers(text)),
     tools: B_TOOLS, memory: true, budget: opts.budget ?? BUDGET, registry,
-    config: { pattern: "react+code-plan+verified-retry", retrieval: "fts5-clause", effort: "medium", max_turns: MAX_TURNS, latency_budget_ms: LATENCY_BUDGET_MS, ...(opts.config ?? {}) },
-    review: (ctx) => reviewDeal(ctx, opts.model, hints),
+    config: { pattern: "react+code-plan+verified-retry", retrieval: "fts5-clause", effort: "medium", max_turns: MAX_TURNS, latency_budget_ms: LATENCY_BUDGET_MS, ...(opts.precedents ? { precedents: "check_precedents" } : {}), ...(opts.config ?? {}) },
+    review: (ctx) => reviewDeal(ctx, opts.model, hints, opts.precedents),
   };
 }
 

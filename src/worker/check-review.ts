@@ -165,7 +165,12 @@ function clause(policyDoc: string, section: string): string {
   return `<blockquote class="clause"><span class="src" title="${esc(policyDoc)}">${esc(formatEvidenceSource(policyDoc))} · §${esc(section)}</span>${text === null ? `<span class="bad">section not found</span>` : esc(text)}</blockquote>`;
 }
 
-export function needsPersonCard(item: NeedsPersonItem, opts: { run?: RunIdentity; siblings?: RunIdentity[]; latest?: CheckReviewRow; findings?: { finding_id: string; issue_type: string; evidence_json: string }[]; message?: string; identity?: ReviewerUi } = {}): string {
+/**
+ * `precedents` (reviewer precedents on, src/worker/precedents.ts) adds a choice to the form: record
+ * the resolution as a precedent for one clause the check is read against. Only in the shared view,
+ * and only for a check with clauses; without it the card is unchanged.
+ */
+export function needsPersonCard(item: NeedsPersonItem, opts: { run?: RunIdentity; siblings?: RunIdentity[]; latest?: CheckReviewRow; findings?: { finding_id: string; issue_type: string; evidence_json: string }[]; message?: string; identity?: ReviewerUi; precedents?: boolean } = {}): string {
   const w = bundledWorld();
   const deal = w.deal(item.entity);
   const issuer = deal ? w.issuer(deal.issuer_id) : undefined;
@@ -199,7 +204,8 @@ ${identity?.disabledNote ? `<p class="small muted">${esc(identity.disabledNote)}
 ${identity ? "" : `<label style="flex:1 1 200px"><span class="sr-only">Reviewer</span><input name="reviewer" placeholder="Reviewer (registered principal)" required style="width:100%"></label>
 `}<label><span class="sr-only">Resolution</span><select name="resolution">${CHECK_RESOLUTIONS.map((r) => `<option${latest?.resolution === r ? " selected" : ""}>${r}</option>`).join("")}</select></label>
 <label style="flex:2 1 240px"><span class="sr-only">Note</span><input name="note" placeholder="What you decided, and why (required to resolve)" style="width:100%"></label>
-<button class="btn teal"${identity && !identity.email ? " disabled" : ""}><span>Record resolution</span><i aria-hidden="true">→</i></button>
+${opts.precedents && !identity && item.kind !== "deal" && item.plan_sections.length ? `<label><span class="sr-only">Precedent</span><select name="precedent_section"><option value="">No precedent</option>${item.plan_sections.map((s) => `<option value="${esc(s)}">Resolve and record as a precedent for §${esc(s)}</option>`).join("")}</select></label>
+` : ""}<button class="btn teal"${identity && !identity.email ? " disabled" : ""}><span>Record resolution</span><i aria-hidden="true">→</i></button>
 </form></div></article>`;
 }
 
@@ -252,11 +258,11 @@ export function needsPersonStat(open: number, oob = false): string {
  * `messages` puts a status line on the named cards (the one just submitted), and opens the
  * decided list when one of them is there, so a card that moved is still in view.
  */
-export async function needsPersonSection(db: Db, view: NeedsPersonView, siblings: RunIdentity[], identity?: ReviewerUi, messages: Map<string, string> = new Map()): Promise<string> {
+export async function needsPersonSection(db: Db, view: NeedsPersonView, siblings: RunIdentity[], identity?: ReviewerUi, messages: Map<string, string> = new Map(), precedents = false): Promise<string> {
   if (!view.runs.length) return "";
   const runs = new Map(view.runs.map((r) => [r.run_id, r]));
   const found = await linkedFindings(db, view.items);
-  const card = (x: NeedsPersonItem) => needsPersonCard(x, { run: runs.get(x.run_id), siblings, latest: view.latest.get(itemKey(x)), findings: findingsOf(x, found), identity, message: messages.get(itemKey(x)) });
+  const card = (x: NeedsPersonItem) => needsPersonCard(x, { run: runs.get(x.run_id), siblings, latest: view.latest.get(itemKey(x)), findings: findingsOf(x, found), identity, message: messages.get(itemKey(x)), precedents });
   const open = view.open.map(card).join("");
   const closed = view.closed.map(card).join("");
   const showClosed = !open || view.closed.some((x) => messages.has(itemKey(x)));
@@ -267,20 +273,20 @@ ${view.items.length ? `${open || alert("ok", "Every check the agent handed to a 
 }
 
 /** The card of one item with a status line, for a refused submission; null when the queue does not list that item. */
-export async function needsPersonCardAfter(db: Db, item: { run_id: string; entity: string; check_id: string }, message: string, ownerEmail?: string, identity?: ReviewerUi): Promise<string | null> {
+export async function needsPersonCardAfter(db: Db, item: { run_id: string; entity: string; check_id: string }, message: string, ownerEmail?: string, identity?: ReviewerUi, precedents = false): Promise<string | null> {
   const found = (await needsPersonItems(db, item.run_id)).find((x) => itemKey(x) === itemKey(item));
   if (!found) return null;
   const run = await db.prepare("SELECT run_id, system, split, mode, started_at FROM runs WHERE run_id = ?").bind(item.run_id).first<RunIdentity & { run_id: string }>() ?? undefined;
   const latest = latestByItem(await checkReviews(db, item.run_id, ownerEmail)).get(itemKey(item));
-  return needsPersonCard(found, { run, siblings: await runIdentities(db), latest, findings: findingsOf(found, await linkedFindings(db, [found])), message, identity });
+  return needsPersonCard(found, { run, siblings: await runIdentities(db), latest, findings: findingsOf(found, await linkedFindings(db, [found])), message, identity, precedents });
 }
 
 /**
  * After a recorded resolution: the whole section re-rendered (the card has moved to the decided
  * list) and the stat as an out-of-band swap, so the page is current without a reload.
  */
-export async function needsPersonSectionAfter(db: Db, item: { run_id: string; entity: string; check_id: string }, message: string, ownerEmail?: string, identity?: ReviewerUi): Promise<string> {
+export async function needsPersonSectionAfter(db: Db, item: { run_id: string; entity: string; check_id: string }, message: string, ownerEmail?: string, identity?: ReviewerUi, precedents = false): Promise<string> {
   const view = await needsPersonView(db, ownerEmail);
-  const section = await needsPersonSection(db, view, await runIdentities(db), identity, new Map([[itemKey(item), message]]));
+  const section = await needsPersonSection(db, view, await runIdentities(db), identity, new Map([[itemKey(item), message]]), precedents);
   return `${section}${needsPersonStat(view.open.length, true)}`;
 }

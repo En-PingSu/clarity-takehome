@@ -13,12 +13,15 @@
  * is also checked against the outbound rules the scorer applies, before and after the edit, since
  * the poster's lesson is that human edits can make things worse.
  *
+ *   - check_precedents: reviewer precedents recorded from those resolutions, their revocations, and
+ *     a person's overrides of answers the agent closed on a precedent (only written when precedents are on).
+ *
  * B's recorded findings still get no accept or dismiss from a person; its needs-a-person checks do,
  * through the review queue, and are counted here. Never reads or writes a deployed database: callers
  * pass a local D1 file, an export, or the seed built in memory (scripts/review-loop.ts).
  */
 import type { Db } from "./db.js";
-import { needsPersonChecks, type BLogEntry } from "../prototypes/proto-b/check-labels.js";
+import { needsPersonChecks, precedentAnswers, type BLogEntry } from "../prototypes/proto-b/check-labels.js";
 
 export type DraftTruth = "warranted" | "unwarranted";
 export type EntityTruth = "issue" | "clean";
@@ -81,6 +84,19 @@ export interface ReviewLoopReport {
     /** From B's needs_human event to the final row. */
     time_to_resolve_ms: Spread;
     note: string;
+  };
+  /** Reviewer precedents (check_precedents) and the answers the agent closed on one; all zero while precedents are off. */
+  precedents: {
+    recorded: number;
+    revoked: number;
+    /** Answers the agent closed on a precedent in the reviewable runs (a check whose last disposition names a precedent_id). */
+    backed_answers: number;
+    /** Of those, answers a reviewer later overrode (an override row). */
+    overridden: number;
+    /** overridden over backed_answers. */
+    overridden_share: number | null;
+    /** From the answer to its override. */
+    time_to_override_ms: Spread;
   };
   /** One line: whether human review changed outcomes, as far as these tables can say. */
   verdict: string;
@@ -265,10 +281,22 @@ export async function reviewLoopReport(db: Db, opts: ReviewLoopOptions = {}): Pr
     note: "Whether a resolution was right is not measured: the answer key labels deals, not the checks the agent could not settle. B's recorded findings still get no accept or dismiss from a person.",
   };
 
-  const reviewed = rows.length + human.length + checkRows.length;
+  // Reviewer precedents: an older local file has no check_precedents table (migration 0012).
+  const hasPrecedents = Boolean(await db.prepare("SELECT 1 AS ok FROM sqlite_master WHERE type = 'table' AND name = 'check_precedents'").first());
+  const precRows = hasPrecedents ? (await db.prepare("SELECT kind, run_id, entity, check_id, at FROM check_precedents ORDER BY seq").all<{ kind: string; run_id: string | null; entity: string | null; check_id: string | null; at: string }>()).results : [];
+  const answered = new Map<string, string>();
+  for (const [runId, logs] of await reviewableBLogs(db)) for (const a of precedentAnswers(logs)) answered.set(`${runId}|${a.entity}|${a.check_id}`, a.answered_at);
+  const overrides = precRows.filter((p) => p.kind === "override" && answered.has(`${p.run_id}|${p.entity}|${p.check_id}`));
+  const precedents: ReviewLoopReport["precedents"] = {
+    recorded: precRows.filter((p) => p.kind === "record").length, revoked: precRows.filter((p) => p.kind === "revoke").length,
+    backed_answers: answered.size, overridden: overrides.length, overridden_share: share(overrides.length, answered.size),
+    time_to_override_ms: spread(overrides.map((o) => Date.parse(o.at) - Date.parse(answered.get(`${o.run_id}|${o.entity}|${o.check_id}`)!))),
+  };
+
+  const reviewed = rows.length + human.length + checkRows.length + precRows.length;
   const verdict = reviewed === 0
     ? "No human review is recorded in this database: no approval of a draft, no override of a decision and no resolution of a deal check. Whether human review changes outcomes cannot be measured from it."
-    : `${decided} draft decisions (${changed} changed the outcome) and ${human.length} override rows, resolving to ${overrideFinals.length} final decisions (${changedFinals.length} changed the agent's action).${againstTruth?.known ? ` Against the truth: ${againstTruth.warranted_rejected} warranted drafts rejected, ${againstTruth.unwarranted_sent} unwarranted drafts sent.` : ""}${overrideTruth?.known ? ` Finals: ${overrideTruth.human_right_agent_wrong} corrected the agent, ${overrideTruth.human_wrong_agent_right} made it wrong.` : ""}${checkRows.length ? ` ${checkRows.length} resolution rows on the Deal Monitor agent's needs-a-person checks, resolving to ${checks.finals} finals (${checks.resolved} resolved, ${checks.dismissed} dismissed) of ${checks.items} checks.` : ""}`;
+    : `${decided} draft decisions (${changed} changed the outcome) and ${human.length} override rows, resolving to ${overrideFinals.length} final decisions (${changedFinals.length} changed the agent's action).${againstTruth?.known ? ` Against the truth: ${againstTruth.warranted_rejected} warranted drafts rejected, ${againstTruth.unwarranted_sent} unwarranted drafts sent.` : ""}${overrideTruth?.known ? ` Finals: ${overrideTruth.human_right_agent_wrong} corrected the agent, ${overrideTruth.human_wrong_agent_right} made it wrong.` : ""}${checkRows.length ? ` ${checkRows.length} resolution rows on the Deal Monitor agent's needs-a-person checks, resolving to ${checks.finals} finals (${checks.resolved} resolved, ${checks.dismissed} dismissed) of ${checks.items} checks.` : ""}${precRows.length ? ` ${precedents.recorded} reviewer precedents (${precedents.revoked} revoked); ${precedents.overridden} of ${precedents.backed_answers} answers the agent closed on a precedent were overridden by a reviewer.` : ""}`;
 
   return {
     approvals: {
@@ -285,6 +313,7 @@ export async function reviewLoopReport(db: Db, opts: ReviewLoopOptions = {}): Pr
       time_to_override_ms: spread(overrideFinals.map((f) => Date.parse(f.last.reviewed_at) - Date.parse(f.root.reviewed_at))), against_truth: overrideTruth,
     },
     checks,
+    precedents,
     verdict,
   };
 }

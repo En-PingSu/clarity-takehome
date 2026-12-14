@@ -48,3 +48,14 @@ none recorded.
 | Time from the agent's report to the final | none |
 
 Whether a resolution was right is not measured: the answer key labels deals, not the checks the agent could not settle. B's recorded findings still get no accept or dismiss from a person.
+
+## Reviewer precedents (check_precedents table)
+
+| Measure | Value |
+|---|---|
+| Precedents recorded / revoked | 0 / 0 |
+| Answers the agent closed on a precedent | 0 |
+| Of those, overridden by a reviewer | 0 (n/a) |
+| Time from the answer to the override | none |
+
+Written only while reviewer precedents are on (`PRECEDENTS=on`); off by default.

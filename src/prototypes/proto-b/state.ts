@@ -12,16 +12,18 @@
  *   draft_rejected     a draft refused because a field came from untrusted text
  *   needs_human        the deal needs a person: reasons and checks
  *   coverage           checks dispositioned / required, missing ones, turns used
+ *   precedents         reviewer precedents handed to each check, and expired ones (only when precedents are on)
  */
 import { canonicalJson } from "../../obs/canonical.js";
 import { A } from "../../obs/events.js";
 import type { EntityRecorder } from "../../obs/recorder.js";
 import type { DealPlan } from "./plan.js";
+import type { Precedent } from "./precedents.js";
 
 export const B_KIND = "clarity.b.kind";
 export const B_JSON = "clarity.b.json";
 
-export type BEventKind = "plan" | "memory" | "finding_meta" | "finding_dropped" | "check_disposition" | "draft_rejected" | "needs_human" | "coverage" | "none_check";
+export type BEventKind = "plan" | "memory" | "finding_meta" | "finding_dropped" | "check_disposition" | "draft_rejected" | "needs_human" | "coverage" | "none_check" | "precedents";
 
 export async function bEvent(span: EntityRecorder, kind: BEventKind, payload: unknown, level: "info" | "warn" = "info"): Promise<void> {
   await span.run.emit("log", span.run.recorder.ids.spanId(), span.span_id, span.entity, {
@@ -34,6 +36,8 @@ export interface Disposition {
   outcome: "finding_recorded" | "no_issue" | "needs_human";
   note: string;
   finding_ids: string[];
+  /** The reviewer precedent the disposition rests on (only when precedents are on). */
+  precedent_id?: string;
 }
 
 export interface DealState {
@@ -48,6 +52,8 @@ export interface DealState {
   draftFor: Map<string, string>;
   /** Checks that already had the second look before a no-clause no_issue (none-check.ts); optional so older callers need not set it. */
   noneChecked?: Set<string>;
+  /** Reviewer precedents the plan step handed to each check (only when precedents are on). */
+  precedents?: Map<string, Precedent[]>;
 }
 
 const STATES = new WeakMap<EntityRecorder, DealState>();
