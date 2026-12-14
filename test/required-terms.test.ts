@@ -7,10 +7,16 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type Anthropic from "@anthropic-ai/sdk";
 import { describe, expect, it } from "vitest";
 import { runFlagProblem } from "../scripts/realism/cite-checks.js";
+import { runPrototype } from "../src/harness/harness.js";
+import type { MessagesClient } from "../src/obs/model.js";
+import { MemorySink, Recorder, sequentialIds } from "../src/obs/recorder.js";
+import { PROTO_B } from "../src/prototypes/proto-b/agent.js";
 import { REQUIRED_TERMS, isClauseKind, missingRequiredTerms, requiredTermsCoverage, requiredTermsMessage, requiredTermsText } from "../src/prototypes/proto-b/required-terms.js";
-import { REPO_ROOT } from "../src/world/load-node.js";
+import { REPO_ROOT, loadSplits } from "../src/world/load-node.js";
+import { world } from "./helpers.js";
 
 describe("the checklist", () => {
   it("has a short list per clause kind, with unique ids", () => {
@@ -71,8 +77,25 @@ describe("the runner option", () => {
     expect(runFlagProblem({ cite: true, "required-terms": true, "results-name": "x.json" })).toBe("--required-terms needs --structured");
     expect(runFlagProblem({ cite: true, structured: true, "required-terms": true, "results-name": "rubric/x.json" })).toBeNull();
   });
-  it("is not read by the agent's deal loop, so its synthetic plan checks cannot change", () => {
-    for (const f of ["agent.ts", "core.ts", "plan.ts", "prompt.ts", "tools.ts", "state.ts"]) expect(readFileSync(join(REPO_ROOT, "src/prototypes/proto-b", f), "utf8")).not.toContain("required-terms");
+  it("does not reach the agent's deal loop: its first model request carries no checklist, covers or not_stated", async () => {
+    const requests: Anthropic.MessageCreateParamsNonStreaming[] = [];
+    const client: MessagesClient = {
+      messages: {
+        create: async (p) => {
+          requests.push(JSON.parse(JSON.stringify(p)));
+          return { id: "msg_1", type: "message", role: "assistant", model: p.model, content: [{ type: "text", text: "done" }], stop_reason: "end_turn", stop_sequence: null,
+            usage: { input_tokens: 1000, output_tokens: 100, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 } } as unknown as Anthropic.Message;
+        },
+      },
+    };
+    const deal = `deal:${loadSplits().dev.deals[0]}`;
+    await runPrototype(PROTO_B, { world, recorder: new Recorder({ sinks: [new MemorySink()], ids: sequentialIds("rt") }), entities: [deal], split: "dev", git_sha: "test", client });
+    const first = requests.find((r) => r.messages.length === 1)!;
+    expect(first.tools!.length).toBeGreaterThan(0);
+    const sent = JSON.stringify({ system: first.system, tools: first.tools, messages: first.messages });
+    for (const kind of Object.keys(REQUIRED_TERMS) as (keyof typeof REQUIRED_TERMS)[]) expect(sent).not.toContain(requiredTermsText(kind).split("\n")[0]);
+    expect(sent).not.toContain("not_stated");
+    expect(JSON.stringify(first.tools)).not.toContain('"covers"');
   });
 });
 

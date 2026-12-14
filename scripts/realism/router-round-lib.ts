@@ -188,9 +188,16 @@ export function localMonthlyCap(root = REPO_ROOT): number {
   if (!Number.isFinite(cap) || cap <= 0) throw new Error(`the local ledger's cap (MONTHLY_SPEND_CAP_USD in wrangler.toml [vars]) is not a number above 0, got ${JSON.stringify(m?.[1])}`);
   return cap;
 }
-/** Reserves `usd` in the local D1 spend_ledger (source "script") under the ledger's monthly cap; returns settle, or throws the refusal. */
-export async function reserveSharedLocal(label: string, usd: number, file = localD1File()): Promise<{ reservation: Reservation; settle(actualUsd: number): Promise<void> }> {
-  const cap = localMonthlyCap();
+/**
+ * Reserves `usd` in the local D1 spend_ledger (source "script") of the checkout at `root` under the ledger's
+ * monthly cap, or under `capOverride` (a --monthly-cap-usd, which can only lower it); returns the file and
+ * settle, or throws the refusal.
+ */
+export async function reserveSharedLocal(label: string, usd: number, { root = REPO_ROOT, capOverride }: { root?: string; capOverride?: number } = {}): Promise<{ file: string; reservation: Reservation; settle(actualUsd: number): Promise<void> }> {
+  const file = localD1File(root);
+  const ledgerCap = localMonthlyCap(root);
+  if (capOverride !== undefined && capOverride > ledgerCap) throw new Error(`--monthly-cap-usd ${capOverride} is above the ledger's cap of $${ledgerCap}; an override can only lower it`);
+  const cap = capOverride ?? ledgerCap;
   const db = openNodeDb(file);
   try {
     if (!db.raw.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'spend_ledger'").get()) throw new Error(`${file} has no spend_ledger table; run npm run db:migrate`);
@@ -198,6 +205,7 @@ export async function reserveSharedLocal(label: string, usd: number, file = loca
     if (!r.ok) throw new Error(r.reason === "cap" ? `this month's shared ledger total ($${r.spent_usd.toFixed(4)}) plus $${usd.toFixed(2)} would pass the $${cap} cap` : `spend reservation refused: ${r.detail}`);
     const reservation = r.reservation;
     return {
+      file,
       reservation,
       async settle(actualUsd: number) {
         const again = openNodeDb(file);

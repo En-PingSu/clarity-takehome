@@ -6,8 +6,8 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } fro
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { reserveSharedFile, sharedLedgerMode } from "../scripts/lib/spend-ledger.js";
-import { dbBindingId, localD1File, localD1Name } from "../scripts/realism/router-round-lib.js";
+import { sharedLedgerMode } from "../scripts/lib/spend-ledger.js";
+import { dbBindingId, localD1File, localD1Name, reserveSharedLocal } from "../scripts/realism/router-round-lib.js";
 import { openNodeDb } from "../src/obs/node-db.js";
 import { REPO_ROOT } from "../src/world/load-node.js";
 
@@ -48,7 +48,7 @@ describe("the shared ledger's node:sqlite path", () => {
 
   it("main only: reserves and settles in the DB binding's file", async () => {
     const c = checkout({ db: true });
-    const r = await reserveSharedFile("shared-ledger-test", 2, undefined, c.root);
+    const r = await reserveSharedLocal("shared-ledger-test", 2, { root: c.root });
     expect(r.file).toBe(c.dbFile);
     await r.settle(0.5);
     expect(rows(c.dbFile)).toEqual([{ kind: "reserve", cost_micro: 2_000_000 }, { kind: "settle", cost_micro: -1_500_000 }]);
@@ -57,13 +57,13 @@ describe("the shared ledger's node:sqlite path", () => {
   it("sandbox only: refuses, and writes nothing to SANDBOX_DB's file", async () => {
     const c = checkout({ sandbox: true });
     expect(() => localD1File(c.root)).toThrow(/does not exist/);
-    await expect(reserveSharedFile("shared-ledger-test", 2, undefined, c.root)).rejects.toThrow(/does not exist/);
+    await expect(reserveSharedLocal("shared-ledger-test", 2, { root: c.root })).rejects.toThrow(/does not exist/);
     expect(rows(c.sandboxFile)).toEqual([]);
   });
 
   it("both: reserves in the DB binding's file and leaves SANDBOX_DB's untouched", async () => {
     const c = checkout({ db: true, sandbox: true });
-    const r = await reserveSharedFile("shared-ledger-test", 1, undefined, c.root);
+    const r = await reserveSharedLocal("shared-ledger-test", 1, { root: c.root });
     expect(r.file).toBe(c.dbFile);
     await r.settle(1);
     expect(rows(c.dbFile)).toEqual([{ kind: "reserve", cost_micro: 1_000_000 }, { kind: "settle", cost_micro: 0 }]);
@@ -73,7 +73,7 @@ describe("the shared ledger's node:sqlite path", () => {
   it("refuses a file with no spend ledger", async () => {
     const c = checkout({});
     openNodeDb(c.dbFile).close();
-    await expect(reserveSharedFile("x", 1, undefined, c.root)).rejects.toThrow(/no spend_ledger/);
+    await expect(reserveSharedLocal("x", 1, { root: c.root })).rejects.toThrow(/no spend_ledger/);
   });
 
   it("refuses when SANDBOX_DB has the DB binding's id (one shared file), or DB has a preview id", () => {
@@ -85,19 +85,9 @@ describe("the shared ledger's node:sqlite path", () => {
 
   it("keeps the cap: the ledger's MONTHLY_SPEND_CAP_USD, lowered by --monthly-cap-usd, never raised", async () => {
     const c = checkout({ db: true });
-    await expect(reserveSharedFile("x", 2, "1", c.root)).rejects.toThrow(/would pass the \$1 cap/);
-    await expect(reserveSharedFile("x", 1, "1000", c.root)).rejects.toThrow(/can only lower it/);
-    await expect(reserveSharedFile("x", 1000, undefined, c.root)).rejects.toThrow(/would pass the \$25 cap/);
+    await expect(reserveSharedLocal("x", 2, { root: c.root, capOverride: 1 })).rejects.toThrow(/would pass the \$1 cap/);
+    await expect(reserveSharedLocal("x", 1, { root: c.root, capOverride: 1000 })).rejects.toThrow(/can only lower it/);
+    await expect(reserveSharedLocal("x", 1000, { root: c.root })).rejects.toThrow(/would pass the \$25 cap/);
     expect(rows(c.dbFile)).toEqual([]);
-  });
-
-  it("matches how the installed wrangler and miniflare name a local D1 file", () => {
-    // wrangler: a local D1 binding's id is its preview_database_id, else database_id, else the binding name.
-    expect(readFileSync(join(REPO_ROOT, "node_modules", "wrangler", "wrangler-dist", "cli.js"), "utf8")).toContain("const id = getRemoteId(preview_database_id ?? database_id) ?? binding;");
-    // miniflare: the D1 object namespace's unique key, under which workerd's idFromName(id) names the file.
-    const mf = readFileSync(join(REPO_ROOT, "node_modules", "miniflare", "dist", "src", "index.js"), "utf8");
-    expect(mf).toContain('D1_DATABASE_OBJECT_CLASS_NAME = "D1DatabaseObject"');
-    expect(mf).toContain("const uniqueKey = `miniflare-${D1_DATABASE_OBJECT_CLASS_NAME}`;");
-    expect(readFileSync(join(REPO_ROOT, "node_modules", "miniflare", "dist", "src", "workers", "shared", "object-entry.worker.js"), "utf8")).toContain("id = objectNamespace.idFromName(name)");
   });
 });

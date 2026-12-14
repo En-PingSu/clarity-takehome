@@ -118,7 +118,7 @@ Both saved off draws now have no undecided term. They stay at 31 and 36 complete
   - The branch adds new records under `eval/realism/rubric/` and changes no existing record.
   - `rubric-rescore.ts` reads only `structured-*.json`, so `eval/realism/rubric-rescore.json` and every published number stay as they are.
 - **The agent.** The three recorded b-v4 visible-test runs replay at `3e0ceaf` with 0 differences (`scripts/replay-first-requests.ts`): 30 deals and 335 pre-model tool calls each. That covers the configuration hash, every plan, and every plan-step search with its result bytes.
-  - The deal loop does not read the check, and a test asserts this.
+  - The deal loop does not read the check. A test runs one deal through the agent against a scripted fake API and finds no checklist, `covers` or `not_stated` in its first model request.
   - So the synthetic plan checks are the same with the check on or off.
   - No scorecard or replay page is touched.
 - `npm run check` passes.
@@ -132,6 +132,11 @@ Both saved off draws now have no undecided term. They stay at 31 and 36 complete
    - For the same reason, the builder agent made the runs from its own sandbox, which the pre-registration had placed outside it.
 2. **Commit tags.** The fresh draws after the first carry `3e0ceaf-dirty`. The only uncommitted files were the earlier steps' result files; the code was at `3e0ceaf` throughout.
 3. **Smoke.** The smoke passed its gate. C02 ROFR was found and cited. C03 change of control and C05 assignment (both scope-disputed) were answered as not found, and C14 ROFR correctly as none. The check sent none of them back.
+4. **Tests changed after the run.** Review removed the two tests that read source text.
+   - One searched the deal loop's files for the check's module name. A test of the agent's first model request (section 6) replaces it.
+   - The other searched the installed wrangler and miniflare for how they name a local D1 file.
+   - The agent's independence from the check rests on the replay (0 differences). The D1 file naming rests on the known file-name vectors in `test/router-round.test.ts`.
+   - Review also merged the node:sqlite ledger path into `reserveSharedLocal` in `scripts/realism/router-round-lib.ts`. That function now also takes the `--monthly-cap-usd` override. The paid runs used the earlier copy in `scripts/lib/spend-ledger.ts`, which had the same checks and cap.
 
 Nothing else departed.
 
