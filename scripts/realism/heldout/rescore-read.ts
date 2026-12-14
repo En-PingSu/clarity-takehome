@@ -24,10 +24,11 @@ import { realismDir } from "../lib.js";
 import { kindOf, type Fact } from "./fix-lib.js";
 import { BLINDED, OUT } from "./rescore-blind.js";
 import {
-  FIX_CAP_USD, READERS, READER_SYSTEM, READ_MAX_TOKENS, VERDICT_TOOL, fixtureVerdict, mergeAttempts, paidCallCapped, parseVerdicts, readerMessage, secondStageFits, seededShuffle, verdictsFromContent,
+  FIX_CAP_USD, READERS, READER_SYSTEM, READ_MAX_TOKENS, VERDICT_TOOL, fixtureVerdict, mergeAttempts, paidCallCapped, parseVerdicts, readerMessage, secondStageFits, seededShuffle, verdictsFromContent, chunkItems,
   type BlindQuestion, type Cells, type Fixture, type ReaderId,
 } from "./rescore-lib.js";
 
+const sum = (xs: number[]) => xs.reduce((a, x) => a + x, 0);
 type FactsQ = { qid: string; verdict: string; parties: { label: string; name: string }[]; facts: Fact[] };
 export const FACTS = join(REPO_ROOT, "eval/realism/heldout/fix/facts.json");
 export const FIXTURES = join(OUT, "fixtures.json");
@@ -115,7 +116,14 @@ async function runReader(client: Anthropic, reader: ReaderId, kinds: string, fac
     const items = q.items.filter((i): i is { label: string; summary: string } => i.summary !== null);
     if (!items.length) { appendFileSync(readingsPath(reader), `${JSON.stringify({ qid: q.qid, reader, model: READERS[reader], labels: [], facts: [], cells: {}, unread: [], problems: ["no readable summary"], long_quotes: 0, attempts: 0, stop_reasons: [], usd: 0, ms: 0, at: new Date().toISOString() })}\n`); continue; }
     try {
-      const r = await readOne(client, reader, `read-${reader}`, q.qid, fq, items);
+      // Amendment 1: more than SPLIT_PAIRS pairs are read in two calls; the halves' readings are joined.
+      const parts = [];
+      for (const chunk of chunkItems(items, fq.facts.filter((f) => f.graded).length)) parts.push(await readOne(client, reader, `read-${reader}`, q.qid, fq, chunk));
+      const r = {
+        labels: parts.flatMap((x) => x.labels), factIds: parts[0].factIds, cells: Object.assign({}, ...parts.map((x) => x.cells)) as Cells, unread: parts.flatMap((x) => x.unread),
+        problems: parts.flatMap((x, i) => x.problems.map((m) => (parts.length > 1 ? `call ${i + 1}: ${m}` : m))), longQuotes: sum(parts.map((x) => x.longQuotes)), attempts: sum(parts.map((x) => x.attempts)),
+        stops: parts.flatMap((x) => x.stops), usd: sum(parts.map((x) => x.usd)), ms: sum(parts.map((x) => x.ms)),
+      };
       const line: ReadingLine = { qid: q.qid, reader, model: READERS[reader], labels: r.labels, facts: r.factIds, cells: r.cells, unread: r.unread, problems: r.problems, long_quotes: r.longQuotes, attempts: r.attempts, stop_reasons: r.stops, usd: r.usd, ms: Math.round(r.ms), at: new Date().toISOString() };
       appendFileSync(readingsPath(reader), `${JSON.stringify(line)}\n`);
       console.log(`${reader} ${q.qid}: $${r.usd.toFixed(4)}${r.unread.length ? `, ${r.unread.length} unread` : ""}${r.problems.length ? `, ${r.problems.length} problems` : ""}; total $${roundSpend().toFixed(4)}`);

@@ -263,3 +263,31 @@ The ledger is `$CLARITY_REALISM_DIR/ledger.jsonl`, outside the repo. It is copie
 - **One corrector wrote the facts.** The review gives a second, independent reading on the rows it names, but most of the other assignment and ROFR facts rest on one reading. They are not lawyer labels.
 - **Grading is of a short summary,** asked for in under 40 words. More graded facts make "complete" harder for both arms alike. A complete-answer rate is not comparable across the frozen and corrected keys, but the paired difference is.
 - **The synthetic gate failed on every draw.** No rescore here can make the router an adopt candidate in this round.
+
+## 10. Amendments and fixture results, before blinding
+
+These were made after the corrected facts were frozen and before the blinded file was built. No saved summary, and no arm-level result through the corrected key, had been read.
+
+**Facts wording (commit `1296d7a`).** The sentence built from each fact's elements read badly where a trigger was already a phrase ("When during the Term, …") or a consequence had its own subject. The sentence builder and four source lines were reworded. No fact, verdict, grading or section changed, and key v2's sha256 is unchanged.
+
+**Tool choice (commit `4c71598`).** `claude-opus-5-5` refuses a forced tool choice with a 400 error before inference. The provider did not bill it, and the ledger has no line for it. Both readers now get the same verdict tool with `tool_choice: auto`. A reply that answers in text is read from its last JSON object that has a `verdicts` array. The prompt and the verdict definitions are unchanged.
+
+**Fixtures (section 4.4).** Both readers pass on the 27 fixtures in `eval/realism/heldout-fix/fixtures.json`, and no prompt revision was needed.
+
+| Reader | Right | False positives credited | Contradictions caught | Cost |
+|---|---|---|---|---|
+| A, `claude-opus-5-5` | 26 of 27 | 0 of 6 | 13 of 13 | $0.28 |
+| B, `claude-fable-5-2` | 27 of 27 | 0 of 6 | 13 of 13 | $0.59 |
+
+Reader A's one miss is `ok-c52-rofr`, which the corrector expected complete. Reader A graded both 90-day negotiation caps `partial`. The fixture leaves out "in good faith", which is part of those facts' consequence, so this is a defect in the fixture, not a reader error.
+
+**Amendment 1: long questions are read in two calls.** The fixture calls used about 77 (reader A) and 111 (reader B) output tokens per answer-fact pair. A question with 7 graded facts and 6 answers has 42 pairs. That projects to about 4,700 output tokens for reader B, which is above the pre-registered `max_tokens` of 4,000.
+
+So a question with more than 24 pairs is read in two calls: the first half of its answers (S1–S3), then the rest (S4–S6). Both calls use the same prompt and `max_tokens`. The labels are already random, so the halves carry no arm or draw. Each answer is still read once by each reader. This applies to 17 of the 136 questions, 6 of them change of control.
+
+**Projected spend.** From the fixture calls' token use:
+- reader A on all 136 questions: about $5.0;
+- reader B on the 51 change-of-control questions: about $4.75;
+- the fixtures: $0.87 spent.
+
+That is about $10.6, above the $10 cap. The order stays as registered: reader A reads everything first. The guard may then stop reader B before it finishes change of control. Because the questions are shuffled, B's coverage would be a random subset. Questions B did not read keep reader A's verdict (section 4.5, "one reader only"), and the report gives B's coverage. Reader B's second stage (ROFR and assignment) is projected at about $12.6 and will not run (section 7).

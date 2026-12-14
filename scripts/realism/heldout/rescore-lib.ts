@@ -29,6 +29,11 @@ export const READ_MAX_TOKENS = 4000;
 export const VERDICTS = ["stated", "partial", "absent", "contradicted"] as const;
 export type Verdict = (typeof VERDICTS)[number];
 export const MAX_QUOTE_WORDS = 15;
+/**
+ * Amendment 1 (before blinding): a question with more answer-fact pairs than this is read in two calls,
+ * the first half of its answers and then the rest, with the same prompt, so a reply fits max_tokens.
+ */
+export const SPLIT_PAIRS = 24;
 export const ARMS = ["C0", "R"] as const;
 export const DRAWS = [1, 2, 3] as const;
 
@@ -158,6 +163,13 @@ export function readerMessage(qid: string, parties: { label: string; name: strin
     "Answers:",
     ...items.map((it) => `${it.label}: ${it.summary.replace(/\s+/g, " ")}`),
   ].join("\n");
+}
+
+/** The calls one question's answers are read in (amendment 1): one call, or two halves when the pairs exceed SPLIT_PAIRS. */
+export function chunkItems<T>(items: T[], nFacts: number): T[][] {
+  if (items.length * nFacts <= SPLIT_PAIRS || items.length < 2) return [items];
+  const h = Math.ceil(items.length / 2);
+  return [items.slice(0, h), items.slice(h)];
 }
 
 // ---- parsing a reading -----------------------------------------------------------------------------

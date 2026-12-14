@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { Fact } from "../scripts/realism/heldout/fix-lib.js";
 import {
-  FIX_CAP_USD, READER_SYSTEM, blind, bootstrapDiff, consensus, fixtureVerdict, mergeAttempts, paidCallCapped, parseVerdicts, readable, readerMessage, secondStageFits, seededShuffle, verdictsFromContent,
+  FIX_CAP_USD, READER_SYSTEM, blind, bootstrapDiff, consensus, fixtureVerdict, mergeAttempts, paidCallCapped, parseVerdicts, readable, readerMessage, secondStageFits, seededShuffle, verdictsFromContent, chunkItems,
   type Cell, type Fixture, type SavedRec,
 } from "../scripts/realism/heldout/rescore-lib.js";
 import { pairedBy, rescore } from "../scripts/realism/heldout/rescore-report.js";
@@ -66,6 +66,13 @@ describe("the readers' prompt", () => {
     expect(m).toContain("[f1]\n  actor: the Holder\n  trigger: none beyond the question's own subject\n  consequence: has right f1\n  deadline: within a period the filing redacts, after notice");
     expect(m).toContain("S1: An answer.");
     expect(() => readerMessage("HO-C01-rofr", [], [], [{ label: "S1", summary: "x" }])).toThrow(/no graded fact/);
+  });
+  it("reads a question in two halves only when its answer-fact pairs pass 24 (amendment 1)", () => {
+    const six = ["S1", "S2", "S3", "S4", "S5", "S6"];
+    expect(chunkItems(six, 4)).toEqual([six]);
+    expect(chunkItems(six, 5)).toEqual([["S1", "S2", "S3"], ["S4", "S5", "S6"]]);
+    expect(chunkItems(["S1", "S2", "S3", "S4", "S5"], 7)).toEqual([["S1", "S2", "S3"], ["S4", "S5"]]);
+    expect(chunkItems(["S1"], 40)).toEqual([["S1"]]);
   });
   it("defines the four verdicts and the entailment rule, and says nothing of arms", () => {
     for (const w of ["stated:", "partial:", "absent:", "contradicted:", "Words from the fact appearing somewhere in the answer are not enough", "a period the filing redacts", "the agreement states no period", "at most 15 words"]) expect(READER_SYSTEM).toContain(w);
