@@ -34,13 +34,13 @@ import { apiKeyFromEnvFile } from "../lib/env-file.js";
 import type { Question } from "./build-real-rules.js";
 import { loadKey } from "./heldout/corpus.js";
 import { realismDir } from "./lib.js";
-import { CapReached, Reranker, loadCorpus, rawCitationCount, scoreOutcome, wholePolicyHits } from "./retrieval-round-lib.js";
+import { CapReached, Reranker, corpusName, loadCorpus, rawCitationCount, scoreOutcome, wholePolicyHits } from "./retrieval-round-lib.js";
 import { SCOPES, STAGE2_SCOPES, guard, openRound, paidCall, population, record, refusalRetrying, routeOf, roundSpend, routerCapUsd, type Route, type Scope } from "./router-round-lib.js";
 
 const { flags } = parseArgs();
 const apiKey = apiKeyFromEnvFile(process.env.CLARITY_ENV_FILE);
 if (!apiKey) { console.error("needs CLARITY_ENV_FILE naming a file with ANTHROPIC_API_KEY"); process.exit(2); }
-const corpus = await loadCorpus();
+const corpus = await loadCorpus(corpusName());
 if (corpus.corpus !== "heldout") { console.error("the router round runs on the held-out set only: set CLARITY_REALISM_CORPUS=heldout"); process.exit(2); }
 const { questions: allQ, world, search, halfOf } = corpus;
 // SDK retries off: only the provider's unbilled refusals are retried (refusalRetrying).

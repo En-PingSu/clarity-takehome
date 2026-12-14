@@ -115,7 +115,7 @@ export function record(entry: { step: string; model: string; usage: ApiUsage; ms
 // ---- corpus -------------------------------------------------------------------------
 export const CORPUS_ENV = "CLARITY_REALISM_CORPUS";
 /**
- * Which corpus the citation scripts read: the committed 63 questions ($CLARITY_REALISM_DIR/real-rules/,
+ * Which corpus router-round-cite.ts reads: the committed 63 questions ($CLARITY_REALISM_DIR/real-rules/,
  * halves tune and test; the default) or the held-out set (CLARITY_REALISM_CORPUS=heldout:
  * $CLARITY_REALISM_DIR/heldout/, sha256-checked against eval/realism/heldout/FROZEN.sha256, halves smoke,
  * A and B; heldout/corpus.ts). Anything else is refused.
@@ -125,8 +125,7 @@ export function corpusName(v = process.env[CORPUS_ENV]): "real-rules" | "heldout
   if (v === "heldout") return "heldout";
   throw new Error(`${CORPUS_ENV} must be real-rules or heldout, got ${JSON.stringify(v)}`);
 }
-export async function loadCorpus() {
-  const corpus = corpusName();
+export async function loadCorpus(corpus: "real-rules" | "heldout" = "real-rules") {
   let policies: IssuerPolicy[], questions: Question[], halfOf: (qid: string) => string;
   if (corpus === "heldout") {
     const { loadHeldoutCorpus } = await import("./heldout/corpus.js");

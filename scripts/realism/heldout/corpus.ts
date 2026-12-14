@@ -5,7 +5,7 @@
  * accepted sections, and none for a "none" or disputed row. Only the records' own on-label counts read those
  * sections; grading goes through settled-key-lib.ts against key.json.
  *
- * retrieval-round-lib.ts's loadCorpus reads this when CLARITY_REALISM_CORPUS=heldout.
+ * retrieval-round-lib.ts's loadCorpus reads this when passed "heldout" (router-round-cite.ts, CLARITY_REALISM_CORPUS=heldout).
  */
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";

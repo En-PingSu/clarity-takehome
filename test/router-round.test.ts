@@ -4,11 +4,11 @@
  * the held-out corpus files outside the repo are not needed (the switch is tested on a temporary copy).
  */
 import { createHash } from "node:crypto";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { corpusName } from "../scripts/realism/retrieval-round-lib.js";
+import { corpusName, loadCorpus } from "../scripts/realism/retrieval-round-lib.js";
 import { CapReached, ROUTER, agreementBlocks, coldUsd, dbBindingId, localD1File, localD1Name, guard, holm, population, routeOf, roundSpend, routerCapUsd, signFlipExact, signTest, worstCase } from "../scripts/realism/router-round-lib.js";
 import { frozenExternal, loadHeldoutCorpus, loadKey } from "../scripts/realism/heldout/corpus.js";
 import { gradeRecords, paired, testsOf, type Rec } from "../scripts/realism/router-round-report.js";
@@ -137,11 +137,27 @@ describe("the shared ledger's local file", () => {
 });
 
 describe("the corpus switch", () => {
-  afterEach(() => { delete process.env.CLARITY_REALISM_CORPUS; });
+  const realismDirBefore = process.env.CLARITY_REALISM_DIR;
+  afterEach(() => {
+    delete process.env.CLARITY_REALISM_CORPUS;
+    if (realismDirBefore === undefined) delete process.env.CLARITY_REALISM_DIR; else process.env.CLARITY_REALISM_DIR = realismDirBefore;
+  });
   it("defaults to the committed set and refuses an unknown corpus", () => {
     expect(corpusName(undefined)).toBe("real-rules");
     expect(corpusName("heldout")).toBe("heldout");
     expect(() => corpusName("heldout ")).toThrow();
+  });
+  it("an older caller (loadCorpus with no argument) stays on real-rules even with CLARITY_REALISM_CORPUS=heldout", async () => {
+    const d = mkdtempSync(join(tmpdir(), "router-oldcaller-"));
+    mkdirSync(join(d, "real-rules"));
+    writeFileSync(join(d, "real-rules", "policies.json"), "[]");
+    writeFileSync(join(d, "real-rules", "questions.json"), "[]");
+    process.env.CLARITY_REALISM_DIR = d;
+    process.env.CLARITY_REALISM_CORPUS = "heldout";
+    const c = await loadCorpus();
+    expect(c.corpus).toBe("real-rules");
+    expect(c.halfOf("REAL-C07-assignment")).toBe("test");
+    await expect(loadCorpus("heldout")).rejects.toThrow();
   });
   it("reads the held-out corpus only when every file matches FROZEN.sha256", () => {
     const frozen = frozenExternal();
