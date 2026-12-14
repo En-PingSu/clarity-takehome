@@ -8,6 +8,7 @@
  *   npx tsx scripts/realism/router-round-report.ts --tag main            # writes eval/realism/router-round/summary-main.json
  *   CLARITY_REALISM_DIR=<data> CLARITY_ENV_FILE=<env> npx tsx scripts/realism/router-round-report.ts --tag main --judge
  *   npx tsx scripts/realism/router-round-report.ts --tag smoke           # the smoke check: measures only, no verdict
+ *   npx tsx scripts/realism/router-round-report.ts --tag main --with main-s2   # amendment 1: the whole router, secondary
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -20,7 +21,7 @@ import type { HeldoutRow } from "./heldout/corpus.js";
 import { completeSets, quantile } from "./retrieval-round-lib.js";
 import { gradeProse, type Judge, type JudgeAsk, type RubricRow } from "./rubric-lib.js";
 import { grade, passes, settledLabel, yesReadingLabel, type CiteRecord } from "./settled-key-lib.js";
-import { coldUsd, holm, signFlipExact, signTest } from "./router-round-lib.js";
+import { agreementBlocks, coldUsd, holm, signFlipExact, signTest } from "./router-round-lib.js";
 
 export const OUT_DIR = join(REPO_ROOT, "eval/realism/router-round");
 export const JUDGE_CACHE = join(OUT_DIR, "judge-cache.json");
@@ -37,9 +38,8 @@ export type Rec = CiteRecord & {
 export type Graded = { rec: Rec; grade: string; strict: boolean; clause: boolean; correctNone: boolean; complete: boolean | null; stated: number; of: number; undecided: string[]; offLabel: number; unfaithful: number; yesStrict: boolean | null; coldUsd: number };
 
 export function gradeRecords(recs: Rec[], key: Map<string, HeldoutRow>, rubric: Map<string, RubricRow>, judge?: Judge, asks?: JudgeAsk[]): Graded[] {
-  // A1's agreement block: the largest cached prefix of turn 1 among the question's A1 draws.
-  const block = new Map<string, number>();
-  for (const r of recs) if (r.route === "A1" && r.first_turn) block.set(r.qid, Math.max(block.get(r.qid) ?? 0, r.first_turn.cache_write + r.first_turn.cache_read));
+  // A1's agreement block: the largest turn-1 cache write among the question's A1 draws (agreementBlocks).
+  const block = agreementBlocks(recs);
   return recs.map((r) => {
     const row = key.get(r.qid);
     if (!row) throw new Error(`${r.qid} has no key row`);
@@ -99,10 +99,26 @@ export function testsOf(rows: { d: number }[]) {
 
 export function main() {
   const { flags } = parseArgs();
-  const tag = typeof flags.tag === "string" ? flags.tag : "main";
-  const fileFull = join(OUT_DIR, `cite-${tag}.json`), fileStopped = join(OUT_DIR, `cite-${tag}.stopped.json`);
-  const runFile = existsSync(fileFull) ? fileFull : fileStopped;
-  const run = JSON.parse(readFileSync(runFile, "utf8")) as { questions: string[]; arms: string[]; draws: number; stopped_before: string | null; split: string; scope: string | null; results: Rec[] };
+  const base = typeof flags.tag === "string" ? flags.tag : "main";
+  // --with <tag>: amendment 1's whole-router analysis, stage 1 and stage 2 together; secondary, never an adopt verdict.
+  const extra = typeof flags.with === "string" ? flags.with : null;
+  const tag = extra ? `${base}+${extra}` : base;
+  type Run = { questions: string[]; arms: string[]; draws: number; stopped_before: string | null; split: string; scope: string | null; results: Rec[] };
+  const load = (t: string): { run: Run; file: string } => {
+    const full = join(OUT_DIR, `cite-${t}.json`), stopped = join(OUT_DIR, `cite-${t}.stopped.json`);
+    const file = existsSync(full) ? full : stopped;
+    return { run: JSON.parse(readFileSync(file, "utf8")) as Run, file };
+  };
+  const first = load(base);
+  let run = first.run, runFile = first.file;
+  if (extra) {
+    const second = load(extra);
+    if (second.run.draws !== run.draws || second.run.arms.join() !== run.arms.join()) throw new Error("--with: the two runs differ in arms or draws");
+    if (second.run.questions.some((q) => run.questions.includes(q))) throw new Error("--with: the two runs share a question");
+    if (run.stopped_before !== null) throw new Error("--with: stage 1 did not finish");
+    run = { ...second.run, questions: [...run.questions, ...second.run.questions], scope: `${run.scope}+${second.run.scope}`, results: [...run.results, ...second.run.results] };
+    runFile = `${first.file} + ${second.file}`;
+  }
   const keyRows = (JSON.parse(readFileSync(join(HELDOUT_REPO_DIR, "key.json"), "utf8")) as { questions: HeldoutRow[] }).questions;
   const key = new Map(keyRows.map((r) => [r.qid, r]));
   const rubric = new Map((JSON.parse(readFileSync(join(HELDOUT_REPO_DIR, "rubric.json"), "utf8")) as { questions: RubricRow[] }).questions.map((r) => [r.qid, r]));
@@ -168,7 +184,7 @@ export function main() {
     const all = Object.values(cond).map((c) => c.pass);
     verdict = {
       conditions: cond,
-      verdict: run.split === "smoke" ? "smoke: not measured" : all.every((x) => x === true) ? "adopt candidate" : cond["1_primary"].pass ? `content gain, gate failed (${Object.entries(cond).filter(([, c]) => c.pass !== true).map(([k]) => k).join(", ")})` : "no clear win",
+      verdict: run.split === "smoke" ? "smoke: not measured" : extra ? `secondary (amendment 1, whole router): ${all.every((x) => x === true) ? "would clear all six; a candidate for a confirmatory round at most" : cond["1_primary"].pass ? "content gain, gate failed" : "no clear win"}` : all.every((x) => x === true) ? "adopt candidate" : cond["1_primary"].pass ? `content gain, gate failed (${Object.entries(cond).filter(([, c]) => c.pass !== true).map(([k]) => k).join(", ")})` : "no clear win",
     };
   }
   const disputedRows = disputed.map((q) => ({
@@ -176,7 +192,7 @@ export function main() {
     by_arm: Object.fromEntries(run.arms.map((arm) => [arm, byArm(arm, (g) => g.rec.qid === q).sort((a, b) => a.rec.draw - b.rec.draw).map((g) => ({ draw: g.rec.draw, route: g.rec.route, found: g.rec.found, cited: g.rec.cited.filter((c) => c.faithful).map((c) => c.section), passes_yes_reading: g.yesStrict, summary: g.rec.summary }))])),
   }));
   const out = {
-    schema: "clarity-router-round-summary/v1", tag, run_file: runFile.replace(`${REPO_ROOT}/`, ""), split: run.split, scope: run.scope, stopped_before: run.stopped_before,
+    schema: "clarity-router-round-summary/v1", tag, run_file: runFile.replaceAll(`${REPO_ROOT}/`, ""), split: run.split, scope: run.scope, stopped_before: run.stopped_before,
     kept_questions: sets.kept.length, dropped_questions: sets.dropped, population: { graded_positives: positives.length, none: nones.length, disputed: disputed.length },
     judge: { cached_verdicts_used: Object.keys(cache).length, undecided_pending: pending.length },
     measures: table, tests, adopt_rule: verdict, disputed: disputedRows,

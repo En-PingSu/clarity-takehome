@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { corpusName } from "../scripts/realism/retrieval-round-lib.js";
-import { CapReached, ROUTER, coldUsd, guard, holm, population, routeOf, roundSpend, routerCapUsd, signFlipExact, signTest, worstCase } from "../scripts/realism/router-round-lib.js";
+import { CapReached, ROUTER, agreementBlocks, coldUsd, guard, holm, population, routeOf, roundSpend, routerCapUsd, signFlipExact, signTest, worstCase } from "../scripts/realism/router-round-lib.js";
 import { frozenExternal, loadHeldoutCorpus, loadKey } from "../scripts/realism/heldout/corpus.js";
 import { gradeRecords, paired, testsOf, type Rec } from "../scripts/realism/router-round-report.js";
 import type { RubricRow } from "../scripts/realism/rubric-lib.js";
@@ -77,6 +77,14 @@ describe("population", () => {
     const coc = population(rows, "coc");
     expect(coc.length).toBe(72);
     expect(coc.every((q) => q.endsWith("change_of_control"))).toBe(true);
+  });
+  it("amendment 1's stage 2 is the ROFR and assignment positives, with then without their disputed rows, and never overlaps stage 1", () => {
+    const s2 = population(rows, "s2"), s2p = population(rows, "s2-positives"), coc = population(rows, "coc");
+    expect(s2.length).toBe(90);
+    expect(s2p.length).toBe(85);
+    expect(s2.filter((q) => coc.includes(q))).toEqual([]);
+    expect(new Set([...coc, ...s2p]).size).toBe(72 + 85);
+    expect(s2p.every((q) => rows.find((r) => r.qid === q)!.grade === "positive")).toBe(true);
   });
 });
 
@@ -162,7 +170,16 @@ describe("grading a record", () => {
     expect(rows).toEqual([{ qid: "HO-T01-assignment", a: 0, b: 1, d: -1 }]);
     expect(testsOf(rows)).toMatchObject({ n: 1, sum_d: -1, nonzero: 1, signflip_p: 1 });
   });
-  it("prices an A1 draw cold from the question's largest turn-1 cached prefix", () => {
+  it("takes the agreement block from the draw that wrote it, not the system prompt a draw read", () => {
+    const b = agreementBlocks([
+      { qid: "q", route: "A1", first_turn: { cache_read: 840, cache_write: 9_000 } },
+      { qid: "q", route: "A1", first_turn: { cache_read: 9_840, cache_write: 0 } },
+      { qid: "w", route: "A1", first_turn: { cache_read: 5_000, cache_write: 0 } },
+      { qid: "c", route: "C0", first_turn: { cache_read: 0, cache_write: 900 } },
+    ]);
+    expect(b).toEqual(new Map([["q", 9_000], ["w", 5_000]]));
+  });
+  it("prices an A1 draw cold from the question's agreement block", () => {
     const gs = gradeRecords([
       rec({ route: "A1", arm: "R", usd: 0.05, first_turn: { cache_read: 0, cache_write: 10_000 } }),
       rec({ route: "A1", arm: "R", draw: 2, usd: 0.01, first_turn: { cache_read: 10_000, cache_write: 0 } }),

@@ -209,6 +209,21 @@ export function coldUsd(model: string, usd: number, cacheWrite: number, agreemen
   return usd + (missing * (p.input * 1.25 - p.cache_read)) / 1e6;
 }
 
+/**
+ * Each question's A1 agreement block in tokens: the largest turn-1 cache write among its A1 draws (the draw
+ * that wrote the block; the system prompt is usually read from a cache warmed by earlier calls). Only when
+ * no draw wrote, the largest turn-1 cached prefix (write plus read).
+ */
+export function agreementBlocks(recs: { qid: string; route: string; first_turn: { cache_read: number; cache_write: number } | null }[]): Map<string, number> {
+  const write = new Map<string, number>(), prefix = new Map<string, number>();
+  for (const r of recs) {
+    if (r.route !== "A1" || !r.first_turn) continue;
+    write.set(r.qid, Math.max(write.get(r.qid) ?? 0, r.first_turn.cache_write));
+    prefix.set(r.qid, Math.max(prefix.get(r.qid) ?? 0, r.first_turn.cache_write + r.first_turn.cache_read));
+  }
+  return new Map([...prefix.keys()].map((q) => [q, write.get(q)! > 0 ? write.get(q)! : prefix.get(q)!]));
+}
+
 // ---- statistics ---------------------------------------------------------------------------------
 /**
  * The exact two-sided sign-flip (paired permutation) test on integer per-question differences. Under the
@@ -257,17 +272,22 @@ export function holm(ps: number[]): number[] {
 }
 
 // ---- population (router-round-prereg.md section 4, shrink order section 7) ------------------------
-export type Scope = "full" | "no-disputed" | "coc";
+export type Scope = "full" | "no-disputed" | "coc" | "s2" | "s2-positives";
+/** The stage-1 scopes, in the pre-registered shrink order. */
 export const SCOPES: readonly Scope[] = ["full", "no-disputed", "coc"];
+/** Amendment 1's stage 2, after a "coc" stage 1: the ROFR and assignment positives with, then without, their disputed rows. */
+export const STAGE2_SCOPES: readonly Scope[] = ["s2", "s2-positives"];
 /**
  * The measured questions for a scope, from the held-out key's rows: splits A and B only.
  * full: every graded positive, the change-of-control "none" questions and the disputed rows (162);
- * no-disputed: the same without the disputed rows (156); coc: every change-of-control question (72).
+ * no-disputed: the same without the disputed rows (156); coc: every change-of-control question (72);
+ * s2: the ROFR and assignment positives and disputed rows (90); s2-positives: those positives only (85).
  */
 export function population(rows: { qid: string; half: string; kind: string; grade: string }[], scope: Scope): string[] {
   const measured = rows.filter((r) => r.half === "A" || r.half === "B");
   const keep = (r: (typeof measured)[number]) => {
     if (scope === "coc") return r.kind === "change_of_control";
+    if (scope === "s2" || scope === "s2-positives") return r.kind !== "change_of_control" && (r.grade === "positive" || (scope === "s2" && r.grade === "scope_disputed"));
     if (r.grade === "positive") return true;
     if (r.grade === "none") return r.kind === "change_of_control";
     return scope === "full" && r.grade === "scope_disputed";

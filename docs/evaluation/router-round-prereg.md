@@ -164,3 +164,52 @@ A single kind's route that wins after Holm, while the whole router does not, is 
 - **The labels are two model readers and a model adjudicator** (`heldout-set.md` section 10), not lawyers.
 - **CUAD's commercial contracts are not shareholder agreements.** There is no co-sale question, and ROFR has 18 measured positives, so the co-sale route and most of the ROFR route are untested.
 - **The power is modest.** A null result rules out a gain of +10 points or more for the whole router (82% power) and of +20 points or more on change of control (85%). It does not rule out smaller gains.
+
+## Amendment 1: re-pricing result and a cost-only second stage
+
+Committed after the smoke run and before any run on splits A or B. The smoke run's answers are not measured, and only its costs informed this amendment.
+
+**The pre-registered re-pricing** (`scripts/realism/router-round-price.ts`, `eval/realism/router-round/price.json`):
+
+| | |
+|---|---|
+| Spent | $0.77 on the smoke run |
+| Budget left for the main run | $24 − $0.77 − $1.00 = $22.23 |
+| 162 questions | priced at $23.17 |
+| 156 questions | priced at $22.27, $0.04 over the budget |
+| The 72 change-of-control questions | priced at $10.77, which fits |
+
+**So the pre-registered rule applies as written:**
+- the main run is the 72 change-of-control questions;
+- the primary population is the 51 change-of-control positives;
+- the test and adopt rule are unchanged, with the cost and latency condition judged on change of control.
+
+**The verdict is decided on this stage alone.**
+
+The price is high for ROFR and assignment because the smoke split's means for those kinds are dominated by "none", missed and disputed questions. These take three or four turns and the none check. Those kinds' measured questions are almost all positives, which answer in one or two turns.
+
+**Stage 2, added here: the ROFR and assignment questions,** run only if they fit.
+1. **When it runs.** After stage 1, stage 2 is priced by the same rule: the smoke means × 3 draws × 1.15, against $24 less the spend so far less $1.00. It runs whatever stage 1's results are.
+   - No stage-1 grade, test or summary is computed until stage 2 has been run or ruled out on price.
+   - The runner's per-record console line is not read for this decision.
+2. **Population:**
+   - the 18 ROFR and 67 assignment graded positives, plus the 5 ROFR and assignment disputed rows: 90 questions;
+   - if that does not fit, the 85 positives;
+   - if that does not fit either, stage 2 does not run.
+3. **Run.** The same arms, draws, order and harness as stage 1, in its own run file (`--tag main-s2`).
+4. **Analysis, all secondary:**
+   - the whole router on the 136 graded positives (stage 1's 51 plus stage 2's 85): the exact sign-flip test, the per-kind and agreement-level tests, and the six conditions of section 6 on the 156 measured questions;
+   - it is reported beside the primary, and cannot by itself produce an "adopt candidate";
+   - if it clears all six conditions while the primary does not, it is reported as a candidate for a confirmatory round.
+
+**A measurement fix in the cold cost (no arm changes).**
+- **The problem.** The smoke records show that turn 1 of an A1 call also reads the cached system prompt (840 tokens), warmed by earlier calls. Taking an agreement's block as turn 1's write plus read would re-price that system prompt as a write too.
+- **The fix.** The block is now the largest turn-1 cache write among the question's A1 draws (`agreementBlocks`), falling back to write plus read only if no draw wrote. This lowered the smoke A1 cold mean from $0.0284 to $0.0267 per question.
+
+**Smoke checks passed:**
+- the corpus switch loads 78 held-out agreements, hash-checked;
+- 36 of 36 records answered, with no malformed answers;
+- every A1 first message holds the whole agreement;
+- 18 Haiku reranks, with no errors and 1 BM25 fill;
+- grading ran end to end, with no undecided term;
+- the shared ledger reserved and settled at $0.7714.

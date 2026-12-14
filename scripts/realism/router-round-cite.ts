@@ -35,7 +35,7 @@ import type { Question } from "./build-real-rules.js";
 import { loadKey } from "./heldout/corpus.js";
 import { realismDir } from "./lib.js";
 import { CapReached, Reranker, loadCorpus, rawCitationCount, scoreOutcome, wholePolicyHits } from "./retrieval-round-lib.js";
-import { SCOPES, guard, openRound, paidCall, population, record, refusalRetrying, routeOf, roundSpend, routerCapUsd, type Route, type Scope } from "./router-round-lib.js";
+import { SCOPES, STAGE2_SCOPES, guard, openRound, paidCall, population, record, refusalRetrying, routeOf, roundSpend, routerCapUsd, type Route, type Scope } from "./router-round-lib.js";
 
 const { flags } = parseArgs();
 const apiKey = apiKeyFromEnvFile(process.env.CLARITY_ENV_FILE);
@@ -55,7 +55,7 @@ if (!Number.isInteger(DRAWS) || DRAWS < 1 || DRAWS > 3) { console.error("--draws
 const tag = typeof flags.tag === "string" ? flags.tag : "run";
 const split = typeof flags.split === "string" ? flags.split : "";
 const scope = (typeof flags.scope === "string" ? flags.scope : "full") as Scope;
-if (!SCOPES.includes(scope)) { console.error(`--scope is one of ${SCOPES.join(", ")}`); process.exit(2); }
+if (![...SCOPES, ...STAGE2_SCOPES].includes(scope)) { console.error(`--scope is one of ${[...SCOPES, ...STAGE2_SCOPES].join(", ")}`); process.exit(2); }
 const only = typeof flags.only === "string" ? new Set(flags.only.split(",")) : null;
 let chosen: Set<string>;
 if (split === "smoke") chosen = new Set(allQ.filter((q) => halfOf(q.qid) === "smoke").map((q) => q.qid));
