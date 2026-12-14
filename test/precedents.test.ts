@@ -17,6 +17,7 @@ import { NODE_INDEXES, PROTO_B } from "../src/prototypes/proto-b/agent.js";
 import { buildPlan } from "../src/prototypes/proto-b/plan.js";
 import { matchPrecedents, planPrecedents, policySha256, renderPrecedents, type Precedent } from "../src/prototypes/proto-b/precedents.js";
 import { B_MODEL, makeB } from "../src/prototypes/proto-b/core.js";
+import { signIdentity, randomNonce } from "../src/worker/auth.js";
 import { resolveCheck } from "../src/worker/check-review.js";
 import { handle, type Env } from "../src/worker/index.js";
 import { liveB } from "../src/worker/live-b.js";
@@ -286,6 +287,50 @@ describe("precedents in the review queue (switch on)", () => {
     expect(revoked).toMatch(/revocation recorded \(PRV-/);
     expect(revoked).toContain("Revoked by <code>Sam</code>");
     expect(revoked).not.toContain(`hx-post="/review/precedents/revoke"`);
+  });
+
+  it("refuses a cross-origin revoke with 403 and records nothing", async () => {
+    const db = await seed();
+    await post(db, "/review/check", { run: DEMO_B_RUN_ID, entity: "deal:D-025", check: "rofr_deadline_record", reviewer: "Pat", resolution: "resolved", note: "Per 3.2.", precedent_section: "3.2" });
+    const [p] = (await precedentsView(db)).precedents;
+    const res = await handle(new Request("http://x/review/precedents/revoke", { method: "POST", headers: { origin: "https://evil.example" }, body: new URLSearchParams({ precedent: p.precedent_id, reviewer: "Sam", note: "Policy reading changed." }) }), env(db, true), noFetch);
+    expect(res.status).toBe(403);
+    expect((await db.prepare("SELECT COUNT(*) AS n FROM check_precedents WHERE kind = 'revoke'").first<{ n: number }>())!.n).toBe(0);
+    expect((await precedentsView(db)).precedents.map((x) => x.status)).toEqual(["active"]);
+  });
+
+  it("counts a precedent recorded and revoked through the routes in the review-loop report, and the audit chain verifies", async () => {
+    const db = await seed();
+    await post(db, "/review/check", { run: DEMO_B_RUN_ID, entity: "deal:D-025", check: "rofr_deadline_record", reviewer: "Pat", resolution: "resolved", note: "Per 3.2.", precedent_section: "3.2" });
+    const [p] = (await precedentsView(db)).precedents;
+    expect(await post(db, "/review/precedents/revoke", { precedent: p.precedent_id, reviewer: "Sam", note: "Policy reading changed." })).toMatch(/revocation recorded \(PRV-/);
+    expect((await reviewLoopReport(db)).precedents).toMatchObject({ recorded: 1, revoked: 1 });
+    expect((await verifyAudit(db)).ok).toBe(true);
+  });
+
+  it("is read-only on a signed-in deployment: no precedent choice, a panel without forms, and a forged precedent or a revoke records nothing", async () => {
+    const SECRET = "precedents-test-secret-0123456789";
+    const signedEnv: Env = { ...env(await seed(), true), SIGNIN_URL: "https://signin.example", SIGNIN_SECRET: SECRET };
+    const db = signedEnv.DB as Db;
+    // A precedent recorded earlier from the shared view, so the panel has one to list.
+    await post(db, "/review/check", { run: DEMO_B_RUN_ID, entity: "deal:D-025", check: "rofr_deadline_record", reviewer: "Pat", resolution: "resolved", note: "Per 3.2.", precedent_section: "3.2" });
+    const [p] = (await precedentsView(db)).precedents;
+    const cookie = `clarity_session=${await signIdentity({ typ: "session", email: "ana@example.test", issued: Date.now(), exp: Date.now() + 3_600_000, nonce: randomNonce() }, SECRET)}`;
+    const req = (path: string, fields?: Record<string, string>) => handle(new Request(`http://x${path}`, fields ? { method: "POST", headers: { cookie }, body: new URLSearchParams(fields) } : { headers: { cookie } }), signedEnv, noFetch);
+    const page = await (await req("/review")).text();
+    expect(page).toContain("Signed in as <code>ana@example.test</code>");
+    expect(page).not.toContain("precedent_section");
+    const panel = page.slice(page.indexOf(`id="precedents-section"`));
+    expect(panel).toContain(p.precedent_id);
+    expect(panel.slice(0, panel.indexOf("</section>"))).not.toContain("<form");
+    const count = async (where: string) => (await db.prepare(`SELECT COUNT(*) AS n FROM check_precedents WHERE ${where}`).first<{ n: number }>())!.n;
+    const msg = await (await req("/review/check", { run: DEMO_B_RUN_ID, entity: "deal:D-025", check: "rofr_deadline_record", resolution: "resolved", note: "Mine.", precedent_section: "3.2" })).text();
+    expect(msg).toMatch(/resolved recorded \(CHK-[^)]+\); no precedent recorded: .*only in the shared reviewer view/);
+    expect((await db.prepare("SELECT COUNT(*) AS n FROM check_reviews WHERE owner_email = 'ana@example.test'").first<{ n: number }>())!.n).toBe(1);
+    expect(await count("kind = 'record'")).toBe(1);
+    const revoke = await (await req("/review/precedents/revoke", { precedent: p.precedent_id, note: "Policy reading changed." })).text();
+    expect(revoke).toContain("Not recorded: precedents are recorded and changed only in the shared reviewer view");
+    expect(await count("kind = 'revoke'")).toBe(0);
   });
 
   it("is read-only in a demo visitor's view", () => {
