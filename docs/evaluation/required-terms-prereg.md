@@ -168,3 +168,19 @@ A gain of 3 questions a draw would likely be read as no clear gain.
 - Write-up: `docs/evaluation/required-terms.md`.
 - `rubric-rescore.ts` reads only `structured-*.json`, so `eval/realism/rubric-rescore.json` and every published number stay as they are.
 - Any departure from this page is listed in the report, with its reason.
+
+## 10. Amendment, 2026-12-14: the shared ledger path
+
+Committed before any model call. It changes only how each run reaches the shared spend ledger. The arms, questions, draws, order, grading, measures, decision rule, per-step caps and the US$10 cap are unchanged.
+
+- **The runs go through node:sqlite, not wrangler's local proxy.** The sandbox the builder agent runs in refuses the local port the proxy listens on. So `reserveShared` (`scripts/lib/spend-ledger.ts`) gains an opt-in path, `CLARITY_SHARED_LEDGER=local-file`. It opens the same local D1 file with node:sqlite and calls the same `reserveSpend` and `settleSpend`, under the same cap: the local Worker's `MONTHLY_SPEND_CAP_USD` ($25), which `--monthly-cap-usd` can only lower. This is the ownership ablation's path. Without the variable, nothing changes.
+- **The file is chosen by the DB binding.** `localD1File` computes the file's name from the top-level `DB` binding's `database_id`, the way the installed wrangler and miniflare name it. It does not count files.
+  - It refuses if that file does not exist.
+  - It refuses if another top-level D1 binding (`SANDBOX_DB`) has the same id, since the two would then share one file.
+  - It refuses if the binding has a `preview_database_id`.
+  - `test/shared-ledger-file.test.ts` covers three cases: only the DB file present, only the SANDBOX_DB file present (refused, nothing written to it), and both present (written to the DB file only). It also pins the naming to the installed wrangler and miniflare.
+  - This answers a review finding on the ownership ablation: its count-based locator could pick SANDBOX_DB's file.
+- **This worktree had no local D1 file.** The builder agent created the DB binding's file (`.wrangler/state/v3/d1/miniflare-D1DatabaseObject/9ba2b04b….sqlite`) with node:sqlite. It applied the repo's 11 migrations in order and recorded each in `d1_migrations`, with wrangler's table definition and file names, as `wrangler d1 migrations apply --local` does. Its spend ledger started empty.
+  - So the monthly cap here counts only this round's spend. Spend recorded in other checkouts' local files is not visible to it.
+  - The round's own $10 cap is the binding limit either way.
+- **Commands.** `npm run db:migrate` is replaced by the file creation above. Each paid command also runs with `CLARITY_SHARED_LEDGER=local-file`. The runs are made by the builder agent from the worktree, one at a time, in the registered order.
