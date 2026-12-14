@@ -1,0 +1,417 @@
+{
+ "schema": "clarity-realism-heldout-agreement/v1",
+ "without_address_repair": {
+  "note": "Amendment 1's sensitivity: the same readings checked and settled mechanically without the address repair (what R1 and R2 would settle, and how many rows would go to R3).",
+  "overall": {
+   "questions": 234,
+   "readers_agree": 202,
+   "verdict_kappa": 0.947,
+   "R1": 79,
+   "R2": 133,
+   "to_R3": 22,
+   "reader_a_problems": 219,
+   "reader_b_problems": 19,
+   "reader_a_bad_quotes": 85,
+   "reader_b_bad_quotes": 1
+  },
+  "by_kind": {
+   "rofr": {
+    "questions": 78,
+    "readers_agree": 76,
+    "verdict_kappa": 0.97,
+    "R1": 55,
+    "R2": 19,
+    "to_R3": 4,
+    "reader_a_problems": 45,
+    "reader_b_problems": 6,
+    "reader_a_bad_quotes": 8,
+    "reader_b_bad_quotes": 0
+   },
+   "assignment": {
+    "questions": 78,
+    "readers_agree": 62,
+    "verdict_kappa": 0.651,
+    "R1": 3,
+    "R2": 65,
+    "to_R3": 10,
+    "reader_a_problems": 95,
+    "reader_b_problems": 7,
+    "reader_a_bad_quotes": 43,
+    "reader_b_bad_quotes": 0
+   },
+   "change_of_control": {
+    "questions": 78,
+    "readers_agree": 64,
+    "verdict_kappa": 0.942,
+    "R1": 21,
+    "R2": 49,
+    "to_R3": 8,
+    "reader_a_problems": 79,
+    "reader_b_problems": 6,
+    "reader_a_bad_quotes": 34,
+    "reader_b_bad_quotes": 1
+   }
+  }
+ },
+ "about": "How far the two blind readers agree, per question kind and overall, and how the key was settled. Measures are fixed in docs/evaluation/heldout-prereg.md section 9.",
+ "overall": {
+  "questions": 234,
+  "verdicts_a_by_b": {
+   "none/none": 79,
+   "yes/yes": 146,
+   "ambiguous/ambiguous": 3,
+   "none/ambiguous": 2,
+   "ambiguous/yes": 2,
+   "yes/ambiguous": 2
+  },
+  "verdict_agreement_pct": 97.4,
+  "verdict_kappa": 0.947,
+  "readers_agree": {
+   "n": 213,
+   "pct": 91,
+   "rule": "the committed comparison: same verdict, and each reader's required sections acceptable to the other"
+  },
+  "required_jaccard_both_yes": {
+   "n": 146,
+   "mean": 0.899,
+   "exact_same": 118
+  },
+  "settled_by": {
+   "R1": 79,
+   "R2": 146,
+   "R2_clause_level": 2,
+   "R3": 9
+  },
+  "r3_outcomes": {
+   "positive": 0,
+   "none": 2,
+   "disputed": 7
+  },
+  "final": {
+   "positive": 146,
+   "none": 81,
+   "scope_disputed": 7
+  },
+  "terms": {
+   "reader_a": 553,
+   "reader_b": 646,
+   "a_linked_to_b_pct": 94.3,
+   "b_linked_to_a_pct": 87.5,
+   "rubric_terms": 658,
+   "graded": 490,
+   "optional": 168,
+   "positives_without_graded_term": 0
+  },
+  "against_cuad": {
+   "note": "CUAD's lawyer label for the category (labelled or not) against each reader's verdict and the settled grade; a reference only, since CUAD's categories differ from the reworded questions.",
+   "reader_a_yes": {
+    "labelled": 137,
+    "not_labelled": 16
+   },
+   "reader_a_none": {
+    "labelled": 6,
+    "not_labelled": 75
+   },
+   "reader_b_yes": {
+    "labelled": 138,
+    "not_labelled": 17
+   },
+   "reader_b_none": {
+    "labelled": 5,
+    "not_labelled": 74
+   },
+   "settled_positive": {
+    "labelled": 134,
+    "not_labelled": 12
+   },
+   "settled_none": {
+    "labelled": 6,
+    "not_labelled": 75
+   },
+   "settled_disputed": {
+    "labelled": 3,
+    "not_labelled": 4
+   }
+  },
+  "checks": {
+   "reader_a_problems": 38,
+   "reader_b_problems": 5,
+   "reader_a_bad_quotes": 5,
+   "reader_b_bad_quotes": 0,
+   "reader_a_bad_periods": 2,
+   "reader_b_bad_periods": 2,
+   "duplicates_added": 0,
+   "reader_a_repairs": 174,
+   "reader_b_repairs": 14
+  }
+ },
+ "by_kind": {
+  "rofr": {
+   "questions": 78,
+   "verdicts_a_by_b": {
+    "none/none": 55,
+    "yes/yes": 20,
+    "ambiguous/ambiguous": 2,
+    "ambiguous/yes": 1
+   },
+   "verdict_agreement_pct": 98.7,
+   "verdict_kappa": 0.97,
+   "readers_agree": {
+    "n": 77,
+    "pct": 98.7,
+    "rule": "the committed comparison: same verdict, and each reader's required sections acceptable to the other"
+   },
+   "required_jaccard_both_yes": {
+    "n": 20,
+    "mean": 0.975,
+    "exact_same": 19
+   },
+   "settled_by": {
+    "R1": 55,
+    "R2": 20,
+    "R2_clause_level": 0,
+    "R3": 3
+   },
+   "r3_outcomes": {
+    "positive": 0,
+    "none": 0,
+    "disputed": 3
+   },
+   "final": {
+    "positive": 20,
+    "none": 55,
+    "scope_disputed": 3
+   },
+   "terms": {
+    "reader_a": 85,
+    "reader_b": 108,
+    "a_linked_to_b_pct": 98.7,
+    "b_linked_to_a_pct": 83.8,
+    "rubric_terms": 100,
+    "graded": 78,
+    "optional": 22,
+    "positives_without_graded_term": 0
+   },
+   "against_cuad": {
+    "note": "CUAD's lawyer label for the category (labelled or not) against each reader's verdict and the settled grade; a reference only, since CUAD's categories differ from the reworded questions.",
+    "reader_a_yes": {
+     "labelled": 22,
+     "not_labelled": 1
+    },
+    "reader_a_none": {
+     "labelled": 5,
+     "not_labelled": 50
+    },
+    "reader_b_yes": {
+     "labelled": 22,
+     "not_labelled": 1
+    },
+    "reader_b_none": {
+     "labelled": 5,
+     "not_labelled": 50
+    },
+    "settled_positive": {
+     "labelled": 20,
+     "not_labelled": 0
+    },
+    "settled_none": {
+     "labelled": 5,
+     "not_labelled": 50
+    },
+    "settled_disputed": {
+     "labelled": 2,
+     "not_labelled": 1
+    }
+   },
+   "checks": {
+    "reader_a_problems": 7,
+    "reader_b_problems": 2,
+    "reader_a_bad_quotes": 0,
+    "reader_b_bad_quotes": 0,
+    "reader_a_bad_periods": 2,
+    "reader_b_bad_periods": 1,
+    "duplicates_added": 0,
+    "reader_a_repairs": 37,
+    "reader_b_repairs": 4
+   }
+  },
+  "assignment": {
+   "questions": 78,
+   "verdicts_a_by_b": {
+    "yes/yes": 72,
+    "yes/ambiguous": 2,
+    "none/none": 3,
+    "ambiguous/yes": 1
+   },
+   "verdict_agreement_pct": 96.2,
+   "verdict_kappa": 0.651,
+   "readers_agree": {
+    "n": 67,
+    "pct": 85.9,
+    "rule": "the committed comparison: same verdict, and each reader's required sections acceptable to the other"
+   },
+   "required_jaccard_both_yes": {
+    "n": 72,
+    "mean": 0.905,
+    "exact_same": 59
+   },
+   "settled_by": {
+    "R1": 3,
+    "R2": 72,
+    "R2_clause_level": 1,
+    "R3": 3
+   },
+   "r3_outcomes": {
+    "positive": 0,
+    "none": 0,
+    "disputed": 3
+   },
+   "final": {
+    "positive": 72,
+    "none": 3,
+    "scope_disputed": 3
+   },
+   "terms": {
+    "reader_a": 271,
+    "reader_b": 296,
+    "a_linked_to_b_pct": 93.2,
+    "b_linked_to_a_pct": 87.3,
+    "rubric_terms": 318,
+    "graded": 238,
+    "optional": 80,
+    "positives_without_graded_term": 0
+   },
+   "against_cuad": {
+    "note": "CUAD's lawyer label for the category (labelled or not) against each reader's verdict and the settled grade; a reference only, since CUAD's categories differ from the reworded questions.",
+    "reader_a_yes": {
+     "labelled": 70,
+     "not_labelled": 5
+    },
+    "reader_a_none": {
+     "labelled": 0,
+     "not_labelled": 3
+    },
+    "reader_b_yes": {
+     "labelled": 70,
+     "not_labelled": 5
+    },
+    "reader_b_none": {
+     "labelled": 0,
+     "not_labelled": 3
+    },
+    "settled_positive": {
+     "labelled": 70,
+     "not_labelled": 2
+    },
+    "settled_none": {
+     "labelled": 0,
+     "not_labelled": 3
+    },
+    "settled_disputed": {
+     "labelled": 0,
+     "not_labelled": 3
+    }
+   },
+   "checks": {
+    "reader_a_problems": 16,
+    "reader_b_problems": 2,
+    "reader_a_bad_quotes": 3,
+    "reader_b_bad_quotes": 0,
+    "reader_a_bad_periods": 0,
+    "reader_b_bad_periods": 0,
+    "duplicates_added": 0,
+    "reader_a_repairs": 75,
+    "reader_b_repairs": 5
+   }
+  },
+  "change_of_control": {
+   "questions": 78,
+   "verdicts_a_by_b": {
+    "yes/yes": 54,
+    "none/ambiguous": 2,
+    "ambiguous/ambiguous": 1,
+    "none/none": 21
+   },
+   "verdict_agreement_pct": 97.4,
+   "verdict_kappa": 0.942,
+   "readers_agree": {
+    "n": 69,
+    "pct": 88.5,
+    "rule": "the committed comparison: same verdict, and each reader's required sections acceptable to the other"
+   },
+   "required_jaccard_both_yes": {
+    "n": 54,
+    "mean": 0.864,
+    "exact_same": 40
+   },
+   "settled_by": {
+    "R1": 21,
+    "R2": 54,
+    "R2_clause_level": 1,
+    "R3": 3
+   },
+   "r3_outcomes": {
+    "positive": 0,
+    "none": 2,
+    "disputed": 1
+   },
+   "final": {
+    "positive": 54,
+    "none": 23,
+    "scope_disputed": 1
+   },
+   "terms": {
+    "reader_a": 197,
+    "reader_b": 242,
+    "a_linked_to_b_pct": 93.8,
+    "b_linked_to_a_pct": 89.3,
+    "rubric_terms": 240,
+    "graded": 174,
+    "optional": 66,
+    "positives_without_graded_term": 0
+   },
+   "against_cuad": {
+    "note": "CUAD's lawyer label for the category (labelled or not) against each reader's verdict and the settled grade; a reference only, since CUAD's categories differ from the reworded questions.",
+    "reader_a_yes": {
+     "labelled": 45,
+     "not_labelled": 10
+    },
+    "reader_a_none": {
+     "labelled": 1,
+     "not_labelled": 22
+    },
+    "reader_b_yes": {
+     "labelled": 46,
+     "not_labelled": 11
+    },
+    "reader_b_none": {
+     "labelled": 0,
+     "not_labelled": 21
+    },
+    "settled_positive": {
+     "labelled": 44,
+     "not_labelled": 10
+    },
+    "settled_none": {
+     "labelled": 1,
+     "not_labelled": 22
+    },
+    "settled_disputed": {
+     "labelled": 1,
+     "not_labelled": 0
+    }
+   },
+   "checks": {
+    "reader_a_problems": 15,
+    "reader_b_problems": 1,
+    "reader_a_bad_quotes": 2,
+    "reader_b_bad_quotes": 0,
+    "reader_a_bad_periods": 0,
+    "reader_b_bad_periods": 1,
+    "duplicates_added": 0,
+    "reader_a_repairs": 62,
+    "reader_b_repairs": 5
+   }
+  }
+ }
+}

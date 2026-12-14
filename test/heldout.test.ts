@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { IssuerPolicy } from "../src/world/types.js";
 import { grade, settledLabel, type SettledRow } from "../scripts/realism/settled-key-lib.js";
+import { gradeProse, type RubricRow } from "../scripts/realism/rubric-lib.js";
 import {
   applyAdjudication, checkReading, cohenKappa, duplicateGroups, expandDuplicates, gradeTerm, jaccard, mechanical, readersAgree, repairAddresses,
   type MergedTerm, type RawReading, type Reading,
@@ -217,6 +218,27 @@ describe("the committed held-out set", () => {
     for (const q of qs) {
       expect(q.split).toBe(split.get(q.issuer_id));
       expect(q.question).toBe(HELDOUT_QUESTIONS[q.kind as keyof typeof HELDOUT_QUESTIONS].question);
+    }
+  });
+
+  it("has a key the settled-key grader reads and a rubric the terms grader reads", () => {
+    const key = (JSON.parse(readFileSync(join(dir, "key.json"), "utf8")) as { questions: SettledRow[] }).questions;
+    const rubric = (JSON.parse(readFileSync(join(dir, "rubric.json"), "utf8")) as { questions: RubricRow[] }).questions;
+    expect(key.map((k) => k.qid)).toEqual(qs.map((q) => q.qid));
+    for (const k of key) {
+      if (k.grade === "positive") {
+        expect(k.required.length).toBeGreaterThan(0);
+        for (const s of k.required) expect(k.accepted).toContain(s);
+      } else expect(k.required).toEqual([]);
+      const cites = k.grade === "positive" ? [{ section: k.required[0], faithful: true }] : [];
+      const g = grade({ qid: k.qid, answered: true, found: k.grade === "positive", cited: cites }, settledLabel(k), "strict");
+      expect(g.strict_found || g.outcome === "correct_none" || k.grade === "scope_disputed").toBe(true);
+    }
+    const positives = new Set(key.filter((k) => k.grade === "positive").map((k) => k.qid));
+    expect(new Set(rubric.map((r) => r.qid))).toEqual(positives);
+    for (const r of rubric) {
+      expect(r.terms.some((t) => t.graded)).toBe(true);
+      expect(gradeProse(r, "").complete).toBe(false);
     }
   });
 

@@ -761,6 +761,10 @@ Reproduce:
 - `npx tsx scripts/realism/build-rubric.ts --check`, then `npx tsx scripts/realism/rubric-rescore.ts` (offline, with cached judge verdicts).
 - The rubric was built with `npx tsx scripts/realism/build-rubric.ts --audit <the audit's corrected-labels.json> --second <the second reader's labels.json>`.
 
+## The held-out set (2026-12-14)
+
+A new real-agreement set for the next route comparison, built so that nothing tuned so far has seen it: 234 questions on 78 unused CUAD contracts, two blind model readers, a settled key and a terms rubric in this section's shapes, split by template family. No agent or retriever has been run on it. See `heldout-set.md` (datasheet) and `heldout-prereg.md` (protocol, committed before labelling); files in `eval/realism/heldout/`.
+
 ## Known limitations of the report scripts
 
 These are edge cases in `retrieval-round-report.ts`, `miss-analysis-report.ts` and the shared scoring rule (`scripts/realism/retrieval-round-lib.ts`) that are documented, not fixed. None affects a published number. The saved runs contain none of the ledger or run-file cases: no P2 probe judgement of a question was logged twice, no question's citation calls come from two separate passes (the six smoke-run records fall outside each record's window), and the miss analysis's main run did not stop. The saved records do not keep the raw citations field, so the first case cannot be checked from them; such an answer cites nothing in any case. Fix these before the scripts are reused on new runs.
