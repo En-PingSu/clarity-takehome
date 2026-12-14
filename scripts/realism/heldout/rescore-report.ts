@@ -8,7 +8,7 @@
  * and the seal's sha256 matches the one blinded.json recorded. Copies the seal into
  * eval/realism/heldout-fix/seal.json and writes eval/realism/heldout-fix/summary.json.
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { REPO_ROOT } from "../../../src/world/load-node.js";
 import { parseArgs } from "../../lib/common.js";
@@ -92,8 +92,76 @@ export function pairedBy<T extends { qid: string; arm: string }>(xs: T[], qids: 
 const agreementLevel = (rows: { qid: string; d: number }[]) => [...new Set(rows.map((r) => issuerOf(r.qid)))].map((i) => ({ issuer: i, d: sum(rows.filter((r) => issuerOf(r.qid) === i).map((r) => r.d)) }));
 const full = (rows: { qid: string; a: number; b: number; d: number }[], draws = 3) => ({ ...testsOf(rows), router_complete: sum(rows.map((r) => r.a)), control_complete: sum(rows.map((r) => r.b)), of: rows.length * draws, rate_diff_points: rows.length ? r4((100 * sum(rows.map((r) => r.d))) / (rows.length * draws)) : null });
 
+/**
+ * What needs no reader and no seal (--partial): the frozen figures recomputed, citations on key v2 beside
+ * the frozen key, correct "none", the moved rows, newly eligible rows, agreement counts, cost per measured
+ * positive, and how far the readers got. Written when the rescore cannot finish; it never opens the seal.
+ */
+function partial() {
+  const blindedFile = JSON.parse(readFileSync(BLINDED, "utf8")) as { facts_sha256: string; key_v2_sha256: string; seal_sha256: string; questions: BlindQuestion[] };
+  const keyText = readFileSync(join(REPO_ROOT, "eval/realism/heldout/fix/key-v2.json"), "utf8");
+  if (sha256(keyText) !== blindedFile.key_v2_sha256) throw new Error("key v2 changed after blinding");
+  const runs = RUN_FILES.map((f) => JSON.parse(readFileSync(join(REPO_ROOT, f), "utf8")) as { questions: string[]; results: Rec[] });
+  const recs = runs.flatMap((r) => r.results), runQs = runs.flatMap((r) => r.questions);
+  const frozenKey = new Map(loadKey().map((k) => [k.qid, k]));
+  const rubric = new Map((JSON.parse(readFileSync(join(HELDOUT_REPO_DIR, "rubric.json"), "utf8")) as { questions: RubricRow[] }).questions.map((r) => [r.qid, r]));
+  const cache = (existsSync(JUDGE_CACHE) ? (JSON.parse(readFileSync(JUDGE_CACHE, "utf8")) as { verdicts: Record<string, { field: number | null }> }).verdicts : {});
+  const fg = gradeRecords(recs, frozenKey, rubric, (a) => (a.key in cache ? cache[a.key].field : undefined));
+  const fgx = fg.map((g) => ({ g, qid: g.rec.qid, arm: g.rec.arm }));
+  const frozenPos = (kind?: string) => [...new Set(fg.filter((g) => g.grade === "positive" && (!kind || g.rec.kind === kind)).map((g) => g.rec.qid))].sort();
+  const frozenNone = (kind: string) => [...new Set(fg.filter((g) => g.grade === "none" && g.rec.kind === kind).map((g) => g.rec.qid))].sort();
+  const v2 = new Map((JSON.parse(keyText) as { questions: KeyV2Row[] }).questions.map((k) => [k.qid, k]));
+  const v2pos = (kind?: string) => runQs.filter((q) => v2.get(q)!.grade === "positive" && (!kind || kindOf(q) === kind)).sort();
+  const v2Strict = (r: Rec) => passes(grade(r, settledLabel(v2.get(r.qid)! as HeldoutRow), "strict"), v2.get(r.qid)!.grade === "positive");
+  const faithfulOf = (r: Rec) => r.cited.filter((c) => c.faithful).map((c) => c.section);
+  const cite = recs.map((r) => {
+    const k = v2.get(r.qid)!;
+    return { qid: r.qid, arm: r.arm, strict: k.grade === "positive" && v2Strict(r), allGroups: k.grade === "positive" && v2Strict(r) && citesEveryGroup(faithfulOf(r), k.required_groups), correctNone: k.grade === "none" && passes(grade(r, settledLabel(k as HeldoutRow), "strict"), false), yes: k.grade === "scope_disputed" && passes(grade(r, yesReadingLabel(k as HeldoutRow), "strict"), true) };
+  });
+  const cpc = (qids: string[], pick: (x: (typeof cite)[number]) => boolean) => full(pairedBy(cite, qids, pick));
+  const fpc = (qids: string[], pick: (x: (typeof fgx)[number]) => boolean) => full(pairedBy(fgx, qids, pick));
+  const frozenCoc = fpc(frozenPos("change_of_control"), (x) => Boolean(x.g.complete)), frozenAll = fpc(frozenPos(), (x) => Boolean(x.g.complete));
+  const costOf = (qids: string[]) => {
+    const m = (arm: string, f: (x: Graded) => number) => { const xs = fg.filter((x) => x.rec.arm === arm && qids.includes(x.rec.qid)); return sum(xs.map(f)) / xs.length; };
+    return { questions: qids.length, router_usd_per_answer: r4(m("R", (x) => x.rec.usd)), control_usd_per_answer: r4(m("C0", (x) => x.rec.usd)), measured_ratio: r4(m("R", (x) => x.rec.usd) / m("C0", (x) => x.rec.usd)), router_cold_usd_per_answer: r4(m("R", (x) => x.coldUsd)), cold_ratio: r4(m("R", (x) => x.coldUsd) / m("C0", (x) => x.rec.usd)) };
+  };
+  const kinds = ["change_of_control", "rofr", "assignment"];
+  const byKindCite = kinds.map((k) => ({ kind: k, frozen: fpc(frozenPos(k), (x) => x.g.strict), key_v2: cpc(v2pos(k), (x) => x.strict) }));
+  const movedToNone = runQs.filter((q) => frozenKey.get(q)!.grade !== "none" && v2.get(q)!.grade === "none");
+  const readingsA = loadReadings("A"), readingsB = loadReadings("B");
+  const out = {
+    schema: "clarity-heldout-fix-partial/v1", version: "heldout-fix-v1", post_hoc: true, seal_opened: false,
+    about: "What the rescore could compute without readers or the seal, when the provider's spend limit stopped reader A after 50 of 136 questions. No term-level corrected result is here: that needs every question read and the seal opened.",
+    inputs: { run_files: RUN_FILES, key_v2_sha256: blindedFile.key_v2_sha256, seal_sha256: blindedFile.seal_sha256 },
+    reading_progress: {
+      blinded_questions: blindedFile.questions.length,
+      reader_A: { read: readingsA.length, by_kind: Object.fromEntries(kinds.map((k) => [k, readingsA.filter((l) => kindOf(l.qid) === k).length])), usd: r4(sum(readingsA.map((l) => l.usd))), unread_pairs: sum(readingsA.map((l) => l.unread.length)) },
+      reader_B: { read: readingsB.length },
+    },
+    frozen: { reproduced: frozenCoc.router_complete === 89 && frozenCoc.control_complete === 73 && frozenCoc.of === 153 && frozenAll.router_complete === 208 && frozenAll.control_complete === 190 && frozenAll.of === 408, terms_complete_change_of_control: frozenCoc, terms_complete_whole_router: frozenAll },
+    citations: {
+      strict_change_of_control: { frozen: fpc(frozenPos("change_of_control"), (x) => x.g.strict), key_v2: cpc(v2pos("change_of_control"), (x) => x.strict), key_v2_all_groups: cpc(v2pos("change_of_control"), (x) => x.allGroups) },
+      strict_whole_router: { frozen: fpc(frozenPos(), (x) => x.g.strict), key_v2: cpc(v2pos(), (x) => x.strict), key_v2_all_groups: cpc(v2pos(), (x) => x.allGroups) },
+      strict_by_kind: byKindCite.map((x, i) => ({ ...x, key_v2_holm_p: holm(byKindCite.map((y) => y.key_v2.signflip_p))[i] })),
+      correct_none_change_of_control: { frozen: fpc(frozenNone("change_of_control"), (x) => x.g.correctNone), key_v2: cpc(runQs.filter((q) => kindOf(q) === "change_of_control" && v2.get(q)!.grade === "none"), (x) => x.correctNone) },
+      moved_to_none: movedToNone.map((q) => ({ qid: q, ...cpc([q], (x) => x.correctNone) })),
+      scope_disputed_yes_reading: runQs.filter((q) => v2.get(q)!.grade === "scope_disputed").map((q) => ({ qid: q, ...cpc([q], (x) => x.yes) })),
+    },
+    population: {
+      run_questions: runQs.length, frozen_positives: frozenPos().length, key_v2_positives: v2pos().length, key_v2_change_of_control_positives: v2pos("change_of_control").length,
+      agreements_key_v2_positives: new Set(v2pos().map(issuerOf)).size, agreements_run: new Set(runQs.map(issuerOf)).size,
+      agreements_heldout_measured: new Set([...frozenKey.values()].filter((k) => k.half !== "smoke").map((k) => issuerOf(k.qid))).size,
+      newly_eligible_without_answers: [...v2.values()].filter((k) => k.grade === "positive" && k.half !== "smoke" && !runQs.includes(k.qid)).map((k) => k.qid),
+    },
+    cost_per_measured_positive: { change_of_control_frozen_51: costOf(frozenPos("change_of_control")), change_of_control: costOf(v2pos("change_of_control")), all_positives: costOf(v2pos()), all_run_questions: costOf(runQs), stage1_72_questions: costOf(runs[0].questions) },
+  };
+  writeFileSync(join(OUT, "partial-summary.json"), `${JSON.stringify(out, null, 1)}\n`);
+  console.log(JSON.stringify({ reproduced: out.frozen.reproduced, reading: out.reading_progress, citations_coc: out.citations.strict_change_of_control, cost: out.cost_per_measured_positive, population: out.population }, null, 1));
+}
+
 function main() {
   const { flags } = parseArgs();
+  if (flags.partial) return partial();
   if (!flags.unblind) throw new Error("--unblind: this reads the seal; run it only after the readings and the adjudication are committed");
   const blindedFile = JSON.parse(readFileSync(BLINDED, "utf8")) as { seal_sha256: string; facts_sha256: string; key_v2_sha256: string; questions: BlindQuestion[] };
   const factsText = readFileSync(join(REPO_ROOT, "eval/realism/heldout/fix/facts.json"), "utf8");
@@ -117,7 +185,7 @@ function main() {
   const runQs = runs.flatMap((r) => r.questions);
   const frozenRows = loadKey(), frozenKey = new Map(frozenRows.map((k) => [k.qid, k]));
   const rubric = new Map((JSON.parse(readFileSync(join(HELDOUT_REPO_DIR, "rubric.json"), "utf8")) as { questions: RubricRow[] }).questions.map((r) => [r.qid, r]));
-  const cache = (JSON.parse(readFileSync(JUDGE_CACHE, "utf8")) as { verdicts: Record<string, { field: number | null }> }).verdicts;
+  const cache = (existsSync(JUDGE_CACHE) ? (JSON.parse(readFileSync(JUDGE_CACHE, "utf8")) as { verdicts: Record<string, { field: number | null }> }).verdicts : {});
   const judge: Judge = (a) => (a.key in cache ? cache[a.key].field : undefined);
   const fg = gradeRecords(recs, frozenKey, rubric, judge);
   const frozenPos = (kind?: string) => [...new Set(fg.filter((g) => g.grade === "positive" && (!kind || g.rec.kind === kind)).map((g) => g.rec.qid))];
