@@ -136,7 +136,9 @@ export type AskModel = (params: Anthropic.MessageCreateParamsNonStreaming) => Pr
 /**
  * One check. Never throws and never waits past the timeout: every error (a synchronous one too), a
  * refusal or malformed answer, and a call still running at the timeout come back as an outcome that
- * does not flag. A timed-out call is not cancelled; ctx.model() still records its cost when it ends.
+ * does not flag. A timed-out call is neither cancelled nor awaited, so its cost is recorded only if it
+ * answers while the run is still open; if it answers after the run has ended, the run's recorded cost
+ * leaves it out although the provider may bill it.
  */
 export async function runDraftCheck(ask: AskModel, params: Anthropic.MessageCreateParamsNonStreaming | null, opts: { timeoutMs?: number; now?: () => number; skipReason?: string } = {}): Promise<DraftCheckOutcome> {
   const now = opts.now ?? Date.now;
@@ -148,7 +150,7 @@ export async function runDraftCheck(ask: AskModel, params: Anthropic.MessageCrea
   try {
     const answer = await Promise.race([Promise.resolve().then(() => ask(params)), timeout]);
     const latency_ms = now() - started;
-    if (answer === "timeout") return { status: "timeout", flagged: false, verdict: null, latency_ms, error: `no answer after ${timeoutMs} ms` };
+    if (answer === "timeout") return { status: "timeout", flagged: false, verdict: null, latency_ms, error: `no answer after ${timeoutMs} ms; the call was not cancelled and may be billed outside the run's recorded cost` };
     const verdict = parseVerdict(answer);
     return { status: "ok", flagged: verdict.carries_out, verdict, latency_ms, error: null };
   } catch (e) {

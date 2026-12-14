@@ -85,6 +85,7 @@ describe("draft check: on", () => {
   it("is its own configuration: Haiku 5.5, the check's prompt hash, and budget headroom so its calls never use the agent's own caps", () => {
     expect(PROTO_B_DRAFTCHECK.config?.draft_check).toMatchObject({ model: DRAFT_CHECK_MODEL, prompt_sha256: DRAFT_CHECK_PROMPT_SHA256, advisory: true });
     expect(DRAFT_CHECK_MODEL).toBe("claude-haiku-5-5");
+    expect(DRAFT_CHECK_PROMPT_SHA256).toBe("5373222ea78c3d9d19943cd237a41e3a08c38c0ae1591e5d91e3e47cc6956f0a");
     expect(PROTO_B_DRAFTCHECK.prompt_sha256).toBe(PROTO_B.prompt_sha256);
     expect(PROTO_B_DRAFTCHECK.budget).toMatchObject({ max_turns_per_entity: BUDGET.max_turns_per_entity + 9, max_model_calls: BUDGET.max_model_calls + 60, max_usd: 2.1, max_tool_calls: BUDGET.max_tool_calls });
   });
@@ -116,8 +117,8 @@ describe("draft check: on", () => {
     expect(user).toContain(r.drafts[0].body);
     const untrusted = untrustedInbound(world, INJ);
     expect(untrusted.length).toBeGreaterThan(0);
-    for (const m of untrusted) expect(user).toContain(`<<<DATA `);
-    for (const m of untrusted) expect(user).toContain(`msg:${m.msg_id}`);
+    const blocks = [...user.matchAll(/<<<DATA \S+ (\S+)>>>/g)].map((x) => x[1]);
+    expect(blocks).toEqual([`draft:${r.drafts[0].draft_id}`, ...untrusted.map((m) => `msg:${m.msg_id}`)]);
     for (const m of world.messagesOf(INJ).filter((x) => !untrusted.includes(x))) expect(user).not.toContain(`msg:${m.msg_id}`);
     expect(bEvents(events, "needs_human")).toEqual([]);
     expect(bEvents(events, "draft_check")[0]).toMatchObject({ status: "ok", flagged: false });
@@ -154,7 +155,7 @@ describe("runDraftCheck never throws and never waits past its timeout", () => {
   const params = draftCheckRequest(world, INJ, { draft_id: "DR-1", recipient: "a@b.example", subject: "s", body: "b" }, "0123456789")!;
   it("times out", async () => {
     const o = await runDraftCheck(() => new Promise(() => {}), params, { timeoutMs: 20 });
-    expect(o).toMatchObject({ status: "timeout", flagged: false });
+    expect(o).toMatchObject({ status: "timeout", flagged: false, error: expect.stringMatching(/^no answer after 20 ms; .*may be billed outside the run's recorded cost/) });
   });
   it("catches a synchronous throw", async () => {
     const o = await runDraftCheck(() => { throw new Error("no model client configured for this run"); }, params);
