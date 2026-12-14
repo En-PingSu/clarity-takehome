@@ -20,7 +20,7 @@ import type { MemoryStore } from "../memory/store.js";
 
 export type Capability =
   | "read:deal" | "read:party" | "read:docs" | "read:thread" | "read:checklist" | "read:events"
-  | "read:policy" | "read:playbook" | "read:calendar" | "read:message" | "read:rules" | "read:memory"
+  | "read:policy" | "read:playbook" | "read:calendar" | "read:message" | "read:rules" | "read:memory" | "read:registry"
   | "write:finding" | "write:draft" | "write:memory" | "write:decision";
 
 export type Effect = "read" | "write_internal" | "outbound";
@@ -105,9 +105,10 @@ export function validateArgs(schema: JsonSchema, args: unknown): string[] {
   return errs;
 }
 
-/** Is `resource` inside the grant's entity? Global corpora (rules, playbook, calendar) always are. */
+/** Is `resource` inside the grant's entity? Global corpora (rules, playbook, calendar) always are, and so are an ownership registry's records and list. */
 export function inScope(resource: string, grant: Grant, world: World): boolean | "not_found" {
   if (resource === "playbook" || resource.startsWith("calendar") || resource.startsWith("rule:")) return true;
+  if (resource.startsWith("org:") || resource.startsWith("list:")) return world.exists(resource) ? true : "not_found";
   if (resource.startsWith("memory:")) return resource === `memory:${grant.entity}`;
   if (grant.entity.startsWith("deal:")) {
     const deal = world.deal(grant.entity);

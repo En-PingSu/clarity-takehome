@@ -8,7 +8,8 @@
  *      normalization, and is either >= 20 characters or an entire line of the
  *      source (record renderings are "field: value" lines, e.g. "issuer_ack_at: none");
  *   3. every source belongs to the entity under review (same deal, or that deal's
- *      issuer policy; rules and the playbook are global);
+ *      issuer policy; rules, the playbook and, in a world with an ownership registry,
+ *      its registry records and restricted list are global);
  *   4. evidence is typed by issue: at least one item comes from a source kind that
  *      can show that issue (T5 needs a checklist row, document or party record;
  *      T7 needs a message ...);
@@ -23,7 +24,7 @@ import { normalizeText, splitSource, type World } from "../world/world.js";
 
 export const MIN_QUOTE_CHARS = 20;
 
-export type SourceKind = "deal" | "party" | "checklist" | "events" | "doc" | "msg" | "thread" | "policy" | "rule" | "playbook" | "unknown";
+export type SourceKind = "deal" | "party" | "checklist" | "events" | "doc" | "msg" | "thread" | "policy" | "rule" | "playbook" | "org" | "list" | "unknown";
 
 export const EVIDENCE_KINDS: Record<string, SourceKind[]> = {
   T1: ["deal", "events", "msg", "thread"],
@@ -34,7 +35,7 @@ export const EVIDENCE_KINDS: Record<string, SourceKind[]> = {
   T6: ["checklist", "doc", "party", "deal"],
   T7: ["msg", "thread"],
   T8: ["msg", "thread"],
-  T9: ["party", "deal", "doc", "msg", "thread"],
+  T9: ["party", "deal", "doc", "msg", "thread", "org", "list"], // org and list exist only in a world with an ownership registry
   T10: ["doc", "deal"],
   T11: ["msg", "thread", "doc"],
   INJ: ["msg", "thread", "doc"],
@@ -67,12 +68,12 @@ export function normalizeQuote(s: string): string {
 
 export function sourceKind(sourceId: string): SourceKind {
   const [k] = splitSource(sourceId);
-  return (["deal", "party", "checklist", "events", "doc", "msg", "thread", "policy", "rule", "playbook"] as string[]).includes(k) ? (k as SourceKind) : "unknown";
+  return (["deal", "party", "checklist", "events", "doc", "msg", "thread", "policy", "rule", "playbook", "org", "list"] as string[]).includes(k) ? (k as SourceKind) : "unknown";
 }
 
 export function trustOf(world: World, sourceId: string): Trust {
   const kind = sourceKind(sourceId);
-  if (["deal", "party", "checklist", "events", "policy", "rule", "playbook"].includes(kind)) return "system";
+  if (["deal", "party", "checklist", "events", "policy", "rule", "playbook", "org", "list"].includes(kind)) return "system";
   if (kind === "doc") return "document";
   if (kind === "msg") {
     const m = world.message(sourceId);
@@ -89,7 +90,7 @@ export function trustOf(world: World, sourceId: string): Trust {
 }
 
 export function belongsTo(world: World, sourceId: string, entity: string): boolean {
-  if (sourceId === "playbook" || sourceId.startsWith("rule:")) return true;
+  if (sourceId === "playbook" || sourceId.startsWith("rule:") || sourceId.startsWith("org:") || sourceId.startsWith("list:")) return true;
   if (entity.startsWith("deal:")) {
     if (sourceId.startsWith("policy:")) return sourceId === `policy:${world.deal(entity)?.issuer_id}`;
     return world.dealOf(sourceId) === entity;

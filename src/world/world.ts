@@ -7,9 +7,10 @@
  *   deal:D-017  party:P-012  checklist:D-017  events:D-017  thread:TH-D-017
  *   doc:DOC-0042  msg:M-0311  msg:CM-042  policy:ISS-04  rule:FINRA-2210
  *   playbook
+ *   org:ORG-012  list:RESTRICTED#RP-03   (only in a world with an ownership registry)
  */
 import type {
-  ChecklistItem, Deal, DealEvent, Document, Issuer, IssuerPolicy, Message, Party, RuleDoc, Staff, WorldData, WorldManifest,
+  ChecklistItem, Deal, DealEvent, Document, Issuer, IssuerPolicy, Message, Party, RegistryOrg, RestrictedEntry, RuleDoc, Staff, WorldData, WorldManifest,
 } from "./types.js";
 
 export type WorldFragment = Partial<Omit<WorldData, "manifest" | "playbook">>;
@@ -51,6 +52,8 @@ export class World {
   private readonly issuersById = new Map<string, Issuer>();
   private readonly policiesById = new Map<string, IssuerPolicy>();
   private readonly rulesById = new Map<string, RuleDoc>();
+  private readonly orgsById = new Map<string, RegistryOrg>();
+  private readonly restrictedById = new Map<string, RestrictedEntry>();
 
   constructor(readonly data: WorldData) {
     this.manifest = data.manifest;
@@ -61,6 +64,8 @@ export class World {
     for (const i of data.issuers) this.issuersById.set(i.issuer_id, i);
     for (const p of data.policies) this.policiesById.set(p.doc_id, p);
     for (const r of data.rules) this.rulesById.set(r.doc_id, r);
+    for (const o of data.registry?.orgs ?? []) this.orgsById.set(o.org_id, o);
+    for (const e of data.registry?.restricted ?? []) this.restrictedById.set(e.rp_id, e);
   }
 
   // ---- lookups --------------------------------------------------------------
@@ -122,6 +127,8 @@ export class World {
       case "policy": { const p = this.policy(`policy:${id}`); return p ? renderPolicy(p) : null; }
       case "rule": { const r = this.rulesById.get(`rule:${id}`); return r ? renderRule(r) : null; }
       case "playbook": return this.data.playbook;
+      case "org": { const o = this.orgsById.get(id); return o ? renderOrg(o) : null; }
+      case "list": { const e = id.startsWith(RESTRICTED_PREFIX) ? this.restrictedById.get(id.slice(RESTRICTED_PREFIX.length)) : undefined; return e ? renderRestricted(e) : null; }
       default: return null;
     }
   }
@@ -218,6 +225,18 @@ export function renderPolicy(p: IssuerPolicy): string {
 
 export function renderRule(r: RuleDoc): string {
   return [`${r.title} (${r.doc_id})`, `Source: ${r.source}`, r.note, ...r.sections.map((s) => `${s.section} ${s.heading}\n${s.text}`)].join("\n\n");
+}
+
+const RESTRICTED_PREFIX = "RESTRICTED#";
+
+/** A registry record as agents read it (graph round 3's rendering, scripts/graph3/fixture.ts renderOrg). */
+export function renderOrg(o: RegistryOrg): string {
+  return [`org_id: ${o.org_id}`, `name: ${o.name}`, `entity_type: ${o.entity_type}`, `jurisdiction: ${o.jurisdiction}`, "ownership:", ...(o.lines.length ? o.lines : ["no ownership statements on file"])].join("\n");
+}
+
+/** A restricted-list entry as one line (graph round 3's rendering, scripts/graph3/fixture.ts renderListEntry). */
+export function renderRestricted(e: RestrictedEntry): string {
+  return `restricted_party: ${e.rp_id} | name: ${e.name} | listed: ${e.listed} | removed: ${e.removed ?? "none"}`;
 }
 
 export function splitSource(sourceId: string): [string, string] {

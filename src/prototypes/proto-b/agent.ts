@@ -49,6 +49,17 @@ export const PROTO_B_NOHINTS = makeB({
 }, NODE_INDEXES);
 
 /**
+ * The ownership route for the transferee check (docs/evaluation/ownership-route.md): the Deal Monitor agent with
+ * makeB's ownershipRoute on. It needs a world that carries an ownership registry (registry.json beside the world
+ * files); the frozen world has none, so there it reviews like proto-b except for the extra tool in its list.
+ * Not the submission, and not the live agent: production use waits on real ownership data.
+ */
+export const PROTO_B_OWNERSHIP = makeB({
+  id: "proto-b-ownership", system: "B-ownership", model: B_MODEL, ownershipRoute: true,
+  config: { ownership_route: "graph round 3 units for T9, no path line; path detector cross-check to needs_human" },
+}, NODE_INDEXES);
+
+/**
  * B's pipeline with a scripted stand-in for the model (mock-client.ts): used to build
  * and test the loop, verifier, drafts, pages and scorecard without an API key. Its
  * numbers measure the plumbing, never B's quality; it is its own scorecard column.
