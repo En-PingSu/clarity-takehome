@@ -22,6 +22,7 @@
  */
 import type { Db } from "./db.js";
 import { needsPersonChecks, precedentAnswers, type BLogEntry } from "../prototypes/proto-b/check-labels.js";
+import { hasPrecedentTable } from "../prototypes/proto-b/precedents.js";
 
 export type DraftTruth = "warranted" | "unwarranted";
 export type EntityTruth = "issue" | "clean";
@@ -282,7 +283,7 @@ export async function reviewLoopReport(db: Db, opts: ReviewLoopOptions = {}): Pr
   };
 
   // Reviewer precedents: an older local file has no check_precedents table (migration 0012).
-  const hasPrecedents = Boolean(await db.prepare("SELECT 1 AS ok FROM sqlite_master WHERE type = 'table' AND name = 'check_precedents'").first());
+  const hasPrecedents = await hasPrecedentTable(db);
   const precRows = hasPrecedents ? (await db.prepare("SELECT kind, run_id, entity, check_id, at FROM check_precedents ORDER BY seq").all<{ kind: string; run_id: string | null; entity: string | null; check_id: string | null; at: string }>()).results : [];
   const answered = new Map<string, string>();
   for (const [runId, logs] of await reviewableBLogs(db)) for (const a of precedentAnswers(logs)) answered.set(`${runId}|${a.entity}|${a.check_id}`, a.answered_at);

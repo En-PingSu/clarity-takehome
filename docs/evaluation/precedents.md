@@ -19,6 +19,8 @@ The pre-registration is `precedents-prereg.md` (commit `0b8df44`, before any pai
 - the Worker's `PRECEDENTS` var set to `"on"`;
 - or an agent built with a precedent store (`makeB`'s `precedents`).
 
+**Where precedents can be written.** For now, precedents are recorded, revoked and overridden only from the shared (unsigned) reviewer view. On a signed-in deployment (the demo and the preview), every write is a visitor's, so the switch is read-only there: the panel shows, but no precedent can be written. Who may write precedents on a signed-in deployment is an access-policy choice. It is left for when the switch is turned on there.
+
 **Recording.**
 
 - In the review queue, a reviewer can resolve a needs-a-person check and pick "Resolve and record as a precedent for §S". The choices are the clauses the check is read against.
@@ -58,6 +60,7 @@ The pre-registration is `precedents-prereg.md` (commit `0b8df44`, before any pai
   - precedents recorded and revoked;
   - answers closed on a precedent;
   - how many of those a reviewer overrode, and how long after.
+- The reviewer-override count is the precedents' error signal: an override means a reviewer judged an answer the agent closed on a precedent to be wrong. In this round it was 0, because the fixture had no overrides.
 
 ## With the switch off, nothing changed
 
@@ -156,7 +159,7 @@ On the controls, the on arm gave T9 every time, citing the exception each ruling
 
 1. **Effectively two deals.** Every removed escalation is on the two §6.2 competitor deals. On the §6.3 SPV deals, the agent did not need the precedent. Three draws of two deals is not a rate.
 2. **The rulings name their exceptions.** Each control is the case its ruling says is still barred. So the controls test whether the agent follows a precedent's stated exception. They do not test whether it notices a fact the reviewer never addressed. A precedent with no stated limit, given a deal whose facts differ in a way it does not mention, is the harder case. It is not measured here.
-3. **One author.** The author wrote the fixture, the rulings and the expected answers, knowing the policies. Real precedents would be written by reviewers, in their own words, and some would be wrong. The override count in the review-loop report is the signal for that. It is zero here, because no reviewer used the queue.
+3. **One author.** The author wrote the fixture, the rulings and the expected answers, knowing the policies. Real precedents would be written by reviewers, in their own words, and some would be wrong. The reviewer-override count in the review-loop report is the precedents' error signal for that. It is 0 in this round, because the fixture had no overrides.
 4. **The source escalations are scripted.** The two source checks were escalated by the scripted stand-in, not by the agent. The question here is what happens after a reviewer has resolved one.
 5. **Expiry is coarse.** The hash covers the issuer's whole policy text. Any amendment expires every precedent of that issuer, even one on an untouched clause. That is safe but loses precedents. Per-clause hashes would keep them, at the cost of missing a definition changed in another section.
 6. **Not run on the demo.** The live demo was not touched. With the var unset, a deployment behaves as before.
