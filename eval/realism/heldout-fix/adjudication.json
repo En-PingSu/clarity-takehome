@@ -1,0 +1,410 @@
+{
+ "schema": "clarity-heldout-fix-adjudication/v1",
+ "rule": "Decided blind (labels only; no arm or draw; seal unopened) by the corrector, under the readers' rule. 'Stated' when the answer asserts the fact's actor, its trigger (at least its change-of-control events, the question's subject) and the operative effect of its consequence, with any deadline's number, unit, direction and start. Procedure (written form, an officer's signature, how an effective date is set, 'immediately' where the ending is automatic) does not defeat 'stated'. Not stated when a condition, a limit on the right or the actor is missing.",
+ "decisions": {
+  "D001": {
+   "stated": true,
+   "why": "States that an unconsented transaction is void and ends the Agreement; an automatic ending carries 'immediately'."
+  },
+  "D002": {
+   "stated": true,
+   "why": "Says the same transactions need no consent from the other party; the only consent the Agreement could require on them is consent to assign it."
+  },
+  "D003": {
+   "stated": true,
+   "why": "States that an unconsented transaction is void and ends the Agreement; an automatic ending carries 'immediately'."
+  },
+  "D004": {
+   "stated": true,
+   "why": "States the other party's right to terminate summarily on a stock transfer that changes effective control; the 'any other manner' catch-all widens the trigger without changing the right."
+  },
+  "D005": {
+   "stated": true,
+   "why": "States that assignment to a merger or asset-sale successor needs no consent, as an exception to a consent rule that binds both parties."
+  },
+  "D006": {
+   "stated": true,
+   "why": "States Owner's right to terminate on an Operator Change of Control; how the notice sets the effective date is procedure."
+  },
+  "D007": {
+   "stated": true,
+   "why": "States that Licensor may assign without consent on its own merger or change in control, the core of the trigger."
+  },
+  "D008": {
+   "stated": true,
+   "why": "States that the Company may assign to the buyer on the same asset sale and that no consent is required."
+  },
+  "D009": {
+   "stated": true,
+   "why": "'Only' on mergers or asset sales states both the permitted transfer to a Third Party and 'otherwise may not'."
+  },
+  "D010": {
+   "stated": true,
+   "why": "States that the assignee must assume the obligations in writing; written assumption makes it directly obligated, and any 'void' consequence the fact names is also given where the fact has one."
+  },
+  "D011": {
+   "stated": true,
+   "why": "States Party B's duty to notify Party A on its merger or division, the change-of-control core of the listed events."
+  },
+  "D012": {
+   "stated": true,
+   "why": "States that the assignee must assume the obligations in writing; written assumption makes it directly obligated, and any 'void' consequence the fact names is also given where the fact has one."
+  },
+  "D013": {
+   "stated": false,
+   "why": "The three conditions that make consent mandatory are part of the trigger; the answer only says 'if conditions are met'."
+  },
+  "D014": {
+   "stated": true,
+   "why": "States that prior written consent by Licensor saves the Agreement; the officer's signature is a formality."
+  },
+  "D015": {
+   "stated": true,
+   "why": "States that the Agreement ends on Licensee's acquisition by a third party within 30 days, the fact's outer limit."
+  },
+  "D016": {
+   "stated": true,
+   "why": "States Party B's duty to notify Party A on its merger or division, the change-of-control core of the listed events."
+  },
+  "D017": {
+   "stated": true,
+   "why": "States that the assignee must assume the obligations in writing; written assumption makes it directly obligated, and any 'void' consequence the fact names is also given where the fact has one."
+  },
+  "D018": {
+   "stated": true,
+   "why": "States that the assignee must assume the obligations in writing; written assumption makes it directly obligated, and any 'void' consequence the fact names is also given where the fact has one."
+  },
+  "D019": {
+   "stated": true,
+   "why": "States that the Agreement ends on Licensee's acquisition by a third party within 30 days, the fact's outer limit."
+  },
+  "D020": {
+   "stated": true,
+   "why": "States that the Other Agreements must be assigned with the Agreement as a condition of the same assignment."
+  },
+  "D021": {
+   "stated": true,
+   "why": "States theglobe's termination right on a Boxlot Ownership Change Event with a listed company, with the event's elements."
+  },
+  "D022": {
+   "stated": true,
+   "why": "States that the assignee must assume the obligations in writing; written assumption makes it directly obligated, and any 'void' consequence the fact names is also given where the fact has one."
+  },
+  "D023": {
+   "stated": true,
+   "why": "States each party's right to terminate (immediately) on the other's Change of Control involving its competitor; the acquiring-a-competitor branch is not the party's own change of control."
+  },
+  "D024": {
+   "stated": true,
+   "why": "States that the successor must re-apply on Party B's merger or division; re-applying to Party A for business opening is what 're-apply' means in context."
+  },
+  "D025": {
+   "stated": true,
+   "why": "States that Distributor gets Monthly Compensation (the defined lost-profit payment) when Vendor terminates for its change of control."
+  },
+  "D026": {
+   "stated": true,
+   "why": "States each party's right to terminate (immediately) on the other's Change of Control involving its competitor; the acquiring-a-competitor branch is not the party's own change of control."
+  },
+  "D027": {
+   "stated": true,
+   "why": "States that the Company may assign to the buyer on the same asset sale and that no consent is required."
+  },
+  "D028": {
+   "stated": true,
+   "why": "States the Agent's duty to notify the Company promptly of the material change; written form is procedure."
+  },
+  "D029": {
+   "stated": true,
+   "why": "States Party B's duty to notify Party A on its merger or division, the change-of-control core of the listed events."
+  },
+  "D030": {
+   "stated": true,
+   "why": "States the Consultant's CDN$750,000 payment on terminating for a Change of Control."
+  },
+  "D031": {
+   "stated": true,
+   "why": "States that an unconsented transaction is void and ends the Agreement; an automatic ending carries 'immediately'."
+  },
+  "D032": {
+   "stated": true,
+   "why": "States theglobe's termination right on a Boxlot Ownership Change Event with a listed company, with the event's elements."
+  },
+  "D033": {
+   "stated": true,
+   "why": "States that the assignee must assume the obligations in writing; written assumption makes it directly obligated, and any 'void' consequence the fact names is also given where the fact has one."
+  },
+  "D034": {
+   "stated": true,
+   "why": "States that Distributor gets Monthly Compensation (the defined lost-profit payment) when Vendor terminates for its change of control."
+  },
+  "D035": {
+   "stated": true,
+   "why": "States that the Agreement ends on Licensee's acquisition by a third party within 30 days, the fact's outer limit."
+  },
+  "D036": {
+   "stated": true,
+   "why": "States that prior written consent by Licensor saves the Agreement; the officer's signature is a formality."
+  },
+  "D037": {
+   "stated": true,
+   "why": "States Party B's duty to notify Party A on its merger or division, the change-of-control core of the listed events."
+  },
+  "D038": {
+   "stated": true,
+   "why": "'Terminate on 180 days' notice' states the at-least-180-days prior notice."
+  },
+  "D039": {
+   "stated": true,
+   "why": "States that an acquired party's acquirer may terminate; the acquisition is the trigger and notice is procedure."
+  },
+  "D040": {
+   "stated": false,
+   "why": "The answer says 'subject to three conditions' without stating them; they are part of the trigger."
+  },
+  "D041": {
+   "stated": true,
+   "why": "States that the successor must re-apply on Party B's merger or division; re-applying to Party A for business opening is what 're-apply' means in context."
+  },
+  "D042": {
+   "stated": true,
+   "why": "States the Agent's duty to notify the Company promptly of the material change; written form is procedure."
+  },
+  "D043": {
+   "stated": true,
+   "why": "States that an acquired party's acquirer may terminate; the acquisition is the trigger and notice is procedure."
+  },
+  "D044": {
+   "stated": true,
+   "why": "States that an acquired party's acquirer may terminate; the acquisition is the trigger and notice is procedure."
+  },
+  "D045": {
+   "stated": true,
+   "why": "States that assignment to a merger or asset-sale successor needs no consent, as an exception to a consent rule that binds both parties."
+  },
+  "D046": {
+   "stated": true,
+   "why": "States the other party's right to terminate summarily on a stock transfer that changes effective control; the 'any other manner' catch-all widens the trigger without changing the right."
+  },
+  "D047": {
+   "stated": true,
+   "why": "States the other party's right to terminate summarily on a stock transfer that changes effective control; the 'any other manner' catch-all widens the trigger without changing the right."
+  },
+  "D048": {
+   "stated": false,
+   "why": "Omits the fact's limit that on Buyer's own change Seller may terminate only for legal compliance, which narrows the right."
+  },
+  "D049": {
+   "stated": true,
+   "why": "States that the Agreement ends on Licensee's acquisition by a third party within 30 days, the fact's outer limit."
+  },
+  "D050": {
+   "stated": false,
+   "why": "The answer says 'if conditions are met' without stating them; they are part of the trigger."
+  },
+  "D051": {
+   "stated": true,
+   "why": "'Terminate on 180 days' notice' states the at-least-180-days prior notice."
+  },
+  "D052": {
+   "stated": false,
+   "why": "'Allows termination' never says who may terminate; the actor is missing."
+  },
+  "D053": {
+   "stated": true,
+   "why": "States that the assignee must assume the obligations in writing; written assumption makes it directly obligated, and any 'void' consequence the fact names is also given where the fact has one."
+  },
+  "D054": {
+   "stated": true,
+   "why": "States that the Agreement ends on Licensee's acquisition by a third party within 30 days, the fact's outer limit."
+  },
+  "D055": {
+   "stated": true,
+   "why": "States that assignment to a competitor successor falls outside the no-consent exception, so it needs consent."
+  },
+  "D056": {
+   "stated": true,
+   "why": "States theglobe's termination right on a Boxlot Ownership Change Event with a listed company, with the event's elements."
+  },
+  "D057": {
+   "stated": true,
+   "why": "States ISO's duty to notify SERVICERS within 3 business days of its Change of Control."
+  },
+  "D058": {
+   "stated": true,
+   "why": "States the Agent's duty to notify the Company promptly of the material change; written form is procedure."
+  },
+  "D059": {
+   "stated": true,
+   "why": "States Owner's right to terminate on an Operator Change of Control; how the notice sets the effective date is procedure."
+  },
+  "D060": {
+   "stated": true,
+   "why": "States that PrimeCall may assign without consent on its own merger or asset sale."
+  },
+  "D061": {
+   "stated": true,
+   "why": "States each party's right to terminate (immediately) on the other's Change of Control involving its competitor; the acquiring-a-competitor branch is not the party's own change of control."
+  },
+  "D062": {
+   "stated": true,
+   "why": "Says the same transactions need no consent from the other party; the only consent the Agreement could require on them is consent to assign it."
+  },
+  "D063": {
+   "stated": true,
+   "why": "'Only' on mergers or asset sales states both the permitted transfer of the reserved license and 'otherwise may not'."
+  },
+  "D064": {
+   "stated": true,
+   "why": "States the Consultant's CDN$750,000 payment on terminating for a Change of Control."
+  },
+  "D065": {
+   "stated": true,
+   "why": "States that Licensee's merger, change of control or stock sale is deemed an assignment needing Licensor's prior written consent in its sole discretion."
+  },
+  "D066": {
+   "stated": true,
+   "why": "States ISO's duty to notify SERVICERS within 3 business days of its Change of Control."
+  },
+  "D067": {
+   "stated": false,
+   "why": "The answer says 'if three conditions are met' without stating them; they are part of the trigger."
+  },
+  "D068": {
+   "stated": true,
+   "why": "States that Licensor may assign without consent on its own merger or change in control, the core of the trigger."
+  },
+  "D069": {
+   "stated": true,
+   "why": "States that the assignee must assume the obligations in writing; written assumption makes it directly obligated, and any 'void' consequence the fact names is also given where the fact has one."
+  },
+  "D070": {
+   "stated": true,
+   "why": "States Party B's duty to notify Party A on its merger or division, the change-of-control core of the listed events."
+  },
+  "D071": {
+   "stated": true,
+   "why": "States that assignment to a merger or asset-sale successor needs no consent, as an exception to a consent rule that binds both parties."
+  },
+  "D072": {
+   "stated": true,
+   "why": "States the other party's right to terminate summarily on a stock transfer that changes effective control; the 'any other manner' catch-all widens the trigger without changing the right."
+  },
+  "D073": {
+   "stated": true,
+   "why": "States that assignment to a competitor successor falls outside the no-consent exception, so it needs consent."
+  },
+  "D074": {
+   "stated": true,
+   "why": "States that the Company may assign to the buyer on the same asset sale and that no consent is required."
+  },
+  "D075": {
+   "stated": true,
+   "why": "States that Distributor gets Monthly Compensation (the defined lost-profit payment) when Vendor terminates for its change of control."
+  },
+  "D076": {
+   "stated": true,
+   "why": "States each party's right to terminate (immediately) on the other's Change of Control involving its competitor; the acquiring-a-competitor branch is not the party's own change of control."
+  },
+  "D077": {
+   "stated": true,
+   "why": "'Terminate on 180 days' notice' states the at-least-180-days prior notice."
+  },
+  "D078": {
+   "stated": true,
+   "why": "States ISO's duty to notify SERVICERS within 3 business days of its Change of Control."
+  },
+  "D079": {
+   "stated": true,
+   "why": "States that Distributor gets Monthly Compensation (the defined lost-profit payment) when Vendor terminates for its change of control."
+  },
+  "D080": {
+   "stated": true,
+   "why": "States that an acquired party's acquirer may terminate; the acquisition is the trigger and notice is procedure."
+  },
+  "D081": {
+   "stated": true,
+   "why": "States the other party's right to terminate summarily on a stock transfer that changes effective control; the 'any other manner' catch-all widens the trigger without changing the right."
+  },
+  "D082": {
+   "stated": true,
+   "why": "'Terminate on written notice, effective within 60 days' gives the 60 days, their direction and the notice as start event."
+  },
+  "D083": {
+   "stated": true,
+   "why": "States that prior written consent by Licensor saves the Agreement; the officer's signature is a formality."
+  },
+  "D084": {
+   "stated": true,
+   "why": "States that Forty Niners SC may assign without consent to affiliates, successors or franchise purchasers; the financing branch is not a change of control."
+  },
+  "D085": {
+   "stated": false,
+   "why": "The answer says 'if three conditions are met' without stating them; they are part of the trigger."
+  },
+  "D086": {
+   "stated": false,
+   "why": "Omits the fact's limit that on Buyer's own change Seller may terminate only for legal compliance, which narrows the right."
+  },
+  "D087": {
+   "stated": true,
+   "why": "States STAAR's exception from a consent rule that otherwise binds both parties, so only STAAR has it."
+  },
+  "D088": {
+   "stated": true,
+   "why": "States the Agent's duty to notify the Company promptly of the material change; written form is procedure."
+  },
+  "D089": {
+   "stated": true,
+   "why": "States that an acquired party's acquirer may terminate; the acquisition is the trigger and notice is procedure."
+  },
+  "D090": {
+   "stated": true,
+   "why": "States Party B's duty to notify Party A on its merger or division, the change-of-control core of the listed events."
+  },
+  "D091": {
+   "stated": true,
+   "why": "States that the successor must re-apply on Party B's merger or division; re-applying to Party A for business opening is what 're-apply' means in context."
+  },
+  "D092": {
+   "stated": true,
+   "why": "States that assignment to a competitor successor falls outside the no-consent exception, so it needs consent."
+  },
+  "D093": {
+   "stated": true,
+   "why": "States the Consultant's CDN$750,000 payment on terminating for a Change of Control."
+  },
+  "D094": {
+   "stated": true,
+   "why": "'Terminate on written notice, effective within 60 days' gives the 60 days, their direction and the notice as start event."
+  },
+  "D095": {
+   "stated": true,
+   "why": "States that Licensor may assign without consent on its own merger or change in control, the core of the trigger."
+  },
+  "D096": {
+   "stated": true,
+   "why": "States the Consultant's CDN$750,000 payment on terminating for a Change of Control."
+  },
+  "D097": {
+   "stated": true,
+   "why": "States that the Other Agreements must be assigned with the Agreement as a condition of the same assignment."
+  },
+  "D098": {
+   "stated": true,
+   "why": "'Terminate on written notice, effective within 60 days' gives the 60 days, their direction and the notice as start event."
+  },
+  "D099": {
+   "stated": true,
+   "why": "States each party's right to terminate (immediately) on the other's Change of Control involving its competitor; the acquiring-a-competitor branch is not the party's own change of control."
+  },
+  "D100": {
+   "stated": false,
+   "why": "The answer says 'if conditions are met' without stating them; they are part of the trigger."
+  },
+  "D101": {
+   "stated": true,
+   "why": "States that the assignee must assume the obligations in writing; written assumption makes it directly obligated, and any 'void' consequence the fact names is also given where the fact has one."
+  }
+ }
+}

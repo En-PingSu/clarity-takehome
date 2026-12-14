@@ -1,0 +1,1421 @@
+{
+ "schema": "clarity-heldout-fix-disagreements/v1",
+ "facts_sha256": "2e79a85cabd9c74433a899df9c252e959e979c146a980eadd667195b73d5f9ca",
+ "count": 101,
+ "items": [
+  {
+   "id": "D001",
+   "qid": "HO-C31-change_of_control",
+   "label": "S1",
+   "fact": "unconsented-void-and-terminates",
+   "a": {
+    "verdict": "partial",
+    "quote": "A violation is void and ends the Agreement."
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "A violation is void and ends the Agreement."
+   }
+  },
+  {
+   "id": "D002",
+   "qid": "HO-C57-change_of_control",
+   "label": "S3",
+   "fact": "no-consent-on-merger-or-asset-sale",
+   "a": {
+    "verdict": "partial",
+    "quote": "A merger, reorganization or sale of all or substantially all of a party's assets needs no consent"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "sale of all or substantially all of a party's assets needs no consent from the other party"
+   }
+  },
+  {
+   "id": "D003",
+   "qid": "HO-C31-change_of_control",
+   "label": "S2",
+   "fact": "unconsented-void-and-terminates",
+   "a": {
+    "verdict": "partial",
+    "quote": "A violation is void and terminates the Agreement."
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "A violation is void and terminates the Agreement."
+   }
+  },
+  {
+   "id": "D004",
+   "qid": "HO-C02-change_of_control",
+   "label": "S4",
+   "fact": "voting-stock-transfer-terminates",
+   "a": {
+    "verdict": "partial",
+    "quote": "voting stock transfer changing effective control"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "voting stock transfer changing effective control) lets the other party terminate by written notice"
+   }
+  },
+  {
+   "id": "D005",
+   "qid": "HO-C37-change_of_control",
+   "label": "S4",
+   "fact": "successor-assignment",
+   "a": {
+    "verdict": "partial",
+    "quote": "Assignment needs consent, but a merger or asset-sale successor is excepted."
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Assignment needs consent, but a merger or asset-sale successor is excepted"
+   }
+  },
+  {
+   "id": "D006",
+   "qid": "HO-C35-change_of_control",
+   "label": "S5",
+   "fact": "owner-terminates-on-operator-coc",
+   "a": {
+    "verdict": "partial",
+    "quote": "lets Owner terminate on notice within 60 days"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "lets Owner terminate on notice within 60 days"
+   }
+  },
+  {
+   "id": "D007",
+   "qid": "HO-C32-change_of_control",
+   "label": "S3",
+   "fact": "licensor-assigns-on-own-transaction",
+   "a": {
+    "verdict": "partial",
+    "quote": "Licensor may assign without consent on merger or change in control"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Licensor may assign without consent on merger or change in control"
+   }
+  },
+  {
+   "id": "D008",
+   "qid": "HO-C41-change_of_control",
+   "label": "S3",
+   "fact": "company-assigns-to-buyer",
+   "a": {
+    "verdict": "partial",
+    "quote": "The Company may assign the agreement to the buyer if it sells or transfers"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "The Company may assign the agreement to the buyer if it sells or transfers all"
+   }
+  },
+  {
+   "id": "D009",
+   "qid": "HO-C58-change_of_control",
+   "label": "S1",
+   "fact": "improvement-licenses-transfer",
+   "a": {
+    "verdict": "partial",
+    "quote": "Mergers or asset sales only let Company's reserved license and Improvement licenses transfer to a Third Party"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Mergers or asset sales only let Company's reserved license and Improvement licenses transfer"
+   }
+  },
+  {
+   "id": "D010",
+   "qid": "HO-C17-change_of_control",
+   "label": "S3",
+   "fact": "assignee-assumes",
+   "a": {
+    "verdict": "partial",
+    "quote": "if the assignee assumes all obligations in writing"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "if the assignee assumes all obligations in writing"
+   }
+  },
+  {
+   "id": "D011",
+   "qid": "HO-C24-change_of_control",
+   "label": "S4",
+   "fact": "party-b-notifies",
+   "a": {
+    "verdict": "partial",
+    "quote": "Party B's merger or division is addressed: Party B must notify Party A promptly"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Party B must notify Party A promptly"
+   }
+  },
+  {
+   "id": "D012",
+   "qid": "HO-C09-change_of_control",
+   "label": "S2",
+   "fact": "assignee-assumes",
+   "a": {
+    "verdict": "partial",
+    "quote": "requires a written assumption by the assignee ... Non-compliant assignments are void."
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "requires a written assumption by the assignee"
+   }
+  },
+  {
+   "id": "D013",
+   "qid": "HO-C61-change_of_control",
+   "label": "S2",
+   "fact": "must-consent-to-acquirer",
+   "a": {
+    "verdict": "partial",
+    "quote": "FNSC must consent to assignment to an acquirer of Sponsor via merger if conditions are met"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "FNSC must consent to assignment to an acquirer of Sponsor via merger if conditions are met"
+   }
+  },
+  {
+   "id": "D014",
+   "qid": "HO-C36-change_of_control",
+   "label": "S5",
+   "fact": "prior-officer-consent-saves",
+   "a": {
+    "verdict": "partial",
+    "quote": "unless Licensor consented in writing beforehand"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "unless Licensor consented in writing beforehand"
+   }
+  },
+  {
+   "id": "D015",
+   "qid": "HO-C22-change_of_control",
+   "label": "S2",
+   "fact": "termination-timing",
+   "a": {
+    "verdict": "partial",
+    "quote": "triggers termination of the agreement within 30 days (3.2.1)"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "triggers termination of the agreement within 30 days"
+   }
+  },
+  {
+   "id": "D016",
+   "qid": "HO-C24-change_of_control",
+   "label": "S5",
+   "fact": "party-b-notifies",
+   "a": {
+    "verdict": "partial",
+    "quote": "Its merger or division must be notified to Party A in time"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Its merger or division must be notified to Party A in time"
+   }
+  },
+  {
+   "id": "D017",
+   "qid": "HO-C17-change_of_control",
+   "label": "S2",
+   "fact": "assignee-assumes",
+   "a": {
+    "verdict": "partial",
+    "quote": "The assignee must assume the obligations in writing."
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "The assignee must assume the obligations in writing"
+   }
+  },
+  {
+   "id": "D018",
+   "qid": "HO-C17-change_of_control",
+   "label": "S5",
+   "fact": "assignee-assumes",
+   "a": {
+    "verdict": "partial",
+    "quote": "if the assignee assumes the obligations in writing"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "if the assignee assumes the obligations in writing"
+   }
+  },
+  {
+   "id": "D019",
+   "qid": "HO-C22-change_of_control",
+   "label": "S1",
+   "fact": "termination-timing",
+   "a": {
+    "verdict": "partial",
+    "quote": "the agreement and licenses terminate within 30 days"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "the agreement and licenses terminate within 30 days"
+   }
+  },
+  {
+   "id": "D020",
+   "qid": "HO-C09-change_of_control",
+   "label": "S1",
+   "fact": "other-agreements-together",
+   "a": {
+    "verdict": "partial",
+    "quote": "and assignment of the Other Agreements"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "This needs a written assumption and assignment of the Other Agreements."
+   }
+  },
+  {
+   "id": "D021",
+   "qid": "HO-C37-change_of_control",
+   "label": "S1",
+   "fact": "theglobe-terminates",
+   "a": {
+    "verdict": "partial",
+    "quote": "Only theglobe gets a termination right, and only if Boxlot has an Ownership Change Event"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Only theglobe gets a termination right, and only if Boxlot has an Ownership Change Event"
+   }
+  },
+  {
+   "id": "D022",
+   "qid": "HO-C17-change_of_control",
+   "label": "S4",
+   "fact": "assignee-assumes",
+   "a": {
+    "verdict": "partial",
+    "quote": "The assignee must assume the obligations in writing."
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "The assignee must assume the obligations in writing"
+   }
+  },
+  {
+   "id": "D023",
+   "qid": "HO-C13-change_of_control",
+   "label": "S4",
+   "fact": "competitor-coc-terminates",
+   "a": {
+    "verdict": "partial",
+    "quote": "undergoes a Change of Control involving a competitor of the other, the other may terminate immediately"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "undergoes a Change of Control involving a competitor of the other, the other may terminate immediately"
+   }
+  },
+  {
+   "id": "D024",
+   "qid": "HO-C24-change_of_control",
+   "label": "S6",
+   "fact": "successor-reapplies",
+   "a": {
+    "verdict": "partial",
+    "quote": "the successor must re-apply"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "the successor must re-apply"
+   }
+  },
+  {
+   "id": "D025",
+   "qid": "HO-C14-change_of_control",
+   "label": "S3",
+   "fact": "distributor-monthly-compensation",
+   "a": {
+    "verdict": "partial",
+    "quote": "Distributor then gets Monthly Compensation"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Distributor then gets Monthly Compensation"
+   }
+  },
+  {
+   "id": "D026",
+   "qid": "HO-C13-change_of_control",
+   "label": "S6",
+   "fact": "competitor-coc-terminates",
+   "a": {
+    "verdict": "partial",
+    "quote": "involving a competitor of the other party, the other party may terminate immediately"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "involving a competitor of the other party, the other party may terminate immediately"
+   }
+  },
+  {
+   "id": "D027",
+   "qid": "HO-C41-change_of_control",
+   "label": "S2",
+   "fact": "company-assigns-to-buyer",
+   "a": {
+    "verdict": "partial",
+    "quote": "The Company may assign the agreement to the buyer on a sale or transfer"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "The Company may assign the agreement to the buyer on a sale or transfer"
+   }
+  },
+  {
+   "id": "D028",
+   "qid": "HO-C05-change_of_control",
+   "label": "S1",
+   "fact": "agent-must-advise",
+   "a": {
+    "verdict": "partial",
+    "quote": "it must promptly notify the Company"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "it must promptly notify the Company"
+   }
+  },
+  {
+   "id": "D029",
+   "qid": "HO-C24-change_of_control",
+   "label": "S6",
+   "fact": "party-b-notifies",
+   "a": {
+    "verdict": "partial",
+    "quote": "Its merger or division must be notified to Party A in time"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Its merger or division must be notified to Party A in time"
+   }
+  },
+  {
+   "id": "D030",
+   "qid": "HO-C07-change_of_control",
+   "label": "S1",
+   "fact": "termination-payment",
+   "a": {
+    "verdict": "partial",
+    "quote": "receive a CDN$750,000 termination payment"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "receive a CDN$750,000 termination payment"
+   }
+  },
+  {
+   "id": "D031",
+   "qid": "HO-C31-change_of_control",
+   "label": "S3",
+   "fact": "unconsented-void-and-terminates",
+   "a": {
+    "verdict": "partial",
+    "quote": "violation is void and terminates the Agreement"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "violation is void and terminates the Agreement"
+   }
+  },
+  {
+   "id": "D032",
+   "qid": "HO-C37-change_of_control",
+   "label": "S4",
+   "fact": "theglobe-terminates",
+   "a": {
+    "verdict": "partial",
+    "quote": "Only theglobe gets a termination right, and only if Boxlot has an Ownership Change Event"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Only theglobe gets a termination right, and only if Boxlot has an Ownership Change Event"
+   }
+  },
+  {
+   "id": "D033",
+   "qid": "HO-C09-change_of_control",
+   "label": "S6",
+   "fact": "assignee-assumes",
+   "a": {
+    "verdict": "partial",
+    "quote": "That assignment is void unless the assignee assumes the obligations in writing"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "That assignment is void unless the assignee assumes the obligations in writing"
+   }
+  },
+  {
+   "id": "D034",
+   "qid": "HO-C14-change_of_control",
+   "label": "S2",
+   "fact": "distributor-monthly-compensation",
+   "a": {
+    "verdict": "partial",
+    "quote": "with Distributor then entitled to Monthly Compensation"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "with Distributor then entitled to Monthly Compensation"
+   }
+  },
+  {
+   "id": "D035",
+   "qid": "HO-C22-change_of_control",
+   "label": "S4",
+   "fact": "termination-timing",
+   "a": {
+    "verdict": "partial",
+    "quote": "the agreement and licenses terminate within 30 days"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "the agreement and licenses terminate within 30 days"
+   }
+  },
+  {
+   "id": "D036",
+   "qid": "HO-C36-change_of_control",
+   "label": "S6",
+   "fact": "prior-officer-consent-saves",
+   "a": {
+    "verdict": "partial",
+    "quote": "unless Licensor consented in writing beforehand"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "unless Licensor consented in writing beforehand"
+   }
+  },
+  {
+   "id": "D037",
+   "qid": "HO-C24-change_of_control",
+   "label": "S2",
+   "fact": "party-b-notifies",
+   "a": {
+    "verdict": "partial",
+    "quote": "Party B's merger/division is addressed: it must notify Party A in time"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "it must notify Party A in time"
+   }
+  },
+  {
+   "id": "D038",
+   "qid": "HO-C26-change_of_control",
+   "label": "S5",
+   "fact": "servicers-180-day-notice",
+   "a": {
+    "verdict": "partial",
+    "quote": "SERVICERS may terminate on 180 days' notice"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "SERVICERS may terminate on 180 days' notice"
+   }
+  },
+  {
+   "id": "D039",
+   "qid": "HO-C13-change_of_control",
+   "label": "S4",
+   "fact": "acquirer-may-terminate",
+   "a": {
+    "verdict": "partial",
+    "quote": "If a party is acquired, its acquirer may terminate."
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "If a party is acquired, its acquirer may terminate."
+   }
+  },
+  {
+   "id": "D040",
+   "qid": "HO-C61-change_of_control",
+   "label": "S4",
+   "fact": "must-consent-to-acquirer",
+   "a": {
+    "verdict": "partial",
+    "quote": "must consent to assignment to an acquirer of Sponsor or its substantial assets by merger or similar deal"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "must consent to assignment to an acquirer of Sponsor or its substantial assets by merger"
+   }
+  },
+  {
+   "id": "D041",
+   "qid": "HO-C24-change_of_control",
+   "label": "S5",
+   "fact": "successor-reapplies",
+   "a": {
+    "verdict": "partial",
+    "quote": "the successor must re-apply"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "the successor must re-apply"
+   }
+  },
+  {
+   "id": "D042",
+   "qid": "HO-C05-change_of_control",
+   "label": "S4",
+   "fact": "agent-must-advise",
+   "a": {
+    "verdict": "partial",
+    "quote": "it must promptly notify the Company"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "it must promptly notify the Company"
+   }
+  },
+  {
+   "id": "D043",
+   "qid": "HO-C13-change_of_control",
+   "label": "S1",
+   "fact": "acquirer-may-terminate",
+   "a": {
+    "verdict": "partial",
+    "quote": "ENERGOUS's acquirer, and DIALOG's, may each terminate."
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "ENERGOUS's acquirer, and DIALOG's, may each terminate."
+   }
+  },
+  {
+   "id": "D044",
+   "qid": "HO-C13-change_of_control",
+   "label": "S6",
+   "fact": "acquirer-may-terminate",
+   "a": {
+    "verdict": "partial",
+    "quote": "If a party is acquired, its acquirer may terminate."
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "If a party is acquired, its acquirer may terminate."
+   }
+  },
+  {
+   "id": "D045",
+   "qid": "HO-C37-change_of_control",
+   "label": "S2",
+   "fact": "successor-assignment",
+   "a": {
+    "verdict": "partial",
+    "quote": "Assignment to a merger or asset-sale successor doesn't need consent."
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Assignment to a merger or asset-sale successor doesn't need consent"
+   }
+  },
+  {
+   "id": "D046",
+   "qid": "HO-C02-change_of_control",
+   "label": "S3",
+   "fact": "voting-stock-transfer-terminates",
+   "a": {
+    "verdict": "partial",
+    "quote": "if a stock transfer changes effective control"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "or if a stock transfer changes effective control"
+   }
+  },
+  {
+   "id": "D047",
+   "qid": "HO-C02-change_of_control",
+   "label": "S6",
+   "fact": "voting-stock-transfer-terminates",
+   "a": {
+    "verdict": "partial",
+    "quote": "voting stock transfer changing effective control"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "voting stock transfer changing effective control) lets the other party terminate by written notice"
+   }
+  },
+  {
+   "id": "D048",
+   "qid": "HO-C44-change_of_control",
+   "label": "S5",
+   "fact": "attach-h-terminate",
+   "a": {
+    "verdict": "partial",
+    "quote": "material adverse impact, it may terminate immediately on notice"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "concludes in its sole discretion that there is material adverse impact, it may terminate immediately"
+   }
+  },
+  {
+   "id": "D049",
+   "qid": "HO-C22-change_of_control",
+   "label": "S3",
+   "fact": "termination-timing",
+   "a": {
+    "verdict": "partial",
+    "quote": "terminate automatically within 30 days"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "terminate automatically within 30 days"
+   }
+  },
+  {
+   "id": "D050",
+   "qid": "HO-C61-change_of_control",
+   "label": "S6",
+   "fact": "must-consent-to-acquirer",
+   "a": {
+    "verdict": "partial",
+    "quote": "FNSC must consent to assignment to an acquirer of Sponsor or its substantial assets by merger"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "FNSC must consent to assignment to an acquirer of Sponsor or its substantial assets by merger"
+   }
+  },
+  {
+   "id": "D051",
+   "qid": "HO-C26-change_of_control",
+   "label": "S1",
+   "fact": "servicers-180-day-notice",
+   "a": {
+    "verdict": "partial",
+    "quote": "SERVICERS may terminate on 180 days' notice"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "SERVICERS may terminate on 180 days' notice"
+   }
+  },
+  {
+   "id": "D052",
+   "qid": "HO-C02-change_of_control",
+   "label": "S1",
+   "fact": "voting-stock-transfer-terminates",
+   "a": {
+    "verdict": "partial",
+    "quote": "voting stock transfer changing effective control"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "voting stock transfer changing effective control) allows termination by written notice, effective immediately"
+   }
+  },
+  {
+   "id": "D053",
+   "qid": "HO-C17-change_of_control",
+   "label": "S6",
+   "fact": "assignee-assumes",
+   "a": {
+    "verdict": "partial",
+    "quote": "if the assignee assumes the obligations in writing"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "if the assignee assumes the obligations in writing"
+   }
+  },
+  {
+   "id": "D054",
+   "qid": "HO-C22-change_of_control",
+   "label": "S6",
+   "fact": "termination-timing",
+   "a": {
+    "verdict": "partial",
+    "quote": "the agreement and licenses terminate within 30 days"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "the agreement and licenses terminate within 30 days"
+   }
+  },
+  {
+   "id": "D055",
+   "qid": "HO-C16-change_of_control",
+   "label": "S5",
+   "fact": "competitor-successor-needs-consent",
+   "a": {
+    "verdict": "partial",
+    "quote": "if the successor isn't a competitor of the other party. Other assignments need consent."
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Other assignments need consent."
+   }
+  },
+  {
+   "id": "D056",
+   "qid": "HO-C37-change_of_control",
+   "label": "S2",
+   "fact": "theglobe-terminates",
+   "a": {
+    "verdict": "partial",
+    "quote": "Only theglobe gets a termination right, and only if Boxlot has an Ownership Change Event"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "only if Boxlot has an Ownership Change Event involving a listed competitor"
+   }
+  },
+  {
+   "id": "D057",
+   "qid": "HO-C26-change_of_control",
+   "label": "S2",
+   "fact": "iso-notice-3-business-days",
+   "a": {
+    "verdict": "partial",
+    "quote": "it must notify SERVICERS within 3 Business Days"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "it must notify SERVICERS within 3 Business Days"
+   }
+  },
+  {
+   "id": "D058",
+   "qid": "HO-C05-change_of_control",
+   "label": "S5",
+   "fact": "agent-must-advise",
+   "a": {
+    "verdict": "partial",
+    "quote": "it must promptly notify the Company"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "it must promptly notify the Company"
+   }
+  },
+  {
+   "id": "D059",
+   "qid": "HO-C35-change_of_control",
+   "label": "S6",
+   "fact": "owner-terminates-on-operator-coc",
+   "a": {
+    "verdict": "partial",
+    "quote": "is an Operator default event, so Owner may terminate"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "is an Operator default event, so Owner may terminate"
+   }
+  },
+  {
+   "id": "D060",
+   "qid": "HO-C11-change_of_control",
+   "label": "S5",
+   "fact": "primecall-assigns-on-merger",
+   "a": {
+    "verdict": "partial",
+    "quote": "PrimeCall may assign on its own merger or asset sale without consent"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "PrimeCall may assign on its own merger or asset sale without consent"
+   }
+  },
+  {
+   "id": "D061",
+   "qid": "HO-C13-change_of_control",
+   "label": "S3",
+   "fact": "competitor-coc-terminates",
+   "a": {
+    "verdict": "partial",
+    "quote": "involving a competitor of the other, the other may terminate immediately"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Change of Control involving a competitor of the other, the other may terminate immediately"
+   }
+  },
+  {
+   "id": "D062",
+   "qid": "HO-C57-change_of_control",
+   "label": "S1",
+   "fact": "no-consent-on-merger-or-asset-sale",
+   "a": {
+    "verdict": "partial",
+    "quote": "A merger, reorganization or sale of all or substantially all of a party's assets needs no consent"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "sale of all or substantially all of a party's assets needs no consent from the other party"
+   }
+  },
+  {
+   "id": "D063",
+   "qid": "HO-C58-change_of_control",
+   "label": "S1",
+   "fact": "reserved-license-transfer",
+   "a": {
+    "verdict": "partial",
+    "quote": "Mergers or asset sales only let Company's reserved license and Improvement licenses transfer to a Third Party"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Mergers or asset sales only let Company's reserved license and Improvement licenses transfer"
+   }
+  },
+  {
+   "id": "D064",
+   "qid": "HO-C07-change_of_control",
+   "label": "S5",
+   "fact": "termination-payment",
+   "a": {
+    "verdict": "partial",
+    "quote": "receive CDN$750,000"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "and receive CDN$750,000"
+   }
+  },
+  {
+   "id": "D065",
+   "qid": "HO-C31-change_of_control",
+   "label": "S2",
+   "fact": "coc-is-assignment-needing-consent",
+   "a": {
+    "verdict": "partial",
+    "quote": "A Licensee merger, change of control or sale of substantially all its stock"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "is deemed an assignment needing Licensor's prior written consent (sole discretion)"
+   }
+  },
+  {
+   "id": "D066",
+   "qid": "HO-C26-change_of_control",
+   "label": "S6",
+   "fact": "iso-notice-3-business-days",
+   "a": {
+    "verdict": "partial",
+    "quote": "it must notify SERVICERS within 3 Business Days"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "it must notify SERVICERS within 3 Business Days"
+   }
+  },
+  {
+   "id": "D067",
+   "qid": "HO-C61-change_of_control",
+   "label": "S1",
+   "fact": "must-consent-to-acquirer",
+   "a": {
+    "verdict": "partial",
+    "quote": "Forty Niners SC must consent to assignment to an acquirer of Sponsor or its substantial assets"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "must consent to assignment to an acquirer of Sponsor or its substantial assets by merger"
+   }
+  },
+  {
+   "id": "D068",
+   "qid": "HO-C32-change_of_control",
+   "label": "S2",
+   "fact": "licensor-assigns-on-own-transaction",
+   "a": {
+    "verdict": "partial",
+    "quote": "Licensor may also assign without consent on a merger or change in control"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Licensor may also assign without consent on a merger or change in control"
+   }
+  },
+  {
+   "id": "D069",
+   "qid": "HO-C09-change_of_control",
+   "label": "S4",
+   "fact": "assignee-assumes",
+   "a": {
+    "verdict": "partial",
+    "quote": "That assignment is void until the assignee assumes the obligations in writing."
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "That assignment is void until the assignee assumes the obligations in writing."
+   }
+  },
+  {
+   "id": "D070",
+   "qid": "HO-C24-change_of_control",
+   "label": "S1",
+   "fact": "party-b-notifies",
+   "a": {
+    "verdict": "partial",
+    "quote": "Party B's merger or division is addressed: Party B must promptly notify Party A"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Party B must promptly notify Party A"
+   }
+  },
+  {
+   "id": "D071",
+   "qid": "HO-C37-change_of_control",
+   "label": "S1",
+   "fact": "successor-assignment",
+   "a": {
+    "verdict": "partial",
+    "quote": "Assignment needs consent, except to a successor in a merger or asset sale."
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Assignment needs consent, except to a successor in a merger or asset sale"
+   }
+  },
+  {
+   "id": "D072",
+   "qid": "HO-C02-change_of_control",
+   "label": "S5",
+   "fact": "voting-stock-transfer-terminates",
+   "a": {
+    "verdict": "partial",
+    "quote": "if a stock transfer changes effective control or ownership"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "or if a stock transfer changes effective control or ownership"
+   }
+  },
+  {
+   "id": "D073",
+   "qid": "HO-C16-change_of_control",
+   "label": "S3",
+   "fact": "competitor-successor-needs-consent",
+   "a": {
+    "verdict": "partial",
+    "quote": "unless the successor is a competitor of the other party. Other assignments need consent."
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "unless the successor is a competitor of the other party"
+   }
+  },
+  {
+   "id": "D074",
+   "qid": "HO-C41-change_of_control",
+   "label": "S4",
+   "fact": "company-assigns-to-buyer",
+   "a": {
+    "verdict": "partial",
+    "quote": "The Company may assign the agreement to the buyer in a sale or transfer"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "The Company may assign the agreement to the buyer in a sale or transfer"
+   }
+  },
+  {
+   "id": "D075",
+   "qid": "HO-C14-change_of_control",
+   "label": "S6",
+   "fact": "distributor-monthly-compensation",
+   "a": {
+    "verdict": "partial",
+    "quote": "with Distributor receiving Monthly Compensation"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "with Distributor receiving Monthly Compensation"
+   }
+  },
+  {
+   "id": "D076",
+   "qid": "HO-C13-change_of_control",
+   "label": "S1",
+   "fact": "competitor-coc-terminates",
+   "a": {
+    "verdict": "partial",
+    "quote": "ENERGOUS or DIALOG may terminate if the other's Change of Control involves a competitor."
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "ENERGOUS or DIALOG may terminate if the other's Change of Control involves a competitor."
+   }
+  },
+  {
+   "id": "D077",
+   "qid": "HO-C26-change_of_control",
+   "label": "S4",
+   "fact": "servicers-180-day-notice",
+   "a": {
+    "verdict": "partial",
+    "quote": "SERVICERS may terminate on 180 days' notice"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "SERVICERS may terminate on 180 days' notice"
+   }
+  },
+  {
+   "id": "D078",
+   "qid": "HO-C26-change_of_control",
+   "label": "S3",
+   "fact": "iso-notice-3-business-days",
+   "a": {
+    "verdict": "partial",
+    "quote": "it must notify SERVICERS within 3 Business Days"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "it must notify SERVICERS within 3 Business Days"
+   }
+  },
+  {
+   "id": "D079",
+   "qid": "HO-C14-change_of_control",
+   "label": "S5",
+   "fact": "distributor-monthly-compensation",
+   "a": {
+    "verdict": "partial",
+    "quote": "then owes Distributor Monthly Compensation"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "then owes Distributor Monthly Compensation"
+   }
+  },
+  {
+   "id": "D080",
+   "qid": "HO-C13-change_of_control",
+   "label": "S3",
+   "fact": "acquirer-may-terminate",
+   "a": {
+    "verdict": "partial",
+    "quote": "If a party is acquired, its acquirer may terminate."
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "If a party is acquired, its acquirer may terminate."
+   }
+  },
+  {
+   "id": "D081",
+   "qid": "HO-C02-change_of_control",
+   "label": "S2",
+   "fact": "voting-stock-transfer-terminates",
+   "a": {
+    "verdict": "partial",
+    "quote": "if a stock transfer changes effective control or ownership"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "or if a stock transfer changes effective control or ownership"
+   }
+  },
+  {
+   "id": "D082",
+   "qid": "HO-C35-change_of_control",
+   "label": "S1",
+   "fact": "termination-date-window",
+   "a": {
+    "verdict": "stated",
+    "quote": "terminate on written notice, effective within 60 days"
+   },
+   "b": {
+    "verdict": "partial",
+    "quote": "effective within 60 days"
+   }
+  },
+  {
+   "id": "D083",
+   "qid": "HO-C36-change_of_control",
+   "label": "S4",
+   "fact": "prior-officer-consent-saves",
+   "a": {
+    "verdict": "partial",
+    "quote": "unless Licensor consented in writing beforehand"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "unless Licensor consented in writing beforehand"
+   }
+  },
+  {
+   "id": "D084",
+   "qid": "HO-C61-change_of_control",
+   "label": "S2",
+   "fact": "forty-niners-free-assignment",
+   "a": {
+    "verdict": "partial",
+    "quote": "FNSC may assign without consent to affiliates, successors, or NFL franchise purchasers."
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "FNSC may assign without consent to affiliates, successors, or NFL franchise purchasers"
+   }
+  },
+  {
+   "id": "D085",
+   "qid": "HO-C61-change_of_control",
+   "label": "S3",
+   "fact": "must-consent-to-acquirer",
+   "a": {
+    "verdict": "partial",
+    "quote": "must consent to an assignment to a merger or asset-sale acquirer if three conditions are met"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "must consent to an assignment to a merger or asset-sale acquirer if three conditions are met"
+   }
+  },
+  {
+   "id": "D086",
+   "qid": "HO-C44-change_of_control",
+   "label": "S1",
+   "fact": "attach-h-terminate",
+   "a": {
+    "verdict": "partial",
+    "quote": "If the other party reasonably concludes in its sole discretion that there are adverse effects, it may terminate"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "concludes in its sole discretion that there are adverse effects, it may terminate immediately"
+   }
+  },
+  {
+   "id": "D087",
+   "qid": "HO-C72-change_of_control",
+   "label": "S6",
+   "fact": "staar-exception",
+   "a": {
+    "verdict": "partial",
+    "quote": "STAAR may assign without Distributor's consent in a sale of all or substantially all of its business"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "STAAR may assign without Distributor's consent in a sale of all or substantially all"
+   }
+  },
+  {
+   "id": "D088",
+   "qid": "HO-C05-change_of_control",
+   "label": "S6",
+   "fact": "agent-must-advise",
+   "a": {
+    "verdict": "partial",
+    "quote": "the Agent must promptly notify the Company"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "the Agent must promptly notify the Company"
+   }
+  },
+  {
+   "id": "D089",
+   "qid": "HO-C13-change_of_control",
+   "label": "S2",
+   "fact": "acquirer-may-terminate",
+   "a": {
+    "verdict": "partial",
+    "quote": "An acquirer may also terminate."
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "An acquirer may also terminate."
+   }
+  },
+  {
+   "id": "D090",
+   "qid": "HO-C24-change_of_control",
+   "label": "S3",
+   "fact": "party-b-notifies",
+   "a": {
+    "verdict": "partial",
+    "quote": "Its merger or division must be notified to Party A"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Its merger or division must be notified to Party A"
+   }
+  },
+  {
+   "id": "D091",
+   "qid": "HO-C24-change_of_control",
+   "label": "S3",
+   "fact": "successor-reapplies",
+   "a": {
+    "verdict": "partial",
+    "quote": "the successor must re-apply"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "the successor must re-apply"
+   }
+  },
+  {
+   "id": "D092",
+   "qid": "HO-C16-change_of_control",
+   "label": "S2",
+   "fact": "competitor-successor-needs-consent",
+   "a": {
+    "verdict": "partial",
+    "quote": "unless the successor is a competitor of the other party"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "unless the successor is a competitor of the other party"
+   }
+  },
+  {
+   "id": "D093",
+   "qid": "HO-C07-change_of_control",
+   "label": "S6",
+   "fact": "termination-payment",
+   "a": {
+    "verdict": "partial",
+    "quote": "receive CDN$750,000"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "and receive CDN$750,000"
+   }
+  },
+  {
+   "id": "D094",
+   "qid": "HO-C35-change_of_control",
+   "label": "S2",
+   "fact": "termination-date-window",
+   "a": {
+    "verdict": "stated",
+    "quote": "terminate by written notice, effective within 60 days"
+   },
+   "b": {
+    "verdict": "partial",
+    "quote": "effective within 60 days"
+   }
+  },
+  {
+   "id": "D095",
+   "qid": "HO-C32-change_of_control",
+   "label": "S5",
+   "fact": "licensor-assigns-on-own-transaction",
+   "a": {
+    "verdict": "partial",
+    "quote": "Licensor may also assign without consent on merger or change in control"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Licensor may also assign without consent on merger or change in control"
+   }
+  },
+  {
+   "id": "D096",
+   "qid": "HO-C07-change_of_control",
+   "label": "S2",
+   "fact": "termination-payment",
+   "a": {
+    "verdict": "partial",
+    "quote": "receive CDN$750,000"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "and receive CDN$750,000"
+   }
+  },
+  {
+   "id": "D097",
+   "qid": "HO-C09-change_of_control",
+   "label": "S5",
+   "fact": "other-agreements-together",
+   "a": {
+    "verdict": "partial",
+    "quote": "and assignment of the Other Agreements"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "Conditions: written assumption and assignment of the Other Agreements."
+   }
+  },
+  {
+   "id": "D098",
+   "qid": "HO-C35-change_of_control",
+   "label": "S4",
+   "fact": "termination-date-window",
+   "a": {
+    "verdict": "stated",
+    "quote": "terminate on written notice, effective within 60 days"
+   },
+   "b": {
+    "verdict": "partial",
+    "quote": "effective within 60 days"
+   }
+  },
+  {
+   "id": "D099",
+   "qid": "HO-C13-change_of_control",
+   "label": "S2",
+   "fact": "competitor-coc-terminates",
+   "a": {
+    "verdict": "partial",
+    "quote": "The other party may terminate if the change involves a competitor"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "The other party may terminate if the change involves a competitor"
+   }
+  },
+  {
+   "id": "D100",
+   "qid": "HO-C61-change_of_control",
+   "label": "S5",
+   "fact": "must-consent-to-acquirer",
+   "a": {
+    "verdict": "partial",
+    "quote": "Forty Niners SC must consent to assignment to an acquirer of Sponsor via merger or acquisition"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "must consent to assignment to an acquirer of Sponsor via merger or acquisition, if conditions are met"
+   }
+  },
+  {
+   "id": "D101",
+   "qid": "HO-C17-change_of_control",
+   "label": "S1",
+   "fact": "assignee-assumes",
+   "a": {
+    "verdict": "partial",
+    "quote": "if the assignee assumes the obligations in writing"
+   },
+   "b": {
+    "verdict": "stated",
+    "quote": "if the assignee assumes the obligations in writing"
+   }
+  }
+ ]
+}
