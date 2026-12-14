@@ -77,7 +77,7 @@ export function report(tag: string, dir = OUT_DIR) {
   const table: Record<string, Record<string, unknown>> = {};
   for (const arm of run.arms) {
     table[arm] = { overall: { ...measures(byArm(arm, measured)), xref: xref(byArm(arm)) } };
-    for (const k of ["rofr", "assignment", "change_of_control"]) table[arm][k] = measures(byArm(arm, (g) => measured(g) && g.rec.kind === k));
+    for (const k of ["rofr", "assignment", "change_of_control", "cosale"].filter((k) => recs.some((r) => r.kind === k))) table[arm][k] = measures(byArm(arm, (g) => measured(g) && g.rec.kind === k));
     table[arm].per_draw_terms_complete = draws.map((d) => byArm(arm, (g) => g.grade === "positive" && g.rec.draw === d && Boolean(g.complete)).length);
     table[arm].per_draw_strict = draws.map((d) => byArm(arm, (g) => g.grade === "positive" && g.rec.draw === d && g.strict).length);
     table[arm].undecided_terms = byArm(arm).filter((g) => g.undecided.length).map((g) => ({ qid: g.rec.qid, draw: g.rec.draw, terms: g.undecided }));
@@ -111,12 +111,32 @@ export function report(tag: string, dir = OUT_DIR) {
         : failed.length ? `harm (${failed.join(", ")})` : cond["1_primary"].pass ? "recommend-on candidate" : "no clear win",
     };
   }
+  // Measure (c) tier 2 (pre-registration section 4.3): a flag-on-only held-out run is set beside the router round's
+  // three recorded C0 draws on the same questions, graded the same way. Descriptive: not concurrent, no test.
+  let recordedControl: Record<string, unknown> | null = null;
+  if (heldout && run.arms.join() === "XR") {
+    const rrFile = join(REALISM_REPO_DIR, "router-round", "cite-main.json");
+    const rr = JSON.parse(readFileSync(rrFile, "utf8")) as { draws: number; results: XRec[] };
+    const c0 = rr.results.filter((r) => r.arm === "C0" && kept.has(r.qid));
+    const cg = gradeRecords(c0, key, rubric, judge, []);
+    const perDraw = (g: Graded[], d: number) => {
+      const x = g.filter((y) => y.rec.draw === d && measured(y));
+      const m = measures(x);
+      return { draw: d, terms_complete: m.positives.terms_complete, strict: m.positives.strict, positives: m.positives.draws, correct_none: m.none.correct_none, none: m.none.draws, off_label: m.positives.off_label, unfaithful: m.unfaithful_citations, usd_per_question: m.usd_per_question };
+    };
+    recordedControl = {
+      source: rrFile.replaceAll(`${REPO_ROOT}/`, ""), note: "the router round's C0 (same harness; first messages byte-identical to this runner's C0), recorded earlier: not a concurrent control",
+      C0_recorded: Array.from({ length: rr.draws }, (_, i) => perDraw(cg, i + 1)),
+      XR: draws.map((d) => perDraw(gs, d)),
+      questions_recorded: new Set(c0.map((r) => r.qid)).size,
+    };
+  }
   return {
     schema: "clarity-xref-round-summary/v1", tag, run_file: runFile.replaceAll(`${REPO_ROOT}/`, ""), corpus: run.corpus, split: run.split, scope: run.scope, stopped_before: run.stopped_before,
     key: heldout ? "eval/realism/heldout/key.json (frozen)" : "eval/realism/real-rules-settled-key-v1.json (settled)", rubric: rubricFile.replaceAll(`${REPO_ROOT}/`, ""),
     kept_questions: sets.kept.length, dropped_questions: sets.dropped, population: { graded_positives: positives.length, none: nones.length, disputed: sets.kept.length - positives.length - nones.length },
     round_spend_usd_at_write: run.round_spend_usd, judge_cache_entries_read: Object.keys(cache).length,
-    measures: table, tests, decision,
+    measures: table, tests, decision, recorded_control: recordedControl,
   };
 }
 
@@ -134,6 +154,7 @@ function cli() {
   }
   if (out.tests) console.log(JSON.stringify((out.tests as Record<string, unknown>).primary_terms_complete));
   if (out.decision) console.log(JSON.stringify(out.decision, null, 1));
+  if (out.recorded_control) console.log(JSON.stringify(out.recorded_control, null, 1));
   console.log(`wrote ${file}`);
 }
 

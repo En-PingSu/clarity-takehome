@@ -1,0 +1,5343 @@
+{
+ "schema": "clarity-xref-round-cite/v1",
+ "tag": "heldout-coc",
+ "git_sha": "16bc518661db88e649d9e8cc798b4484263cb44b-dirty",
+ "corpus": "heldout",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "prompt_version": "rr-v2",
+ "xref_max": 2,
+ "cap_usd": 10,
+ "arms": [
+  "XR"
+ ],
+ "draws": 1,
+ "split": "AB",
+ "scope": "coc",
+ "questions": [
+  "HO-C01-change_of_control",
+  "HO-C02-change_of_control",
+  "HO-C04-change_of_control",
+  "HO-C05-change_of_control",
+  "HO-C06-change_of_control",
+  "HO-C07-change_of_control",
+  "HO-C08-change_of_control",
+  "HO-C09-change_of_control",
+  "HO-C10-change_of_control",
+  "HO-C11-change_of_control",
+  "HO-C12-change_of_control",
+  "HO-C13-change_of_control",
+  "HO-C14-change_of_control",
+  "HO-C15-change_of_control",
+  "HO-C16-change_of_control",
+  "HO-C17-change_of_control",
+  "HO-C18-change_of_control",
+  "HO-C19-change_of_control",
+  "HO-C20-change_of_control",
+  "HO-C22-change_of_control",
+  "HO-C23-change_of_control",
+  "HO-C24-change_of_control",
+  "HO-C25-change_of_control",
+  "HO-C26-change_of_control",
+  "HO-C27-change_of_control",
+  "HO-C28-change_of_control",
+  "HO-C30-change_of_control",
+  "HO-C31-change_of_control",
+  "HO-C32-change_of_control",
+  "HO-C33-change_of_control",
+  "HO-C34-change_of_control",
+  "HO-C35-change_of_control",
+  "HO-C36-change_of_control",
+  "HO-C37-change_of_control",
+  "HO-C38-change_of_control",
+  "HO-C39-change_of_control",
+  "HO-C40-change_of_control",
+  "HO-C41-change_of_control",
+  "HO-C42-change_of_control",
+  "HO-C43-change_of_control",
+  "HO-C44-change_of_control",
+  "HO-C45-change_of_control",
+  "HO-C46-change_of_control",
+  "HO-C47-change_of_control",
+  "HO-C48-change_of_control",
+  "HO-C49-change_of_control",
+  "HO-C50-change_of_control",
+  "HO-C52-change_of_control",
+  "HO-C53-change_of_control",
+  "HO-C54-change_of_control",
+  "HO-C55-change_of_control",
+  "HO-C56-change_of_control",
+  "HO-C57-change_of_control",
+  "HO-C58-change_of_control",
+  "HO-C59-change_of_control",
+  "HO-C60-change_of_control",
+  "HO-C61-change_of_control",
+  "HO-C62-change_of_control",
+  "HO-C63-change_of_control",
+  "HO-C64-change_of_control",
+  "HO-C66-change_of_control",
+  "HO-C67-change_of_control",
+  "HO-C68-change_of_control",
+  "HO-C69-change_of_control",
+  "HO-C70-change_of_control",
+  "HO-C71-change_of_control",
+  "HO-C72-change_of_control",
+  "HO-C73-change_of_control",
+  "HO-C75-change_of_control",
+  "HO-C76-change_of_control",
+  "HO-C77-change_of_control",
+  "HO-C78-change_of_control"
+ ],
+ "stopped_before": null,
+ "round_spend_usd": 7.941,
+ "results": [
+  {
+   "qid": "HO-C01-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "B",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2313,
+   "sonnet_ms": 2307,
+   "usd": 0.006137,
+   "sonnet_usd": 0.006137,
+   "tokens": {
+    "input_uncached": 1637,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 275
+   },
+   "first_message_chars": 4478,
+   "first_shown": [
+    "14",
+    "23/p2",
+    "1"
+   ],
+   "first_linked": [
+    {
+     "section": "preamble/p2",
+     "via": "definition",
+     "from": "23/p2"
+    }
+   ],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "23/p2",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "In the event of the merger or consolidation of the Company with any other entity, Nantz Communications shall have the right to terminate the Agreement by so notifying the Company in writing on or before sixty (60) days"
+    }
+   ],
+   "expected_sections": [
+    "23/p2"
+   ],
+   "summary": "If the Company merges or consolidates, Nantz Communications may terminate by written notice within 60 days of receiving notice of the merger, but only if the merger would put it or Nantz in default or violation of a pre-June 1, 1994 agreement. No other change-of-control provision found.",
+   "raw_citations": 1,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C02-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "B",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2490,
+   "sonnet_ms": 2487,
+   "usd": 0.009025,
+   "sonnet_usd": 0.009025,
+   "tokens": {
+    "input_uncached": 2916,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 308
+   },
+   "first_message_chars": 8304,
+   "first_shown": [
+    "6/p2",
+    "6",
+    "12"
+   ],
+   "first_linked": [],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "6/p2",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "(e) If control of either party shall pass from the present shareholders or owners or controllers to other persons whom the other party shall in their absolute discretion regard as unsuitable."
+    },
+    {
+     "section": "6/p2",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "For termination to be effective, written notice of termination must be served on the other party."
+    }
+   ],
+   "expected_sections": [
+    "6/p2",
+    "6"
+   ],
+   "summary": "No consent or notice requirement, purchase right, or transfer treatment. But a change of control gives the other party a termination right: if control passes to persons it deems unsuitable, or voting stock transfer changes effective control. Termination needs written notice and is immediate.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C04-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "B",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 2,
+   "searches": 1,
+   "ms": 3138,
+   "sonnet_ms": 3116,
+   "usd": 0.022148,
+   "sonnet_usd": 0.022148,
+   "tokens": {
+    "input_uncached": 8721,
+    "cache_read": 2264,
+    "cache_write": 0,
+    "output": 448
+   },
+   "first_message_chars": 9947,
+   "first_shown": [
+    "14.5",
+    "preamble",
+    "3.4"
+   ],
+   "first_linked": [
+    {
+     "section": "4.1",
+     "via": "refers",
+     "from": "3.4"
+    },
+    {
+     "section": "4.2",
+     "via": "refers",
+     "from": "3.4"
+    }
+   ],
+   "linked_in_searches": 2,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "14.5",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "either party may assign this Agreement and its rights and obligations hereunder without the other party's consent in connection with the transfer or sale of all or substantially all of the business of such party to which this Agreement relates to a Third Party"
+    },
+    {
+     "section": "11.2",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "In the event a party undergoes a Change of Control Event as defined in Section 14.5, the other party may terminate the Agreement upon thirty (30) days written notice to the party undergoing the Change of Control."
+    }
+   ],
+   "expected_sections": [
+    "14.5",
+    "11.2"
+   ],
+   "summary": "A party may assign the agreement without consent on a Change of Control Event (merger, stock or asset sale of substantially all of the relevant business). The other party may then terminate on 30 days' written notice. No purchase right is given.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C05-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "B",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 2,
+   "searches": 1,
+   "ms": 3201,
+   "sonnet_ms": 3191,
+   "usd": 0.016496,
+   "sonnet_usd": 0.016496,
+   "tokens": {
+    "input_uncached": 5515,
+    "cache_read": 2264,
+    "cache_write": 0,
+    "output": 524
+   },
+   "first_message_chars": 3535,
+   "first_shown": [
+    "2.2",
+    "5.11/p2",
+    "2"
+   ],
+   "first_linked": [],
+   "linked_in_searches": 1,
+   "first_shown_hit": false,
+   "first_linked_hit": false,
+   "citations": 3,
+   "faithful": 3,
+   "correct": 3,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "4.2",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "In the event of any material change in the organization, ownership, management or control of the business of the Agent, the Company may, at its option, terminate this Agreement upon giving written notice of termination to the Agent."
+    },
+    {
+     "section": "4.2",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "The Agent will promptly advise the Company in writing of any event described in this Paragraph 4.2(b)."
+    },
+    {
+     "section": "4.2",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "In the event the Company terminates, sells or otherwise transfers its veterinary products business in its entirety, the Company may 13"
+    }
+   ],
+   "expected_sections": [
+    "4.2",
+    "5.2",
+    "5.1"
+   ],
+   "summary": "If the Agent has a material change in organization, ownership, management or control, it must promptly notify the Company, which may terminate on written notice. If the Company sells its veterinary business entirely, it may terminate on 90 days' notice. No purchase right or deemed-transfer clause.",
+   "raw_citations": 3,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C06-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "A",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2530,
+   "sonnet_ms": 2526,
+   "usd": 0.010359,
+   "sonnet_usd": 0.010359,
+   "tokens": {
+    "input_uncached": 2953,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 434
+   },
+   "first_message_chars": 8277,
+   "first_shown": [
+    "para-18",
+    "para-4",
+    "para-5"
+   ],
+   "first_linked": [
+    {
+     "section": "para-7",
+     "via": "refers",
+     "from": "para-4"
+    },
+    {
+     "section": "para-3",
+     "via": "definition",
+     "from": "para-4"
+    }
+   ],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 3,
+   "faithful": 3,
+   "correct": 3,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "para-18",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Berkshire may not assign this Agreement, in whole or in part, without Auriemma's written consent."
+    },
+    {
+     "section": "para-18",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "In the case of reorganization, merger, consolidation, or sale of all or substantially all of its assets, any attempt to assign this Agreement other than as permitted above will be null and void."
+    },
+    {
+     "section": "para-4",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "The License Rights are exclusive to Berkshire and may not be assigned or in any way conveyed by Berkshire without Auriemma's express written consent, except in the event of a merger by Berkshire with another entity offering Banking Services."
+    }
+   ],
+   "expected_sections": [
+    "para-4",
+    "para-18"
+   ],
+   "summary": "Berkshire may not assign the Agreement without Auriemma's written consent; on reorganization, merger, consolidation or sale of substantially all assets, an unpermitted assignment is void. License Rights can't be assigned without consent, except in a merger with another entity offering Banking Services.",
+   "raw_citations": 3,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C07-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "B",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2263,
+   "sonnet_ms": 2258,
+   "usd": 0.008473,
+   "sonnet_usd": 0.008473,
+   "tokens": {
+    "input_uncached": 2415,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 353
+   },
+   "first_message_chars": 7399,
+   "first_shown": [
+    "5.1",
+    "5.1/p2",
+    "6.4"
+   ],
+   "first_linked": [
+    {
+     "section": "5",
+     "via": "refers",
+     "from": "5.1/p2"
+    },
+    {
+     "section": "3.1",
+     "via": "definition",
+     "from": "5.1"
+    }
+   ],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "5.1",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "by the Consultant electing to give the Company notice, in the event that there occurs a Change of Control (as defined below) within six (6) months of the effective date of such Change of Control"
+    },
+    {
+     "section": "5.1",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "completion of the sale or other disposition by the Company of all or substantially all of the Company's assets or a reorganization or merger or consolidation of the Company with any other entity or corporation, other than:"
+    }
+   ],
+   "expected_sections": [
+    "5.1",
+    "5.1/p2",
+    "20.1"
+   ],
+   "summary": "If the Company undergoes a Change of Control (20% voting acquisition plus board change, or sale of substantially all assets/merger, with exceptions), the Consultant may terminate within six months and receive CDN$750,000. No consent, notice-of-transfer or purchase right.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C08-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "A",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2529,
+   "sonnet_ms": 2516,
+   "usd": 0.009417,
+   "sonnet_usd": 0.009417,
+   "tokens": {
+    "input_uncached": 3182,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 294
+   },
+   "first_message_chars": 8979,
+   "first_shown": [
+    "14.1",
+    "1",
+    "8.1"
+   ],
+   "first_linked": [
+    {
+     "section": "1/p2",
+     "via": "definition",
+     "from": "1"
+    },
+    {
+     "section": "preamble",
+     "via": "definition",
+     "from": "1"
+    }
+   ],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "14.1",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Notwithstanding the foregoing, either party shall have the right to assign this Agreement in connection with the merger or acquisition of such party or the sale of all or substantially all of its assets related to this Agreement without such consent, except in the case where such transaction involves a direct competitor of the other party where consent of the other party will be required."
+    }
+   ],
+   "expected_sections": [
+    "14.1"
+   ],
+   "summary": "A party's merger, acquisition or sale of substantially all related assets lets it assign the Agreement without the other party's consent, unless the deal involves a direct competitor of the other party. Then consent is required. Violating assignments are void.",
+   "raw_citations": 1,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C09-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "A",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 2,
+   "searches": 1,
+   "ms": 5718,
+   "sonnet_ms": 5697,
+   "usd": 0.028974,
+   "sonnet_usd": 0.028974,
+   "tokens": {
+    "input_uncached": 11499,
+    "cache_read": 2264,
+    "cache_write": 0,
+    "output": 575
+   },
+   "first_message_chars": 10146,
+   "first_shown": [
+    "Article IX",
+    "preamble/p2",
+    "preamble/p7"
+   ],
+   "first_linked": [
+    {
+     "section": "10.12",
+     "via": "refers",
+     "from": "Article IX"
+    },
+    {
+     "section": "preamble/p6",
+     "via": "definition",
+     "from": "Article IX"
+    }
+   ],
+   "linked_in_searches": 2,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "Article IX",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Except as otherwise provided herein, a Party shall not have the right to assign any of its rights or obligations under this Agreement (whether through a merger, sale of stock, or otherwise) without the prior written consent of the other Party"
+    },
+    {
+     "section": "Article IX/p2",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Any assignment not in accordance with this Section 10.2 shall be void."
+    }
+   ],
+   "expected_sections": [
+    "Article IX",
+    "Article IX/p2",
+    "Article II/p4",
+    "5.10/p6",
+    "preamble/p2"
+   ],
+   "summary": "Change of control is treated as an assignment. Assignment (including by merger or sale of stock) needs the other party's prior written consent, except to a Third Party buyer of all or substantially all related business or assets (including by Change of Control or merger). That exception needs no consent but requires a written assumption and a simultaneous assignment of the Other Agreements. No termination or purchase right.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C10-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "B",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 1920,
+   "sonnet_ms": 1910,
+   "usd": 0.006923,
+   "sonnet_usd": 0.006923,
+   "tokens": {
+    "input_uncached": 1820,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 317
+   },
+   "first_message_chars": 4948,
+   "first_shown": [
+    "17.1",
+    "19.2",
+    "3.9"
+   ],
+   "first_linked": [
+    {
+     "section": "1",
+     "via": "definition",
+     "from": "3.9"
+    }
+   ],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "19.2",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "In the event of a change in control of a Party, the other Party shall have the right, upon written prior notice, to terminate this Agreement."
+    },
+    {
+     "section": "17.1",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "if a resolution is passed by it respecting the sale of all or substantially all of its assets, or an order for the winding up of its business is made, or it otherwise agrees to make a bulk sale of it's assets;"
+    }
+   ],
+   "expected_sections": [
+    "19.2",
+    "42.2",
+    "17.1",
+    "17.2",
+    "17.3",
+    "20.1"
+   ],
+   "summary": "On a change in control of a Party, the other Party may terminate the Agreement on written prior notice. Separately, a resolution to sell all or substantially all of a Party's assets is an Event of Default.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C11-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "A",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2015,
+   "sonnet_ms": 2008,
+   "usd": 0.007369,
+   "sonnet_usd": 0.007369,
+   "tokens": {
+    "input_uncached": 1958,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 334
+   },
+   "first_message_chars": 5187,
+   "first_shown": [
+    "9.09",
+    "6.02",
+    "3.04"
+   ],
+   "first_linked": [
+    {
+     "section": "preamble",
+     "via": "definition",
+     "from": "3.04"
+    }
+   ],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "9.09",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "PrimeCall may assign this Agreement to any affiliate of PrimeCall or in connection with a merger or consolidation of PrimeCall or a sale of all or substantially all of PrimeCall's business."
+    },
+    {
+     "section": "9.09",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "This Agreement may not be assigned by DeltaThree without the prior written consent of PrimeCall."
+    }
+   ],
+   "expected_sections": [
+    "9.09",
+    "1.01"
+   ],
+   "summary": "PrimeCall may assign the agreement without DeltaThree's consent in connection with its own merger, consolidation, or sale of substantially all its business. DeltaThree may not assign without PrimeCall's prior written consent. No termination or purchase right is triggered.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C12-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "A",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 2,
+   "searches": 1,
+   "ms": 3029,
+   "sonnet_ms": 3022,
+   "usd": 0.026862,
+   "sonnet_usd": 0.026862,
+   "tokens": {
+    "input_uncached": 11348,
+    "cache_read": 2264,
+    "cache_write": 0,
+    "output": 394
+   },
+   "first_message_chars": 9190,
+   "first_shown": [
+    "preamble/p4",
+    "20.1/p7",
+    "20.1/p6"
+   ],
+   "first_linked": [
+    {
+     "section": "9.1",
+     "via": "refers",
+     "from": "20.1/p6"
+    },
+    {
+     "section": "2.1",
+     "via": "definition",
+     "from": "20.1/p6"
+    }
+   ],
+   "linked_in_searches": 2,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "14.1",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "The BSP may after giving due consideration to all circumstances and not acting unreasonably, terminate this agreement by giving written notice to Datec if there is a change of control or major shareholding of Datec."
+    }
+   ],
+   "expected_sections": [
+    "14.1",
+    "18.1",
+    "20.1/p6"
+   ],
+   "summary": "If Datec undergoes a change of control or major shareholding change, the BSP may, acting reasonably, terminate by written notice. Fees are payable under Schedule C if a competitor gains control or the BSP expects the change to harm the Services. No other clause covers a BSP change of control.",
+   "raw_citations": 1,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C13-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "B",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 3396,
+   "sonnet_ms": 3369,
+   "usd": 0.014663,
+   "sonnet_usd": 0.014663,
+   "tokens": {
+    "input_uncached": 4320,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 591
+   },
+   "first_message_chars": 12523,
+   "first_shown": [
+    "preamble/p2",
+    "15/p2",
+    "15"
+   ],
+   "first_linked": [
+    {
+     "section": "preamble/p3",
+     "via": "definition",
+     "from": "preamble/p2"
+    },
+    {
+     "section": "preamble/p4",
+     "via": "definition",
+     "from": "preamble/p2"
+    }
+   ],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 4,
+   "faithful": 4,
+   "correct": 4,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "15",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "If ENERGOUS is acquired by a third party, ENERGOUS' acquirer will have the right, for a period of [***] following closing of such acquisition, to terminate this Agreement upon written notice to DIALOG."
+    },
+    {
+     "section": "15",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "DIALOG will provide ENERGOUS with notice of any such Change of Control or acquisition within [***] after the closing thereof and ENERGOUS' right to terminate the Agreement will expire [***] after receipt of such notice."
+    },
+    {
+     "section": "15/p2",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "If DIALOG is acquired by a third party, DIALOG's acquirer will have the right, for a period of [***] following closing of such acquisition, to terminate this Agreement upon written notice to ENERGOUS."
+    },
+    {
+     "section": "15/p2",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "ENERGOUS will provide DIALOG with notice of any such Change of Control or acquisition within [***] after the closing thereof and DIALOG's right to terminate the Agreement will expire [***] after receipt of such notice."
+    }
+   ],
+   "expected_sections": [
+    "15/p2",
+    "20.5",
+    "15",
+    "15/p3",
+    "preamble/p2"
+   ],
+   "summary": "No consent or purchase right. If a party is acquired, its acquirer may terminate. If DIALOG has a Change of Control involving an ENERGOUS competitor, ENERGOUS may terminate, and the reverse applies. The affected party must give notice after closing, and the termination right then expires.",
+   "raw_citations": 4,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C14-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "A",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 2,
+   "searches": 1,
+   "ms": 3181,
+   "sonnet_ms": 3167,
+   "usd": 0.014066,
+   "sonnet_usd": 0.014066,
+   "tokens": {
+    "input_uncached": 4380,
+    "cache_read": 2264,
+    "cache_write": 0,
+    "output": 508
+   },
+   "first_message_chars": 3699,
+   "first_shown": [
+    "1.1.4",
+    "6.1",
+    "3.4"
+   ],
+   "first_linked": [
+    {
+     "section": "1.6",
+     "via": "refers",
+     "from": "1.1.4"
+    },
+    {
+     "section": "5.1",
+     "via": "refers",
+     "from": "6.1"
+    }
+   ],
+   "linked_in_searches": 1,
+   "first_shown_hit": true,
+   "first_linked_hit": true,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [
+    "1.6"
+   ],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "1.1.4",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "by Vendor (or successor to Vendor), upon written notice to Distributor of a change of control of Vendor and the election by Vendor (or successor to Vendor) to terminate this Agreement"
+    },
+    {
+     "section": "1.6",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "this shall not of itself be deemed a breach hereof but Distributor shall have the right to receive monthly compensation from Vendor, or successor to the Vendor"
+    }
+   ],
+   "expected_sections": [
+    "1.1.4",
+    "1.6",
+    "1.1.5",
+    "1.6.1",
+    "1.6.2",
+    "1.2"
+   ],
+   "summary": "Only Vendor's change of control is addressed: on written notice, Vendor (or its successor) may elect to terminate. Distributor then gets Monthly Compensation for lost profit. No consent, purchase right or transfer treatment; nothing covers Distributor's change of control.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C15-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "B",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 1923,
+   "sonnet_ms": 1920,
+   "usd": 0.008943,
+   "sonnet_usd": 0.008943,
+   "tokens": {
+    "input_uncached": 2930,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 297
+   },
+   "first_message_chars": 8384,
+   "first_shown": [
+    "5.2",
+    "5.4",
+    "5.6/p5"
+   ],
+   "first_linked": [
+    {
+     "section": "1",
+     "via": "definition",
+     "from": "5.2"
+    }
+   ],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "5.2",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "any material change in the general management, ownership or control of Distributor, including without limitation the sale, transfer or relinquishment by Distributor of any substantial interest in the ownership of the business to be carried on by Distributor under this Agreement, unless such change is approved in advance and in writing by an officer of WGT;"
+    }
+   ],
+   "expected_sections": [
+    "5.2"
+   ],
+   "summary": "If Distributor undergoes a material change in management, ownership or control (including selling a substantial ownership interest), WGT may terminate by written notice unless an WGT officer approved it in advance in writing. No equivalent right is given for WGT's change of control.",
+   "raw_citations": 1,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C16-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "A",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2089,
+   "sonnet_ms": 2083,
+   "usd": 0.007705,
+   "sonnet_usd": 0.007705,
+   "tokens": {
+    "input_uncached": 2091,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 341
+   },
+   "first_message_chars": 6094,
+   "first_shown": [
+    "15.1",
+    "13.1",
+    "15.8/p8"
+   ],
+   "first_linked": [
+    {
+     "section": "12",
+     "via": "refers",
+     "from": "13.1"
+    },
+    {
+     "section": "13.3",
+     "via": "refers",
+     "from": "13.1"
+    }
+   ],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "15.1",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Neither party may assign this Agreement, in whole or in part, without the other party's written consent (which will not be unreasonably delayed or withheld)"
+    },
+    {
+     "section": "15.1",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "For purposes of this Agreement, \"Change in Control\" means a merger or consolidation of the party with, or any sale of all or substantially all of the assets of such party to, any other person, corporation or entity"
+    }
+   ],
+   "expected_sections": [
+    "15.1"
+   ],
+   "summary": "Assignment needs written consent (not unreasonably withheld), but no consent is needed to assign to a successor in a Change in Control (merger or sale of substantially all assets) if the successor is not a competitor of the other party. No termination or purchase right appears.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C17-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "A",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2261,
+   "sonnet_ms": 2237,
+   "usd": 0.009735,
+   "sonnet_usd": 0.009735,
+   "tokens": {
+    "input_uncached": 3131,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 336
+   },
+   "first_message_chars": 9077,
+   "first_shown": [
+    "para-48",
+    "para-26",
+    "para-29"
+   ],
+   "first_linked": [
+    {
+     "section": "para-2",
+     "via": "definition",
+     "from": "para-26"
+    },
+    {
+     "section": "para-3",
+     "via": "definition",
+     "from": "para-26"
+    }
+   ],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "para-48",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "rty may assign the rights and obligations under this Agreement in whole, without consent of the other Party, to a Third Party or Affiliate in connection with the transfer or sale of all or substantially all of its business or in the event of a merger, consolidation or change in control provided that the assignee assumes in writing and becomes directly obligated to the other Party to perform all of"
+    }
+   ],
+   "expected_sections": [
+    "para-47",
+    "para-48"
+   ],
+   "summary": "A party may assign the agreement in whole without the other party's consent to a Third Party or Affiliate in a sale of all or substantially all of its business, merger, consolidation or change in control, if the assignee assumes all obligations in writing. No notice, termination or purchase right is stated.",
+   "raw_citations": 1,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C18-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "B",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 1813,
+   "sonnet_ms": 1810,
+   "usd": 0.008537,
+   "sonnet_usd": 0.008537,
+   "tokens": {
+    "input_uncached": 2862,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 270
+   },
+   "first_message_chars": 8636,
+   "first_shown": [
+    "9/p2",
+    "5",
+    "27/p2"
+   ],
+   "first_linked": [
+    {
+     "section": "preamble/p2",
+     "via": "definition",
+     "from": "5"
+    }
+   ],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "9/p2",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "(d) is subject to any sale, lease or other transfer of all or substantially all of its assets to any entity; or (e) is subject to a change of control (whether by merger, stock transfer or otherwise), except in the case of an initial public offering."
+    }
+   ],
+   "expected_sections": [
+    "9/p2"
+   ],
+   "summary": "Either party may terminate by written notice if the other party is subject to a sale or transfer of all or substantially all assets, or a change of control (merger, stock transfer or otherwise), except in an IPO. No consent or purchase right is given.",
+   "raw_citations": 1,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C19-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "A",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 2,
+   "searches": 1,
+   "ms": 3305,
+   "sonnet_ms": 3297,
+   "usd": 0.017696,
+   "sonnet_usd": 0.017696,
+   "tokens": {
+    "input_uncached": 6590,
+    "cache_read": 2264,
+    "cache_write": 0,
+    "output": 429
+   },
+   "first_message_chars": 5735,
+   "first_shown": [
+    "8.11/p3",
+    "9.13",
+    "1.1"
+   ],
+   "first_linked": [],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "8.11/p3",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Notwithstanding the foregoing, a Party may transfer or assign its rights under this IP Agreement in connection with a merger, acquisition or sale of all or substantially all of its assets"
+    }
+   ],
+   "expected_sections": [
+    "8.11/p3",
+    "8.11/p4"
+   ],
+   "summary": "Assignment needs the other Party's prior written consent, but a Party may transfer or assign its rights in connection with a merger, acquisition or sale of all or substantially all assets, on condition of providing notice (text truncated). No termination or purchase right appears.",
+   "raw_citations": 1,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C20-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "A",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2360,
+   "sonnet_ms": 2342,
+   "usd": 0.009677,
+   "sonnet_usd": 0.009677,
+   "tokens": {
+    "input_uncached": 2857,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 385
+   },
+   "first_message_chars": 7971,
+   "first_shown": [
+    "3.03/p2",
+    "8.01",
+    "3.03"
+   ],
+   "first_linked": [
+    {
+     "section": "3.01",
+     "via": "refers",
+     "from": "3.03"
+    },
+    {
+     "section": "Article VIII",
+     "via": "refers",
+     "from": "3.03"
+    }
+   ],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "8.01",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "the assigning Party shall not be required to seek consent, but shall provide written notice and evidence of such assignment, assumption or succession to the non-assigning Party."
+    },
+    {
+     "section": "3.03",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "the license granted to the SpinCo Group in Section 3.03(a) shall automatically terminate in the event (i) that any member of the SpinCo Group assigns, transfers, licenses or otherwise conveys any rights in or to the Honeywell Content to any third party"
+    }
+   ],
+   "expected_sections": [
+    "8.01",
+    "3.03",
+    "3.03/p2",
+    "8.02"
+   ],
+   "summary": "If a party merges (not surviving) or sells substantially all assets, no consent is needed, but it must ensure the successor assumes obligations in writing and give written notice and evidence. Separately, SpinCo's Honeywell Content license terminates automatically on such a SpinCo sale, merger or control transfer.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C22-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "A",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 2,
+   "searches": 1,
+   "ms": 2417,
+   "sonnet_ms": 2402,
+   "usd": 0.022678,
+   "sonnet_usd": 0.022678,
+   "tokens": {
+    "input_uncached": 9471,
+    "cache_read": 2264,
+    "cache_write": 0,
+    "output": 351
+   },
+   "first_message_chars": 7357,
+   "first_shown": [
+    "para-9",
+    "para-1",
+    "para-3"
+   ],
+   "first_linked": [
+    {
+     "section": "para-2",
+     "via": "definition",
+     "from": "para-3"
+    }
+   ],
+   "linked_in_searches": 0,
+   "first_shown_hit": false,
+   "first_linked_hit": false,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "para-5",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "This Agreement and all rights and licenses granted under this Agreement shall terminate as soon as practicable, but no longer than thirty (30) days, after:"
+    }
+   ],
+   "expected_sections": [
+    "para-5"
+   ],
+   "summary": "If Licensee is acquired by a third party, the agreement and licenses terminate automatically within 30 days. No consent, notice or purchase right applies. No clause covers a Licensor change of control.",
+   "raw_citations": 1,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C23-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "A",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 3749,
+   "sonnet_ms": 3742,
+   "usd": 0.010339,
+   "sonnet_usd": 0.010339,
+   "tokens": {
+    "input_uncached": 2623,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 498
+   },
+   "first_message_chars": 7215,
+   "first_shown": [
+    "para-9",
+    "para-15",
+    "para-4"
+   ],
+   "first_linked": [
+    {
+     "section": "para-2",
+     "via": "definition",
+     "from": "para-15"
+    }
+   ],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "para-9",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "The rights of Developer under this Agreement shall immediately cease and be terminated upon the sale or transfer of all or substantially all of the assets of Developer unless an assignment of such rights pursuant to such sale or transfer has been previously approved in writing by DSS."
+    },
+    {
+     "section": "para-9",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Developer may not assign or transfer this Agreement, nor its rights and obligations hereunder, by operation of law or otherwise, to any third party without the prior express written approval of DSS."
+    }
+   ],
+   "expected_sections": [
+    "para-9",
+    "para-10"
+   ],
+   "summary": "Only Developer is restricted. Its rights automatically terminate on a sale of all or substantially all of its assets, or a sale of a majority or controlling interest in it, unless DSS previously approved an assignment in writing. No purchase right or notice mechanism appears.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C24-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "B",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2725,
+   "sonnet_ms": 2716,
+   "usd": 0.005387,
+   "sonnet_usd": 0.005387,
+   "tokens": {
+    "input_uncached": 1097,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 308
+   },
+   "first_message_chars": 3092,
+   "first_shown": [
+    "13.9",
+    "3.22",
+    "7.10"
+   ],
+   "first_linked": [],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "13.9",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "In case of division or merger of Party B, this Agreement shall terminate, and the successor company (or other entity) to Party B's wireless value added business hereunder shall re-apply for business opening to Party A"
+    },
+    {
+     "section": "3.22",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "may complete the relevant subject change procedures only after approved by Party A."
+    }
+   ],
+   "expected_sections": [
+    "13.9",
+    "3.22",
+    "10.3"
+   ],
+   "summary": "Only Party B is covered. Its merger or division must be notified to Party A and ends the agreement; the successor must re-apply to Party A. A change of the holder of Party B's business license needs Party A's approval. No purchase right is given.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C25-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "A",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": false,
+   "answered": true,
+   "found": false,
+   "turns": 4,
+   "searches": 2,
+   "ms": 6088,
+   "sonnet_ms": 6048,
+   "usd": 0.082517,
+   "sonnet_usd": 0.082517,
+   "tokens": {
+    "input_uncached": 37537,
+    "cache_read": 4528,
+    "cache_write": 0,
+    "output": 699
+   },
+   "first_message_chars": 8768,
+   "first_shown": [
+    "para-16",
+    "para-2",
+    "para-15"
+   ],
+   "first_linked": [
+    {
+     "section": "para-9",
+     "via": "definition",
+     "from": "para-16"
+    },
+    {
+     "section": "para-11",
+     "via": "definition",
+     "from": "para-2"
+    }
+   ],
+   "linked_in_searches": 4,
+   "first_shown_hit": null,
+   "first_linked_hit": null,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": {
+    "searched": [
+     "para-22",
+     "para-24",
+     "para-44"
+    ],
+    "definitions": [],
+    "label_shown": false,
+    "answer_after": "none"
+   },
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [],
+   "summary": "No clause addresses a party's own change of control (merger, sale of substantially all assets, or transfer of control of its shares). The licenses only address sale of a business unit, with no consent, termination or purchase right.",
+   "raw_citations": 0,
+   "strict_found": false,
+   "outcome": "correct_none"
+  },
+  {
+   "qid": "HO-C26-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "B",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2185,
+   "sonnet_ms": 2160,
+   "usd": 0.010301,
+   "sonnet_usd": 0.010301,
+   "tokens": {
+    "input_uncached": 3469,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 325
+   },
+   "first_message_chars": 8886,
+   "first_shown": [
+    "12.15/p4",
+    "10.2/p2",
+    "12.4"
+   ],
+   "first_linked": [
+    {
+     "section": "1/p2",
+     "via": "definition",
+     "from": "10.2/p2"
+    },
+    {
+     "section": "1/p4",
+     "via": "definition",
+     "from": "10.2/p2"
+    }
+   ],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": true,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "12.4",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "In addition, ISO shall provide written notice to SERVICERS within three (3) Business Days of any Change of Control of ISO."
+    },
+    {
+     "section": "10.2/p2",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "(l) Upon a Change of Control of ISO with one hundred eighty (180) days prior written notice to ISO, unless the SERVICERS had previously consented to such change in control."
+    }
+   ],
+   "expected_sections": [
+    "10.2/p2",
+    "12.4",
+    "1/p2",
+    "10.2"
+   ],
+   "summary": "ISO must notify SERVICERS in writing within 3 Business Days of any ISO Change of Control. SERVICERS may terminate on 180 days' prior written notice unless it previously consented to the change. No purchase right is given.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C27-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "A",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 3074,
+   "sonnet_ms": 3060,
+   "usd": 0.015207,
+   "sonnet_usd": 0.015207,
+   "tokens": {
+    "input_uncached": 4822,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 545
+   },
+   "first_message_chars": 13312,
+   "first_shown": [
+    "preamble/p2",
+    "4.3/p2",
+    "9.3"
+   ],
+   "first_linked": [
+    {
+     "section": "3.3.2",
+     "via": "refers",
+     "from": "preamble/p2"
+    },
+    {
+     "section": "preamble/p3",
+     "via": "definition",
+     "from": "preamble/p2"
+    }
+   ],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 3,
+   "faithful": 3,
+   "correct": 3,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "4.3/p2",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "5.3 in the event of a Change of Control, the Party which was not subject to the Change of Control may terminate this Agreement upon six (6) months advance written notification."
+    },
+    {
+     "section": "9.3",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "For purposes of this Agreement, any merger, consolidation, or change of corporate structure following which there is a Change of Control of Kitov shall be considered as an assignment by Kitov, allowing Dexcel to terminate the Agreement as heretofore provided."
+    },
+    {
+     "section": "preamble/p2",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Notwithstanding anything in the immediately preceding paragraph to the contrary, where the Party in question is Dexcel, any of the foregoing events or actions shall not be considered a Change of Control where any one or more of the relevant third party or parties referred to in clause (i) above is (A) a Family Member, or (B) any entity Controlled by Mr. **** and/or a Family Member."
+    }
+   ],
+   "expected_sections": [
+    "9.3",
+    "preamble/p2",
+    "4.3/p2"
+   ],
+   "summary": "On a Change of Control of a party (a material competitor acquiring its business or control), the other party may terminate on six months' notice; the affected party must give notice. A Kitov merger or restructuring resulting in a Change of Control is treated as an assignment, allowing Dexcel to terminate. No consent or purchase right.",
+   "raw_citations": 3,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C28-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "A",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 3412,
+   "sonnet_ms": 3403,
+   "usd": 0.011335,
+   "sonnet_usd": 0.011335,
+   "tokens": {
+    "input_uncached": 3101,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 502
+   },
+   "first_message_chars": 8757,
+   "first_shown": [
+    "para-3",
+    "para-18",
+    "para-29"
+   ],
+   "first_linked": [
+    {
+     "section": "para-1",
+     "via": "definition",
+     "from": "para-3"
+    },
+    {
+     "section": "para-4",
+     "via": "definition",
+     "from": "para-3"
+    }
+   ],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": true,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "para-29",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "This Agreement and any rights or authority granted hereunder shall not be assigned or transferred by either Party, including by operation of law, merger or otherwise, without the express written consent of the other Party"
+    }
+   ],
+   "expected_sections": [
+    "para-18",
+    "para-29",
+    "para-4",
+    "para-3"
+   ],
+   "summary": "A party's own merger is treated as a prohibited assignment or transfer by operation of law, so it needs the other party's written consent (affiliate exceptions apply). The Change of Control termination right concerns Competitor ownership of CRIC shares, not a party's own change of control.",
+   "raw_citations": 1,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C30-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "B",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 2,
+   "searches": 1,
+   "ms": 3072,
+   "sonnet_ms": 3055,
+   "usd": 0.0304,
+   "sonnet_usd": 0.0304,
+   "tokens": {
+    "input_uncached": 13007,
+    "cache_read": 2264,
+    "cache_write": 0,
+    "output": 416
+   },
+   "first_message_chars": 13174,
+   "first_shown": [
+    "2/p2",
+    "3/p2",
+    "3"
+   ],
+   "first_linked": [
+    {
+     "section": "2",
+     "via": "refers",
+     "from": "2/p2"
+    },
+    {
+     "section": "preamble",
+     "via": "definition",
+     "from": "3"
+    }
+   ],
+   "linked_in_searches": 2,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "3/p6",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "(i) The provisions of Sections 1, 2, and 3 of this Agreement shall automatically terminate upon the occurrence of a Change of Control transaction (as defined below) involving the Company if the acquiring or counter-party to the Change of Control transaction has conditioned the closing of the transaction on the termination of such sections"
+    }
+   ],
+   "expected_sections": [
+    "3/p6",
+    "3/p7",
+    "2/p2"
+   ],
+   "summary": "If the Company undergoes a Change of Control, Sections 1–3 terminate automatically only if the acquirer conditions closing on that termination. No consent, notice, purchase right or transfer treatment is provided. Assignment needs consent, but the agreement doesn't tie that to a merger.",
+   "raw_citations": 1,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C31-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "A",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2501,
+   "sonnet_ms": 2493,
+   "usd": 0.009599,
+   "sonnet_usd": 0.009599,
+   "tokens": {
+    "input_uncached": 2773,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 394
+   },
+   "first_message_chars": 7760,
+   "first_shown": [
+    "para-9",
+    "para-4",
+    "para-3"
+   ],
+   "first_linked": [
+    {
+     "section": "para-1",
+     "via": "definition",
+     "from": "para-4"
+    }
+   ],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "para-9",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "For the avoidance of doubt, a merger, change of control, reorganization or sale of all or substantially all of the stock of Licensee shall be deemed an \"assignment\" requiring the above consent, regardless of whether Licensee is the surviving entity or whether such transaction constitutes an assignment under applicable law."
+    },
+    {
+     "section": "para-9",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Any attempted action in violation of the foregoing shall be null and void ab initio and of no force or effect, and shall result in immediate termination of this Agreement."
+    }
+   ],
+   "expected_sections": [
+    "para-9",
+    "para-4"
+   ],
+   "summary": "Only Licensee's change of control is addressed: a merger, change of control, reorganization or sale of substantially all its stock is deemed an assignment needing Licensor's prior written consent (sole discretion); violation is void and terminates the Agreement. Nothing on Licensor's own change of control.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C32-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "B",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2831,
+   "sonnet_ms": 2817,
+   "usd": 0.011913,
+   "sonnet_usd": 0.011913,
+   "tokens": {
+    "input_uncached": 4185,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 343
+   },
+   "first_message_chars": 12580,
+   "first_shown": [
+    "preamble/p3",
+    "20.4",
+    "3.3/p4"
+   ],
+   "first_linked": [
+    {
+     "section": "18",
+     "via": "refers",
+     "from": "preamble/p3"
+    },
+    {
+     "section": "14.3/p4",
+     "via": "definition",
+     "from": "preamble/p3"
+    }
+   ],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "20.4",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Licensor shall however refrain from any such permitted assignment if such permitted assignment is reasonably able to jeopardize Licensee's business of Licensed Product in the Territory."
+    },
+    {
+     "section": "20.4",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "This Agreement may not be assigned or otherwise transferred, nor may any right or obligations hereunder be assigned or transferred, by either Party without the prior written consent of the other Party"
+    }
+   ],
+   "expected_sections": [
+    "20.4",
+    "preamble/p3",
+    "18/p3",
+    "9"
+   ],
+   "summary": "Assignment needs the other party's prior written consent, but Licensor may assign without consent on a sale of substantially all related assets, merger, consolidation or change in control, unless it would jeopardize Licensee's business. No termination or purchase right found.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C33-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "A",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2172,
+   "sonnet_ms": 2162,
+   "usd": 0.007899,
+   "sonnet_usd": 0.007899,
+   "tokens": {
+    "input_uncached": 2293,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 320
+   },
+   "first_message_chars": 6580,
+   "first_shown": [
+    "9.10",
+    "8.3",
+    "2.5"
+   ],
+   "first_linked": [
+    {
+     "section": "1",
+     "via": "definition",
+     "from": "2.5"
+    }
+   ],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "8.3",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "In the event more that there is a change in ownership representing fifty percent (50%) or more of the equity ownership of either party, the other party may, at its option, terminate this Agreement upon written notice."
+    }
+   ],
+   "expected_sections": [
+    "8.3",
+    "9.6",
+    "9.7"
+   ],
+   "summary": "If there is a change in ownership of 50% or more of either party's equity, the other party may, at its option, terminate the agreement on written notice. No consent, purchase right or transfer treatment appears in the retrieved sections.",
+   "raw_citations": 1,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C34-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "B",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": false,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 1961,
+   "sonnet_ms": 1950,
+   "usd": 0.010233,
+   "sonnet_usd": 0.010233,
+   "tokens": {
+    "input_uncached": 3595,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 293
+   },
+   "first_message_chars": 9341,
+   "first_shown": [
+    "1",
+    "5.4",
+    "11.17"
+   ],
+   "first_linked": [
+    {
+     "section": "4.7",
+     "via": "refers",
+     "from": "5.4"
+    },
+    {
+     "section": "1/p2",
+     "via": "definition",
+     "from": "1"
+    }
+   ],
+   "linked_in_searches": 0,
+   "first_shown_hit": null,
+   "first_linked_hit": null,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 0,
+   "false_citations": 1,
+   "off_label": 0,
+   "off_label_sections": [
+    "11.17"
+   ],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 1,
+   "cited": [
+    {
+     "section": "11.17",
+     "faithful": true,
+     "correct": false,
+     "why": null,
+     "quote": "This Agreement may be assigned or otherwise transferred, by operation of law or otherwise without the express written consent of PlanetCAD and Dassault Systemes, but in such event the assigning Party shall give notice to the non-assigning Party and the non-assigning Party shall have the right to terminate this Agreement within the 30-day period following receipt of such notice."
+    }
+   ],
+   "expected_sections": [],
+   "summary": "Assignment or transfer, including by operation of law (e.g., merger), needs no consent, but the assigning party must give notice and the other party may terminate within 30 days of receiving it.",
+   "raw_citations": 1,
+   "strict_found": false,
+   "outcome": "false_positive"
+  },
+  {
+   "qid": "HO-C35-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "B",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 2,
+   "searches": 1,
+   "ms": 4794,
+   "sonnet_ms": 4778,
+   "usd": 0.023596,
+   "sonnet_usd": 0.023596,
+   "tokens": {
+    "input_uncached": 8495,
+    "cache_read": 2264,
+    "cache_write": 0,
+    "output": 638
+   },
+   "first_message_chars": 7272,
+   "first_shown": [
+    "4.3.2",
+    "3.1",
+    "Article I"
+   ],
+   "first_linked": [
+    {
+     "section": "3.2",
+     "via": "refers",
+     "from": "3.1"
+    },
+    {
+     "section": "3.3",
+     "via": "refers",
+     "from": "3.1"
+    }
+   ],
+   "linked_in_searches": 2,
+   "first_shown_hit": false,
+   "first_linked_hit": true,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [
+    "3.3"
+   ],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "3.3",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Owner may terminate this Agreement at any time upon the occurrence of any of the following:"
+    },
+    {
+     "section": "3.6",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "(b) an Operator Change of Control;"
+    }
+   ],
+   "expected_sections": [
+    "3.3",
+    "Article I/p5",
+    "3.6"
+   ],
+   "summary": "An Operator Change of Control lets Owner terminate on written notice, effective within 60 days. No Owner change-of-control right appears. No purchase right or consent requirement for either party's change of control appears; the consent rule in 9.13 covers assignment only.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C36-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "A",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2427,
+   "sonnet_ms": 2413,
+   "usd": 0.008593,
+   "sonnet_usd": 0.008593,
+   "tokens": {
+    "input_uncached": 2100,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 428
+   },
+   "first_message_chars": 6029,
+   "first_shown": [
+    "Article XIX/p2",
+    "Article XXII",
+    "Article XIX"
+   ],
+   "first_linked": [],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "Article XIX",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Upon the occurrence of any Change of Control (as defined below) this Agreement and all Licensee's rights and licenses hereunder shall automatically terminate unless, prior to the occurrence of such Change of Control, Licensor has consented to such Change of Control in a writing executed by an officer of Licensor; provided that Licensor will not unreasonably withhold its consent to the consummation"
+    },
+    {
+     "section": "Article XXII",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "In the event the Licensor declines or fails to exercise in full the Right of First Refusal before the expiration of the Exercise Period, the"
+    }
+   ],
+   "expected_sections": [
+    "Article XIX/p2",
+    "Article XXIV/p2",
+    "Article XXII",
+    "Article XXI",
+    "Article XIX"
+   ],
+   "summary": "If Licensee undergoes a Change of Control, the agreement and Licensee's licenses automatically terminate unless Licensor consented in writing beforehand (consent not unreasonably withheld). Licensor also has a 5-business-day right of first refusal on a bona fide asset purchase or merger offer.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C37-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "A",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 3191,
+   "sonnet_ms": 3187,
+   "usd": 0.008569,
+   "sonnet_usd": 0.008569,
+   "tokens": {
+    "input_uncached": 2203,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 405
+   },
+   "first_message_chars": 5976,
+   "first_shown": [
+    "8.3",
+    "12.5",
+    "2.3"
+   ],
+   "first_linked": [
+    {
+     "section": "2",
+     "via": "refers",
+     "from": "2.3"
+    },
+    {
+     "section": "1",
+     "via": "definition",
+     "from": "2.3"
+    }
+   ],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "8.3",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "By providing written notice, theglobe may terminate this Agreement in its sole discretion if one of the following companies (or their subsidiaries) does an \"Ownership Change Event\""
+    },
+    {
+     "section": "12.5",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Neither party may assign its rights or delegate its duties hereunder (except to an affiliated company, or to a successor in interest in the event of a merger, sale of assets of the business to which this Agreement is related, or consolidation) without the other party's prior written consent, and any purported attempt to do so is null and void."
+    }
+   ],
+   "expected_sections": [
+    "8.3",
+    "12.5",
+    "12.8"
+   ],
+   "summary": "Theglobe may terminate on written notice if a listed competitor (Lycos, Yahoo, etc.) undergoes an Ownership Change Event (50%+ acquisition, merger, or sale of substantially all service assets) involving Boxlot. Assignment needs consent, except to a merger or sale successor.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C38-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "B",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2393,
+   "sonnet_ms": 2386,
+   "usd": 0.008213,
+   "sonnet_usd": 0.008213,
+   "tokens": {
+    "input_uncached": 2210,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 368
+   },
+   "first_message_chars": 6452,
+   "first_shown": [
+    "13.4.2",
+    "14.7",
+    "2.2"
+   ],
+   "first_linked": [
+    {
+     "section": "14.1",
+     "via": "definition",
+     "from": "13.4.2"
+    }
+   ],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": true,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "13.4.2",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Notwithstanding anything to the contrary in this Agreement, Medica shall neither enter into an agreement to nor shall consummate (a) any Change of Control or (b) any sale of all or substantially all of its assets relating to the manufacture of the Cartridges unless"
+    },
+    {
+     "section": "14.7",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Neither party may assign any of its rights or obligations under this Agreement without the prior written consent of the other except that:"
+    }
+   ],
+   "expected_sections": [
+    "13.4.2",
+    "14.7",
+    "14.1"
+   ],
+   "summary": "Medica may not agree to or complete a change of control or sale of substantially all cartridge-related assets unless it gives Vapotherm written notice with terms, offers Vapotherm the same deal, and Vapotherm declines within the stated period. Vapotherm may assign to a successor without consent.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C39-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "B",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2267,
+   "sonnet_ms": 2247,
+   "usd": 0.008765,
+   "sonnet_usd": 0.008765,
+   "tokens": {
+    "input_uncached": 2531,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 359
+   },
+   "first_message_chars": 6729,
+   "first_shown": [
+    "12.4",
+    "5.1.6",
+    "6.6"
+   ],
+   "first_linked": [
+    {
+     "section": "Article 1/p4",
+     "via": "definition",
+     "from": "12.4"
+    },
+    {
+     "section": "preamble",
+     "via": "definition",
+     "from": "12.4"
+    }
+   ],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "12.4",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Neither Party may assign or transfer this Supply Agreement, including by merger, operation of law, or otherwise, without the other Party's prior written consent (which shall not be withheld unreasonably)"
+    },
+    {
+     "section": "12.4",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Without limiting the foregoing, in the event that a Party is acquired, the acquiring Party shall agree in writing to abide by the terms of this Supply Agreement."
+    }
+   ],
+   "expected_sections": [
+    "12.4",
+    "2.15.1/p4",
+    "12.12",
+    "1.25/p2"
+   ],
+   "summary": "Assignment, including by merger or operation of law, needs the other party's prior written consent (not unreasonably withheld), except no consent is needed for a successor to all or substantially all of the relevant business and assets. If a party is acquired, the acquirer must agree in writing to abide by the agreement.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C40-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "B",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 1687,
+   "sonnet_ms": 1667,
+   "usd": 0.006533,
+   "sonnet_usd": 0.006533,
+   "tokens": {
+    "input_uncached": 1965,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 249
+   },
+   "first_message_chars": 5484,
+   "first_shown": [
+    "10.9",
+    "1",
+    "3.7"
+   ],
+   "first_linked": [
+    {
+     "section": "2",
+     "via": "refers",
+     "from": "1"
+    },
+    {
+     "section": "9.1",
+     "via": "refers",
+     "from": "1"
+    }
+   ],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "10.9",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "No transfer of this Agreement by operation of law or change in Control of a party, including, without limitation, by merger, consolidation or sale or other transfer of equity interests, shall be considered an assignment for purposes of this Section 11.9."
+    }
+   ],
+   "expected_sections": [
+    "10.9",
+    "1"
+   ],
+   "summary": "A change in Control of a party, including by merger, consolidation or sale of equity interests, is not treated as an assignment, so no consent is required. No termination or purchase right is given.",
+   "raw_citations": 1,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C41-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "B",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 2,
+   "searches": 1,
+   "ms": 3892,
+   "sonnet_ms": 3878,
+   "usd": 0.027758,
+   "sonnet_usd": 0.027758,
+   "tokens": {
+    "input_uncached": 10906,
+    "cache_read": 2264,
+    "cache_write": 0,
+    "output": 572
+   },
+   "first_message_chars": 9447,
+   "first_shown": [
+    "para-24",
+    "para-26",
+    "para-12"
+   ],
+   "first_linked": [
+    {
+     "section": "para-22",
+     "via": "definition",
+     "from": "para-24"
+    },
+    {
+     "section": "para-3",
+     "via": "definition",
+     "from": "para-12"
+    }
+   ],
+   "linked_in_searches": 2,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 1,
+   "off_label_sections": [
+    "para-22"
+   ],
+   "cited_linked": [
+    "para-22"
+   ],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "para-12",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "l have the right to assign this Agreement to another party in the case of the sale or transfer by the Company of all, or substantially all, of its assets relating to the LICENSED PRODUCT(S), LICENSED SERVICE(S) or PATENT RIGHT(S), to that party."
+    },
+    {
+     "section": "para-22",
+     "faithful": true,
+     "correct": false,
+     "why": null,
+     "quote": "COMPANY will pay JHU a fee equal one percent (1%) of the Aggregate Consideration received by the COMPANY, or the total amount received by stockholders of COMPANY, upon the occurrence of a Liquidity Event."
+    }
+   ],
+   "expected_sections": [
+    "para-11",
+    "para-12"
+   ],
+   "summary": "The agreement allows the Company to assign it, without stated JHU consent, to a party that buys all or substantially all of the Company's assets relating to the licensed products, services or patent rights. A liquidity fee of 1% of Aggregate Consideration is also payable. The excerpt shows no termination or purchase right.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C42-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "B",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2251,
+   "sonnet_ms": 2248,
+   "usd": 0.008809,
+   "sonnet_usd": 0.008809,
+   "tokens": {
+    "input_uncached": 2528,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 364
+   },
+   "first_message_chars": 7226,
+   "first_shown": [
+    "14",
+    "19",
+    "4"
+   ],
+   "first_linked": [
+    {
+     "section": "1",
+     "via": "definition",
+     "from": "14"
+    }
+   ],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "19",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "In the event of the merger or consolidation of Company with any other entity, Pey Dirt shall have the right to terminate the Contract Period by so notifying Company in writing on or before sixty (60) days after Pey Dirt has received notice of such merger or consolidation."
+    },
+    {
+     "section": "19",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "The rights granted Company hereunder shall be used only by it and shall not, without the prior written consent of Pey Dirt, be transferred or assigned to any other."
+    }
+   ],
+   "expected_sections": [
+    "19"
+   ],
+   "summary": "If Company merges or consolidates with another entity, Pey Dirt may terminate the Contract Period by written notice within 60 days after receiving notice of the merger. Company's rights can't be assigned without Pey Dirt's written consent. No purchase right is given.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C43-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "B",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2336,
+   "sonnet_ms": 2329,
+   "usd": 0.005801,
+   "sonnet_usd": 0.005801,
+   "tokens": {
+    "input_uncached": 1394,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 290
+   },
+   "first_message_chars": 3530,
+   "first_shown": [
+    "5.4",
+    "11.5",
+    "11.3"
+   ],
+   "first_linked": [],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "5.4",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "may terminate this Agreement immediately upon written notice if there is a Change of Control of"
+    },
+    {
+     "section": "11.3",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "For the avoidance of doubt, a Change of Control shall be deemed an assignment hereunder unless"
+    }
+   ],
+   "expected_sections": [
+    "5.4",
+    "11.3"
+   ],
+   "summary": "Clause 5.4 lets the counterparty terminate immediately on written notice if a party undergoes a Change of Control. That party must give notice. Under 11.3, a Change of Control is deemed an assignment unless the termination right isn't exercised.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C44-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "A",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 1876,
+   "sonnet_ms": 1870,
+   "usd": 0.007241,
+   "sonnet_usd": 0.007241,
+   "tokens": {
+    "input_uncached": 2074,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 298
+   },
+   "first_message_chars": 6043,
+   "first_shown": [
+    "21",
+    "11",
+    "preamble/p19"
+   ],
+   "first_linked": [],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "21",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "then the other party may (but is not obliged to) terminate this Agreement forthwith upon notice to the Affected Party."
+    },
+    {
+     "section": "21",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "the Affected Party will notify the other party without delay after it becomes so aware."
+    }
+   ],
+   "expected_sections": [
+    "preamble/p9",
+    "preamble/p10",
+    "preamble/p14",
+    "preamble/p15",
+    "preamble/p13",
+    "21",
+    "preamble/p12"
+   ],
+   "summary": "A party expecting a Change of Control (merger or transfer of ≥50% equity) within 3 months must promptly notify the other party with information. If the other party reasonably concludes in its sole discretion that there are adverse effects, it may terminate immediately on notice. No consent or purchase right.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C45-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "A",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 2,
+   "searches": 1,
+   "ms": 4281,
+   "sonnet_ms": 4269,
+   "usd": 0.026442,
+   "sonnet_usd": 0.026442,
+   "tokens": {
+    "input_uncached": 10618,
+    "cache_read": 2264,
+    "cache_write": 0,
+    "output": 498
+   },
+   "first_message_chars": 9215,
+   "first_shown": [
+    "16/p2",
+    "5.02",
+    "8.06"
+   ],
+   "first_linked": [
+    {
+     "section": "10",
+     "via": "refers",
+     "from": "5.02"
+    }
+   ],
+   "linked_in_searches": 1,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "16/p2",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Calm may, without the prior written consent of XSPA, assign or otherwise transfer its rights and obligations to an affiliate of Calm or the acquirer of all or substantially all of the assets of Calm"
+    },
+    {
+     "section": "16",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "16.05. Neither Party shall assign or transfer this Agreement or its rights hereunder without first obtaining the consent of the other, in writing, which consent shall not unreasonably be withheld or delayed."
+    }
+   ],
+   "expected_sections": [
+    "16/p2",
+    "16.06",
+    "16"
+   ],
+   "summary": "Neither party may assign without the other's written consent (not unreasonably withheld). Calm may assign to an affiliate or an acquirer of substantially all its assets without XSPA's consent, unless the acquirer is an airport-based spa provider, which needs XSPA's consent. No termination or purchase right.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C46-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "A",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2194,
+   "sonnet_ms": 2188,
+   "usd": 0.008197,
+   "sonnet_usd": 0.008197,
+   "tokens": {
+    "input_uncached": 2237,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 361
+   },
+   "first_message_chars": 6383,
+   "first_shown": [
+    "15.6",
+    "3.9",
+    "14.2/p2"
+   ],
+   "first_linked": [
+    {
+     "section": "14.1",
+     "via": "definition",
+     "from": "14.2/p2"
+    }
+   ],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 3,
+   "faithful": 3,
+   "correct": 3,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "15.6",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "In the event of a Change of Control (as defined below) this Agreement shall immediately terminate."
+    },
+    {
+     "section": "15.6",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Neither Party may assign or transfer this Agreement by operation of law or otherwise."
+    },
+    {
+     "section": "15.6",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "A Change of Control shall occur with respect to the Manufacturer, unless Subcontractor shall have expressly consented to such Change of Control in writing."
+    }
+   ],
+   "expected_sections": [
+    "15.6"
+   ],
+   "summary": "Neither party may assign by operation of law or otherwise. On a Change of Control (defined for the Manufacturer, including its merger or sale of substantially all assets) the agreement immediately terminates, unless Subcontractor consented in writing.",
+   "raw_citations": 3,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C47-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "B",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 1842,
+   "sonnet_ms": 1830,
+   "usd": 0.006309,
+   "sonnet_usd": 0.006309,
+   "tokens": {
+    "input_uncached": 1713,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 277
+   },
+   "first_message_chars": 4605,
+   "first_shown": [
+    "9.8",
+    "1",
+    "6.4"
+   ],
+   "first_linked": [],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "9.8",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "either Party may assign this Agreement without such consent to an entity that acquires all or substantially all of the business or assets of such Party to which this Agreement relates, whether by merger, consolidation, sale of assets or otherwise."
+    }
+   ],
+   "expected_sections": [
+    "9.8"
+   ],
+   "summary": "Either party may assign the agreement without consent to an entity acquiring all or substantially all of the relevant business or assets, by merger, consolidation, sale of assets or otherwise. Otherwise assignment needs prior written consent. No notice, termination or purchase right is given.",
+   "raw_citations": 1,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C48-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "A",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 1742,
+   "sonnet_ms": 1738,
+   "usd": 0.004711,
+   "sonnet_usd": 0.004711,
+   "tokens": {
+    "input_uncached": 1109,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 238
+   },
+   "first_message_chars": 3033,
+   "first_shown": [
+    "8.3",
+    "8.7",
+    "8.6"
+   ],
+   "first_linked": [],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "8.3",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "(b) to any purchaser of all or substantially all of such party's assets or to any successor by way of merger, consolidation or similar transaction."
+    }
+   ],
+   "expected_sections": [
+    "8.3"
+   ],
+   "summary": "Either party may assign the Agreement without the other's consent to a purchaser of all or substantially all of its assets or a successor by merger or consolidation. No notice, termination right or purchase right is given; general assignment otherwise needs consent.",
+   "raw_citations": 1,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C49-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "A",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": false,
+   "answered": true,
+   "found": false,
+   "turns": 4,
+   "searches": 2,
+   "ms": 5047,
+   "sonnet_ms": 5028,
+   "usd": 0.056609,
+   "sonnet_usd": 0.056609,
+   "tokens": {
+    "input_uncached": 25023,
+    "cache_read": 4528,
+    "cache_write": 0,
+    "output": 611
+   },
+   "first_message_chars": 6406,
+   "first_shown": [
+    "1.4",
+    "9.1",
+    "2.3/p2"
+   ],
+   "first_linked": [
+    {
+     "section": "1.3",
+     "via": "definition",
+     "from": "2.3/p2"
+    }
+   ],
+   "linked_in_searches": 4,
+   "first_shown_hit": null,
+   "first_linked_hit": null,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": {
+    "searched": [
+     "4.3",
+     "1.3/p3"
+    ],
+    "definitions": [],
+    "label_shown": false,
+    "answer_after": "none"
+   },
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [],
+   "summary": "No clause addresses a party's own merger, sale of substantially all assets, or change of control of its shares. Section 10.5 covers assignment only and doesn't treat a change of control as a transfer.",
+   "raw_citations": 0,
+   "strict_found": false,
+   "outcome": "correct_none"
+  },
+  {
+   "qid": "HO-C50-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "A",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": false,
+   "answered": true,
+   "found": false,
+   "turns": 4,
+   "searches": 2,
+   "ms": 5159,
+   "sonnet_ms": 5134,
+   "usd": 0.077391,
+   "sonnet_usd": 0.077391,
+   "tokens": {
+    "input_uncached": 35414,
+    "cache_read": 4528,
+    "cache_write": 0,
+    "output": 611
+   },
+   "first_message_chars": 8115,
+   "first_shown": [
+    "9.6",
+    "9.5",
+    "1"
+   ],
+   "first_linked": [
+    {
+     "section": "9",
+     "via": "refers",
+     "from": "9.6"
+    },
+    {
+     "section": "22.1",
+     "via": "refers",
+     "from": "9.5"
+    }
+   ],
+   "linked_in_searches": 4,
+   "first_shown_hit": null,
+   "first_linked_hit": null,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": {
+    "searched": [
+     "9.1",
+     "16",
+     "preamble"
+    ],
+    "definitions": [],
+    "label_shown": false,
+    "answer_after": "none"
+   },
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [],
+   "summary": "The agreement has no clause on a party's own merger, sale of substantially all assets, or change of control of its shares. Consent, ROFR and assignment provisions cover only transfers of the Operating Company interest or the agreement.",
+   "raw_citations": 0,
+   "strict_found": false,
+   "outcome": "correct_none"
+  },
+  {
+   "qid": "HO-C52-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "B",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": false,
+   "answered": true,
+   "found": false,
+   "turns": 3,
+   "searches": 1,
+   "ms": 3910,
+   "sonnet_ms": 3899,
+   "usd": 0.038698,
+   "sonnet_usd": 0.038698,
+   "tokens": {
+    "input_uncached": 16809,
+    "cache_read": 3396,
+    "cache_write": 0,
+    "output": 474
+   },
+   "first_message_chars": 6679,
+   "first_shown": [
+    "2.5/p2",
+    "2.5",
+    "2.2"
+   ],
+   "first_linked": [],
+   "linked_in_searches": 0,
+   "first_shown_hit": null,
+   "first_linked_hit": null,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": {
+    "searched": [
+     "preamble",
+     "1.2",
+     "9.10"
+    ],
+    "definitions": [],
+    "label_shown": false,
+    "answer_after": "none"
+   },
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [],
+   "summary": "No clause addresses a party's own change of control (merger, asset sale, or share transfer). The agreement has only a general anti-assignment clause and no consent, notice, termination, purchase right or deemed-transfer provision for such events.",
+   "raw_citations": 0,
+   "strict_found": false,
+   "outcome": "correct_none"
+  },
+  {
+   "qid": "HO-C53-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "A",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2347,
+   "sonnet_ms": 2335,
+   "usd": 0.008789,
+   "sonnet_usd": 0.008789,
+   "tokens": {
+    "input_uncached": 2698,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 328
+   },
+   "first_message_chars": 7430,
+   "first_shown": [
+    "para-24",
+    "para-1",
+    "para-19"
+   ],
+   "first_linked": [
+    {
+     "section": "para-17",
+     "via": "definition",
+     "from": "para-19"
+    },
+    {
+     "section": "para-2",
+     "via": "definition",
+     "from": "para-19"
+    }
+   ],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "para-24",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Neither party may assign its rights, duties or obligations under this Agreement to any third party in whole or in part, without the other party's prior written consent"
+    },
+    {
+     "section": "para-24",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "This Agreement will be binding upon, and inure to the benefit of, the respective permitted assignees, transferees and successors of each of the parties."
+    }
+   ],
+   "expected_sections": [
+    "para-24"
+   ],
+   "summary": "No consent is needed for a sale of all or substantially all of the business or assets: either party may assign the Agreement in its entirety to such a purchaser without the other party's approval. Otherwise, assignment needs prior written consent. The agreement has no termination or purchase right on a change of control.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C54-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "B",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": false,
+   "answered": true,
+   "found": false,
+   "turns": 3,
+   "searches": 1,
+   "ms": 4028,
+   "sonnet_ms": 4013,
+   "usd": 0.033502,
+   "sonnet_usd": 0.033502,
+   "tokens": {
+    "input_uncached": 13986,
+    "cache_read": 3396,
+    "cache_write": 0,
+    "output": 519
+   },
+   "first_message_chars": 6569,
+   "first_shown": [
+    "1.6/p2",
+    "preamble",
+    "2.4"
+   ],
+   "first_linked": [
+    {
+     "section": "7",
+     "via": "refers",
+     "from": "preamble"
+    },
+    {
+     "section": "1.3",
+     "via": "definition",
+     "from": "2.4"
+    }
+   ],
+   "linked_in_searches": 2,
+   "first_shown_hit": null,
+   "first_linked_hit": null,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": {
+    "searched": [
+     "5.8",
+     "5.6",
+     "1.1"
+    ],
+    "definitions": [
+     "6"
+    ],
+    "label_shown": false,
+    "answer_after": "none"
+   },
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [],
+   "summary": "The agreement has no clause on a party's own change of control (merger, sale of substantially all assets, or share transfer). It gives no consent, notice, termination or purchase right, and no treatment as a transfer. It only restricts direct assignment.",
+   "raw_citations": 0,
+   "strict_found": false,
+   "outcome": "correct_none"
+  },
+  {
+   "qid": "HO-C55-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "B",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": false,
+   "answered": true,
+   "found": false,
+   "turns": 3,
+   "searches": 1,
+   "ms": 3902,
+   "sonnet_ms": 3873,
+   "usd": 0.027306,
+   "sonnet_usd": 0.027306,
+   "tokens": {
+    "input_uncached": 11263,
+    "cache_read": 3396,
+    "cache_write": 0,
+    "output": 444
+   },
+   "first_message_chars": 4716,
+   "first_shown": [
+    "2.8",
+    "7.5",
+    "3.2"
+   ],
+   "first_linked": [
+    {
+     "section": "7.5/p2",
+     "via": "definition",
+     "from": "7.5"
+    }
+   ],
+   "linked_in_searches": 2,
+   "first_shown_hit": null,
+   "first_linked_hit": null,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": {
+    "searched": [
+     "3.1.1/p2",
+     "3.1.1",
+     "4.1"
+    ],
+    "definitions": [
+     "1"
+    ],
+    "label_shown": false,
+    "answer_after": "none"
+   },
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [],
+   "summary": "No clause addresses a party's own change of control (merger, asset sale, or transfer of control of its shares). The agreement gives no consent, notice, termination or purchase right, and no transfer treatment for such an event.",
+   "raw_citations": 0,
+   "strict_found": false,
+   "outcome": "correct_none"
+  },
+  {
+   "qid": "HO-C56-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "B",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": false,
+   "answered": true,
+   "found": false,
+   "turns": 3,
+   "searches": 1,
+   "ms": 3670,
+   "sonnet_ms": 3662,
+   "usd": 0.03538,
+   "sonnet_usd": 0.03538,
+   "tokens": {
+    "input_uncached": 15265,
+    "cache_read": 3396,
+    "cache_write": 0,
+    "output": 451
+   },
+   "first_message_chars": 6505,
+   "first_shown": [
+    "IV",
+    "preamble",
+    "VII"
+   ],
+   "first_linked": [],
+   "linked_in_searches": 0,
+   "first_shown_hit": null,
+   "first_linked_hit": null,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": {
+    "searched": [
+     "VI",
+     "I",
+     "VIII/p3"
+    ],
+    "definitions": [],
+    "label_shown": false,
+    "answer_after": "none"
+   },
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [],
+   "summary": "The agreement has no clause on a party's own change of control (merger, asset sale, or transfer of control of its shares). It has no consent, notice, termination or purchase right tied to one.",
+   "raw_citations": 0,
+   "strict_found": false,
+   "outcome": "correct_none"
+  },
+  {
+   "qid": "HO-C57-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "B",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2438,
+   "sonnet_ms": 2435,
+   "usd": 0.010137,
+   "sonnet_usd": 0.010137,
+   "tokens": {
+    "input_uncached": 3452,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 312
+   },
+   "first_message_chars": 9844,
+   "first_shown": [
+    "16",
+    "11/p2",
+    "5"
+   ],
+   "first_linked": [
+    {
+     "section": "4",
+     "via": "definition",
+     "from": "11/p2"
+    },
+    {
+     "section": "preamble",
+     "via": "definition",
+     "from": "5"
+    }
+   ],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "16",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Neither party may assign this Agreement, in whole or in part, without the other party's written consent (which will not be unreasonably withheld)"
+    },
+    {
+     "section": "16",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "no such consent will be required in connection with (i) a merger, reorganization or sale of all, or substantially all, of such party's assets"
+    }
+   ],
+   "expected_sections": [
+    "16"
+   ],
+   "summary": "No consent is needed for assignment in connection with a party's merger, reorganization or sale of all or substantially all assets. No termination or purchase right is given, and it isn't treated as a prohibited transfer. Other assignments need consent, not unreasonably withheld.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C58-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "B",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 2,
+   "searches": 1,
+   "ms": 5539,
+   "sonnet_ms": 5525,
+   "usd": 0.02693,
+   "sonnet_usd": 0.02693,
+   "tokens": {
+    "input_uncached": 10282,
+    "cache_read": 2264,
+    "cache_write": 0,
+    "output": 614
+   },
+   "first_message_chars": 8946,
+   "first_shown": [
+    "para-12",
+    "para-6",
+    "para-22"
+   ],
+   "first_linked": [
+    {
+     "section": "para-4",
+     "via": "definition",
+     "from": "para-12"
+    },
+    {
+     "section": "para-2",
+     "via": "definition",
+     "from": "para-6"
+    }
+   ],
+   "linked_in_searches": 2,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "para-6",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Such reserved non-exclusive license shall be solely for use by the Company and its Affiliates and shall not be transferable to any Third Party, except in connection with a merger, consolidation, or the sale or transfer of substantially all of the Company's assets associated with the performance of this IP Agreement."
+    },
+    {
+     "section": "para-22",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Any change of control resulting from any such bankruptcy proceeding shall be subject to the rights and licenses granted in this IP Agreement."
+    }
+   ],
+   "expected_sections": [
+    "para-6",
+    "para-12",
+    "para-22",
+    "para-11",
+    "para-8"
+   ],
+   "summary": "No consent, notice, termination or purchase right is triggered by a party's change of control. The Company's reserved license and Joint Improvement rights may be transferred to a Third Party in a merger, consolidation or sale of substantially all assets. Bankruptcy-driven change of control stays subject to the licenses.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C59-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "A",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": false,
+   "answered": true,
+   "found": false,
+   "turns": 4,
+   "searches": 2,
+   "ms": 5210,
+   "sonnet_ms": 5174,
+   "usd": 0.067431,
+   "sonnet_usd": 0.067431,
+   "tokens": {
+    "input_uncached": 30184,
+    "cache_read": 4528,
+    "cache_write": 0,
+    "output": 661
+   },
+   "first_message_chars": 6885,
+   "first_shown": [
+    "para-35",
+    "para-63",
+    "para-34"
+   ],
+   "first_linked": [
+    {
+     "section": "para-7",
+     "via": "definition",
+     "from": "para-35"
+    }
+   ],
+   "linked_in_searches": 4,
+   "first_shown_hit": null,
+   "first_linked_hit": null,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": {
+    "searched": [
+     "para-4",
+     "para-25",
+     "para-48"
+    ],
+    "definitions": [],
+    "label_shown": false,
+    "answer_after": "none"
+   },
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [],
+   "summary": "The agreement has no clause on a party's own merger, sale of substantially all assets, or share control change. Termination rights in clause 16.2 cover only breach and insolvency events; no consent, notice, purchase right or transfer treatment applies.",
+   "raw_citations": 0,
+   "strict_found": false,
+   "outcome": "correct_none"
+  },
+  {
+   "qid": "HO-C60-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "A",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": false,
+   "answered": true,
+   "found": false,
+   "turns": 3,
+   "searches": 1,
+   "ms": 3355,
+   "sonnet_ms": 3342,
+   "usd": 0.02731,
+   "sonnet_usd": 0.02731,
+   "tokens": {
+    "input_uncached": 11260,
+    "cache_read": 3396,
+    "cache_write": 0,
+    "output": 445
+   },
+   "first_message_chars": 4823,
+   "first_shown": [
+    "para-2",
+    "para-5",
+    "para-9"
+   ],
+   "first_linked": [],
+   "linked_in_searches": 0,
+   "first_shown_hit": null,
+   "first_linked_hit": null,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": {
+    "searched": [
+     "para-11",
+     "para-4",
+     "para-6"
+    ],
+    "definitions": [],
+    "label_shown": false,
+    "answer_after": "none"
+   },
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [],
+   "summary": "The agreement has no clause on a party's own change of control (merger, asset sale, or transfer of its shares). It requires no consent or notice, and gives no termination or purchase right. It does not treat such an event as a transfer.",
+   "raw_citations": 0,
+   "strict_found": false,
+   "outcome": "correct_none"
+  },
+  {
+   "qid": "HO-C61-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "A",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2860,
+   "sonnet_ms": 2849,
+   "usd": 0.012193,
+   "sonnet_usd": 0.012193,
+   "tokens": {
+    "input_uncached": 4200,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 368
+   },
+   "first_message_chars": 11907,
+   "first_shown": [
+    "12/p2",
+    "1",
+    "12/p3"
+   ],
+   "first_linked": [
+    {
+     "section": "11",
+     "via": "refers",
+     "from": "1"
+    },
+    {
+     "section": "3",
+     "via": "refers",
+     "from": "1"
+    }
+   ],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "12/p2",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "provided, however, that Forty Niners SC shall consent to an assignment to any entity that acquires Sponsor (or a substantial portion of Sponsor's assets) via merger, acquisition or other similar transaction"
+    },
+    {
+     "section": "12/p2",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "The rights and obligations of Forty Niners SC under this Agreement may be assigned by Forty Niners SC without the consent of Sponsor"
+    }
+   ],
+   "expected_sections": [
+    "12",
+    "12/p2",
+    "12/p3",
+    "1"
+   ],
+   "summary": "Sponsor cannot assign the agreement (including by operation of law) without Forty Niners SC's prior written consent, but SC must consent to assignment to an acquirer of Sponsor via merger or asset acquisition if conditions are met. SC may assign freely, including to a purchaser of its NFL franchise.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C62-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "B",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": false,
+   "answered": true,
+   "found": false,
+   "turns": 3,
+   "searches": 1,
+   "ms": 3973,
+   "sonnet_ms": 3951,
+   "usd": 0.034722,
+   "sonnet_usd": 0.034722,
+   "tokens": {
+    "input_uncached": 14701,
+    "cache_read": 3396,
+    "cache_write": 0,
+    "output": 498
+   },
+   "first_message_chars": 5662,
+   "first_shown": [
+    "para-13",
+    "para-15",
+    "para-8"
+   ],
+   "first_linked": [],
+   "linked_in_searches": 0,
+   "first_shown_hit": null,
+   "first_linked_hit": null,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": {
+    "searched": [
+     "para-4",
+     "para-11",
+     "para-10"
+    ],
+    "definitions": [],
+    "label_shown": false,
+    "answer_after": "none"
+   },
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [],
+   "summary": "The agreement has no change-of-control clause covering a merger, an asset sale or a transfer of a party's own shares. It only restricts assignment or delegation without written consent. It gives no termination right, purchase right or deemed-transfer treatment.",
+   "raw_citations": 0,
+   "strict_found": false,
+   "outcome": "correct_none"
+  },
+  {
+   "qid": "HO-C63-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "A",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": false,
+   "answered": true,
+   "found": false,
+   "turns": 3,
+   "searches": 1,
+   "ms": 3388,
+   "sonnet_ms": 3362,
+   "usd": 0.015578,
+   "sonnet_usd": 0.015578,
+   "tokens": {
+    "input_uncached": 5289,
+    "cache_read": 3396,
+    "cache_write": 0,
+    "output": 466
+   },
+   "first_message_chars": 1580,
+   "first_shown": [
+    "8.4",
+    "4.2",
+    "5.1"
+   ],
+   "first_linked": [],
+   "linked_in_searches": 0,
+   "first_shown_hit": null,
+   "first_linked_hit": null,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": {
+    "searched": [
+     "7.5",
+     "5.2",
+     "4"
+    ],
+    "definitions": [
+     "9.1"
+    ],
+    "label_shown": false,
+    "answer_after": "none"
+   },
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [],
+   "summary": "No clause addresses a party's own change of control (merger, asset sale, share transfer). Section 8.2 only restricts assignment of the Agreement without consent and says nothing about a change of control.",
+   "raw_citations": 0,
+   "strict_found": false,
+   "outcome": "correct_none"
+  },
+  {
+   "qid": "HO-C64-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "B",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": false,
+   "answered": true,
+   "found": false,
+   "turns": 4,
+   "searches": 2,
+   "ms": 5390,
+   "sonnet_ms": 5357,
+   "usd": 0.053591,
+   "sonnet_usd": 0.053591,
+   "tokens": {
+    "input_uncached": 23334,
+    "cache_read": 4528,
+    "cache_write": 0,
+    "output": 647
+   },
+   "first_message_chars": 7860,
+   "first_shown": [
+    "8.6/p3",
+    "8.6/p2",
+    "8.6"
+   ],
+   "first_linked": [
+    {
+     "section": "2.2",
+     "via": "definition",
+     "from": "8.6/p3"
+    },
+    {
+     "section": "3.1",
+     "via": "definition",
+     "from": "8.6/p3"
+    }
+   ],
+   "linked_in_searches": 4,
+   "first_shown_hit": null,
+   "first_linked_hit": null,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": {
+    "searched": [
+     "8.6/p5",
+     "2.5",
+     "3.4"
+    ],
+    "definitions": [],
+    "label_shown": false,
+    "answer_after": "none"
+   },
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [],
+   "summary": "No clause says what happens when a party undergoes a merger, asset sale or change of control. \"Change of control\" is defined but triggers no consent, notice, termination or purchase right. The assignment clause doesn't address mergers.",
+   "raw_citations": 0,
+   "strict_found": false,
+   "outcome": "correct_none"
+  },
+  {
+   "qid": "HO-C66-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "B",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": false,
+   "answered": true,
+   "found": false,
+   "turns": 4,
+   "searches": 2,
+   "ms": 4959,
+   "sonnet_ms": 4921,
+   "usd": 0.069937,
+   "sonnet_usd": 0.069937,
+   "tokens": {
+    "input_uncached": 31772,
+    "cache_read": 4528,
+    "cache_write": 0,
+    "output": 594
+   },
+   "first_message_chars": 8162,
+   "first_shown": [
+    "1.7/p2",
+    "1.7",
+    "1.3"
+   ],
+   "first_linked": [
+    {
+     "section": "1.1",
+     "via": "refers",
+     "from": "1.3"
+    },
+    {
+     "section": "preamble",
+     "via": "definition",
+     "from": "1.3"
+    }
+   ],
+   "linked_in_searches": 4,
+   "first_shown_hit": null,
+   "first_linked_hit": null,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": {
+    "searched": [
+     "9.1",
+     "10.4"
+    ],
+    "definitions": [],
+    "label_shown": false,
+    "answer_after": "none"
+   },
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [],
+   "summary": "The agreement has no clause on a party's own change of control (merger, asset sale, share transfer). It gives no consent, notice, termination or purchase right and no deemed-transfer rule. Section 10.5 only restricts express assignment.",
+   "raw_citations": 0,
+   "strict_found": false,
+   "outcome": "correct_none"
+  },
+  {
+   "qid": "HO-C67-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "A",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": false,
+   "answered": true,
+   "found": false,
+   "turns": 3,
+   "searches": 1,
+   "ms": 3774,
+   "sonnet_ms": 3736,
+   "usd": 0.048054,
+   "sonnet_usd": 0.048054,
+   "tokens": {
+    "input_uncached": 21447,
+    "cache_read": 3396,
+    "cache_write": 0,
+    "output": 482
+   },
+   "first_message_chars": 12276,
+   "first_shown": [
+    "2/p3",
+    "2/p4",
+    "8"
+   ],
+   "first_linked": [
+    {
+     "section": "3",
+     "via": "refers",
+     "from": "8"
+    },
+    {
+     "section": "7",
+     "via": "refers",
+     "from": "8"
+    }
+   ],
+   "linked_in_searches": 2,
+   "first_shown_hit": null,
+   "first_linked_hit": null,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": {
+    "searched": [
+     "26/p3",
+     "23",
+     "6"
+    ],
+    "definitions": [
+     "1"
+    ],
+    "label_shown": false,
+    "answer_after": "none"
+   },
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [],
+   "summary": "The agreement has no clause on a party's own change of control (merger, sale of substantially all assets, or transfer of control). It has no consent, notice, termination or purchase right, and no transfer treatment for such an event. Section 17 covers only assignment.",
+   "raw_citations": 0,
+   "strict_found": false,
+   "outcome": "correct_none"
+  },
+  {
+   "qid": "HO-C68-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "A",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": false,
+   "answered": true,
+   "found": false,
+   "turns": 3,
+   "searches": 1,
+   "ms": 4043,
+   "sonnet_ms": 4014,
+   "usd": 0.035172,
+   "sonnet_usd": 0.035172,
+   "tokens": {
+    "input_uncached": 15016,
+    "cache_read": 3396,
+    "cache_write": 0,
+    "output": 480
+   },
+   "first_message_chars": 7258,
+   "first_shown": [
+    "7",
+    "8",
+    "15"
+   ],
+   "first_linked": [
+    {
+     "section": "1",
+     "via": "definition",
+     "from": "7"
+    }
+   ],
+   "linked_in_searches": 2,
+   "first_shown_hit": null,
+   "first_linked_hit": null,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": {
+    "searched": [
+     "9",
+     "3"
+    ],
+    "definitions": [],
+    "label_shown": false,
+    "answer_after": "none"
+   },
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [],
+   "summary": "The agreement has no clause on a party's own merger, sale of substantially all assets, or change of control. It has no consent, notice, termination or purchase right for those events. It only bars assignment without consent, and does not treat a change of control as an assignment.",
+   "raw_citations": 0,
+   "strict_found": false,
+   "outcome": "correct_none"
+  },
+  {
+   "qid": "HO-C69-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "A",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": false,
+   "answered": true,
+   "found": false,
+   "turns": 3,
+   "searches": 1,
+   "ms": 4455,
+   "sonnet_ms": 4442,
+   "usd": 0.025628,
+   "sonnet_usd": 0.025628,
+   "tokens": {
+    "input_uncached": 9939,
+    "cache_read": 3396,
+    "cache_write": 0,
+    "output": 541
+   },
+   "first_message_chars": 4250,
+   "first_shown": [
+    "4",
+    "6",
+    "preamble/p2"
+   ],
+   "first_linked": [],
+   "linked_in_searches": 0,
+   "first_shown_hit": null,
+   "first_linked_hit": null,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": {
+    "searched": [
+     "2",
+     "preamble",
+     "12.5"
+    ],
+    "definitions": [],
+    "label_shown": false,
+    "answer_after": "none"
+   },
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [],
+   "summary": "No clause addresses a party's own merger, asset sale or change of control. Only a general anti-assignment clause exists, and it has no change-of-control trigger. Section 2 covers YEC's holding of ARGO shares, which is excluded.",
+   "raw_citations": 0,
+   "strict_found": false,
+   "outcome": "correct_none"
+  },
+  {
+   "qid": "HO-C70-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "B",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2803,
+   "sonnet_ms": 2798,
+   "usd": 0.007983,
+   "sonnet_usd": 0.007983,
+   "tokens": {
+    "input_uncached": 2290,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 329
+   },
+   "first_message_chars": 6481,
+   "first_shown": [
+    "9.2",
+    "9.1/p2",
+    "9.1"
+   ],
+   "first_linked": [
+    {
+     "section": "preamble",
+     "via": "definition",
+     "from": "9.1/p2"
+    }
+   ],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "9.1",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Service Provider shall deliver notice of any such assignment, pledge or transfer to Owner in writing as soon as reasonably practicable thereafter."
+    },
+    {
+     "section": "9.1/p2",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Owner shall deliver notice of any such assignment, pledge or transfer to Service Provider in writing as soon as reasonably practicable thereafter."
+    }
+   ],
+   "expected_sections": [
+    "9.1",
+    "9.1/p2"
+   ],
+   "summary": "No consent, termination or purchase right on a party's own change of control. Service Provider may assign payment rights to an acquirer without Owner's consent, with after-the-fact notice. Owner may assign to an acquirer without consent, also with notice afterward.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C71-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "A",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 1757,
+   "sonnet_ms": 1755,
+   "usd": 0.006851,
+   "sonnet_usd": 0.006851,
+   "tokens": {
+    "input_uncached": 1929,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 288
+   },
+   "first_message_chars": 5782,
+   "first_shown": [
+    "9",
+    "5",
+    "2"
+   ],
+   "first_linked": [
+    {
+     "section": "1",
+     "via": "refers",
+     "from": "5"
+    }
+   ],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "9",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "The Company shall not be entitled to assign this Agreement to any other party without the Professional's express prior written consent, except any assignment by the Company as a result of a stock exchange, merger, consolidation, or sale of substantially all of the assets of the Company, in which case not such consent shall be required."
+    }
+   ],
+   "expected_sections": [
+    "9"
+   ],
+   "summary": "Company's assignment resulting from a stock exchange, merger, consolidation or sale of substantially all assets needs no Professional consent. Otherwise Company can't assign without consent; Professional cannot assign at all. No termination or purchase right found.",
+   "raw_citations": 1,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C72-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "B",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 1839,
+   "sonnet_ms": 1832,
+   "usd": 0.011693,
+   "sonnet_usd": 0.011693,
+   "tokens": {
+    "input_uncached": 4450,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 268
+   },
+   "first_message_chars": 13496,
+   "first_shown": [
+    "16.5",
+    "5.4",
+    "11.2"
+   ],
+   "first_linked": [
+    {
+     "section": "10.3",
+     "via": "refers",
+     "from": "16.5"
+    },
+    {
+     "section": "12.3",
+     "via": "refers",
+     "from": "16.5"
+    }
+   ],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "16.5",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Neither party may, directly or indirectly (including in connection with a change of control transaction), transfer or assign this Agreement or any of the rights or obligations hereunder without the prior written consent of the other"
+    }
+   ],
+   "expected_sections": [
+    "16.5"
+   ],
+   "summary": "Neither party may transfer or assign the agreement, including via a change of control transaction, without the other's prior written consent. Exception: STAAR may assign without Distributor's consent to affiliates or on a sale of all or substantially all of the related business, by merger or asset sale.",
+   "raw_citations": 1,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C73-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "B",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 1329,
+   "sonnet_ms": 1323,
+   "usd": 0.004337,
+   "sonnet_usd": 0.004337,
+   "tokens": {
+    "input_uncached": 1212,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 180
+   },
+   "first_message_chars": 3085,
+   "first_shown": [
+    "12",
+    "5",
+    "7"
+   ],
+   "first_linked": [],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 1,
+   "faithful": 1,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "12",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "in case of a merger or change of key management or control"
+    }
+   ],
+   "expected_sections": [
+    "12"
+   ],
+   "summary": "Either party may terminate with immediate effect in case of a merger or change of key management or control. No consent, notice, purchase right or transfer treatment is provided.",
+   "raw_citations": 1,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "HO-C75-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "B",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": false,
+   "answered": true,
+   "found": false,
+   "turns": 3,
+   "searches": 1,
+   "ms": 4611,
+   "sonnet_ms": 4595,
+   "usd": 0.03585,
+   "sonnet_usd": 0.03585,
+   "tokens": {
+    "input_uncached": 15515,
+    "cache_read": 3396,
+    "cache_write": 0,
+    "output": 448
+   },
+   "first_message_chars": 5324,
+   "first_shown": [
+    "Article 10",
+    "9.1",
+    "4.3"
+   ],
+   "first_linked": [
+    {
+     "section": "Article 8",
+     "via": "refers",
+     "from": "9.1"
+    },
+    {
+     "section": "Article 9",
+     "via": "refers",
+     "from": "9.1"
+    }
+   ],
+   "linked_in_searches": 2,
+   "first_shown_hit": null,
+   "first_linked_hit": null,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": {
+    "searched": [
+     "Article 1",
+     "preamble",
+     "7.1"
+    ],
+    "definitions": [
+     "1.1"
+    ],
+    "label_shown": false,
+    "answer_after": "none"
+   },
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [],
+   "summary": "No clause addresses a party's own change of control (merger, asset sale, share transfer). No consent, notice, termination, purchase right or transfer treatment is triggered. Termination is only for uncured material breach and product end-of-life.",
+   "raw_citations": 0,
+   "strict_found": false,
+   "outcome": "correct_none"
+  },
+  {
+   "qid": "HO-C76-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "A",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": false,
+   "answered": true,
+   "found": false,
+   "turns": 3,
+   "searches": 1,
+   "ms": 3125,
+   "sonnet_ms": 3111,
+   "usd": 0.02276,
+   "sonnet_usd": 0.02276,
+   "tokens": {
+    "input_uncached": 9275,
+    "cache_read": 3396,
+    "cache_write": 0,
+    "output": 387
+   },
+   "first_message_chars": 3818,
+   "first_shown": [
+    "Article XI",
+    "Article XIII",
+    "Article II"
+   ],
+   "first_linked": [],
+   "linked_in_searches": 0,
+   "first_shown_hit": null,
+   "first_linked_hit": null,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": {
+    "searched": [
+     "Article X",
+     "Article III",
+     "Article XIII/p2"
+    ],
+    "definitions": [
+     "Article I"
+    ],
+    "label_shown": false,
+    "answer_after": "none"
+   },
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [],
+   "summary": "No clause addresses a party's own merger, asset sale or change of control. The agreement has no consent, notice, termination, purchase right or transfer treatment tied to such events.",
+   "raw_citations": 0,
+   "strict_found": false,
+   "outcome": "correct_none"
+  },
+  {
+   "qid": "HO-C77-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "B",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": false,
+   "answered": true,
+   "found": false,
+   "turns": 3,
+   "searches": 1,
+   "ms": 3647,
+   "sonnet_ms": 3631,
+   "usd": 0.022008,
+   "sonnet_usd": 0.022008,
+   "tokens": {
+    "input_uncached": 8599,
+    "cache_read": 3396,
+    "cache_write": 0,
+    "output": 447
+   },
+   "first_message_chars": 3938,
+   "first_shown": [
+    "1.1",
+    "2.1",
+    "2.2"
+   ],
+   "first_linked": [
+    {
+     "section": "7",
+     "via": "refers",
+     "from": "1.1"
+    }
+   ],
+   "linked_in_searches": 2,
+   "first_shown_hit": null,
+   "first_linked_hit": null,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": {
+    "searched": [
+     "preamble/p2",
+     "5.1",
+     "16"
+    ],
+    "definitions": [
+     "1"
+    ],
+    "label_shown": false,
+    "answer_after": "none"
+   },
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [],
+   "summary": "No clause addresses a party's own change of control (merger, asset sale, share transfer). Termination rights cover only breach, insolvency, and XFN's 30-day notice, with no consent, purchase right, or transfer treatment.",
+   "raw_citations": 0,
+   "strict_found": false,
+   "outcome": "correct_none"
+  },
+  {
+   "qid": "HO-C78-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "A",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": false,
+   "answered": true,
+   "found": false,
+   "turns": 3,
+   "searches": 1,
+   "ms": 3458,
+   "sonnet_ms": 3450,
+   "usd": 0.023676,
+   "sonnet_usd": 0.023676,
+   "tokens": {
+    "input_uncached": 9663,
+    "cache_read": 3396,
+    "cache_write": 0,
+    "output": 401
+   },
+   "first_message_chars": 4794,
+   "first_shown": [
+    "para-2",
+    "para-4",
+    "para-6"
+   ],
+   "first_linked": [],
+   "linked_in_searches": 0,
+   "first_shown_hit": null,
+   "first_linked_hit": null,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": {
+    "searched": [
+     "para-3",
+     "para-1"
+    ],
+    "definitions": [],
+    "label_shown": false,
+    "answer_after": "none"
+   },
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [],
+   "summary": "The agreement has no clause on a party's own change of control (merger, asset sale, or share transfer). It has no consent, notice, termination or purchase right tied to one.",
+   "raw_citations": 0,
+   "strict_found": false,
+   "outcome": "correct_none"
+  }
+ ]
+}

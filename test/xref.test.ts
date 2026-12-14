@@ -12,6 +12,7 @@ import { buildPlan } from "../src/prototypes/proto-b/plan.js";
 import { LINKED_HEADER, XREF_MAX, crossRefs, linkedHits } from "../src/prototypes/proto-b/xref.js";
 import { loadSplits } from "../src/world/load-node.js";
 import { freshDb, world } from "./helpers.js";
+import { XREF_MAX_CAP_USD, xrefCapUsd } from "../scripts/realism/xref-round-cite.js";
 
 const AS_OF = world.manifest.as_of_date;
 const splits = loadSplits();
@@ -108,5 +109,17 @@ describe("cross-reference following in the Deal Monitor agent", () => {
       }
     }
     expect(linkedChecks).toBeGreaterThan(0);
+  });
+});
+
+describe("cross-reference round: the spend cap", () => {
+  it("is US$10 by default and XREF_CAP_USD can only lower it", () => {
+    expect(XREF_MAX_CAP_USD).toBe(10);
+    expect(xrefCapUsd(undefined)).toBe(10);
+    expect(xrefCapUsd("")).toBe(10);
+    expect(xrefCapUsd("2.5")).toBe(2.5);
+    expect(() => xrefCapUsd("10.01")).toThrow(/can only lower/);
+    expect(() => xrefCapUsd("0")).toThrow();
+    expect(() => xrefCapUsd("ten")).toThrow();
   });
 });

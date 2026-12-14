@@ -765,6 +765,10 @@ Reproduce:
 
 A new real-agreement set for the next route comparison, built so that nothing tuned so far has seen it: 234 questions on 78 unused CUAD contracts, two blind model readers, a settled key and a terms rubric in this section's shapes, split by template family. No agent or retriever was run on it until the router round (`router-round.md`). See `heldout-set.md` (datasheet) and `heldout-prereg.md` (protocol, committed before labelling); files in `eval/realism/heldout/`.
 
+## The cross-reference round (2026-12-14)
+
+The Deal Monitor agent can follow clause cross-references behind a flag that is off by default (`RetrievalConfig.xref`, registered as `proto-b-xref`). Each issuer-rule search keeps its keyword hits and appends up to 2 sections they refer to, or whose defined terms they use, as supporting text. On the 63 questions under the settled key, with 3 draws per arm, the result is no clear win: terms complete 100 against 96 of 159 (exact sign-flip p = 0.55), and citations 158 of 159 in both arms, at 1.20 times the cost per question. The flag stays off. Pre-registration: `xref-round-prereg.md`. Results: `xref-round.md`.
+
 ## Known limitations of the report scripts
 
 These are edge cases in `retrieval-round-report.ts`, `miss-analysis-report.ts` and the shared scoring rule (`scripts/realism/retrieval-round-lib.ts`) that are documented, not fixed. None affects a published number. The saved runs contain none of the ledger or run-file cases: no P2 probe judgement of a question was logged twice, no question's citation calls come from two separate passes (the six smoke-run records fall outside each record's window), and the miss analysis's main run did not stop. The saved records do not keep the raw citations field, so the first case cannot be checked from them; such an answer cites nothing in any case. Fix these before the scripts are reused on new runs.

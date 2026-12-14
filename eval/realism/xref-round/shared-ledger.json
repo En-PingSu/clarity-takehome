@@ -1,0 +1,67 @@
+{
+ "schema": "clarity-xref-round-shared-ledger/v1",
+ "note": "This round's rows in the local D1 spend_ledger of the top-level DB binding (database_id 00000000-0000-0000-0000-000000000000, file 9ba2b04b…4248.sqlite), read with node:sqlite. A reserve row holds the round's remaining headroom; its settle row returns the unspent part, so reserve + settle = spent.",
+ "rows": [
+  {
+   "id": 5,
+   "ts": "2026-12-14T22:53:40.539Z",
+   "source": "script",
+   "kind": "reserve",
+   "ref": "xref-round-cite-smoke-8f5e7aac-7a24-44ad-82bf-9eaa562f9e20",
+   "part": "run",
+   "cost_micro": 10000000,
+   "note": null
+  },
+  {
+   "id": 6,
+   "ts": "2026-12-14T22:53:40.539Z",
+   "source": "script",
+   "kind": "settle",
+   "ref": "xref-round-cite-smoke-8f5e7aac-7a24-44ad-82bf-9eaa562f9e20",
+   "part": "run",
+   "cost_micro": -9874766,
+   "note": "actual 0.125234"
+  },
+  {
+   "id": 7,
+   "ts": "2026-12-14T22:54:24.202Z",
+   "source": "script",
+   "kind": "reserve",
+   "ref": "xref-round-cite-main-4b60444b-b13b-4a58-b28e-1200f9b560b2",
+   "part": "run",
+   "cost_micro": 9874766,
+   "note": null
+  },
+  {
+   "id": 8,
+   "ts": "2026-12-14T22:54:24.202Z",
+   "source": "script",
+   "kind": "settle",
+   "ref": "xref-round-cite-main-4b60444b-b13b-4a58-b28e-1200f9b560b2",
+   "part": "run",
+   "cost_micro": -3529111,
+   "note": "actual 6.345655"
+  },
+  {
+   "id": 9,
+   "ts": "2026-12-14T23:13:05.743Z",
+   "source": "script",
+   "kind": "reserve",
+   "ref": "xref-round-cite-heldout-coc-0f70c7e3-a9e2-49ec-a695-4987b63921a3",
+   "part": "run",
+   "cost_micro": 3529111,
+   "note": null
+  },
+  {
+   "id": 10,
+   "ts": "2026-12-14T23:13:05.743Z",
+   "source": "script",
+   "kind": "settle",
+   "ref": "xref-round-cite-heldout-coc-0f70c7e3-a9e2-49ec-a695-4987b63921a3",
+   "part": "run",
+   "cost_micro": -2059039,
+   "note": "actual 1.470072"
+  }
+ ],
+ "spent_usd": 7.940961
+}
