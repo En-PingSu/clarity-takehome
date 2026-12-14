@@ -1,0 +1,2396 @@
+{
+ "schema": "clarity-realism-heldout-cuad-reference/v1",
+ "note": "CUAD's lawyer spans mapped to sections: a reference reading only, never shown to the readers. CUAD's categories are broader or narrower than the reworded questions (question audit, sections 3 and 7).",
+ "questions": [
+  {
+   "qid": "HO-C01-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C01-assignment",
+   "category": "Anti-Assignment",
+   "spans": 2,
+   "sections": [
+    "23/p2"
+   ],
+   "excerpts": [
+    "Accordingly, except as otherwise expressly provided below, neither Nantz Communications nor Nantz shall assign any of their respective rights or delegate any of their respective duties or obligatio...",
+    "The rights granted the Company hereunder shall be used only by it and shall not, without the prior written consent of Nantz Communications or Nantz, be transferred or assigned to  any other."
+   ]
+  },
+  {
+   "qid": "HO-C01-change_of_control",
+   "category": "Change Of Control",
+   "spans": 2,
+   "sections": [
+    "23/p2"
+   ],
+   "excerpts": [
+    "after Nantz Communications has received notice of such merger or consolidation if and only if, by virtue of such merger or consolidation Nantz Communications or Nantz would be in default under or v...",
+    "In the event of the merger or consolidation of the Company with any other entity, Nantz Communications shall have the right to terminate the Agreement by so notifying the Company in writing on or b..."
+   ]
+  },
+  {
+   "qid": "HO-C02-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 1,
+   "sections": [
+    "12"
+   ],
+   "excerpts": [
+    "The Manufacturer agrees to offer the Customer the first right of refusal to purchase the intellectual property for the products listed in Schedule A of this agreement based upon agreed terms."
+   ]
+  },
+  {
+   "qid": "HO-C02-assignment",
+   "category": "Anti-Assignment",
+   "spans": 3,
+   "sections": [
+    "14.5",
+    "6"
+   ],
+   "excerpts": [
+    "The Manufacturer may not transfer or assign any of its rights or obligations under this agreement without the prior written consent of the Customer.",
+    "The Customer may not freely transfer or assign its rights or obligations under this agreement without the prior written consent of the Manufacturer.",
+    "On either party assigning or attempting to assign this agreement without the prior written consent of the other party."
+   ]
+  },
+  {
+   "qid": "HO-C02-change_of_control",
+   "category": "Change Of Control",
+   "spans": 2,
+   "sections": [
+    "6/p2"
+   ],
+   "excerpts": [
+    "If control of either party shall pass from the present shareholders or owners or controllers to other persons whom the other party shall in their absolute discretion regard as unsuitable.",
+    "Either parties voting stock is transferred to any third party to such extent as to result in a change in effective control of the company or its ownership or active management is changed in any oth..."
+   ]
+  },
+  {
+   "qid": "HO-C03-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C03-assignment",
+   "category": "Anti-Assignment",
+   "spans": 1,
+   "sections": [
+    "6.9"
+   ],
+   "excerpts": [
+    "This Agreement may not be assigned by Licensee without the consent of Licensor which consent shall not be unreasonably withheld."
+   ]
+  },
+  {
+   "qid": "HO-C03-change_of_control",
+   "category": "Change Of Control",
+   "spans": 1,
+   "sections": [
+    "6.9"
+   ],
+   "excerpts": [
+    "Notwithstanding the foregoing, no such consent of Licensor is required under this Agreement in the event of a Change of Control of Licensee so long as: (a) the resulting, surviving or transferee Pe..."
+   ]
+  },
+  {
+   "qid": "HO-C04-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 4,
+   "sections": [
+    "7.2",
+    "7.1"
+   ],
+   "excerpts": [
+    "Biocept grants to Life Technologies a non-exclusive option, exercisable during the two (2) year period beginning on the Effective Date, to develop plans, and negotiate with Biocept, for the co-deve...",
+    "If Biocept does not obtain at least ten million dollars ($10,000,000) in equity financing by December 31, 2012, then Life Technologies shall have the non-exclusive option, exercisable by written no...",
+    "Biocept will provide notice to Life Technologies on December 31, 2012 if the conditions for the option apply, and if Life Technologies delivers written notice of exercise of such right of negotiati..."
+   ]
+  },
+  {
+   "qid": "HO-C04-assignment",
+   "category": "Anti-Assignment",
+   "spans": 2,
+   "sections": [
+    "14.5"
+   ],
+   "excerpts": [
+    "Any assignment not in accordance with this Agreement shall be void.",
+    "Except as expressly provided hereunder, neither this Agreement nor any rights or obligations hereunder may be assigned or otherwise transferred by either party without the prior written consent of ..."
+   ]
+  },
+  {
+   "qid": "HO-C04-change_of_control",
+   "category": "Change Of Control",
+   "spans": 1,
+   "sections": [
+    "11.2"
+   ],
+   "excerpts": [
+    "In the event a party undergoes a Change of Control Event as defined in Section 14.5, the other party may terminate the Agreement upon thirty (30) days written notice to the party undergoing the Cha..."
+   ]
+  },
+  {
+   "qid": "HO-C05-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C05-assignment",
+   "category": "Anti-Assignment",
+   "spans": 1,
+   "sections": [
+    "5.2"
+   ],
+   "excerpts": [
+    "Neither party will not assign or otherwise transfer any of its rights or obligations under this Agreement without the express prior written consent of the other party."
+   ]
+  },
+  {
+   "qid": "HO-C05-change_of_control",
+   "category": "Change Of Control",
+   "spans": 1,
+   "sections": [
+    "4.2"
+   ],
+   "excerpts": [
+    "In the event of any material change in the organization, ownership, management or control of the business of the Agent, the Company may, at its option, terminate this Agreement upon giving written ..."
+   ]
+  },
+  {
+   "qid": "HO-C06-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C06-assignment",
+   "category": "Anti-Assignment",
+   "spans": 1,
+   "sections": [
+    "para-18"
+   ],
+   "excerpts": [
+    "Berkshire may not assign this Agreement, in whole or in part, without Auriemma's written consent."
+   ]
+  },
+  {
+   "qid": "HO-C06-change_of_control",
+   "category": "Change Of Control",
+   "spans": 1,
+   "sections": [
+    "para-18"
+   ],
+   "excerpts": [
+    "In the case of reorganization, merger, consolidation, or sale of all or substantially all of its assets, any attempt to assign this Agreement other than as permitted above will be null and void."
+   ]
+  },
+  {
+   "qid": "HO-C07-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C07-assignment",
+   "category": "Anti-Assignment",
+   "spans": 1,
+   "sections": [
+    "15.1"
+   ],
+   "excerpts": [
+    "Neither this Agreement nor any of the rights of any of the parties under this Agreement shall be assigned without thewritten consent of all the parties."
+   ]
+  },
+  {
+   "qid": "HO-C07-change_of_control",
+   "category": "Change Of Control",
+   "spans": 2,
+   "sections": [
+    "5.1"
+   ],
+   "excerpts": [
+    "(c) by the Consultant electing to give the Company notice, in the event that there occurs a Change of Control (as defined below) within six (6) months of the effective date of such Change of Contro...",
+    "This Agreement can be terminated at any time prior to the expiry of the Term, as follows:"
+   ]
+  },
+  {
+   "qid": "HO-C08-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C08-assignment",
+   "category": "Anti-Assignment",
+   "spans": 2,
+   "sections": [
+    "14.1"
+   ],
+   "excerpts": [
+    "Neither party may assign this Agreement or any rights or obligations hereunder, whether by operation of law or otherwise, without the prior written consent of the other party.",
+    "Any assignment in violation of this Section 14.1 shall be null and void."
+   ]
+  },
+  {
+   "qid": "HO-C08-change_of_control",
+   "category": "Change Of Control",
+   "spans": 1,
+   "sections": [
+    "14.1"
+   ],
+   "excerpts": [
+    "Notwithstanding the foregoing, either party shall have the right to assign this Agreement in connection with the merger or acquisition of such party or the sale of all or substantially all of its a..."
+   ]
+  },
+  {
+   "qid": "HO-C09-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 1,
+   "sections": [
+    "Article II/p9"
+   ],
+   "excerpts": [
+    "Notwithstanding the foregoing, in the event that the applicable Party decides not to file at all or not to file a continuing or other application to maintain the viability of the U.S part of a fami..."
+   ]
+  },
+  {
+   "qid": "HO-C09-assignment",
+   "category": "Anti-Assignment",
+   "spans": 4,
+   "sections": [
+    "Article IX/p2",
+    "Article II",
+    "Article IX"
+   ],
+   "excerpts": [
+    "assigning Party in a written instrument, a copy of which is provided to the other Party; and (ii) any assignment of this Agreement must be accompanied by a simultaneous assignment of the Other Agre...",
+    "Any assignment not in accordance with this Section 10.2 shall be void.",
+    "To the extent working with Agents or other Third Parties is permitted under the R&D Work Plan, should a Party wish to engage an Agent or any other Third Party in connection with the R&D Work Plan o..."
+   ]
+  },
+  {
+   "qid": "HO-C09-change_of_control",
+   "category": "Change Of Control",
+   "spans": 2,
+   "sections": [
+    "Article IX/p2",
+    "Article IX"
+   ],
+   "excerpts": [
+    "obligations of the assigning Party in a written instrument, a copy of which is provided to the other Party; and (ii) any assignment of this Agreement must be accompanied by a simultaneous assignmen...",
+    "Except as otherwise provided herein, a Party shall not have the right to assign any of its rights or obligations under this Agreement (whether through a merger, sale of stock, or otherwise) without..."
+   ]
+  },
+  {
+   "qid": "HO-C10-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C10-assignment",
+   "category": "Anti-Assignment",
+   "spans": 1,
+   "sections": [
+    "23.1"
+   ],
+   "excerpts": [
+    "Neither Party shall sell, assign, subcontract, transfer or dispose of this Agreement or any part thereof, without the prior written consent of the other Party or otherwise enter into an agreement w..."
+   ]
+  },
+  {
+   "qid": "HO-C10-change_of_control",
+   "category": "Change Of Control",
+   "spans": 2,
+   "sections": [
+    "19.2",
+    "42.2"
+   ],
+   "excerpts": [
+    "In the event of a change in control of a Party, the other Party shall have the right, upon written prior notice, to terminate this Agreement.",
+    "In the event this Agreement is terminated pursuant to the provisions of paragraph 19.2, then the Party whose control has changed shall not enter into an agreement with any other Party to provide se..."
+   ]
+  },
+  {
+   "qid": "HO-C11-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C11-assignment",
+   "category": "Anti-Assignment",
+   "spans": 2,
+   "sections": [
+    "9.09"
+   ],
+   "excerpts": [
+    "Except as provided in the preceding sentence, this Agreement may not be assigned by PrimeCall without the prior written consent of DeltaThree.",
+    "This Agreement may not be assigned by DeltaThree without the prior written consent of PrimeCall."
+   ]
+  },
+  {
+   "qid": "HO-C11-change_of_control",
+   "category": "Change Of Control",
+   "spans": 1,
+   "sections": [
+    "1.01"
+   ],
+   "excerpts": [
+    "The term of this Agreement shall be effective as of the date first stated above and shall continue for a term of three (3) years, unless terminated earlier in accordance with the provisions of this..."
+   ]
+  },
+  {
+   "qid": "HO-C12-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C12-assignment",
+   "category": "Anti-Assignment",
+   "spans": 2,
+   "sections": [
+    "18.1"
+   ],
+   "excerpts": [
+    "Datec must not assign this agreement or any right under this agreement unless Datec  (a) is not in breach of this agreement;  (b) obtains the prior written consent of the BSP  (c) ensures that the ...",
+    "BSP may:  (a) assign all or part of this agreement to any person as part of a restructure; and  (b) assign or novate all or part of the rights and obligations under this agreement to any of the BSP..."
+   ]
+  },
+  {
+   "qid": "HO-C12-change_of_control",
+   "category": "Change Of Control",
+   "spans": 2,
+   "sections": [
+    "14.1"
+   ],
+   "excerpts": [
+    "If the BSP gives such a notice of termination, then:  (a) if the change of control:  (i) results in a competitor of the BSP controlling Datec or  (ii) is reasonably likely in the BSP's opinion, to ...",
+    "The BSP may after giving due consideration to all circumstances and not acting unreasonably, terminate this agreement by giving written notice to Datec if there is a change of control or major shar..."
+   ]
+  },
+  {
+   "qid": "HO-C13-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 4,
+   "sections": [
+    "8"
+   ],
+   "excerpts": [
+    "Upon receipt of such notice, DIALOG will have [***] to notify ENERGOUS in writing that it desires to add such New Product as Product under this Agreement.",
+    "In the event that ENERGOUS develops New Product, ENERGOUS will provide DIALOG with written notice describing the New Product before marketing, selling or distributing the New Product with or to any...",
+    "ENERGOUS may not negotiate with any third party the rights to market, sell or distribute any New Product until the earliest to occur of the following (a) DIALOG does not provide ENERGOUS with notic..."
+   ]
+  },
+  {
+   "qid": "HO-C13-assignment",
+   "category": "Anti-Assignment",
+   "spans": 1,
+   "sections": [
+    "20.5"
+   ],
+   "excerpts": [
+    "This Agreement may not be assigned by either party without the express written consent of the other party, which approval will not be unreasonably withheld or delayed, except that either party may ..."
+   ]
+  },
+  {
+   "qid": "HO-C13-change_of_control",
+   "category": "Change Of Control",
+   "spans": 5,
+   "sections": [
+    "15",
+    "20.5",
+    "15/p2"
+   ],
+   "excerpts": [
+    "ENERGOUS will have the right to terminate this Agreement immediately upon the issuance of written notice to DIALOG (A) if DIALOG undergoes a Change of Control involving a competitor of ENERGOUS (as...",
+    "Notice of Merger or Acquisition. Until the date that this Agreement terminates or is terminated in accordance with Section 15 hereof, ENERGOUS agrees that, [***].",
+    "DIALOG will have the right to terminate this Agreement immediately upon the issuance of written notice to ENERGOUS (A) if ENERGOUS undergoes a Change of Control involving a competitor of DIALOG, or..."
+   ]
+  },
+  {
+   "qid": "HO-C14-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C14-assignment",
+   "category": "Anti-Assignment",
+   "spans": 2,
+   "sections": [
+    "25",
+    "3.5"
+   ],
+   "excerpts": [
+    "No assignment by either Party of any rights, including rights to money due or to become due under this Agreement, or delegation of any duties under this Agreement or under any purchase orders subje...",
+    "Distributor shall not sell or otherwise transfer any of the rights granted pursuant to this Agreement to any third party without the prior written consent of Vendor; provided, however, Distributor ..."
+   ]
+  },
+  {
+   "qid": "HO-C14-change_of_control",
+   "category": "Change Of Control",
+   "spans": 2,
+   "sections": [
+    "1.1.4",
+    "1.1"
+   ],
+   "excerpts": [
+    "Subject to Section 1.6, by Vendor (or successor to Vendor), upon written notice to Distributor of a change of control of Vendor and the election by Vendor (or successor to Vendor) to terminate this...",
+    "This Agreement may be terminated subject to the following clauses:"
+   ]
+  },
+  {
+   "qid": "HO-C15-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C15-assignment",
+   "category": "Anti-Assignment",
+   "spans": 3,
+   "sections": [
+    "5.2",
+    "24"
+   ],
+   "excerpts": [
+    "any assignment or attempted assignment of this Agreement by Distributor without the prior written consent of WGT;",
+    "Upon the occurrence of any of the following, WGT may terminate the Term by giving Distributor written notice of such termination for:",
+    "Distributor will not assign all or any part of this Agreement or any of its rights under this Agreement without the prior written consent of WGT."
+   ]
+  },
+  {
+   "qid": "HO-C15-change_of_control",
+   "category": "Change Of Control",
+   "spans": 2,
+   "sections": [
+    "5.2"
+   ],
+   "excerpts": [
+    "(b) any material change in the general management, ownership or control of Distributor, including without limitation the sale, transfer or relinquishment by Distributor of any substantial interest ...",
+    "Upon the occurrence of any of the following, WGT may terminate the Term by giving Distributor written notice of such termination for:"
+   ]
+  },
+  {
+   "qid": "HO-C16-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 4,
+   "sections": [
+    "15.8/p3",
+    "5.1/p2"
+   ],
+   "excerpts": [
+    "eDiets.com will have the first right to substitute any of the following content features for any of the eight (8) content features selected above once inventory on such features becomes available.",
+    "If Women.com proposes to create and make available Diet Promos after the Effective Date, it shall give eDiets written notice of its intention, describing the terms and conditions of participation i...",
+    "During the Term, Women.com agrees to give eDiets the right of first refusal to participate in all diet and diet-counseling related promotion opportunities created or otherwise made available by Wom..."
+   ]
+  },
+  {
+   "qid": "HO-C16-assignment",
+   "category": "Anti-Assignment",
+   "spans": 3,
+   "sections": [
+    "15.1"
+   ],
+   "excerpts": [
+    "controlled by, under common control with, or controls a party.",
+    "Neither party may assign this Agreement, in whole or in part, without the other party's written consent (which will not be unreasonably delayed or withheld), except that no such consent will be req...",
+    "Any attempt to assign this Agreement other than as permitted above will be null and void."
+   ]
+  },
+  {
+   "qid": "HO-C16-change_of_control",
+   "category": "Change Of Control",
+   "spans": 1,
+   "sections": [
+    "15.1"
+   ],
+   "excerpts": [
+    "For purposes of this Agreement, \"Change in Control\" means a merger or consolidation of the party with, or any sale of all or substantially all of the assets of such party to, any other person, corp..."
+   ]
+  },
+  {
+   "qid": "HO-C17-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C17-assignment",
+   "category": "Anti-Assignment",
+   "spans": 1,
+   "sections": [
+    "para-47"
+   ],
+   "excerpts": [
+    "The Parties shall not assign, encumber or otherwise transfer this Agreement or any part of it to any Third Party, without the prior written consent of the other Party."
+   ]
+  },
+  {
+   "qid": "HO-C17-change_of_control",
+   "category": "Change Of Control",
+   "spans": 1,
+   "sections": [
+    "para-47",
+    "para-48"
+   ],
+   "excerpts": [
+    "Notwithstanding the foregoing, each Party may assign the rights and obligations under this Agreement in whole, without consent of the other Party, to a Third Party or Affiliate in connection with t..."
+   ]
+  },
+  {
+   "qid": "HO-C18-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C18-assignment",
+   "category": "Anti-Assignment",
+   "spans": 1,
+   "sections": [
+    "16"
+   ],
+   "excerpts": [
+    "This Agreement may not be assigned by either Party without the prior written consent of the other Party."
+   ]
+  },
+  {
+   "qid": "HO-C18-change_of_control",
+   "category": "Change Of Control",
+   "spans": 1,
+   "sections": [
+    "9/p2"
+   ],
+   "excerpts": [
+    "Before expiration of the Term, either Party may terminate this Agreement upon: (i) any material breach of the Agreement by the other Party, if such breach is not remedied to the reasonable satisfac..."
+   ]
+  },
+  {
+   "qid": "HO-C19-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C19-assignment",
+   "category": "Anti-Assignment",
+   "spans": 2,
+   "sections": [
+    "8.11/p3",
+    "8.11/p4"
+   ],
+   "excerpts": [
+    "This IP Agreement will be binding upon and inure to the benefit of the Parties hereto and their respective successors and permitted assigns, but will not be assignable or delegable by any Party wit...",
+    "Any attempted transfer in contravention of this Section 9.3 shall be null and void."
+   ]
+  },
+  {
+   "qid": "HO-C19-change_of_control",
+   "category": "Change Of Control",
+   "spans": 2,
+   "sections": [
+    "8.11/p3",
+    "8.11/p4"
+   ],
+   "excerpts": [
+    "Notwithstanding the foregoing, a Party may transfer or assign its rights under this IP Agreement in connection with a merger, acquisition or sale of all or substantially all of its assets, on condi...",
+    "other Party with notice of the transfer or assignment."
+   ]
+  },
+  {
+   "qid": "HO-C20-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C20-assignment",
+   "category": "Anti-Assignment",
+   "spans": 4,
+   "sections": [
+    "3.03/p2",
+    "5.01",
+    "3.03",
+    "8.01"
+   ],
+   "excerpts": [
+    "in, or the assets of, any member of the SpinCo Group in a single transaction or a series of related transactions to one or more third parties, (y) any direct or indirect acquisition, consolidation ...",
+    "No Party or any member of its Group may assign or grant a license in or to any of its Intellectual Property Rights licensed to the other Party or any member of its Group pursuant to ARTICLE III or ...",
+    "Without limiting ARTICLE VIII, the license granted to the SpinCo Group in Section 3.03(a) shall automatically terminate in the event (i) that any member of the SpinCo Group assigns, transfers, lice..."
+   ]
+  },
+  {
+   "qid": "HO-C20-change_of_control",
+   "category": "Change Of Control",
+   "spans": 3,
+   "sections": [
+    "8.01",
+    "3.03",
+    "3.03/p2"
+   ],
+   "excerpts": [
+    "Notwithstanding the foregoing, if any Party to this Agreement (or any of its successors or permitted assigns) (a) shall enter into a consolidation or merger transaction in which such Party is not t...",
+    "Without limiting ARTICLE VIII, the license granted to the SpinCo Group in Section 3.03(a) shall automatically terminate in the event (i) that any member of the SpinCo Group assigns, transfers, lice...",
+    "in, or the assets of, any member of the SpinCo Group in a single transaction or a series of related transactions to one or more third parties, (y) any direct or indirect acquisition, consolidation ..."
+   ]
+  },
+  {
+   "qid": "HO-C21-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 9,
+   "sections": [
+    "2.7",
+    "2.7/p2",
+    "4.4"
+   ],
+   "excerpts": [
+    "If the Village Media Company does not exercise its right of first refusal, PFHOF shall have the right to grant a license with respect to such third party on the same terms originally provided to th...",
+    "If the Village Media Company elects to exercise its right of first refusal, the terms of the offer shall apply, the applicable license shall be subject to the terms and conditions of this Agreement...",
+    "The Parties shall then negotiate in good faith an agreement to exclusively license the particular PFHOF Work. If the Parties reach an agreement within thirty (30) days, then the applicable license ..."
+   ]
+  },
+  {
+   "qid": "HO-C21-assignment",
+   "category": "Anti-Assignment",
+   "spans": 1,
+   "sections": [
+    "4.4/p6"
+   ],
+   "excerpts": [
+    "The Village Media Company shall not, directly or indirectly, assign, sublicense or otherwise transfer any of its rights or obligations hereunder without the prior written consent of PFHOF."
+   ]
+  },
+  {
+   "qid": "HO-C21-change_of_control",
+   "category": "Change Of Control",
+   "spans": 2,
+   "sections": [
+    "4.4"
+   ],
+   "excerpts": [
+    "In addition to and without limiting any other provision of this Agreement, if a Change of Control occurs at any time during the Term, PFHOF shall have the right to terminate this Agreement immediat...",
+    "For purposes of this Section 4.4, a \"Change of Control\" shall mean any transaction or series of related transactions that results in (including by way of merger or consolidation), or that is in con..."
+   ]
+  },
+  {
+   "qid": "HO-C22-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C22-assignment",
+   "category": "Anti-Assignment",
+   "spans": 1,
+   "sections": [
+    "para-7"
+   ],
+   "excerpts": [
+    "Licensed Users may not assign this Agreement and/or any rights and/or obligations hereunder without the prior written consent of Licensor and any such attempted assignment shall be void."
+   ]
+  },
+  {
+   "qid": "HO-C22-change_of_control",
+   "category": "Change Of Control",
+   "spans": 1,
+   "sections": [
+    "para-5"
+   ],
+   "excerpts": [
+    "This Agreement and all rights and licenses granted under this Agreement shall terminate as soon as practicable, but no longer than thirty (30) days, after: 3.2.1 Licensee is acquired by a third par..."
+   ]
+  },
+  {
+   "qid": "HO-C23-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C23-assignment",
+   "category": "Anti-Assignment",
+   "spans": 3,
+   "sections": [
+    "para-9",
+    "para-10"
+   ],
+   "excerpts": [
+    "The rights of Developer under this Agreement shall immediately cease and be terminated upon the sale or transfer of all or substantially all of the assets of Developer unless an assignment of such ...",
+    "The rights of Developer under this Agreement shall immediately cease and be terminated upon the sale or transfer of no less than a majority of, or a controlling interest in or over, the voting capi...",
+    "Developer may not assign or transfer this Agreement, nor its rights and obligations hereunder, by operation of law or otherwise, to any third party without the prior express written approval of DSS..."
+   ]
+  },
+  {
+   "qid": "HO-C23-change_of_control",
+   "category": "Change Of Control",
+   "spans": 2,
+   "sections": [
+    "para-9",
+    "para-10"
+   ],
+   "excerpts": [
+    "The rights of Developer under this Agreement shall immediately cease and be terminated upon the sale or transfer of all or substantially all of the assets of Developer unless an assignment of such ...",
+    "The rights of Developer under this Agreement shall immediately cease and be terminated upon the sale or transfer of no less than a majority of, or a controlling interest in or over, the voting capi..."
+   ]
+  },
+  {
+   "qid": "HO-C24-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C24-assignment",
+   "category": "Anti-Assignment",
+   "spans": 2,
+   "sections": [
+    "3.21"
+   ],
+   "excerpts": [
+    "Any transfer in violation hereof shall be deemed as a breach by Party B, for which Party B shall take relevant breaching liability and Party A may terminate this Agreement, suspend fee settlement a...",
+    "Except otherwise expressly agreed between the parties or agreed by Party A beforehand, Party B shall not transfer any cooperation business to a third party in any form whatsoever."
+   ]
+  },
+  {
+   "qid": "HO-C24-change_of_control",
+   "category": "Change Of Control",
+   "spans": 2,
+   "sections": [
+    "13.9"
+   ],
+   "excerpts": [
+    "During the term hereof, any division, merger, dissolution, liquidation, bankruptcy or other events that lead to changes of Party B in the company nature, qualification and capacity for civil acts s...",
+    "In case of division or merger of Party B, this Agreement shall terminate, and the successor company (or other entity) to Party B's wireless value added business hereunder shall re-apply for busines..."
+   ]
+  },
+  {
+   "qid": "HO-C25-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C25-assignment",
+   "category": "Anti-Assignment",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C25-change_of_control",
+   "category": "Change Of Control",
+   "spans": 2,
+   "sections": [
+    "para-22",
+    "para-23",
+    "para-24"
+   ],
+   "excerpts": [
+    "If Parent enters an agreement to transfer the license granted to it under this Section 3.1 in connection with any sale or transfer of a Parent business, then SpinCo and members of the SpinCo Group ...",
+    "If SpinCo enters an agreement to transfer the license granted to it under this Section 3.2 in connection with any sale or transfer of a SpinCo business, then Parent and members of the Parent Group ..."
+   ]
+  },
+  {
+   "qid": "HO-C26-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C26-assignment",
+   "category": "Anti-Assignment",
+   "spans": 6,
+   "sections": [
+    "2.4",
+    "12.4",
+    "10.3",
+    "10.2"
+   ],
+   "excerpts": [
+    "Except as expressly set forth herein, ISO shall not subcontract, assign, license or in any other manner extend or transfer to any third party any right or obligation ISO has with respect to SERVICE...",
+    "Except as expressly set forth herein, ISO shall not assign or otherwise transfer this Agreement or any of its rights or obligations hereunder, by operation of law or otherwise, or contract with any...",
+    "ISO may terminate this Agreement prior to its expiration for cause upon prior written notice to SERVICERS as follows:"
+   ]
+  },
+  {
+   "qid": "HO-C26-change_of_control",
+   "category": "Change Of Control",
+   "spans": 3,
+   "sections": [
+    "12.4",
+    "10.2",
+    "10.2/p2"
+   ],
+   "excerpts": [
+    "In addition, ISO shall provide written notice to SERVICERS within three (3) Business Days of any Change of Control of ISO.",
+    "SERVICERS may terminate this Agreement prior to its expiration for cause upon prior written notice to ISO as follows:",
+    "(l) Upon a Change of Control of ISO with one hundred eighty (180) days prior written notice to ISO, unless the SERVICERS had previously consented to such change in control."
+   ]
+  },
+  {
+   "qid": "HO-C27-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C27-assignment",
+   "category": "Anti-Assignment",
+   "spans": 2,
+   "sections": [
+    "9.3"
+   ],
+   "excerpts": [
+    "Notwithstanding the aforesaid, either Party shall be entitled to assign, delegate, and/or subcontract its rights and obligation under this Agreement, in whole or in part, to one or more of its Affi...",
+    "For purposes of this Agreement, any merger, consolidation, or change of corporate structure following which there is a Change of Control of Kitov shall be considered as an assignment by Kitov, allo..."
+   ]
+  },
+  {
+   "qid": "HO-C27-change_of_control",
+   "category": "Change Of Control",
+   "spans": 4,
+   "sections": [
+    "4.3/p2",
+    "9.3"
+   ],
+   "excerpts": [
+    "The affected Party is obligated to notify the other Party of its decision to terminate within thirty (30) days following notice of the Change of Control.",
+    "in the event of a Change of Control, the Party which was not subject to the Change of Control may terminate this Agreement upon six (6) months advance written notification.",
+    "This Agreement may be terminated:"
+   ]
+  },
+  {
+   "qid": "HO-C28-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C28-assignment",
+   "category": "Anti-Assignment",
+   "spans": 1,
+   "sections": [
+    "para-29"
+   ],
+   "excerpts": [
+    "This Agreement and any rights or authority granted hereunder shall not be assigned or transferred by either Party, including by operation of law, merger or otherwise, without the express written co..."
+   ]
+  },
+  {
+   "qid": "HO-C28-change_of_control",
+   "category": "Change Of Control",
+   "spans": 2,
+   "sections": [
+    "para-18",
+    "para-29"
+   ],
+   "excerpts": [
+    "Licensor may terminate this Agreement by providing prior written notice to Licensee upon the occurrence of a Change of Control.",
+    "This Agreement and any rights or authority granted hereunder shall not be assigned or transferred by either Party, including by operation of law, merger or otherwise, without the express written co..."
+   ]
+  },
+  {
+   "qid": "HO-C29-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C29-assignment",
+   "category": "Anti-Assignment",
+   "spans": 1,
+   "sections": [
+    "para-13"
+   ],
+   "excerpts": [
+    "CONSULTANT shall not be entitled to assign any of CONSULTANT's rights or obligations under this Agreement."
+   ]
+  },
+  {
+   "qid": "HO-C29-change_of_control",
+   "category": "Change Of Control",
+   "spans": 1,
+   "sections": [
+    "para-11"
+   ],
+   "excerpts": [
+    "In the event of a 'Change of Control' of Company, then if CONSULTANT's services are terminated without cause at any time within a twelve (12) month period following such Change of Control, CONSULTA..."
+   ]
+  },
+  {
+   "qid": "HO-C30-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C30-assignment",
+   "category": "Anti-Assignment",
+   "spans": 1,
+   "sections": [
+    "22"
+   ],
+   "excerpts": [
+    "The terms and conditions of this Agreement shall be binding upon and be enforceable by the parties hereto and the respective successors, heirs, executors, legal representatives and permitted assign..."
+   ]
+  },
+  {
+   "qid": "HO-C30-change_of_control",
+   "category": "Change Of Control",
+   "spans": 2,
+   "sections": [
+    "3/p7",
+    "3/p6"
+   ],
+   "excerpts": [
+    "(ii) For purposes of this Agreement, a \"Change of Control\" transaction shall be deemed to have taken place if (1) any person is or becomes a beneficial owner, directly or indirectly, of securities ...",
+    "The provisions of Sections 1, 2, and 3 of this Agreement shall automatically terminate upon the occurrence of a Change of Control transaction (as defined below) involving the Company if the acquiri..."
+   ]
+  },
+  {
+   "qid": "HO-C31-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C31-assignment",
+   "category": "Anti-Assignment",
+   "spans": 1,
+   "sections": [
+    "para-9"
+   ],
+   "excerpts": [
+    "Licensee may not assign, transfer, pledge, mortgage or otherwise encumber this Agreement or its right to use the Brand (or assume this Agreement in bankruptcy), in whole or in part, without the pri..."
+   ]
+  },
+  {
+   "qid": "HO-C31-change_of_control",
+   "category": "Change Of Control",
+   "spans": 4,
+   "sections": [
+    "para-9",
+    "para-6",
+    "para-5"
+   ],
+   "excerpts": [
+    "For the avoidance of doubt, a merger, change of control, reorganization or sale of all or substantially all of the stock of Licensee shall be deemed an \"assignment\" requiring the above consent, reg...",
+    "Licensee may not assign, transfer, pledge, mortgage or otherwise encumber this Agreement or its right to use the Brand (or assume this Agreement in bankruptcy), in whole or in part, without the pri...",
+    "be amended, modified or otherwise restated, the \"Investment Advisory Agreement\"), or a similar agreement, or (b) the Advisor is no longer an affiliate of Licensor."
+   ]
+  },
+  {
+   "qid": "HO-C32-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C32-assignment",
+   "category": "Anti-Assignment",
+   "spans": 2,
+   "sections": [
+    "preamble/p6",
+    "20.4"
+   ],
+   "excerpts": [
+    "Licensee shall not be entitled to assign the License or any of its rights under this Agreement or to grant any sub-licenses.",
+    "This Agreement may not be assigned or otherwise transferred, nor may any right or obligations hereunder be assigned or transferred, by either Party without the prior written consent of the other Pa..."
+   ]
+  },
+  {
+   "qid": "HO-C32-change_of_control",
+   "category": "Change Of Control",
+   "spans": 2,
+   "sections": [
+    "18/p3"
+   ],
+   "excerpts": [
+    "In the event of a Change of Control of the Licensee, the Agreement may be terminated by Licensor with immediate effect without any compensation to Licensee or to any other parties.",
+    "In the event of a Change of Control of the Licensor, the Agreement may be terminated by Licensee"
+   ]
+  },
+  {
+   "qid": "HO-C33-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C33-assignment",
+   "category": "Anti-Assignment",
+   "spans": 1,
+   "sections": [
+    "9.7"
+   ],
+   "excerpts": [
+    "Neither NETTAXI or SpinRecords.com shall assign its ---------- respective rights or delegate its obligations hereunder, either in whole or in part, whether by operation of law or otherwise, without..."
+   ]
+  },
+  {
+   "qid": "HO-C33-change_of_control",
+   "category": "Change Of Control",
+   "spans": 1,
+   "sections": [
+    "8.3"
+   ],
+   "excerpts": [
+    "In the event more that there is a change in ownership representing fifty percent (50%) or more of the equity ownership of either party, the other party may, at its option, terminate this Agreement ..."
+   ]
+  },
+  {
+   "qid": "HO-C34-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C34-assignment",
+   "category": "Anti-Assignment",
+   "spans": 2,
+   "sections": [
+    "11.17"
+   ],
+   "excerpts": [
+    "This Agreement may be assigned or otherwise transferred, by operation of law or otherwise without the express written consent of PlanetCAD and Dassault Systemes, but in such event the assigning Par...",
+    "Either party may assign or otherwise transfer all or part of this Agreement to any of its Affiliates, and for as long as it remains an Affiliate; provided that no such assignment shall relieve a pa..."
+   ]
+  },
+  {
+   "qid": "HO-C34-change_of_control",
+   "category": "Change Of Control",
+   "spans": 1,
+   "sections": [
+    "11.17"
+   ],
+   "excerpts": [
+    "In the event there is a change of Control of an Affiliate which terminates its status as an Affiliate of the party to this Agreement, and this Agreement has been assigned to such an Affiliate, this..."
+   ]
+  },
+  {
+   "qid": "HO-C35-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C35-assignment",
+   "category": "Anti-Assignment",
+   "spans": 3,
+   "sections": [
+    "9.13"
+   ],
+   "excerpts": [
+    "Operator shall not make any assignment of all or any part of this Agreement or any of the rights or obligations hereunder unless there first shall have been obtained the written consent thereto of ...",
+    "Any attempted assignment of this Agreement in violation of this Section 9.13 shall be null and void.",
+    "Owner shall not make any assignment of all or any part of this Agreement or any of the rights or obligations hereunder except in connection with the sale or conveyance of all or any part of the Gat..."
+   ]
+  },
+  {
+   "qid": "HO-C35-change_of_control",
+   "category": "Change Of Control",
+   "spans": 2,
+   "sections": [
+    "3.6",
+    "3.3"
+   ],
+   "excerpts": [
+    "(b) an Operator Change of Control;",
+    "Owner may terminate this Agreement at any time upon the occurrence of any of the following:"
+   ]
+  },
+  {
+   "qid": "HO-C36-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 2,
+   "sections": [
+    "Article XXII"
+   ],
+   "excerpts": [
+    "In the event the Licensor declines or fails to exercise in full the Right of First Refusal before the expiration of the Exercise Period, the  Licensee shall have the right to consummate the transac...",
+    "During the term of this Agreement, the Licensor shall have the right (the \"Right of First Refusal\"), for a period (the \"Exercise Period\") expiring at 11:59 PM (Eastern Time) on the fifth (5th) busi..."
+   ]
+  },
+  {
+   "qid": "HO-C36-assignment",
+   "category": "Anti-Assignment",
+   "spans": 4,
+   "sections": [
+    "Article XXIV",
+    "Article VI",
+    "Article II/p2"
+   ],
+   "excerpts": [
+    "Any attempt to assign this Agreement or assign, sublicense and/or transfer in any manner Licensee's license rights hereunder without such consent will be void and of no effect.",
+    "Licensee agrees it shall not exchange, lease, sublease, distribute, assign, sell or otherwise transfer in any manner any right and/or interest incident to the License Technology to any third party ...",
+    "Licensee may not assign this Agreement or assign, sublicense and/or transfer in any manner its license rights hereunder in whole or in part without Licensor's prior written consent."
+   ]
+  },
+  {
+   "qid": "HO-C36-change_of_control",
+   "category": "Change Of Control",
+   "spans": 2,
+   "sections": [
+    "Article XIX"
+   ],
+   "excerpts": [
+    "For purposes of the preceding sentence, Licensor will be deemed to have reasonably withheld its consent to a Change of Control if any person or entity who would acquire direct or indirect control (...",
+    "Upon the occurrence of any Change of Control (as defined below) this Agreement and all Licensee's rights and licenses hereunder shall automatically terminate unless, prior to the occurrence of such..."
+   ]
+  },
+  {
+   "qid": "HO-C37-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C37-assignment",
+   "category": "Anti-Assignment",
+   "spans": 1,
+   "sections": [
+    "12.5"
+   ],
+   "excerpts": [
+    "Neither party may assign its rights or delegate its duties hereunder (except to an affiliated company, or to a successor in interest in the event of a merger, sale of assets of the business to whic..."
+   ]
+  },
+  {
+   "qid": "HO-C37-change_of_control",
+   "category": "Change Of Control",
+   "spans": 2,
+   "sections": [
+    "8.3"
+   ],
+   "excerpts": [
+    "An \"Ownership Change Event\" means: (x) the acquisition of 50% or more of Boxlot's equity or voting interests; (y) a merger or consolidation of Boxlot; or (z) the sale, exchange or transfer of all o...",
+    "By providing written notice, theglobe may terminate this Agreement in its sole discretion if one of the following companies (or their subsidiaries) does an \"Ownership Change Event\": Lycos, Yahoo (i..."
+   ]
+  },
+  {
+   "qid": "HO-C38-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 1,
+   "sections": [
+    "13.4.2"
+   ],
+   "excerpts": [
+    "Notwithstanding anything to the contrary in this Agreement, Medica shall neither enter into an agreement to nor shall consummate (a) any Change of Control or (b) any sale of all or substantially al..."
+   ]
+  },
+  {
+   "qid": "HO-C38-assignment",
+   "category": "Anti-Assignment",
+   "spans": 1,
+   "sections": [
+    "14.7"
+   ],
+   "excerpts": [
+    "Neither party may assign any of its rights or obligations under this Agreement without the prior written consent of the other except that: (1) Vapotherm may assign this Agreement or transfer its ri..."
+   ]
+  },
+  {
+   "qid": "HO-C38-change_of_control",
+   "category": "Change Of Control",
+   "spans": 1,
+   "sections": [
+    "13.4.2"
+   ],
+   "excerpts": [
+    "Notwithstanding anything to the contrary in this Agreement, Medica shall neither enter into an agreement to nor shall consummate (a) any Change of Control or (b) any sale of all or substantially al..."
+   ]
+  },
+  {
+   "qid": "HO-C39-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 1,
+   "sections": [
+    "2.15.4"
+   ],
+   "excerpts": [
+    "Once the Alternate Supplier is qualified pursuant to this Section 2.15, SutroVax shall have the first right (as between SutroVax and Sutro or Third Parties supplied or authorized by Sutro) to obtai..."
+   ]
+  },
+  {
+   "qid": "HO-C39-assignment",
+   "category": "Anti-Assignment",
+   "spans": 1,
+   "sections": [
+    "12.4"
+   ],
+   "excerpts": [
+    "Neither Party may assign or transfer this Supply Agreement, including by merger, operation of law, or otherwise, without the other Party's prior written consent (which shall not be withheld unreaso..."
+   ]
+  },
+  {
+   "qid": "HO-C39-change_of_control",
+   "category": "Change Of Control",
+   "spans": 1,
+   "sections": [
+    "2.15.1/p4"
+   ],
+   "excerpts": [
+    "Notwithstanding the foregoing, in the event Sutro undergoes a Change of Control or Sutro permits any third party to acquire Extract directly from an Alternate Supplier established under the Transfe..."
+   ]
+  },
+  {
+   "qid": "HO-C40-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C40-assignment",
+   "category": "Anti-Assignment",
+   "spans": 1,
+   "sections": [
+    "10.9"
+   ],
+   "excerpts": [
+    "Otherwise, neither party may assign this Agreement without the other party's prior written consent (not to be unreasonably withheld)."
+   ]
+  },
+  {
+   "qid": "HO-C40-change_of_control",
+   "category": "Change Of Control",
+   "spans": 1,
+   "sections": [
+    "10.9"
+   ],
+   "excerpts": [
+    "No transfer of this Agreement by operation of law or change in Control of a party, including, without limitation, by merger, consolidation or sale or other transfer of equity interests, shall be co..."
+   ]
+  },
+  {
+   "qid": "HO-C41-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 1,
+   "sections": [
+    "para-20"
+   ],
+   "excerpts": [
+    "If COMPANY proposes to sell any equity securities or securities that are convertible into equity securities of COMPANY (collectively, \"Equity Securities\") in any new round of financing, then COMPAN..."
+   ]
+  },
+  {
+   "qid": "HO-C41-assignment",
+   "category": "Anti-Assignment",
+   "spans": 2,
+   "sections": [
+    "para-4",
+    "para-11",
+    "para-12"
+   ],
+   "excerpts": [
+    "Company shall not sublicense to others under this Agreement, nor extend the rights granted hereunder to any affiliated company.",
+    "This Agreement is binding upon and shall inure to the benefit of JHU, its successors and assignees and shall not be assignable to another party, except that the Company shall have the right to assi..."
+   ]
+  },
+  {
+   "qid": "HO-C41-change_of_control",
+   "category": "Change Of Control",
+   "spans": 4,
+   "sections": [
+    "para-22",
+    "para-23"
+   ],
+   "excerpts": [
+    "COMPANY will pay JHU a fee equal one percent (1%) of the Aggregate Consideration received by the COMPANY, or the total amount received by stockholders of COMPANY, upon the occurrence of a Liquidity...",
+    "For a Liquidity Event, the fee required under Section 4.1 of this Exhibit A above shall be payable to JHU by COMPANY in the same form as the proceeds paid or payable to either COMPANY or its securi...",
+    "Notwithstanding the foregoing, in the event the form of consideration paid or payable includes securities for which there is not an active public market, in lieu of paying that portion of the fee w..."
+   ]
+  },
+  {
+   "qid": "HO-C42-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C42-assignment",
+   "category": "Anti-Assignment",
+   "spans": 2,
+   "sections": [
+    "19"
+   ],
+   "excerpts": [
+    "In the event of the merger or consolidation of Company with any other entity, Pey Dirt shall have the right to terminate the Contract Period by so notifying Company in writing on or before sixty (6...",
+    "The rights granted Company hereunder shall be used only by it and shall not, without the prior written consent of Pey Dirt, be transferred or assigned to any other."
+   ]
+  },
+  {
+   "qid": "HO-C42-change_of_control",
+   "category": "Change Of Control",
+   "spans": 1,
+   "sections": [
+    "19"
+   ],
+   "excerpts": [
+    "In the event of the merger or consolidation of Company with any other entity, Pey Dirt shall have the right to terminate the Contract Period by so notifying Company in writing on or before sixty (6..."
+   ]
+  },
+  {
+   "qid": "HO-C43-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C43-assignment",
+   "category": "Anti-Assignment",
+   "spans": 1,
+   "sections": [
+    "11.3"
+   ],
+   "excerpts": [
+    "[ * ] may [ * ]any of its rights or obligations under this Agreement without the prior written consent of [ * ]."
+   ]
+  },
+  {
+   "qid": "HO-C43-change_of_control",
+   "category": "Change Of Control",
+   "spans": 4,
+   "sections": [
+    "5.4",
+    "11.3"
+   ],
+   "excerpts": [
+    "[ * ] expected to experience, or [ * ] is experiencing, such Change of Control shall notify [ * ] in writing of this before or within [ * ] after the Change of Control.",
+    "[ * ] may terminate this Agreement immediately upon written notice if there is a Change of Control of [ * ]. In this Clause the term \"Control\" shall mean the possession by any person(s) directly or...",
+    "For the avoidance of doubt, if following [ * ] there is a transfer of shareholding or interests in Distributor to any existing or new shareholder(s) which results in any person or persons subsequen..."
+   ]
+  },
+  {
+   "qid": "HO-C44-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C44-assignment",
+   "category": "Anti-Assignment",
+   "spans": 3,
+   "sections": [
+    "preamble/p29",
+    "18",
+    "preamble/p20"
+   ],
+   "excerpts": [
+    "This Agreement shall not be assigned, in whole or in part, by either party without the prior consent of the other party, but shall be binding upon and shall inure to the benefit of the legal succes...",
+    "Neither party may assign this Agreement without the written consent of the other party save in the case where such assignment is to an EM Affiliate and prior written notice has been given to the Bu...",
+    "This Agreement shall not be assigned in whole or in part by Buyer or Seller without the written consent of the other party and any attempted assignment without such consent shall be void and of no ..."
+   ]
+  },
+  {
+   "qid": "HO-C44-change_of_control",
+   "category": "Change Of Control",
+   "spans": 11,
+   "sections": [
+    "preamble/p9",
+    "preamble/p14",
+    "preamble/p10",
+    "21"
+   ],
+   "excerpts": [
+    "Promptly after any public announcement regarding any proposed transaction that would result in a Change in Circumstances, Buyer/Buyer Affiliates shall notify Seller/ExxonMobil Selling Affiliates, i...",
+    "If Seller elects to exercise any of its rights under the preceding paragraph, Seller shall so notify Buyer, in writing, within forty-five (45) days after receipt of Buyer's notice.",
+    "As used above, \"Change in Circumstances\" means any of the following: (i) any transaction, or series of transactions, that would result in the transfer of at least twenty-five percent (25%) of the e..."
+   ]
+  },
+  {
+   "qid": "HO-C45-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 5,
+   "sections": [
+    "2.02/p2",
+    "2.02"
+   ],
+   "excerpts": [
+    "If Calm does not exercise its ROFR within the ROFR Period, XSPA may enter into such agreement or arrangement with respect to the applicable region and/or Stores set forth in the ROFR Notice with an...",
+    "Calm shall have thirty (30) business days (the \"ROFR Period\") from receipt of a ROFR Notice to exercise its ROFR with respect to the region and/or Stores described in the ROFR Notice.",
+    "If Calm exercises its ROFR within the ROFR Period, the Parties shall enter into an amendment or addendum to this Agreement to include such additional region and/or Stores."
+   ]
+  },
+  {
+   "qid": "HO-C45-assignment",
+   "category": "Anti-Assignment",
+   "spans": 1,
+   "sections": [
+    "16"
+   ],
+   "excerpts": [
+    "Neither Party shall assign or transfer this Agreement or its rights hereunder without first obtaining the consent of the other, in writing, which consent shall not unreasonably be withheld or delayed."
+   ]
+  },
+  {
+   "qid": "HO-C45-change_of_control",
+   "category": "Change Of Control",
+   "spans": 1,
+   "sections": [
+    "16/p2"
+   ],
+   "excerpts": [
+    "Subject to the foregoing, this Agreement shall be binding upon and inure to the benefit of the Parties hereto and their respective permitted successors and assigns; provided, however, Calm may, wit..."
+   ]
+  },
+  {
+   "qid": "HO-C46-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C46-assignment",
+   "category": "Anti-Assignment",
+   "spans": 3,
+   "sections": [
+    "15.6"
+   ],
+   "excerpts": [
+    "In the event of a Change of Control (as defined below) this Agreement shall immediately terminate.",
+    "Neither Party may assign or transfer this Agreement by operation of law or otherwise.",
+    "Any assignment made by either Party in contravention of this Section 15.7 shall be null and void for all purposes."
+   ]
+  },
+  {
+   "qid": "HO-C46-change_of_control",
+   "category": "Change Of Control",
+   "spans": 2,
+   "sections": [
+    "15.6"
+   ],
+   "excerpts": [
+    "A Change of Control shall occur with respect to the Manufacturer, unless Subcontractor shall have expressly consented to such Change of Control in writing.",
+    "In the event of a Change of Control (as defined below) this Agreement shall immediately terminate."
+   ]
+  },
+  {
+   "qid": "HO-C47-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 2,
+   "sections": [
+    "2.4"
+   ],
+   "excerpts": [
+    "In case OntoChem finds a novel and unexpected antiviral use of those Rejected Hit Compounds during this 2-years period, it will notify Anixa about these findings and Anixa has the right of first ne...",
+    "If Anixa decides to not license those uses or compounds for this novel antiviral use, OntoChem is free to develop those molecules further as its own intellectual property without any further restri..."
+   ]
+  },
+  {
+   "qid": "HO-C47-assignment",
+   "category": "Anti-Assignment",
+   "spans": 3,
+   "sections": [
+    "2.5",
+    "9.8"
+   ],
+   "excerpts": [
+    "OntoChem may engage one or more subcontractors to perform its activities under the Research Plan with the prior written approval of Anixa and provided that, with respect to any such subcontractor, ...",
+    "Neither Party may assign or otherwise transfer this Agreement (or any of its rights or obligations hereunder) without the prior written consent of the other Party, except that either Party may assi...",
+    "Any assignment or transfer of this Agreement in violation of this Section 9.8 will be null and void."
+   ]
+  },
+  {
+   "qid": "HO-C47-change_of_control",
+   "category": "Change Of Control",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C48-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 2,
+   "sections": [
+    "4.4"
+   ],
+   "excerpts": [
+    "between the parties is not executed within thirty (30) days following delivery, of such notice to Snap, Snap shall be free thereafter to enter into an such an agreement with any third party.",
+    "In the event of termination or expiration of this Agreement for other than a material breach of this Agreement by Sponsor, upon notice from Sponsor delivered to Snap at least forty-five (45) days p..."
+   ]
+  },
+  {
+   "qid": "HO-C48-assignment",
+   "category": "Anti-Assignment",
+   "spans": 1,
+   "sections": [
+    "8.3"
+   ],
+   "excerpts": [
+    "Neither party may assign this Agreement or any of its rights or delegate any of its duties under this Agreement without the prior written consent of the other party, not to be unreasonably withheld..."
+   ]
+  },
+  {
+   "qid": "HO-C48-change_of_control",
+   "category": "Change Of Control",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C49-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 2,
+   "sections": [
+    "8.3"
+   ],
+   "excerpts": [
+    "if this Agreement is terminated for any reason, Developer shall have the option, but not the obligation to",
+    "assume at no cost to Developer, any or all of Distributor's third party agreements (including End-User Agreements) relating to the Products and to receive any and all fees therefrom."
+   ]
+  },
+  {
+   "qid": "HO-C49-assignment",
+   "category": "Anti-Assignment",
+   "spans": 1,
+   "sections": [
+    "10.5"
+   ],
+   "excerpts": [
+    "This Agreement is not assignable by either party hereto without the prior written consent of the other, except that this Agreement shall be assignable by Developer to an affiliated entity or upon t..."
+   ]
+  },
+  {
+   "qid": "HO-C49-change_of_control",
+   "category": "Change Of Control",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C50-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 4,
+   "sections": [
+    "8.3",
+    "12.1",
+    "8.2"
+   ],
+   "excerpts": [
+    "If, after the date of this Agreement and continuing as long as a Party is a partner, member, or shareholder of the Operating Company, the Joint Venture develops or completes the development of, or ...",
+    "If either Party has received a Third Party Offer that it intends to accept (the \"Offer\"), such Party (the \"Selling Party\") shall notify the other Party (the \"Offeree\") of the Offer, which notice sh...",
+    "If, after the date of this Agreement and continuing as long as either Party is a partner, member, or shareholder of the Operating Company, such Party or any of its Affiliates receives or discovers ..."
+   ]
+  },
+  {
+   "qid": "HO-C50-assignment",
+   "category": "Anti-Assignment",
+   "spans": 1,
+   "sections": [
+    "17"
+   ],
+   "excerpts": [
+    "Except as permitted pursuant to Article 13.1 hereof, neither Party shall assign or transfer this Agreement, or any and all related rights and obligations in the Joint Venture or all rights and all ..."
+   ]
+  },
+  {
+   "qid": "HO-C50-change_of_control",
+   "category": "Change Of Control",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C51-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 2,
+   "sections": [
+    "4"
+   ],
+   "excerpts": [
+    "Once presented with an opportunity, Hertz shall have five (5) business days in which to accept or reject such terms. If iVillage does not receive Hertz's acceptance or rejection of such within the ...",
+    "In addition, in the event that iVillage desires to form a sponsorship relationship with an automobile rental company during the term of this Agreement, iVillage shall notify Hertz and provide Hertz..."
+   ]
+  },
+  {
+   "qid": "HO-C51-assignment",
+   "category": "Anti-Assignment",
+   "spans": 1,
+   "sections": [
+    "13/p2"
+   ],
+   "excerpts": [
+    "Neither Party shall sell, transfer or assign this Agreement or the rights or obligations hereunder, without the prior written consent of the other Party, such consent not to be unreasonably withhel..."
+   ]
+  },
+  {
+   "qid": "HO-C51-change_of_control",
+   "category": "Change Of Control",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C52-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 1,
+   "sections": [
+    "4.3"
+   ],
+   "excerpts": [
+    "The Creating Party grants to the other Party a time-limited first right to negotiate a commercial license to use, reproduce, display, and perform commercially valuable Copyright Materials for comme..."
+   ]
+  },
+  {
+   "qid": "HO-C52-assignment",
+   "category": "Anti-Assignment",
+   "spans": 2,
+   "sections": [
+    "9.3/p2"
+   ],
+   "excerpts": [
+    "Any unauthorized assignment of this Agreement is void.",
+    "Neither Party may assign its rights or delegate any of its duties under this Agreement without the prior written consent of the other Party."
+   ]
+  },
+  {
+   "qid": "HO-C52-change_of_control",
+   "category": "Change Of Control",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C53-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 2,
+   "sections": [
+    "para-9"
+   ],
+   "excerpts": [
+    "hould Licensee agree to be the vendor for an Additional Title, Licensor and Licensee will negotiate in good faith to mutually agree upon the pricing and terms for each Additional Title in an amendm...",
+    "If, during the Term, Licensor develops or obtains the rights to license any live action or animated feature-length motion picture (each an \"Additional Title\"), Licensor shall give Licensee the firs..."
+   ]
+  },
+  {
+   "qid": "HO-C53-assignment",
+   "category": "Anti-Assignment",
+   "spans": 3,
+   "sections": [
+    "para-5",
+    "para-24"
+   ],
+   "excerpts": [
+    "Licensee shall have the right to assign or sublicense any or all of its rights granted under this Agreement, in whole or in part, to third parties exhibiting the Titles in the ordinary course of Li...",
+    "Neither party may assign its rights, duties or obligations under this Agreement to any third party in whole or in part, without the other party's prior written consent, except that (i) Licensee may...",
+    "Except as otherwise specified in the previous sentence, Licensee may not sublicense any of its rights under Section 2(a) without Licensor's prior written consent, which shall not be unreasonably wi..."
+   ]
+  },
+  {
+   "qid": "HO-C53-change_of_control",
+   "category": "Change Of Control",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C54-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 3,
+   "sections": [
+    "7.2",
+    "7.1"
+   ],
+   "excerpts": [
+    "Distributor shall exercise its option to become exclusive Distributor of other Products or devices by serving written notification on Company of its election to become exclusive distributor within ...",
+    "If Distributor does not exercise its option as herein provided, Company may distribute the other Products or devices within the Market itself or through other distributors.",
+    "Should Company introduce other products or devices as contemplated by recital paragraph \"A\", Distributor shall have the option of becoming Company's exclusive distributor of such other Products or ..."
+   ]
+  },
+  {
+   "qid": "HO-C54-assignment",
+   "category": "Anti-Assignment",
+   "spans": 2,
+   "sections": [
+    "6.1",
+    "4.2"
+   ],
+   "excerpts": [
+    "No assignment of this Agreement or any right accruing hereunder shall be made by the Distributor in whole or in part, without the prior written consent of the Company, which consent shall not be un...",
+    "In the event either party (a) becomes adjudicated insolvent, (b) discontinues its business, (c) has voluntary of involuntary bankruptcy proceedings instituted against it, or (d) makes an assignment..."
+   ]
+  },
+  {
+   "qid": "HO-C54-change_of_control",
+   "category": "Change Of Control",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C55-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 3,
+   "sections": [
+    "3.4",
+    "2.3"
+   ],
+   "excerpts": [
+    "If LKPL does not respond to an RFM within thirty (30) days, or cannot provide competitive terms (such as cost, credit, quality, schedule), Axiometric will be free to award the manufacturing contrac...",
+    "If LKPL deems itself unable to continue to provide Axiometric work space without expanding LKPL's facilities, and if LKPL determines it will be in its own best interests to expand its facilities, t...",
+    "As the preferred manufacturer, LKPL shall have first right of refusal on all such RFMs."
+   ]
+  },
+  {
+   "qid": "HO-C55-assignment",
+   "category": "Anti-Assignment",
+   "spans": 1,
+   "sections": [
+    "7.1"
+   ],
+   "excerpts": [
+    "This Agreement may not be assigned in whole or in part by either party without prior written consent of the other."
+   ]
+  },
+  {
+   "qid": "HO-C55-change_of_control",
+   "category": "Change Of Control",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C56-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 1,
+   "sections": [
+    "preamble"
+   ],
+   "excerpts": [
+    "MKOS will have 30-days from receipt of information to determine if they wish to go forward with the technology license. UTEK, after 30 days, shall have the right to present the technology to other ..."
+   ]
+  },
+  {
+   "qid": "HO-C56-assignment",
+   "category": "Anti-Assignment",
+   "spans": 1,
+   "sections": [
+    "VIII/p2"
+   ],
+   "excerpts": [
+    "The benefits of the Agreement shall inure to the respective successors and assignees of the parties and assigns and representatives, and the obligations and liabilities assumed in this Agreement by..."
+   ]
+  },
+  {
+   "qid": "HO-C56-change_of_control",
+   "category": "Change Of Control",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C57-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 10,
+   "sections": [
+    "1/p3",
+    "1",
+    "1/p2",
+    "1/p4"
+   ],
+   "excerpts": [
+    "In the event that Excite intends to enter into an agreement with a third party with respect to retail music store sponsorships of the Excite Site before the expiration of the term of the Agreement,...",
+    "Notwithstanding the foregoing, Excite may make available opportunities on the Excite Site to purchase Music Products from parties other than Sponsor if such Music Products are not available from Sp...",
+    "Excite will negotiate exclusively with Sponsor for the next [****] in good faith effort to negotiate and execute a written sponsorship renewal agreement."
+   ]
+  },
+  {
+   "qid": "HO-C57-assignment",
+   "category": "Anti-Assignment",
+   "spans": 2,
+   "sections": [
+    "16"
+   ],
+   "excerpts": [
+    "Any attempt to assign this Agreement other than as permitted above will be null and void.",
+    "Neither party may assign this Agreement, in whole or in part, without the other party's written consent (which will not be unreasonably withheld), except that no such consent will be required in co..."
+   ]
+  },
+  {
+   "qid": "HO-C57-change_of_control",
+   "category": "Change Of Control",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C58-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 2,
+   "sections": [
+    "para-6",
+    "para-10",
+    "para-11"
+   ],
+   "excerpts": [
+    "Prior to the earlier of Investor exercising the Option and the expiration of the Option Period, Company will not grant to any Third Party any rights to the Patents or to the Technical Information t...",
+    "Notwithstanding the foregoing, if Company elects to abandon any patent application, to not pay maintenance fees or annuities to keep a patent in force, or to otherwise take or fail to take any acti..."
+   ]
+  },
+  {
+   "qid": "HO-C58-assignment",
+   "category": "Anti-Assignment",
+   "spans": 2,
+   "sections": [
+    "para-8",
+    "para-17"
+   ],
+   "excerpts": [
+    "Any assignment or agreement or other transaction by Company that fails to be in complete compliance with this Article 3.07 or any other provision of this IP Agreement shall be null and void.",
+    "Investor will not assign to any Third Party any rights under this IP Agreement not specifically transferable by its terms without the prior written consent of Company, such consent not to be unreas..."
+   ]
+  },
+  {
+   "qid": "HO-C58-change_of_control",
+   "category": "Change Of Control",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C59-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 1,
+   "sections": [
+    "para-22"
+   ],
+   "excerpts": [
+    "DCL shall first offer all Surplus Vehicles that DCL wishes to sell for sale to SEV."
+   ]
+  },
+  {
+   "qid": "HO-C59-assignment",
+   "category": "Anti-Assignment",
+   "spans": 1,
+   "sections": [
+    "para-52"
+   ],
+   "excerpts": [
+    "Neither party shall be entitled to assign the benefit of this Agreement without the prior written consent of the other party nor shall such consent be unreasonably withheld."
+   ]
+  },
+  {
+   "qid": "HO-C59-change_of_control",
+   "category": "Change Of Control",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C60-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 1,
+   "sections": [
+    "para-9"
+   ],
+   "excerpts": [
+    "TKCI will have First Right of Refusal with regard to any sale or disposition of any part or the whole of companies or projects developed in relationship with this alliance."
+   ]
+  },
+  {
+   "qid": "HO-C60-assignment",
+   "category": "Anti-Assignment",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C60-change_of_control",
+   "category": "Change Of Control",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C61-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 2,
+   "sections": [
+    "12/p7"
+   ],
+   "excerpts": [
+    "Sponsor shall have the opportunity to purchase the same seating package for the postseason at prevailing prices, as available:  (i) *** with access to the \"West Legacy Club;\"  (ii) *** on the 100 l...",
+    "Sponsor shall have the opportunity to purchase the suite for the postseason at prevailing prices, as available."
+   ]
+  },
+  {
+   "qid": "HO-C61-assignment",
+   "category": "Anti-Assignment",
+   "spans": 3,
+   "sections": [
+    "12/p2"
+   ],
+   "excerpts": [
+    "Sponsor shall have no right to assign any right granted hereunder to use Team Marks, or any other Sponsorship Rights granted hereunder, to any third party, except as otherwise explicitly set forth ...",
+    "This Agreement and the rights granted hereunder may not be assigned, sold, transferred, pledged or exchanged by Sponsor by operation of law or otherwise without the prior written consent of Forty N...",
+    "The rights and obligations of Forty Niners SC under this Agreement may be assigned by Forty Niners SC without the consent of Sponsor so long as the assignment shall be the assignment of Team's righ..."
+   ]
+  },
+  {
+   "qid": "HO-C61-change_of_control",
+   "category": "Change Of Control",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C62-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 2,
+   "sections": [
+    "para-6",
+    "para-7"
+   ],
+   "excerpts": [
+    "If the Sponsor decides not to be the category sponsor of the 2016 Event or fails to timely respond to the Notice, then ANTHEMIC may approach other parties to be the category sponsor.",
+    "If ANTHEMIC produces the Event in 2016 and seeks a sponsor in the category, ANTHEMIC will first contact the Sponsor and provide the Sponsor with written notice (the \"Notice) of the terms under whic..."
+   ]
+  },
+  {
+   "qid": "HO-C62-assignment",
+   "category": "Anti-Assignment",
+   "spans": 1,
+   "sections": [
+    "para-14"
+   ],
+   "excerpts": [
+    "This Agreement is personal to each of the parties, and neither party may assign or delegate any of its rights or obligations under this Agreement without first obtaining the other party's written c..."
+   ]
+  },
+  {
+   "qid": "HO-C62-change_of_control",
+   "category": "Change Of Control",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C63-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C63-assignment",
+   "category": "Anti-Assignment",
+   "spans": 1,
+   "sections": [
+    "8.2"
+   ],
+   "excerpts": [
+    "Neither Party shall assign or transfer to any third party, without the prior written consent of the other Party, this Agreement or any rights granted herein."
+   ]
+  },
+  {
+   "qid": "HO-C63-change_of_control",
+   "category": "Change Of Control",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C64-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C64-assignment",
+   "category": "Anti-Assignment",
+   "spans": 1,
+   "sections": [
+    "8.2"
+   ],
+   "excerpts": [
+    "This Agreement is not assignable by any party to the Agreement without the prior written consent of the other parties."
+   ]
+  },
+  {
+   "qid": "HO-C64-change_of_control",
+   "category": "Change Of Control",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C65-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C65-assignment",
+   "category": "Anti-Assignment",
+   "spans": 1,
+   "sections": [
+    "5"
+   ],
+   "excerpts": [
+    "Notwithstanding the foregoing, to the extent that the Services to be provided with respect to any Account which is registered as an investment company under the 1940 Act (herein referred to as a \"r..."
+   ]
+  },
+  {
+   "qid": "HO-C65-change_of_control",
+   "category": "Change Of Control",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C66-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C66-assignment",
+   "category": "Anti-Assignment",
+   "spans": 1,
+   "sections": [
+    "10.5"
+   ],
+   "excerpts": [
+    "Neither party shall assign this Agreement or any rights under it except with the prior written consent of the other."
+   ]
+  },
+  {
+   "qid": "HO-C66-change_of_control",
+   "category": "Change Of Control",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C67-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C67-assignment",
+   "category": "Anti-Assignment",
+   "spans": 2,
+   "sections": [
+    "17"
+   ],
+   "excerpts": [
+    "The rights and obligations of the Remarketing Agent hereunder may not be assigned or delegated to any other person without the prior written consent of the Fund.",
+    "The rights and obligations of the Fund and the Investment Adviser hereunder may not be assigned or delegated to any other person without the prior written consent of the Remarketing Agent."
+   ]
+  },
+  {
+   "qid": "HO-C67-change_of_control",
+   "category": "Change Of Control",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C68-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C68-assignment",
+   "category": "Anti-Assignment",
+   "spans": 1,
+   "sections": [
+    "19"
+   ],
+   "excerpts": [
+    "Neither party to this Agreement shall assign the rights and benefits herein without the prior written consent of the other party."
+   ]
+  },
+  {
+   "qid": "HO-C68-change_of_control",
+   "category": "Change Of Control",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C69-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C69-assignment",
+   "category": "Anti-Assignment",
+   "spans": 2,
+   "sections": [
+    "12.1"
+   ],
+   "excerpts": [
+    "Any assignment or transfer without such consent shall be null and void.",
+    "Neither this Agreement nor any part of this Agreement may be assigned or transferred by either party without the prior written consent of the other party."
+   ]
+  },
+  {
+   "qid": "HO-C69-change_of_control",
+   "category": "Change Of Control",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C70-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C70-assignment",
+   "category": "Anti-Assignment",
+   "spans": 3,
+   "sections": [
+    "9.1",
+    "9.1/p2"
+   ],
+   "excerpts": [
+    "pledge or transfer all or any part of Service Provider's payment rights under this Agreement (i) to any affiliate of Service Provider, (ii) to any party that acquires Service Provider or all or sub...",
+    "Owner shall deliver notice of any such assignment, pledge or transfer to Service Provider in writing as soon as reasonably practicable thereafter.",
+    "Service Provider shall not, without the prior written consent of Owner, which consent will not be unreasonably withheld or delayed, assign, pledge or transfer all or any part of, or any right or ob..."
+   ]
+  },
+  {
+   "qid": "HO-C70-change_of_control",
+   "category": "Change Of Control",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C71-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C71-assignment",
+   "category": "Anti-Assignment",
+   "spans": 2,
+   "sections": [
+    "9"
+   ],
+   "excerpts": [
+    "This Agreement may not be assigned by the Professional under any circumstances.",
+    "The Company shall not be entitled to assign this Agreement to any other party without the Professional's express prior written consent, except any assignment by the Company as a result of a stock e..."
+   ]
+  },
+  {
+   "qid": "HO-C71-change_of_control",
+   "category": "Change Of Control",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C72-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C72-assignment",
+   "category": "Anti-Assignment",
+   "spans": 2,
+   "sections": [
+    "16.5",
+    "preamble"
+   ],
+   "excerpts": [
+    "Neither party may, directly or indirectly (including in connection with a change of control transaction), transfer or assign this Agreement or any of the rights or obligations hereunder without the...",
+    "Distributor shall not have the right to appoint any subdistributors, subcontractors or other third parties to market, distribute or sell the Products."
+   ]
+  },
+  {
+   "qid": "HO-C72-change_of_control",
+   "category": "Change Of Control",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C73-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C73-assignment",
+   "category": "Anti-Assignment",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C73-change_of_control",
+   "category": "Change Of Control",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C74-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C74-assignment",
+   "category": "Anti-Assignment",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C74-change_of_control",
+   "category": "Change Of Control",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C75-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C75-assignment",
+   "category": "Anti-Assignment",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C75-change_of_control",
+   "category": "Change Of Control",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C76-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C76-assignment",
+   "category": "Anti-Assignment",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C76-change_of_control",
+   "category": "Change Of Control",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C77-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C77-assignment",
+   "category": "Anti-Assignment",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C77-change_of_control",
+   "category": "Change Of Control",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C78-rofr",
+   "category": "Rofr/Rofo/Rofn",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C78-assignment",
+   "category": "Anti-Assignment",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  },
+  {
+   "qid": "HO-C78-change_of_control",
+   "category": "Change Of Control",
+   "spans": 0,
+   "sections": [],
+   "excerpts": []
+  }
+ ]
+}
