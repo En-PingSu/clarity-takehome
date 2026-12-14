@@ -93,3 +93,58 @@ export function seededShuffle<T>(items: T[], next: () => number, key: (t: T) => 
   }
   return a;
 }
+
+// ---- check-mode helpers (held-out review: a replay must fail on incomplete input) ----------------
+
+/** Parses a sha256 manifest ("<hash>  <name>" per line). A repeated name or a malformed line is a problem, never a silent overwrite. */
+export function parseManifest(text: string): { entries: Map<string, string>; problems: string[] } {
+  const entries = new Map<string, string>();
+  const problems: string[] = [];
+  text.split("\n").forEach((l, i) => {
+    if (!l.trim()) return;
+    const m = /^([0-9a-f]{64})\s+(\S+)$/.exec(l.trim());
+    if (!m) return void problems.push(`manifest line ${i + 1} is not "<sha256>  <name>"`);
+    if (entries.has(m[2])) problems.push(`manifest names ${m[2]} twice`);
+    entries.set(m[2], m[1]);
+  });
+  return { entries, problems };
+}
+
+/**
+ * Check mode's comparison of rebuilt files against the frozen manifest: every rebuilt file must have an
+ * entry, and its sha256 must match. A rebuilt file the manifest does not name is a problem, not a pass.
+ */
+export function manifestProblems(frozen: Map<string, string>, rebuilt: Map<string, string>): string[] {
+  const out: string[] = [];
+  for (const [name, hash] of rebuilt) {
+    const want = frozen.get(name);
+    if (!want) out.push(`${name}: FROZEN.sha256 has no entry for this rebuilt file`);
+    else if (want !== hash) out.push(`${name}: rebuilt sha256 differs from FROZEN.sha256`);
+  }
+  return out;
+}
+
+/**
+ * Problems with a drawn selection against the committed set: more than one draw from one template family, a
+ * family in two splits, a committed agreement's title drawn again, or a committed filer's company drawn again.
+ * `committed` is real-rules-questions.json's issuers (name is the CUAD title or the EDGAR company name).
+ */
+export function selectionProblems(
+  drawn: { issuer_id: string; title: string; family: string; split: string }[],
+  committed: { name: string; source: string }[],
+): string[] {
+  const out: string[] = [];
+  const byFamily = new Map<string, { issuer_id: string; split: string }[]>();
+  for (const a of drawn) byFamily.set(a.family, [...(byFamily.get(a.family) ?? []), a]);
+  for (const [f, as] of byFamily) {
+    if (as.length > 1) out.push(`family ${f} is drawn ${as.length} times (${as.map((a) => a.issuer_id).join(", ")})`);
+    if (new Set(as.map((a) => a.split)).size > 1) out.push(`family ${f} spans splits ${[...new Set(as.map((a) => a.split))].join(", ")}`);
+  }
+  const titles = new Set(committed.filter((c) => c.source === "cuad").map((c) => c.name));
+  const companies = new Set(committed.map((c) => (c.source === "edgar" ? edgarCompanyKey(c.name) : companyKey(c.name))));
+  for (const a of drawn) {
+    if (titles.has(a.title)) out.push(`${a.issuer_id} is a committed agreement (${a.title})`);
+    else if (companies.has(companyKey(a.title))) out.push(`${a.issuer_id} has a committed agreement's filer (${companyKey(a.title)})`);
+  }
+  return out;
+}

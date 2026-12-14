@@ -25,7 +25,7 @@ import { PROMPT_SHA256, READERS, loadSet, readingsDir, type ReaderId } from "./l
 import { ADJUDICATOR_MODEL, MERGER_MODEL, STEPS_SHA256, adjudicateParams, aFirst, mergeParams } from "./model-steps.js";
 import { loadResult, runBatch, runDirect, type Job } from "./runner.js";
 import {
-  applyAdjudication, checkReading, cohenKappa, repairAddresses, duplicateGroups, expandDuplicates, gradeTerm, jaccard, mechanical, readersAgree,
+  applyAdjudication, checkModeProblems, checkReading, cohenKappa, repairAddresses, duplicateGroups, expandDuplicates, gradeTerm, jaccard, mechanical, readersAgree,
   type Adjudication, type MergedTerm, type RawReading, type Reading, type RubricTerm,
 } from "./settle-lib.js";
 
@@ -327,6 +327,12 @@ async function main() {
     s = settleAll();
   }
   console.log(`questions ${s.rows.length}; settled ${s.rows.filter((r) => r.settled).length}; pending adjudication ${s.pendingAdj.length}; pending term merge ${s.pendingMerge.length}`);
+  if (flags.check) {
+    // A replay passes only on complete input: a missing saved output, a failed step or a repeated id fails it.
+    const expected = (JSON.parse(readFileSync(join(HELDOUT_REPO_DIR, "questions.json"), "utf8")) as { questions: unknown[] }).questions.length;
+    const problems = checkModeProblems(s, expected);
+    if (problems.length) { for (const p of problems) console.error(p); process.exit(1); }
+  }
   if (s.pendingAdj.length || s.pendingMerge.length) return;
   const files = render(s.rows);
   if (flags.check) {

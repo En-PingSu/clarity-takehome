@@ -22,7 +22,7 @@ import type { IssuerPolicy } from "../../../src/world/types.js";
 import { addressWarnings } from "../../../src/prototypes/proto-b/addresses.js";
 import { realismDir } from "../lib.js";
 import { clean, overlapping, segment } from "../segment.js";
-import { CUAD_CATEGORY, CUAD_CITATION, HELDOUT_QUESTIONS, HELDOUT_REPO_DIR, KINDS, cuadAnswers, loadCuad, sha256 } from "./lib.js";
+import { CUAD_CATEGORY, CUAD_CITATION, HELDOUT_QUESTIONS, HELDOUT_REPO_DIR, KINDS, cuadAnswers, loadCuad, manifestProblems, parseManifest, sha256 } from "./lib.js";
 import { SELECTION_PATH } from "./select.js";
 
 type Sel = { issuer_id: string; title: string; stratum: string; split: string; family: string; chars: number };
@@ -85,14 +85,12 @@ function main() {
     [join(HELDOUT_REPO_DIR, "cuad-reference.json")]: `${JSON.stringify({ schema: "clarity-realism-heldout-cuad-reference/v1", note: "CUAD's lawyer spans mapped to sections: a reference reading only, never shown to the readers. CUAD's categories are broader or narrower than the reworded questions (question audit, sections 3 and 7).", questions: reference }, null, 1)}\n`,
   };
   if (flags.check) {
-    const frozen = new Map(readFileSync(join(HELDOUT_REPO_DIR, "FROZEN.sha256"), "utf8").split("\n").filter(Boolean).map((l) => { const [h, n] = l.split(/\s+/); return [n, h]; }));
-    let bad = 0;
-    for (const [p, text] of Object.entries(files)) {
-      const name = p.startsWith(dir) ? `external/${p.slice(dir.length + 1)}` : p.slice(p.indexOf("eval/"));
-      const want = frozen.get(name);
-      if (want && want !== sha256(text)) { console.error(`${name}: rebuilt sha256 differs from FROZEN.sha256`); bad++; }
-    }
-    if (bad) process.exit(1);
+    // Every rebuilt file must be in the manifest with the same sha256; a missing entry fails the check.
+    const { entries: frozen, problems } = parseManifest(readFileSync(join(HELDOUT_REPO_DIR, "FROZEN.sha256"), "utf8"));
+    const rebuilt = new Map(Object.entries(files).map(([p, text]) => [p.startsWith(dir) ? `external/${p.slice(dir.length + 1)}` : p.slice(p.indexOf("eval/")), sha256(text)]));
+    const bad = [...problems, ...manifestProblems(frozen, rebuilt)];
+    for (const b of bad) console.error(b);
+    if (bad.length) process.exit(1);
     console.log("rebuilt corpus and questions match FROZEN.sha256");
     return;
   }

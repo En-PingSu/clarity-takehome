@@ -10,11 +10,11 @@ import type { IssuerPolicy } from "../src/world/types.js";
 import { grade, settledLabel, type SettledRow } from "../scripts/realism/settled-key-lib.js";
 import { gradeProse, type RubricRow } from "../scripts/realism/rubric-lib.js";
 import {
-  applyAdjudication, checkReading, cohenKappa, duplicateGroups, expandDuplicates, gradeTerm, jaccard, mechanical, readersAgree, repairAddresses,
+  applyAdjudication, checkModeProblems, checkReading, cohenKappa, duplicateGroups, expandDuplicates, gradeTerm, jaccard, mechanical, readersAgree, repairAddresses,
   type MergedTerm, type RawReading, type Reading,
 } from "../scripts/realism/heldout/settle-lib.js";
 import { capUsd, readGuard, reserve, settle } from "../scripts/realism/heldout/spend-guard.js";
-import { HELDOUT_QUESTIONS, KINDS } from "../scripts/realism/heldout/lib.js";
+import { HELDOUT_QUESTIONS, KINDS, edgarCompanyKey, manifestProblems, parseManifest, selectionProblems } from "../scripts/realism/heldout/lib.js";
 
 const ROFR = "Each Holder shall have a right of first refusal to purchase the Offered Shares within thirty (30) days after receipt of the Notice.";
 const ASSIGN = "Neither party may assign this Agreement without the prior written consent of the other party, except to an Affiliate.";
@@ -204,11 +204,37 @@ describe("the spend guard", () => {
   });
 });
 
+describe("check mode fails on incomplete input", () => {
+  const row = (qid: string) => ({ q: { qid } });
+  it("lists failed steps, pending adjudications and merges, repeated ids and a short question count", () => {
+    expect(checkModeProblems({ rows: [row("Q1"), row("Q2")], pendingAdj: [], pendingMerge: [], failed: [] }, 2)).toEqual([]);
+    const p = checkModeProblems({ rows: [row("Q1"), row("Q1"), row("Q3")], pendingAdj: [row("Q3")], pendingMerge: [row("Q1")], failed: ["Q2 merge: unparsable"] }, 4);
+    expect(p).toEqual([
+      "failed model step: Q2 merge: unparsable",
+      "Q3: adjudication pending (its saved output is missing)",
+      "Q1: term merge pending (its saved output is missing)",
+      "Q1 appears 2 times",
+      "3 questions, expected 4",
+    ]);
+  });
+  it("refuses a rebuilt file the manifest does not name, a changed hash and a repeated manifest name", () => {
+    const h = (c: string) => c.repeat(64);
+    const { entries, problems } = parseManifest(`${h("a")}  external/policies.json\n${h("b")}  eval/x.json\n${h("c")}  eval/x.json\nnot a line\n`);
+    expect(problems).toEqual(["manifest names eval/x.json twice", 'manifest line 4 is not "<sha256>  <name>"']);
+    expect(manifestProblems(entries, new Map([["external/policies.json", h("a")]]))).toEqual([]);
+    expect(manifestProblems(entries, new Map([["external/policies.json", h("d")], ["external/issuers.json", h("e")]]))).toEqual([
+      "external/policies.json: rebuilt sha256 differs from FROZEN.sha256",
+      "external/issuers.json: FROZEN.sha256 has no entry for this rebuilt file",
+    ]);
+  });
+});
+
 describe("the committed held-out set", () => {
   const dir = "eval/realism/heldout";
   const sel = JSON.parse(readFileSync(join(dir, "selection.json"), "utf8")) as { agreements: { issuer_id: string; title: string; family: string; split: string; stratum: string }[] };
   const qs = (JSON.parse(readFileSync(join(dir, "questions.json"), "utf8")) as { questions: { qid: string; issuer_id: string; kind: string; split: string; question: string; query: string }[] }).questions;
-  const committedTitles = new Set((JSON.parse(readFileSync("eval/realism/real-rules-questions.json", "utf8")) as { questions?: { issuer_name?: string }[] } & Record<string, unknown>).questions?.map((q) => q.issuer_name) ?? []);
+  // The committed set's agreements are its issuers (names are CUAD titles or EDGAR company names); its questions carry no issuer name.
+  const committedIssuers = (JSON.parse(readFileSync("eval/realism/real-rules-questions.json", "utf8")) as { issuers: { issuer_id: string; name: string; source: string }[] }).issuers;
 
   it("asks every agreement all three reworded questions, in its agreement's split", () => {
     expect(sel.agreements).toHaveLength(78);
@@ -243,10 +269,27 @@ describe("the committed held-out set", () => {
   });
 
   it("keeps every template family in one split and draws no committed agreement", () => {
-    const familySplit = new Map<string, Set<string>>();
-    for (const a of sel.agreements) familySplit.set(a.family, new Set([...(familySplit.get(a.family) ?? []), a.split]));
-    for (const s of familySplit.values()) expect(s.size).toBe(1);
-    for (const a of sel.agreements) expect(committedTitles.has(a.title)).toBe(false);
+    // The comparison set is real and not empty: 31 committed agreements, 18 of them CUAD titles.
+    expect(committedIssuers).toHaveLength(31);
+    expect(committedIssuers.filter((i) => i.source === "cuad")).toHaveLength(18);
+    expect(selectionProblems(sel.agreements, committedIssuers)).toEqual([]);
+    expect(new Set(sel.agreements.map((a) => a.family)).size).toBe(sel.agreements.length);
     expect(sel.agreements.filter((a) => a.split === "smoke")).toHaveLength(6);
+  });
+
+  it("catches a drawn committed agreement, a committed filer, and two draws from one family", () => {
+    const cuadTitle = committedIssuers.find((i) => i.source === "cuad")!.name;
+    const edgar = committedIssuers.find((i) => i.source === "edgar")!;
+    const [a, b] = sel.agreements;
+    const fixture = [
+      { ...a, title: cuadTitle },
+      { ...b, family: a.family, split: a.split === "A" ? "B" : "A" },
+      { ...b, issuer_id: "HO-X99", title: `${edgarCompanyKey(edgar.name)}_01_01_2020-EX-10.1-SUPPLY AGREEMENT`, family: "F-FIXTURE" },
+    ];
+    const problems = selectionProblems(fixture, committedIssuers);
+    expect(problems.some((p) => p.includes("is a committed agreement"))).toBe(true);
+    expect(problems.some((p) => p.includes(`family ${a.family} is drawn 2 times`))).toBe(true);
+    expect(problems.some((p) => p.includes(`family ${a.family} spans splits`))).toBe(true);
+    expect(problems.some((p) => p.startsWith("HO-X99 has a committed agreement's filer"))).toBe(true);
   });
 });

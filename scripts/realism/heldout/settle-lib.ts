@@ -260,3 +260,20 @@ export function cohenKappa(pairs: [string, string][]): number {
 }
 
 export const jaccard = (x: string[], y: string[]) => { const a = new Set(x), b = new Set(y); const i = [...a].filter((s) => b.has(s)).length; const u = new Set([...a, ...b]).size; return u ? i / u : 1; };
+
+/**
+ * What stops `settle.ts --check` (held-out review, low finding): a replay passes only on complete input.
+ * Failed model steps, pending adjudications or term merges, a repeated question id, and a question count other
+ * than the expected one are each a problem; check mode exits non-zero on any of them.
+ */
+export function checkModeProblems(s: { rows: { q: { qid: string } }[]; pendingAdj: { q: { qid: string } }[]; pendingMerge: { q: { qid: string } }[]; failed: string[] }, expectedQuestions: number): string[] {
+  const out: string[] = [];
+  for (const f of s.failed) out.push(`failed model step: ${f}`);
+  for (const r of s.pendingAdj) out.push(`${r.q.qid}: adjudication pending (its saved output is missing)`);
+  for (const r of s.pendingMerge) out.push(`${r.q.qid}: term merge pending (its saved output is missing)`);
+  const seen = new Map<string, number>();
+  for (const r of s.rows) seen.set(r.q.qid, (seen.get(r.q.qid) ?? 0) + 1);
+  for (const [q, n] of seen) if (n > 1) out.push(`${q} appears ${n} times`);
+  if (s.rows.length !== expectedQuestions) out.push(`${s.rows.length} questions, expected ${expectedQuestions}`);
+  return out;
+}
