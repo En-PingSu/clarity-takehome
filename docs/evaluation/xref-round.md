@@ -98,7 +98,7 @@ For comparison only, the miss analysis's three recorded C0 draws on the same que
 ### 3.3 What the linked sections did (post hoc, description)
 
 - **How often links appear.** 171 of XR's 189 first messages carried linked sections, 318 in all. A further 91 were appended to the model's own searches.
-- **Linked sections rarely hold a required section.** A linked section was one the key requires on only 4 questions: C01 ROFR, C02 ROFR and C05 assignment, all scope-disputed, and C12 change of control. On C12 the first message's hits already held a required section.
+- **First-message linked sections rarely hold a required section.** A first-message linked section was one the key requires on only 4 questions: C01 ROFR, C02 ROFR and C05 assignment, all scope-disputed, and C12 change of control. On C12 the first message's hits already held a required section.
 - **First-message linked sections were rarely cited.** These counts cover only sections linked in the first message, because this round's records do not list which sections were appended to searches. On graded positives, XR cited a first-message linked section on two questions:
   - C12 change of control: Article XVIII, accepted, in all 3 draws. It passes strict in both arms, because C0 cited XVIII/p3 and XXVII/p8.
   - C15 change of control: §7.3, off-label, in 1 draw.
