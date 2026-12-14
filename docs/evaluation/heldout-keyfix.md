@@ -2,9 +2,11 @@
 
 Post hoc. This re-grades the router round's saved held-out answers under key v3 and its written "stated" standard, blind, as pre-registered in `heldout-keyfix-prereg.md`. Nothing was re-run: the arms, the agent and the answers are unchanged. Every figure comes from `eval/realism/heldout-keyfix/summary.json`, written by `scripts/realism/heldout/keyfix-report.ts --unblind` only after every check of prereg section 9.3 passed.
 
+**Status: exploratory, not adopted.** Key v3 is kept as an exploratory re-grade and was not adopted as the held-out key. The frozen key (key v1, `eval/realism/heldout/FROZEN.sha256`) remains the held-out key of record; key v2 (`heldout-fix.md`) is exploratory too. This is a retrospectively registered, arm-masked re-grade of saved answers. Its independent review reproduced the figures below and asked for the corrections made in this page: the HO-C44 bound (section 5), the agreement figures on actually-read pairs (sections 2 and 5) and the key v2 significance wording. Fixes it lists for the key's scope, citation coverage and replay checks would come before any adoption or further paid reuse.
+
 ## Result
 
-Key v3 keeps the direction of the change-of-control result and loses its significance. On the 50 change-of-control positives (150 draws per arm), whole-agreement context completed 72 draws and BM25 59: Σd = 13, +8.7 points, exact sign-flip p = 0.20708466. That conclusion, a lead with p ≥ 0.05, is the same under every reader rule. Key v3 is **exploratory only, not fit to adopt** under the adoption rule (section 5 below). The one failing condition is a second-reader gap of 18 unread pairs. A post-hoc bound shows that gap cannot change the primary's conclusion.
+Key v3 keeps the direction of the change-of-control result, with a larger p. Key v2's p was already above 0.05 (0.0503). On the 50 change-of-control positives (150 draws per arm), whole-agreement context completed 72 draws and BM25 59: Σd = 13, +8.7 points, exact sign-flip p = 0.20708466. As scored, with B's unread cells counted as absent, that conclusion, a lead with p ≥ 0.05, is the same under every reader rule. Key v3 is **exploratory only, not fit to adopt** under the adoption rule (section 5 below). The strictly read failing condition is a second-reader gap of 18 unread pairs. A post-hoc bound shows that the adjudicated primary stays above 0.05 however those pairs are read, but one mixed reading would take the "either credits" rule below 0.05. So the conclusion's invariance to the missing cells is not proven, and on actually-read pairs the agreement gate also falls just short (κ 0.7995).
 
 ### Frozen key, key v2 and key v3
 
@@ -20,7 +22,7 @@ Key v3 keeps the direction of the change-of-control result and loses its signifi
 
 The frozen and key v2 rows were recomputed from their own committed inputs and matched before the seal was opened (prereg 9.3, items 3 and 4). Complete-answer rates are not comparable across keys. The paired difference is.
 
-**What moved from key v2 to key v3.** Completeness moved on 38 of 135 positives. On change of control, the 44 rows whose facts did not change moved 34 R and 30 C0 draws down, and 2 R and 1 C0 up. The 6 change-of-control rows whose facts changed moved none. Over the whole router, the 9 fact-edited rows moved 1 R and 2 C0 draws up (all on HO-C17 assignment), and the 126 others moved 48 R and 41 C0 down, 12 R and 5 C0 up. So the drop comes from the standard, which is stricter on triggers, qualifiers and conditions, not from the fact edits. It falls on both arms.
+**What moved from key v2 to key v3.** Completeness moved on 38 of 135 positives. On change of control, the 44 rows whose graded fact text did not change moved 34 R and 30 C0 draws down, and 2 R and 1 C0 up. The 6 change-of-control rows whose facts changed moved none. Over the whole router, the 9 fact-edited rows moved 1 R and 2 C0 draws up (all on HO-C17 assignment), and the 126 others moved 48 R and 41 C0 down, 12 R and 5 C0 up. So the drop falls on rows whose fact text did not change, where the standard is stricter on triggers, qualifiers and conditions. It falls on both arms. These counts do not isolate the standard's wording as the cause: the round also redrew the labels, took fresh reader verdicts on a different dual-read coverage pattern and changed the adjudication.
 
 ## 1. Primary and reader-rule sensitivity
 
@@ -32,7 +34,7 @@ The frozen and key v2 rows were recomputed from their own committed inputs and m
 | Both must credit | 68 vs 57, Σd 11 | 0.27793884 | 220 vs 197, Σd 23 | 0.07481139 | 0.07212 |
 | Either credits | 88 vs 70, Σd 18 | 0.05888367 | 270 vs 232, Σd 38 | 0.00134671 | 0.00271 |
 
-- **Primary:** every rule gives a positive Σd with p ≥ 0.05, so condition 5 of the adoption rule holds.
+- **Primary:** as scored, every rule gives a positive Σd with p ≥ 0.05, so condition 5 of the adoption rule holds as scored. Section 5 bounds the unread cells.
 - **Pooled whole router:** p = 0.0702, agreement-level p = 0.0665. Across reader rules the p runs from 0.00085 to 0.079. It is below 0.05 only under B alone and either, so the pooled inference depends on reader scoring.
 - **Exact sign test:** change of control 13 vs 5 questions, p = 0.0963; whole router 27 vs 13, p = 0.0385.
 - **Bootstrap 95% interval** for the per-draw rate difference (10,000 resamples of questions, seed `heldout-keyfix-v1`):
@@ -73,6 +75,8 @@ HO-C53 change of control (scope disputed) is reported apart: 3 vs 3 of 3.
 | Change of control (828 fact pairs, 300 summary pairs) | 0.804 | 90.7% | 89.0% | 0.782 |
 | All doubly-read (2,220 fact pairs, 810 summary pairs) | 0.806 | 91.8% | 89.6% | 0.791 |
 
+These figures count B's 18 unread pairs, scored `absent`, and their three summaries as paired observations. On the pairs both readers actually read, change of control has fact-level κ **0.7995** over 810 pairs and summary-level agreement 264 of 297 (88.89%). That κ is just under the 0.80 bar of condition 4 (section 5).
+
 **Splits.** There are 182: 169 with A partial and B stated, 12 with A stated and B partial, and 1 with A stated and B absent. Reader B, the Fable model, is the more lenient reader.
 
 **Adjudication.** The adjudicator decided 34 splits stated and 148 not stated, applying the unbracketed elements strictly. The most common reasons:
@@ -102,7 +106,7 @@ Legacy strict citation passes are unchanged from key v2. Operative coverage requ
 - change of control: 133 vs 112 of 150, p = 0.0215;
 - whole router: 367 vs 337 of 405, p = 0.0020.
 
-It is stricter than key v2's all-groups measure, which was 142 vs 124 and 390 vs 367, because the frozen accepted sections no longer count toward a group. The router keeps its citation lead.
+It is stricter than key v2's all-groups measure, which was 142 vs 124 and 390 vs 367, because the frozen accepted sections no longer count toward a group. The router keeps its citation lead. This measures section coverage: it does not show that a cited block covers each operative meaning, and it does not establish a gain on complete terms.
 
 ## 4. Spend
 
@@ -130,25 +134,33 @@ Bookkeeping:
 | 1. Build checks and regression tests | yes |
 | 2. Both readers pass their fixtures | yes (A 46/47, B 47/47) |
 | 3. The adjudicator passes its fixtures | yes (12/12) |
-| 4. Change of control: fact-level κ ≥ 0.80 and summary-level agreement ≥ 85% | yes (κ 0.804, 89.0%) |
-| 5. The primary's conclusion is the same under every reader rule | yes (Σd > 0, p ≥ 0.05 under all five) |
+| 4. Change of control: fact-level κ ≥ 0.80 and summary-level agreement ≥ 85% | yes as computed (κ 0.804, 89.0%), counting the 18 unread pairs as `absent`; **no** on actually-read pairs (κ 0.7995, 88.89%) |
+| 5. The primary's conclusion is the same under every reader rule | yes as scored (Σd > 0, p ≥ 0.05 under all five); not proven for the unread cells (bound below) |
 | 6. Both readers read every change-of-control positive | **no**, strictly read: B left 18 pairs of HO-C44 unread |
 
 **Verdict: exploratory only.**
 
-Condition 6 is read strictly: no unread second-reader pair on change of control. That reading was fixed after stage 1's readings and before the seal was opened (commit e760894). Read at the question level instead, condition 6 holds (B returned a reading for all 50 questions), and the verdict would be fit to adopt.
+Condition 6 is read strictly: no unread second-reader pair on change of control. That reading was fixed after stage 1's readings, once the gap was known, and before the seal was opened (commit e760894). Read at the question level instead, condition 6 holds (B returned a reading for all 50 questions). That alone would not make key v3 fit to adopt: on actually-read pairs condition 4's κ is 0.7995, under 0.80, and condition 5 is not proven for the unread cells.
 
-**A post-hoc bound,** descriptive only, recomputed from the readings and the seal. The three unread summaries are one R draw and two C0 draws. Forcing them complete for B gives:
-- B alone: 88 vs 72, Σd 16, p = 0.0891;
-- either credits: 89 vs 72, Σd 17, p = 0.0783.
+**A post-hoc bound,** descriptive only. The three unread summaries are one R draw and two C0 draws on HO-C44. Completing them independently gives eight patterns; the exact p over all eight is:
 
-Forcing them incomplete leaves the scored figures. So no reading of those pairs changes the primary's conclusion. Reading that one chunk again would settle condition 6. It costs about US$0.15, but it would be a further amendment made after unblinding.
+| Scoring rule | Exact p range |
+|---|---|
+| A alone | 0.24580383 |
+| B alone | 0.05230713 to 0.12078857 |
+| Both | 0.27793884 |
+| Either | **0.04606628** to 0.10617065 |
+| Adjudicated | **0.17324448** to 0.30513763 |
+
+The adjudicated primary stays above 0.05 under every pattern. If only the R answer became complete under B, "either credits" would give 89 vs 70, p = 0.04606628, and condition 5 would fail. A source check of that R answer makes that reading implausible (it omits acceleration and the election deadline), but the scored conclusion's invariance to the missing cells is not proven. The scored figures treat the unread cells as `absent`, and the primary is labelled as scored that way.
+
+Reading that chunk again would settle condition 6. The two failed attempts cost US$0.176793 each, so a full retry could cost more than the US$0.15 first estimated, and it would be a further amendment made after unblinding.
 
 ## 6. Panel wording
 
 In the review's shape, under section 11's rules:
 
-> On saved answers from 72 held-out CUAD agreements, a post-hoc blinded re-grade on a corrected key still under review gave whole-agreement context 72 of 150 complete change-of-control draws versus 59 of 150 for BM25 (+8.7 points, exact paired p = 0.207; it was 0.050 under the previous corrected key and 0.093 under the frozen key). Across all positives the router led 228 to 204 of 405 (exploratory p = 0.070; agreement-level p = 0.066), and that inference depends on reader scoring (p from 0.0008 to 0.079 across reader rules). Reranking showed no clear improvement for ROFR or assignment. We kept BM25 because the synthetic retrieval gate failed in every draw.
+> On saved answers from 72 held-out CUAD agreements, an exploratory arm-masked re-grade with a corrected key still under review gave whole-agreement context 72 of 150 complete change-of-control draws versus 59 of 150 for BM25 (+8.7 points, exact paired p = 0.207; it was 0.0503 under the previous corrected key and 0.093 under the frozen key). Across all positives the router led 228 to 204 of 405 (exploratory p = 0.070; agreement-level p = 0.066), and that inference depends on reader scoring (p from 0.00085 to 0.079 across reader rules). Reranking showed no clear improvement for ROFR or assignment. We kept BM25 because the synthetic retrieval gate failed in every draw.
 
 The section 11 rules gave these outcomes:
 - The lead is kept because Σd > 0. It is not called significant, because p ≥ 0.05.

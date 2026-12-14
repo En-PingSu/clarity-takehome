@@ -4,6 +4,8 @@ Pre-registration: `heldout-fix-prereg.md`. It was committed before any arm-level
 Results: `eval/realism/heldout-fix/summary.json`, from `npx tsx scripts/realism/heldout/rescore-report.ts --unblind`.
 Everything here is post hoc relative to the router round (`router-round.md`).
 
+**Status: exploratory.** Key v2 is kept for exploratory comparison and was not adopted as the held-out key. Its independent review found remaining citation and entailment defects, which key v3 (`heldout-keyfix.md`) addressed; key v3 is exploratory too. The frozen key (key v1, `eval/realism/heldout/FROZEN.sha256`) remains the held-out key of record.
+
 ## Summary
 
 **The change-of-control result does not move.**
@@ -48,7 +50,7 @@ The rubric's grading terms were replaced by atomic facts. Each fact has an actor
 | B | `claude-fable-5-2` | 27 of 27 | 0 of 6 | 13 of 13 | 44 of 51 change-of-control questions | $3.81 |
 
 - **Reader A's fixture miss** is a defect in the fixture: it leaves out "in good faith".
-- **Reader B's coverage.** The $10 guard stopped reader B before it finished change of control. It read the questions in shuffled order, so the 44 are a random subset. On the 7 it did not read, reader A's verdict stands. ROFR and assignment were read by reader A only, as section 7 of the prereg provides.
+- **Reader B's coverage.** The $10 guard stopped reader B before it finished change of control. It read the questions in shuffled order, but the 7 it missed are the end of that order and the cutoff depended on spend, so the 44 are not a simple random sample. Under reader A, the 7 it missed contribute 9 R vs 12 C0 complete draws. On the 7 it did not read, reader A's verdict stands. ROFR and assignment were read by reader A only, as section 7 of the prereg provides.
 - **Interruption.** The provider's usage limit paused the run after 50 questions. The author raised the limit, and the run resumed unchanged.
 
 **Agreement where both read:**
@@ -81,7 +83,7 @@ The rule, which is written in that file: an answer states a fact when it asserts
 - whole router: +6.2 [+1.0, +11.4].
 
 **Agreement level** (post hoc):
-- change of control: 50 agreements, p = 0.050;
+- change of control: 50 agreements, p = 0.0503;
 - whole router: 69 agreements, p = 0.040.
 
 **Halves:**
@@ -118,14 +120,14 @@ Requiring a faithful citation in every required section group, which is new and 
 
 | Change of control | R | C0 | Of | Exact p |
 |---|---|---|---|---|
-| Consensus (primary) | 104 | 88 | 150 | 0.050 |
+| Consensus (primary) | 104 | 88 | 150 | 0.0503 |
 | Reader A alone | 74 | 62 | 150 | 0.23 |
 | Reader B alone (its 43 positives) | 93 | 77 | 129 | 0.026 |
 | Both readers must credit | 63 | 49 | 129 | 0.12 |
 | Either reader credits | 95 | 78 | 129 | 0.018 |
-| With HO-C53 on its "yes" facts | 107 | 91 | 153 | 0.050 |
+| With HO-C53 on its "yes" facts | 107 | 91 | 153 | 0.0503 |
 
-The direction is the same under every reading, with +12 to +17 draws. Whether p clears 0.05 depends on how strictly "stated" is read, and that is exactly what the readers disagree on. The adjudication was blind, so it cannot favour an arm, but its leniency sets where p lands.
+The direction is the same under every reading, with +12 to +17 draws. Whether p clears 0.05 depends on how strictly "stated" is read, and that is exactly what the readers disagree on. The adjudication was blind to arm, but a lenient rule can still be applied more often to one arm's content without seeing its labels, so blinding does not make arm favour impossible. Its leniency sets where p lands.
 
 **Frozen grader vs corrected readers.** Mapping frozen terms one to one onto facts gives 248 terms, or 1,488 term-draw pairs:
 - in 120, the frozen grader credited a term the corrected readers do not;
@@ -146,7 +148,7 @@ The direction is the same under every reading, with +12 to +17 draws. Whether p 
 
 The router review (an independent review of the router round, outside this repository) found three problems with the slide, separate from the key:
 - **Cohort.** The slide says 78 agreements, but the measured cohort is 72.
-- **Cost population.** The slide pairs 2.65× (stage 1's 72 mixed questions) with an effect measured on positives. On those positives the cold ratio is 5.05×.
+- **Cost population.** The slide pairs 2.65× (estimated cold cost on stage 1's non-disputed change-of-control questions, positives and none) with an effect measured on positives. On the measured change-of-control positives the estimated cold ratio per draw is 5.05×; the measured ratio, with the cache reads that happened, is 2.13×.
 - **Wording.** "No difference" for reranking should be "no clear improvement".
 
 Under the pre-registered conditions:
@@ -156,9 +158,9 @@ Under the pre-registered conditions:
 
 A wording within the corrected numbers, keeping the review's scope:
 
-> We evaluated a frozen query router in a single-question citation harness on 72 held-out CUAD commercial agreements, with three draws per arm per measured question, scored by blind readers against a corrected key. On 50 change-of-control positives, whole-agreement context completed all graded terms on 104 of 150 draws (69%) versus 88 of 150 (59%) for BM25: +10.7 points, exact paired p = 0.050, against a pre-registered threshold of p < 0.05. Reranking showed no clear improvement for ROFR or assignment, and dropped §3.3 that BM25 retrieved on the synthetic ROFR checks in every draw. We kept BM25. Whole-agreement context for change of control is a hypothesis for a larger test.
+> We evaluated a frozen query router in a single-question citation harness on 72 held-out CUAD commercial agreements, with three draws per arm per measured question, scored by blind readers against a corrected key. On 50 change-of-control positives, whole-agreement context completed all graded terms on 104 of 150 draws (69%) versus 88 of 150 (59%) for BM25: +10.7 points, exact paired p = 0.0503, against a pre-registered threshold of p < 0.05. Reranking showed no clear improvement for ROFR or assignment, and dropped §3.3 that BM25 retrieved on the synthetic ROFR checks in every draw. We kept BM25. Whole-agreement context for change of control is a hypothesis for a larger test.
 
-If cost is shown, use 5.05× (estimated cold agreement-context cost on the change-of-control positives), not 2.7×.
+If cost is shown, label it by population: 5.05× is the estimated cold agreement-context cost per measured change-of-control-positive draw (measured 2.13×); 2.65× is the estimated cold ratio on stage 1's mixed change-of-control questions.
 
 ## 7. Spend
 
@@ -166,7 +168,7 @@ Round ledger: 233 calls, **$9.86 of the $10 cap**, with no call of unknown cost.
 
 | Item | Cost |
 |---|---|
-| Fixtures | $0.87 |
+| Fixtures | $0.90 (A $0.28, B $0.62) |
 | Reader A | $5.15 |
 | Reader B | $3.81 |
 

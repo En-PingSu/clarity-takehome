@@ -8,13 +8,15 @@ Two of the adopt rule's six conditions fail:
 - **Condition 1, the primary test.** On the 51 change-of-control positives, the router completes the terms in 89 of 153 draws and C0 in 73. That is +10.5 points. The exact sign-flip test gives p = 0.093, so the gain is not significant.
 - **Condition 6, the synthetic gate.** In all 3 draws, the reranker drops a §3.3 deciding section that BM25 delivers on B's own ROFR checks.
 
-The secondary analysis on all 136 graded positives is also null: +4.4 points, p = 0.108. Change of control shows the gain. The reranked routes (ROFR and assignment) show none.
+The secondary analysis on all 136 graded positives is not significant either: +4.4 points, p = 0.108. Change of control contributes most of the gain (16 of the net 18 draws). The reranked routes (ROFR and assignment) show no clear improvement. Under the corrected key v2 this secondary became 263 vs 238 of 405, p = 0.026 (`heldout-fix.md`); key v2 is exploratory.
+
+**Measured cohort.** The frozen set has 78 agreements; 6 are the smoke split, used for a single-draw check only. The measured runs cover 72 held-out CUAD commercial agreements, three draws per arm per measured question. "Complete" means all graded terms were stated, in a single-question citation harness.
 
 ## 1. What ran
 
 | | |
 |---|---|
-| Set | The held-out set (`heldout-set.md`): 78 CUAD agreements, splits A and B, settled key and rubric, frozen. The corpus is loaded with `CLARITY_REALISM_CORPUS=heldout`, which checks it against `FROZEN.sha256` on every load. |
+| Set | The held-out set (`heldout-set.md`): 78 CUAD agreements, of which the 72 in splits A and B were measured (the 6 smoke agreements only in the smoke run); settled key and rubric, frozen. The corpus is loaded with `CLARITY_REALISM_CORPUS=heldout`, which checks it against `FROZEN.sha256` on every load. |
 | Arms | **C0**: B's citation step on BM25 top 3. **R**: the frozen router. ROFR and assignment go to **A2** (Haiku listwise rerank of BM25 top 20, keeping 3). Change of control goes to **A1** (the whole agreement in one cached block, no search tool). Co-sale would go to C0, but the set has no co-sale questions. |
 | Model | `claude-sonnet-5-5`, effort medium, rr-v2 rules. This is the miss analysis's fixed harness. |
 | Draws | 3 per arm and question, in a rotating order. Each draw runs a fresh rerank with its own cache. |
@@ -54,7 +56,7 @@ All counts are draws: 3 per question. "Complete" means every graded rubric term 
 
 Notes on the table:
 - **Off-label citations.** All of R's come from two questions, in every draw: `HO-C41` para-22 and `HO-C58` para-17. Each was cited beside the accepted sections, so strict still passes. C0's 4 come from `HO-C30` and `HO-C35`.
-- **Format retries.** C0 needed 24 format retries and R 15. Neither arm had a malformed answer or a no-answer.
+- **Verifier retries.** C0 needed 24 retries and R 15. The counter includes citation-verifier retries as well as format retries. Neither arm had a malformed answer or a no-answer.
 - **Reranks.** The reranker had no errors. It was filled from BM25 29 times.
 
 ### 2.2 Exact paired tests (per question, d = router's complete draws − C0's, from −3 to +3)
@@ -91,7 +93,7 @@ Notes on the table:
 | 2. No citation loss: C0 not ahead on settled strict at p < 0.05 | R 150 vs C0 142, p = 0.375 | yes |
 | 3. Correct none at least C0's − 3 | 60 vs 59 of 60 | yes |
 | 4. Unfaithful citations at most C0's + 3 | 0 vs 0 | yes |
-| 5. Cold cost at most 3× C0's, and p95 under 30 s | 2.65×, p95 5.1 s (whole router 1.98×) | yes |
+| 5. Cold cost at most 3× C0's, and p95 under 30 s | 2.65× on the 71 non-disputed change-of-control questions, p95 5.1 s (whole router 1.98×) | yes |
 | 6. Synthetic gate: router ≥ BM25 on dev and visible-test in each draw | 102 vs 107 and 330 vs 340, in all 3 draws | **no** |
 
 The whole-router analysis (amendment 1) also fails conditions 1 and 6.
@@ -118,9 +120,9 @@ The two arms agree on all six disputed rows, in every draw:
 ## 3. Reading
 
 - **Change of control.** Giving the model the whole agreement keeps the direction the offline routing analysis found, and is a little larger: +10.5 points on terms complete, ahead in both halves (+7 on A, +9 on B), with 8 more strict passes. At 51 questions the round had about 39% power for a +10-point gain, and the interval runs from about 0 to +22 points. So the result neither confirms nor rules out a gain of the size seen.
-- **ROFR and assignment.** The reranker adds nothing on the held-out set: −1 and +3 complete draws. On B's synthetic ROFR plan checks it still drops §3.3. The reranker half of the router has no support.
+- **ROFR and assignment.** The reranker shows no clear improvement on the held-out set: 15 vs 16 of 54 draws (ROFR) and 104 vs 101 of 201 (assignment). On B's synthetic ROFR plan checks it still drops §3.3. The reranker half of the router has no support.
 - **Cost.**
-  - Cold, A1 costs $0.049 per change-of-control question against C0's $0.018 (2.65×).
+  - Estimated cold agreement-context cost, on the 71 non-disputed change-of-control questions the cost guard averages (51 positives and 20 none): A1 $0.049 per question against C0's $0.018 (2.65×). On the 51 positives alone, where the primary effect was measured, the same estimator gives $0.054 against $0.011 (5.06×). Quote a ratio only with its population.
   - In this run, draws 2 and 3 read draw 1's cached agreement, so the measured cost was $0.020.
   - In the deal agent, the agreement would be written once per deal and read by each check.
 

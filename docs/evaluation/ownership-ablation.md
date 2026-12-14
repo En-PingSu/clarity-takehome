@@ -8,19 +8,19 @@ This page reports the ablation that graph round 3 recommended (`graph-experiment
 This round takes those apart on the same 60 held-out test cases. B and the demo are unchanged. Nothing in B reads this code.
 
 **Short answer.**
-- **The path line does not drive the win.**
-  - Removing it changed no decision with code-built edges: the same 46 of 60 correct, the same 14 false clears, case for case.
+- **The win did not need the path line on this set.**
+  - Removing it left every verdict the same with code-built edges: the same 46 of 60 correct, the same 14 false clears, case for case. The raw decision payloads still differed on all 60.
   - With Haiku-built edges, removing it changed 2 decisions, both to correct: 0 false clears without the line, against 2 with it in this session's rerun.
-  - Without the line, the model still reached the graph detector's verdict on 58 of 60 cases (code edges) and 60 of 60 (Haiku edges). Its agreement with the line in round 3 was not deference: it reads the same answer off the units.
-- **Context size does not explain it.** BM25 given at least as many input tokens as the graph arm (`bm25-tok`, 67 tokens more on average) still cleared 18 of 28 positives, against 20 for round 3's unit-matched BM25 and 14 for the code graph.
-- **The units the edges bring in drive it.**
-  - Across all 11 arms here and in round 3, 308 positive decisions in all, the model was right exactly when the deciding chain was in its prompt. There were 3 exceptions, all Haiku-graph arms *with* the line, on positives whose holding is stated in voting units.
+  - Without the line, the model still reached the graph detector's verdict on 58 of 60 cases (code edges) and 60 of 60 (Haiku edges). So the answer was available from the units without the line. One draw per arm cannot show that the line has no effect, or that the round 3 model never deferred to it.
+- **A BM25 token floor does not close the gap.** BM25 given at least as many input tokens as the graph arm (`bm25-tok`, 67 tokens more on average) still cleared 18 of 28 positives, against 20 for round 3's unit-matched BM25 and 14 for the code graph. This compares two retrieval configurations; it does not separately estimate the effect of length, document content or unit order.
+- **The win belongs to the retrieval configuration the edges produce.**
+  - Post hoc and descriptive: across all 11 arms here and in round 3, 308 positive decisions in all (the same 28 positives in every arm), right answers went with all of the deciding chain's gold units being in the prompt. There were 3 exceptions, all Haiku-graph arms *with* the line, on positives whose holding is stated in voting units. This is an association that measures evidence availability, not whether the rationale established each ownership link.
   - With Haiku edges the chain is in context on 28 of 28 positives. `graph-llm-noline` beats token-matched BM25 by 18 cases to 0 (Holm-adjusted p = 3.1e-5).
-  - With code edges the chain is in context on 14 of 28 positives. Against token-matched BM25 the code graph is right on 5 cases where BM25 is wrong, and wrong on 1 where BM25 is right (p = 0.22, Holm 0.66).
+  - With code edges the chain is in context on 14 of 28 positives (the code graph's observed chain coverage). Against token-matched BM25 the code graph is right on 5 cases where BM25 is wrong, and wrong on 1 where BM25 is right (p = 0.22, Holm 0.66).
   - So by the pre-registered rule the code-edge result is **"not separated at n = 60"**. Round 3's significant code-graph result (6 to 0 against unit-matched BM25, p = 0.031) does not hold at matched tokens.
 - **For the T9 design:**
   - Build the graph as retrieval: put the path's registry and list units into B's context.
-  - The code-written verdict line is not needed for accuracy. Keep the detector as a check on the model's verdict, not as prompt text.
+  - The code-written verdict line was not needed for accuracy on this synthetic set. Keep the detector as a check on the model's verdict, not as prompt text.
   - What decides recall is edge coverage: how many real ownership statements the edge builder reads correctly.
   - Round 3's other conclusions stand: no build into B before a real ownership source exists, and the store is a D1 link table.
 
@@ -167,7 +167,7 @@ For each arm, the test positives split by whether every gold unit was in the dec
 | graph-llm-rerun | 26 | 2 (R3-027, R3-038) | 0 | 0 |
 | graph-llm-noline | 28 | 0 | 0 | 0 |
 
-- **The model never inferred a missing link, and never missed a chain it was shown without the line.** Recall here is retrieval.
+- **The model never inferred a missing link, and never missed a chain it was shown without the line.** On this set, recall tracked which gold units were retrieved.
 - **The three misses with the chain in the prompt are the voting-unit cases.** In each, the model checked the line against the record and refused it.
   - R3-027: "The code graph's 'holding 80%' goes beyond the record".
   - R3-038: "Adding a voting figure to an equity figure to reach 60% is unsupported".
@@ -209,8 +209,8 @@ Round 3's recommendation ("A deterministic code check in B's plan for T9 ... The
   - Leave the code-written verdict out of the prompt.
   - Run the detector beside the model. Its verdict and the model's should agree, and a disagreement goes to a person (`needs_human`). On this set they disagreed only where the edges missed a phrasing (R3-007 and R3-009, where the model was right), or on the ambiguous voting-unit labels.
 - **Recall is set by edge coverage.**
-  - The code extractor parses only the phrasings it was written for, which caps the code graph at 14 of 28 chains.
-  - Verified Haiku edges reach 28 of 28 on this set. They still need the semantic checks round 3 listed before any build: endpoints, direction, percentage, date, and deduplicated holdings before the 50% sum.
+  - The code extractor parses only the phrasings it was written for; its observed chain coverage here is 14 of 28.
+  - Quote-checked Haiku edges reach 28 of 28 on this set. The checks cover record id, allowed kind, source quote and name resolution; the endpoints, direction, percentage, date and kind are still the model's reading. They still need the semantic checks round 3 listed before any build: endpoints, direction, percentage, date, and deduplicated holdings before the 50% sum.
 - **Unchanged from round 3:**
   - no build into B before a real ownership and restricted-party source exists;
   - a D1 link table as the store;
