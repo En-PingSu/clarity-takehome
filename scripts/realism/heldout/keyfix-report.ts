@@ -203,6 +203,8 @@ function main() {
   const pc = (qids: string[], pick: (s: S3) => boolean) => pairedBy(scored3, qids, pick);
   const readB = new Set(B.keys());
   const bAll = (qids: string[]) => qids.every((q) => readB.has(q));
+  /** Pairs a reader's two attempts left without a verdict (scored `absent`, as in key v2). */
+  const unreadOn = (r: "A" | "B", qids: string[]) => sum(qids.map((q) => (r === "A" ? A : B).get(q)?.unread.length ?? 0));
   const rules: Record<string, (s: S3) => boolean> = {
     adjudicated: (s) => s.complete, reader_A_alone: (s) => s.completeA, reader_B_alone: (s) => Boolean(s.completeB),
     both_must_credit: (s) => Boolean(s.completeBoth ?? s.completeA), either_credits: (s) => Boolean(s.completeEither ?? s.completeA),
@@ -308,7 +310,8 @@ function main() {
     "3_adjudicator_fixtures": adjFx,
     "4_agreement": (agreeCoc.per_fact.kappa ?? 0) >= 0.8 && (agreeCoc.per_summary_complete.raw ?? 0) >= 0.85,
     "5_primary_same_under_every_rule": new Set(Object.values(conclusions)).size === 1,
-    "6_full_second_reader_on_change_of_control": bAll(cocQ),
+    // Read strictly (decided before unblinding): B has read every change-of-control positive and left no pair unread.
+    "6_full_second_reader_on_change_of_control": bAll(cocQ) && unreadOn("B", cocQ) === 0,
   };
   const adoption = !cond["1_build_and_regression"] || !cond["2_reader_fixtures"] || !cond["3_adjudicator_fixtures"] ? "not fit" : cond["4_agreement"] && cond["5_primary_same_under_every_rule"] && cond["6_full_second_reader_on_change_of_control"] ? "fit to adopt" : "exploratory only";
   const pRange = (t: Record<string, { signflip_p: number }>) => { const ps = Object.values(t).map((x) => x.signflip_p); return [Math.min(...ps), Math.max(...ps)]; };
@@ -331,7 +334,7 @@ function main() {
       questions: blindQs.length, summaries: scored3.length, no_answer: scored3.filter((s) => !s.readable).length,
       change_of_control_positives: cocQ.length, all_positives: allQ.length, reported_apart: apart, facts_changed_rows: [...factsChanged].sort(),
       read_by_A: A.size, read_by_B: B.size, b_coverage: { change_of_control: cocQ.filter((q) => readB.has(q)).length, rofr: v3pos("rofr").filter((q) => readB.has(q)).length, assignment: v3pos("assignment").filter((q) => readB.has(q)).length },
-      unread_pairs: { A: sum([...A.values()].map((l) => l.unread.length)), B: sum([...B.values()].map((l) => l.unread.length)) },
+      unread_pairs: Object.fromEntries((["A", "B"] as const).map((r) => [r, { change_of_control: unreadOn(r, cocQ), rofr: unreadOn(r, v3pos("rofr")), assignment: unreadOn(r, v3pos("assignment")), where: [...(r === "A" ? A : B).values()].filter((l) => l.unread.length).map((l) => ({ qid: l.qid, pairs: l.unread.length })) }])),
       quote_provenance: { A: quotes(A), B: quotes(B) },
       reading_usd: { A: r4(sum([...A.values()].map((l) => l.usd))), B: r4(sum([...B.values()].map((l) => l.usd))) },
     },
