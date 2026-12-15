@@ -1,0 +1,612 @@
+{
+ "schema": "clarity-xref-round-cite/v1",
+ "tag": "smoke",
+ "git_sha": "16bc518661db88e649d9e8cc798b4484263cb44b-dirty",
+ "corpus": "real-rules",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "prompt_version": "rr-v2",
+ "xref_max": 2,
+ "cap_usd": 10,
+ "arms": [
+  "C0",
+  "XR"
+ ],
+ "draws": 1,
+ "split": null,
+ "scope": null,
+ "questions": [
+  "REAL-C01-assignment",
+  "REAL-C01-change_of_control",
+  "REAL-C03-rofr",
+  "REAL-C14-rofr"
+ ],
+ "stopped_before": null,
+ "round_spend_usd": 0.1252,
+ "results": [
+  {
+   "qid": "REAL-C01-assignment",
+   "arm": "C0",
+   "route": "C0",
+   "draw": 1,
+   "half": "tune",
+   "source": "cuad",
+   "kind": "assignment",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2425,
+   "sonnet_ms": 2421,
+   "usd": 0.009596,
+   "sonnet_usd": 0.009596,
+   "tokens": {
+    "input_uncached": 1613,
+    "cache_read": 0,
+    "cache_write": 1132,
+    "output": 354
+   },
+   "first_message_chars": 4443,
+   "first_shown": [
+    "8.1",
+    "11.8",
+    "4.7"
+   ],
+   "first_linked": [],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 1,
+   "off_label_sections": [
+    "8.1"
+   ],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "11.8",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "no rights, obligations or liabilities hereunder shall be assignable by a Party without prior written consent of all of the other Parties"
+    },
+    {
+     "section": "8.1",
+     "faithful": true,
+     "correct": false,
+     "why": null,
+     "quote": "without the prior written consent of the other Shareholders, no Shareholder may sell, assign, transfer, pledge, encumber or otherwise dispose of"
+    }
+   ],
+   "expected_sections": [
+    "11.8"
+   ],
+   "summary": "No. Rights, obligations or liabilities under the Agreement cannot be assigned without the prior written consent of all other Parties. Consent to assignment to an Affiliate cannot be unreasonably withheld if the assigning Party satisfactorily guarantees the Affiliate's performance. Share transfers before the Option Starting Date also need consent.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "REAL-C01-assignment",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "tune",
+   "source": "cuad",
+   "kind": "assignment",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2449,
+   "sonnet_ms": 2423,
+   "usd": 0.007377,
+   "sonnet_usd": 0.007377,
+   "tokens": {
+    "input_uncached": 1802,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 366
+   },
+   "first_message_chars": 4837,
+   "first_shown": [
+    "8.1",
+    "11.8",
+    "4.7"
+   ],
+   "first_linked": [
+    {
+     "section": "Article VIII",
+     "via": "refers",
+     "from": "8.1"
+    },
+    {
+     "section": "7.5",
+     "via": "refers",
+     "from": "4.7"
+    }
+   ],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 1,
+   "off_label_sections": [
+    "8.1"
+   ],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "11.8",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "Notwithstanding the foregoing, no rights, obligations or liabilities hereunder shall be assignable by a Party without prior written consent of all of the other Parties"
+    },
+    {
+     "section": "8.1",
+     "faithful": true,
+     "correct": false,
+     "why": null,
+     "quote": "without the prior written consent of the other Shareholders, no Shareholder may sell, assign, transfer, pledge, encumber or otherwise dispose of, by operation of Law or otherwise, any of its Shares"
+    }
+   ],
+   "expected_sections": [
+    "11.8"
+   ],
+   "summary": "No. Rights, obligations or liabilities under the agreement can't be assigned without all other Parties' prior written consent; consent to assignment to an Affiliate can't be unreasonably withheld if the assignor guarantees performance. Share transfers before the Option Starting Date also need consent.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "REAL-C01-change_of_control",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "tune",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 2,
+   "searches": 1,
+   "ms": 3869,
+   "sonnet_ms": 3862,
+   "usd": 0.022108,
+   "sonnet_usd": 0.022108,
+   "tokens": {
+    "input_uncached": 8201,
+    "cache_read": 2264,
+    "cache_write": 0,
+    "output": 548
+   },
+   "first_message_chars": 8487,
+   "first_shown": [
+    "Article I/p2",
+    "4.7",
+    "9.3.1"
+   ],
+   "first_linked": [
+    {
+     "section": "4.2",
+     "via": "refers",
+     "from": "Article I/p2"
+    },
+    {
+     "section": "4.9",
+     "via": "refers",
+     "from": "Article I/p2"
+    }
+   ],
+   "linked_in_searches": 2,
+   "first_shown_hit": false,
+   "first_linked_hit": false,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 1,
+   "off_label_sections": [
+    "4.7"
+   ],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "7.3.1",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "(v) By FSL/AFSL and TPH/TPH-A, if there is a change in the Control of the other and the acquiring/succeeding entity causing such change in the Control is an entity that may be reasonably believed to be objectionable"
+    },
+    {
+     "section": "4.7",
+     "faithful": true,
+     "correct": false,
+     "why": null,
+     "quote": "4.7.5 consummating a Change of Control Transaction including without limitation merger, demerger, share exchange, liquidating or dissolving the Company"
+    }
+   ],
+   "expected_sections": [
+    "7.3.1"
+   ],
+   "summary": "If a party's Control changes to an entity reasonably believed objectionable (e.g., weapons dealer) to the Japanese or US Government or FSL/TPH, the other side may terminate on 30 days' notice. Company-level Change of Control Transactions need unanimous Board approval.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "REAL-C01-change_of_control",
+   "arm": "C0",
+   "route": "C0",
+   "draw": 1,
+   "half": "tune",
+   "source": "cuad",
+   "kind": "change_of_control",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 2,
+   "searches": 1,
+   "ms": 4650,
+   "sonnet_ms": 4641,
+   "usd": 0.02077,
+   "sonnet_usd": 0.02077,
+   "tokens": {
+    "input_uncached": 7512,
+    "cache_read": 2264,
+    "cache_write": 0,
+    "output": 552
+   },
+   "first_message_chars": 6221,
+   "first_shown": [
+    "Article I/p2",
+    "4.7",
+    "9.3.1"
+   ],
+   "first_linked": [],
+   "linked_in_searches": 0,
+   "first_shown_hit": false,
+   "first_linked_hit": false,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 1,
+   "false_citations": 0,
+   "off_label": 1,
+   "off_label_sections": [
+    "4.7"
+   ],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "7.3.1",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "(v) By FSL/AFSL and TPH/TPH-A, if there is a change in the Control of the other and the acquiring/succeeding entity causing such change in the Control is an entity that may be reasonably believed to be objectionable"
+    },
+    {
+     "section": "4.7",
+     "faithful": true,
+     "correct": false,
+     "why": null,
+     "quote": "4.7.5 consummating a Change of Control Transaction including without limitation merger, demerger, share exchange, liquidating or dissolving the Company"
+    }
+   ],
+   "expected_sections": [
+    "7.3.1"
+   ],
+   "summary": "If a party's Control changes to an entity reasonably believed objectionable (e.g., to the Japanese/US Government or the other party), the other side may terminate on 30 days' notice. Company-level Change of Control Transactions need unanimous Board approval.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "REAL-C03-rofr",
+   "arm": "C0",
+   "route": "C0",
+   "draw": 1,
+   "half": "tune",
+   "source": "cuad",
+   "kind": "rofr",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2886,
+   "sonnet_ms": 2883,
+   "usd": 0.009051,
+   "sonnet_usd": 0.009051,
+   "tokens": {
+    "input_uncached": 2389,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 416
+   },
+   "first_message_chars": 6418,
+   "first_shown": [
+    "Article XII",
+    "12.3",
+    "Article XII/p2"
+   ],
+   "first_linked": [],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "Article XII",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "SMBC shall have ten (10) days from the date of delivery of any such notice to agree to purchase all, but not less than all, of such Additional Units, for the price and upon the terms specified in the notice, by delivering written notice to Moelis Holdings."
+    },
+    {
+     "section": "12.3",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "SMBC shall have ten (10) days from the date of delivery of any such notice to agree to purchase all, but not less than all, of such Partnership Interests, for the price and upon the terms specified in the notice, by delivering written notice to such Partner and Moelis Holdings."
+    }
+   ],
+   "expected_sections": [
+    "Article XII/p2",
+    "Article XII",
+    "12.3"
+   ],
+   "summary": "Yes. SMBC has a ROFR on Additional Units Moelis Holdings issues to SMBC Competitors, and a purchase right on Partner transfers to SMBC Competitors. SMBC has 10 days from notice to exercise. A 180-day window then follows for the sale to others.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "REAL-C03-rofr",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "tune",
+   "source": "cuad",
+   "kind": "rofr",
+   "positive": true,
+   "answered": true,
+   "found": true,
+   "turns": 1,
+   "searches": 0,
+   "ms": 2704,
+   "sonnet_ms": 2668,
+   "usd": 0.012591,
+   "sonnet_usd": 0.012591,
+   "tokens": {
+    "input_uncached": 4159,
+    "cache_read": 1132,
+    "cache_write": 0,
+    "output": 416
+   },
+   "first_message_chars": 11376,
+   "first_shown": [
+    "Article XII",
+    "12.3",
+    "Article XII/p2"
+   ],
+   "first_linked": [
+    {
+     "section": "Article I",
+     "via": "definition",
+     "from": "Article XII"
+    },
+    {
+     "section": "Article I/p4",
+     "via": "definition",
+     "from": "Article XII"
+    }
+   ],
+   "linked_in_searches": 0,
+   "first_shown_hit": true,
+   "first_linked_hit": false,
+   "citations": 2,
+   "faithful": 2,
+   "correct": 2,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": null,
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [
+    {
+     "section": "Article XII",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "SMBC shall have ten (10) days from the date of delivery of any such notice to agree to purchase all, but not less than all, of such Additional Units, for the price and upon the terms specified in the notice, by delivering written notice to Moelis Holdings."
+    },
+    {
+     "section": "12.3",
+     "faithful": true,
+     "correct": true,
+     "why": null,
+     "quote": "SMBC shall have ten (10) days from the date of delivery of any such notice to agree to purchase all, but not less than all, of such Partnership Interests, for the price and upon the terms specified in the notice, by delivering written notice to such Partner and Moelis Holdings."
+    }
+   ],
+   "expected_sections": [
+    "Article XII/p2",
+    "Article XII",
+    "12.3"
+   ],
+   "summary": "Yes. SMBC has a ROFR over Additional Units Moelis Holdings issues to an SMBC Competitor (10 days from notice), and a purchase right over Partner transfers of Partnership Interests to an SMBC Competitor (10 days). A 180-day sale window follows each.",
+   "raw_citations": 2,
+   "strict_found": true,
+   "outcome": "found_and_cited"
+  },
+  {
+   "qid": "REAL-C14-rofr",
+   "arm": "XR",
+   "route": "XR",
+   "draw": 1,
+   "half": "tune",
+   "source": "cuad",
+   "kind": "rofr",
+   "positive": false,
+   "answered": true,
+   "found": false,
+   "turns": 3,
+   "searches": 1,
+   "ms": 4797,
+   "sonnet_ms": 4777,
+   "usd": 0.02376,
+   "sonnet_usd": 0.02376,
+   "tokens": {
+    "input_uncached": 9735,
+    "cache_read": 3396,
+    "cache_write": 0,
+    "output": 395
+   },
+   "first_message_chars": 5413,
+   "first_shown": [
+    "12",
+    "16",
+    "13"
+   ],
+   "first_linked": [
+    {
+     "section": "2",
+     "via": "definition",
+     "from": "16"
+    },
+    {
+     "section": "preamble",
+     "via": "definition",
+     "from": "16"
+    }
+   ],
+   "linked_in_searches": 1,
+   "first_shown_hit": null,
+   "first_linked_hit": null,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": {
+    "searched": [
+     "10",
+     "5",
+     "15"
+    ],
+    "definitions": [],
+    "label_shown": false,
+    "answer_after": "none"
+   },
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [],
+   "summary": "No ROFR, first offer or first negotiation right exists, so there is no exercise period. Section 12 only bars transfers of a Joint Venturer's interest without the other's consent.",
+   "raw_citations": 0,
+   "strict_found": false,
+   "outcome": "correct_none"
+  },
+  {
+   "qid": "REAL-C14-rofr",
+   "arm": "C0",
+   "route": "C0",
+   "draw": 1,
+   "half": "tune",
+   "source": "cuad",
+   "kind": "rofr",
+   "positive": false,
+   "answered": true,
+   "found": false,
+   "turns": 3,
+   "searches": 1,
+   "ms": 3297,
+   "sonnet_ms": 3278,
+   "usd": 0.01998,
+   "sonnet_usd": 0.01998,
+   "tokens": {
+    "input_uncached": 7845,
+    "cache_read": 3396,
+    "cache_write": 0,
+    "output": 395
+   },
+   "first_message_chars": 3349,
+   "first_shown": [
+    "12",
+    "16",
+    "13"
+   ],
+   "first_linked": [],
+   "linked_in_searches": 0,
+   "first_shown_hit": null,
+   "first_linked_hit": null,
+   "citations": 0,
+   "faithful": 0,
+   "correct": 0,
+   "false_citations": 0,
+   "off_label": 0,
+   "off_label_sections": [],
+   "cited_linked": [],
+   "none_check": {
+    "searched": [
+     "10",
+     "5",
+     "15"
+    ],
+    "definitions": [],
+    "label_shown": false,
+    "answer_after": "none"
+   },
+   "retried": false,
+   "refused_extra_answers": 0,
+   "first_pass_false_citations": 0,
+   "cited": [],
+   "expected_sections": [],
+   "summary": "No ROFR, first offer or first negotiation right exists. Section 12 only bars transfer of a Joint Venture interest without the other venturer's consent, and sets no exercise period.",
+   "raw_citations": 0,
+   "strict_found": false,
+   "outcome": "correct_none"
+  }
+ ]
+}
