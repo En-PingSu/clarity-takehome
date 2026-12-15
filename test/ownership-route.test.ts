@@ -14,7 +14,7 @@ import type { MessagesClient } from "../src/obs/model.js";
 import { inScope } from "../src/obs/permissions.js";
 import { BundleSink } from "../src/obs/node-sinks.js";
 import { MemorySink, Recorder, sequentialIds } from "../src/obs/recorder.js";
-import { PROTO_B, PROTO_B_OWNERSHIP } from "../src/prototypes/proto-b/agent.js";
+import { B_MODEL, makeB, NODE_INDEXES, PROTO_B, PROTO_B_OWNERSHIP } from "../src/prototypes/proto-b/agent.js";
 import { B_JSON, B_KIND } from "../src/prototypes/proto-b/state.js";
 import { verifyFinding } from "../src/prototypes/proto-b/tools.js";
 import { ANSWER_KEY_DIR, loadAnswerKey, loadSplits, loadWorldData } from "../src/world/load-node.js";
@@ -250,6 +250,18 @@ describe("the ownership route in the agent loop (scripted model, no API calls)",
     expect(disp[1].note).toMatch(/^Ownership cross-check: the agent closed the check no_issue: no prohibited transferee in the records; the ownership path detector found a path to a competitor/);
     expect(bEvents(events, "ownership_check")[0]).toMatchObject({ agree: false, overridden: true, detector: { kind: "competitor" } });
     expect(bEvents(events, "needs_human")[0].checks).toContain("issuer_restrictions");
+  });
+
+  it("with the advisory draft check also on, still reads the records and overrides a clear the detector disagrees with", async () => {
+    const both = makeB({ id: "proto-b-ownership-draftcheck", system: "B-ownership-draftcheck", model: B_MODEL, ownershipRoute: true, draftCheck: true }, NODE_INDEXES);
+    expect(both.tools).toEqual(PROTO_B_OWNERSHIP.tools);
+    expect(both.config).toHaveProperty("draft_check");
+    const deal = dealOf("R3-010");
+    const client = scripted((turn) => (turn === 0 ? [use("dispose_check", { check_id: "issuer_restrictions", outcome: "no_issue", note: "no prohibited transferee in the records" })] : [text("done")]));
+    const { events } = await run(both, own, [`deal:${deal}`], client);
+    expect(firstUser(client)).toContain("## Ownership records");
+    expect(bEvents(events, "ownership_check")[0]).toMatchObject({ agree: false, overridden: true, detector: { kind: "competitor" } });
+    expect(bEvents(events, "check_disposition").map((x) => x.outcome)).toEqual(["no_issue", "needs_human"]);
   });
 
   it("closes the check as needs_human when the agent flags a rule the detector found no path for", async () => {

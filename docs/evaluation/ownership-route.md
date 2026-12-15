@@ -85,11 +85,12 @@ This page reports the ownership route: graph round 3's entity graph built into t
 
 ## Flag off: unchanged
 
-- **`npm run check`** passes: typecheck, 56 test files (902 tests, 12 skipped), seed check and canary check.
-- **Scorecards.** `npm run scorecards` regenerates every committed scorecard from the recorded bundles. The output is byte for byte what a copy of the base commit (`ef72ad3`) produces. This was checked again after each review's fixes.
+- **`npm run check`** passes on the merged tree: typecheck, 59 test files (993 passed, 12 skipped), seed check and canary check.
+- **Merged with main `ab610d4`** (the advisory draft check, #46, and the clause cross-reference round, #47), as a merge commit. The draft check is its own flag, also off by default, and the two compose: `reviewDeal` takes both, the draft check's wrapper passes the ownership flag through, and the ownership cross-check runs before the draft check, so it still runs if the draft check stops the review. Every configuration registered on `ab610d4` (13, `proto-b-draftcheck` included) keeps its prompt hash, tools, budget and config; `proto-b-ownership` is the only addition. A test runs the route with the draft check also on. The scorecard and replay checks below were run again on the merged tree, against `ab610d4`.
+- **Scorecards.** `npm run scorecards` regenerates every committed scorecard from the recorded bundles. The output is byte for byte what a copy of the base commit (`ef72ad3`) produces. This was checked again after each review's fixes, and after the merge against a copy of `ab610d4`.
   - The JSON scorecards do not change.
   - Ten committed HTML pages differ from what both commits regenerate. That drift is already on main (the pages are older than the page renderer), so they were left as committed.
-- **Replay.** `scripts/replay-first-requests.ts` on the agent's three committed visible-test runs (`d5400a`, `184a84`, `80a548`): 30 deals each, 335 pre-model tool calls compared, 0 differences. Also checked again after each review's fixes.
+- **Replay.** `scripts/replay-first-requests.ts` on the agent's three committed visible-test runs (`d5400a`, `184a84`, `80a548`): 30 deals each, 335 pre-model tool calls compared, 0 differences. Also checked again after each review's fixes and after the merge.
 - **Later turns.** Before the review fixes, the flag-off verifier's T9 retry text listed `org, list` among the evidence kinds, in every world. Replay checks only first requests, so it could not catch this. No measured run, in either arm, received that text: no verifier check in the smoke, test or visible bundles failed on evidence kinds. The text is now the base commit's again, and a test pins it.
 - **Tests** (`test/ownership-route.test.ts`):
   - `proto-b`'s tool list and prompt hash are as committed;
