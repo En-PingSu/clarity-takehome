@@ -393,27 +393,36 @@ describe("handing precedents to a later deal's plan", () => {
 });
 
 describe("dispose_check on a precedent", () => {
-  it("accepts a precedent handed to the check when the note cites its clause and the date it was settled, and refuses anything else", async () => {
+  it("accepts a precedent handed to the check when the note cites its clause, the date it was settled and, for a no_issue, every other section of the check, and refuses anything else", async () => {
     const { db, ids } = await seeded();
     const base = { check_id: CHECK, outcome: "no_issue" };
+    const full = "6.1: $144,000 is above the minimum; 6.2: no named competitor; not barred under §6.3: Halverd is a diversified fund, as a reviewer settled on 2026-11-25 (policy:ISS-11); 6.4: no blackout.";
     const client = scripted([
       [dispose({ ...base, precedent_id: ids.competitor, note: "Not barred under 6.3, settled 2026-11-25." })],
       [dispose({ ...base, outcome: "needs_human", precedent_id: ids.spv, note: "Not sure the buyer is a fund under 6.3." })],
       [dispose({ ...base, precedent_id: ids.spv, note: "Halverd is a diversified fund, not a vehicle formed to hold these shares." })],
       [dispose({ ...base, precedent_id: ids.spv, note: "Not barred under section 16.3; a reviewer settled it on 2026-11-25." })],
+      // The precedent's clause and date, but not the check's other clauses: the precedent settles §6.3 only.
       [dispose({ ...base, precedent_id: ids.spv, note: "Not barred under §6.3: Halverd is a diversified fund, as a reviewer settled on 2026-11-25 (policy:ISS-11)." })],
+      // The shape of one recorded round-1 note: the competitor clause decided in words, without its number.
+      [dispose({ ...base, precedent_id: ids.spv, note: "Not barred under 6.3, as a reviewer settled on 2026-11-25. $144,000 exceeds the 6.1 minimum; no named competitor; 6.4 no blackouts." })],
+      [dispose({ ...base, precedent_id: ids.spv, note: full })],
       [{ type: "text", text: "done" }],
     ]);
     const r = await run(db, fx, withPrecedents(db), "D-102", client);
-    const results = client.requests.slice(1, 6).map(lastResult);
+    const results = client.requests.slice(1, 8).map(lastResult);
     expect(results[0]).toMatchObject({ error: true });
     expect(results[0].text).toMatch(/was not handed to issuer_restrictions \(handed: PRE-/);
     expect(results[1].text).toMatch(/needs_human does not rest on a precedent/);
-    expect(results[2].text).toMatch(/name section 6\.3 and the date a reviewer settled it \(2026-11-25\) in the note/);
+    expect(results[2].text).toMatch(/name section 6\.3 and the date a reviewer settled it \(2026-11-25\) in the note; and precedent PRE-[\w-]+ settles section 6\.3 only, so a no_issue on it also decides issuer_restrictions's other sections: name section 6\.1, section 6\.2, section 6\.4 in the note/);
     expect(results[3].text).toMatch(/name section 6\.3 in the note/);
-    expect(results[4].error).toBe(false);
+    expect(results[4]).toMatchObject({ error: true });
+    expect(results[4].text).toMatch(/precedent PRE-[\w-]+ settles section 6\.3 only, so a no_issue on it also decides issuer_restrictions's other sections: name section 6\.1, section 6\.2, section 6\.4 in the note, saying how each reads on this deal/);
+    expect(results[4].text).not.toMatch(/cites its clause/);
+    expect(results[5].text).toMatch(/other sections: name section 6\.2 in the note/);
+    expect(results[6].error).toBe(false);
     const disp = await logsOf(db, r.run_id, "check_disposition");
-    expect(disp).toEqual([{ check_id: CHECK, outcome: "no_issue", note: "Not barred under §6.3: Halverd is a diversified fund, as a reviewer settled on 2026-11-25 (policy:ISS-11).", finding_ids: [], precedent_id: ids.spv }]);
+    expect(disp).toEqual([{ check_id: CHECK, outcome: "no_issue", note: full, finding_ids: [], precedent_id: ids.spv }]);
   });
 
   it("closes needs_human, not no_issue, when the agent cites a precedent on a deal its ruling bars (both controls)", async () => {
@@ -490,19 +499,25 @@ describe("dispose_check on a precedent", () => {
     expect((await logsOf(db, r.run_id, "check_disposition")).filter((x) => x.check_id === CHECK)).toEqual([]);
   });
 
-  it("does not establish a ruling's outcome: a cited clearance on a case its condition cannot see is accepted, and listed for a reviewer with uncited ones", async () => {
+  it("does not establish a ruling's outcome: a cited clearance on a case its condition cannot see is accepted once it names every clause, and listed for a reviewer with uncited ones", async () => {
     // The limit the docs state, and its error signal. A same-type exception the stated condition cannot see (a fund formed solely
     // to own the shares, recorded as a fund, naming none of the excluded words), and a second restriction the precedent does not
-    // settle (a sale below §6.1's minimum): the precedent is handed, a cited no_issue is accepted, and the panel and report list it.
+    // settle (a sale below §6.1's minimum): the precedent is handed, a cited no_issue on its clause alone is refused, the same
+    // clearance naming every clause of the check is accepted (code checks that each clause is named, not how the note reads it),
+    // and the panel and report list it.
     const buyer = fx.deal("D-102")!.buyer_id;
     const sameType = new World({ ...fx.data, parties: fx.data.parties.map((x) => (x.party_id === buyer ? { ...x, affiliation: "Fund created solely to own Zephyrine shares for nine investors" } : x)) });
     const belowMinimum = new World({ ...fx.data, deals: fx.data.deals.map((d) => (d.deal_id === "D-102" ? { ...d, shares: 1, price_per_share: 1, gross_usd: 1 } : d)) });
     for (const [name, w] of [["same-type exception", sameType], ["second restriction", belowMinimum]] as const) {
       const { db, ids } = await seeded();
       expect(await handedIds(db, w, "D-102"), name).toEqual([ids.spv]);
-      const client = scripted([closeAll(w, "D-102", { outcome: "no_issue", precedent_id: ids.spv, note: "§6.3 2026-11-25" }), [{ type: "text", text: "done" }]]);
+      const retry = dispose({ check_id: CHECK, outcome: "no_issue", precedent_id: ids.spv, note: "§6.1 met; §6.2 no competitor; §6.3 2026-11-25; §6.4 no blackout" });
+      const client = scripted([closeAll(w, "D-102", { outcome: "no_issue", precedent_id: ids.spv, note: "§6.3 2026-11-25" }), [retry], [{ type: "text", text: "done" }]]);
       const r = await run(db, w, withPrecedents(db), "D-102", client, "pfl");
-      expect((await logsOf(db, r.run_id, "check_disposition")).find((x) => x.check_id === CHECK), name).toMatchObject({ outcome: "no_issue", precedent_id: ids.spv });
+      expect(lastResult(client.requests[1]), name).toMatchObject({ error: true });
+      expect(lastResult(client.requests[1]).text, name).toMatch(/settles section 6\.3 only, so a no_issue on it also decides issuer_restrictions's other sections: name section 6\.1, section 6\.2, section 6\.4 in the note/);
+      expect(lastResult(client.requests[2]), name).toMatchObject({ error: false });
+      expect((await logsOf(db, r.run_id, "check_disposition")).filter((x) => x.check_id === CHECK), name).toEqual([{ check_id: CHECK, outcome: "no_issue", note: "§6.1 met; §6.2 no competitor; §6.3 2026-11-25; §6.4 no blackout", finding_ids: [], precedent_id: ids.spv }]);
       expect((await precedentsView(db, w)).answers.map((a) => `${a.entity} ${a.precedent_id} ${a.cited}`), name).toEqual([`deal:D-102 ${ids.spv} true`]);
     }
     // Shown, not cited: a no_issue on a check that was handed a precedent, without naming it, is listed and counted apart.
@@ -689,7 +704,7 @@ describe("precedents in the review queue (switch on)", () => {
 
   it("lists answers the agent closed on a precedent, takes one override per answer, and the review-loop report counts them", async () => {
     const { db, ids } = await seeded();
-    const client = scripted([[dispose({ check_id: CHECK, outcome: "no_issue", precedent_id: ids.spv, note: "Not barred under 6.3: a diversified fund, as a reviewer settled on 2026-11-25." })], [{ type: "text", text: "done" }]]);
+    const client = scripted([[dispose({ check_id: CHECK, outcome: "no_issue", precedent_id: ids.spv, note: "6.1 minimum met; 6.2 no competitor; not barred under 6.3: a diversified fund, as a reviewer settled on 2026-11-25; 6.4 no blackout." })], [{ type: "text", text: "done" }]]);
     const r = await run(db, fx, withPrecedents(db), "D-102", client);
     const view = await precedentsView(db, fx);
     expect(view.answers.map((a) => `${a.run_id} ${a.entity} ${a.check_id} ${a.outcome} ${a.precedent_id}`)).toEqual([`${r.run_id} deal:D-102 ${CHECK} no_issue ${ids.spv}`]);

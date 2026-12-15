@@ -287,7 +287,9 @@ const namesSection = (note: string, section: string) => new RegExp(`(?<![\\d.$])
  *
  * With precedents on (src/prototypes/proto-b/precedents.ts), a finding_recorded or no_issue may
  * give the precedent_id of a reviewer precedent the plan handed to that check; its note must name
- * the precedent's section and the date it was settled. A no_issue that cites a precedent of the
+ * the precedent's section and the date it was settled, and a no_issue on one also names every other
+ * section of the check (the precedent settles its own clause only; code checks that each is named,
+ * not how the note reads it). A no_issue that cites a precedent of the
  * check that code withheld or expired on this deal (its condition is not established on the deal's
  * records, say) is not accepted as no_issue: code closes the check needs_human, so a person decides,
  * and that referral is final for the run (a later disposition of the check is refused, in the same
@@ -334,7 +336,13 @@ const disposeCheck = (search?: SearchProvider, precedents = false) => def<{ chec
         const other = ids.filter((x) => !check.issue_types.includes(types.get(x) ?? ""));
         if (other.length) throw new Error(`a finding_recorded on precedent ${p.precedent_id} links findings of ${check.id}'s issue codes (${check.issue_types.join("/")}); ${other.map((x) => `${x} is ${types.get(x)}`).join(", ")}`);
         const missing = [namesSection(a.note, p.section) ? null : `section ${p.section}`, a.note.includes(settledOn(p)) ? null : `the date a reviewer settled it (${settledOn(p)})`].filter((x) => x !== null);
-        if (missing.length) throw new Error(`a disposition that rests on precedent ${p.precedent_id} cites its clause and says when a reviewer settled it: name ${missing.join(" and ")} in the note`);
+        // The precedent settles its own clause only: a clearance on it says how each other clause of the check reads on this deal.
+        const unnamed = a.outcome === "no_issue" ? check.policy_sections.filter((s) => s !== p.section && !namesSection(a.note, s)) : [];
+        const problems = [
+          missing.length ? `a disposition that rests on precedent ${p.precedent_id} cites its clause and says when a reviewer settled it: name ${missing.join(" and ")} in the note` : null,
+          unnamed.length ? `precedent ${p.precedent_id} settles section ${p.section} only, so a no_issue on it also decides ${check.id}'s other sections: name ${unnamed.map((s) => `section ${s}`).join(", ")} in the note, saying how each reads on this deal` : null,
+        ].filter((x) => x !== null);
+        if (problems.length) throw new Error(problems.join("; and "));
       }
     }
     const disp: Disposition = refused
