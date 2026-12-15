@@ -12,13 +12,13 @@
  *   draft_rejected     a draft refused because a field came from untrusted text
  *   needs_human        the deal needs a person: reasons and checks
  *   coverage           checks dispositioned / required, missing ones, turns used
- *   precedents         reviewer precedents handed to each check, and expired ones (only when precedents are on)
+ *   precedents         reviewer precedents handed to each check, expired ones, and ones withheld on this deal (only when precedents are on)
  */
 import { canonicalJson } from "../../obs/canonical.js";
 import { A } from "../../obs/events.js";
 import type { EntityRecorder } from "../../obs/recorder.js";
 import type { DealPlan } from "./plan.js";
-import type { Precedent } from "./precedents.js";
+import type { Precedent, WithheldPrecedent } from "./precedents.js";
 
 export const B_KIND = "clarity.b.kind";
 export const B_JSON = "clarity.b.json";
@@ -38,6 +38,8 @@ export interface Disposition {
   finding_ids: string[];
   /** The reviewer precedent the disposition rests on (only when precedents are on). */
   precedent_id?: string;
+  /** A precedent the agent cited for no_issue that code had withheld or expired on this deal: the check closed needs_human instead. */
+  precedent_refused?: string;
 }
 
 export interface DealState {
@@ -54,6 +56,8 @@ export interface DealState {
   noneChecked?: Set<string>;
   /** Reviewer precedents the plan step handed to each check (only when precedents are on). */
   precedents?: Map<string, Precedent[]>;
+  /** Precedents of a check and clause the plan step did not hand over on this deal (withheld or expired), and why. */
+  precedentsWithheld?: WithheldPrecedent[];
 }
 
 const STATES = new WeakMap<EntityRecorder, DealState>();

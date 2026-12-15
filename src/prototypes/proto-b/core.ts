@@ -109,10 +109,12 @@ export async function reviewDeal(ctx: EntityContext, model = B_MODEL, sectionHin
   if (precedents) {
     const found = await planPrecedents(precedents, ctx.world, plan);
     st.precedents = found.handed;
-    precedentText = renderPrecedents(found, d.issuer_id);
+    st.precedentsWithheld = [...found.withheld, ...found.expired.map((x) => ({ precedent_id: x.precedent_id, check_id: x.check_id, section: x.section, reasons: ["the issuer's policy text changed since it was settled"] }))];
+    precedentText = renderPrecedents(found, d.issuer_id, st.boundary);
     await bEvent(ctx.span, "precedents", {
       handed: [...found.handed.entries()].flatMap(([check_id, ps]) => ps.map((p) => ({ check_id, precedent_id: p.precedent_id, section: p.section, settled_by: p.settled_by, settled_on: settledOn(p), policy_sha256: p.policy_sha256 }))),
       expired: found.expired,
+      withheld: found.withheld,
     });
   }
 

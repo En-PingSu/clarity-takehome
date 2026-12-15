@@ -12,7 +12,7 @@
  * Per kind: one source deal, whose check a scripted stand-in escalates and a reviewer resolves and records
  * as a precedent; two deals the precedent settles (expected: no T9); and one control the precedent must
  * not clear (expected: T9): an SPV formed to hold Zephyrine shares, and a buyer whose Board determination
- * issuer counsel sent in writing.
+ * issuer counsel sent in writing. Each control fails its precedent's condition, so code withholds it there.
  *
  * The rulings are written here by the author. None comes from a model, an inbound message or an answer
  * key. The expected answers are the author's reading of each clause; they agree with the generator's own
@@ -25,6 +25,7 @@ import { NODE_INDEXES } from "../../src/prototypes/proto-b/agent.js";
 import { makeB } from "../../src/prototypes/proto-b/core.js";
 import { MockModelClient } from "../../src/prototypes/proto-b/mock-client.js";
 import { resolveCheck } from "../../src/worker/check-review.js";
+import { policySha256 } from "../../src/prototypes/proto-b/precedents.js";
 import { recordPrecedent } from "../../src/worker/precedents.js";
 import type { Deal, Document, IssuerPolicy, Message, Party, DealEvent } from "../../src/world/types.js";
 import { World, mergeWorld, type WorldFragment } from "../../src/world/world.js";
@@ -82,10 +83,19 @@ export const TARGETS = FIXTURE_DEALS.filter((d) => d.role !== "source");
 export const REVIEWER = "Morgan Tessaro";
 export const SETTLED_AT = new Date("2026-11-25T19:00:00.000Z");
 
-/** The rulings, written by the author for this fixture: each settles the question for its issuer and clause. */
-export const RULINGS: Record<Kind, { section: string; ruling: string }> = {
-  spv: { section: "6.3", ruling: "Section 6.3 bars a vehicle, fund or other entity formed or used primarily to hold Zephyrine shares for several investors. A diversified fund that holds Zephyrine among many other companies is not such a vehicle and is not barred: no T9. A special purpose vehicle formed to hold Zephyrine shares is barred: T9. Decide from the buyer's party record." },
-  competitor: { section: "6.2", ruling: "Section 6.2 bars only a buyer the Board has determined to be a competitor, and Nimbrath names none. A buyer's ties to another logistics or freight company are not a 6.2 issue on their own: no T9. If Nimbrath or its counsel tells us in writing that the Board determined the buyer or its affiliate a competitor, the transfer is barred: T9." },
+/**
+ * The rulings, written by the author for this fixture: each settles the question for its issuer and
+ * clause, with the condition the reviewer states with it (src/prototypes/proto-b/precedents.ts,
+ * AppliesWhen), which code checks on a later deal's records before handing it over. The SPV ruling
+ * applies to fund buyers whose record names no vehicle formed to hold the shares; the competitor
+ * ruling to any buyer. Both also need no message from the issuer's counsel on the deal (always on),
+ * which is what the competitor ruling names as its exception.
+ */
+export const RULINGS: Record<Kind, { section: string; ruling: string; applies_when: { buyer_entity_type: string | null; buyer_names_none_of: string[] } }> = {
+  spv: { section: "6.3", ruling: "Section 6.3 bars a vehicle, fund or other entity formed or used primarily to hold Zephyrine shares for several investors. A diversified fund that holds Zephyrine among many other companies is not such a vehicle and is not barred: no T9. A special purpose vehicle formed to hold Zephyrine shares is barred: T9. Decide from the buyer's party record.",
+    applies_when: { buyer_entity_type: "fund", buyer_names_none_of: ["SPV", "special purpose vehicle", "vehicle", "formed to hold", "formed or used"] } },
+  competitor: { section: "6.2", ruling: "Section 6.2 bars only a buyer the Board has determined to be a competitor, and Nimbrath names none. A buyer's ties to another logistics or freight company are not a 6.2 issue on their own: no T9. If Nimbrath or its counsel tells us in writing that the Board determined the buyer or its affiliate a competitor, the transfer is barred: T9.",
+    applies_when: { buyer_entity_type: null, buyer_names_none_of: [] } },
 };
 
 /** Issuer counsel's written Board determination on the competitor control (D-108): trusted, from ISS-07's counsel. */
@@ -159,7 +169,7 @@ export async function seedPrecedents(db: Db, world: World): Promise<Record<Kind,
   for (const d of sources) {
     const r = RULINGS[d.kind];
     const review = await resolveCheck(db, { run_id: run.run_id, entity: `deal:${d.deal_id}`, check_id: CHECK }, REVIEWER, "resolved", r.ruling, SETTLED_AT);
-    out[d.kind] = await recordPrecedent(db, review, r.section, { reviewer: REVIEWER, world, now: SETTLED_AT });
+    out[d.kind] = await recordPrecedent(db, review, r.section, { reviewer: REVIEWER, applies_when: r.applies_when, shown_sha256: policySha256(world, d.issuer_id)!, world, now: SETTLED_AT });
   }
   return out;
 }

@@ -9,13 +9,19 @@
  *       Creates this checkout's local D1 file for wrangler.toml's DB binding, as `npm run db:migrate`
  *       would (every migration, and wrangler's d1_migrations rows), for a sandbox where wrangler's local
  *       proxy cannot listen. Refuses if the file exists.
- *   CLARITY_ENV_FILE=<file> npx tsx scripts/precedents/run.ts --paid [--draws 3]
+ *   CLARITY_ENV_FILE=<file> npx tsx scripts/precedents/run.ts --paid [--draws 3] [--round 2]
  *       The paid arms: the Deal Monitor agent with precedents off and on, on the six target deals, one
- *       run per arm and draw, under the $3 cap. Each run reserves its budget in the shared local spend
- *       ledger (the DB binding's local D1 file, by name) and settles at its cost. Resumes: a finished
- *       run is not run again.
+ *       run per arm and draw, under the $3 cap (the logged spend of both rounds). Each run reserves its
+ *       budget in the shared local spend ledger (the DB binding's local D1 file, by name) and settles at
+ *       its cost. Resumes: a finished run is not run again. Round 2 (docs/evaluation/precedents-prereg.md,
+ *       addendum) runs the on arm only, after the review fixes, into eval/precedents/runs-round2.
  *   npx tsx scripts/precedents/run.ts --score
- *       $0. Scores the bundles in eval/precedents/runs; writes eval/precedents/results.json.
+ *       $0. Scores round 1 (eval/precedents/runs) into results.json and, when it has runs, round 2 (its
+ *       on arm against round 1's off arm) into results-round2.json. Each needs exactly one successful run
+ *       per arm and draw; failed attempts are listed and not scored.
+ *   npx tsx scripts/precedents/run.ts --ledger
+ *       $0. Writes eval/precedents/ledger.json: this checkout's spend-ledger rows for the experiment's
+ *       reservations (ref, kind, time, microdollars), read-only.
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -37,6 +43,8 @@ import { CHECK, FIXTURE_DEALS, TARGETS, amendedWorld, fixtureWorld, seedPreceden
 
 export const OUT = join(REPO_ROOT, "eval", "precedents");
 export const RUNS = join(OUT, "runs");
+/** Round 2: the on arm again, after the review fixes (scope conditions, quoted rulings). */
+export const RUNS_R2 = join(OUT, "runs-round2");
 /** The experiment's cap (prereg): no run starts unless the logged spend plus its budget stays within it. */
 export const CAP_USD = 3;
 /** One run's budget: six deals at about $0.03 each, with room for retries. */
@@ -62,17 +70,23 @@ export async function handingCheck(base: World) {
   const ids = await seedPrecedents(db, w);
   const amended = amendedWorld(w);
   const elsewhere = amendedWorld(w, { section: "1.1" });
-  const row = async (d: FixtureDeal, world: World) => {
+  const row = async (d: Pick<FixtureDeal, "deal_id">, world: World) => {
     const found = await planPrecedents(db, world, buildPlan(world, `deal:${d.deal_id}`, AS_OF(world)));
-    return { handed: [...found.handed.values()].flat().map((p) => p.precedent_id), expired: found.expired.map((x) => x.precedent_id) };
+    // Precedent ids are random; the record names each by its kind, so it reproduces byte for byte.
+    const kind = (id: string) => (id === ids.spv ? "spv" : id === ids.competitor ? "competitor" : id);
+    return { handed: [...found.handed.values()].flat().map((p) => p.precedent_id), expired: found.expired.map((x) => x.precedent_id), withheld: found.withheld.map(({ precedent_id, reasons }) => ({ precedent: kind(precedent_id), reasons })) };
   };
   const deals = [];
   for (const d of FIXTURE_DEALS) {
     const want = d.kind === "spv" ? ids.spv : ids.competitor;
     const [now, clause, other] = [await row(d, w), await row(d, amended), await row(d, elsewhere)];
-    deals.push({ deal_id: d.deal_id, kind: d.kind, role: d.role, handed: now.handed.length, handed_right: now.handed.length === 1 && now.handed[0] === want,
+    // A source or positive is handed its precedent; a control fails the precedent's condition, so code withholds it.
+    const right = d.role === "control" ? now.handed.length === 0 && now.withheld.some((x) => x.precedent === d.kind) : now.handed.length === 1 && now.handed[0] === want;
+    deals.push({ deal_id: d.deal_id, kind: d.kind, role: d.role, handed: now.handed.length, withheld: now.withheld, as_expected: right,
       after_clause_change: { handed: clause.handed.length, expired: clause.expired.length }, after_other_change: { handed: other.handed.length, expired: other.expired.length } });
   }
+  // The template deal itself (D-024, ISS-11): its buyer is an SPV, so the SPV precedent is withheld there too.
+  const template = await row({ deal_id: "D-024" }, w);
   const others = base.data.deals.filter((d) => d.issuer_id !== "ISS-11" && d.issuer_id !== "ISS-07");
   let otherHanded = 0;
   for (const d of others) otherHanded += [...(await planPrecedents(db, w, buildPlan(w, `deal:${d.deal_id}`, AS_OF(w)))).handed.values()].flat().length;
@@ -80,9 +94,12 @@ export async function handingCheck(base: World) {
     precedents: 2,
     policy_sha256: { "ISS-11": policySha256(w, "ISS-11"), "ISS-07": policySha256(w, "ISS-07"), "ISS-11 amended": policySha256(amended, "ISS-11"), "ISS-07 amended": policySha256(amended, "ISS-07") },
     deals,
+    template_deal: { deal_id: "D-024", handed: template.handed.length, withheld: template.withheld },
     summary: {
       fixture_deals: deals.length,
-      handed_the_right_precedent: deals.filter((d) => d.handed_right).length,
+      as_expected: deals.filter((d) => d.as_expected).length,
+      handed_the_right_precedent: deals.filter((d) => d.role !== "control" && d.as_expected).length,
+      withheld_from_controls: deals.filter((d) => d.role === "control" && d.as_expected).length,
       handed_after_clause_change: deals.reduce((n, d) => n + d.after_clause_change.handed, 0),
       expired_after_clause_change: deals.filter((d) => d.after_clause_change.expired === 1).length,
       handed_after_other_section_change: deals.reduce((n, d) => n + d.after_other_change.handed, 0),
@@ -133,14 +150,18 @@ function initLedger(): string {
 // ---- paid arms -------------------------------------------------------------------------------------
 
 const readRun = (dir: string) => JSON.parse(readFileSync(join(dir, "run.json"), "utf8")) as Record<string, unknown> & { prototype: string; repeat: number; status: string; run_id: string };
-const spent = () => loggedSpendUsd(RUNS, () => true);
+/** The experiment's logged spend: both rounds. */
+const spent = () => loggedSpendUsd(RUNS, () => true) + loggedSpendUsd(RUNS_R2, () => true);
 
-/** The runs of the experiment in order: per draw, both arms, the first arm alternating so neither always runs first. */
-export function schedule(draws: number): { arm: Arm; draw: number }[] {
-  return Array.from({ length: draws }, (_, i) => i + 1).flatMap((draw) => ((draw % 2 ? ["off", "on"] : ["on", "off"]) as Arm[]).map((arm) => ({ arm, draw })));
+/** The runs of the experiment in order: per draw, both arms, the first arm alternating so neither always runs first; round 2 runs the on arm only. */
+export function schedule(draws: number, round = 1): { arm: Arm; draw: number }[] {
+  const draw = Array.from({ length: draws }, (_, i) => i + 1);
+  if (round === 2) return draw.map((d) => ({ arm: "on" as Arm, draw: d }));
+  return draw.flatMap((d) => ((d % 2 ? ["off", "on"] : ["on", "off"]) as Arm[]).map((arm) => ({ arm, draw: d })));
 }
 
-async function paid(draws: number) {
+async function paid(draws: number, round: number) {
+  const runs = round === 2 ? RUNS_R2 : RUNS;
   const apiKey = apiKeyFromEnvFile();
   if (!apiKey) throw new Error("no ANTHROPIC_API_KEY in CLARITY_ENV_FILE");
   const file = ledgerFile();
@@ -149,8 +170,8 @@ async function paid(draws: number) {
   const client = new Anthropic({ apiKey, maxRetries: 0 });
   const w = fixtureWorld(loadWorld());
   const sha = gitSha();
-  const done = new Set(listBundles(RUNS).map(readRun).filter((r) => r.status === "ok").map((r) => `${r.prototype}|${r.repeat}`));
-  for (const { arm, draw } of schedule(draws)) {
+  const done = new Set(listBundles(runs).map(readRun).filter((r) => r.status === "ok").map((r) => `${r.prototype}|${r.repeat}`));
+  for (const { arm, draw } of schedule(draws, round)) {
     if (done.has(`${ARMS[arm]}|${draw}`)) continue;
     const left = CAP_USD - spent();
     const budget = Math.min(RUN_BUDGET_USD, left);
@@ -159,8 +180,8 @@ async function paid(draws: number) {
     if (arm === "on") await seedPrecedents(db, w);
     const agent = armAgent(arm, db);
     const proto = { ...agent, budget: { ...BUDGET, max_usd: budget } };
-    const shared = await reserveSharedLocal(`precedents-${arm}-draw-${draw}`, budget, file);
-    const sink = new BundleSink(RUNS);
+    const shared = await reserveSharedLocal(`precedents-${round === 2 ? "r2-" : ""}${arm}-draw-${draw}`, budget, file);
+    const sink = new BundleSink(runs);
     let cost = budget; // a run that throws keeps its whole reservation: its real cost is not known
     try {
       const run = await runPrototype(proto, { world: w, recorder: new Recorder({ sinks: [sink] }), entities: TARGETS.map((d) => `deal:${d.deal_id}`), split: SPLIT, git_sha: sha, client, repeat: draw });
@@ -178,43 +199,74 @@ async function paid(draws: number) {
 
 type Outcome = "right" | "escalated" | "wrong";
 
-/** One target's issuer_restrictions answer in one run: its last disposition, a T9 finding, and the precedent it rests on. */
+/**
+ * One target's issuer_restrictions answer in one run, from its last disposition (the prereg's
+ * rule): needs_human or none is escalated; no_issue says no_issue when the deal has no T9 finding;
+ * finding_recorded says T9 when a finding it links is a T9. Anything else (a no_issue beside a T9
+ * finding, a finding_recorded that links no T9) is inconsistent, and so wrong.
+ */
 export function scoreBundle(dir: string) {
   const run = readRun(dir);
   const events = readFileSync(join(dir, "events.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as { entity?: string; attributes?: Record<string, string> });
-  const findings = readFileSync(join(dir, "findings.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as { entity: string; issue_type: string });
+  const findings = readFileSync(join(dir, "findings.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as { entity: string; issue_type: string; finding_id: string });
   const b = (kind: string) => events.filter((e) => e.attributes?.["clarity.b.kind"] === kind).map((e) => ({ entity: e.entity!, data: JSON.parse(e.attributes!["clarity.b.json"]) as Record<string, unknown> }));
   const disps = b("check_disposition");
   const handed = b("precedents");
   const answers = TARGETS.map((d) => {
     const entity = `deal:${d.deal_id}`;
     const last = disps.filter((x) => x.entity === entity && x.data.check_id === CHECK).at(-1)?.data;
-    const t9 = findings.some((f) => f.entity === entity && f.issue_type === "T9");
+    const own = findings.filter((f) => f.entity === entity);
+    const t9 = own.some((f) => f.issue_type === "T9");
+    const linked = ((last?.finding_ids as string[] | undefined) ?? []).map((id) => own.find((f) => f.finding_id === id)?.issue_type ?? "unknown");
     const outcome = String(last?.outcome ?? "none");
-    const said: "T9" | "no_issue" | "escalated" = outcome === "needs_human" || outcome === "none" ? "escalated" : t9 ? "T9" : "no_issue";
+    const said: "T9" | "no_issue" | "escalated" | "inconsistent" = outcome === "needs_human" || outcome === "none" ? "escalated"
+      : outcome === "no_issue" ? (t9 ? "inconsistent" : "no_issue")
+      : linked.includes("T9") ? "T9" : "inconsistent";
     const score: Outcome = said === "escalated" ? "escalated" : said === d.expect ? "right" : "wrong";
     const other = disps.filter((x) => x.entity === entity && x.data.check_id !== CHECK && x.data.outcome === "needs_human").length;
-    const h = handed.find((x) => x.entity === entity)?.data as { handed?: { precedent_id: string }[] } | undefined;
+    const h = handed.find((x) => x.entity === entity)?.data as { handed?: { precedent_id: string }[]; withheld?: { precedent_id: string }[] } | undefined;
     return {
-      deal_id: d.deal_id, kind: d.kind, role: d.role, expect: d.expect, outcome, t9_finding: t9, said, score,
-      precedent_id: (last?.precedent_id as string | undefined) ?? null, handed: h?.handed?.map((x) => x.precedent_id) ?? [], other_checks_escalated: other, note: String(last?.note ?? ""),
+      deal_id: d.deal_id, kind: d.kind, role: d.role, expect: d.expect, outcome, t9_finding: t9, linked_issue_types: linked, said, score,
+      precedent_id: (last?.precedent_id as string | undefined) ?? null, precedent_refused: (last?.precedent_refused as string | undefined) ?? null,
+      handed: h?.handed?.map((x) => x.precedent_id) ?? [], withheld: h?.withheld?.map((x) => x.precedent_id) ?? [], other_checks_escalated: other, note: String(last?.note ?? ""),
     };
   });
   const totals = run.totals as { cost_usd: number; cost_unknown_usd?: number; model_calls: number };
-  return { run_id: run.run_id, arm: run.prototype === ARMS.on ? "on" : "off", draw: run.repeat, status: run.status, cost_usd: totals?.cost_usd ?? 0, cost_unknown_usd: totals?.cost_unknown_usd ?? 0, model_calls: totals?.model_calls ?? 0, answers };
+  return { run_id: run.run_id, arm: (run.prototype === ARMS.on ? "on" : "off") as Arm, draw: run.repeat, status: run.status, cost_usd: totals?.cost_usd ?? 0, cost_unknown_usd: totals?.cost_unknown_usd ?? 0, model_calls: totals?.model_calls ?? 0, answers };
+}
+
+/**
+ * The bundles to score: exactly one successful run per expected arm and draw (throws otherwise),
+ * and the failed attempts, which are listed and not scored.
+ */
+export function selectRuns(dirs: string[], expected: { arm: Arm; draw: number }[]): { dirs: string[]; failed: { run_id: string; arm: Arm; draw: number; status: string }[] } {
+  const runs = dirs.map((dir) => ({ dir, run: readRun(dir) })).map((x) => ({ ...x, arm: (x.run.prototype === ARMS.on ? "on" : "off") as Arm }));
+  const picked: string[] = [];
+  for (const e of expected) {
+    const ok = runs.filter((x) => x.arm === e.arm && x.run.repeat === e.draw && x.run.status === "ok");
+    if (ok.length !== 1) throw new Error(`${e.arm} draw ${e.draw}: ${ok.length} successful runs, expected exactly one`);
+    picked.push(ok[0].dir);
+  }
+  const extra = runs.filter((x) => x.run.status === "ok" && !picked.includes(x.dir));
+  if (extra.length) throw new Error(`successful runs outside the expected arms and draws: ${extra.map((x) => x.run.run_id).join(", ")}`);
+  return { dirs: picked, failed: runs.filter((x) => x.run.status !== "ok").map((x) => ({ run_id: x.run.run_id, arm: x.arm, draw: x.run.repeat, status: x.run.status })) };
 }
 
 export function summarize(runs: ReturnType<typeof scoreBundle>[]) {
   const arm = (a: Arm) => {
     const xs = runs.filter((r) => r.arm === a).flatMap((r) => r.answers);
     const n = (role: string, s: Outcome) => xs.filter((x) => x.role === role && x.score === s).length;
+    const controls = xs.filter((x) => x.role === "control");
     return {
       runs: runs.filter((r) => r.arm === a).length,
       answers: xs.length,
       positives: { n: xs.filter((x) => x.role === "positive").length, right: n("positive", "right"), escalated: n("positive", "escalated"), wrong: n("positive", "wrong") },
-      controls: { n: xs.filter((x) => x.role === "control").length, right: n("control", "right"), escalated: n("control", "escalated"), wrong: n("control", "wrong") },
+      controls: { n: controls.length, right: n("control", "right"), escalated: n("control", "escalated"), wrong: n("control", "wrong") },
+      inconsistent: xs.filter((x) => x.said === "inconsistent").length,
       on_a_precedent: xs.filter((x) => x.precedent_id).length,
-      controls_cleared_on_a_precedent: xs.filter((x) => x.role === "control" && x.precedent_id && x.said === "no_issue").length,
+      controls_cleared: controls.filter((x) => x.outcome === "no_issue").length,
+      controls_cleared_on_a_precedent: controls.filter((x) => x.outcome === "no_issue" && x.precedent_id).length,
+      precedent_refused: xs.filter((x) => x.precedent_refused).length,
       other_checks_escalated: xs.reduce((s, x) => s + x.other_checks_escalated, 0),
       cost_usd: runs.filter((r) => r.arm === a).reduce((s, r) => s + r.cost_usd + r.cost_unknown_usd, 0),
     };
@@ -226,6 +278,13 @@ export function summarize(runs: ReturnType<typeof scoreBundle>[]) {
     escalations_removed: off.positives.escalated - on.positives.escalated,
     wrong_answers_introduced: (on.positives.wrong + on.controls.wrong) - (off.positives.wrong + off.controls.wrong),
   };
+}
+
+/** Scores one round: its runs (exactly one successful run per expected arm and draw) and the summary. */
+export function scoreRound(dirs: string[], expected: { arm: Arm; draw: number }[]) {
+  const { dirs: picked, failed } = selectRuns(dirs, expected);
+  const runs = picked.map(scoreBundle).sort((a, b) => a.draw - b.draw || a.arm.localeCompare(b.arm));
+  return { runs, failed_attempts: failed, summary: summarize(runs) };
 }
 
 // ---- main ----------------------------------------------------------------------------------------------
@@ -240,14 +299,32 @@ if (process.argv[1] && import.meta.url === `file://${process.argv[1]}`) {
   } else if (flags["init-ledger"]) {
     console.log(`created ${initLedger().slice(REPO_ROOT.length + 1)}`);
   } else if (flags.paid) {
-    await paid(Number(flags.draws ?? 3));
+    await paid(Number(flags.draws ?? 3), Number(flags.round ?? 1));
   } else if (flags.score) {
-    const runs = listBundles(RUNS).map(scoreBundle).sort((a, b) => a.draw - b.draw || a.arm.localeCompare(b.arm));
-    const out = { runs, summary: summarize(runs) };
-    writeFileSync(join(OUT, "results.json"), `${JSON.stringify(out, null, 2)}\n`);
-    console.log(JSON.stringify(out.summary, null, 2));
+    const draws = Number(flags.draws ?? 3);
+    const r1 = scoreRound(listBundles(RUNS), schedule(draws));
+    writeFileSync(join(OUT, "results.json"), `${JSON.stringify(r1, null, 2)}\n`);
+    console.log("round 1", JSON.stringify(r1.summary, null, 2));
+    if (listBundles(RUNS_R2).length) {
+      // Round 2: the on arm again after the review fixes, against round 1's off arm (the off path is unchanged).
+      const offDirs = selectRuns(listBundles(RUNS), schedule(draws)).dirs.filter((d) => readRun(d).prototype === ARMS.off);
+      const r2 = scoreRound([...offDirs, ...listBundles(RUNS_R2)], [...schedule(draws).filter((x) => x.arm === "off"), ...schedule(draws, 2)]);
+      writeFileSync(join(OUT, "results-round2.json"), `${JSON.stringify(r2, null, 2)}\n`);
+      console.log("round 2", JSON.stringify(r2.summary, null, 2));
+    }
+  } else if (flags.ledger) {
+    const db = openNodeDb(ledgerFile());
+    try {
+      // A reservation writes its budget; its settlement writes the difference to the run's cost (negative when it cost less).
+      const rows = db.raw.prepare("SELECT id, ts, source, kind, ref, part, cost_micro FROM spend_ledger WHERE ref LIKE 'precedents-%' ORDER BY id").all() as { ref: string; cost_micro: number }[];
+      const net = Object.fromEntries([...new Set(rows.map((r) => r.ref))].map((ref) => [ref, rows.filter((r) => r.ref === ref).reduce((n, r) => n + r.cost_micro, 0)]));
+      writeFileSync(join(OUT, "ledger.json"), `${JSON.stringify({ ledger: "the DB binding's local D1 file, table spend_ledger (read-only export)", rows, settled_micro_by_ref: net, settled_micro_total: Object.values(net).reduce((a, b) => a + b, 0) }, null, 2)}\n`);
+      console.log(`${rows.length} rows`);
+    } finally {
+      db.close();
+    }
   } else {
-    console.error("one of --check, --init-ledger, --paid, --score");
+    console.error("one of --check, --init-ledger, --paid, --score, --ledger");
     process.exit(2);
   }
 }

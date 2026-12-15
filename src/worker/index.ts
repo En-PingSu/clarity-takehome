@@ -14,7 +14,7 @@ import { bDealPanes, bMonitorPage, bQueuePage, queueRunExists } from "./proto-b-
 import { dealMapPage } from "./deal-map.js";
 import { overrideDecision, reviewCardAfterOverride, reviewPage } from "./review.js";
 import { needsPersonCardAfter, needsPersonSectionAfter, resolveCheck } from "./check-review.js";
-import { overridePrecedentAnswer, precedentsOn, precedentsSection, precedentsView, recordPrecedent, revokePrecedent } from "./precedents.js";
+import { WRITES_LOCAL_ONLY, overridePrecedentAnswer, precedentWriter, precedentsOn, precedentsSection, precedentsView, recordPrecedent, revokePrecedent } from "./precedents.js";
 import { DEMO_B_RUN_ID, defaultLiveDeps, demoPrelude, demoWriteAllowed, isDemo, liveConfig, livePage, liveRun, type DemoEnv, type LiveDeps, type WaitUntil } from "./live.js";
 import { approvalsPage, draftCard, headline, homePage, howToReadPage, layout, monitorPage, replayIndex, replayPage, runsPage, scorecardIndex, tracePage } from "./pages.js";
 import { ACCOUNT_SLOT, BUILD_SLOT, buildLabel, HTMX_PATH, linkBtn, pageHead, type ReviewerUi } from "./ui.js";
@@ -289,7 +289,7 @@ async function route(req: Request, env: Env, deps: LiveDeps, ctx?: WaitUntil): P
         return html(row ? draftCard(row, `Not recorded: ${(e as Error).message}`, ui(signedIn)) : `<p class="bad">${(e as Error).message}</p>`);
       }
     }
-    if (req.method === "GET" && path === "/review") return html(await reviewPage(db, ui(signedIn), { precedents: precedentsOn(env) }));
+    if (req.method === "GET" && path === "/review") return html(await reviewPage(db, ui(signedIn), { precedents: precedentsOn(env), precedentWrites: precedentWriter(req, Boolean(signedIn)) }));
     if (req.method === "POST" && path === "/review/check") {
       if (signInDeclared(env) && !signedIn) return signInRefused(signInConfigured(env));
       if (!validOrigin(req)) return html("<p class=\"bad\">Invalid request origin.</p>", 403);
@@ -299,16 +299,22 @@ async function route(req: Request, env: Env, deps: LiveDeps, ctx?: WaitUntil): P
       if (formTooLarge(form)) return html(`<p class="bad">Not recorded: submitted text is too long.</p>`, 400);
       const item = { run_id: String(form.get("run") ?? ""), entity: String(form.get("entity") ?? ""), check_id: String(form.get("check") ?? "") };
       const owner = signedIn ? { ownerEmail: signedIn.email } : {};
-      const precedents = precedentsOn(env);
+      const precedentsShown = precedentsOn(env);
+      const precedents = precedentsShown && precedentWriter(req, Boolean(signedIn));
       const reviewer = signedIn?.email ?? String(form.get("reviewer") ?? "");
       let message: string;
       try {
         const id = await resolveCheck(db, item, reviewer, String(form.get("resolution") ?? ""), String(form.get("note") ?? ""), new Date(), owner);
         message = `${String(form.get("resolution"))} recorded (${id})`;
-        // With precedents on, the resolution may also become a precedent for the clause chosen; the resolution stands either way.
-        const section = precedents ? String(form.get("precedent_section") ?? "").trim() : "";
+        // With precedents on, the resolution may also become a precedent for the clause chosen, with
+        // its condition and the policy hash the card showed; the resolution stands either way.
+        const section = precedentsShown ? String(form.get("precedent_section") ?? "").trim() : "";
         if (section) {
-          try { message += `; precedent ${await recordPrecedent(db, id, section, { reviewer })} recorded for §${section}`; } catch (e) { message += `; no precedent recorded: ${(e as Error).message}`; }
+          try {
+            if (!precedents) throw new Error(WRITES_LOCAL_ONLY);
+            const appliesWhen = { buyer_entity_type: String(form.get("precedent_buyer_type") ?? ""), buyer_names_none_of: String(form.get("precedent_not_named") ?? "").split(",") };
+            message += `; precedent ${await recordPrecedent(db, id, section, { reviewer, applies_when: appliesWhen, shown_sha256: String(form.get("policy_sha256") ?? "") })} recorded for §${section}`;
+          } catch (e) { message += `; no precedent recorded: ${(e as Error).message}`; }
         }
       } catch (e) {
         // HTMX swaps only 2xx responses by default, so a refusal comes back with 200: the card with
@@ -317,24 +323,27 @@ async function route(req: Request, env: Env, deps: LiveDeps, ctx?: WaitUntil): P
         const card = await needsPersonCardAfter(db, item, message, signedIn?.email, ui(signedIn), precedents);
         return html(card ?? `<p class="bad">${esc(message)}</p>`);
       }
-      // Recorded: the whole section, so the card moves to the decided list, and the count out of band.
-      const res = html(await needsPersonSectionAfter(db, item, message, signedIn?.email, ui(signedIn), precedents));
+      // Recorded: the whole section, so the card moves to the decided list, and the count out of band
+      // (with precedents on, the precedents panel too, so a new precedent shows without a reload).
+      const res = html(await needsPersonSectionAfter(db, item, message, signedIn?.email, ui(signedIn), precedents)
+        + (precedentsShown ? precedentsSection(await precedentsView(db), precedents, "", { oob: true }) : ""));
       res.headers.set("HX-Retarget", "#needs-person-section");
       res.headers.set("HX-Reswap", "outerHTML");
       return res;
     }
     if (req.method === "POST" && (path === "/review/precedents/revoke" || path === "/review/precedents/override")) {
-      // Reviewer precedents (src/worker/precedents.ts): only when the PRECEDENTS switch is on, and only in the shared reviewer view.
+      // Reviewer precedents (src/worker/precedents.ts): only when the PRECEDENTS switch is on, and only
+      // in the shared reviewer view of a Worker served on this machine; refused before any write quota is spent.
       if (!precedentsOn(env)) return html(notFound("Reviewer precedents are off on this deployment"), 404);
       if (signInDeclared(env) && !signedIn) return signInRefused(signInConfigured(env));
       if (!validOrigin(req)) return html("<p class=\"bad\">Invalid request origin.</p>", 403);
+      if (!precedentWriter(req, Boolean(signedIn))) return html(precedentsSection(await precedentsView(db), false, `Not recorded: ${WRITES_LOCAL_ONLY}`));
       if (!(await rateLimit(req, env.DECISION_RATE_LIMIT, signedIn?.email ?? await requestKey(req)))) return limited();
       if (!(await demoWriteAllowed(db, env, signedIn?.email))) return demoWriteRefused();
       const form = await req.formData();
       if (formTooLarge(form)) return html(`<p class="bad">Not recorded: submitted text is too long.</p>`, 400);
       let message: string;
       try {
-        if (signedIn) throw new Error("precedents are recorded and changed only in the shared reviewer view, not from a demo visitor's own view");
         const reviewer = String(form.get("reviewer") ?? "");
         const note = String(form.get("note") ?? "");
         message = path.endsWith("/revoke")
@@ -343,7 +352,7 @@ async function route(req: Request, env: Env, deps: LiveDeps, ctx?: WaitUntil): P
       } catch (e) {
         message = `Not recorded: ${(e as Error).message}`;
       }
-      return html(precedentsSection(await precedentsView(db), ui(signedIn), message));
+      return html(precedentsSection(await precedentsView(db), true, message));
     }
     m = /^\/review\/([\w-]+)$/.exec(path);
     if (req.method === "POST" && m) {

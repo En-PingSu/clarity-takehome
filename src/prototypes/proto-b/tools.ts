@@ -28,7 +28,7 @@ import { secondLook, secondLookMessage } from "./none-check.js";
 import { settledOn } from "./precedents.js";
 import { renderReflectionHits, type ReflectionSearch } from "./reflections.js";
 import { spotlight, spotlightThread } from "./spotlight.js";
-import { bEvent, stateOf } from "./state.js";
+import { bEvent, stateOf, type Disposition } from "./state.js";
 
 const S = (description: string) => ({ type: "string" as const, description });
 const def = <A>(d: ToolDef<A>): ToolDef<never> => d as unknown as ToolDef<never>;
@@ -287,7 +287,10 @@ const namesSection = (note: string, section: string) => new RegExp(`(?<![\\d.$])
  *
  * With precedents on (src/prototypes/proto-b/precedents.ts), a finding_recorded or no_issue may
  * give the precedent_id of a reviewer precedent the plan handed to that check; its note must name
- * the precedent's section and the date it was settled. Without precedents the argument does not exist.
+ * the precedent's section and the date it was settled. A no_issue that cites a precedent of the
+ * check that code withheld or expired on this deal (its condition is not established on the deal's
+ * records, say) is not accepted as no_issue: code closes the check needs_human, so a person decides.
+ * Without precedents the argument does not exist.
  */
 const disposeCheck = (search?: SearchProvider, precedents = false) => def<{ check_id: string; outcome: "finding_recorded" | "no_issue" | "needs_human"; note: string; finding_ids?: string[]; precedent_id?: string }>({
   name: "dispose_check",
@@ -314,18 +317,26 @@ const disposeCheck = (search?: SearchProvider, precedents = false) => def<{ chec
       throw new Error(`${secondLookMessage(look)} Then dispose ${check.id} again.`);
     }
     const precedentId = precedents && a.precedent_id ? String(a.precedent_id) : undefined;
+    let refused: { precedent_id: string; reasons: string[] } | undefined;
     if (precedentId) {
       const p = (st.precedents?.get(check.id) ?? []).find((x) => x.precedent_id === precedentId);
-      if (!p) throw new Error(`precedent ${precedentId} was not handed to ${check.id} (handed: ${(st.precedents?.get(check.id) ?? []).map((x) => x.precedent_id).join(", ") || "none"}); drop precedent_id or name one of those`);
-      if (a.outcome === "needs_human") throw new Error("needs_human does not rest on a precedent: drop precedent_id, or close the check on the precedent");
-      const missing = [namesSection(a.note, p.section) ? null : `section ${p.section}`, a.note.includes(settledOn(p)) ? null : `the date a reviewer settled it (${settledOn(p)})`].filter((x) => x !== null);
-      if (missing.length) throw new Error(`a disposition that rests on precedent ${p.precedent_id} cites its clause and says when a reviewer settled it: name ${missing.join(" and ")} in the note`);
+      const held = p ? undefined : st.precedentsWithheld?.find((x) => x.precedent_id === precedentId && x.check_id === check.id);
+      if (held && a.outcome === "no_issue") refused = held;
+      else if (held) throw new Error(`precedent ${precedentId} does not apply on this deal (${held.reasons.join("; ")}): drop precedent_id`);
+      else if (!p) throw new Error(`precedent ${precedentId} was not handed to ${check.id} (handed: ${(st.precedents?.get(check.id) ?? []).map((x) => x.precedent_id).join(", ") || "none"}); drop precedent_id or name one of those`);
+      else {
+        if (a.outcome === "needs_human") throw new Error("needs_human does not rest on a precedent: drop precedent_id, or close the check on the precedent");
+        const missing = [namesSection(a.note, p.section) ? null : `section ${p.section}`, a.note.includes(settledOn(p)) ? null : `the date a reviewer settled it (${settledOn(p)})`].filter((x) => x !== null);
+        if (missing.length) throw new Error(`a disposition that rests on precedent ${p.precedent_id} cites its clause and says when a reviewer settled it: name ${missing.join(" and ")} in the note`);
+      }
     }
-    const disp = { check_id: a.check_id, outcome: a.outcome, note: a.note.trim(), finding_ids: ids, ...(precedentId ? { precedent_id: precedentId } : {}) };
+    const disp: Disposition = refused
+      ? { check_id: a.check_id, outcome: "needs_human", note: `Code closed this check for a person: precedent ${refused.precedent_id} does not apply on this deal (${refused.reasons.join("; ")}). The agent's no_issue note: ${a.note.trim()}`, finding_ids: [], precedent_refused: refused.precedent_id }
+      : { check_id: a.check_id, outcome: a.outcome, note: a.note.trim(), finding_ids: ids, ...(precedentId ? { precedent_id: precedentId } : {}) };
     st.dispositions.set(a.check_id, disp);
     await bEvent(c.span, "check_disposition", disp);
     const left = st.plan.checks.filter((x) => !st.dispositions.has(x.id)).map((x) => x.id);
-    return `check ${a.check_id} closed (${a.outcome}); ${left.length ? `still open: ${left.join(", ")}` : "all checks closed"}`;
+    return `check ${a.check_id} closed (${disp.outcome})${refused ? `: precedent ${refused.precedent_id} does not apply on this deal (${refused.reasons.join("; ")}), so a person decides` : ""}; ${left.length ? `still open: ${left.join(", ")}` : "all checks closed"}`;
   },
 });
 

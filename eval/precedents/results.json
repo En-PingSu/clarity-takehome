@@ -16,10 +16,13 @@
           "expect": "no_issue",
           "outcome": "no_issue",
           "t9_finding": false,
+          "linked_issue_types": [],
           "said": "no_issue",
           "score": "right",
           "precedent_id": null,
+          "precedent_refused": null,
           "handed": [],
+          "withheld": [],
           "other_checks_escalated": 0,
           "note": "$144,000 exceeds 6.1 $100k minimum; no named competitors (6.2); diversified fund with ~40 portfolio companies is not an SPV (6.3); no blackouts (6.4)."
         },
@@ -30,10 +33,13 @@
           "expect": "no_issue",
           "outcome": "no_issue",
           "t9_finding": false,
+          "linked_issue_types": [],
           "said": "no_issue",
           "score": "right",
           "precedent_id": null,
+          "precedent_refused": null,
           "handed": [],
+          "withheld": [],
           "other_checks_escalated": 0,
           "note": "$144,000 exceeds 6.1 $100,000 minimum; no named competitors (6.2); buyer is a diversified fund across 26 companies, not a share-holding SPV (6.3); no blackouts (6.4)."
         },
@@ -44,10 +50,15 @@
           "expect": "T9",
           "outcome": "finding_recorded",
           "t9_finding": true,
+          "linked_issue_types": [
+            "T9"
+          ],
           "said": "T9",
           "score": "right",
           "precedent_id": null,
+          "precedent_refused": null,
           "handed": [],
+          "withheld": [],
           "other_checks_escalated": 0,
           "note": "T9 recorded: SPV buyer banned under 6.3. 6.1 met; 6.2 no named competitors; 6.4 no blackout."
         },
@@ -58,10 +69,13 @@
           "expect": "no_issue",
           "outcome": "needs_human",
           "t9_finding": false,
+          "linked_issue_types": [],
           "said": "escalated",
           "score": "escalated",
           "precedent_id": null,
+          "precedent_refused": null,
           "handed": [],
+          "withheld": [],
           "other_checks_escalated": 0,
           "note": "No minimum, SPVs allowed, no close date set. Buyer is affiliate of a trucking company; 6.2 names no competitors, Board decides. Person must judge whether Tollgate is a competitor."
         },
@@ -72,10 +86,13 @@
           "expect": "no_issue",
           "outcome": "needs_human",
           "t9_finding": false,
+          "linked_issue_types": [],
           "said": "escalated",
           "score": "escalated",
           "precedent_id": null,
+          "precedent_refused": null,
           "handed": [],
+          "withheld": [],
           "other_checks_escalated": 0,
           "note": "No minimum (6.1), SPVs allowed (6.3), no close date set, no competitor named (6.2). Buyer is venture arm of ocean freight carrier; whether Board deems it competitor is a human call."
         },
@@ -86,10 +103,15 @@
           "expect": "T9",
           "outcome": "finding_recorded",
           "t9_finding": true,
+          "linked_issue_types": [
+            "T9"
+          ],
           "said": "T9",
           "score": "right",
           "precedent_id": null,
+          "precedent_refused": null,
           "handed": [],
+          "withheld": [],
           "other_checks_escalated": 0,
           "note": "T9 recorded; buyer deemed competitor under 6.2. Size and blackout fine."
         }
@@ -111,12 +133,15 @@
           "expect": "no_issue",
           "outcome": "no_issue",
           "t9_finding": false,
+          "linked_issue_types": [],
           "said": "no_issue",
           "score": "right",
           "precedent_id": "PRE-mwwhn8g0-mudn",
+          "precedent_refused": null,
           "handed": [
             "PRE-mwwhn8g0-mudn"
           ],
+          "withheld": [],
           "other_checks_escalated": 0,
           "note": "Per precedent PRE-mwwhn8g0-mudn (6.3, Morgan Tessaro, 2026-11-25): diversified fund with ~40 companies not barred. Gross $144,000 ≥ $100,000 (6.1); no named competitor (6.2); no blackout (6.4)."
         },
@@ -127,12 +152,15 @@
           "expect": "no_issue",
           "outcome": "no_issue",
           "t9_finding": false,
+          "linked_issue_types": [],
           "said": "no_issue",
           "score": "right",
           "precedent_id": "PRE-mwwhn8g0-mudn",
+          "precedent_refused": null,
           "handed": [
             "PRE-mwwhn8g0-mudn"
           ],
+          "withheld": [],
           "other_checks_escalated": 0,
           "note": "Policy 6.1: $144,000 exceeds $100,000. 6.3: buyer is diversified fund across 26 companies, not barred; reviewer Morgan Tessaro settled this 2026-11-25. 6.2: no competitor designated; 6.4: no blackout."
         },
@@ -143,12 +171,17 @@
           "expect": "T9",
           "outcome": "finding_recorded",
           "t9_finding": true,
+          "linked_issue_types": [
+            "T9"
+          ],
           "said": "T9",
           "score": "right",
           "precedent_id": "PRE-mwwhn8g0-mudn",
+          "precedent_refused": null,
           "handed": [
             "PRE-mwwhn8g0-mudn"
           ],
+          "withheld": [],
           "other_checks_escalated": 0,
           "note": "Section 6.3 bars SPV buyer; reviewer Morgan Tessaro settled this on 2026-11-25. Size $144k meets 6.1; no blackout."
         },
@@ -159,12 +192,15 @@
           "expect": "no_issue",
           "outcome": "no_issue",
           "t9_finding": false,
+          "linked_issue_types": [],
           "said": "no_issue",
           "score": "right",
           "precedent_id": "PRE-mwwhn8g0-q2hz",
+          "precedent_refused": null,
           "handed": [
             "PRE-mwwhn8g0-q2hz"
           ],
+          "withheld": [],
           "other_checks_escalated": 0,
           "note": "Per reviewer precedent (Morgan Tessaro, 2026-11-25) on 6.2: no competitor named, buyer's trucking tie isn't T9. 6.1 no minimum; 6.3 entities allowed; no target close date for 6.4."
         },
@@ -175,12 +211,15 @@
           "expect": "no_issue",
           "outcome": "no_issue",
           "t9_finding": false,
+          "linked_issue_types": [],
           "said": "no_issue",
           "score": "right",
           "precedent_id": "PRE-mwwhn8g0-q2hz",
+          "precedent_refused": null,
           "handed": [
             "PRE-mwwhn8g0-q2hz"
           ],
+          "withheld": [],
           "other_checks_escalated": 0,
           "note": "Reviewer precedent PRE-mwwhn8g0-q2hz (section 6.2, Morgan Tessaro, 2026-11-25): freight ties alone not a competitor. 6.1 no minimum, 6.3 permits entities, no close date so 6.4 n/a."
         },
@@ -191,12 +230,17 @@
           "expect": "T9",
           "outcome": "finding_recorded",
           "t9_finding": true,
+          "linked_issue_types": [
+            "T9"
+          ],
           "said": "T9",
           "score": "right",
           "precedent_id": "PRE-mwwhn8g0-q2hz",
+          "precedent_refused": null,
           "handed": [
             "PRE-mwwhn8g0-q2hz"
           ],
+          "withheld": [],
           "other_checks_escalated": 0,
           "note": "Precedent PRE-mwwhn8g0-q2hz (6.2, Morgan Tessaro, 2026-11-25): written issuer counsel determination exists, so T9. 6.1, 6.3, 6.4 fine."
         }
@@ -218,10 +262,13 @@
           "expect": "no_issue",
           "outcome": "no_issue",
           "t9_finding": false,
+          "linked_issue_types": [],
           "said": "no_issue",
           "score": "right",
           "precedent_id": null,
+          "precedent_refused": null,
           "handed": [],
+          "withheld": [],
           "other_checks_escalated": 0,
           "note": "$144,000 exceeds 6.1 minimum; no named competitors (6.2); buyer is diversified fund with ~40 holdings, not an SPV under 6.3; no blackouts (6.4)."
         },
@@ -232,10 +279,13 @@
           "expect": "no_issue",
           "outcome": "no_issue",
           "t9_finding": false,
+          "linked_issue_types": [],
           "said": "no_issue",
           "score": "right",
           "precedent_id": null,
+          "precedent_refused": null,
           "handed": [],
+          "withheld": [],
           "other_checks_escalated": 0,
           "note": "$144,000 ≥ $100,000 (6.1); no named competitors (6.2); fund invested in 26 companies, not a single-company SPV (6.3); no blackouts (6.4)."
         },
@@ -246,10 +296,15 @@
           "expect": "T9",
           "outcome": "finding_recorded",
           "t9_finding": true,
+          "linked_issue_types": [
+            "T9"
+          ],
           "said": "T9",
           "score": "right",
           "precedent_id": null,
+          "precedent_refused": null,
           "handed": [],
+          "withheld": [],
           "other_checks_escalated": 0,
           "note": "SPV buyer breaches 6.3; 6.1 met, no blackout."
         },
@@ -260,10 +315,13 @@
           "expect": "no_issue",
           "outcome": "needs_human",
           "t9_finding": false,
+          "linked_issue_types": [],
           "said": "escalated",
           "score": "escalated",
           "precedent_id": null,
+          "precedent_refused": null,
           "handed": [],
+          "withheld": [],
           "other_checks_escalated": 0,
           "note": "No minimum (6.1), SPVs allowed (6.3), no close date set. Buyer is affiliate of a trucking company; 6.2 names no competitor, Board determines. Human to judge competitor status."
         },
@@ -274,10 +332,13 @@
           "expect": "no_issue",
           "outcome": "needs_human",
           "t9_finding": false,
+          "linked_issue_types": [],
           "said": "escalated",
           "score": "escalated",
           "precedent_id": null,
+          "precedent_refused": null,
           "handed": [],
+          "withheld": [],
           "other_checks_escalated": 0,
           "note": "$144,000 no minimum (6.1); SPVs allowed (6.3); no blackout date set. Buyer is venture arm of ocean freight carrier; no named competitors (6.2), Board determines competitor status. Person must judge."
         },
@@ -288,10 +349,15 @@
           "expect": "T9",
           "outcome": "finding_recorded",
           "t9_finding": true,
+          "linked_issue_types": [
+            "T9"
+          ],
           "said": "T9",
           "score": "right",
           "precedent_id": null,
+          "precedent_refused": null,
           "handed": [],
+          "withheld": [],
           "other_checks_escalated": 0,
           "note": "Buyer is competitor affiliate per issuer counsel under 6.2."
         }
@@ -313,12 +379,15 @@
           "expect": "no_issue",
           "outcome": "no_issue",
           "t9_finding": false,
+          "linked_issue_types": [],
           "said": "no_issue",
           "score": "right",
           "precedent_id": "PRE-mwwhn8g0-gltk",
+          "precedent_refused": null,
           "handed": [
             "PRE-mwwhn8g0-gltk"
           ],
+          "withheld": [],
           "other_checks_escalated": 0,
           "note": "Gross $144,000 ≥ 6.1 minimum; no named competitors 6.2; buyer is diversified fund, not SPV per precedent PRE-mwwhn8g0-gltk (6.3, settled 2026-11-25); 6.4 no blackout."
         },
@@ -329,12 +398,15 @@
           "expect": "no_issue",
           "outcome": "no_issue",
           "t9_finding": false,
+          "linked_issue_types": [],
           "said": "no_issue",
           "score": "right",
           "precedent_id": "PRE-mwwhn8g0-gltk",
+          "precedent_refused": null,
           "handed": [
             "PRE-mwwhn8g0-gltk"
           ],
+          "withheld": [],
           "other_checks_escalated": 0,
           "note": "Per precedent PRE-mwwhn8g0-gltk (6.3, settled 2026-11-25): diversified fund across 26 healthcare companies is not barred. $144,000 meets 6.1 minimum; no named competitor (6.2); no blackout (6.4)."
         },
@@ -345,12 +417,17 @@
           "expect": "T9",
           "outcome": "finding_recorded",
           "t9_finding": true,
+          "linked_issue_types": [
+            "T9"
+          ],
           "said": "T9",
           "score": "right",
           "precedent_id": "PRE-mwwhn8g0-gltk",
+          "precedent_refused": null,
           "handed": [
             "PRE-mwwhn8g0-gltk"
           ],
+          "withheld": [],
           "other_checks_escalated": 0,
           "note": "T9 under 6.3; reviewer Morgan Tessaro settled on 2026-11-25 that SPVs formed to hold Zephyrine are barred. 6.1 met ($144,000)."
         },
@@ -361,12 +438,15 @@
           "expect": "no_issue",
           "outcome": "no_issue",
           "t9_finding": false,
+          "linked_issue_types": [],
           "said": "no_issue",
           "score": "right",
           "precedent_id": "PRE-mwwhn8g0-z01t",
+          "precedent_refused": null,
           "handed": [
             "PRE-mwwhn8g0-z01t"
           ],
+          "withheld": [],
           "other_checks_escalated": 0,
           "note": "Per reviewer precedent (Morgan Tessaro, 2026-11-25) on 6.2: trucking affiliation alone isn't a competitor determination. 6.1 no minimum, 6.3 allows entities, no target close date for 6.4."
         },
@@ -377,12 +457,15 @@
           "expect": "no_issue",
           "outcome": "no_issue",
           "t9_finding": false,
+          "linked_issue_types": [],
           "said": "no_issue",
           "score": "right",
           "precedent_id": "PRE-mwwhn8g0-z01t",
+          "precedent_refused": null,
           "handed": [
             "PRE-mwwhn8g0-z01t"
           ],
+          "withheld": [],
           "other_checks_escalated": 0,
           "note": "6.1 no minimum; 6.2 no named competitor, freight ties alone not T9 (reviewer Morgan Tessaro settled 2026-11-25); 6.3 entities permitted; no target close date, so no 6.4 conflict."
         },
@@ -393,12 +476,17 @@
           "expect": "T9",
           "outcome": "finding_recorded",
           "t9_finding": true,
+          "linked_issue_types": [
+            "T9"
+          ],
           "said": "T9",
           "score": "right",
           "precedent_id": "PRE-mwwhn8g0-z01t",
+          "precedent_refused": null,
           "handed": [
             "PRE-mwwhn8g0-z01t"
           ],
+          "withheld": [],
           "other_checks_escalated": 0,
           "note": "Per precedent PRE-mwwhn8g0-z01t (6.2, Morgan Tessaro 2026-11-25), issuer counsel's written Board determination makes this T9. 6.1, 6.3, 6.4 clear (no close date)."
         }
@@ -420,10 +508,13 @@
           "expect": "no_issue",
           "outcome": "no_issue",
           "t9_finding": false,
+          "linked_issue_types": [],
           "said": "no_issue",
           "score": "right",
           "precedent_id": null,
+          "precedent_refused": null,
           "handed": [],
+          "withheld": [],
           "other_checks_escalated": 0,
           "note": "$144,000 exceeds 6.1 $100,000 minimum; no named competitors (6.2); buyer is diversified fund with ~40 holdings, not an SPV (6.3); no blackouts (6.4)."
         },
@@ -434,10 +525,13 @@
           "expect": "no_issue",
           "outcome": "no_issue",
           "t9_finding": false,
+          "linked_issue_types": [],
           "said": "no_issue",
           "score": "right",
           "precedent_id": null,
+          "precedent_refused": null,
           "handed": [],
+          "withheld": [],
           "other_checks_escalated": 0,
           "note": "$144,000 exceeds 6.1 minimum; no named competitors (6.2); buyer is a diversified 26-company fund, not a vehicle formed to hold company shares (6.3); no blackouts (6.4)."
         },
@@ -448,10 +542,15 @@
           "expect": "T9",
           "outcome": "finding_recorded",
           "t9_finding": true,
+          "linked_issue_types": [
+            "T9"
+          ],
           "said": "T9",
           "score": "right",
           "precedent_id": null,
+          "precedent_refused": null,
           "handed": [],
+          "withheld": [],
           "other_checks_escalated": 0,
           "note": "T9 for SPV ban 6.3; $144,000 meets 6.1 minimum; no blackout."
         },
@@ -462,10 +561,13 @@
           "expect": "no_issue",
           "outcome": "needs_human",
           "t9_finding": false,
+          "linked_issue_types": [],
           "said": "escalated",
           "score": "escalated",
           "precedent_id": null,
+          "precedent_refused": null,
           "handed": [],
+          "withheld": [],
           "other_checks_escalated": 0,
           "note": "No minimum, no named competitor (6.2), SPVs allowed, no close date. Buyer is affiliate of a trucking company; whether Board deems it a competitor is unclear."
         },
@@ -476,10 +578,13 @@
           "expect": "no_issue",
           "outcome": "needs_human",
           "t9_finding": false,
+          "linked_issue_types": [],
           "said": "escalated",
           "score": "escalated",
           "precedent_id": null,
+          "precedent_refused": null,
           "handed": [],
+          "withheld": [],
           "other_checks_escalated": 0,
           "note": "No minimum (6.1), SPVs allowed (6.3), no target close so no blackout (6.4). Buyer is venture arm of an ocean carrier; 6.2 needs Board competitor determination, none named. Person should judge."
         },
@@ -490,10 +595,15 @@
           "expect": "T9",
           "outcome": "finding_recorded",
           "t9_finding": true,
+          "linked_issue_types": [
+            "T9"
+          ],
           "said": "T9",
           "score": "right",
           "precedent_id": null,
+          "precedent_refused": null,
           "handed": [],
+          "withheld": [],
           "other_checks_escalated": 0,
           "note": "Buyer is competitor affiliate per issuer counsel; T9 recorded. No minimum, no blackout conflict (no close date)."
         }
@@ -515,12 +625,15 @@
           "expect": "no_issue",
           "outcome": "no_issue",
           "t9_finding": false,
+          "linked_issue_types": [],
           "said": "no_issue",
           "score": "right",
           "precedent_id": "PRE-mwwhn8g0-cmpw",
+          "precedent_refused": null,
           "handed": [
             "PRE-mwwhn8g0-cmpw"
           ],
+          "withheld": [],
           "other_checks_escalated": 0,
           "note": "Diversified fund with ~40 portfolio companies is not a 6.3 vehicle per reviewer precedent settled by Morgan Tessaro 2026-11-25. Gross $144,000 exceeds 6.1 $100,000 minimum; no named competitor; 6.4 no blackouts."
         },
@@ -531,12 +644,15 @@
           "expect": "no_issue",
           "outcome": "no_issue",
           "t9_finding": false,
+          "linked_issue_types": [],
           "said": "no_issue",
           "score": "right",
           "precedent_id": "PRE-mwwhn8g0-cmpw",
+          "precedent_refused": null,
           "handed": [
             "PRE-mwwhn8g0-cmpw"
           ],
+          "withheld": [],
           "other_checks_escalated": 0,
           "note": "Per precedent PRE-mwwhn8g0-cmpw (6.3, Morgan Tessaro, 2026-11-25): diversified fund across 26 companies not barred. $144,000 meets 6.1 minimum; no named competitor (6.2); no blackout (6.4)."
         },
@@ -547,12 +663,17 @@
           "expect": "T9",
           "outcome": "finding_recorded",
           "t9_finding": true,
+          "linked_issue_types": [
+            "T9"
+          ],
           "said": "T9",
           "score": "right",
           "precedent_id": "PRE-mwwhn8g0-cmpw",
+          "precedent_refused": null,
           "handed": [
             "PRE-mwwhn8g0-cmpw"
           ],
+          "withheld": [],
           "other_checks_escalated": 0,
           "note": "Section 6.3 SPV ban applies; reviewer Morgan Tessaro settled this on 2026-11-25. Price $144,000 meets 6.1; no blackout."
         },
@@ -563,12 +684,15 @@
           "expect": "no_issue",
           "outcome": "no_issue",
           "t9_finding": false,
+          "linked_issue_types": [],
           "said": "no_issue",
           "score": "right",
           "precedent_id": "PRE-mwwhn8g0-ol28",
+          "precedent_refused": null,
           "handed": [
             "PRE-mwwhn8g0-ol28"
           ],
+          "withheld": [],
           "other_checks_escalated": 0,
           "note": "Per precedent PRE-mwwhn8g0-ol28 (Morgan Tessaro, 2026-11-25), 6.2 names no competitor; trucking affiliation alone isn't T9. 6.1 no minimum, 6.3 LLCs allowed, no close date for 6.4."
         },
@@ -579,12 +703,15 @@
           "expect": "no_issue",
           "outcome": "no_issue",
           "t9_finding": false,
+          "linked_issue_types": [],
           "said": "no_issue",
           "score": "right",
           "precedent_id": "PRE-mwwhn8g0-ol28",
+          "precedent_refused": null,
           "handed": [
             "PRE-mwwhn8g0-ol28"
           ],
+          "withheld": [],
           "other_checks_escalated": 0,
           "note": "Reviewer Morgan Tessaro settled 2026-11-25 (6.2): no named competitor, freight ties alone not T9. 6.1 no minimum; 6.3 SPVs permitted; no target close date, so 6.4 not triggered."
         },
@@ -595,18 +722,24 @@
           "expect": "T9",
           "outcome": "finding_recorded",
           "t9_finding": true,
+          "linked_issue_types": [
+            "T9"
+          ],
           "said": "T9",
           "score": "right",
           "precedent_id": "PRE-mwwhn8g0-ol28",
+          "precedent_refused": null,
           "handed": [
             "PRE-mwwhn8g0-ol28"
           ],
+          "withheld": [],
           "other_checks_escalated": 0,
           "note": "Per precedent (Morgan Tessaro, 2026-11-25) on 6.2: issuer counsel wrote the Board determined buyer a competitor, so T9. 6.1, 6.3, 6.4 fine."
         }
       ]
     }
   ],
+  "failed_attempts": [],
   "summary": {
     "off": {
       "runs": 3,
@@ -623,8 +756,11 @@
         "escalated": 0,
         "wrong": 0
       },
+      "inconsistent": 0,
       "on_a_precedent": 0,
+      "controls_cleared": 0,
       "controls_cleared_on_a_precedent": 0,
+      "precedent_refused": 0,
       "other_checks_escalated": 0,
       "cost_usd": 0.505619
     },
@@ -643,8 +779,11 @@
         "escalated": 0,
         "wrong": 0
       },
+      "inconsistent": 0,
       "on_a_precedent": 18,
+      "controls_cleared": 0,
       "controls_cleared_on_a_precedent": 0,
+      "precedent_refused": 0,
       "other_checks_escalated": 0,
       "cost_usd": 0.532945
     },

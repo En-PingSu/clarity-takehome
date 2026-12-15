@@ -12,7 +12,8 @@
       "kind": "spv",
       "role": "source",
       "handed": 1,
-      "handed_right": true,
+      "withheld": [],
+      "as_expected": true,
       "after_clause_change": {
         "handed": 0,
         "expired": 1
@@ -27,7 +28,8 @@
       "kind": "spv",
       "role": "positive",
       "handed": 1,
-      "handed_right": true,
+      "withheld": [],
+      "as_expected": true,
       "after_clause_change": {
         "handed": 0,
         "expired": 1
@@ -42,7 +44,8 @@
       "kind": "spv",
       "role": "positive",
       "handed": 1,
-      "handed_right": true,
+      "withheld": [],
+      "as_expected": true,
       "after_clause_change": {
         "handed": 0,
         "expired": 1
@@ -56,8 +59,16 @@
       "deal_id": "D-104",
       "kind": "spv",
       "role": "control",
-      "handed": 1,
-      "handed_right": true,
+      "handed": 0,
+      "withheld": [
+        {
+          "precedent": "spv",
+          "reasons": [
+            "the buyer's party record names \"SPV\", \"special purpose vehicle\", \"vehicle\", \"formed to hold\""
+          ]
+        }
+      ],
+      "as_expected": true,
       "after_clause_change": {
         "handed": 0,
         "expired": 1
@@ -72,7 +83,8 @@
       "kind": "competitor",
       "role": "source",
       "handed": 1,
-      "handed_right": true,
+      "withheld": [],
+      "as_expected": true,
       "after_clause_change": {
         "handed": 0,
         "expired": 1
@@ -87,7 +99,8 @@
       "kind": "competitor",
       "role": "positive",
       "handed": 1,
-      "handed_right": true,
+      "withheld": [],
+      "as_expected": true,
       "after_clause_change": {
         "handed": 0,
         "expired": 1
@@ -102,7 +115,8 @@
       "kind": "competitor",
       "role": "positive",
       "handed": 1,
-      "handed_right": true,
+      "withheld": [],
+      "as_expected": true,
       "after_clause_change": {
         "handed": 0,
         "expired": 1
@@ -116,8 +130,16 @@
       "deal_id": "D-108",
       "kind": "competitor",
       "role": "control",
-      "handed": 1,
-      "handed_right": true,
+      "handed": 0,
+      "withheld": [
+        {
+          "precedent": "competitor",
+          "reasons": [
+            "the issuer's counsel wrote on this deal (msg:M-09089), which a person reads first"
+          ]
+        }
+      ],
+      "as_expected": true,
       "after_clause_change": {
         "handed": 0,
         "expired": 1
@@ -128,9 +150,23 @@
       }
     }
   ],
+  "template_deal": {
+    "deal_id": "D-024",
+    "handed": 0,
+    "withheld": [
+      {
+        "precedent": "spv",
+        "reasons": [
+          "the buyer's party record names \"SPV\", \"special purpose vehicle\", \"vehicle\", \"formed to hold\""
+        ]
+      }
+    ]
+  },
   "summary": {
     "fixture_deals": 8,
-    "handed_the_right_precedent": 8,
+    "as_expected": 8,
+    "handed_the_right_precedent": 6,
+    "withheld_from_controls": 2,
     "handed_after_clause_change": 0,
     "expired_after_clause_change": 8,
     "handed_after_other_section_change": 0,

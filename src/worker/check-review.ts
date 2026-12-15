@@ -22,6 +22,7 @@ import { esc } from "../scorer/html.js";
 import { issueLabel } from "../issue-labels.js";
 import { bundledWorld } from "../world/bundled.js";
 import { needsPersonChecks, planCheckLabel, type BLogEntry } from "../prototypes/proto-b/check-labels.js";
+import { policySha256 } from "../prototypes/proto-b/precedents.js";
 import { alert, pill, type ReviewerUi } from "./ui.js";
 import { runIdentities, runName, type RunIdentity } from "./run-labels.js";
 import { formatDealId, formatEvidenceSource, formatTimestamp } from "./queue-format.js";
@@ -166,9 +167,11 @@ function clause(policyDoc: string, section: string): string {
 }
 
 /**
- * `precedents` (reviewer precedents on, src/worker/precedents.ts) adds a choice to the form: record
- * the resolution as a precedent for one clause the check is read against. Only in the shared view,
- * and only for a check with clauses; without it the card is unchanged.
+ * `precedents` (reviewer precedents on and writable here, src/worker/precedents.ts) adds a choice to
+ * the form: record the resolution as a precedent for one clause the check is read against, with the
+ * condition under which it applies (a buyer type, words the buyer's record must not name), and the
+ * hash of the policy text this card shows, so a precedent is never recorded against text the reviewer
+ * did not see. Only in the shared view, and only for a check with clauses; without it the card is unchanged.
  */
 export function needsPersonCard(item: NeedsPersonItem, opts: { run?: RunIdentity; siblings?: RunIdentity[]; latest?: CheckReviewRow; findings?: { finding_id: string; issue_type: string; evidence_json: string }[]; message?: string; identity?: ReviewerUi; precedents?: boolean } = {}): string {
   const w = bundledWorld();
@@ -204,7 +207,10 @@ ${identity?.disabledNote ? `<p class="small muted">${esc(identity.disabledNote)}
 ${identity ? "" : `<label style="flex:1 1 200px"><span class="sr-only">Reviewer</span><input name="reviewer" placeholder="Reviewer (registered principal)" required style="width:100%"></label>
 `}<label><span class="sr-only">Resolution</span><select name="resolution">${CHECK_RESOLUTIONS.map((r) => `<option${latest?.resolution === r ? " selected" : ""}>${r}</option>`).join("")}</select></label>
 <label style="flex:2 1 240px"><span class="sr-only">Note</span><input name="note" placeholder="What you decided, and why (required to resolve)" style="width:100%"></label>
-${opts.precedents && !identity && item.kind !== "deal" && item.plan_sections.length ? `<label><span class="sr-only">Precedent</span><select name="precedent_section"><option value="">No precedent</option>${item.plan_sections.map((s) => `<option value="${esc(s)}">Resolve and record as a precedent for §${esc(s)}</option>`).join("")}</select></label>
+${opts.precedents && !identity && item.kind !== "deal" && item.plan_sections.length && deal ? `<label><span class="sr-only">Precedent</span><select name="precedent_section"><option value="">No precedent</option>${item.plan_sections.map((s) => `<option value="${esc(s)}">Resolve and record as a precedent for §${esc(s)}</option>`).join("")}</select></label>
+<label><span class="sr-only">Applies to buyers of type</span><select name="precedent_buyer_type"><option value="">for any buyer type</option>${[["individual", "an"], ["entity", "an"], ["fund", "a"]].map(([t, a]) => `<option value="${t}">only for ${a} ${t} buyer</option>`).join("")}</select></label>
+<label style="flex:1 1 220px"><span class="sr-only">Not when the buyer's record names</span><input name="precedent_not_named" placeholder="and not when the buyer's record names (comma-separated)" maxlength="400" style="width:100%"></label>
+<input type="hidden" name="policy_sha256" value="${esc(policySha256(w, deal.issuer_id) ?? "")}">
 ` : ""}<button class="btn teal"${identity && !identity.email ? " disabled" : ""}><span>Record resolution</span><i aria-hidden="true">→</i></button>
 </form></div></article>`;
 }
