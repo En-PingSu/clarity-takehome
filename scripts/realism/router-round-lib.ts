@@ -93,15 +93,15 @@ function writeLine(file: string, o: unknown) {
  * fails other than by the provider's pre-inference refusal, or whose usage cannot be priced, is written at
  * its worst case as unknown spend, so a resume does not reuse that headroom.
  */
-export async function paidCall(client: Pick<Anthropic, "messages">, params: Anthropic.MessageCreateParamsNonStreaming, entry: { step: string; [k: string]: unknown }, inputChars: number, cacheWrite: boolean): Promise<{ msg: Anthropic.Message; usd: number; ms: number }> {
-  const worst = guard(params.model, inputChars, params.max_tokens, cacheWrite);
+export async function paidCall(client: Pick<Anthropic, "messages">, params: Anthropic.MessageCreateParamsNonStreaming, entry: { step: string; [k: string]: unknown }, inputChars: number, cacheWrite: boolean, cap = routerCapUsd()): Promise<{ msg: Anthropic.Message; usd: number; ms: number; worst: number }> {
+  const worst = guard(params.model, inputChars, params.max_tokens, cacheWrite, cap);
   const ledger = roundLedger();
   const e = { ...entry, model: params.model };
   const t = performance.now();
   const msg = await sendRecordingUnknown(ledger, worst, e, () => client.messages.create(params) as Promise<Anthropic.Message>);
   const ms = performance.now() - t;
   const usd = priceRecordingUnknown(ledger, worst, e, () => record({ ...e, usage: msg.usage as ApiUsage, ms: Math.round(ms) }));
-  return { msg, usd, ms };
+  return { msg, usd, ms, worst };
 }
 
 /**
@@ -110,12 +110,13 @@ export async function paidCall(client: Pick<Anthropic, "messages">, params: Anth
  * so a billed call is never sent twice.
  */
 export function refusalRetrying(client: Anthropic): Anthropic {
-  const create = async (p: Anthropic.MessageCreateParamsNonStreaming): Promise<Anthropic.Message> => {
+  // An optional signal is passed to the SDK; once it is aborted, a refusal is not retried.
+  const create = async (p: Anthropic.MessageCreateParamsNonStreaming, o?: { signal?: AbortSignal }): Promise<Anthropic.Message> => {
     for (let attempt = 1; ; attempt++) {
       try {
-        return (await client.messages.create(p)) as Anthropic.Message;
+        return (await (o?.signal ? client.messages.create(p, { signal: o.signal }) : client.messages.create(p))) as Anthropic.Message;
       } catch (e) {
-        if (attempt >= 5 || !retryableRefusal(e)) throw e;
+        if (attempt >= 5 || !retryableRefusal(e) || o?.signal?.aborted) throw e;
         await new Promise((r) => setTimeout(r, 2000 * 2 ** (attempt - 1)));
       }
     }
@@ -199,12 +200,12 @@ export async function reserveSharedLocal(label: string, usd: number, file = loca
 
 /**
  * For one paid invocation: hold the round, reserve the round's remaining headroom in the shared ledger, and
- * settle at what this invocation added to the round ledger when it ends (also on an error).
+ * settle at what this invocation added to the round ledger when it ends (also on an error). `cap` is the
+ * round's cap: the router round's by default; a later round that reuses this guard passes its own.
  */
-export async function openRound(label: string): Promise<{ startSpend: number; finish(): Promise<number> }> {
+export async function openRound(label: string, cap = routerCapUsd()): Promise<{ startSpend: number; finish(): Promise<number> }> {
   const release = holdRound();
   const startSpend = roundSpend();
-  const cap = routerCapUsd();
   let shared: Awaited<ReturnType<typeof reserveSharedLocal>>;
   try { shared = await reserveSharedLocal(label, cap - startSpend); } catch (e) { release(); throw e; }
   return {

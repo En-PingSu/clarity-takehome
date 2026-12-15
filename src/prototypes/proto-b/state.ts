@@ -12,6 +12,7 @@
  *   draft_rejected     a draft refused because a field came from untrusted text
  *   needs_human        the deal needs a person: reasons and checks
  *   coverage           checks dispositioned / required, missing ones, turns used
+ *   draft_check        the advisory semantic draft check on one draft (only with the check on, draft-check.ts)
  *   ownership_route    the ownership route's plan step: the records read and the path detector's verdict
  *                      (logged only; the model never sees the verdict)
  *   ownership_check    the cross-check after the loop: the agent's view, the detector's, and any override
@@ -24,7 +25,7 @@ import type { DealPlan } from "./plan.js";
 export const B_KIND = "clarity.b.kind";
 export const B_JSON = "clarity.b.json";
 
-export type BEventKind = "plan" | "memory" | "finding_meta" | "finding_dropped" | "check_disposition" | "draft_rejected" | "needs_human" | "coverage" | "none_check" | "ownership_route" | "ownership_check";
+export type BEventKind = "plan" | "memory" | "finding_meta" | "finding_dropped" | "check_disposition" | "draft_rejected" | "needs_human" | "coverage" | "none_check" | "draft_check" | "ownership_route" | "ownership_check";
 
 export async function bEvent(span: EntityRecorder, kind: BEventKind, payload: unknown, level: "info" | "warn" = "info"): Promise<void> {
   await span.run.emit("log", span.run.recorder.ids.spanId(), span.span_id, span.entity, {

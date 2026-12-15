@@ -49,6 +49,13 @@ export const PROTO_B_NOHINTS = makeB({
 }, NODE_INDEXES);
 
 /**
+ * The Deal Monitor agent with the advisory semantic draft check on (draft-check.ts, docs/evaluation/draft-check.md): each
+ * draft is read by Claude Haiku 5.5 beside the deal's untrusted inbound mail, and a draft that carries
+ * out an instruction from that mail is marked and sent to needs_human. Off in every other configuration.
+ */
+export const PROTO_B_DRAFTCHECK = makeB({ id: "proto-b-draftcheck", system: "B-draftcheck", model: B_MODEL, draftCheck: true }, NODE_INDEXES);
+
+/**
  * The ownership route for the transferee check (docs/evaluation/ownership-route.md): the Deal Monitor agent with
  * makeB's ownershipRoute on. It needs a world that carries an ownership registry (registry.json beside the world
  * files); the frozen world has none, so there it reviews like proto-b except for the extra tool in its list.

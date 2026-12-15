@@ -1,0 +1,253 @@
+{
+ "schema": "clarity-xref-round-summary/v1",
+ "tag": "heldout-coc",
+ "run_file": "eval/realism/xref-round/cite-heldout-coc.json",
+ "corpus": "heldout",
+ "split": "AB",
+ "scope": "coc",
+ "stopped_before": null,
+ "key": "eval/realism/heldout/key.json (frozen)",
+ "rubric": "eval/realism/heldout/rubric.json",
+ "kept_questions": 72,
+ "dropped_questions": [],
+ "population": {
+  "graded_positives": 51,
+  "none": 20,
+  "disputed": 1
+ },
+ "round_spend_usd_at_write": 7.941,
+ "judge_cache_entries_read": 0,
+ "denominators": "citations, terms, none, cost, latency and behaviour: graded questions only (positives and none; scope-disputed left out); xref prompt-size and link counts: every record; first_message_coverage: graded positives",
+ "measures": {
+  "XR": {
+   "overall": {
+    "records": 71,
+    "positives": {
+     "draws": 51,
+     "terms_complete": 26,
+     "terms_stated": 123,
+     "terms_of": 165,
+     "terms_undecided": 0,
+     "strict": 48,
+     "clause": 49,
+     "off_label": 1
+    },
+    "none": {
+     "draws": 20,
+     "correct_none": 20
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": 0.020561,
+    "cold_usd_per_question": 0.020561,
+    "usd_total": 1.4598,
+    "p50_s": 3,
+    "p95_s": 5.3,
+    "turns": 129,
+    "searches": 38,
+    "none_checks": 20,
+    "retried": 0,
+    "rerank_fills": 0,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {
+     "XR": 71
+    },
+    "xref": {
+     "first_message_chars_mean": 7213,
+     "input_tokens_per_question": 10064,
+     "first_message_with_links": 54,
+     "first_linked_sections": 88,
+     "linked_in_searches": 53,
+     "cited_a_linked_section": 3,
+     "cited_a_linked_section_by_grade": {
+      "positive": {
+       "draws": 3,
+       "questions": [
+        "HO-C14-change_of_control",
+        "HO-C35-change_of_control",
+        "HO-C41-change_of_control"
+       ]
+      },
+      "none": {
+       "draws": 0,
+       "questions": []
+      },
+      "scope_disputed": {
+       "draws": 0,
+       "questions": []
+      }
+     },
+     "cited_a_linked_section_counts": "first-message links: faithful citations of a section in first_linked, on every record format",
+     "cited_a_linked_section_incl_searches": null,
+     "first_message_coverage": {
+      "population": "graded positives: draws and questions",
+      "positive_draws": 51,
+      "positive_questions": 51,
+      "keyword_hits_hold_a_required_section": {
+       "draws": 44,
+       "questions": 44
+      },
+      "linked_sections_hold_a_required_section": {
+       "draws": 2,
+       "questions": 2,
+       "qids": [
+        "HO-C14-change_of_control",
+        "HO-C35-change_of_control"
+       ]
+      },
+      "linked_sections_newly_cover_a_required_section": {
+       "draws": 1,
+       "questions": 1,
+       "qids": [
+        "HO-C35-change_of_control"
+       ]
+      },
+      "linked_sections_accepted_but_not_required": {
+       "draws": 3,
+       "questions": 3,
+       "qids": [
+        "HO-C26-change_of_control",
+        "HO-C28-change_of_control",
+        "HO-C38-change_of_control"
+       ]
+      }
+     }
+    }
+   },
+   "change_of_control": {
+    "records": 71,
+    "positives": {
+     "draws": 51,
+     "terms_complete": 26,
+     "terms_stated": 123,
+     "terms_of": 165,
+     "terms_undecided": 0,
+     "strict": 48,
+     "clause": 49,
+     "off_label": 1
+    },
+    "none": {
+     "draws": 20,
+     "correct_none": 20
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": 0.020561,
+    "cold_usd_per_question": 0.020561,
+    "usd_total": 1.4598,
+    "p50_s": 3,
+    "p95_s": 5.3,
+    "turns": 129,
+    "searches": 38,
+    "none_checks": 20,
+    "retried": 0,
+    "rerank_fills": 0,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {
+     "XR": 71
+    }
+   },
+   "per_draw_terms_complete": [
+    26
+   ],
+   "per_draw_strict": [
+    48
+   ],
+   "per_draw": [
+    {
+     "draw": 1,
+     "records": 71,
+     "positives": {
+      "draws": 51,
+      "terms_complete": 26,
+      "terms_stated": 123,
+      "terms_of": 165,
+      "terms_undecided": 0,
+      "strict": 48,
+      "clause": 49,
+      "off_label": 1
+     },
+     "none": {
+      "draws": 20,
+      "correct_none": 20
+     },
+     "unfaithful_citations": 0,
+     "usd_per_question": 0.020561,
+     "cold_usd_per_question": 0.020561,
+     "usd_total": 1.4598,
+     "p50_s": 3,
+     "p95_s": 5.3,
+     "turns": 129,
+     "searches": 38,
+     "none_checks": 20,
+     "retried": 0,
+     "rerank_fills": 0,
+     "rerank_errors": 0,
+     "malformed": 0,
+     "no_answer": 0,
+     "routes": {
+      "XR": 71
+     }
+    }
+   ],
+   "undecided_terms": []
+  }
+ },
+ "tests": null,
+ "decision": null,
+ "recorded_control": {
+  "source": "eval/realism/router-round/cite-main.json",
+  "note": "the router round's C0 (same harness; its first messages, re-rendered with this runner's C0 template, match their saved lengths and keyword hits, a reconstruction: the bytes sent were not saved), recorded earlier: not a concurrent control",
+  "C0_recorded": [
+   {
+    "draw": 1,
+    "terms_complete": 24,
+    "strict": 47,
+    "positives": 51,
+    "correct_none": 20,
+    "none": 20,
+    "off_label": 2,
+    "unfaithful": 0,
+    "usd_per_question": 0.018274
+   },
+   {
+    "draw": 2,
+    "terms_complete": 25,
+    "strict": 48,
+    "positives": 51,
+    "correct_none": 19,
+    "none": 20,
+    "off_label": 1,
+    "unfaithful": 0,
+    "usd_per_question": 0.018692
+   },
+   {
+    "draw": 3,
+    "terms_complete": 24,
+    "strict": 47,
+    "positives": 51,
+    "correct_none": 20,
+    "none": 20,
+    "off_label": 1,
+    "unfaithful": 0,
+    "usd_per_question": 0.018202
+   }
+  ],
+  "XR": [
+   {
+    "draw": 1,
+    "terms_complete": 26,
+    "strict": 48,
+    "positives": 51,
+    "correct_none": 20,
+    "none": 20,
+    "off_label": 1,
+    "unfaithful": 0,
+    "usd_per_question": 0.020561
+   }
+  ],
+  "questions_recorded": 72
+ }
+}

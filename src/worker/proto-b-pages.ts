@@ -24,17 +24,18 @@ import { esc } from "../scorer/html.js";
 import { issueLabel } from "../issue-labels.js";
 import { oneHop, type Via } from "../graph/link-table.js";
 import { bundledWorld } from "../world/bundled.js";
-import { draftCard, headline } from "./pages.js";
+import { draftCard, draftCheckRecordOf, type DraftCheckRecord, headline } from "./pages.js";
+import { reviewableBRun } from "../obs/review-loop.js";
 import { alert, emptyState, fmtS, latencyChart, latencySpark, layout, linkBtn, meter, pageHead, pill, PRODUCT, stat, stats, tone, tourBar, type ReviewerUi } from "./ui.js";
 import { agentName, runIdentities, runName, runTimestamp, shortRunName, SOURCE_SET_SQL } from "./run-labels.js";
 import { monthlyLiveSpendOrNull, spendMeter } from "./live.js";
 import { CLEF_DOC_URL, CLEF_REVIEW_THRESHOLD, clefForRun, clefInjectionSuspected, type ClefView } from "./clef.js";
-import { planCheckLabel, planCheckReason, plural } from "../prototypes/proto-b/check-labels.js";
+import { DRAFT_CHECK_SYSTEM_NAME, draftCheckReasonParts, planCheckLabel, planCheckReason, plural } from "../prototypes/proto-b/check-labels.js";
 import { localDate } from "../calendar/business-days.js";
 import { dealDeadline, deadlineCountdown, deadlinePhrase, type DealDeadline, formatDate, formatDealId, formatEvidenceSource, formatFindingLabel, formatStage, worldDateNote } from "./queue-format.js";
 
 export const LATENCY_BUDGET_MS = 60_000;
-const B_SYSTEMS = ["B", "B-mock"];
+const B_SYSTEMS = ["B", "B-mock", DRAFT_CHECK_SYSTEM_NAME];
 
 const OUTCOME_LABELS: Record<string, string> = {
   open: "Not reviewed",
@@ -321,7 +322,7 @@ ${messages ? `<div><span class="label">Inbound message labels</span><ul class="p
 export async function bDealPanes(db: Db, runId: string, entity: string, identity?: ReviewerUi, recordedLogs?: { entity: string; kind: string; data: Record<string, unknown> }[], clefView?: ClefView | null): Promise<string> {
   const w = bundledWorld();
   const deal = w.deal(entity);
-  const runRow = await db.prepare("SELECT as_of, mode, split FROM runs WHERE run_id = ?").bind(runId).first<Row>();
+  const runRow = await db.prepare("SELECT as_of, mode, split, system FROM runs WHERE run_id = ?").bind(runId).first<Row>();
   const dealId = entity.replace(/^deal:/, "");
   const runMode = runRow?.mode == null ? null : String(runRow.mode);
   const runSplit = runRow?.split == null ? null : String(runRow.split);
@@ -335,6 +336,10 @@ export async function bDealPanes(db: Db, runId: string, entity: string, identity
   const disp = logs.filter((l) => l.kind === "check_disposition").map((l) => l.data);
   const plan = logs.find((l) => l.kind === "plan")?.data as { checks?: { id: string; status: string; issue_types: string[] }[] } | undefined;
   const human = logs.find((l) => l.kind === "needs_human")?.data as { reasons?: string[] } | undefined;
+  // The advisory draft check's outcome per draft, on a run of the variant with the check: its event, else a flag in the deal's needs_human reasons, else missing.
+  const checked = runRow?.system === DRAFT_CHECK_SYSTEM_NAME;
+  const draftChecks = new Map(logs.filter((l) => l.kind === "draft_check" && typeof l.data.draft_id === "string").map((l) => [String(l.data.draft_id), l.data as DraftCheckRecord]));
+  const flaggedReasons = new Map((human?.reasons ?? []).map(draftCheckReasonParts).filter((x): x is { draft_id: string; text: string } => x !== null).map((x) => [x.draft_id, x.text]));
   const issuer = deal ? w.issuer(deal.issuer_id) : undefined;
   const deadline = dealDeadline(deal, memory);
   const sortedFindings = [...findings].sort((a, b) => severityRank(a.severity) - severityRank(b.severity) || String(a.ts).localeCompare(String(b.ts)));
@@ -381,7 +386,7 @@ ${deal ? `<p class="small"><a href="/b/deal-map?run=${esc(runId)}&entity=${esc(e
 ${human?.reasons?.length ? alert("warn", `<b>Needs a human</b><br>${human.reasons.map(planCheckReason).map(esc).join("<br>")}`) : ""}
 <div class="stack"><h3 class="pane-title">Findings</h3>${findingCards || `<p class="small muted">No findings.</p>`}</div>
 ${clefPanel}
-<div><h3 class="pane-title">Action</h3>${drafts.map((d) => draftCard(d, "", identity)).join("") || (crit ? `<p class="small muted">Escalated, no email drafted.</p>` : `<p class="small muted">No drafts await a decision.</p>`)}</div>
+<div><h3 class="pane-title">Action</h3>${drafts.map((d) => draftCard(d, "", identity, checked ? draftCheckRecordOf(d.draft_id, draftChecks, flaggedReasons) : undefined)).join("") || (crit ? `<p class="small muted">Escalated, no email drafted.</p>` : `<p class="small muted">No drafts await a decision.</p>`)}</div>
 <details class="panel agent-checks"><summary><b>How the agent checked this deal</b><span class="small muted"> Plan checks, deal memory and alert preview</span></summary><div class="pad stack">
 <section><div class="panel-head"><h3>Plan checks</h3><span class="small muted">${disp.length} of ${(plan?.checks ?? []).length} dispositioned</span></div>${checks ? `<ul class="plain">${checks}</ul>` : `<p class="small muted" style="margin:0">No plan recorded.</p>`}</section>
 <section><div class="panel-head"><h3>Deal memory</h3></div>${memoryView}</section>
@@ -455,10 +460,9 @@ export async function queueItems(db: Db, runId: string, runAsOf: string, email?:
   });
 }
 
-/** The queue only exposes replay-safe visible-test and live B runs. */
+/** The queue only exposes the reviewable runs (REVIEWABLE_B_RUN_SQL): replay-safe visible-test and live runs of the agent, and of its variant with the draft check. */
 export async function queueRunExists(db: Db, runId: string): Promise<boolean> {
-  const row = await db.prepare("SELECT system, split FROM runs WHERE run_id = ?").bind(runId).first<{ system: string; split: string | null }>();
-  return row?.system === "B" && row.split !== "holdout";
+  return reviewableBRun(await db.prepare("SELECT system, split FROM runs WHERE run_id = ?").bind(runId).first<{ system: string; split: string | null }>());
 }
 
 /** Neutral wording for a shared demo: a newer live run may belong to another visitor. */
@@ -470,9 +474,9 @@ export const newerLiveRunNotice = (when: string, href: string) => alert("info", 
  */
 export async function bQueuePage(db: Db, opts: { run?: string | null; defaultRunId?: string | null; entity?: string | null; tour?: string | null } & QueueFilters = {}, identity?: ReviewerUi): Promise<string | null> {
   // Queue entries are real B runs only: scripted mock checks remain trace-only.
-  const queueRuns = (await bRuns(db, 100)).filter((candidate) => candidate.system === "B" && candidate.split !== "holdout");
+  const queueRuns = (await bRuns(db, 100)).filter(reviewableBRun);
   const requested = opts.run ? await latestBRun(db, opts.run) : null;
-  const run = opts.run ? (requested?.system === "B" && requested.split !== "holdout" ? requested : null) : queueRuns[0] ?? null;
+  const run = opts.run ? (reviewableBRun(requested) ? requested : null) : queueRuns[0] ?? null;
   if (!run && !opts.run) return layout("Approval queue", `${pageHead({ label: agentName("B"), title: "Approval queue" })}${emptyState(`No runs of the agent loaded. Run the agent, then <code>npm run db:load</code>.`)}`, { nav: "queue" });
   if (!run) return layout("Not found", `${pageHead({ label: "404", title: "No such run" })}<p class="muted">Choose a recorded visible-test or live run from the <a href="/b/queue">approval queue</a>.</p>`, { nav: "queue" });
   const runId = String(run.run_id);
