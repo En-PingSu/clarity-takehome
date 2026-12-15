@@ -311,7 +311,7 @@ if (flags.cite) {
           const probs = verify(q.issuer_id, a);
           if (probs.length && !retried && !flags["no-retry"]) {
             retried = true;
-            firstPass = a;
+            firstPass ??= a;
             results2.push({ type: "tool_result", tool_use_id: b.id, content: `answer rejected by the verifier: ${probs.join("; ")}. Fix the section or quote (one more attempt), or drop the citation.`, is_error: true });
             continue;
           }

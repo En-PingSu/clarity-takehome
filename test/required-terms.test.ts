@@ -190,6 +190,21 @@ describe("the clause test's runner, end to end with a scripted fake API", () => 
     expect(out.citation[0]).toMatchObject({ retried: false, outcome: "found_and_cited", first_pass_outcome: "cited_wrong_clause", required_terms: { retried: true } });
   }, 90_000);
 
+  it("with the option on: the first_pass fields keep the answer the check sent back when the verifier then rejects the retry", () => {
+    const dir = setup();
+    const first = [term(["holder"]), term(["scope"]), term(["notice"])];
+    const all = [...first, term(["periods"], { kind: "period", period: "30 days", starts: "the notice" })];
+    // a1: faithful but wrong clause, no period (the check sends it back). a2: a quote not in the text (the verifier rejects it). a3: right.
+    const { out, bodies } = run(dir, "test-required-terms-first-pass-verifier", [
+      answer("a1", { found: true, summary: "s", citations: [{ doc_id: "policy:REAL-T01", section: "1.2", quote: notices.slice(0, 60) }], terms: first }),
+      answer("a2", { found: true, summary: "s", citations: [{ doc_id: "policy:REAL-T01", section: "1.1", quote: "No holder may ever sell any shares to anyone at all" }], terms: all }),
+      answer("a3", { found: true, summary: "s", citations: [{ doc_id: "policy:REAL-T01", section: "1.1", quote }], terms: all }),
+    ], ["--required-terms"]);
+    expect(bodies).toHaveLength(3);
+    expect(bodies[2].messages.at(-1).content[0]).toMatchObject({ is_error: true, content: expect.stringMatching(/^answer rejected by the verifier/) });
+    expect(out.citation[0]).toMatchObject({ retried: true, outcome: "found_and_cited", first_pass_outcome: "cited_wrong_clause", first_pass_unfaithful: [], first_pass_false_citations: 0, required_terms: { retried: true, first_missing: ["periods"] } });
+  }, 90_000);
+
   it("with the option on: records the labels exactly as the check read them (a not_stated list sent as a JSON string)", () => {
     const dir = setup();
     const { out, bodies } = run(dir, "test-required-terms-labels", [
