@@ -285,3 +285,54 @@ describe("the reflection builder shares the billing rules (scripts/memo/build-re
     expect(b.spend.usd).toBeGreaterThan(0);
   });
 });
+
+describe("model calls: a request cancelled through its signal (the advisory draft check's deadline)", () => {
+  const answer = (p: Anthropic.MessageCreateParamsNonStreaming) => ({ id: "msg", type: "message", role: "assistant", model: p.model, content: [{ type: "text", text: "ok", citations: null }], stop_reason: "end_turn", stop_sequence: null,
+    usage: { input_tokens: 10, output_tokens: 10, cache_creation_input_tokens: 0, cache_read_input_tokens: 0, server_tool_use: null, service_tier: null } }) as unknown as Anthropic.Message;
+  const calls = (mem: MemorySink) => mem.events.filter((e) => e.event === "model_call");
+  it("is recorded when the signal is aborted, with its bound as unknown spend, even if the client ignores the signal; a later reply is dropped", async () => {
+    const mem = new MemorySink();
+    const s = await span(1, [mem]);
+    let reply!: () => void;
+    let seen: AbortSignal | undefined;
+    const client: MessagesClient = { messages: { create: (p, o) => { seen = o?.signal; return new Promise((res) => { reply = () => res(answer(p)); }); } } };
+    const abort = new AbortController();
+    const pending = callModel(client, params("Review deal D-002.", 2000), s, { signal: abort.signal });
+    await new Promise((r) => setImmediate(r));
+    abort.abort();
+    await expect(pending).rejects.toBeInstanceOf(Anthropic.APIUserAbortError);
+    expect(seen).toBe(abort.signal);
+    expect(calls(mem)).toHaveLength(1);
+    expect(calls(mem)[0].attributes["error.type"]).toBe("APIUserAbortError");
+    expect(s.run.stats.cost_unknown_usd).toBeGreaterThan(0);
+    reply();
+    await new Promise((r) => setImmediate(r));
+    expect(calls(mem)).toHaveLength(1);
+    expect(s.run.stats.cost_usd).toBe(0);
+  });
+  it("a reply that arrived first is recorded at its cost, however long the record takes", async () => {
+    const mem = new MemorySink();
+    const abort = new AbortController();
+    // The sink aborts the signal while it writes the call's record.
+    const slow: Sink = { write: async (e) => { if (e.event === "model_call") abort.abort(); mem.write(e); }, flush: async () => {} };
+    const s = await span(1, [slow]);
+    const msg = await callModel({ messages: { create: async (p) => answer(p) } }, params(), s, { signal: abort.signal });
+    expect(msg.content[0].type).toBe("text");
+    expect(calls(mem)[0].attributes["error.type"] ?? null).toBeNull();
+    expect(s.run.stats.cost_unknown_usd).toBe(0);
+  });
+  it("a refusal is not retried once the signal is aborted during the wait, and is recorded as not billed", async () => {
+    const mem = new MemorySink();
+    const s = await span(1, [mem]);
+    let sent = 0;
+    const client: MessagesClient = { messages: { create: async () => { sent++; throw new Anthropic.APIError(429, providerBody("rate_limit_error"), "rate limited", new Headers({ "retry-after": "5" })); } } };
+    const abort = new AbortController();
+    const pending = callModel(client, params(), s, { signal: abort.signal, sleep: () => new Promise<void>(() => {}) });
+    await new Promise((r) => setImmediate(r));
+    abort.abort();
+    await expect(pending).rejects.toMatchObject({ status: 429 });
+    expect(sent).toBe(1);
+    expect(calls(mem)).toHaveLength(1);
+    expect(s.run.stats.cost_unknown_usd).toBe(0);
+  });
+});
