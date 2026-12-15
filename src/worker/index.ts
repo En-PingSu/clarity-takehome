@@ -15,7 +15,7 @@ import { dealMapPage } from "./deal-map.js";
 import { overrideDecision, reviewCardAfterOverride, reviewPage } from "./review.js";
 import { needsPersonCardAfter, needsPersonSectionAfter, resolveCheck } from "./check-review.js";
 import { DEMO_B_RUN_ID, defaultLiveDeps, demoPrelude, demoWriteAllowed, isDemo, liveConfig, livePage, liveRun, type DemoEnv, type LiveDeps, type WaitUntil } from "./live.js";
-import { approvalsPage, draftCard, draftCheckOutcomes, headline, homePage, howToReadPage, layout, monitorPage, replayIndex, replayPage, runsPage, scorecardIndex, tracePage } from "./pages.js";
+import { approvalsPage, draftCard, draftCheckOutcomes, type DraftCheckRecord, headline, homePage, howToReadPage, layout, monitorPage, replayIndex, replayPage, runsPage, scorecardIndex, tracePage } from "./pages.js";
 import { ACCOUNT_SLOT, BUILD_SLOT, buildLabel, HTMX_PATH, linkBtn, pageHead, type ReviewerUi } from "./ui.js";
 import { esc } from "../scorer/html.js";
 import { HTMX_JS } from "./htmx.js";
@@ -128,6 +128,10 @@ const signInLink = (env: Env, returnPath: string) => `${env.SIGNIN_URL}?return=$
 const liveSignInRefused = (configured: boolean) => html(layout("Live run refused", `${pageHead({ label: "Live run", title: configured ? "Sign in to start a live run" : "Live run refused" })}
 <div style="max-width:720px"><p class="bad">${configured ? "Live runs need a signed-in email as well as the demo passcode." : "Sign-in not configured yet."}</p>
 <div class="row">${configured ? linkBtn(signInHref("/live"), "Sign in with your email", "primary") : ""}${linkBtn("/live", "Back to live run")}</div></div>`, { nav: "live" }), configured ? 401 : 503);
+/** The advisory draft check's outcome for a decided draft's card; a failed lookup shows no note rather than turning a recorded decision into an error. */
+const draftCheckOf = async (db: Db, row: Record<string, string> | null) =>
+  row ? (await draftCheckOutcomes(db, [row]).catch(() => new Map<string, DraftCheckRecord>())).get(String(row.draft_id)) : undefined;
+
 const validOrigin = (req: Request) => {
   const origin = req.headers.get("origin");
   return !origin || origin === new URL(req.url).origin;
@@ -281,11 +285,11 @@ async function route(req: Request, env: Env, deps: LiveDeps, ctx?: WaitUntil): P
       try {
         const r = await decideDraft(db, m[1], reviewer, d, new Date(), signedIn ? { ownerEmail: reviewer } : {});
         const row = await db.prepare("SELECT * FROM drafts WHERE draft_id = ?").bind(m[1]).first<Record<string, string>>();
-        return html(draftCard({ ...row!, status: r.status }, `${d.decision} recorded (${r.approval_id}${r.outbox_id ? `, mock outbox ${r.outbox_id}` : ""})`, ui(signedIn), (await draftCheckOutcomes(db, [row!])).get(m[1])));
+        return html(draftCard({ ...row!, status: r.status }, `${d.decision} recorded (${r.approval_id}${r.outbox_id ? `, mock outbox ${r.outbox_id}` : ""})`, ui(signedIn), await draftCheckOf(db, row)));
       } catch (e) {
         // HTMX swaps only 2xx responses by default, so return the error inside a 200 card.
         const row = await draftForOwner<Record<string, string>>(db, m[1], signedIn?.email);
-        return html(row ? draftCard(row, `Not recorded: ${(e as Error).message}`, ui(signedIn), (await draftCheckOutcomes(db, [row])).get(m[1])) : `<p class="bad">${(e as Error).message}</p>`);
+        return html(row ? draftCard(row, `Not recorded: ${(e as Error).message}`, ui(signedIn), await draftCheckOf(db, row)) : `<p class="bad">${(e as Error).message}</p>`);
       }
     }
     if (req.method === "GET" && path === "/review") return html(await reviewPage(db, ui(signedIn)));
