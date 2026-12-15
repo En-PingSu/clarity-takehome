@@ -112,6 +112,7 @@
     "recorded": 0,
     "revoked": 0,
     "backed_answers": 0,
+    "shown_answers": 0,
     "overridden": 0,
     "overridden_share": null,
     "time_to_override_ms": {

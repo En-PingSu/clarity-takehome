@@ -14,7 +14,7 @@ import { bDealPanes, bMonitorPage, bQueuePage, queueRunExists } from "./proto-b-
 import { dealMapPage } from "./deal-map.js";
 import { overrideDecision, reviewCardAfterOverride, reviewPage } from "./review.js";
 import { needsPersonCardAfter, needsPersonSectionAfter, resolveCheck } from "./check-review.js";
-import { WRITES_LOCAL_ONLY, overridePrecedentAnswer, precedentWriter, precedentsOn, precedentsSection, precedentsView, recordPrecedent, revokePrecedent } from "./precedents.js";
+import { WRITES_LOCAL_ONLY, backingPrecedents, overridePrecedentAnswer, precedentWriter, precedentsOn, precedentsSection, precedentsView, resolveWithPrecedent, revokePrecedent } from "./precedents.js";
 import { DEMO_B_RUN_ID, defaultLiveDeps, demoPrelude, demoWriteAllowed, isDemo, liveConfig, livePage, liveRun, type DemoEnv, type LiveDeps, type WaitUntil } from "./live.js";
 import { approvalsPage, draftCard, headline, homePage, howToReadPage, layout, monitorPage, replayIndex, replayPage, runsPage, scorecardIndex, tracePage } from "./pages.js";
 import { ACCOUNT_SLOT, BUILD_SLOT, buildLabel, HTMX_PATH, linkBtn, pageHead, type ReviewerUi } from "./ui.js";
@@ -304,17 +304,26 @@ async function route(req: Request, env: Env, deps: LiveDeps, ctx?: WaitUntil): P
       const reviewer = signedIn?.email ?? String(form.get("reviewer") ?? "");
       let message: string;
       try {
-        const id = await resolveCheck(db, item, reviewer, String(form.get("resolution") ?? ""), String(form.get("note") ?? ""), new Date(), owner);
-        message = `${String(form.get("resolution"))} recorded (${id})`;
-        // With precedents on, the resolution may also become a precedent for the clause chosen, with
-        // its condition and the policy hash the card showed; the resolution stands either way.
+        const resolution = String(form.get("resolution") ?? "");
+        const note = String(form.get("note") ?? "");
+        // With precedents on, where they are written, a resolved check may also become a precedent for
+        // the clause chosen, with its condition and the policy hash the card showed: one write, so a
+        // refusal (a stale hash, say) records neither. Where they are not written, a precedent sent
+        // anyway is refused and the resolution stands, unless it would change one that backs an
+        // active precedent: that is refused too, so a read-only view cannot withhold a precedent.
         const section = precedentsShown ? String(form.get("precedent_section") ?? "").trim() : "";
-        if (section) {
-          try {
-            if (!precedents) throw new Error(WRITES_LOCAL_ONLY);
-            const appliesWhen = { buyer_entity_type: String(form.get("precedent_buyer_type") ?? ""), buyer_names_none_of: String(form.get("precedent_not_named") ?? "").split(",") };
-            message += `; precedent ${await recordPrecedent(db, id, section, { reviewer, applies_when: appliesWhen, shown_sha256: String(form.get("policy_sha256") ?? "") })} recorded for §${section}`;
-          } catch (e) { message += `; no precedent recorded: ${(e as Error).message}`; }
+        if (precedentsShown && !precedents && !signedIn) {
+          const backed = await backingPrecedents(db, item);
+          if (backed.length) throw new Error(`this check's resolution backs precedent ${backed.join(", ")}, and ${WRITES_LOCAL_ONLY}: change it there, after revoking the precedent`);
+        }
+        if (section && precedents && resolution === "resolved") {
+          const appliesWhen = { buyer_entity_type: String(form.get("precedent_buyer_type") ?? ""), buyer_names_none_of: String(form.get("precedent_not_named") ?? "").split(",") };
+          const r = await resolveWithPrecedent(db, item, section, { reviewer, note, applies_when: appliesWhen, shown_sha256: String(form.get("policy_sha256") ?? "") });
+          message = `resolved recorded (${r.review_id}); precedent ${r.precedent_id} recorded for §${section}`;
+        } else {
+          const id = await resolveCheck(db, item, reviewer, resolution, note, new Date(), owner);
+          message = `${resolution} recorded (${id})`;
+          if (section) message += `; no precedent recorded: ${precedents ? "only a resolved check becomes a precedent; a dismissal settles nothing" : WRITES_LOCAL_ONLY}`;
         }
       } catch (e) {
         // HTMX swaps only 2xx responses by default, so a refusal comes back with 200: the card with

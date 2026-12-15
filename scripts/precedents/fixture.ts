@@ -24,9 +24,8 @@ import { D1Sink, Recorder, sequentialIds } from "../../src/obs/recorder.js";
 import { NODE_INDEXES } from "../../src/prototypes/proto-b/agent.js";
 import { makeB } from "../../src/prototypes/proto-b/core.js";
 import { MockModelClient } from "../../src/prototypes/proto-b/mock-client.js";
-import { resolveCheck } from "../../src/worker/check-review.js";
 import { policySha256 } from "../../src/prototypes/proto-b/precedents.js";
-import { recordPrecedent } from "../../src/worker/precedents.js";
+import { resolveWithPrecedent } from "../../src/worker/precedents.js";
 import type { Deal, Document, IssuerPolicy, Message, Party, DealEvent } from "../../src/world/types.js";
 import { World, mergeWorld, type WorldFragment } from "../../src/world/world.js";
 
@@ -156,7 +155,7 @@ export function amendedWorld(w: World, opts: { section?: string } = {}): World {
  * stand-in for an earlier agent run escalates the source deals' checks (the mock client sends every
  * policy check to needs_human; the run is labeled system "B", so the queue lists it, and model
  * "mock-scripted", at $0), then the reviewer resolves each one with the ruling and records it as
- * a precedent for its clause (resolveCheck, recordPrecedent). Returns the precedent ids by kind.
+ * a precedent for its clause, in one write (resolveWithPrecedent). Returns the precedent ids by kind.
  */
 export async function seedPrecedents(db: Db, world: World): Promise<Record<Kind, string> & { source_run_id: string }> {
   const sources = FIXTURE_DEALS.filter((d) => d.role === "source");
@@ -168,8 +167,7 @@ export async function seedPrecedents(db: Db, world: World): Promise<Record<Kind,
   const out = { source_run_id: run.run_id } as Record<Kind, string> & { source_run_id: string };
   for (const d of sources) {
     const r = RULINGS[d.kind];
-    const review = await resolveCheck(db, { run_id: run.run_id, entity: `deal:${d.deal_id}`, check_id: CHECK }, REVIEWER, "resolved", r.ruling, SETTLED_AT);
-    out[d.kind] = await recordPrecedent(db, review, r.section, { reviewer: REVIEWER, applies_when: r.applies_when, shown_sha256: policySha256(world, d.issuer_id)!, world, now: SETTLED_AT });
+    out[d.kind] = (await resolveWithPrecedent(db, { run_id: run.run_id, entity: `deal:${d.deal_id}`, check_id: CHECK }, r.section, { reviewer: REVIEWER, note: r.ruling, applies_when: r.applies_when, shown_sha256: policySha256(world, d.issuer_id)!, world, now: SETTLED_AT })).precedent_id;
   }
   return out;
 }

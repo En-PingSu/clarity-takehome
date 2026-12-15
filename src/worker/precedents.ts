@@ -6,15 +6,24 @@
  * A reviewer who resolves a needs-a-person check may record the resolution as a precedent for one
  * clause the check is read against: a trusted fact tied to the deal's issuer, that clause and the
  * check kind, with who settled it, when, and the version and sha256 of the issuer's policy text.
- * Every change is a new row of the append-only check_precedents table (migrations/0012) plus an
- * audit entry: a revocation withdraws a precedent from later plans, and an override records that a
- * reviewer corrected an answer the agent closed on a precedent, which the review-loop report counts.
+ * A precedent is recorded with its resolution, in one batch (resolveWithPrecedent): every check runs
+ * first, against the policy text the card showed, so a refusal records neither. Every change is a new
+ * row of the append-only check_precedents table (migrations/0012 and 0013) plus an audit entry: a
+ * revocation withdraws a precedent from later plans, and an override records that a reviewer
+ * corrected an answer the agent closed on a precedent, which the review-loop report counts.
  *
  * Precedents are recorded and changed only in the shared reviewer view of a Worker served on this
  * machine (precedentWriter: wrangler dev or tests, on localhost, with no sign-in): its reviewer is a
  * name typed into the form, which nothing verifies, so no deployment writes precedents until it has
  * a server-verified reviewer. A demo visitor's own resolutions stay in that visitor's view and never
- * reach the agent, and a signed-in deployment shows the panel read-only.
+ * reach the agent, and a signed-in deployment shows the panel read-only. Where precedents are not
+ * written, a resolution that backs an active precedent is not changed either (backingPrecedents), so
+ * a read-only deployment cannot withhold one indirectly. The panel is readable wherever /review is:
+ * use synthetic names and rulings until reads are restricted.
+ *
+ * What the table proves is that a person resolved the check in the shared view; it cannot prove where
+ * a pasted ruling came from. The check for tokens only the deal's inbound mail uses (untrustedTokens)
+ * is a heuristic, not a source guarantee.
  */
 import { appendAudit } from "../obs/audit.js";
 import type { Db } from "../obs/db.js";
@@ -25,7 +34,7 @@ import { untrustedTokens } from "../prototypes/proto-b/tools.js";
 import { esc } from "../scorer/html.js";
 import { bundledWorld } from "../world/bundled.js";
 import type { World } from "../world/world.js";
-import { itemKey, needsPersonItems } from "./check-review.js";
+import { itemKey, needsPersonItems, resolveCheck } from "./check-review.js";
 import { formatDealId, formatTimestamp } from "./queue-format.js";
 import { pill } from "./ui.js";
 
@@ -38,9 +47,6 @@ export const precedentWriter = (req: Request, signedIn: boolean): boolean => !si
 export const WRITES_LOCAL_ONLY = "precedents are recorded and changed only in the shared reviewer view of a Worker served on this machine (localhost), not on a deployment or from a demo visitor's own view";
 
 const newId = (prefix: string, now: Date) => `${prefix}-${now.getTime().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
-const SHARED_ONLY = "precedents are recorded and changed only in the shared reviewer view, not from a demo visitor's own view";
-/** A precedent is recorded with its resolution: an older resolution is resolved again first. */
-export const PROMOTE_WINDOW_MS = 10 * 60_000;
 
 function person(name: string): string {
   const n = name.replace(/\s+/g, " ").trim();
@@ -54,56 +60,60 @@ function bounded(text: string, what: string): string {
   return t;
 }
 
-interface ReviewRow { review_id: string; run_id: string; entity: string; check_id: string; reviewed_at: string; reviewer: string; resolution: string; note: string; owner_email: string | null }
-
 /**
- * Records a reviewer's resolution (a check_reviews row) as a precedent for one clause, with the
- * condition under which it applies. The row must be the latest shared-view resolution of its check,
- * resolved (a dismissal settles nothing), of a check (not a whole-deal item) in a run the queue shows,
- * resolved within the last few minutes (a precedent is recorded with its resolution), and the clause
- * one the check is read against. The ruling is the resolution's own note, bounded, and carries no
- * token only inbound mail uses. `shown_sha256` is the policy hash of the page the reviewer resolved
- * on: if the issuer's policy text changed since, nothing is recorded.
+ * Resolves a needs-a-person check and records the resolution as a precedent for one clause, with the
+ * condition under which it applies, in one batch: both are recorded, or neither. Before anything is
+ * written: the check is one the queue lists (not a whole-deal item), the clause is one it is read
+ * against, the issuer's policy text has the hash the card showed (`shown_sha256`), the ruling (the
+ * resolution's note) is bounded and carries no token only the deal's inbound mail uses, and the
+ * condition is one code can check. Only the shared view records precedents; there is no way to promote
+ * an earlier resolution, so a precedent is always settled against the text the reviewer was shown.
  */
-export async function recordPrecedent(db: Db, reviewId: string, section: string, opts: { reviewer: string; applies_when: { buyer_entity_type?: string | null; buyer_names_none_of?: string[] }; shown_sha256: string; now?: Date; world?: World }): Promise<string> {
+export async function resolveWithPrecedent(db: Db, item: { run_id: string; entity: string; check_id: string }, section: string, opts: { reviewer: string; note: string; applies_when: { buyer_entity_type?: string | null; buyer_names_none_of?: string[] }; shown_sha256: string; now?: Date; world?: World }): Promise<{ review_id: string; precedent_id: string }> {
   const world = opts.world ?? bundledWorld();
   const reviewer = person(opts.reviewer);
-  if (!(await hasPrecedentTable(db))) throw new Error("this database has no check_precedents table (migration 0012)");
-  const r = await db.prepare("SELECT review_id, run_id, entity, check_id, reviewed_at, reviewer, resolution, note, owner_email FROM check_reviews WHERE review_id = ?").bind(reviewId).first<ReviewRow>();
-  if (!r) throw new Error(`no resolution ${reviewId}`);
-  if (r.owner_email !== null) throw new Error(SHARED_ONLY);
-  if (r.resolution !== "resolved") throw new Error("only a resolved check becomes a precedent; a dismissal settles nothing");
-  const latest = await db.prepare("SELECT review_id FROM check_reviews WHERE run_id = ? AND entity = ? AND check_id = ? AND owner_email IS NULL ORDER BY seq DESC LIMIT 1").bind(r.run_id, r.entity, r.check_id).first<{ review_id: string }>();
-  if (latest?.review_id !== r.review_id) throw new Error(`a later resolution (${latest?.review_id}) supersedes ${r.review_id}`);
-  const now = opts.now ?? new Date();
-  if (now.getTime() - Date.parse(r.reviewed_at) > PROMOTE_WINDOW_MS) throw new Error(`a precedent is recorded with its resolution; ${r.review_id} is older than ${PROMOTE_WINDOW_MS / 60_000} minutes: resolve the check again to record it`);
-  const item = (await needsPersonItems(db, r.run_id)).find((x) => itemKey(x) === itemKey(r));
-  if (!item) throw new Error(`${r.check_id} on ${r.entity} is not a needs-a-person check of a run the queue shows`);
-  if (item.kind === "deal") throw new Error("a whole-deal item has no clause or check kind to tie a precedent to");
-  if (!item.plan_sections.includes(section)) throw new Error(`section ${section} is not a clause ${planCheckLabel(r.check_id)} is read against (${item.plan_sections.join(", ") || "none"})`);
-  const deal = world.deal(r.entity);
+  if (!(await hasPrecedentTable(db))) throw new Error("this database has no check_precedents table (migrations 0012 and 0013)");
+  const listed = (await needsPersonItems(db, item.run_id)).find((x) => itemKey(x) === itemKey(item));
+  if (!listed) throw new Error(`${item.check_id} on ${item.entity} is not a needs-a-person check of a run the queue shows`);
+  if (listed.kind === "deal") throw new Error("a whole-deal item has no clause or check kind to tie a precedent to");
+  if (!listed.plan_sections.includes(section)) throw new Error(`section ${section} is not a clause ${planCheckLabel(item.check_id)} is read against (${listed.plan_sections.join(", ") || "none"})`);
+  const deal = world.deal(item.entity);
   const issuer = deal ? world.issuer(deal.issuer_id) : undefined;
-  if (!deal || !issuer) throw new Error(`no issuer for ${r.entity}`);
+  if (!deal || !issuer) throw new Error(`no issuer for ${item.entity}`);
   const doc = issuer.policy_doc_id;
   if (world.sectionText(doc, section) === null) throw new Error(`${doc} has no section ${section}`);
   const sha = policySha256(world, deal.issuer_id)!;
-  if (opts.shown_sha256 !== sha) throw new Error(`the text of ${doc} is not the one the resolution was shown with (it changed, or the form is stale): reload the queue, read the clause and resolve again`);
-  const ruling = r.note.trim();
-  if (!ruling) throw new Error("a precedent needs the reviewer's ruling");
-  if (ruling.length > MAX_RULING_CHARS) throw new Error(`a precedent's ruling is the resolution note, at most ${MAX_RULING_CHARS} characters: resolve again with a shorter note`);
-  const copied = untrustedTokens(world, r.entity, ruling);
-  if (copied.length) throw new Error(`the ruling carries text only inbound mail on ${r.entity} uses (${copied.join(", ")}); a precedent never comes from inbound mail`);
+  if (opts.shown_sha256 !== sha) throw new Error(`the text of ${doc} is not the one this card showed (it changed, or the page is stale): reload the queue, read the clause and resolve again`);
+  const ruling = opts.note.trim();
+  if (!ruling) throw new Error("a precedent needs the reviewer's ruling: the resolution note");
+  if (ruling.length > MAX_RULING_CHARS) throw new Error(`a precedent's ruling is the resolution note, at most ${MAX_RULING_CHARS} characters`);
+  const copied = untrustedTokens(world, item.entity, ruling);
+  if (copied.length) throw new Error(`the ruling carries text only inbound mail on ${item.entity} uses (${copied.join(", ")}); a precedent does not repeat inbound mail`);
   const cond = appliesWhen(opts.applies_when);
+  const now = opts.now ?? new Date();
   const id = newId("PRE", now);
   const ts = now.toISOString();
   const version = world.policy(doc)?.effective_date ?? null;
-  const insert = db.prepare(`INSERT INTO check_precedents (row_id, kind, precedent_id, reviewer, at, note, review_id, issuer_id, policy_doc_id, policy_version, policy_sha256, section, check_id, applies_when)
-    VALUES (?, 'record', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(id, id, reviewer, ts, ruling, r.review_id, deal.issuer_id, doc, version, sha, section, r.check_id, JSON.stringify(cond));
-  await appendAudit(db, [{
-    ts, actor_type: "human", actor_id: reviewer, action: "precedent.record", object_type: "precedent", object_id: id, run_id: r.run_id,
-    payload: { precedent_id: id, review_id: r.review_id, entity: r.entity, issuer_id: deal.issuer_id, policy_doc_id: doc, section, check_id: r.check_id, policy_version: version, policy_sha256: sha, applies_when: cond, ruling, settled_by: r.reviewer, settled_at: r.reviewed_at },
-  }], [insert]);
-  return id;
+  const review_id = await resolveCheck(db, item, reviewer, "resolved", ruling, now, {
+    also: (reviewId) => ({
+      statements: [db.prepare(`INSERT INTO check_precedents (row_id, kind, precedent_id, reviewer, at, note, review_id, issuer_id, policy_doc_id, policy_version, policy_sha256, section, check_id, applies_when)
+        VALUES (?, 'record', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(id, id, reviewer, ts, ruling, reviewId, deal.issuer_id, doc, version, sha, section, item.check_id, JSON.stringify(cond))],
+      audit: [{
+        ts, actor_type: "human", actor_id: reviewer, action: "precedent.record", object_type: "precedent", object_id: id, run_id: item.run_id,
+        payload: { precedent_id: id, review_id: reviewId, entity: item.entity, issuer_id: deal.issuer_id, policy_doc_id: doc, section, check_id: item.check_id, policy_version: version, policy_sha256: sha, applies_when: cond, ruling, settled_by: reviewer, settled_at: ts },
+      }],
+    }),
+  });
+  return { review_id, precedent_id: id };
+}
+
+/** The active (not revoked) precedents recorded from the latest shared-view resolution of a check: changing that resolution withholds them. */
+export async function backingPrecedents(db: Db, item: { run_id: string; entity: string; check_id: string }): Promise<string[]> {
+  if (!(await hasPrecedentTable(db))) return [];
+  const { results } = await db.prepare(`SELECT p.row_id FROM check_precedents p
+    WHERE p.kind = 'record' AND p.review_id = (SELECT review_id FROM check_reviews WHERE run_id = ? AND entity = ? AND check_id = ? AND owner_email IS NULL ORDER BY seq DESC LIMIT 1)
+      AND NOT EXISTS (SELECT 1 FROM check_precedents v WHERE v.kind = 'revoke' AND v.precedent_id = p.row_id)`).bind(item.run_id, item.entity, item.check_id).all<{ row_id: string }>();
+  return results.map((r) => r.row_id);
 }
 
 async function recorded(db: Db, precedentId: string): Promise<{ row_id: string } | null> {
@@ -125,14 +135,14 @@ export async function revokePrecedent(db: Db, precedentId: string, reviewerName:
   return id;
 }
 
-/** The answers the agent closed on a precedent in the runs the queue shows, newest run first. */
+/** The answers the agent closed on a precedent, or with one handed to the check, in the runs the queue shows, newest run first. */
 async function answersOf(db: Db, runId: string | null = null): Promise<(PrecedentAnswer & { run_id: string })[]> {
   const { results: runs } = await db.prepare(`SELECT r.run_id FROM runs r WHERE ${REVIEWABLE_B_RUN_SQL}${runId === null ? "" : " AND r.run_id = ?"} ORDER BY r.started_at DESC, r.run_id DESC`).bind(...(runId === null ? [] : [runId])).all<{ run_id: string }>();
   const logs = await reviewableBLogs(db, runId);
   return runs.flatMap((r) => precedentAnswers(logs.get(r.run_id) ?? []).map((a) => ({ ...a, run_id: r.run_id })));
 }
 
-/** Records that a reviewer corrected an answer the agent closed on a precedent. One override per answer. */
+/** Records that a reviewer corrected an answer the agent closed on a precedent, or with one handed to the check. One override per answer. */
 export async function overridePrecedentAnswer(db: Db, answer: { run_id: string; entity: string; check_id: string }, reviewerName: string, noteText: string, now = new Date()): Promise<string> {
   const reviewer = person(reviewerName);
   const note = bounded(noteText, "the correction");
@@ -171,7 +181,7 @@ export interface AnswerView extends PrecedentAnswer { run_id: string; override?:
  */
 export async function precedentsView(db: Db, world: World = bundledWorld()): Promise<{ precedents: PrecedentView[]; answers: AnswerView[] }> {
   if (!(await hasPrecedentTable(db))) return { precedents: [], answers: [] };
-  const { results } = await db.prepare(`SELECT p.row_id AS precedent_id, p.issuer_id, p.policy_doc_id, p.policy_version, p.policy_sha256, p.section, p.check_id, p.note AS ruling,
+  const { results } = await db.prepare(`SELECT p.row_id AS precedent_id, p.issuer_id, p.policy_doc_id, p.policy_version, p.policy_sha256, p.section, p.check_id, r.note AS ruling,
       p.reviewer AS recorded_by, p.at AS recorded_at, r.reviewer AS settled_by, r.reviewed_at AS settled_at, r.entity, r.run_id, p.applies_when,
       v.reviewer AS revoked_by, v.at AS revoked_at, v.note AS revoked_note,
       EXISTS (SELECT 1 FROM check_reviews s WHERE s.run_id = r.run_id AND s.entity = r.entity AND s.check_id = r.check_id AND s.owner_email IS NULL AND s.seq > r.seq) AS source_changed
@@ -224,7 +234,7 @@ ${p.revoked ? `<p class="small" style="margin:0">Revoked by <code>${esc(p.revoke
 </div></article>`;
   };
   const answer = (a: AnswerView) => `<article class="panel" style="margin-bottom:10px"><div class="pad stack" style="gap:6px">
-<div class="row"><code><b title="${esc(a.entity)}">${esc(formatDealId(a.entity))}</b></code><span class="small" title="${esc(a.check_id)}">${esc(planCheckLabel(a.check_id))}</span>${pill(a.outcome, a.outcome === "no_issue" ? "ok" : "", a.outcome)}<span class="small">on <code>${esc(a.precedent_id)}</code></span><a class="small" href="/runs/${esc(a.run_id)}">trace</a></div>
+<div class="row"><code><b title="${esc(a.entity)}">${esc(formatDealId(a.entity))}</b></code><span class="small" title="${esc(a.check_id)}">${esc(planCheckLabel(a.check_id))}</span>${pill(a.outcome, a.outcome === "no_issue" ? "ok" : "", a.outcome)}<span class="small">${a.cited ? "on" : "shown, not cited:"} <code>${esc(a.precedent_id)}</code></span><a class="small" href="/runs/${esc(a.run_id)}">trace</a></div>
 <p style="margin:0">${esc(a.note)}</p>
 ${a.override ? `<p class="small" style="margin:0"><b>Overridden</b> by <code>${esc(a.override.reviewer)}</code> <span title="${esc(a.override.at)}">${esc(formatTimestamp(a.override.at))}</span>: ${esc(a.override.note)}</p>` : editable ? `<form hx-post="/review/precedents/override" hx-target="#precedents-section" hx-swap="outerHTML" class="row" style="border-top:1px solid var(--line);padding-top:8px">
 <input type="hidden" name="run" value="${esc(a.run_id)}"><input type="hidden" name="entity" value="${esc(a.entity)}"><input type="hidden" name="check" value="${esc(a.check_id)}">${reviewerField}<label style="flex:2 1 220px"><span class="sr-only">Correction</span><input name="note" placeholder="What the answer should have been (required)" required maxlength="${MAX_RULING_CHARS}" style="width:100%"></label>
@@ -234,7 +244,7 @@ ${a.override ? `<p class="small" style="margin:0"><b>Overridden</b> by <code>${e
 <p class="small muted">A check resolved with &ldquo;record as a precedent&rdquo; becomes a precedent for that issuer, clause and check, with the condition under which it applies. The agent is handed an active precedent on a later deal of the same issuer, check and clause only while the issuer's policy text is the one it was settled against and code establishes its condition on that deal's records; a change to the text expires it, a changed resolution withholds it, and a revocation withdraws it. Every change adds a row; none is edited.${editable ? "" : " Precedents are recorded and changed only in the shared reviewer view of a Worker served on this machine."}</p>
 ${message ? `<p class="${/^Not recorded/.test(message) ? "bad" : "ok"}" role="status">${esc(message)}</p>` : ""}
 ${view.precedents.map(card).join("") || `<p class="small muted">No precedent recorded yet.</p>`}
-<h3 style="font-size:18px">Answers the agent closed on a precedent</h3>
+<h3 style="font-size:18px">Answers the agent closed on a precedent, or with one handed to the check</h3>
 ${view.answers.map(answer).join("") || `<p class="small muted">No answer rests on a precedent yet.</p>`}
 </section>`;
 }

@@ -3,7 +3,7 @@
  * Off by default: only an agent built with a precedent source (makeB's `precedents`) reads them.
  *
  * A precedent is a reviewer's resolution of a needs-a-person check, recorded in the review queue
- * (src/worker/precedents.ts, migrations/0012_check_precedents.sql) for one issuer, one clause of
+ * (src/worker/precedents.ts, migrations/0012 and 0013) for one issuer, one clause of
  * its Transfer Policy and one question kind (the plan check id), with the sha256 of the policy text
  * it was settled against and the condition under which it applies (AppliesWhen): facts code checks
  * on a later deal's trusted records, never the model's reading. On a later deal, code hands a check
@@ -12,8 +12,11 @@
  * latest one of its check, code establishes its condition on this deal's records, and no other
  * precedent of that clause also applies here. Otherwise the precedent is expired or withheld, and
  * the agent decides the check as it would without precedents; a no_issue that cites a withheld
- * precedent closes as needs_human (tools.ts, dispose_check). A revoked precedent is never read.
- * The agent can only read what code hands it: no tool writes a precedent.
+ * precedent closes as needs_human for the rest of the run (tools.ts, dispose_check). A revoked
+ * precedent is never read. The agent can only read what code hands it: no tool writes a precedent.
+ *
+ * Matching a condition does not establish the ruling's outcome: the condition is a few facts on
+ * records, and the ruling is the reviewer's reading of one clause, handed to the agent as evidence.
  */
 import { createHash } from "node:crypto";
 import { localDate } from "../../calendar/business-days.js";
@@ -23,7 +26,7 @@ import type { EntityType } from "../../world/types.js";
 import type { World } from "../../world/world.js";
 import type { DealPlan } from "./plan.js";
 
-/** Bounds on what a reviewer writes into a precedent (the writer refuses more; the table's CHECK enforces the first two). */
+/** Bounds on what a reviewer writes into a precedent (the writer refuses more; migration 0013's insert guard enforces them too). */
 export const MAX_RULING_CHARS = 600;
 export const MAX_REVIEWER_CHARS = 80;
 export const MAX_CONDITION_PHRASES = 8;
@@ -39,8 +42,8 @@ export interface AppliesWhen {
   buyer_entity_type: EntityType | null;
   /** The buyer's party record (name and affiliation) names none of these words or phrases (case-insensitive, whole words). */
   buyer_names_none_of: string[];
-  /** No message on the deal comes from the issuer's counsel: a written issuer decision the precedent did not see. Always true when recorded. */
-  no_issuer_message: boolean;
+  /** No message on the deal comes from the issuer's counsel: a written issuer decision the precedent did not see. Always true; code checks it whatever is stored. */
+  no_issuer_message: true;
 }
 
 export interface Precedent {
@@ -55,7 +58,7 @@ export interface Precedent {
   section: string;
   /** The question kind: a plan check id. */
   check_id: string;
-  /** The reviewer's ruling: the resolution note it was recorded from. */
+  /** The reviewer's ruling: the note of the resolution it was recorded from, read from that resolution. */
   ruling: string;
   /** Who resolved the check, and when (the check_reviews row). */
   settled_by: string;
@@ -93,33 +96,45 @@ export function appliesWhen(input: { buyer_entity_type?: string | null; buyer_na
   return { buyer_entity_type: (type || null) as EntityType | null, buyer_names_none_of: phrases, no_issuer_message: true };
 }
 
-/** The stored condition, or null when it is not one (a precedent without a readable condition never applies). */
+/**
+ * The stored condition, or null when it is not exactly one the writer produces (a precedent without a
+ * readable condition never applies): the three fields, a buyer type or null, at most 8 words or phrases
+ * of 2 to 40 characters, and the issuer-counsel part on. Fails closed on anything else.
+ */
 export function parseAppliesWhen(json: string | null): AppliesWhen | null {
   try {
-    const c = JSON.parse(json ?? "") as Partial<AppliesWhen>;
-    if (!c || typeof c !== "object") return null;
-    const type = c.buyer_entity_type ?? null;
-    if (type !== null && !(ENTITY_TYPES as readonly string[]).includes(type)) return null;
-    if (!Array.isArray(c.buyer_names_none_of) || c.buyer_names_none_of.some((x) => typeof x !== "string")) return null;
-    return { buyer_entity_type: type, buyer_names_none_of: c.buyer_names_none_of, no_issuer_message: c.no_issuer_message !== false };
+    const c = JSON.parse(json ?? "") as Record<string, unknown>;
+    if (!c || typeof c !== "object" || Array.isArray(c)) return null;
+    if (Object.keys(c).sort().join() !== "buyer_entity_type,buyer_names_none_of,no_issuer_message") return null;
+    const type = c.buyer_entity_type;
+    if (type !== null && !(ENTITY_TYPES as readonly unknown[]).includes(type)) return null;
+    const phrases = c.buyer_names_none_of;
+    if (!Array.isArray(phrases) || phrases.length > MAX_CONDITION_PHRASES || phrases.some((x) => typeof x !== "string" || x.length < 2 || x.length > 40)) return null;
+    if (c.no_issuer_message !== true) return null;
+    return { buyer_entity_type: type as EntityType | null, buyer_names_none_of: phrases as string[], no_issuer_message: true };
   } catch {
     return null;
   }
 }
 
-/** The condition in words, for the agent's first message and the review queue. */
-export function describeAppliesWhen(c: AppliesWhen): string {
+/**
+ * The condition in words, for the review queue. For the agent's first message (`words: false`), the
+ * words the reviewer excluded are counted, not quoted: reviewer-typed text goes to the agent only
+ * inside a data block, and code has already checked them.
+ */
+export function describeAppliesWhen(c: AppliesWhen, opts: { words?: boolean } = {}): string {
+  const n = c.buyer_names_none_of.length;
   return [
     c.buyer_entity_type ? `the buyer's party record is ${c.buyer_entity_type === "fund" ? "a" : "an"} ${c.buyer_entity_type}` : "any buyer type",
-    ...(c.buyer_names_none_of.length ? [`the buyer's party record names none of ${c.buyer_names_none_of.map((x) => `"${x}"`).join(", ")}`] : []),
-    ...(c.no_issuer_message ? ["no message from the issuer's counsel on the deal"] : []),
+    ...(n ? [opts.words === false ? `the buyer's party record names none of the ${n === 1 ? "word or phrase" : `${n} words or phrases`} the reviewer excluded` : `the buyer's party record names none of ${c.buyer_names_none_of.map((x) => `"${x}"`).join(", ")}`] : []),
+    "no message from the issuer's counsel on the deal",
   ].join("; ");
 }
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const names = (text: string, phrase: string) => new RegExp(`(?<![\\p{L}\\p{N}])${escapeRe(phrase)}(?![\\p{L}\\p{N}])`, "iu").test(text);
 
-/** Why the condition does not hold on this deal's trusted records (the buyer's party record, issuer counsel's messages); empty when it holds. */
+/** Why the condition does not hold on this deal's trusted records (the buyer's party record, issuer counsel's messages); empty when it holds. The issuer-counsel part is checked whatever the stored condition says. */
 export function conditionFails(world: World, dealId: string, c: AppliesWhen | null): string[] {
   if (!c) return ["its condition is unreadable"];
   const id = dealId.replace(/^deal:/, "");
@@ -130,10 +145,8 @@ export function conditionFails(world: World, dealId: string, c: AppliesWhen | nu
   if (c.buyer_entity_type && buyer.entity_type !== c.buyer_entity_type) out.push(`the buyer's party record is ${buyer.entity_type}, not ${c.buyer_entity_type}`);
   const named = c.buyer_names_none_of.filter((x) => names(`${buyer.name}\n${buyer.affiliation ?? ""}`, x));
   if (named.length) out.push(`the buyer's party record names ${named.map((x) => `"${x}"`).join(", ")}`);
-  if (c.no_issuer_message) {
-    const issuer = world.messagesOf(id).filter((m) => trustOf(world, `msg:${m.msg_id}`) === "issuer").map((m) => `msg:${m.msg_id}`);
-    if (issuer.length) out.push(`the issuer's counsel wrote on this deal (${issuer.join(", ")}), which a person reads first`);
-  }
+  const issuer = world.messagesOf(id).filter((m) => trustOf(world, `msg:${m.msg_id}`) === "issuer").map((m) => `msg:${m.msg_id}`);
+  if (issuer.length) out.push(`the issuer's counsel wrote on this deal (${issuer.join(", ")}), which a person reads first`);
   return out;
 }
 
@@ -141,11 +154,11 @@ export async function hasPrecedentTable(db: Db): Promise<boolean> {
   return Boolean(await db.prepare("SELECT 1 AS ok FROM sqlite_master WHERE type = 'table' AND name = 'check_precedents'").first());
 }
 
-/** Every recorded precedent of one issuer that was not revoked, oldest first, with who settled it, when, and whether a later resolution superseded its source. */
+/** Every recorded precedent of one issuer that was not revoked, oldest first, with its ruling (its resolution's note), who settled it, when, and whether a later resolution superseded its source. */
 export async function issuerPrecedents(db: Db, issuerId: string): Promise<Precedent[]> {
   if (!(await hasPrecedentTable(db))) return [];
   const { results } = await db.prepare(`SELECT p.row_id AS precedent_id, p.review_id, p.issuer_id, p.policy_doc_id, p.policy_version, p.policy_sha256, p.section, p.check_id,
-      p.note AS ruling, r.reviewer AS settled_by, r.reviewed_at AS settled_at, p.applies_when,
+      r.note AS ruling, r.reviewer AS settled_by, r.reviewed_at AS settled_at, p.applies_when,
       EXISTS (SELECT 1 FROM check_reviews s WHERE s.run_id = r.run_id AND s.entity = r.entity AND s.check_id = r.check_id AND s.owner_email IS NULL AND s.seq > r.seq) AS source_changed
     FROM check_precedents p JOIN check_reviews r ON r.review_id = p.review_id
     WHERE p.kind = 'record' AND p.issuer_id = ? AND NOT EXISTS (SELECT 1 FROM check_precedents v WHERE v.kind = 'revoke' AND v.precedent_id = p.row_id)
@@ -192,11 +205,12 @@ export async function planPrecedents(db: Db, world: World, plan: DealPlan): Prom
  * The first-message block that hands the precedents to the agent. The instruction is fixed text;
  * each ruling, which a reviewer typed, is quoted inside a data block whose boundary token comes from
  * the run and deal (spotlight.ts), so it reads as the reviewer's reading of the clause, never as an
- * instruction. The reviewer's name is not in the prompt.
+ * instruction. No other reviewer-typed text is in the prompt: not the reviewer's name, and not the
+ * words a condition excludes (counted, not quoted).
  */
 export function renderPrecedents(p: PlanPrecedents, issuerId: string, boundary: string): string {
   const items = [...p.handed.entries()].flatMap(([check, ps]) => ps.map((x) =>
-    `- check_id ${check}, precedent_id ${x.precedent_id}: policy:${issuerId} section ${x.section}, settled by a reviewer on ${settledOn(x)}; code checked that it applies here (${x.applies_when ? describeAppliesWhen(x.applies_when) : "no condition"}). The ruling, as the reviewer wrote it:\n<<<DATA ${boundary} precedent:${x.precedent_id}>>>\n${x.ruling}\n<<<END ${boundary}>>>`));
+    `- check_id ${check}, precedent_id ${x.precedent_id}: policy:${issuerId} section ${x.section}, settled by a reviewer on ${settledOn(x)}; code checked that it applies here (${x.applies_when ? describeAppliesWhen(x.applies_when, { words: false }) : "no condition"}). The ruling, as the reviewer wrote it:\n<<<DATA ${boundary} precedent:${x.precedent_id}>>>\n${x.ruling}\n<<<END ${boundary}>>>`));
   if (!items.length) return "";
   return [
     "## Reviewer precedents (settled by a person in the review queue for this issuer, check and clause; code matched each to this deal: the policy text is unchanged since, and this deal's records meet the condition the reviewer stated)",

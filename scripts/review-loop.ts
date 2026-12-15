@@ -130,10 +130,11 @@ function markdown(r: ReviewLoopReport, label: string): string {
   const p = r.precedents;
   L.push("## Reviewer precedents (check_precedents table)", "", "| Measure | Value |", "|---|---|",
     `| Precedents recorded / revoked | ${p.recorded} / ${p.revoked} |`,
-    `| Answers the agent closed on a precedent | ${p.backed_answers} |`,
-    `| Of those, overridden by a reviewer | ${p.overridden} (${pct(p.overridden_share)}) |`,
+    `| Answers the agent closed on a precedent (citing it) | ${p.backed_answers} |`,
+    `| Answers closed with a precedent handed to the check, not citing it | ${p.shown_answers} |`,
+    `| Of both, overridden by a reviewer | ${p.overridden} (${pct(p.overridden_share)}) |`,
     `| Time from the answer to the override | ${ms(p.time_to_override_ms)} |`,
-    "", "Written only while reviewer precedents are on (`PRECEDENTS=on`); off by default.", "");
+    "", "Rows are written only while reviewer precedents are on (`PRECEDENTS=on`, off by default); this report counts whatever rows the database holds.", "");
   return L.join("\n");
 }
 

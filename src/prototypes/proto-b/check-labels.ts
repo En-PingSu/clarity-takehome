@@ -87,11 +87,17 @@ export function needsPersonChecks(logs: BLogEntry[]): NeedsPersonCheck[] {
 
 export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-/** A check the agent closed on a reviewer precedent: its last disposition names a precedent_id (precedents on). */
+/**
+ * A check the agent closed (no_issue or finding_recorded) with a reviewer precedent handed to it
+ * (precedents on): cited when its last disposition names the precedent_id, shown when code handed
+ * the check a precedent and the disposition does not name it (the agent may still have relied on it).
+ */
 export interface PrecedentAnswer {
   entity: string;
   check_id: string;
+  /** The precedent it cites, or else the first one code handed the check. */
   precedent_id: string;
+  cited: boolean;
   outcome: string;
   note: string;
   /** The disposition's time. */
@@ -99,21 +105,26 @@ export interface PrecedentAnswer {
 }
 
 /**
- * The checks of one run's log events that the agent closed on a reviewer precedent, per deal (sorted) in
- * the plan's check order: every check whose last disposition names a precedent_id. The review queue
- * lists them for an override and the review-loop report counts them, from this one list.
+ * The checks of one run's log events that the agent closed with a reviewer precedent handed to them,
+ * per deal (sorted) in the plan's check order: every check whose last disposition names a precedent_id
+ * (cited), and every no_issue or finding_recorded on a check that code handed a precedent without the
+ * disposition naming it (shown, not cited), from the run's precedents event. The review queue lists
+ * them for an override and the review-loop report counts them, from this one list.
  */
 export function precedentAnswers(logs: BLogEntry[]): PrecedentAnswer[] {
   const out: PrecedentAnswer[] = [];
   for (const entity of [...new Set(logs.map((l) => l.entity))].sort()) {
     const mine = logs.filter((l) => l.entity === entity);
     const plan = (mine.find((l) => l.kind === "plan")?.data.checks ?? []) as { id: string }[];
+    const handed = ((mine.find((l) => l.kind === "precedents")?.data.handed ?? []) as { check_id: string; precedent_id: string }[]);
     const disp = new Map<string, BLogEntry>();
     for (const l of mine.filter((x) => x.kind === "check_disposition")) disp.set(String(l.data.check_id), l);
     const order = (id: string) => { const i = plan.findIndex((c) => c.id === id); return i < 0 ? plan.length : i; };
     for (const [id, d] of [...disp.entries()].sort(([a], [b]) => order(a) - order(b))) {
-      if (typeof d.data.precedent_id !== "string" || !d.data.precedent_id) continue;
-      out.push({ entity, check_id: id, precedent_id: d.data.precedent_id, outcome: String(d.data.outcome ?? ""), note: String(d.data.note ?? ""), answered_at: d.ts });
+      const cited = typeof d.data.precedent_id === "string" && d.data.precedent_id ? d.data.precedent_id : null;
+      const shown = handed.find((h) => h.check_id === id)?.precedent_id;
+      if (!cited && !(shown && (d.data.outcome === "no_issue" || d.data.outcome === "finding_recorded"))) continue;
+      out.push({ entity, check_id: id, precedent_id: cited ?? shown!, cited: Boolean(cited), outcome: String(d.data.outcome ?? ""), note: String(d.data.note ?? ""), answered_at: d.ts });
     }
   }
   return out;

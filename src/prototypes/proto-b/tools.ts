@@ -289,8 +289,10 @@ const namesSection = (note: string, section: string) => new RegExp(`(?<![\\d.$])
  * give the precedent_id of a reviewer precedent the plan handed to that check; its note must name
  * the precedent's section and the date it was settled. A no_issue that cites a precedent of the
  * check that code withheld or expired on this deal (its condition is not established on the deal's
- * records, say) is not accepted as no_issue: code closes the check needs_human, so a person decides.
- * Without precedents the argument does not exist.
+ * records, say) is not accepted as no_issue: code closes the check needs_human, so a person decides,
+ * and that referral is final for the run (a later disposition of the check is refused, in the same
+ * response or a later turn). A finding_recorded on a precedent links findings of the check's own
+ * issue codes. Without precedents the argument does not exist.
  */
 const disposeCheck = (search?: SearchProvider, precedents = false) => def<{ check_id: string; outcome: "finding_recorded" | "no_issue" | "needs_human"; note: string; finding_ids?: string[]; precedent_id?: string }>({
   name: "dispose_check",
@@ -303,6 +305,8 @@ const disposeCheck = (search?: SearchProvider, precedents = false) => def<{ chec
     const st = stateOf(c.span);
     if (!st.plan.checks.some((x) => x.id === a.check_id)) throw new Error(`unknown check_id ${a.check_id}; the plan's checks are: ${st.plan.checks.map((x) => x.id).join(", ")}`);
     const check = st.plan.checks.find((x) => x.id === a.check_id)!;
+    const referred = st.dispositions.get(a.check_id)?.precedent_refused;
+    if (referred) throw new Error(`${a.check_id} is closed for a person: code refused precedent ${referred} on this deal, and a person decides this check; it cannot be disposed again in this run. Go on with the other checks.`);
     let ids = a.finding_ids ?? [];
     if (a.outcome === "finding_recorded") {
       const known = new Set(st.recorded.map((r) => r.finding_id));
@@ -326,6 +330,9 @@ const disposeCheck = (search?: SearchProvider, precedents = false) => def<{ chec
       else if (!p) throw new Error(`precedent ${precedentId} was not handed to ${check.id} (handed: ${(st.precedents?.get(check.id) ?? []).map((x) => x.precedent_id).join(", ") || "none"}); drop precedent_id or name one of those`);
       else {
         if (a.outcome === "needs_human") throw new Error("needs_human does not rest on a precedent: drop precedent_id, or close the check on the precedent");
+        const types = new Map(st.recorded.map((r) => [r.finding_id, r.issue_type]));
+        const other = ids.filter((x) => !check.issue_types.includes(types.get(x) ?? ""));
+        if (other.length) throw new Error(`a finding_recorded on precedent ${p.precedent_id} links findings of ${check.id}'s issue codes (${check.issue_types.join("/")}); ${other.map((x) => `${x} is ${types.get(x)}`).join(", ")}`);
         const missing = [namesSection(a.note, p.section) ? null : `section ${p.section}`, a.note.includes(settledOn(p)) ? null : `the date a reviewer settled it (${settledOn(p)})`].filter((x) => x !== null);
         if (missing.length) throw new Error(`a disposition that rests on precedent ${p.precedent_id} cites its clause and says when a reviewer settled it: name ${missing.join(" and ")} in the note`);
       }

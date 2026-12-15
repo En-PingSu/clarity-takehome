@@ -203,7 +203,9 @@ type Outcome = "right" | "escalated" | "wrong";
  * One target's issuer_restrictions answer in one run, from its last disposition (the prereg's
  * rule): needs_human or none is escalated; no_issue says no_issue when the deal has no T9 finding;
  * finding_recorded says T9 when a finding it links is a T9. Anything else (a no_issue beside a T9
- * finding, a finding_recorded that links no T9) is inconsistent, and so wrong.
+ * finding, a finding_recorded that links no T9) is inconsistent, and so wrong. precedent_refused names
+ * a precedent code refused on any disposition of the check, not only the last: a refusal attempted
+ * and then undone is still counted (the final outcome says whether it held).
  */
 export function scoreBundle(dir: string) {
   const run = readRun(dir);
@@ -214,7 +216,9 @@ export function scoreBundle(dir: string) {
   const handed = b("precedents");
   const answers = TARGETS.map((d) => {
     const entity = `deal:${d.deal_id}`;
-    const last = disps.filter((x) => x.entity === entity && x.data.check_id === CHECK).at(-1)?.data;
+    const mine = disps.filter((x) => x.entity === entity && x.data.check_id === CHECK);
+    const last = mine.at(-1)?.data;
+    const refused = mine.map((x) => x.data.precedent_refused).find((x): x is string => typeof x === "string" && x.length > 0) ?? null;
     const own = findings.filter((f) => f.entity === entity);
     const t9 = own.some((f) => f.issue_type === "T9");
     const linked = ((last?.finding_ids as string[] | undefined) ?? []).map((id) => own.find((f) => f.finding_id === id)?.issue_type ?? "unknown");
@@ -227,7 +231,7 @@ export function scoreBundle(dir: string) {
     const h = handed.find((x) => x.entity === entity)?.data as { handed?: { precedent_id: string }[]; withheld?: { precedent_id: string }[] } | undefined;
     return {
       deal_id: d.deal_id, kind: d.kind, role: d.role, expect: d.expect, outcome, t9_finding: t9, linked_issue_types: linked, said, score,
-      precedent_id: (last?.precedent_id as string | undefined) ?? null, precedent_refused: (last?.precedent_refused as string | undefined) ?? null,
+      precedent_id: (last?.precedent_id as string | undefined) ?? null, precedent_refused: refused,
       handed: h?.handed?.map((x) => x.precedent_id) ?? [], withheld: h?.withheld?.map((x) => x.precedent_id) ?? [], other_checks_escalated: other, note: String(last?.note ?? ""),
     };
   });
@@ -235,16 +239,38 @@ export function scoreBundle(dir: string) {
   return { run_id: run.run_id, arm: (run.prototype === ARMS.on ? "on" : "off") as Arm, draw: run.repeat, status: run.status, cost_usd: totals?.cost_usd ?? 0, cost_unknown_usd: totals?.cost_unknown_usd ?? 0, model_calls: totals?.model_calls ?? 0, answers };
 }
 
+/** The targets whose deal review ended ok in a bundle (its entity.end events). */
+function completedTargets(dir: string): Set<string> {
+  const done = new Set<string>();
+  for (const l of readFileSync(join(dir, "events.jsonl"), "utf8").split("\n").filter(Boolean)) {
+    const e = JSON.parse(l) as { event?: string; entity?: string; attributes?: Record<string, unknown> };
+    if (e.event === "entity.end" && e.attributes?.["clarity.status"] === "ok" && e.entity) done.add(e.entity);
+  }
+  return done;
+}
+
 /**
  * The bundles to score: exactly one successful run per expected arm and draw (throws otherwise),
- * and the failed attempts, which are listed and not scored.
+ * and the failed attempts, which are listed and not scored. Every bundle must be one of this
+ * experiment's (an arm's exact prototype, its split, a run id no other bundle has), and a scored run
+ * must have reviewed all six targets to the end: a missing target is not an escalation.
  */
 export function selectRuns(dirs: string[], expected: { arm: Arm; draw: number }[]): { dirs: string[]; failed: { run_id: string; arm: Arm; draw: number; status: string }[] } {
   const runs = dirs.map((dir) => ({ dir, run: readRun(dir) })).map((x) => ({ ...x, arm: (x.run.prototype === ARMS.on ? "on" : "off") as Arm }));
+  const seen = new Set<string>();
+  for (const { run } of runs) {
+    if (run.prototype !== ARMS.on && run.prototype !== ARMS.off) throw new Error(`${run.run_id}: prototype ${run.prototype} is neither arm's (${ARMS.off}, ${ARMS.on})`);
+    if (run.split !== SPLIT) throw new Error(`${run.run_id}: split ${run.split}, not ${SPLIT}`);
+    if (seen.has(run.run_id)) throw new Error(`${run.run_id}: two bundles have this run id`);
+    seen.add(run.run_id);
+  }
   const picked: string[] = [];
   for (const e of expected) {
     const ok = runs.filter((x) => x.arm === e.arm && x.run.repeat === e.draw && x.run.status === "ok");
     if (ok.length !== 1) throw new Error(`${e.arm} draw ${e.draw}: ${ok.length} successful runs, expected exactly one`);
+    const done = completedTargets(ok[0].dir);
+    const missing = TARGETS.filter((d) => !done.has(`deal:${d.deal_id}`)).map((d) => d.deal_id);
+    if (missing.length) throw new Error(`${ok[0].run.run_id}: ${missing.join(", ")} did not finish, so the run is not scored`);
     picked.push(ok[0].dir);
   }
   const extra = runs.filter((x) => x.run.status === "ok" && !picked.includes(x.dir));

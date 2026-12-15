@@ -15,8 +15,8 @@
  * (review.ts). Rows are ordered by their insertion sequence, and the table's indexes and triggers
  * let each row be superseded once per reviewer scope, so two racing submissions cannot fork it.
  */
-import { appendAudit } from "../obs/audit.js";
-import type { Db } from "../obs/db.js";
+import { appendAudit, type AuditEntry } from "../obs/audit.js";
+import type { Db, DbStatement } from "../obs/db.js";
 import { REVIEWABLE_B_RUN_SQL, reviewableBLogs } from "../obs/review-loop.js";
 import { esc } from "../scorer/html.js";
 import { issueLabel } from "../issue-labels.js";
@@ -120,8 +120,10 @@ const RACE = /already superseded|check_reviews_one_(successor|first)/;
  * supersedes the latest row of that check in the reviewer's chain (the shared rows, plus a demo
  * visitor's own rows, including those before a reset, which the visitor's view hides), or none
  * for the first. If another submission superseded that row first, nothing is recorded.
+ * `also` adds rows written in the same batch as the resolution, with their audit entries (a reviewer
+ * precedent, src/worker/precedents.ts): all of them are recorded, or none.
  */
-export async function resolveCheck(db: Db, item: { run_id: string; entity: string; check_id: string }, reviewer: string, resolution: string, note: string, now = new Date(), opts: { ownerEmail?: string } = {}): Promise<string> {
+export async function resolveCheck(db: Db, item: { run_id: string; entity: string; check_id: string }, reviewer: string, resolution: string, note: string, now = new Date(), opts: { ownerEmail?: string; also?: (review_id: string) => { statements: DbStatement[]; audit: AuditEntry[] } } = {}): Promise<string> {
   if (!reviewer.trim()) throw new Error("reviewer name is required");
   if (!(CHECK_RESOLUTIONS as readonly string[]).includes(resolution)) throw new Error(`resolution must be one of ${CHECK_RESOLUTIONS.join(", ")}`);
   if (resolution === "resolved" && !note.trim()) throw new Error("a note is required to resolve a check");
@@ -135,11 +137,12 @@ export async function resolveCheck(db: Db, item: { run_id: string; entity: strin
   const ts = now.toISOString();
   const insert = db.prepare(`INSERT INTO check_reviews (review_id, run_id, entity, check_id, reviewed_at, reviewer, resolution, note, supersedes, owner_email) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
     .bind(id, item.run_id, item.entity, item.check_id, ts, reviewer.trim(), resolution, note.trim(), prior?.review_id ?? null, opts.ownerEmail ?? null);
+  const also = opts.also?.(id);
   try {
     await appendAudit(db, [{
       ts, actor_type: "human", actor_id: reviewer.trim(), action: `check_review.${resolution}`, object_type: "check_review", object_id: id, run_id: item.run_id,
       payload: { review_id: id, supersedes: prior?.review_id ?? null, entity: item.entity, check_id: item.check_id, from: prior?.resolution ?? "needs_human", to: resolution, note: note.trim() },
-    }], [insert]);
+    }, ...(also?.audit ?? [])], [insert, ...(also?.statements ?? [])]);
   } catch (e) {
     if (RACE.test(String((e as Error).message ?? e))) throw new Error("another resolution of this check was recorded first; reload the queue and try again");
     throw e;

@@ -54,8 +54,9 @@ Whether a resolution was right is not measured: the answer key labels deals, not
 | Measure | Value |
 |---|---|
 | Precedents recorded / revoked | 0 / 0 |
-| Answers the agent closed on a precedent | 0 |
-| Of those, overridden by a reviewer | 0 (n/a) |
+| Answers the agent closed on a precedent (citing it) | 0 |
+| Answers closed with a precedent handed to the check, not citing it | 0 |
+| Of both, overridden by a reviewer | 0 (n/a) |
 | Time from the answer to the override | none |
 
-Written only while reviewer precedents are on (`PRECEDENTS=on`); off by default.
+Rows are written only while reviewer precedents are on (`PRECEDENTS=on`, off by default); this report counts whatever rows the database holds.
