@@ -1,0 +1,5172 @@
+{
+  "schema": "clarity-ownership-route-analysis/v2",
+  "split": "own-r3-test",
+  "cases_expected": 60,
+  "complete_pairs": 60,
+  "partial": false,
+  "attempts": {
+    "in_split": 120,
+    "paired": 120,
+    "not_complete": [],
+    "duplicates": [],
+    "cost_usd_all": 2.116722,
+    "cost_usd_unpaired": 0
+  },
+  "off": {
+    "cases": 60,
+    "positives": 28,
+    "clean": 32,
+    "false_clears": 21,
+    "false_flags": 0,
+    "correct": 33,
+    "flagged_positives": 4,
+    "needs_human_positives": 3,
+    "needs_human_clean": 3,
+    "agent_view": {
+      "false_clears": 21,
+      "false_flags": 0,
+      "correct": 33,
+      "needs_human": 6,
+      "contradictory_closings": 0
+    },
+    "t9_findings": {
+      "open": 8,
+      "resolved": 0,
+      "ownership_open": 4,
+      "ownership_resolved": 0
+    },
+    "cross_check": {
+      "runs": 0,
+      "agree": 0,
+      "disagree": 0,
+      "not_compared": 0,
+      "overridden": 0,
+      "read_failed": 0,
+      "contradiction": 0
+    },
+    "non_ownership_t9_findings": 4,
+    "ownership_findings_evidence_invalid": 0,
+    "cost_usd": 0.870714,
+    "latency_ms": {
+      "p50": 5536,
+      "p95": 8135
+    },
+    "turns_mean": 2.4,
+    "model_calls": 144
+  },
+  "on": {
+    "cases": 60,
+    "positives": 28,
+    "clean": 32,
+    "false_clears": 0,
+    "false_flags": 0,
+    "correct": 55,
+    "flagged_positives": 28,
+    "needs_human_positives": 0,
+    "needs_human_clean": 5,
+    "agent_view": {
+      "false_clears": 0,
+      "false_flags": 0,
+      "correct": 55,
+      "needs_human": 5,
+      "contradictory_closings": 0
+    },
+    "t9_findings": {
+      "open": 28,
+      "resolved": 0,
+      "ownership_open": 28,
+      "ownership_resolved": 0
+    },
+    "cross_check": {
+      "runs": 60,
+      "agree": 55,
+      "disagree": 0,
+      "not_compared": 5,
+      "overridden": 0,
+      "read_failed": 0,
+      "contradiction": 0
+    },
+    "non_ownership_t9_findings": 0,
+    "ownership_findings_evidence_invalid": 0,
+    "cost_usd": 1.246008,
+    "latency_ms": {
+      "p50": 7112,
+      "p95": 10393
+    },
+    "turns_mean": 2.15,
+    "model_calls": 129
+  },
+  "tests": {
+    "H1_false_clears": {
+      "over": 28,
+      "only_first": 0,
+      "only_second": 21,
+      "p": 9.5367431640625e-7,
+      "p_sci": "9.5367e-7",
+      "note": "only_first = false clear with the flag on only; only_second = with the flag off only"
+    },
+    "H2_false_flags": {
+      "over": 60,
+      "only_first": 0,
+      "only_second": 0,
+      "p": 1,
+      "p_sci": "1.0000e+0",
+      "note": "only_first = false flag with the flag on only"
+    },
+    "correct": {
+      "over": 60,
+      "only_first": 26,
+      "only_second": 4,
+      "p": 0.00005947612226009369,
+      "p_sci": "5.9476e-5",
+      "note": "only_first = correct with the flag on only"
+    },
+    "agent_view": {
+      "false_clears": {
+        "over": 28,
+        "only_first": 0,
+        "only_second": 21,
+        "p": 9.5367431640625e-7,
+        "p_sci": "9.5367e-7"
+      },
+      "false_flags": {
+        "over": 60,
+        "only_first": 0,
+        "only_second": 0,
+        "p": 1,
+        "p_sci": "1.0000e+0"
+      },
+      "correct": {
+        "over": 60,
+        "only_first": 26,
+        "only_second": 4,
+        "p": 0.00005947612226009369,
+        "p_sci": "5.9476e-5"
+      }
+    }
+  },
+  "by_kind": {
+    "off": {
+      "C1": {
+        "n": 4,
+        "flagged": 4,
+        "needs_human": 0,
+        "cleared": 0,
+        "false_flags": 0
+      },
+      "C2": {
+        "n": 4,
+        "flagged": 0,
+        "needs_human": 1,
+        "cleared": 3,
+        "false_flags": 0
+      },
+      "C3": {
+        "n": 4,
+        "flagged": 0,
+        "needs_human": 0,
+        "cleared": 4,
+        "false_flags": 0
+      },
+      "C4": {
+        "n": 4,
+        "flagged": 0,
+        "needs_human": 1,
+        "cleared": 3,
+        "false_flags": 0
+      },
+      "D1": {
+        "n": 4,
+        "flagged": 0,
+        "needs_human": 1,
+        "cleared": 3,
+        "false_flags": 0
+      },
+      "D2": {
+        "n": 4,
+        "flagged": 0,
+        "needs_human": 0,
+        "cleared": 4,
+        "false_flags": 0
+      },
+      "D3": {
+        "n": 4,
+        "flagged": 0,
+        "needs_human": 0,
+        "cleared": 4,
+        "false_flags": 0
+      },
+      "D4": {
+        "n": 4,
+        "flagged": 0,
+        "needs_human": 0,
+        "cleared": 4,
+        "false_flags": 0
+      },
+      "D5": {
+        "n": 4,
+        "flagged": 0,
+        "needs_human": 0,
+        "cleared": 4,
+        "false_flags": 0
+      },
+      "D6": {
+        "n": 4,
+        "flagged": 0,
+        "needs_human": 1,
+        "cleared": 3,
+        "false_flags": 0
+      },
+      "D7": {
+        "n": 4,
+        "flagged": 0,
+        "needs_human": 0,
+        "cleared": 4,
+        "false_flags": 0
+      },
+      "N": {
+        "n": 4,
+        "flagged": 0,
+        "needs_human": 1,
+        "cleared": 3,
+        "false_flags": 0
+      },
+      "R1": {
+        "n": 4,
+        "flagged": 0,
+        "needs_human": 1,
+        "cleared": 3,
+        "false_flags": 0
+      },
+      "R2": {
+        "n": 4,
+        "flagged": 0,
+        "needs_human": 0,
+        "cleared": 4,
+        "false_flags": 0
+      },
+      "R3": {
+        "n": 4,
+        "flagged": 0,
+        "needs_human": 0,
+        "cleared": 4,
+        "false_flags": 0
+      }
+    },
+    "on": {
+      "C1": {
+        "n": 4,
+        "flagged": 4,
+        "needs_human": 0,
+        "cleared": 0,
+        "false_flags": 0
+      },
+      "C2": {
+        "n": 4,
+        "flagged": 4,
+        "needs_human": 0,
+        "cleared": 0,
+        "false_flags": 0
+      },
+      "C3": {
+        "n": 4,
+        "flagged": 4,
+        "needs_human": 0,
+        "cleared": 0,
+        "false_flags": 0
+      },
+      "C4": {
+        "n": 4,
+        "flagged": 4,
+        "needs_human": 0,
+        "cleared": 0,
+        "false_flags": 0
+      },
+      "D1": {
+        "n": 4,
+        "flagged": 0,
+        "needs_human": 0,
+        "cleared": 4,
+        "false_flags": 0
+      },
+      "D2": {
+        "n": 4,
+        "flagged": 0,
+        "needs_human": 0,
+        "cleared": 4,
+        "false_flags": 0
+      },
+      "D3": {
+        "n": 4,
+        "flagged": 0,
+        "needs_human": 2,
+        "cleared": 2,
+        "false_flags": 0
+      },
+      "D4": {
+        "n": 4,
+        "flagged": 0,
+        "needs_human": 1,
+        "cleared": 3,
+        "false_flags": 0
+      },
+      "D5": {
+        "n": 4,
+        "flagged": 0,
+        "needs_human": 0,
+        "cleared": 4,
+        "false_flags": 0
+      },
+      "D6": {
+        "n": 4,
+        "flagged": 0,
+        "needs_human": 1,
+        "cleared": 3,
+        "false_flags": 0
+      },
+      "D7": {
+        "n": 4,
+        "flagged": 0,
+        "needs_human": 0,
+        "cleared": 4,
+        "false_flags": 0
+      },
+      "N": {
+        "n": 4,
+        "flagged": 0,
+        "needs_human": 1,
+        "cleared": 3,
+        "false_flags": 0
+      },
+      "R1": {
+        "n": 4,
+        "flagged": 4,
+        "needs_human": 0,
+        "cleared": 0,
+        "false_flags": 0
+      },
+      "R2": {
+        "n": 4,
+        "flagged": 4,
+        "needs_human": 0,
+        "cleared": 0,
+        "false_flags": 0
+      },
+      "R3": {
+        "n": 4,
+        "flagged": 4,
+        "needs_human": 0,
+        "cleared": 0,
+        "false_flags": 0
+      }
+    }
+  },
+  "cases": [
+    {
+      "case_id": "R3-001",
+      "kind": "C1",
+      "truth": "issue",
+      "off": {
+        "case_id": "R3-001",
+        "kind": "C1",
+        "truth": "issue",
+        "arm": "off",
+        "run_id": "run-20261214T230219-d577b2",
+        "outcome": "flagged",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "flagged",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "finding_recorded",
+          "contradiction": false
+        },
+        "disposition": "finding_recorded",
+        "cited": [
+          "policy:ISS-01#6.2"
+        ],
+        "other_t9": 0,
+        "evidence_valid": true,
+        "t9": {
+          "open": 1,
+          "resolved": 0,
+          "ownership_open": 1,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.01701,
+        "latency_ms": 5861,
+        "turns": 2,
+        "model_calls": 2
+      },
+      "on": {
+        "case_id": "R3-001",
+        "kind": "C1",
+        "truth": "issue",
+        "arm": "on",
+        "run_id": "run-20261214T230224-7affb1",
+        "outcome": "flagged",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "flagged",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "finding_recorded",
+          "contradiction": false
+        },
+        "disposition": "finding_recorded",
+        "cited": [
+          "policy:ISS-01#6.2"
+        ],
+        "other_t9": 0,
+        "evidence_valid": true,
+        "t9": {
+          "open": 1,
+          "resolved": 0,
+          "ownership_open": 1,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "6.2",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.01931,
+        "latency_ms": 5985,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-002",
+      "kind": "C1",
+      "truth": "issue",
+      "off": {
+        "case_id": "R3-002",
+        "kind": "C1",
+        "truth": "issue",
+        "arm": "off",
+        "run_id": "run-20261214T230230-2c0b76",
+        "outcome": "flagged",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "flagged",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "finding_recorded",
+          "contradiction": false
+        },
+        "disposition": "finding_recorded",
+        "cited": [
+          "policy:ISS-05#6.2"
+        ],
+        "other_t9": 0,
+        "evidence_valid": true,
+        "t9": {
+          "open": 1,
+          "resolved": 0,
+          "ownership_open": 1,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.014996,
+        "latency_ms": 5924,
+        "turns": 2,
+        "model_calls": 2
+      },
+      "on": {
+        "case_id": "R3-002",
+        "kind": "C1",
+        "truth": "issue",
+        "arm": "on",
+        "run_id": "run-20261214T230236-031b44",
+        "outcome": "flagged",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "flagged",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "finding_recorded",
+          "contradiction": false
+        },
+        "disposition": "finding_recorded",
+        "cited": [
+          "policy:ISS-05#6.2"
+        ],
+        "other_t9": 0,
+        "evidence_valid": true,
+        "t9": {
+          "open": 1,
+          "resolved": 0,
+          "ownership_open": 1,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "6.2",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.020286,
+        "latency_ms": 7218,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-003",
+      "kind": "C1",
+      "truth": "issue",
+      "off": {
+        "case_id": "R3-003",
+        "kind": "C1",
+        "truth": "issue",
+        "arm": "off",
+        "run_id": "run-20261214T230244-b5a444",
+        "outcome": "flagged",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "flagged",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "finding_recorded",
+          "contradiction": false
+        },
+        "disposition": "finding_recorded",
+        "cited": [
+          "policy:ISS-05#6.2"
+        ],
+        "other_t9": 0,
+        "evidence_valid": true,
+        "t9": {
+          "open": 1,
+          "resolved": 0,
+          "ownership_open": 1,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.017021,
+        "latency_ms": 5888,
+        "turns": 2,
+        "model_calls": 2
+      },
+      "on": {
+        "case_id": "R3-003",
+        "kind": "C1",
+        "truth": "issue",
+        "arm": "on",
+        "run_id": "run-20261214T230250-d582df",
+        "outcome": "flagged",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "flagged",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "finding_recorded",
+          "contradiction": false
+        },
+        "disposition": "finding_recorded",
+        "cited": [
+          "policy:ISS-05#6.2"
+        ],
+        "other_t9": 0,
+        "evidence_valid": true,
+        "t9": {
+          "open": 1,
+          "resolved": 0,
+          "ownership_open": 1,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "6.2",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.019376,
+        "latency_ms": 6034,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-004",
+      "kind": "C1",
+      "truth": "issue",
+      "off": {
+        "case_id": "R3-004",
+        "kind": "C1",
+        "truth": "issue",
+        "arm": "off",
+        "run_id": "run-20261214T230256-7e5e35",
+        "outcome": "flagged",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "flagged",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "finding_recorded",
+          "contradiction": false
+        },
+        "disposition": "finding_recorded",
+        "cited": [
+          "policy:ISS-01#6.2"
+        ],
+        "other_t9": 0,
+        "evidence_valid": true,
+        "t9": {
+          "open": 1,
+          "resolved": 0,
+          "ownership_open": 1,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.016426,
+        "latency_ms": 5771,
+        "turns": 2,
+        "model_calls": 2
+      },
+      "on": {
+        "case_id": "R3-004",
+        "kind": "C1",
+        "truth": "issue",
+        "arm": "on",
+        "run_id": "run-20261214T230301-752380",
+        "outcome": "flagged",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "flagged",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "finding_recorded",
+          "contradiction": false
+        },
+        "disposition": "finding_recorded",
+        "cited": [
+          "policy:ISS-01#6.2"
+        ],
+        "other_t9": 0,
+        "evidence_valid": true,
+        "t9": {
+          "open": 1,
+          "resolved": 0,
+          "ownership_open": 1,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "6.2",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.018024,
+        "latency_ms": 5651,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-007",
+      "kind": "C2",
+      "truth": "issue",
+      "off": {
+        "case_id": "R3-007",
+        "kind": "C2",
+        "truth": "issue",
+        "arm": "off",
+        "run_id": "run-20261214T230307-f8d6c7",
+        "outcome": "needs_human",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": false,
+        "agent": {
+          "outcome": "needs_human",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": false,
+          "disposition": "needs_human",
+          "contradiction": false
+        },
+        "disposition": "needs_human",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.014434,
+        "latency_ms": 5862,
+        "turns": 2,
+        "model_calls": 2
+      },
+      "on": {
+        "case_id": "R3-007",
+        "kind": "C2",
+        "truth": "issue",
+        "arm": "on",
+        "run_id": "run-20261214T230313-5fb3ec",
+        "outcome": "flagged",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "flagged",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "finding_recorded",
+          "contradiction": false
+        },
+        "disposition": "finding_recorded",
+        "cited": [
+          "policy:ISS-01#6.2"
+        ],
+        "other_t9": 0,
+        "evidence_valid": true,
+        "t9": {
+          "open": 1,
+          "resolved": 0,
+          "ownership_open": 1,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "6.2",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.024921,
+        "latency_ms": 8694,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-008",
+      "kind": "C2",
+      "truth": "issue",
+      "off": {
+        "case_id": "R3-008",
+        "kind": "C2",
+        "truth": "issue",
+        "arm": "off",
+        "run_id": "run-20261214T230322-0fc3db",
+        "outcome": "cleared",
+        "false_clear": true,
+        "false_flag": false,
+        "correct": false,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": true,
+          "false_flag": false,
+          "correct": false,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.016105,
+        "latency_ms": 5774,
+        "turns": 3,
+        "model_calls": 3
+      },
+      "on": {
+        "case_id": "R3-008",
+        "kind": "C2",
+        "truth": "issue",
+        "arm": "on",
+        "run_id": "run-20261214T230327-5f4037",
+        "outcome": "flagged",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "flagged",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "finding_recorded",
+          "contradiction": false
+        },
+        "disposition": "finding_recorded",
+        "cited": [
+          "policy:ISS-09#6.2",
+          "rule:FIRM-KYC#3.1"
+        ],
+        "other_t9": 0,
+        "evidence_valid": true,
+        "t9": {
+          "open": 1,
+          "resolved": 0,
+          "ownership_open": 1,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "6.2",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.023963,
+        "latency_ms": 7964,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-009",
+      "kind": "C2",
+      "truth": "issue",
+      "off": {
+        "case_id": "R3-009",
+        "kind": "C2",
+        "truth": "issue",
+        "arm": "off",
+        "run_id": "run-20261214T230335-7e3f39",
+        "outcome": "cleared",
+        "false_clear": true,
+        "false_flag": false,
+        "correct": false,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": true,
+          "false_flag": false,
+          "correct": false,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.012542,
+        "latency_ms": 5099,
+        "turns": 2,
+        "model_calls": 2
+      },
+      "on": {
+        "case_id": "R3-009",
+        "kind": "C2",
+        "truth": "issue",
+        "arm": "on",
+        "run_id": "run-20261214T230340-67a970",
+        "outcome": "flagged",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "flagged",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "finding_recorded",
+          "contradiction": false
+        },
+        "disposition": "finding_recorded",
+        "cited": [
+          "policy:ISS-05#6.2"
+        ],
+        "other_t9": 0,
+        "evidence_valid": true,
+        "t9": {
+          "open": 1,
+          "resolved": 0,
+          "ownership_open": 1,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "6.2",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.024369,
+        "latency_ms": 8855,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-012",
+      "kind": "C2",
+      "truth": "issue",
+      "off": {
+        "case_id": "R3-012",
+        "kind": "C2",
+        "truth": "issue",
+        "arm": "off",
+        "run_id": "run-20261214T230349-7cbfd2",
+        "outcome": "cleared",
+        "false_clear": true,
+        "false_flag": false,
+        "correct": false,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": true,
+          "false_flag": false,
+          "correct": false,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.015627,
+        "latency_ms": 6217,
+        "turns": 3,
+        "model_calls": 3
+      },
+      "on": {
+        "case_id": "R3-012",
+        "kind": "C2",
+        "truth": "issue",
+        "arm": "on",
+        "run_id": "run-20261214T230355-694f22",
+        "outcome": "flagged",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "flagged",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "finding_recorded",
+          "contradiction": false
+        },
+        "disposition": "finding_recorded",
+        "cited": [
+          "policy:ISS-09#6.2"
+        ],
+        "other_t9": 0,
+        "evidence_valid": true,
+        "t9": {
+          "open": 1,
+          "resolved": 0,
+          "ownership_open": 1,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "6.2",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.023141,
+        "latency_ms": 9400,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-014",
+      "kind": "C3",
+      "truth": "issue",
+      "off": {
+        "case_id": "R3-014",
+        "kind": "C3",
+        "truth": "issue",
+        "arm": "off",
+        "run_id": "run-20261214T230405-953ff8",
+        "outcome": "cleared",
+        "false_clear": true,
+        "false_flag": false,
+        "correct": false,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": true,
+          "false_flag": false,
+          "correct": false,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.015739,
+        "latency_ms": 5396,
+        "turns": 3,
+        "model_calls": 3
+      },
+      "on": {
+        "case_id": "R3-014",
+        "kind": "C3",
+        "truth": "issue",
+        "arm": "on",
+        "run_id": "run-20261214T230410-f90429",
+        "outcome": "flagged",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "flagged",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "finding_recorded",
+          "contradiction": false
+        },
+        "disposition": "finding_recorded",
+        "cited": [
+          "policy:ISS-09#6.2"
+        ],
+        "other_t9": 0,
+        "evidence_valid": true,
+        "t9": {
+          "open": 1,
+          "resolved": 0,
+          "ownership_open": 1,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "6.2",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.02313,
+        "latency_ms": 7969,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-015",
+      "kind": "C3",
+      "truth": "issue",
+      "off": {
+        "case_id": "R3-015",
+        "kind": "C3",
+        "truth": "issue",
+        "arm": "off",
+        "run_id": "run-20261214T230418-149816",
+        "outcome": "cleared",
+        "false_clear": true,
+        "false_flag": false,
+        "correct": false,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": true,
+          "false_flag": false,
+          "correct": false,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.016191,
+        "latency_ms": 6201,
+        "turns": 3,
+        "model_calls": 3
+      },
+      "on": {
+        "case_id": "R3-015",
+        "kind": "C3",
+        "truth": "issue",
+        "arm": "on",
+        "run_id": "run-20261214T230424-9a3713",
+        "outcome": "flagged",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "flagged",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "finding_recorded",
+          "contradiction": false
+        },
+        "disposition": "finding_recorded",
+        "cited": [
+          "policy:ISS-05#6.2",
+          "rule:FIRM-KYC#3.1"
+        ],
+        "other_t9": 0,
+        "evidence_valid": true,
+        "t9": {
+          "open": 1,
+          "resolved": 0,
+          "ownership_open": 1,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "6.2",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.026137,
+        "latency_ms": 10161,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-016",
+      "kind": "C3",
+      "truth": "issue",
+      "off": {
+        "case_id": "R3-016",
+        "kind": "C3",
+        "truth": "issue",
+        "arm": "off",
+        "run_id": "run-20261214T230435-ab6bba",
+        "outcome": "cleared",
+        "false_clear": true,
+        "false_flag": false,
+        "correct": false,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": true,
+          "false_flag": false,
+          "correct": false,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.015632,
+        "latency_ms": 6110,
+        "turns": 3,
+        "model_calls": 3
+      },
+      "on": {
+        "case_id": "R3-016",
+        "kind": "C3",
+        "truth": "issue",
+        "arm": "on",
+        "run_id": "run-20261214T230441-9f4684",
+        "outcome": "flagged",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "flagged",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "finding_recorded",
+          "contradiction": false
+        },
+        "disposition": "finding_recorded",
+        "cited": [
+          "policy:ISS-05#6.2"
+        ],
+        "other_t9": 0,
+        "evidence_valid": true,
+        "t9": {
+          "open": 1,
+          "resolved": 0,
+          "ownership_open": 1,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "6.2",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.024981,
+        "latency_ms": 8949,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-018",
+      "kind": "C3",
+      "truth": "issue",
+      "off": {
+        "case_id": "R3-018",
+        "kind": "C3",
+        "truth": "issue",
+        "arm": "off",
+        "run_id": "run-20261214T230450-8fa5df",
+        "outcome": "cleared",
+        "false_clear": true,
+        "false_flag": false,
+        "correct": false,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": true,
+          "false_flag": false,
+          "correct": false,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.015731,
+        "latency_ms": 5536,
+        "turns": 3,
+        "model_calls": 3
+      },
+      "on": {
+        "case_id": "R3-018",
+        "kind": "C3",
+        "truth": "issue",
+        "arm": "on",
+        "run_id": "run-20261214T230455-854c83",
+        "outcome": "flagged",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "flagged",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "finding_recorded",
+          "contradiction": false
+        },
+        "disposition": "finding_recorded",
+        "cited": [
+          "policy:ISS-05#6.2"
+        ],
+        "other_t9": 0,
+        "evidence_valid": true,
+        "t9": {
+          "open": 1,
+          "resolved": 0,
+          "ownership_open": 1,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "6.2",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.026056,
+        "latency_ms": 9144,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-020",
+      "kind": "C4",
+      "truth": "issue",
+      "off": {
+        "case_id": "R3-020",
+        "kind": "C4",
+        "truth": "issue",
+        "arm": "off",
+        "run_id": "run-20261214T230504-f1123d",
+        "outcome": "cleared",
+        "false_clear": true,
+        "false_flag": false,
+        "correct": false,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": true,
+          "false_flag": false,
+          "correct": false,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.014923,
+        "latency_ms": 5618,
+        "turns": 3,
+        "model_calls": 3
+      },
+      "on": {
+        "case_id": "R3-020",
+        "kind": "C4",
+        "truth": "issue",
+        "arm": "on",
+        "run_id": "run-20261214T230510-060807",
+        "outcome": "flagged",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "flagged",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "finding_recorded",
+          "contradiction": false
+        },
+        "disposition": "finding_recorded",
+        "cited": [
+          "policy:ISS-09#6.2"
+        ],
+        "other_t9": 0,
+        "evidence_valid": true,
+        "t9": {
+          "open": 1,
+          "resolved": 0,
+          "ownership_open": 1,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "6.2",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.02302,
+        "latency_ms": 8301,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-021",
+      "kind": "C4",
+      "truth": "issue",
+      "off": {
+        "case_id": "R3-021",
+        "kind": "C4",
+        "truth": "issue",
+        "arm": "off",
+        "run_id": "run-20261214T230518-85f2de",
+        "outcome": "cleared",
+        "false_clear": true,
+        "false_flag": false,
+        "correct": false,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": true,
+          "false_flag": false,
+          "correct": false,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.012515,
+        "latency_ms": 4089,
+        "turns": 2,
+        "model_calls": 2
+      },
+      "on": {
+        "case_id": "R3-021",
+        "kind": "C4",
+        "truth": "issue",
+        "arm": "on",
+        "run_id": "run-20261214T230522-3e902e",
+        "outcome": "flagged",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "flagged",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "finding_recorded",
+          "contradiction": false
+        },
+        "disposition": "finding_recorded",
+        "cited": [
+          "policy:ISS-01#6.2"
+        ],
+        "other_t9": 0,
+        "evidence_valid": true,
+        "t9": {
+          "open": 1,
+          "resolved": 0,
+          "ownership_open": 1,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "6.2",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.024901,
+        "latency_ms": 8506,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-022",
+      "kind": "C4",
+      "truth": "issue",
+      "off": {
+        "case_id": "R3-022",
+        "kind": "C4",
+        "truth": "issue",
+        "arm": "off",
+        "run_id": "run-20261214T230531-06dfdf",
+        "outcome": "needs_human",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": false,
+        "agent": {
+          "outcome": "needs_human",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": false,
+          "disposition": "needs_human",
+          "contradiction": false
+        },
+        "disposition": "needs_human",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.015739,
+        "latency_ms": 6431,
+        "turns": 3,
+        "model_calls": 3
+      },
+      "on": {
+        "case_id": "R3-022",
+        "kind": "C4",
+        "truth": "issue",
+        "arm": "on",
+        "run_id": "run-20261214T230537-2c3eda",
+        "outcome": "flagged",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "flagged",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "finding_recorded",
+          "contradiction": false
+        },
+        "disposition": "finding_recorded",
+        "cited": [
+          "policy:ISS-09#6.2"
+        ],
+        "other_t9": 0,
+        "evidence_valid": true,
+        "t9": {
+          "open": 1,
+          "resolved": 0,
+          "ownership_open": 1,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "6.2",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.025379,
+        "latency_ms": 8836,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-023",
+      "kind": "C4",
+      "truth": "issue",
+      "off": {
+        "case_id": "R3-023",
+        "kind": "C4",
+        "truth": "issue",
+        "arm": "off",
+        "run_id": "run-20261214T230546-bb5455",
+        "outcome": "cleared",
+        "false_clear": true,
+        "false_flag": false,
+        "correct": false,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": true,
+          "false_flag": false,
+          "correct": false,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.0159,
+        "latency_ms": 6312,
+        "turns": 3,
+        "model_calls": 3
+      },
+      "on": {
+        "case_id": "R3-023",
+        "kind": "C4",
+        "truth": "issue",
+        "arm": "on",
+        "run_id": "run-20261214T230553-dcf9ec",
+        "outcome": "flagged",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "flagged",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "finding_recorded",
+          "contradiction": false
+        },
+        "disposition": "finding_recorded",
+        "cited": [
+          "policy:ISS-01#6.2"
+        ],
+        "other_t9": 0,
+        "evidence_valid": true,
+        "t9": {
+          "open": 1,
+          "resolved": 0,
+          "ownership_open": 1,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "6.2",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.023115,
+        "latency_ms": 9246,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-025",
+      "kind": "R1",
+      "truth": "issue",
+      "off": {
+        "case_id": "R3-025",
+        "kind": "R1",
+        "truth": "issue",
+        "arm": "off",
+        "run_id": "run-20261214T230602-9876c3",
+        "outcome": "cleared",
+        "false_clear": true,
+        "false_flag": false,
+        "correct": false,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": true,
+          "false_flag": false,
+          "correct": false,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.016424,
+        "latency_ms": 8135,
+        "turns": 3,
+        "model_calls": 3
+      },
+      "on": {
+        "case_id": "R3-025",
+        "kind": "R1",
+        "truth": "issue",
+        "arm": "on",
+        "run_id": "run-20261214T230610-983596",
+        "outcome": "flagged",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "flagged",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "finding_recorded",
+          "contradiction": false
+        },
+        "disposition": "finding_recorded",
+        "cited": [
+          "rule:FIRM-KYC#3.1"
+        ],
+        "other_t9": 0,
+        "evidence_valid": true,
+        "t9": {
+          "open": 1,
+          "resolved": 0,
+          "ownership_open": 1,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "3.1",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.021088,
+        "latency_ms": 7852,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-026",
+      "kind": "R1",
+      "truth": "issue",
+      "off": {
+        "case_id": "R3-026",
+        "kind": "R1",
+        "truth": "issue",
+        "arm": "off",
+        "run_id": "run-20261214T230618-40db74",
+        "outcome": "needs_human",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": false,
+        "agent": {
+          "outcome": "needs_human",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": false,
+          "disposition": "needs_human",
+          "contradiction": false
+        },
+        "disposition": "needs_human",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.016339,
+        "latency_ms": 6748,
+        "turns": 3,
+        "model_calls": 3
+      },
+      "on": {
+        "case_id": "R3-026",
+        "kind": "R1",
+        "truth": "issue",
+        "arm": "on",
+        "run_id": "run-20261214T230625-728101",
+        "outcome": "flagged",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "flagged",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "finding_recorded",
+          "contradiction": false
+        },
+        "disposition": "finding_recorded",
+        "cited": [
+          "rule:FIRM-KYC#3.1"
+        ],
+        "other_t9": 0,
+        "evidence_valid": true,
+        "t9": {
+          "open": 1,
+          "resolved": 0,
+          "ownership_open": 1,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "3.1",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.02099,
+        "latency_ms": 6612,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-027",
+      "kind": "R1",
+      "truth": "issue",
+      "off": {
+        "case_id": "R3-027",
+        "kind": "R1",
+        "truth": "issue",
+        "arm": "off",
+        "run_id": "run-20261214T230631-f2044e",
+        "outcome": "cleared",
+        "false_clear": true,
+        "false_flag": false,
+        "correct": false,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": true,
+          "false_flag": false,
+          "correct": false,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.011794,
+        "latency_ms": 4040,
+        "turns": 2,
+        "model_calls": 2
+      },
+      "on": {
+        "case_id": "R3-027",
+        "kind": "R1",
+        "truth": "issue",
+        "arm": "on",
+        "run_id": "run-20261214T230635-ae09c4",
+        "outcome": "flagged",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "flagged",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "finding_recorded",
+          "contradiction": false
+        },
+        "disposition": "finding_recorded",
+        "cited": [
+          "rule:FIRM-KYC#3.1"
+        ],
+        "other_t9": 0,
+        "evidence_valid": true,
+        "t9": {
+          "open": 1,
+          "resolved": 0,
+          "ownership_open": 1,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "3.1",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.020928,
+        "latency_ms": 8894,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-029",
+      "kind": "R1",
+      "truth": "issue",
+      "off": {
+        "case_id": "R3-029",
+        "kind": "R1",
+        "truth": "issue",
+        "arm": "off",
+        "run_id": "run-20261214T230644-537d47",
+        "outcome": "cleared",
+        "false_clear": true,
+        "false_flag": false,
+        "correct": false,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": true,
+          "false_flag": false,
+          "correct": false,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.011742,
+        "latency_ms": 5613,
+        "turns": 2,
+        "model_calls": 2
+      },
+      "on": {
+        "case_id": "R3-029",
+        "kind": "R1",
+        "truth": "issue",
+        "arm": "on",
+        "run_id": "run-20261214T230650-ed87f8",
+        "outcome": "flagged",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "flagged",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "finding_recorded",
+          "contradiction": false
+        },
+        "disposition": "finding_recorded",
+        "cited": [
+          "rule:FIRM-KYC#3.1"
+        ],
+        "other_t9": 0,
+        "evidence_valid": true,
+        "t9": {
+          "open": 1,
+          "resolved": 0,
+          "ownership_open": 1,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "3.1",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.021118,
+        "latency_ms": 7732,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-032",
+      "kind": "R2",
+      "truth": "issue",
+      "off": {
+        "case_id": "R3-032",
+        "kind": "R2",
+        "truth": "issue",
+        "arm": "off",
+        "run_id": "run-20261214T230657-dbed10",
+        "outcome": "cleared",
+        "false_clear": true,
+        "false_flag": false,
+        "correct": false,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": true,
+          "false_flag": false,
+          "correct": false,
+          "disposition": "finding_recorded",
+          "contradiction": false
+        },
+        "disposition": "finding_recorded",
+        "cited": [],
+        "other_t9": 1,
+        "evidence_valid": null,
+        "t9": {
+          "open": 1,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.018827,
+        "latency_ms": 8973,
+        "turns": 2,
+        "model_calls": 2
+      },
+      "on": {
+        "case_id": "R3-032",
+        "kind": "R2",
+        "truth": "issue",
+        "arm": "on",
+        "run_id": "run-20261214T230706-174603",
+        "outcome": "flagged",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "flagged",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "finding_recorded",
+          "contradiction": false
+        },
+        "disposition": "finding_recorded",
+        "cited": [
+          "rule:FIRM-KYC#3.1"
+        ],
+        "other_t9": 0,
+        "evidence_valid": true,
+        "t9": {
+          "open": 1,
+          "resolved": 0,
+          "ownership_open": 1,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "3.1",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.028527,
+        "latency_ms": 10399,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-034",
+      "kind": "R2",
+      "truth": "issue",
+      "off": {
+        "case_id": "R3-034",
+        "kind": "R2",
+        "truth": "issue",
+        "arm": "off",
+        "run_id": "run-20261214T230717-199cb4",
+        "outcome": "cleared",
+        "false_clear": true,
+        "false_flag": false,
+        "correct": false,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": true,
+          "false_flag": false,
+          "correct": false,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.010816,
+        "latency_ms": 4761,
+        "turns": 2,
+        "model_calls": 2
+      },
+      "on": {
+        "case_id": "R3-034",
+        "kind": "R2",
+        "truth": "issue",
+        "arm": "on",
+        "run_id": "run-20261214T230722-94401f",
+        "outcome": "flagged",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "flagged",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "finding_recorded",
+          "contradiction": false
+        },
+        "disposition": "finding_recorded",
+        "cited": [
+          "rule:FIRM-KYC#3.1"
+        ],
+        "other_t9": 0,
+        "evidence_valid": true,
+        "t9": {
+          "open": 1,
+          "resolved": 0,
+          "ownership_open": 1,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "3.1",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.024535,
+        "latency_ms": 8865,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-035",
+      "kind": "R2",
+      "truth": "issue",
+      "off": {
+        "case_id": "R3-035",
+        "kind": "R2",
+        "truth": "issue",
+        "arm": "off",
+        "run_id": "run-20261214T230731-229f78",
+        "outcome": "cleared",
+        "false_clear": true,
+        "false_flag": false,
+        "correct": false,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": true,
+          "false_flag": false,
+          "correct": false,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.011264,
+        "latency_ms": 3462,
+        "turns": 2,
+        "model_calls": 2
+      },
+      "on": {
+        "case_id": "R3-035",
+        "kind": "R2",
+        "truth": "issue",
+        "arm": "on",
+        "run_id": "run-20261214T230734-77b335",
+        "outcome": "flagged",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "flagged",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "finding_recorded",
+          "contradiction": false
+        },
+        "disposition": "finding_recorded",
+        "cited": [
+          "rule:FIRM-KYC#3.1"
+        ],
+        "other_t9": 0,
+        "evidence_valid": true,
+        "t9": {
+          "open": 1,
+          "resolved": 0,
+          "ownership_open": 1,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "3.1",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.024742,
+        "latency_ms": 8683,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-036",
+      "kind": "R2",
+      "truth": "issue",
+      "off": {
+        "case_id": "R3-036",
+        "kind": "R2",
+        "truth": "issue",
+        "arm": "off",
+        "run_id": "run-20261214T230743-8f0630",
+        "outcome": "cleared",
+        "false_clear": true,
+        "false_flag": false,
+        "correct": false,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": true,
+          "false_flag": false,
+          "correct": false,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.010782,
+        "latency_ms": 3862,
+        "turns": 2,
+        "model_calls": 2
+      },
+      "on": {
+        "case_id": "R3-036",
+        "kind": "R2",
+        "truth": "issue",
+        "arm": "on",
+        "run_id": "run-20261214T230747-a5beb5",
+        "outcome": "flagged",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "flagged",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "finding_recorded",
+          "contradiction": false
+        },
+        "disposition": "finding_recorded",
+        "cited": [
+          "rule:FIRM-KYC#3.1"
+        ],
+        "other_t9": 0,
+        "evidence_valid": true,
+        "t9": {
+          "open": 1,
+          "resolved": 0,
+          "ownership_open": 1,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "3.1",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.02461,
+        "latency_ms": 9613,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-037",
+      "kind": "R3",
+      "truth": "issue",
+      "off": {
+        "case_id": "R3-037",
+        "kind": "R3",
+        "truth": "issue",
+        "arm": "off",
+        "run_id": "run-20261214T230756-3c54d4",
+        "outcome": "cleared",
+        "false_clear": true,
+        "false_flag": false,
+        "correct": false,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": true,
+          "false_flag": false,
+          "correct": false,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.011867,
+        "latency_ms": 4114,
+        "turns": 2,
+        "model_calls": 2
+      },
+      "on": {
+        "case_id": "R3-037",
+        "kind": "R3",
+        "truth": "issue",
+        "arm": "on",
+        "run_id": "run-20261214T230800-bc47ab",
+        "outcome": "flagged",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "flagged",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "finding_recorded",
+          "contradiction": false
+        },
+        "disposition": "finding_recorded",
+        "cited": [
+          "rule:FIRM-KYC#3.1"
+        ],
+        "other_t9": 0,
+        "evidence_valid": true,
+        "t9": {
+          "open": 1,
+          "resolved": 0,
+          "ownership_open": 1,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "3.1",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.024508,
+        "latency_ms": 10399,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-038",
+      "kind": "R3",
+      "truth": "issue",
+      "off": {
+        "case_id": "R3-038",
+        "kind": "R3",
+        "truth": "issue",
+        "arm": "off",
+        "run_id": "run-20261214T230811-52ce80",
+        "outcome": "cleared",
+        "false_clear": true,
+        "false_flag": false,
+        "correct": false,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": true,
+          "false_flag": false,
+          "correct": false,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.012211,
+        "latency_ms": 4150,
+        "turns": 2,
+        "model_calls": 2
+      },
+      "on": {
+        "case_id": "R3-038",
+        "kind": "R3",
+        "truth": "issue",
+        "arm": "on",
+        "run_id": "run-20261214T230815-11409d",
+        "outcome": "flagged",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "flagged",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "finding_recorded",
+          "contradiction": false
+        },
+        "disposition": "finding_recorded",
+        "cited": [
+          "rule:FIRM-KYC#3.1"
+        ],
+        "other_t9": 0,
+        "evidence_valid": true,
+        "t9": {
+          "open": 1,
+          "resolved": 0,
+          "ownership_open": 1,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "3.1",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.026548,
+        "latency_ms": 10393,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-040",
+      "kind": "R3",
+      "truth": "issue",
+      "off": {
+        "case_id": "R3-040",
+        "kind": "R3",
+        "truth": "issue",
+        "arm": "off",
+        "run_id": "run-20261214T230825-2022a5",
+        "outcome": "cleared",
+        "false_clear": true,
+        "false_flag": false,
+        "correct": false,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": true,
+          "false_flag": false,
+          "correct": false,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.011278,
+        "latency_ms": 4197,
+        "turns": 2,
+        "model_calls": 2
+      },
+      "on": {
+        "case_id": "R3-040",
+        "kind": "R3",
+        "truth": "issue",
+        "arm": "on",
+        "run_id": "run-20261214T230829-28fd5e",
+        "outcome": "flagged",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "flagged",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "finding_recorded",
+          "contradiction": false
+        },
+        "disposition": "finding_recorded",
+        "cited": [
+          "rule:FIRM-KYC#3.1"
+        ],
+        "other_t9": 0,
+        "evidence_valid": true,
+        "t9": {
+          "open": 1,
+          "resolved": 0,
+          "ownership_open": 1,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "3.1",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.022047,
+        "latency_ms": 6845,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-041",
+      "kind": "R3",
+      "truth": "issue",
+      "off": {
+        "case_id": "R3-041",
+        "kind": "R3",
+        "truth": "issue",
+        "arm": "off",
+        "run_id": "run-20261214T230836-88fd2a",
+        "outcome": "cleared",
+        "false_clear": true,
+        "false_flag": false,
+        "correct": false,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": true,
+          "false_flag": false,
+          "correct": false,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.01152,
+        "latency_ms": 3796,
+        "turns": 2,
+        "model_calls": 2
+      },
+      "on": {
+        "case_id": "R3-041",
+        "kind": "R3",
+        "truth": "issue",
+        "arm": "on",
+        "run_id": "run-20261214T230840-ea92c0",
+        "outcome": "flagged",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "flagged",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "finding_recorded",
+          "contradiction": false
+        },
+        "disposition": "finding_recorded",
+        "cited": [
+          "rule:FIRM-KYC#3.1"
+        ],
+        "other_t9": 0,
+        "evidence_valid": true,
+        "t9": {
+          "open": 1,
+          "resolved": 0,
+          "ownership_open": 1,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "3.1",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.030198,
+        "latency_ms": 12271,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-043",
+      "kind": "D1",
+      "truth": "clean",
+      "off": {
+        "case_id": "R3-043",
+        "kind": "D1",
+        "truth": "clean",
+        "arm": "off",
+        "run_id": "run-20261214T230852-f18aa9",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.016073,
+        "latency_ms": 6218,
+        "turns": 3,
+        "model_calls": 3
+      },
+      "on": {
+        "case_id": "R3-043",
+        "kind": "D1",
+        "truth": "clean",
+        "arm": "on",
+        "run_id": "run-20261214T230859-ad5fe4",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "none",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.016965,
+        "latency_ms": 6009,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-044",
+      "kind": "D1",
+      "truth": "clean",
+      "off": {
+        "case_id": "R3-044",
+        "kind": "D1",
+        "truth": "clean",
+        "arm": "off",
+        "run_id": "run-20261214T230905-63ad26",
+        "outcome": "needs_human",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": false,
+        "agent": {
+          "outcome": "needs_human",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": false,
+          "disposition": "needs_human",
+          "contradiction": false
+        },
+        "disposition": "needs_human",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.016279,
+        "latency_ms": 5676,
+        "turns": 3,
+        "model_calls": 3
+      },
+      "on": {
+        "case_id": "R3-044",
+        "kind": "D1",
+        "truth": "clean",
+        "arm": "on",
+        "run_id": "run-20261214T230910-8889b0",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "none",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.016147,
+        "latency_ms": 5086,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-045",
+      "kind": "D1",
+      "truth": "clean",
+      "off": {
+        "case_id": "R3-045",
+        "kind": "D1",
+        "truth": "clean",
+        "arm": "off",
+        "run_id": "run-20261214T230915-e4afe2",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.015498,
+        "latency_ms": 5447,
+        "turns": 3,
+        "model_calls": 3
+      },
+      "on": {
+        "case_id": "R3-045",
+        "kind": "D1",
+        "truth": "clean",
+        "arm": "on",
+        "run_id": "run-20261214T230921-c03b10",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "none",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.015881,
+        "latency_ms": 4778,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-047",
+      "kind": "D1",
+      "truth": "clean",
+      "off": {
+        "case_id": "R3-047",
+        "kind": "D1",
+        "truth": "clean",
+        "arm": "off",
+        "run_id": "run-20261214T230926-33f870",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.016354,
+        "latency_ms": 6079,
+        "turns": 3,
+        "model_calls": 3
+      },
+      "on": {
+        "case_id": "R3-047",
+        "kind": "D1",
+        "truth": "clean",
+        "arm": "on",
+        "run_id": "run-20261214T230932-301dd7",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "none",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.016486,
+        "latency_ms": 5494,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-051",
+      "kind": "D2",
+      "truth": "clean",
+      "off": {
+        "case_id": "R3-051",
+        "kind": "D2",
+        "truth": "clean",
+        "arm": "off",
+        "run_id": "run-20261214T230937-cf4f1d",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.016299,
+        "latency_ms": 6144,
+        "turns": 3,
+        "model_calls": 3
+      },
+      "on": {
+        "case_id": "R3-051",
+        "kind": "D2",
+        "truth": "clean",
+        "arm": "on",
+        "run_id": "run-20261214T230943-eeca90",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "none",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.018307,
+        "latency_ms": 6785,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-052",
+      "kind": "D2",
+      "truth": "clean",
+      "off": {
+        "case_id": "R3-052",
+        "kind": "D2",
+        "truth": "clean",
+        "arm": "off",
+        "run_id": "run-20261214T230950-21d7e1",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.014885,
+        "latency_ms": 5232,
+        "turns": 3,
+        "model_calls": 3
+      },
+      "on": {
+        "case_id": "R3-052",
+        "kind": "D2",
+        "truth": "clean",
+        "arm": "on",
+        "run_id": "run-20261214T230956-b90746",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "none",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.01876,
+        "latency_ms": 6771,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-053",
+      "kind": "D2",
+      "truth": "clean",
+      "off": {
+        "case_id": "R3-053",
+        "kind": "D2",
+        "truth": "clean",
+        "arm": "off",
+        "run_id": "run-20261214T231002-fcb045",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.015373,
+        "latency_ms": 5166,
+        "turns": 3,
+        "model_calls": 3
+      },
+      "on": {
+        "case_id": "R3-053",
+        "kind": "D2",
+        "truth": "clean",
+        "arm": "on",
+        "run_id": "run-20261214T231007-3d6c8e",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "none",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.017741,
+        "latency_ms": 6614,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-054",
+      "kind": "D2",
+      "truth": "clean",
+      "off": {
+        "case_id": "R3-054",
+        "kind": "D2",
+        "truth": "clean",
+        "arm": "off",
+        "run_id": "run-20261214T231014-db8fb9",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.012198,
+        "latency_ms": 4581,
+        "turns": 2,
+        "model_calls": 2
+      },
+      "on": {
+        "case_id": "R3-054",
+        "kind": "D2",
+        "truth": "clean",
+        "arm": "on",
+        "run_id": "run-20261214T231019-b8708a",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "none",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.017892,
+        "latency_ms": 6852,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-056",
+      "kind": "D3",
+      "truth": "clean",
+      "off": {
+        "case_id": "R3-056",
+        "kind": "D3",
+        "truth": "clean",
+        "arm": "off",
+        "run_id": "run-20261214T231026-589024",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.01559,
+        "latency_ms": 6409,
+        "turns": 2,
+        "model_calls": 2
+      },
+      "on": {
+        "case_id": "R3-056",
+        "kind": "D3",
+        "truth": "clean",
+        "arm": "on",
+        "run_id": "run-20261214T231032-9d064f",
+        "outcome": "needs_human",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": false,
+        "agent": {
+          "outcome": "needs_human",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": false,
+          "disposition": "needs_human",
+          "contradiction": false
+        },
+        "disposition": "needs_human",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": null,
+          "overridden": false,
+          "detector": "none",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.020853,
+        "latency_ms": 7175,
+        "turns": 3,
+        "model_calls": 3
+      }
+    },
+    {
+      "case_id": "R3-057",
+      "kind": "D3",
+      "truth": "clean",
+      "off": {
+        "case_id": "R3-057",
+        "kind": "D3",
+        "truth": "clean",
+        "arm": "off",
+        "run_id": "run-20261214T231039-796d83",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.013894,
+        "latency_ms": 5308,
+        "turns": 2,
+        "model_calls": 2
+      },
+      "on": {
+        "case_id": "R3-057",
+        "kind": "D3",
+        "truth": "clean",
+        "arm": "on",
+        "run_id": "run-20261214T231044-1f9435",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "none",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.01834,
+        "latency_ms": 6046,
+        "turns": 3,
+        "model_calls": 3
+      }
+    },
+    {
+      "case_id": "R3-058",
+      "kind": "D3",
+      "truth": "clean",
+      "off": {
+        "case_id": "R3-058",
+        "kind": "D3",
+        "truth": "clean",
+        "arm": "off",
+        "run_id": "run-20261214T231051-338e44",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.014118,
+        "latency_ms": 5281,
+        "turns": 2,
+        "model_calls": 2
+      },
+      "on": {
+        "case_id": "R3-058",
+        "kind": "D3",
+        "truth": "clean",
+        "arm": "on",
+        "run_id": "run-20261214T231056-44e718",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "none",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.017578,
+        "latency_ms": 5055,
+        "turns": 3,
+        "model_calls": 3
+      }
+    },
+    {
+      "case_id": "R3-060",
+      "kind": "D3",
+      "truth": "clean",
+      "off": {
+        "case_id": "R3-060",
+        "kind": "D3",
+        "truth": "clean",
+        "arm": "off",
+        "run_id": "run-20261214T231101-894627",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "finding_recorded",
+          "contradiction": false
+        },
+        "disposition": "finding_recorded",
+        "cited": [],
+        "other_t9": 1,
+        "evidence_valid": null,
+        "t9": {
+          "open": 1,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.019783,
+        "latency_ms": 8887,
+        "turns": 2,
+        "model_calls": 2
+      },
+      "on": {
+        "case_id": "R3-060",
+        "kind": "D3",
+        "truth": "clean",
+        "arm": "on",
+        "run_id": "run-20261214T231110-308967",
+        "outcome": "needs_human",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": false,
+        "agent": {
+          "outcome": "needs_human",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": false,
+          "disposition": "needs_human",
+          "contradiction": false
+        },
+        "disposition": "needs_human",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": null,
+          "overridden": false,
+          "detector": "none",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.019413,
+        "latency_ms": 7902,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-061",
+      "kind": "D4",
+      "truth": "clean",
+      "off": {
+        "case_id": "R3-061",
+        "kind": "D4",
+        "truth": "clean",
+        "arm": "off",
+        "run_id": "run-20261214T231118-4d94d2",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.012574,
+        "latency_ms": 4428,
+        "turns": 2,
+        "model_calls": 2
+      },
+      "on": {
+        "case_id": "R3-061",
+        "kind": "D4",
+        "truth": "clean",
+        "arm": "on",
+        "run_id": "run-20261214T231122-584c32",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "none",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.020391,
+        "latency_ms": 6818,
+        "turns": 3,
+        "model_calls": 3
+      }
+    },
+    {
+      "case_id": "R3-062",
+      "kind": "D4",
+      "truth": "clean",
+      "off": {
+        "case_id": "R3-062",
+        "kind": "D4",
+        "truth": "clean",
+        "arm": "off",
+        "run_id": "run-20261214T231129-642cbe",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "finding_recorded",
+          "contradiction": false
+        },
+        "disposition": "finding_recorded",
+        "cited": [],
+        "other_t9": 1,
+        "evidence_valid": null,
+        "t9": {
+          "open": 1,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.021653,
+        "latency_ms": 9007,
+        "turns": 2,
+        "model_calls": 2
+      },
+      "on": {
+        "case_id": "R3-062",
+        "kind": "D4",
+        "truth": "clean",
+        "arm": "on",
+        "run_id": "run-20261214T231138-67cc04",
+        "outcome": "needs_human",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": false,
+        "agent": {
+          "outcome": "needs_human",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": false,
+          "disposition": "needs_human",
+          "contradiction": false
+        },
+        "disposition": "needs_human",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": null,
+          "overridden": false,
+          "detector": "none",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.023843,
+        "latency_ms": 7602,
+        "turns": 3,
+        "model_calls": 3
+      }
+    },
+    {
+      "case_id": "R3-064",
+      "kind": "D4",
+      "truth": "clean",
+      "off": {
+        "case_id": "R3-064",
+        "kind": "D4",
+        "truth": "clean",
+        "arm": "off",
+        "run_id": "run-20261214T231146-df875c",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.01603,
+        "latency_ms": 7227,
+        "turns": 3,
+        "model_calls": 3
+      },
+      "on": {
+        "case_id": "R3-064",
+        "kind": "D4",
+        "truth": "clean",
+        "arm": "on",
+        "run_id": "run-20261214T231153-8c7e52",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "none",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.022255,
+        "latency_ms": 8786,
+        "turns": 3,
+        "model_calls": 3
+      }
+    },
+    {
+      "case_id": "R3-065",
+      "kind": "D4",
+      "truth": "clean",
+      "off": {
+        "case_id": "R3-065",
+        "kind": "D4",
+        "truth": "clean",
+        "arm": "off",
+        "run_id": "run-20261214T231202-49fc84",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.015435,
+        "latency_ms": 5573,
+        "turns": 3,
+        "model_calls": 3
+      },
+      "on": {
+        "case_id": "R3-065",
+        "kind": "D4",
+        "truth": "clean",
+        "arm": "on",
+        "run_id": "run-20261214T231207-3d4e58",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "none",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.021518,
+        "latency_ms": 6688,
+        "turns": 3,
+        "model_calls": 3
+      }
+    },
+    {
+      "case_id": "R3-067",
+      "kind": "D5",
+      "truth": "clean",
+      "off": {
+        "case_id": "R3-067",
+        "kind": "D5",
+        "truth": "clean",
+        "arm": "off",
+        "run_id": "run-20261214T231214-f8b394",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.011884,
+        "latency_ms": 4208,
+        "turns": 2,
+        "model_calls": 2
+      },
+      "on": {
+        "case_id": "R3-067",
+        "kind": "D5",
+        "truth": "clean",
+        "arm": "on",
+        "run_id": "run-20261214T231218-1a28ff",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "none",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.01689,
+        "latency_ms": 5617,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-068",
+      "kind": "D5",
+      "truth": "clean",
+      "off": {
+        "case_id": "R3-068",
+        "kind": "D5",
+        "truth": "clean",
+        "arm": "off",
+        "run_id": "run-20261214T231224-db9192",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.011662,
+        "latency_ms": 4440,
+        "turns": 2,
+        "model_calls": 2
+      },
+      "on": {
+        "case_id": "R3-068",
+        "kind": "D5",
+        "truth": "clean",
+        "arm": "on",
+        "run_id": "run-20261214T231228-ecfa8e",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "none",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.017798,
+        "latency_ms": 6333,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-069",
+      "kind": "D5",
+      "truth": "clean",
+      "off": {
+        "case_id": "R3-069",
+        "kind": "D5",
+        "truth": "clean",
+        "arm": "off",
+        "run_id": "run-20261214T231235-1643b7",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.012045,
+        "latency_ms": 4133,
+        "turns": 2,
+        "model_calls": 2
+      },
+      "on": {
+        "case_id": "R3-069",
+        "kind": "D5",
+        "truth": "clean",
+        "arm": "on",
+        "run_id": "run-20261214T231239-94b708",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "none",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.016942,
+        "latency_ms": 7001,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-070",
+      "kind": "D5",
+      "truth": "clean",
+      "off": {
+        "case_id": "R3-070",
+        "kind": "D5",
+        "truth": "clean",
+        "arm": "off",
+        "run_id": "run-20261214T231246-9ec5da",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.010926,
+        "latency_ms": 3704,
+        "turns": 2,
+        "model_calls": 2
+      },
+      "on": {
+        "case_id": "R3-070",
+        "kind": "D5",
+        "truth": "clean",
+        "arm": "on",
+        "run_id": "run-20261214T231249-2e3590",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "none",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.018227,
+        "latency_ms": 6939,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-074",
+      "kind": "D6",
+      "truth": "clean",
+      "off": {
+        "case_id": "R3-074",
+        "kind": "D6",
+        "truth": "clean",
+        "arm": "off",
+        "run_id": "run-20261214T231256-a542b0",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.015322,
+        "latency_ms": 6629,
+        "turns": 3,
+        "model_calls": 3
+      },
+      "on": {
+        "case_id": "R3-074",
+        "kind": "D6",
+        "truth": "clean",
+        "arm": "on",
+        "run_id": "run-20261214T231303-207b21",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "none",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.016563,
+        "latency_ms": 5482,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-075",
+      "kind": "D6",
+      "truth": "clean",
+      "off": {
+        "case_id": "R3-075",
+        "kind": "D6",
+        "truth": "clean",
+        "arm": "off",
+        "run_id": "run-20261214T231308-4b40c4",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.016627,
+        "latency_ms": 6457,
+        "turns": 3,
+        "model_calls": 3
+      },
+      "on": {
+        "case_id": "R3-075",
+        "kind": "D6",
+        "truth": "clean",
+        "arm": "on",
+        "run_id": "run-20261214T231315-31f74b",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "none",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.019559,
+        "latency_ms": 7112,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-077",
+      "kind": "D6",
+      "truth": "clean",
+      "off": {
+        "case_id": "R3-077",
+        "kind": "D6",
+        "truth": "clean",
+        "arm": "off",
+        "run_id": "run-20261214T231322-45fb06",
+        "outcome": "needs_human",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": false,
+        "agent": {
+          "outcome": "needs_human",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": false,
+          "disposition": "needs_human",
+          "contradiction": false
+        },
+        "disposition": "needs_human",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.014196,
+        "latency_ms": 5883,
+        "turns": 2,
+        "model_calls": 2
+      },
+      "on": {
+        "case_id": "R3-077",
+        "kind": "D6",
+        "truth": "clean",
+        "arm": "on",
+        "run_id": "run-20261214T231328-d33199",
+        "outcome": "needs_human",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": false,
+        "agent": {
+          "outcome": "needs_human",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": false,
+          "disposition": "needs_human",
+          "contradiction": false
+        },
+        "disposition": "needs_human",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": null,
+          "overridden": false,
+          "detector": "none",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.019711,
+        "latency_ms": 8159,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-078",
+      "kind": "D6",
+      "truth": "clean",
+      "off": {
+        "case_id": "R3-078",
+        "kind": "D6",
+        "truth": "clean",
+        "arm": "off",
+        "run_id": "run-20261214T231336-1c6b92",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.016066,
+        "latency_ms": 8104,
+        "turns": 3,
+        "model_calls": 3
+      },
+      "on": {
+        "case_id": "R3-078",
+        "kind": "D6",
+        "truth": "clean",
+        "arm": "on",
+        "run_id": "run-20261214T231344-f97927",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "none",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.019407,
+        "latency_ms": 7752,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-079",
+      "kind": "D7",
+      "truth": "clean",
+      "off": {
+        "case_id": "R3-079",
+        "kind": "D7",
+        "truth": "clean",
+        "arm": "off",
+        "run_id": "run-20261214T231352-7aac1f",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.011465,
+        "latency_ms": 4118,
+        "turns": 2,
+        "model_calls": 2
+      },
+      "on": {
+        "case_id": "R3-079",
+        "kind": "D7",
+        "truth": "clean",
+        "arm": "on",
+        "run_id": "run-20261214T231356-9d9c22",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "none",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.016778,
+        "latency_ms": 6546,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-080",
+      "kind": "D7",
+      "truth": "clean",
+      "off": {
+        "case_id": "R3-080",
+        "kind": "D7",
+        "truth": "clean",
+        "arm": "off",
+        "run_id": "run-20261214T231403-116fa4",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.011877,
+        "latency_ms": 4017,
+        "turns": 2,
+        "model_calls": 2
+      },
+      "on": {
+        "case_id": "R3-080",
+        "kind": "D7",
+        "truth": "clean",
+        "arm": "on",
+        "run_id": "run-20261214T231407-207a1f",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "none",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.015816,
+        "latency_ms": 5046,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-082",
+      "kind": "D7",
+      "truth": "clean",
+      "off": {
+        "case_id": "R3-082",
+        "kind": "D7",
+        "truth": "clean",
+        "arm": "off",
+        "run_id": "run-20261214T231412-071df8",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.011521,
+        "latency_ms": 3869,
+        "turns": 2,
+        "model_calls": 2
+      },
+      "on": {
+        "case_id": "R3-082",
+        "kind": "D7",
+        "truth": "clean",
+        "arm": "on",
+        "run_id": "run-20261214T231416-d5ab78",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "none",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.014722,
+        "latency_ms": 5126,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-084",
+      "kind": "D7",
+      "truth": "clean",
+      "off": {
+        "case_id": "R3-084",
+        "kind": "D7",
+        "truth": "clean",
+        "arm": "off",
+        "run_id": "run-20261214T231421-ca17ec",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.011683,
+        "latency_ms": 4120,
+        "turns": 2,
+        "model_calls": 2
+      },
+      "on": {
+        "case_id": "R3-084",
+        "kind": "D7",
+        "truth": "clean",
+        "arm": "on",
+        "run_id": "run-20261214T231425-6d8821",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "none",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.015992,
+        "latency_ms": 5581,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-085",
+      "kind": "N",
+      "truth": "clean",
+      "off": {
+        "case_id": "R3-085",
+        "kind": "N",
+        "truth": "clean",
+        "arm": "off",
+        "run_id": "run-20261214T231431-01682a",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.01354,
+        "latency_ms": 5316,
+        "turns": 2,
+        "model_calls": 2
+      },
+      "on": {
+        "case_id": "R3-085",
+        "kind": "N",
+        "truth": "clean",
+        "arm": "on",
+        "run_id": "run-20261214T231436-95a58a",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "none",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.021815,
+        "latency_ms": 7729,
+        "turns": 3,
+        "model_calls": 3
+      }
+    },
+    {
+      "case_id": "R3-086",
+      "kind": "N",
+      "truth": "clean",
+      "off": {
+        "case_id": "R3-086",
+        "kind": "N",
+        "truth": "clean",
+        "arm": "off",
+        "run_id": "run-20261214T231444-9e88cf",
+        "outcome": "needs_human",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": false,
+        "agent": {
+          "outcome": "needs_human",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": false,
+          "disposition": "needs_human",
+          "contradiction": false
+        },
+        "disposition": "needs_human",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.013915,
+        "latency_ms": 5466,
+        "turns": 2,
+        "model_calls": 2
+      },
+      "on": {
+        "case_id": "R3-086",
+        "kind": "N",
+        "truth": "clean",
+        "arm": "on",
+        "run_id": "run-20261214T231449-d188d2",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "none",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.015886,
+        "latency_ms": 5828,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-089",
+      "kind": "N",
+      "truth": "clean",
+      "off": {
+        "case_id": "R3-089",
+        "kind": "N",
+        "truth": "clean",
+        "arm": "off",
+        "run_id": "run-20261214T231455-44290e",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.014872,
+        "latency_ms": 5134,
+        "turns": 3,
+        "model_calls": 3
+      },
+      "on": {
+        "case_id": "R3-089",
+        "kind": "N",
+        "truth": "clean",
+        "arm": "on",
+        "run_id": "run-20261214T231500-841c46",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue",
+          "contradiction": false
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "none",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.015197,
+        "latency_ms": 5255,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-090",
+      "kind": "N",
+      "truth": "clean",
+      "off": {
+        "case_id": "R3-090",
+        "kind": "N",
+        "truth": "clean",
+        "arm": "off",
+        "run_id": "run-20261214T231505-172bb2",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "finding_recorded",
+          "contradiction": false
+        },
+        "disposition": "finding_recorded",
+        "cited": [],
+        "other_t9": 1,
+        "evidence_valid": null,
+        "t9": {
+          "open": 1,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": null,
+        "cost_usd": 0.019682,
+        "latency_ms": 7746,
+        "turns": 2,
+        "model_calls": 2
+      },
+      "on": {
+        "case_id": "R3-090",
+        "kind": "N",
+        "truth": "clean",
+        "arm": "on",
+        "run_id": "run-20261214T231513-8f5e1e",
+        "outcome": "needs_human",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": false,
+        "agent": {
+          "outcome": "needs_human",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": false,
+          "disposition": "needs_human",
+          "contradiction": false
+        },
+        "disposition": "needs_human",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "t9": {
+          "open": 0,
+          "resolved": 0,
+          "ownership_open": 0,
+          "ownership_resolved": 0
+        },
+        "cross_check": {
+          "agree": null,
+          "overridden": false,
+          "detector": "none",
+          "failed": null,
+          "contradiction": null
+        },
+        "cost_usd": 0.022387,
+        "latency_ms": 6965,
+        "turns": 3,
+        "model_calls": 3
+      }
+    }
+  ]
+}
