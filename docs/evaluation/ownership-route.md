@@ -3,7 +3,7 @@
 This page reports the ownership route: graph round 3's entity graph built into the Deal Monitor agent, behind a flag, for the transferee check (T9). Round 3 (`graph-experiment.md`, entry 5) and its ablation (`ownership-ablation.md`) tested the graph in a slice harness: one call, a fixed context, no tools. The ablation's design advice was to let the graph choose what the agent reads, keep the code-written path line out of the prompt, and run the path detector beside the model as a cross-check. This round builds that and measures it through the agent's own loop, on round 3's held-out synthetic set.
 
 **Short answer.**
-- **On 60 reused synthetic T9 cases, one run per arm, the full ownership route cut false clears from 21 of 28 positives to 0 of 28** (paired exact McNemar, 21 to 0, p = 9.5e-7). H1 holds.
+- **On 60 reused synthetic T9 cases, one run per arm, the combined ownership route cut false clears from 21 of 28 positives to 0 of 28** (paired exact McNemar, 21 to 0, p = 9.5e-7). H1 holds.
 - **False flags: 0 in both arms** (of 60 cases). H2 holds. Clean or decoy cases sent to a person rose from 3 of 32 to 5 of 32.
 - **Correct: 55 of 60 with the flag on, 33 of 60 off** (26 to 4, p = 5.9e-5).
 - **The gain belongs to the route as a whole, and the round does not show that the model reasoned along ownership chains.**
@@ -23,6 +23,17 @@ This page reports the ownership route: graph round 3's entity graph built into t
   - A stake reported twice counts once.
 
   An offline recount of the same bundles under the stricter rules gives the same counts.
+- **A second independent review followed, and its eight findings were fixed the same way, with no new paid run** (see "After the second review").
+  - Registry records support only T9, and only when quoted whole.
+  - A buyer named on the restricted list is itself a Restricted Party.
+  - A review that stops before the cross-check refers the agent's closing.
+  - Party links stay with their own deal, and owner names must match whole.
+  - A denied read is refused before the graph runs.
+  - One successful read governs evidence, memory and scoring.
+  - The driver accepts only this round's configuration.
+  - A competitor's majority split into lots still counts.
+
+  The recount is again byte for byte the archived one.
 
 ## Pre-registration and records
 
@@ -34,7 +45,7 @@ This page reports the ownership route: graph round 3's entity graph built into t
   - `src/world/` and `src/findings/evidence.ts`: the optional registry, and `org:` and `list:` sources;
   - `scripts/ownership-route/{world,run,analyze}.ts`: the measurement world, the driver and the analysis;
   - `test/ownership-route.test.ts`.
-- **Review fixes:** a later commit, after all measured runs (see "After the review").
+- **Review fixes:** later commits, after all measured runs (see "After the review" and "After the second review").
 - **Records:** `eval/graph/ownership-route/`:
   - `analysis-test.json` and `analysis-smoke.json`: per case and arm, with run ids, as the registered analysis wrote them;
   - `recount-test.json`: the offline recount after the review (analysis version 2, same bundles);
@@ -63,20 +74,22 @@ This page reports the ownership route: graph round 3's entity graph built into t
 
   On a disagreement it closes `issuer_restrictions` as `needs_human`, with both views in the note (a new `check_disposition` event, plus `ownership_check`). A check the agent left open or sent to a person is not overridden. A buyer with no graph node is not compared: the detector has no view of it, so `ownership_check` logs `agree: null` and nothing is overridden (departure 4).
 
-  Since the review, the check also goes to a person in two more cases, with the reason in the note:
+  Since the reviews, the check also goes to a person in three more cases, with the reason in the note:
   - the closing contradicts the agent's own finding: `finding_recorded` linking no open T9 finding, or `no_issue` while a T9 finding is open;
-  - the plan step's read of the records was denied or failed. Then the detector is not run, and the note shows nothing the read would have shown.
-- **The verifier** accepts registry and list records as T9 evidence only after the plan step's read succeeded, and only the records that read returned. An organisation's record counts only through one of its ownership statements, not its id, name or jurisdiction line. A FIRM-KYC 3.1 citation in place of an issuer-policy citation is accepted only then too. With the flag off, the verifier and its retry text are the base commit's. The permission layer lets only a grant holding `read:registry` read or remember `org:` and `list:` records. The scorer and the analysis check a finding against the records its own run read (`registryReads`), and the scorer's scope check uses the grant's logged capabilities.
-- **The graph's links.** A link row is kept only when its quote is verbatim in its source and both names resolve, as before. Since the review, it must also come from the owned side's own record: a whole ownership line of the owned organisation's registry record, or the affiliation field of the party record that names it, and the quote must name the owner. A message, a document or another organisation's record cannot add a link. The world refuses a malformed registry when it is built: unknown link kinds, percentages outside 0 to 100, dates that are not ISO dates, and two organisations whose names match once normalised. Names are trimmed before a final period or comma is dropped. For the 50% rule, only exact re-reports of one stake merge (same owner, kind, percentage and date), so split holdings from one owner sum. A stated limit: two distinct stakes of the same size and date from one owner still merge.
+  - the plan step's read of the records was denied or failed. The note then shows nothing the read would have shown. A denied read is refused before the graph is traversed, so its trace names only the deal and buyer it asked for;
+  - the review stopped (a model error, a budget stop) after the agent closed the check and before the cross-check ran. The closing is superseded by `needs_human`, which the review queue reads, and the error still ends the deal as failed.
+- **The verifier** accepts registry and list records only on a T9 finding, only after the plan step's read succeeded, and only the records that read returned. They must be quoted whole: one ownership statement of an organisation (not its id, name or jurisdiction line, nor part of a statement), or a list entry's whole line (id, name, listed and removed). Any other quote of such a record voids the finding, as a clipped record field does. Only such a quote can make a resolution trusted. A FIRM-KYC 3.1 citation is accepted only on the same terms. Without the read, or on another issue type, it voids the finding, even beside a valid issuer-policy citation. With the flag off, the verifier and its retry text are the base commit's. The permission layer lets only a grant holding `read:registry` read or remember `org:` and `list:` records, and `remember` accepts such a record only when the plan step's read returned it. The scorer and the analysis check a finding against the records its own run read (`registryReads`): the plan step's read, the deal's first `get_ownership_records` call, when it was allowed and did not fail. A later call adds nothing. The scorer's scope check uses the grant's logged capabilities.
+- **The graph's links.** A link row is kept only when its quote is verbatim in its source and both names resolve, as before. Since the review, it must also come from the owned side's own record: a whole ownership line of the owned organisation's registry record, or the affiliation field of the party record that names it. The quote must name the owner as a whole name, not inside a longer word or a longer registered name. A message, a document or another organisation's record cannot add a link. A row from a party record is that party's own report, so a query uses it only on the deal whose buyer the party is. The world refuses a malformed registry when it is built: unknown link kinds, percentages outside 0 to 100, dates that are not ISO dates, and two organisations whose names match once normalised. Names are trimmed before a final period or comma is dropped. For the 50% rule, only exact re-reports of one stake merge (same owner, kind, percentage and date), so split holdings from one owner sum. For 6.2's control, one owner's holdings in one organisation are summed the same way before the strict majority test, keeping every contributing record in the path. Non-voting minority interests never count. Stated limits: two distinct stakes of the same size and date from one owner still merge, and share classes and denominators are not modelled.
+- **A buyer with no registry record** has a node of its own (its party record) when its affiliation line names an owner the registry knows, or when an entry active on the restricted list names the buyer itself. Such a buyer is a Restricted Party under FIRM-KYC 3.1, and the agent reads its list entry. Any other buyer with no record has no node and is not assessed.
 - **The graph is code, not SQL.** `OwnershipGraph` ports round 3's `EntityGraph` query and matches it on all 90 cases (kind, rule and units; a unit test). **No ownership table is installed or used:** the route reads JSON and runs in memory. Round 3's `store-check` built an in-memory SQLite table and compared verdict kinds; it does not test D1 or which records are chosen. The Worker does not use the route.
 
 ## Flag off: unchanged
 
-- **`npm run check`** passes: typecheck, 56 test files (881 tests, 12 skipped), seed check and canary check.
-- **Scorecards.** `npm run scorecards` regenerates every committed scorecard from the recorded bundles. The output is byte for byte what a copy of the base commit (`ef72ad3`) produces. This was checked again after the review fixes.
+- **`npm run check`** passes: typecheck, 56 test files (902 tests, 12 skipped), seed check and canary check.
+- **Scorecards.** `npm run scorecards` regenerates every committed scorecard from the recorded bundles. The output is byte for byte what a copy of the base commit (`ef72ad3`) produces. This was checked again after each review's fixes.
   - The JSON scorecards do not change.
   - Ten committed HTML pages differ from what both commits regenerate. That drift is already on main (the pages are older than the page renderer), so they were left as committed.
-- **Replay.** `scripts/replay-first-requests.ts` on the agent's three committed visible-test runs (`d5400a`, `184a84`, `80a548`): 30 deals each, 335 pre-model tool calls compared, 0 differences. Also checked again after the review fixes.
+- **Replay.** `scripts/replay-first-requests.ts` on the agent's three committed visible-test runs (`d5400a`, `184a84`, `80a548`): 30 deals each, 335 pre-model tool calls compared, 0 differences. Also checked again after each review's fixes.
 - **Later turns.** Before the review fixes, the flag-off verifier's T9 retry text listed `org, list` among the evidence kinds, in every world. Replay checks only first requests, so it could not catch this. No measured run, in either arm, received that text: no verifier check in the smoke, test or visible bundles failed on evidence kinds. The text is now the base commit's again, and a test pins it.
 - **Tests** (`test/ownership-route.test.ts`):
   - `proto-b`'s tool list and prompt hash are as committed;
@@ -207,6 +220,36 @@ The review read the code at `422a81e` and the archived records, with no paid cal
 - `World.dealOf` places a party on the first deal that names it. So a repeat buyer's party record is out of scope on its later deals. This is pre-existing, and the base agent's own `get_party` read is denied the same way. The route now sends such a check to a person.
 - Before any Worker rollout, the agent's detail page should show the last disposition of a check, not the first, and count one disposition per check (`src/worker/proto-b-pages.ts`).
 
+## After the second review
+
+A second independent review read the code at `f2b6ca3` and the archived records, with no paid calls. Its verdict was "fit with fixes": the 21-to-0 result and the flag-off replay held, and it raised eight findings. Each was fixed with the smallest change, with a test that fails on `f2b6ca3` (`test/ownership-route.test.ts`, "second review"). The flag stays off. These are code changes after registration and after every measured run, like the first review's.
+
+| Finding | Change | Effect on the measured numbers |
+|---|---|---|
+| 1. A returned registry record made an unrelated resolution trusted, and a clipped list entry counted as T9 evidence | Registry and list records count only on T9 findings, and only quoted whole: one ownership statement, or the whole list entry. Any other quote of such a record voids the finding. Only a whole quote can make a resolution trusted. The shared verifier does this, so the agent, the scorer and the analysis agree | None. Every registry quote in the measured findings is a whole statement (60) or a whole entry (17) |
+| 2. A buyer named on the active restricted list could be cleared | Such a buyer with no registry record gets a node of its own and is a Restricted Party under 3.1, with its list entry among the records. A buyer whose entry was removed before the review date or listed after it is not | None. All ten list names are registry organisations, and every synthetic buyer has a node. The graph gives the same kind, rule and units on all 90 cases |
+| 3. A model error or budget stop after the agent's clear left that clear as the last decision | When the review stops before the cross-check, a closing other than `needs_human` is superseded by `needs_human` with the reason, and the stop then takes its course (the deal ends failed or at the budget) | None. 120 of 120 test attempts ended normally |
+| 4. Another deal's same-name party could supply the deciding link; owner names matched as substrings; a denied read logged the chosen records | A party record's links count only on that party's own deal. The owner must be named as a whole name, not inside a longer registered name. The tool checks the deal and its buyer against the grant before traversing the graph, so a denied call names only what it asked for | None. All 284 links are still kept, and the 90-case parity holds |
+| 5. Evidence, memory and scoring used different definitions of a successful read | One definition everywhere: the plan step's read, the deal's first call, allowed and not failed. `remember` accepts a registry or list record only when that read returned it. A FIRM-KYC citation without that read, or on another issue type, voids the finding, even beside a valid issuer-policy citation | None. Every flag-on deal's plan read succeeded. All 27 measured `remember` calls with a registry source named a record their deal's read returned. All 80 `record_finding` attempts (72 flag-on, 8 flag-off) get the same verifier result under the current code |
+| 6. Resume and pairing accepted runs of another configuration, mock runs, partial runs and unreadable findings | An attempt must match this round's configuration and recorded prompt version, and must be real or mock as asked. The configuration hash must recompute with the bundle's own commit, or be one of the measured round's three hashes. It must review exactly one expected deal (or the whole visible set), with a run end, usable totals, readable findings, and the plan, coverage, route and cross-check logs. `analyze.ts --mock` reads the stand-in's runs and labels the output | None. All 127 measured bundles pass: 60 of 60 test pairs, 3 of 3 smoke pairs, and the visible run |
+| 7. A competitor's majority split into two lots did not count as control under 6.2 | One owner's holdings in one organisation are summed before the strict majority test, with exact re-reports counted once and every contributing record in the path. 50% exactly is not control, and non-voting minority interests never count | None. No owner holds two holding rows in one organisation in round 3's links |
+| 8. A complete attempt with no partner was missing from the unpaired cost | Such attempts are listed under `unpaired_complete` with their cost. The analysis checks that all spend equals paired plus unpaired spend, to the microdollar | None. The measured round has no such attempt, so `recount-test.json` is unchanged |
+
+**Checks after these fixes.**
+- `npm run check` passes (902 tests).
+- The offline recount of the 120 test bundles is byte for byte `recount-test.json`.
+- The visible run re-scores to `visible-scorecard.json`, apart from the time it was generated. Its summary is what `f2b6ca3` writes.
+- Scorecards and the first-request replays are byte for byte what `f2b6ca3` produces.
+- The stored worlds match their canonical build.
+- A $0 stand-in round through the driver pairs 3 of 3 with `--mock`. Without `--mock`, all six of its runs are rejected.
+
+**Not built, and why.** Three parts of the review's advice would add behaviour beyond this route, so they are left for the author to decide:
+- Trusted items in general (not only registry records) must be relevant to what they resolve. This is the shared verifier's rule for every agent, and it predates the route.
+- A model-written memory value must be supported by its source text. This is the memory store's rule for every source.
+- Ambiguous share classes and denominators should go to a person. The links carry no class or denominator.
+
+  The smallest in-scope parts of each are built: registry records lend trust only on T9 and only when quoted whole, `remember` accepts only the plan read's records, and holdings sum per owner as described above.
+
 ## Smoke run (dev)
 
 Cases R3-010 (C2), R3-031 (R2) and R3-081 (D7), both arms, $0.13:
@@ -240,14 +283,14 @@ The plumbing worked, so nothing changed after it. A $0 run of the agent's script
 3. **The visible-test run's commit reads `09246d8…-dirty`.** The one uncommitted change at the time was the counts-only visible summary in `analyze.ts`. It has no effect on the agent or the driver, and it was committed with these records. The smoke and test runs read a clean `09246d8`.
 4. **A buyer with no graph node is not compared (a code change after registration).** The pre-registration counts "the detector found no path" as a disagreement when the agent cites a rule, including when the buyer has no node and the detector has no view. That would send a correct flag on an unregistered buyer to a person. The change, made at review after all measured runs (which used commit `09246d8`), sets `agree` to null with no override when the buyer has no node, as for a check the agent left open or sent to a person. It has no effect on the measured numbers: there were 0 disagreements in every run, and every synthetic buyer has a graph node. Under the new code, the visible-test run's 28 deals whose buyers have no node would log `not_compared` rather than `agree`; its 0 overrides would not change.
 5. **The pre-registration says both arms use the same prompt and tools.** They do not: the flag-on arm has the extra tool, the extra T9 fact and the records, as its own "What is built" section says. See "What the result does not show".
-6. **The review fixes (code changes after registration).** See "After the review". None changes a measured number, and the recount is published beside the registered analysis.
+6. **The review fixes (code changes after registration).** See "After the review" and "After the second review". None changes a measured number, and the recount is published beside the registered analysis.
 
 ## Limits
 
 - **The set is round 3's.** It is synthetic: one author wrote the generator, the phrase pools, the labels and the Haiku edge prompt, knowing both pools. This round's author had read round 3's and the ablation's per-case results.
 - **The links are model-built.** They are quote-checked and bound to their endpoints' own records. Direction, percentage, date and kind are still the model's reading of the quote. Here the graph's units hold the deciding chain on all 28 positives (round 3's coverage). Real registry text will be less tidy, and edge coverage sets recall.
 - **Shortcuts.** Id suffixes, and in the flag-on arm the record order, predict every label (see "What the result does not show").
-- **Flag off has no restricted list and no rule 3.1.** So on R kinds the difference combines "the list and the rule are there" with "the graph chose the records". Round 3 and the ablation compared the graph with BM25 in the slice harness. On the C kinds, where both arms have the same rules, the difference is 12 of 12 flagged against 0 of 12.
+- **Flag off has no restricted list and no rule 3.1.** So on R kinds the difference combines "the list and the rule are there" with "the graph chose the records". Round 3 and the ablation compared the graph with BM25 in the slice harness. On the competitor chains (C2 to C4), where both arms have the same rules, the difference is 12 of 12 flagged against 0 of 12 (all C kinds: 16 of 16 against 4 of 16).
 - **The cross-check was not exercised by a real model.** It never disagreed with the agent here. Its override is covered by tests with a scripted model only.
 - **The synthetic deals carry only the T9 check**, by construction. The visible-test run covers the agent's other checks.
 - **One draw per arm.** 28 positives and 32 clean or decoy cases. "No false flags" on 32 clean cases is not a rate.
@@ -277,6 +320,7 @@ npx tsx scripts/ownership-route/analyze.ts --phase test --data "$DATA" --out eva
 npx tsx scripts/ownership-route/analyze.ts --phase visible "$DATA/runs/<visible run>" --out eval/graph/ownership-route/visible-summary.json
 npx tsx scripts/score.ts --split visible-test --world-dir "$DATA/world-visible" "$DATA/runs/<visible run>" --out "$DATA/visible-scorecard"
 npx tsx scripts/ownership-route/run.ts --phase smoke --data "$DATA" --mock   # the scripted stand-in, no API calls
+npx tsx scripts/ownership-route/analyze.ts --phase smoke --data "$DATA" --mock --out "$DATA/mock-smoke.json"   # its analysis, labelled mock
 ```
 
 The driver builds `$DATA/world-cases` and `$DATA/world-visible` on first use from round 3's records (checked by sha256), and checks every file of a stored world against that build before each use. One invocation runs at a time per data folder (`$DATA/round.lock`). A paid phase needs this checkout's local D1 `spend_ledger` (`npm run db:migrate`).
