@@ -1,0 +1,12 @@
+{
+  "file": ".wrangler/state/v3/d1/miniflare-D1DatabaseObject/9ba2b04bf514d9facfd57ed57d849e77241a7adc99d1c1545d06688b43d84248.sqlite",
+  "binding": "DB",
+  "database_id": "00000000-0000-0000-0000-000000000000",
+  "source": "script",
+  "ref": "draft-check-eval-d153bc44-22a8-4095-9e6a-6216977430e1",
+  "reserved_usd": 2.687189,
+  "settled_usd": 0.31133,
+  "local_monthly_cap_usd": 25,
+  "month_total_before_usd": 0.312811,
+  "month_total_after_usd": 0.624141
+}

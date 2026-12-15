@@ -27,6 +27,7 @@ export const SOURCE_SET_SQL = `(SELECT s.name FROM scorecards s WHERE s.name IN 
 const SYSTEM_NAMES: Record<string, string> = {
   "b": "Deal Monitor agent (submitted)",
   "b-mock": "Deal Monitor agent · mock check (scripted, no model calls)",
+  "b-draftcheck": "Deal Monitor agent with the advisory draft check (off by default)",
   "a": "Agent without policy search (comparison)",
   "a-haiku": "Agent without policy search, Haiku (comparison)",
   "a-mock": "Agent without policy search · mock check (scripted, no model calls)",
@@ -80,7 +81,7 @@ export function runName(run: RunIdentity, siblings: RunIdentity[] = []): string 
   const same = siblings.filter((x) => x.system === run.system && splitName(x) === splitName(run)).sort((a, b) => String(a.started_at).localeCompare(String(b.started_at)));
   const n = same.findIndex((x) => x.run_id === run.run_id);
   const ordinal = same.length > 1 && n >= 0 ? ` · run ${n + 1} of ${same.length}` : "";
-  return `${run.system === "B-mock" ? "Mock check · " : ""}${splitName(run)}${ordinal} · ${day(run.started_at)}`;
+  return `${run.system === "B-mock" ? "Mock check · " : run.system === "B-draftcheck" ? "With the draft check · " : ""}${splitName(run)}${ordinal} · ${day(run.started_at)}`;
 }
 
 /** Compact, still meaningful label for dense chart axes. */

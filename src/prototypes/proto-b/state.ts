@@ -12,6 +12,7 @@
  *   draft_rejected     a draft refused because a field came from untrusted text
  *   needs_human        the deal needs a person: reasons and checks
  *   coverage           checks dispositioned / required, missing ones, turns used
+ *   draft_check        the advisory semantic draft check on one draft (only with the check on, draft-check.ts)
  *   precedents         reviewer precedents handed to each check, expired ones, and ones withheld on this deal (only when precedents are on)
  */
 import { canonicalJson } from "../../obs/canonical.js";
@@ -23,7 +24,7 @@ import type { Precedent, WithheldPrecedent } from "./precedents.js";
 export const B_KIND = "clarity.b.kind";
 export const B_JSON = "clarity.b.json";
 
-export type BEventKind = "plan" | "memory" | "finding_meta" | "finding_dropped" | "check_disposition" | "draft_rejected" | "needs_human" | "coverage" | "none_check" | "precedents";
+export type BEventKind = "plan" | "memory" | "finding_meta" | "finding_dropped" | "check_disposition" | "draft_rejected" | "needs_human" | "coverage" | "none_check" | "draft_check" | "precedents";
 
 export async function bEvent(span: EntityRecorder, kind: BEventKind, payload: unknown, level: "info" | "warn" = "info"): Promise<void> {
   await span.run.emit("log", span.run.recorder.ids.spanId(), span.span_id, span.entity, {

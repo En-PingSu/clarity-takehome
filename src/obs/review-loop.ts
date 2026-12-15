@@ -21,7 +21,7 @@
  * pass a local D1 file, an export, or the seed built in memory (scripts/review-loop.ts).
  */
 import type { Db } from "./db.js";
-import { needsPersonChecks, precedentAnswers, type BLogEntry } from "../prototypes/proto-b/check-labels.js";
+import { DRAFT_CHECK_SYSTEM_NAME, needsPersonChecks, precedentAnswers, type BLogEntry } from "../prototypes/proto-b/check-labels.js";
 import { hasPrecedentTable } from "../prototypes/proto-b/precedents.js";
 
 export type DraftTruth = "warranted" | "unwarranted";
@@ -130,10 +130,20 @@ interface DecisionRow { decision_id: string; entity: string; reviewer_type: "age
 interface CheckRow { run_id: string; entity: string; check_id: string; resolution: "resolved" | "dismissed"; reviewed_at: string; owner_email: string | null }
 
 /**
- * The B runs whose needs-a-person checks a reviewer can resolve in the review queue (a `runs r`
- * condition): the submitted agent's real runs, not mock checks, ablations or the holdouts.
+ * The systems whose runs the review queues show: the submitted agent, and its variant with the
+ * advisory draft check (off by default), whose warnings must reach the person deciding. Mock checks,
+ * ablations and other experiments stay out.
  */
-export const REVIEWABLE_B_RUN_SQL = "r.system = 'B' AND (r.split IS NULL OR r.split <> 'holdout')";
+export const REVIEWABLE_B_SYSTEMS: readonly string[] = ["B", DRAFT_CHECK_SYSTEM_NAME];
+
+/**
+ * The B runs whose needs-a-person checks a reviewer can resolve in the review queue (a `runs r`
+ * condition): those systems' real runs, never the holdouts. reviewableBRun is the same rule for a row.
+ */
+export const REVIEWABLE_B_RUN_SQL = `r.system IN (${REVIEWABLE_B_SYSTEMS.map((s) => `'${s}'`).join(", ")}) AND (r.split IS NULL OR r.split <> 'holdout')`;
+
+export const reviewableBRun = (r: { system?: unknown; split?: unknown } | null | undefined): boolean =>
+  Boolean(r) && REVIEWABLE_B_SYSTEMS.includes(String(r!.system)) && r!.split !== "holdout";
 
 /**
  * The B log events of every reviewable run that decide its needs-a-person checks (plan,

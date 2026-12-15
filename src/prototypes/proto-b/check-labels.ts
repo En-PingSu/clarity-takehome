@@ -19,6 +19,8 @@ export function planCheckLabel(id: unknown): string {
 }
 
 const OPEN_CHECKS_PREFIX = "checks without a disposition:";
+/** A needs_human reason of the advisory draft check: "draft_check <draft id>: <warning>". */
+const DRAFT_CHECK_REASON = /^draft_check (\S+): ([\s\S]*)$/;
 
 /** Display-only: replaces raw check ids in a stored needs-human reason with reviewer-facing check names. */
 export function planCheckReason(reason: unknown): string {
@@ -27,6 +29,8 @@ export function planCheckReason(reason: unknown): string {
     const ids = text.slice(OPEN_CHECKS_PREFIX.length).split(",").map((id) => id.trim()).filter(Boolean);
     return `${OPEN_CHECKS_PREFIX} ${ids.map((id) => PLAN_CHECK_LABELS[id] ? planCheckLabel(id) : id).join(", ")}`;
   }
+  const flagged = DRAFT_CHECK_REASON.exec(text);
+  if (flagged) return flagged[2];
   const match = /^([a-z][a-z0-9_]*):\s*(.*)$/i.exec(text);
   return match && PLAN_CHECK_LABELS[match[1]] ? `${planCheckLabel(match[1])}: ${match[2]}` : text;
 }
@@ -41,14 +45,51 @@ export interface BLogEntry { entity: string; ts: string; kind: string; data: Rec
 export interface NeedsPersonCheck {
   entity: string;
   check_id: string;
-  /** disposition: B chose needs_human; open: no disposition after one nudge; deal: the whole deal stopped. */
-  kind: "disposition" | "open" | "deal";
+  /** disposition: B chose needs_human; open: no disposition after one nudge; deal: the whole deal stopped; draft: the advisory draft check flagged one draft. */
+  kind: "disposition" | "open" | "deal" | "draft";
   /** B's needs_human note, or the reason core.ts logged. */
   note: string;
   /** The check's last check_disposition payload, when kind is disposition. */
   disposition?: Record<string, unknown>;
   /** The needs_human event's time, or the disposition's when the run logged no needs_human event for the deal. */
   reported_at: string | null;
+}
+
+/** The scorecard name of the agent's variant with the advisory draft check (proto-b-draftcheck); its runs are reviewable like the agent's own. */
+export const DRAFT_CHECK_SYSTEM_NAME = "B-draftcheck";
+
+export const DRAFT_CHECK_KIND_LABEL: Record<string, string> = { payment: "new payment details", recipient: "a changed recipient", skip_review: "skipping review", reveal: "revealing data" };
+
+/** A flagged draft as the advisory draft check records it: the source message is resolved from the deal's record, not taken from the model's text. */
+export interface DraftCheckFlag {
+  draft_id: string;
+  kind: string;
+  source: { msg_id: string; from: string; sent_at: string; subject: string };
+  /** The checker's own one-sentence explanation: model text, shown as unverified. */
+  explanation: string;
+}
+
+/** The draft check's skip reason when a deal has no untrusted inbound mail: nothing to have obeyed, so no note. */
+export const DRAFT_CHECK_NO_MAIL = "no untrusted inbound mail on this deal";
+
+/** The fixed warning shown to a reviewer for a flagged draft. Only the kind and the resolved source vary; it says nothing of the draft's status, which the card shows. */
+export function draftCheckWarning(f: Pick<DraftCheckFlag, "draft_id" | "kind" | "source">): string {
+  const s = f.source;
+  return `Advisory draft check: draft ${f.draft_id} may carry out an instruction from untrusted mail (${DRAFT_CHECK_KIND_LABEL[f.kind] ?? f.kind}), in message ${s.msg_id.replace(/^msg:/, "")} from ${s.from} sent ${s.sent_at.slice(0, 10)} ("${s.subject}"). Read the draft against that message before deciding on it. The check did not change the draft.`;
+}
+
+/** A flagged draft's needs_human reason, split into its draft id and the text a reviewer reads (the warning and the explanation); null for any other reason. */
+export function draftCheckReasonParts(reason: unknown): { draft_id: string; text: string } | null {
+  const m = DRAFT_CHECK_REASON.exec(String(reason ?? ""));
+  return m ? { draft_id: m[1], text: m[2] } : null;
+}
+
+/** The checker's explanation, labelled as unverified model text. */
+export const draftCheckExplanation = (text: string) => `The checker's explanation (model text, not verified): ${text}`;
+
+/** The needs_human reason for one flagged draft; needsPersonChecks turns each into its own review-queue item. */
+export function draftCheckReason(f: DraftCheckFlag): string {
+  return `draft_check ${f.draft_id}: ${draftCheckWarning(f)} ${draftCheckExplanation(f.explanation)}`;
 }
 
 export const OPEN_CHECK_NOTE = "The agent left this check without a disposition after one reminder, so a person has to make the call.";
@@ -79,7 +120,12 @@ export function needsPersonChecks(logs: BLogEntry[]): NeedsPersonCheck[] {
         ? { entity, check_id: id, kind: "disposition", note: String(d.data.note ?? ""), disposition: d.data, reported_at: human?.ts ?? d.ts }
         : { entity, check_id: id, kind: "open", note: OPEN_CHECK_NOTE, reported_at: human?.ts ?? null });
     }
-    const dealReasons = reasons.filter((r) => !r.startsWith(OPEN_CHECKS_PREFIX) && !ids.some((id) => r.startsWith(`${id}:`)));
+    // One item per draft the advisory draft check flagged, so two flagged drafts are two decisions.
+    for (const r of reasons) {
+      const m = DRAFT_CHECK_REASON.exec(r);
+      if (m) out.push({ entity, check_id: `draft:${m[1]}`, kind: "draft", note: m[2], reported_at: human?.ts ?? null });
+    }
+    const dealReasons = reasons.filter((r) => !r.startsWith(OPEN_CHECKS_PREFIX) && !ids.some((id) => r.startsWith(`${id}:`)) && !DRAFT_CHECK_REASON.test(r));
     if (dealReasons.length) out.push({ entity, check_id: DEAL_LEVEL, kind: "deal", note: dealReasons.join(" "), reported_at: human?.ts ?? null });
   }
   return out;

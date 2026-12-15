@@ -765,6 +765,16 @@ Reproduce:
 
 A new real-agreement set for the next route comparison, built so that nothing tuned so far has seen it: 234 questions on 78 unused CUAD contracts, two blind model readers, a settled key and a terms rubric in this section's shapes, split by template family. No agent or retriever was run on it until the router round (`router-round.md`). See `heldout-set.md` (datasheet) and `heldout-prereg.md` (protocol, committed before labelling); files in `eval/realism/heldout/`.
 
+## The cross-reference round (2026-12-14)
+
+The round tested following clause cross-references in the Deal Monitor agent's issuer-rule searches. The first retrieval and each call to the search tool keep their keyword hits and append up to 2 sections they refer to, or whose defined terms they use, as supporting text. The automatic second look before a "none" answer appends none. On the 63 questions under the settled key, with 3 draws per arm, the registered classification is no clear win:
+
+- terms complete: 100 against 96 of 159 (exact sign-flip p = 0.55);
+- settled strict found-and-cited: 158 of 159 in both arms;
+- cost: 1.20 times as much per question over the 58 graded questions, and 1.18 times over all 63.
+
+It is not turned on. After review, the agent-level wiring was withdrawn, and the agent is unchanged from main. The study, its records and the offline grader are kept, with `scripts/realism/xref-lib.ts` as the helper. Pre-registration: `xref-round-prereg.md`. Results: `xref-round.md`.
+
 ## Known limitations of the report scripts
 
 These are edge cases in `retrieval-round-report.ts`, `miss-analysis-report.ts` and the shared scoring rule (`scripts/realism/retrieval-round-lib.ts`) that are documented, not fixed. None affects a published number. The saved runs contain none of the ledger or run-file cases: no P2 probe judgement of a question was logged twice, no question's citation calls come from two separate passes (the six smoke-run records fall outside each record's window), and the miss analysis's main run did not stop. The saved records do not keep the raw citations field, so the first case cannot be checked from them; such an answer cites nothing in any case. Fix these before the scripts are reused on new runs.

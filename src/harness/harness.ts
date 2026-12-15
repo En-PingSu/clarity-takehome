@@ -29,8 +29,8 @@ export interface EntityContext {
   registry: ToolRegistry;
   /** Call a tool through the permission layer. */
   tool(name: string, args: Record<string, unknown>, toolCallId?: string | null): Promise<ToolResult>;
-  /** Call the model through the logged, capped wrapper. Throws if no client was given. */
-  model(params: Anthropic.MessageCreateParamsNonStreaming): Promise<Anthropic.Message>;
+  /** Call the model through the logged, capped wrapper. Throws if no client was given. The optional signal cancels the request (callModel). */
+  model(params: Anthropic.MessageCreateParamsNonStreaming, opts?: { signal?: AbortSignal }): Promise<Anthropic.Message>;
 }
 
 export interface Prototype {
@@ -99,9 +99,9 @@ export async function runPrototype(p: Prototype, o: RunOptions): Promise<RunReco
     const ctx: EntityContext = {
       world: o.world, entity, as_of: o.world.manifest.as_of, as_of_date: o.world.manifest.as_of_date, span, grant, registry,
       tool: (name, args, id = null) => registry.call(name, args, { world: o.world, grant, span, memory }, id),
-      model: (params) => {
+      model: (params, mopts) => {
         if (!o.client) throw new Error("no model client configured for this run");
-        return callModel(o.client, params, span);
+        return mopts?.signal ? callModel(o.client, params, span, { signal: mopts.signal }) : callModel(o.client, params, span);
       },
     };
     try {

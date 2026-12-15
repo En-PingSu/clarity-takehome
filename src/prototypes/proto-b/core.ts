@@ -22,6 +22,7 @@ import { createHash } from "node:crypto";
 import type Anthropic from "@anthropic-ai/sdk";
 import type { EntityContext, Prototype } from "../../harness/harness.js";
 import type { Db } from "../../obs/db.js";
+import { checkDealDrafts, DRAFT_CHECK_CONFIG, draftCheckBudget, markUnchecked, type AgentCaps } from "./draft-check.js";
 import { buildPlan, renderPlan } from "./plan.js";
 import { planPrecedents, renderPrecedents, settledOn } from "./precedents.js";
 import { PROMPT_VERSION, systemPrompt, withoutSectionNumbers } from "./prompt.js";
@@ -55,10 +56,11 @@ function firstMessage(ctx: EntityContext, plan: ReturnType<typeof buildPlan>, pr
 }
 
 /**
+ * draftCheck: with the advisory draft check on, the agent's own budget (the check's allowance is what the run's caps hold above it); null when off.
  * `precedents`, when given, is the store of reviewer precedents (src/prototypes/proto-b/precedents.ts):
  * the plan step hands each check the active ones of its issuer, kind and clause. Without it the agent is unchanged.
  */
-export async function reviewDeal(ctx: EntityContext, model = B_MODEL, sectionHints = true, precedents?: Db): Promise<void> {
+export async function reviewDeal(ctx: EntityContext, model = B_MODEL, sectionHints = true, draftCheck: AgentCaps | null = null, precedents?: Db): Promise<void> {
   const id = ctx.entity.replace(/^deal:/, "");
   // 1. plan: pre-fetch through the logged, permissioned tools, then the detectors.
   const plan = buildPlan(ctx.world, ctx.entity, ctx.as_of_date);
@@ -158,6 +160,8 @@ export async function reviewDeal(ctx: EntityContext, model = B_MODEL, sectionHin
     break;
   }
   if (turns >= MAX_TURNS && stop === "tool_use") needsHuman.push(`stopped at the ${MAX_TURNS}-turn limit`);
+  // Only with the advisory draft check on (off by default): each draft read beside the deal's untrusted mail; a flagged one goes to needs_human.
+  if (draftCheck) needsHuman.push(...await checkDealDrafts(ctx, draftCheck));
 
   // 4. close: coverage record and needs_human.
   const open = plan.checks.filter((c) => !st.dispositions.has(c.id)).map((c) => c.id);
@@ -177,21 +181,36 @@ const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 export interface BIndexes { clauses: SearchProvider; reflections?: ReflectionProvider }
 
 /**
+ * draftCheck (default off) turns on the advisory semantic draft check (draft-check.ts); it adds the
+ * check's settings to the configuration and its allowance to the budget, and logs an "unchecked"
+ * outcome for each draft of a deal whose review stops early before rethrowing the agent's error. It
+ * changes nothing when off.
  * `precedents` switches reviewer precedents on (off by default): the store the plan step reads them
  * from (local D1 or the Worker's D1, table check_precedents). It adds the precedent_id argument to
  * dispose_check, so the prompt hash and the configuration hash differ from the agent's without it.
  */
-export function makeB(opts: { id: string; system: string; model: string; prompt_version?: string; config?: Record<string, unknown>; retrieval?: RetrievalConfig; sectionHints?: boolean; budget?: typeof BUDGET; precedents?: Db }, indexes: BIndexes): Prototype {
+export function makeB(opts: { id: string; system: string; model: string; prompt_version?: string; config?: Record<string, unknown>; retrieval?: RetrievalConfig; sectionHints?: boolean; budget?: typeof BUDGET; draftCheck?: boolean; precedents?: Db }, indexes: BIndexes): Prototype {
   const retrieval = opts.retrieval ?? CLAUSE_RETRIEVAL;
   const registry = () => bRegistry(indexes.clauses, retrieval, indexes.reflections, { precedents: Boolean(opts.precedents) });
   const hints = opts.sectionHints ?? true;
+  const draftCheck = opts.draftCheck ?? false;
   const text = `${systemPrompt("<playbook>")}\n${toolDescriptions(registry())}`;
+  const budget = opts.budget ?? BUDGET;
   return {
     id: opts.id, system: opts.system, task: "ts", model: opts.model, prompt_version: opts.prompt_version ?? PROMPT_VERSION,
     prompt_sha256: sha(hints ? text : withoutSectionNumbers(text)),
-    tools: B_TOOLS, memory: true, budget: opts.budget ?? BUDGET, registry,
-    config: { pattern: "react+code-plan+verified-retry", retrieval: "fts5-clause", effort: "medium", max_turns: MAX_TURNS, latency_budget_ms: LATENCY_BUDGET_MS, ...(opts.precedents ? { precedents: "check_precedents" } : {}), ...(opts.config ?? {}) },
-    review: (ctx) => reviewDeal(ctx, opts.model, hints, opts.precedents),
+    tools: B_TOOLS, memory: true, budget: draftCheck ? draftCheckBudget(budget) : budget, registry,
+    config: { pattern: "react+code-plan+verified-retry", retrieval: "fts5-clause", effort: "medium", max_turns: MAX_TURNS, latency_budget_ms: LATENCY_BUDGET_MS, ...(opts.precedents ? { precedents: "check_precedents" } : {}), ...(opts.config ?? {}), ...(draftCheck ? { draft_check: DRAFT_CHECK_CONFIG } : {}) },
+    review: draftCheck
+      ? async (ctx) => {
+        try {
+          await reviewDeal(ctx, opts.model, hints, budget, opts.precedents);
+        } catch (e) {
+          await markUnchecked(ctx, e);
+          throw e;
+        }
+      }
+      : (ctx) => reviewDeal(ctx, opts.model, hints, null, opts.precedents),
   };
 }
 
