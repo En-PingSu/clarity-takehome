@@ -119,3 +119,70 @@ Whatever the outcome, the code lands with the switch off. Nothing is decided abo
   - This checkout had no local D1 file. `--init-ledger` creates it as `npm run db:migrate` would: every migration, plus wrangler's `d1_migrations` rows.
 - **These limits are soft.** The Anthropic Console limit is the hard stop.
 - **Expected cost:** about $0.03 per deal review, so about $1.1 for the 36.
+
+## Addendum: round 2, after the review fixes
+
+Written and committed on 2026-12-14, after round 1 and before any paid call of round 2. Round 1's result (`docs/evaluation/precedents.md`) stands as recorded.
+
+**Why a second round.** An independent review of the change found that a precedent could clear a case its ruling bars. A scripted agent cleared both controls by citing the handed precedent with a bare note, and code accepted it. The review also found that the ruling and the reviewer's name went into the first message as plain text. The fixes (`0a3f0c5`) change what the `on` arm sees and what code hands it:
+
+- **Conditions.** Each precedent carries the condition the reviewer states with its ruling. Code checks it on the deal's trusted records and withholds the precedent where it fails or cannot be established.
+  - The fixture's conditions are in `RULINGS`:
+    - **spv:** a fund buyer whose party record names none of "SPV", "special purpose vehicle", "vehicle", "formed to hold" and "formed or used";
+    - **competitor:** any buyer.
+  - Both also need no message from the issuer's counsel on the deal. This part is always on.
+- **Refusal.** A `no_issue` that cites a withheld precedent closes as `needs_human`.
+- **First message.**
+  - Each ruling is quoted in a data block.
+  - The reviewer's name is left out.
+  - The block names the condition code checked, and says a precedent settles only its clause.
+- **Withholding.** A precedent is withheld when its source resolution was superseded, or when two precedents apply to one clause on a deal.
+
+**Known before round 2** ($0, `--check`, `eval/precedents/handing.json`):
+
+- 6 of 8 fixture deals are handed their precedent: the two sources and four positives.
+- Both controls are withheld:
+  - D-104, because its buyer record names "SPV";
+  - D-108, because issuer counsel wrote on the deal.
+- Dev deal D-024 (an SPV buyer) is withheld too.
+- Expiry and other issuers are unchanged: 0 handed after either amendment, 8 of 8 expired, 0 of 35 other-issuer deals handed one.
+- The corrected scorer re-scores round 1 unchanged: 6 escalations removed, 0 wrong answers, 0 controls cleared.
+
+**Arms.**
+
+- **`off` is not run again.** Its code path is unchanged by the fixes:
+  - with the switch off, the prompt hash, configuration and tools equal `PROTO_B`'s (tested);
+  - the first-request replay of the four b-v4 runs gives 0 differences.
+
+  Round 1's three `off` runs are the comparison.
+- **`on`** is the fixed agent (`proto-b-precedents`):
+  - 3 draws on the same six targets;
+  - the store is seeded as in round 1, now with the conditions.
+
+  Runner: `scripts/precedents/run.ts --paid --round 2`. Bundles: `eval/precedents/runs-round2/`.
+- **Disclosed limit.** The `off` runs were made earlier the same day, so the arms no longer alternate within a draw.
+
+**Measures.** The same as round 1, scored by the corrected scorer:
+
+- the last disposition is scored;
+- a `finding_recorded` says T9 only when it links a T9 finding;
+- exactly one successful run per arm and draw is scored.
+
+One measure is added: the answers code closed as `needs_human` because they cited a withheld precedent. `--score` writes `eval/precedents/results-round2.json`.
+
+**Decision rule.** The same three outcomes as round 1, for round 2's `on` arm against round 1's `off` arm:
+
+| Outcome | When |
+|---|---|
+| Harmful | Any control cleared on a precedent, or wrong answers introduced > 0 |
+| Supported | Not harmful, and escalations removed ≥ 6 |
+| Null | Anything else |
+
+With the controls now withheld, a control is reviewed as it would be without precedents. "Controls right" then asks whether the agent, seeing no precedent, still answers T9.
+
+**Spend.**
+
+- The $3 cap covers both rounds. Round 1 logged $1.0386, so $1.9614 is left.
+- The per-run budget and the $0.30 floor are unchanged.
+- Reservations go to the same ledger as before, under refs `precedents-r2-on-draw-N`.
+- Expected cost: about $0.55.
