@@ -38,7 +38,7 @@ import { REPO_ROOT, loadWorld } from "../../src/world/load-node.js";
 import type { World } from "../../src/world/world.js";
 import { gitSha, listBundles, loggedSpendUsd, parseArgs } from "../lib/common.js";
 import { apiKeyFromEnvFile } from "../lib/env-file.js";
-import { dbBindingId, localD1Name, reserveSharedLocal } from "../realism/router-round-lib.js";
+import { dbBindingId, localD1File, localD1Name, reserveSharedLocal } from "../realism/router-round-lib.js";
 import { CHECK, FIXTURE_DEALS, TARGETS, amendedWorld, fixtureWorld, seedPrecedents, type FixtureDeal } from "./fixture.js";
 
 export const OUT = join(REPO_ROOT, "eval", "precedents");
@@ -166,6 +166,8 @@ async function paid(draws: number, round: number) {
   if (!apiKey) throw new Error("no ANTHROPIC_API_KEY in CLARITY_ENV_FILE");
   const file = ledgerFile();
   if (!existsSync(file)) throw new Error(`the DB binding's local D1 file ${file} does not exist; run npm run db:migrate (or --init-ledger where wrangler cannot run)`);
+  // reserveSharedLocal resolves the ledger file itself (localD1File): it must be this one.
+  if (localD1File() !== file) throw new Error(`the shared ledger resolves to ${localD1File()}, not ${file}`);
   console.log(`shared ledger: ${file.slice(REPO_ROOT.length + 1)} (the DB binding, database_id ${dbBindingId()})`);
   const client = new Anthropic({ apiKey, maxRetries: 0 });
   const w = fixtureWorld(loadWorld());
@@ -180,7 +182,7 @@ async function paid(draws: number, round: number) {
     if (arm === "on") await seedPrecedents(db, w);
     const agent = armAgent(arm, db);
     const proto = { ...agent, budget: { ...BUDGET, max_usd: budget } };
-    const shared = await reserveSharedLocal(`precedents-${round === 2 ? "r2-" : ""}${arm}-draw-${draw}`, budget, file);
+    const shared = await reserveSharedLocal(`precedents-${round === 2 ? "r2-" : ""}${arm}-draw-${draw}`, budget);
     const sink = new BundleSink(runs);
     let cost = budget; // a run that throws keeps its whole reservation: its real cost is not known
     try {

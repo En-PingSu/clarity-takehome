@@ -15,6 +15,7 @@
  */
 import { createHash, createHmac } from "node:crypto";
 import { closeSync, existsSync, openSync, readFileSync, unlinkSync, writeSync } from "node:fs";
+import { createRequire } from "node:module";
 import { join } from "node:path";
 import type Anthropic from "@anthropic-ai/sdk";
 import { worstCaseUsd } from "../../src/graph/round2.js";
@@ -150,36 +151,78 @@ export function localD1Name(databaseId: string): string {
   createHmac("sha256", key).update(id.subarray(0, 16)).digest().copy(id, 16, 0, 16);
   return id.toString("hex");
 }
-/** The database_id of the top-level `DB` binding in wrangler.toml (not SANDBOX_DB, not an [env.*] one). */
-export function dbBindingId(root = REPO_ROOT): string {
-  const top = readFileSync(join(root, "wrangler.toml"), "utf8").split(/^\[env\./m)[0];
-  const blocks = top.split(/^\[\[d1_databases\]\]\s*$/m).slice(1).map((b) => b.split(/^\[/m)[0]);
-  const db = blocks.filter((b) => /^binding\s*=\s*"DB"\s*$/m.test(b));
-  const id = db.length === 1 ? /^database_id\s*=\s*"([^"]+)"/m.exec(db[0])?.[1] : undefined;
+type TopConfig = { d1_databases?: unknown; vars?: unknown };
+type D1Binding = { binding: string; database_id?: unknown; preview_database_id?: unknown };
+/**
+ * The top level of the checkout's wrangler.toml (its [env.*] blocks are not read here), parsed by Wrangler's own
+ * config reader, so indentation, quoting and key order read the way `wrangler dev` reads them. Refuses a checkout
+ * that also has a wrangler.json or wrangler.jsonc, which Wrangler's own commands could read instead.
+ */
+function topConfig(root: string): TopConfig {
+  for (const other of ["wrangler.json", "wrangler.jsonc"]) if (existsSync(join(root, other))) throw new Error(`${join(root, other)} exists beside wrangler.toml, so which config Wrangler reads is ambiguous; the local D1 file is not chosen`);
+  // Required here, not imported at the top, so the many scripts that use this module for other things do not load wrangler.
+  const { experimental_readRawConfig } = createRequire(import.meta.url)("wrangler") as { experimental_readRawConfig(args: { config: string }): { rawConfig: TopConfig } };
+  return experimental_readRawConfig({ config: join(root, "wrangler.toml") }).rawConfig;
+}
+/** The top-level D1 bindings. A d1_databases that is not a list of named bindings is refused. */
+function topD1(config: TopConfig): D1Binding[] {
+  const list = config.d1_databases ?? [];
+  if (!Array.isArray(list) || list.some((b) => !b || typeof b !== "object" || typeof (b as D1Binding).binding !== "string")) throw new Error("wrangler.toml's top-level d1_databases is not a list of bindings, each with a binding name");
+  return list as D1Binding[];
+}
+function dbIdOf(config: TopConfig): string {
+  const db = topD1(config).filter((b) => b.binding === "DB");
+  const raw = db.length === 1 ? db[0].database_id : undefined;
+  const id = typeof raw === "string" && raw.trim() !== "" ? raw : undefined;
   if (!id) throw new Error(`wrangler.toml has ${db.length} top-level DB bindings with a database_id; expected one`);
+  // Wrangler names a local database by preview_database_id when one is set; refuse rather than guess which.
+  if (db[0].preview_database_id !== undefined) throw new Error("wrangler.toml's DB binding has a preview_database_id; its local D1 file name is not checked for that");
   return id;
 }
-/** The local D1 file of this checkout's DB binding (the `clarity` database), checked by name, not by count. */
-export function localD1File(root = REPO_ROOT): string {
+function d1FileOf(root: string, config: TopConfig): string {
+  const id = dbIdOf(config);
+  // Another binding naming the DB binding's id, as its database_id or its preview_database_id, could share its local file.
+  const twins = topD1(config).filter((b) => b.binding !== "DB" && (b.database_id === id || b.preview_database_id === id));
+  if (twins.length) throw new Error(`wrangler.toml's ${twins.map((b) => b.binding).join(", ")} binding has the DB binding's id ${id}; they would share one local D1 file`);
   const dir = join(root, ".wrangler", "state", "v3", "d1", "miniflare-D1DatabaseObject");
-  const file = join(dir, `${localD1Name(dbBindingId(root))}.sqlite`);
+  const file = join(dir, `${localD1Name(id)}.sqlite`);
   if (!existsSync(file)) throw new Error(`the DB binding's local D1 file ${file} does not exist; run npm run db:migrate`);
   return file;
 }
-/** MONTHLY_SPEND_CAP_USD from wrangler.toml's top-level [vars] (the local Worker's cap on this ledger). */
-export function localMonthlyCap(root = REPO_ROOT): number {
-  const toml = readFileSync(join(root, "wrangler.toml"), "utf8");
-  const top = toml.split(/^\[env\./m)[0];
-  const vars = top.split(/^\[vars\]\s*$/m)[1];
-  const m = vars ? /^MONTHLY_SPEND_CAP_USD\s*=\s*"([^"]+)"/m.exec(vars.split(/^\[/m)[0]) : null;
-  // scripts/lib/spend-ledger.ts's scriptCapUsd, restated so this module does not load wrangler.
-  const cap = m ? Number(m[1]) : NaN;
-  if (!Number.isFinite(cap) || cap <= 0) throw new Error(`the local ledger's cap (MONTHLY_SPEND_CAP_USD in wrangler.toml [vars]) is not a number above 0, got ${JSON.stringify(m?.[1])}`);
+function capOf(config: TopConfig): number {
+  const vars = config.vars && typeof config.vars === "object" ? (config.vars as Record<string, unknown>) : {};
+  const raw = vars.MONTHLY_SPEND_CAP_USD;
+  // scripts/lib/spend-ledger.ts's scriptCapUsd, restated so this module does not import that one (which loads wrangler at its top).
+  const cap = typeof raw === "string" && raw.trim() !== "" ? Number(raw) : typeof raw === "number" ? raw : NaN;
+  if (!Number.isFinite(cap) || cap <= 0) throw new Error(`the local ledger's cap (MONTHLY_SPEND_CAP_USD in wrangler.toml [vars]) is not a number above 0, got ${JSON.stringify(raw)}`);
   return cap;
 }
-/** Reserves `usd` in the local D1 spend_ledger (source "script") under the ledger's monthly cap; returns settle, or throws the refusal. */
-export async function reserveSharedLocal(label: string, usd: number, file = localD1File()): Promise<{ reservation: Reservation; settle(actualUsd: number): Promise<void> }> {
-  const cap = localMonthlyCap();
+/** The database_id of the top-level `DB` binding in wrangler.toml (not SANDBOX_DB, not an [env.*] one). */
+export function dbBindingId(root = REPO_ROOT): string {
+  return dbIdOf(topConfig(root));
+}
+/**
+ * The local D1 file of this checkout's DB binding (the `clarity` database), chosen by name, not by count.
+ * Refuses if another top-level D1 binding (SANDBOX_DB) names the same id, since the two could share one file.
+ */
+export function localD1File(root = REPO_ROOT): string {
+  return d1FileOf(root, topConfig(root));
+}
+/** MONTHLY_SPEND_CAP_USD from wrangler.toml's top-level [vars] (the local Worker's cap on this ledger). */
+export function localMonthlyCap(root = REPO_ROOT): number {
+  return capOf(topConfig(root));
+}
+/**
+ * Reserves `usd` in the local D1 spend_ledger (source "script") of the checkout at `root` under the ledger's
+ * monthly cap, or under `capOverride` (a --monthly-cap-usd, which can only lower it); returns the file and
+ * settle, or throws the refusal. The file and the cap come from one read of wrangler.toml.
+ */
+export async function reserveSharedLocal(label: string, usd: number, { root = REPO_ROOT, capOverride }: { root?: string; capOverride?: number } = {}): Promise<{ file: string; reservation: Reservation; settle(actualUsd: number): Promise<void> }> {
+  const config = topConfig(root);
+  const file = d1FileOf(root, config);
+  const ledgerCap = capOf(config);
+  if (capOverride !== undefined && capOverride > ledgerCap) throw new Error(`--monthly-cap-usd ${capOverride} is above the ledger's cap of $${ledgerCap}; an override can only lower it`);
+  const cap = capOverride ?? ledgerCap;
   const db = openNodeDb(file);
   try {
     if (!db.raw.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'spend_ledger'").get()) throw new Error(`${file} has no spend_ledger table; run npm run db:migrate`);
@@ -187,6 +230,7 @@ export async function reserveSharedLocal(label: string, usd: number, file = loca
     if (!r.ok) throw new Error(r.reason === "cap" ? `this month's shared ledger total ($${r.spent_usd.toFixed(4)}) plus $${usd.toFixed(2)} would pass the $${cap} cap` : `spend reservation refused: ${r.detail}`);
     const reservation = r.reservation;
     return {
+      file,
       reservation,
       async settle(actualUsd: number) {
         const again = openNodeDb(file);

@@ -130,7 +130,8 @@ async function main() {
   if (headroom <= 0) throw new CapReached(`the round has spent its $${cap} cap`);
   const ledger = sharedLedgerFile();
   const monthBefore = await monthTotal(ledger.file);
-  const shared = await reserveSharedLocal("draft-check-eval", headroom, ledger.file);
+  // Both read this checkout's wrangler.toml, so the reservation lands in the file sharedLedgerFile() checked.
+  const shared = await reserveSharedLocal("draft-check-eval", headroom);
   const spentBefore = ledgerSpend(dir);
   let receipt: Record<string, unknown> = {};
   const calls: Call[] = [];

@@ -775,6 +775,10 @@ The round tested following clause cross-references in the Deal Monitor agent's i
 
 It is not turned on. After review, the agent-level wiring was withdrawn, and the agent is unchanged from main. The study, its records and the offline grader are kept, with `scripts/realism/xref-lib.ts` as the helper. Pre-registration: `xref-round-prereg.md`. Results: `xref-round.md`.
 
+## The required-terms round (2026-12-14)
+
+A check that shows the model a short checklist of the terms each kind of clause answer must state, and sends back once an answer that leaves one out. It is off by default and turned on in the clause test with `--required-terms`. On the 53 graded positives, 3 draws each, answers stating every graded term rose from 100 to 114 of 159 (p = 0.099), with citations at 156 against 159 (p = 0.5) and 1.36 times the cost. By the registered rule that is no clear gain; post hoc, the whole gain is in ROFR. See `required-terms-prereg.md` and `required-terms.md`.
+
 ## Known limitations of the report scripts
 
 These are edge cases in `retrieval-round-report.ts`, `miss-analysis-report.ts` and the shared scoring rule (`scripts/realism/retrieval-round-lib.ts`) that are documented, not fixed. None affects a published number. The saved runs contain none of the ledger or run-file cases: no P2 probe judgement of a question was logged twice, no question's citation calls come from two separate passes (the six smoke-run records fall outside each record's window), and the miss analysis's main run did not stop. The saved records do not keep the raw citations field, so the first case cannot be checked from them; such an answer cites nothing in any case. Fix these before the scripts are reused on new runs.

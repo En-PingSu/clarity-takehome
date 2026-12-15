@@ -1,0 +1,417 @@
+{
+ "schema": "clarity-realism-required-terms/v1",
+ "rubric_version": "rubric-v1.3",
+ "settled_key_version": "settled-v1",
+ "note": "The clause test's structured answer with the required-terms check off and on (src/prototypes/proto-b/required-terms.ts), 3 draws each, on the settled key's 53 graded positives, graded on the terms rubric by rubric-rescore.ts's gradeDraw. Paired tests are by question over the 3 draws per arm (d = on's passing draws minus off's), exact two-sided sign-flip. Pre-registration: docs/evaluation/required-terms-prereg.md.",
+ "complete_run": true,
+ "undecided_judge_questions": 0,
+ "off": {
+  "draws": [
+   {
+    "file": "rubric/structured-d1.json",
+    "run_id": "rr-20261211T211650",
+    "git_sha": "ac13b647a743866b13530726723331a9f0dce5d1",
+    "prompt_version": "rr-v2-structured",
+    "no_record": [],
+    "strict": 53,
+    "clause": 53,
+    "of": 53,
+    "fields_complete": 31,
+    "fields_terms_stated": 151,
+    "terms_of": 177,
+    "fields_undecided": 0,
+    "partly_right": 22,
+    "prose_complete": 31,
+    "prose_terms_stated": 150,
+    "watched": {
+     "C06-rofr exercise-60": false,
+     "E03-rofr vested-only": false
+    },
+    "stats": {
+     "records": 53,
+     "usd": 1.6066,
+     "usd_per_question": 0.03031,
+     "p50_s": 5.1,
+     "p95_s": 16.3,
+     "verifier_retries": 9,
+     "none_checks": 23,
+     "unfaithful_citations": 0,
+     "unfaithful_fields": 0
+    }
+   },
+   {
+    "file": "rubric/structured-d2.json",
+    "run_id": "rr-20261211T212317",
+    "git_sha": "ac13b647a743866b13530726723331a9f0dce5d1-dirty",
+    "prompt_version": "rr-v2-structured",
+    "no_record": [],
+    "strict": 53,
+    "clause": 53,
+    "of": 53,
+    "fields_complete": 36,
+    "fields_terms_stated": 154,
+    "terms_of": 177,
+    "fields_undecided": 0,
+    "partly_right": 17,
+    "prose_complete": 35,
+    "prose_terms_stated": 152,
+    "watched": {
+     "C06-rofr exercise-60": true,
+     "E03-rofr vested-only": false
+    },
+    "stats": {
+     "records": 53,
+     "usd": 1.471,
+     "usd_per_question": 0.02775,
+     "p50_s": 6.3,
+     "p95_s": 13.2,
+     "verifier_retries": 4,
+     "none_checks": 26,
+     "unfaithful_citations": 0,
+     "unfaithful_fields": 0
+    }
+   },
+   {
+    "file": "rubric/required-terms-off-d3.json",
+    "run_id": "rr-20261214T230948",
+    "git_sha": "3e0ceafec8e8eeace3750e5da80f3a2c44626934-dirty",
+    "prompt_version": "rr-v2-structured",
+    "no_record": [],
+    "strict": 53,
+    "clause": 53,
+    "of": 53,
+    "fields_complete": 33,
+    "fields_terms_stated": 152,
+    "terms_of": 177,
+    "fields_undecided": 0,
+    "partly_right": 20,
+    "prose_complete": 32,
+    "prose_terms_stated": 152,
+    "watched": {
+     "C06-rofr exercise-60": true,
+     "E03-rofr vested-only": false
+    },
+    "stats": {
+     "records": 53,
+     "usd": 1.6369,
+     "usd_per_question": 0.03089,
+     "p50_s": 7.6,
+     "p95_s": 15.9,
+     "verifier_retries": 9,
+     "none_checks": 27,
+     "unfaithful_citations": 0,
+     "unfaithful_fields": 1
+    }
+   }
+  ],
+  "stats": {
+   "records": 159,
+   "usd": 4.7145,
+   "usd_per_question": 0.02965,
+   "p50_s": 6.8,
+   "p95_s": 14.3,
+   "verifier_retries": 22,
+   "none_checks": 76,
+   "unfaithful_citations": 0,
+   "unfaithful_fields": 1
+  }
+ },
+ "on": {
+  "draws": [
+   {
+    "file": "rubric/required-terms-on-d1.json",
+    "run_id": "rr-20261214T230144",
+    "git_sha": "3e0ceafec8e8eeace3750e5da80f3a2c44626934",
+    "prompt_version": "rr-v2-structured-rt",
+    "no_record": [],
+    "strict": 51,
+    "clause": 51,
+    "of": 53,
+    "fields_complete": 38,
+    "fields_terms_stated": 158,
+    "terms_of": 177,
+    "fields_undecided": 0,
+    "partly_right": 13,
+    "prose_complete": 35,
+    "prose_terms_stated": 151,
+    "watched": {
+     "C06-rofr exercise-60": true,
+     "E03-rofr vested-only": true
+    },
+    "stats": {
+     "records": 53,
+     "usd": 1.9239,
+     "usd_per_question": 0.0363,
+     "p50_s": 8.5,
+     "p95_s": 17.9,
+     "verifier_retries": 10,
+     "none_checks": 18,
+     "unfaithful_citations": 0,
+     "unfaithful_fields": 1,
+     "required_terms": {
+      "terms_retries": 4,
+      "first_missing": {
+       "consequence": 1,
+       "holder": 3,
+       "notice": 3,
+       "period": 1,
+       "periods": 2,
+       "scope": 2,
+       "share": 1,
+       "trigger": 2
+      },
+      "still_missing_after_retry": [],
+      "not_stated": {
+       "consequence": 6,
+       "exceptions": 5,
+       "holder": 1,
+       "notice": 3,
+       "periods": 7,
+       "scope": 2,
+       "trigger": 2
+      }
+     }
+    }
+   },
+   {
+    "file": "rubric/required-terms-on-d2.json",
+    "run_id": "rr-20261214T231642",
+    "git_sha": "3e0ceafec8e8eeace3750e5da80f3a2c44626934-dirty",
+    "prompt_version": "rr-v2-structured-rt",
+    "no_record": [],
+    "strict": 53,
+    "clause": 53,
+    "of": 53,
+    "fields_complete": 40,
+    "fields_terms_stated": 161,
+    "terms_of": 177,
+    "fields_undecided": 0,
+    "partly_right": 13,
+    "prose_complete": 39,
+    "prose_terms_stated": 157,
+    "watched": {
+     "C06-rofr exercise-60": true,
+     "E03-rofr vested-only": true
+    },
+    "stats": {
+     "records": 53,
+     "usd": 2.2574,
+     "usd_per_question": 0.04259,
+     "p50_s": 10.7,
+     "p95_s": 19.1,
+     "verifier_retries": 10,
+     "none_checks": 28,
+     "unfaithful_citations": 0,
+     "unfaithful_fields": 0,
+     "required_terms": {
+      "terms_retries": 4,
+      "first_missing": {
+       "consequence": 1,
+       "holder": 3,
+       "notice": 3,
+       "period": 1,
+       "periods": 1,
+       "scope": 2,
+       "share": 1,
+       "trigger": 2
+      },
+      "still_missing_after_retry": [],
+      "not_stated": {
+       "consent": 1,
+       "consequence": 6,
+       "exceptions": 7,
+       "later holder": 1,
+       "notice": 5,
+       "periods": 6,
+       "scope": 2,
+       "threshold": 1,
+       "trigger": 1
+      }
+     }
+    }
+   },
+   {
+    "file": "rubric/required-terms-on-d3.json",
+    "run_id": "rr-20261214T232603",
+    "git_sha": "3e0ceafec8e8eeace3750e5da80f3a2c44626934-dirty",
+    "prompt_version": "rr-v2-structured-rt",
+    "no_record": [],
+    "strict": 52,
+    "clause": 52,
+    "of": 53,
+    "fields_complete": 36,
+    "fields_terms_stated": 155,
+    "terms_of": 177,
+    "fields_undecided": 0,
+    "partly_right": 16,
+    "prose_complete": 36,
+    "prose_terms_stated": 153,
+    "watched": {
+     "C06-rofr exercise-60": true,
+     "E03-rofr vested-only": false
+    },
+    "stats": {
+     "records": 53,
+     "usd": 2.214,
+     "usd_per_question": 0.04177,
+     "p50_s": 9.5,
+     "p95_s": 19.7,
+     "verifier_retries": 11,
+     "none_checks": 30,
+     "unfaithful_citations": 0,
+     "unfaithful_fields": 0,
+     "required_terms": {
+      "terms_retries": 1,
+      "first_missing": {
+       "consent": 1,
+       "consequence": 1,
+       "exceptions": 1
+      },
+      "still_missing_after_retry": [],
+      "not_stated": {
+       "consequence": 6,
+       "exceptions": 7,
+       "notice": 2,
+       "periods": 6,
+       "scope": 1,
+       "share": 1,
+       "trigger": 2
+      }
+     }
+    }
+   }
+  ],
+  "stats": {
+   "records": 159,
+   "usd": 6.3953,
+   "usd_per_question": 0.04022,
+   "p50_s": 9.5,
+   "p95_s": 19.2,
+   "verifier_retries": 31,
+   "none_checks": 76,
+   "unfaithful_citations": 0,
+   "unfaithful_fields": 1,
+   "required_terms": {
+    "terms_retries": 9,
+    "first_missing": {
+     "consent": 1,
+     "consequence": 3,
+     "exceptions": 1,
+     "holder": 6,
+     "notice": 6,
+     "period": 2,
+     "periods": 3,
+     "scope": 4,
+     "share": 2,
+     "trigger": 4
+    },
+    "still_missing_after_retry": [],
+    "not_stated": {
+     "consent": 1,
+     "consequence": 18,
+     "exceptions": 19,
+     "holder": 1,
+     "later holder": 1,
+     "notice": 10,
+     "periods": 19,
+     "scope": 5,
+     "share": 1,
+     "threshold": 1,
+     "trigger": 5
+    }
+   }
+  }
+ },
+ "tests": {
+  "fields_complete": {
+   "off": 100,
+   "on": 114,
+   "sum_d": 14,
+   "nonzero": 20,
+   "signflip_p": 0.09856033325195312,
+   "gained": [
+    "C04-rofr +2",
+    "C06-assignment +1",
+    "C06-change_of_control +1",
+    "C06-rofr +1",
+    "C07-rofr +2",
+    "C08-assignment +3",
+    "C13-rofr +1",
+    "E01-cosale +1",
+    "E04-rofr +3",
+    "E07-rofr +1",
+    "E10-rofr +2",
+    "E11-rofr +3",
+    "E12-rofr +2"
+   ],
+   "lost": [
+    "C03-rofr -1",
+    "C04-assignment -2",
+    "C07-assignment -1",
+    "C10-assignment -1",
+    "C11-change_of_control -1",
+    "C12-change_of_control -1",
+    "C13-assignment -2"
+   ]
+  },
+  "strict": {
+   "off": 159,
+   "on": 156,
+   "sum_d": -3,
+   "nonzero": 2,
+   "signflip_p": 0.5,
+   "gained": [],
+   "lost": [
+    "C03-rofr -1",
+    "C08-change_of_control -2"
+   ]
+  },
+  "clause": {
+   "off": 159,
+   "on": 156,
+   "sum_d": -3,
+   "nonzero": 2,
+   "signflip_p": 0.5,
+   "gained": [],
+   "lost": [
+    "C03-rofr -1",
+    "C08-change_of_control -2"
+   ]
+  },
+  "prose_complete": {
+   "off": 98,
+   "on": 110,
+   "sum_d": 12,
+   "nonzero": 17,
+   "signflip_p": 0.198883056640625,
+   "gained": [
+    "C03-rofr +3",
+    "C06-assignment +1",
+    "C06-rofr +1",
+    "C07-change_of_control +3",
+    "C08-assignment +2",
+    "C12-change_of_control +2",
+    "C12-rofr +1",
+    "E03-rofr +1",
+    "E11-rofr +3",
+    "E12-rofr +3",
+    "E13-rofr +2"
+   ],
+   "lost": [
+    "C07-assignment -1",
+    "C10-assignment -1",
+    "C13-assignment -2",
+    "E04-cosale -2",
+    "E04-rofr -3",
+    "E06-rofr -1"
+   ]
+  }
+ },
+ "cost_ratio_on_over_off": 1.36,
+ "decision": {
+  "outcome": "no clear gain",
+  "primary": false,
+  "g1_citations_hold": true,
+  "g2_cost_holds": true
+ }
+}

@@ -1,0 +1,24 @@
+{
+  "run_id": "run-20261214T231548-359c3f",
+  "split": "visible-test-ownership",
+  "deals": 30,
+  "cost_usd": 1.805211,
+  "model_calls": 110,
+  "route": {
+    "deals": 29,
+    "buyer_in_graph": 1,
+    "with_records": 1,
+    "detector": {
+      "competitor": 1,
+      "restricted": 0,
+      "none": 28
+    }
+  },
+  "cross_check": {
+    "agree": 29,
+    "disagree": 0,
+    "not_compared": 0,
+    "overridden": 0,
+    "agent_cited_ownership_rule": 1
+  }
+}

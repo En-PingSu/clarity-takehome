@@ -1,0 +1,288 @@
+{
+ "schema": "clarity-realism-rubric-judge-cache/v1",
+ "note": "The required-terms round's judge verdicts (scripts/realism/required-terms-report.ts), in the shape of eval/realism/rubric/judge-cache.json, which is read but never written here.",
+ "verdicts": {
+  "REAL-C04-assignment/permitted/term/3a7c6efd": {
+   "field": null,
+   "why": "No field mentions the exception for Permitted Transfers; field 0 states the consent requirement without any carve-out, and field 2 covers consequences only.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:35:52.682Z"
+  },
+  "REAL-C04-assignment/permitted/term/98f92c24": {
+   "field": null,
+   "why": "Neither field mentions the exception for Permitted Transfers; field 0 covers the written-consent requirement and field 2 covers the consequence of a non-compliant assignment.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:35:43.786Z"
+  },
+  "REAL-C05-change_of_control/sole-stockholder/term/4713cfab": {
+   "field": null,
+   "why": "No field states that Skunkware must remain the sole stockholder; the fields cover the first-refusal trigger, exercise period, merger consent, voiding of violating transfers, and the option itself.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:35:31.566Z"
+  },
+  "REAL-C05-change_of_control/sole-stockholder/term/47711e2e": {
+   "field": null,
+   "why": "No field states that Skunkware must remain the sole stockholder; the fields cover offer triggers, first-refusal rights, voidness, merger consent, a 90-day exercise period, and notice requirements.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:35:54.416Z"
+  },
+  "REAL-C05-change_of_control/sole-stockholder/term/5d47274": {
+   "field": null,
+   "why": "None of the fields states that Skunkware must remain the sole stockholder; they address a right of first refusal, its exercise period, nullity of violating sales, and a consent requirement for mergers or asset sales.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:35:19.588Z"
+  },
+  "REAL-C05-change_of_control/sole-stockholder/term/bcdcd503": {
+   "field": null,
+   "why": "No field states that Skunkware must remain the sole stockholder; the fields cover offer triggers, a right of first opportunity, a consent requirement on mergers or asset sales, voiding of transfers, and a 90-day exercise period.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:35:44.980Z"
+  },
+  "REAL-C05-rofr/void/term/b1f2977c": {
+   "field": null,
+   "why": "None of the fields states that a sale in breach of the right of first refusal is void; they cover the holder, trigger, and exercise period only.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:35:53.301Z"
+  },
+  "REAL-C06-assignment/franchisor-free/term/78689c1a": {
+   "field": null,
+   "why": "None of the fields addresses Pretzel Time's own right to transfer the agreement; they all concern the Franchisee's transfers and approval requirements.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:35:32.554Z"
+  },
+  "REAL-C06-assignment/reasonable/term/46dfe38b": {
+   "field": null,
+   "why": "No field states that approval may not be unreasonably withheld when the stated conditions are met; field 1 only requires prior written approval and field 3 concerns an assignee's financial capacity, not an approval standard.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:35:20.644Z"
+  },
+  "REAL-C06-change_of_control/majority-stock/term/a826f979": {
+   "field": null,
+   "why": "unreadable reply: {\"field\": 1, \"why\": \"Field 1 says that, apart from Pretzel Time's right to buy, the sale is sub",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:35:35.733Z"
+  },
+  "REAL-C06-change_of_control/rofr/term/46ff6305": {
+   "field": null,
+   "why": "No field mentions a right of first refusal; they all address Pretzel Time's consent or approval requirements for transfers instead.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:35:21.621Z"
+  },
+  "REAL-C06-change_of_control/rofr/term/5638f393": {
+   "field": 5,
+   "why": "Field 5 describes Pretzel Time's right to buy the offered interest (a right of first refusal) within a 60-day period, which matches the fact that Pretzel Time's first refusal applies.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:35:45.677Z"
+  },
+  "REAL-C06-change_of_control/rofr/term/dce0fc29": {
+   "field": 2,
+   "why": "Field 2 describes Pretzel Time's right to buy the interest on the offer's terms within a set period, which is the substance of a right of first refusal; field 1 concerns a consent requirement instead.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:35:56.571Z"
+  },
+  "REAL-C06-change_of_control/void/term/4e7f7b80": {
+   "field": null,
+   "why": "Neither field states that an unapproved transfer is void; field 1 only requires consent for stock transfers and field 2 concerns Pretzel Time's buy-out option within 60 days.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:35:55.154Z"
+  },
+  "REAL-C06-change_of_control/void/term/50d5d693": {
+   "field": null,
+   "why": "Field 1 says the sale is subject to Pretzel Time's approval but does not state that an unapproved transfer is void, and Field 2 concerns the right-of-first-refusal exercise period.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:35:33.418Z"
+  },
+  "REAL-C07-rofr/consent-after/term/ea6b78e9": {
+   "field": null,
+   "why": "No field states that a sale to the offeror after rejection still requires BKC's consent; field 3 only says silence counts as rejection.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:35:22.515Z"
+  },
+  "REAL-C08-assignment/revmed-affiliates/term/51a16b3c": {
+   "field": null,
+   "why": "No field says RevMed may assign to its Affiliates with consent not unreasonably withheld; field 1 gives Sanofi the affiliate right and says RevMed needs Sanofi's consent, and field 2 concerns change-of-control assignments without consent.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:35:18.877Z"
+  },
+  "REAL-C08-assignment/revmed-affiliates/term/c2435878": {
+   "field": null,
+   "why": "No field states that RevMed may assign to its Affiliates with consent not unreasonably withheld; field 1 says RevMed needs Sanofi's consent for its Affiliates, and the others concern general consent or successor assignments.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:35:18.057Z"
+  },
+  "REAL-C08-assignment/revmed-affiliates/term/de04898e": {
+   "field": null,
+   "why": "unreadable reply: {\"field\": null, \"why\":",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:35:24.559Z"
+  },
+  "REAL-C08-change_of_control/alternative/term/2647dddd": {
+   "field": null,
+   "why": "Field 2 says Sanofi may terminate on a RevMed change of control but does not state that Sanofi may elect an alternative, and field 3 concerns RevMed's notice obligation.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:35:47.610Z"
+  },
+  "REAL-C08-change_of_control/alternative/term/c1b4c742": {
+   "field": null,
+   "why": "unreadable reply: ",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:35:37.795Z"
+  },
+  "REAL-C08-change_of_control/alternative/term/f9b43f02": {
+   "field": null,
+   "why": "No field states that Sanofi may elect an alternative; field 1 gives only a termination right and field 3 covers notice timing.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:35:58.799Z"
+  },
+  "REAL-C08-change_of_control/alternative/term/ff63d694": {
+   "field": null,
+   "why": "Neither field states that Sanofi may elect an alternative; field 1 concerns RevMed's duty to notify and field 2 concerns Sanofi's termination right.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:35:26.333Z"
+  },
+  "REAL-C08-change_of_control/redacted/term/25e47f7b": {
+   "field": null,
+   "why": "Neither field states a termination period or says that the period is redacted; field 1 covers notice of a proposed change of control and field 2 covers Sanofi's termination right timing, but neither gives or redacts a period to terminate.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:35:25.356Z"
+  },
+  "REAL-C09-rofr/over-allotment/term/553d6a92": {
+   "field": null,
+   "why": "Field 4 says that if no transferee accepts, the transferor may sell to a third party, which is a different consequence from the other party being entitled to buy all the offered shares.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:35:38.836Z"
+  },
+  "REAL-C09-rofr/over-allotment/term/82cb1b08": {
+   "field": null,
+   "why": "Field 3 says that if no transferee accepts, the transferor may sell to a third party, which is a different consequence from the other party being entitled to buy all the offered shares.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:35:27.395Z"
+  },
+  "REAL-C09-rofr/over-allotment/term/d2df76ba": {
+   "field": null,
+   "why": "Field 4 covers what happens when no one accepts (the transferor may sell to a third party), not the other party's right to buy all the offered shares after one declines.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:35:48.780Z"
+  },
+  "REAL-C09-rofr/over-allotment/term/eafa4e55": {
+   "field": null,
+   "why": "Field 4 covers the transferor selling to a third party after no one accepts, not the other party's right to buy all the offered shares when one declines.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:36:00.018Z"
+  },
+  "REAL-C10-assignment/franchisor-free/term/689749eb": {
+   "field": null,
+   "why": "Neither field states that the franchisor may transfer freely; field 1 concerns minority owners' interests with a 25% limit, and field 2 says unapproved transfers are breaches, which is the opposite.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:36:00.564Z"
+  },
+  "REAL-C10-assignment/threshold-75/term/8717c1b1": {
+   "field": null,
+   "why": "Field 1 sets a threshold on the transferee's holding (more than 25%), not on the Principal Owners falling below 75%, and field 2 states no percentage threshold.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:36:02.430Z"
+  },
+  "REAL-C10-change_of_control/approval/term/141d6273": {
+   "field": null,
+   "why": "Neither field states that the transfer requires advance written approval; field 0 only lists mergers as a Transfer and field 1 describes the consequence of an unapproved Transfer, without stating the approval requirement itself.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:36:03.160Z"
+  },
+  "REAL-C10-change_of_control/conveys-nothing/term/8bbf3503": {
+   "field": null,
+   "why": "Field 0 says a change of ownership is a Transfer requiring approval below 75%, but it does not state that an unapproved transfer conveys nothing (is void or ineffective).",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:35:49.540Z"
+  },
+  "REAL-C10-change_of_control/threshold-75/term/abec3de0": {
+   "field": null,
+   "why": "Neither field states that the Principal Owners falling below 75% is the trigger; field 0 concerns mergers or consolidations being listed as Transfers, and field 1 concerns the consequence of an unapproved Transfer.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:36:03.892Z"
+  },
+  "REAL-C11-change_of_control/conditions/term/9e2e46a1": {
+   "field": null,
+   "why": "No field states that the transfer must meet the transfer conditions; the fields cover the transfer definition, a consent requirement, and a 60-day waiting period, which are different facts.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:35:41.035Z"
+  },
+  "REAL-C11-change_of_control/conditions/term/b8942661": {
+   "field": null,
+   "why": "No field states that a transfer must satisfy the transfer conditions; the fields cover the trigger, consent, a 60-day waiting period, and franchisor assignment, which are distinct facts.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:36:06.464Z"
+  },
+  "REAL-C11-rofr/same-terms/term/301c37aa": {
+   "field": null,
+   "why": "No field states that the purchase or transfer occurs on the same economic terms as the third-party offer; the fields cover the holder, periods, exclusions, and closing timing instead.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:35:39.814Z"
+  },
+  "REAL-C11-rofr/same-terms/term/62bacf13": {
+   "field": null,
+   "why": "No field states that the franchisor's purchase must be on the same economic terms as the proposed Transfer; the fields cover the holder, scope limits, and notice and closing periods.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:36:05.051Z"
+  },
+  "REAL-C11-rofr/same-terms/term/71bff623": {
+   "field": null,
+   "why": "No field states that the franchisor's purchase is on the same economic terms as the third-party offer; the fields cover holder, timing, scope, and closing periods only.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:35:50.634Z"
+  },
+  "REAL-C11-rofr/same-terms/term/fe4ffc59": {
+   "field": null,
+   "why": "None of the fields states that the right of first refusal applies on the same economic terms; they cover the holder, the 30-day period, and the exceptions.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:35:28.219Z"
+  },
+  "REAL-C12-change_of_control/is-transfer/term/82cc93b": {
+   "field": null,
+   "why": "No field states that a merger, consolidation, or share exchange is a Transfer requiring consent; field 0 covers ownership-change thresholds and field 2 covers consequences of a controlling-interest transfer, but neither mentions mergers, consolidations, or share exchanges.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:36:07.139Z"
+  },
+  "REAL-E01-cosale/pro-rata/term/2d31df92": {
+   "field": 2,
+   "why": "Field 2 describes the pro rata co-sale allocation, where each Investor may include shares in proportion to its Capital Stock relative to total Investor Capital Stock plus the selling Key Holder's Transfer Stock.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:35:41.740Z"
+  },
+  "REAL-E01-cosale/pro-rata/term/6e82a5b7": {
+   "field": 2,
+   "why": "Field 2 states the pro rata allocation: the Investor may sell shares equal to the transfer shares multiplied by its share of total Investor Capital Stock plus the selling Key Holder's Transfer Stock.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:36:08.215Z"
+  },
+  "REAL-E01-cosale/pro-rata/term/8ece12ff": {
+   "field": null,
+   "why": "None of the fields states that co-sale participation is pro rata; they cover the holder, trigger, notice period, and refusal consequence, but not how the shares are allocated.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:35:29.172Z"
+  },
+  "REAL-E04-rofr/new-securities/term/984a91d": {
+   "field": null,
+   "why": "None of the fields states that the right of first offer covers newly issued securities rather than transfers; field 0 names the holder, field 1 gives the election period, and field 2 lists exemptions.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:35:30.477Z"
+  },
+  "REAL-E13-rofr/ends/term/471cd119": {
+   "field": null,
+   "why": "None of the fields states that the right expires on 1 July 2029 or at an IPO; the fields cover holder, scope, trigger, and exercise/settlement/resale periods only.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:36:08.882Z"
+  },
+  "REAL-E13-rofr/ends/term/b8fdbe20": {
+   "field": null,
+   "why": "No field states when the right terminates (1 July 2029 or at the IPO); the fields cover the holder, scope, notice trigger, exercise and sale periods, and voidness of non-compliant transfers.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:35:51.561Z"
+  },
+  "REAL-E13-rofr/ends/term/bbfef1de": {
+   "field": null,
+   "why": "No field states that the right ends on 1 July 2029 or at the IPO; the fields cover the holder, scope, notice, exercise and settlement periods, the 60-day resale window, and voidness.",
+   "model": "claude-haiku-5-5",
+   "at": "2026-12-14T23:35:42.766Z"
+  }
+ }
+}

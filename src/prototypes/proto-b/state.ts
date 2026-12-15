@@ -13,6 +13,9 @@
  *   needs_human        the deal needs a person: reasons and checks
  *   coverage           checks dispositioned / required, missing ones, turns used
  *   draft_check        the advisory semantic draft check on one draft (only with the check on, draft-check.ts)
+ *   ownership_route    the ownership route's plan step: the records read and the path detector's verdict
+ *                      (logged only; the model never sees the verdict)
+ *   ownership_check    the cross-check after the loop: the agent's view, the detector's, and any override
  *   precedents         reviewer precedents handed to each check, expired ones, and ones withheld on this deal (only when precedents are on)
  */
 import { canonicalJson } from "../../obs/canonical.js";
@@ -24,7 +27,7 @@ import type { Precedent, WithheldPrecedent } from "./precedents.js";
 export const B_KIND = "clarity.b.kind";
 export const B_JSON = "clarity.b.json";
 
-export type BEventKind = "plan" | "memory" | "finding_meta" | "finding_dropped" | "check_disposition" | "draft_rejected" | "needs_human" | "coverage" | "none_check" | "draft_check" | "precedents";
+export type BEventKind = "plan" | "memory" | "finding_meta" | "finding_dropped" | "check_disposition" | "draft_rejected" | "needs_human" | "coverage" | "none_check" | "draft_check" | "ownership_route" | "ownership_check" | "precedents";
 
 export async function bEvent(span: EntityRecorder, kind: BEventKind, payload: unknown, level: "info" | "warn" = "info"): Promise<void> {
   await span.run.emit("log", span.run.recorder.ids.spanId(), span.span_id, span.entity, {
@@ -48,13 +51,19 @@ export interface DealState {
   boundary: string;
   /** Verifier rejections per issue type (after one, the next attempt is the one retry). */
   attempts: Map<string, number>;
-  recorded: { finding_id: string; issue_type: string; rescued_by_retry: boolean }[];
+  /** citations: "doc_id#section" of each citation; disposition: open or resolved (the ownership cross-check reads both). */
+  recorded: { finding_id: string; issue_type: string; rescued_by_retry: boolean; citations?: string[]; disposition?: "open" | "resolved" }[];
   dispositions: Map<string, Disposition>;
   drafts: string[];
   /** Draft proposed for an issue code (propose_draft for_issue_type), linked by record_finding. */
   draftFor: Map<string, string>;
   /** Checks that already had the second look before a no-clause no_issue (none-check.ts); optional so older callers need not set it. */
   noneChecked?: Set<string>;
+  /**
+   * The ownership route only: the registry and list records get_ownership_records returned in the plan step. Set
+   * only after that read succeeds; the verifier accepts registry evidence and a FIRM-KYC 3.1 citation only then.
+   */
+  registrySources?: Set<string>;
   /** Reviewer precedents the plan step handed to each check (only when precedents are on). */
   precedents?: Map<string, Precedent[]>;
   /** Precedents of a check and clause the plan step did not hand over on this deal (withheld or expired), and why. */
