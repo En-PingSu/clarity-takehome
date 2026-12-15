@@ -4,12 +4,12 @@ The pre-registration is `precedents-prereg.md`: round 1 (commit `0b8df44`) and i
 
 - **Round 1.** The fixture, runner, agent and decision rule had no changes between the pre-registration and the runs.
 - **Between the rounds.** An independent review of the change found that a precedent could clear a case its ruling bars, among other faults. The fixes are in `0a3f0c5` and listed under "What was built". They change what the agent with precedents on sees.
-- **Round 2.** It measured the fixed `on` arm again, at commit `4e4e00d`, against round 1's `off` arm. With the switch off, the code path is unchanged.
+- **Round 2.** It measured the fixed `on` arm again, at commit `1a4c306` (as its bundles record; its results were recorded in `4e4e00d`, whose code is the same), against round 1's `off` arm. With the switch off, the code path is unchanged.
 - **After the second review.** A second independent review found more faults: a retry could undo code's referral, the table took looser rows than the writer makes, and a refused submission could still save a resolution, among others. The fixes are listed under "After the second review". They were not measured with paid calls. They change one line of what the agent with precedents on sees: the first message counts the words a condition excludes rather than quoting them. Code hands the same precedents on the fixture (`eval/precedents/handing.json` reproduces byte for byte).
 
 ## Result
 
-**Supported by the pre-registered rule in both rounds, on a small code-built fixture.** Round 2 measured commit `4e4e00d`, which was before the second review's fixes.
+**Supported by the pre-registered rule in both rounds, on a small code-built fixture.** Round 2 measured commit `1a4c306`, which was before the second review's fixes.
 
 - **Escalations removed: 6, in both rounds.** With precedents off, the agent escalated 6 of 12 positive answers. With them on, it escalated 0, before the fixes and after them.
 - **Wrong answers introduced: 0.** No arm of either round gave a wrong answer.
@@ -294,4 +294,4 @@ This was measured in code, after the fixes (`eval/precedents/handing.json`, repr
    - Tested in code: a sale below §6.1's minimum still gets the §6.3 precedent, and a cited clearance is accepted. No fixture deal has a second restriction, so the model's behaviour there is not measured.
 6. **Expiry is coarse.** The hash covers the issuer's whole policy text. Any amendment expires every precedent of that issuer, even one on an untouched clause. That is safe but loses precedents. Per-clause hashes would keep them, at the cost of missing a definition changed in another section.
 7. **Not run on the demo.** The live demo was not touched. With the var unset, a deployment behaves as before.
-8. **Not measured since the second review.** Round 2 measured `4e4e00d`. The fixes after it change the first message's condition text and add refusals; on the fixture, code hands and withholds the same precedents. A re-run of round 2's `on` arm would cost about $0.51, within the $1.45 left of the cap.
+8. **Not measured since the second review.** Round 2 measured `1a4c306`. The fixes after it change the first message's condition text and add refusals; on the fixture, code hands and withholds the same precedents. A re-run of round 2's `on` arm would cost about $0.51, within the $1.45 left of the cap.
