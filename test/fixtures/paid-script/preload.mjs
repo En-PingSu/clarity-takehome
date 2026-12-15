@@ -4,7 +4,8 @@
  * the Anthropic SDK's fetch answers every Messages request with FAKE_ANTHROPIC ("502": a bad gateway
  * with no Anthropic error type, which may have been billed; "502-first-slow": the same, but every
  * reply after the first is held for 2 s, so a later call is still in flight when the first fails; "script": the
- * messages in the JSON array at FAKE_ANTHROPIC_SCRIPT, one per request, in order). Each request is logged to
+ * replies in the JSON array at FAKE_ANTHROPIC_SCRIPT, one per request, in order: a message, or an error reply
+ * when the entry has a status). Each request is logged to
  * FAKE_ANTHROPIC_LOG, and its body to FAKE_ANTHROPIC_BODIES (one JSON line each) when that is set. Any other fetch fails.
  */
 import { appendFileSync, readFileSync } from "node:fs";
@@ -23,6 +24,11 @@ globalThis.fetch = async (input, init) => {
     const replies = JSON.parse(readFileSync(process.env.FAKE_ANTHROPIC_SCRIPT, "utf8"));
     const reply = replies[scripted++];
     if (!reply) throw new Error(`FAKE_ANTHROPIC_SCRIPT has no reply ${scripted}`);
+    // An entry with a status is an error reply: with `error`, the provider's own error body (for example a 429
+    // rate_limit_error, refused before inference); without, a gateway's bare reply (a 502, which may have been billed).
+    if (reply.status) return reply.error
+      ? new Response(JSON.stringify({ type: "error", error: reply.error }), { status: reply.status, headers: { "content-type": "application/json" } })
+      : new Response("bad gateway", { status: reply.status });
     const usage = { input_tokens: 1000, output_tokens: 100, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 };
     return new Response(JSON.stringify({ id: `msg_fake_${scripted}`, type: "message", role: "assistant", model: "claude-sonnet-5-5", stop_sequence: null, stop_reason: "tool_use", usage, ...reply }), { status: 200, headers: { "content-type": "application/json" } });
   }

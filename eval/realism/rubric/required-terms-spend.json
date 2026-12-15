@@ -1,0 +1,191 @@
+{
+ "schema": "clarity-realism-required-terms-spend/v1",
+ "note": "The required-terms round's six paid steps, reconciled (docs/evaluation/required-terms.md, section 4). Built from the round's realism ledger (one line per model call, written when the call is logged), the smoke record, the four committed draws, the shared spend ledger rows in the DB binding's local D1 file, and git. Times are UTC. A settlement row repeats its reservation's time (src/obs/spend-ledger.ts), so the chronology uses the reservation rows and the logged calls. No prompt, answer, key, database file or local path is included.",
+ "code": {
+  "run_commit": "3e0ceafec8e8eeace3750e5da80f3a2c44626934",
+  "clean_before_first_call": "the run script stopped unless git status --porcelain was empty, and printed HEAD 3e0ceaf before the smoke",
+  "dirty_tags": "on d1 is tagged clean; off d3, on d2 and on d3 are tagged 3e0ceaf-dirty because the earlier steps' result files were left uncommitted in eval/realism/rubric/ until the records commit",
+  "records_commit": "b8c60634462b487b18a971624ded6133d71bd403",
+  "files_changed_from_run_commit_to_records_commit": [
+   "docs/evaluation/realism.md",
+   "docs/evaluation/required-terms.md",
+   "eval/realism/rubric/required-terms-judge-cache.json",
+   "eval/realism/rubric/required-terms-off-d3.json",
+   "eval/realism/rubric/required-terms-on-d1.json",
+   "eval/realism/rubric/required-terms-on-d2.json",
+   "eval/realism/rubric/required-terms-on-d3.json",
+   "eval/realism/rubric/required-terms-summary.json"
+  ],
+  "sha256_at_run_commit": {
+   "src/prototypes/proto-b/required-terms.ts": "18aae6be570ab435b5c56f88dc096530bef1b28d7bb3cee48140e212556511b6",
+   "scripts/realism/real-rules-eval.ts": "1d16835ccd51750f8d06ee94698474882c014685364c3fb9ae6a8bf80737cb77",
+   "scripts/realism/cite-checks.ts": "5609a36ce0f7136d0455b68d438b83830a21ee89992dfb70e09f4bd8b4b1b85b",
+   "scripts/realism/cite-turn.ts": "d5ae075d55757adde1072a4fc1453aa328ba35b1026432b16db34e02034f6758",
+   "scripts/realism/required-terms-report.ts": "4a0b385f9cd288fd8d96bfaa4e3bf8a5fb27999bc3da911a6f399955bc086157",
+   "scripts/realism/rubric-judge.ts": "ed60d6da2f93e886f33116c98bca172ad2652cf49087a483bd9c2f42795b8ecf",
+   "scripts/realism/rubric-rescore.ts": "61cef9d77ad14728e525e246d074868b7b75e173698fcf6392951f236cedf8f1",
+   "scripts/realism/rubric-lib.ts": "f4bf91b29c883d14a123005a744604e6c3786c5e6d69c948ebaa691000a404b2",
+   "scripts/lib/spend-ledger.ts": "b4ff8db490bc548c051f875c40f8235fdd6bf3cc6bc78cc007bcae2177740d83",
+   "scripts/realism/router-round-lib.ts": "0becde1f63f475134b4b7bb81614a91a9282df715aebd05bb15bb35686e7a953",
+   "src/obs/spend-ledger.ts": "c4a613b0fb8eb2dc4b90ba217e2e095b02fea21f4cf72b1e5361f30b667c2a55",
+   "eval/realism/real-rules-rubric-v1.json": "53c4db1db23fce033abd960f13bdc54dadbecafdd754ef580c2a07de1ee776aa",
+   "eval/realism/real-rules-settled-key-v1.json": "35f5d78bf99cc31c4b62c5ee1e84d46a8c501bb47a17db80f780f7a04242fc43",
+   "wrangler.toml": "943271254033c484b11dd3f09dc091c4cd2be0b66cb6046ad271699c485a8eb3"
+  }
+ },
+ "corpus_sha256": {
+  "real-rules/policies.json": "ef9dc9a23f4595ad16b8961dde1053514062f81f51bf2fdb1c5bb9d955fa3b5d",
+  "real-rules/questions.json": "b74eb79d87b76347f8396e466417f83aaffc9e58b501a554d869f06d4a39eaf1"
+ },
+ "corpus_matches_registered": true,
+ "shared_ledger": {
+  "binding": "DB",
+  "database_id": "00000000-0000-0000-0000-000000000000",
+  "local_file": "9ba2b04bf514d9facfd57ed57d849e77241a7adc99d1c1545d06688b43d84248.sqlite",
+  "rows": 12,
+  "reservations": 6,
+  "net_usd": 8.172764,
+  "other_rows": 0
+ },
+ "steps": [
+  {
+   "step": "smoke",
+   "run_id": "rr-20261214T230119",
+   "git_sha": "3e0ceafec8e8eeace3750e5da80f3a2c44626934",
+   "prompt_version": "rr-v2-structured-rt",
+   "results": "smoke record, kept outside the repo (4 questions outside the 53)",
+   "cap_usd": 0.3,
+   "calls_logged": 10,
+   "unknown_calls": 0,
+   "first_call_logged_utc": "2026-12-14T23:01:21.456Z",
+   "last_call_logged_utc": "2026-12-14T23:01:42.853Z",
+   "round_ledger_usd": 0.134928,
+   "results_file_invocation_usd": 0.1349,
+   "shared_ledger": {
+    "reservation_label": "realism-cite",
+    "reservation_written_utc": "2026-12-14T23:01:19.591Z",
+    "reserved_usd": 0.3,
+    "settled_at_usd": 0.134923,
+    "settlement_note": "actual 0.134923"
+   },
+   "round_minus_shared_usd": 0.000005
+  },
+  {
+   "step": "on d1",
+   "run_id": "rr-20261214T230144",
+   "git_sha": "3e0ceafec8e8eeace3750e5da80f3a2c44626934",
+   "prompt_version": "rr-v2-structured-rt",
+   "results": "eval/realism/rubric/required-terms-on-d1.json",
+   "cap_usd": 2.5,
+   "calls_logged": 111,
+   "unknown_calls": 0,
+   "first_call_logged_utc": "2026-12-14T23:01:48.091Z",
+   "last_call_logged_utc": "2026-12-14T23:09:46.686Z",
+   "round_ledger_usd": 1.923895,
+   "results_file_invocation_usd": 1.9238,
+   "shared_ledger": {
+    "reservation_label": "realism-cite",
+    "reservation_written_utc": "2026-12-14T23:01:44.416Z",
+    "reserved_usd": 2.5,
+    "settled_at_usd": 1.923841,
+    "settlement_note": "actual 1.923841"
+   },
+   "round_minus_shared_usd": 0.000054
+  },
+  {
+   "step": "off d3",
+   "run_id": "rr-20261214T230948",
+   "git_sha": "3e0ceafec8e8eeace3750e5da80f3a2c44626934-dirty",
+   "prompt_version": "rr-v2-structured",
+   "results": "eval/realism/rubric/required-terms-off-d3.json",
+   "cap_usd": 2,
+   "calls_logged": 105,
+   "unknown_calls": 0,
+   "first_call_logged_utc": "2026-12-14T23:09:52.796Z",
+   "last_call_logged_utc": "2026-12-14T23:16:40.763Z",
+   "round_ledger_usd": 1.636908,
+   "results_file_invocation_usd": 1.6369,
+   "shared_ledger": {
+    "reservation_label": "realism-cite",
+    "reservation_written_utc": "2026-12-14T23:09:48.300Z",
+    "reserved_usd": 2,
+    "settled_at_usd": 1.636908,
+    "settlement_note": "actual 1.636908"
+   },
+   "round_minus_shared_usd": 0
+  },
+  {
+   "step": "on d2",
+   "run_id": "rr-20261214T231642",
+   "git_sha": "3e0ceafec8e8eeace3750e5da80f3a2c44626934-dirty",
+   "prompt_version": "rr-v2-structured-rt",
+   "results": "eval/realism/rubric/required-terms-on-d2.json",
+   "cap_usd": 2.5,
+   "calls_logged": 123,
+   "unknown_calls": 0,
+   "first_call_logged_utc": "2026-12-14T23:16:47.197Z",
+   "last_call_logged_utc": "2026-12-14T23:26:02.501Z",
+   "round_ledger_usd": 2.257472,
+   "results_file_invocation_usd": 2.2574,
+   "shared_ledger": {
+    "reservation_label": "realism-cite",
+    "reservation_written_utc": "2026-12-14T23:16:42.497Z",
+    "reserved_usd": 2.5,
+    "settled_at_usd": 2.257412,
+    "settlement_note": "actual 2.257412"
+   },
+   "round_minus_shared_usd": 0.00006
+  },
+  {
+   "step": "on d3",
+   "run_id": "rr-20261214T232603",
+   "git_sha": "3e0ceafec8e8eeace3750e5da80f3a2c44626934-dirty",
+   "prompt_version": "rr-v2-structured-rt",
+   "results": "eval/realism/rubric/required-terms-on-d3.json",
+   "cap_usd": 2.5,
+   "calls_logged": 121,
+   "unknown_calls": 0,
+   "first_call_logged_utc": "2026-12-14T23:26:08.991Z",
+   "last_call_logged_utc": "2026-12-14T23:35:15.750Z",
+   "round_ledger_usd": 2.214089,
+   "results_file_invocation_usd": 2.214,
+   "shared_ledger": {
+    "reservation_label": "realism-cite",
+    "reservation_written_utc": "2026-12-14T23:26:03.958Z",
+    "reserved_usd": 2.5,
+    "settled_at_usd": 2.214031,
+    "settlement_note": "actual 2.214031"
+   },
+   "round_minus_shared_usd": 0.000058
+  },
+  {
+   "step": "judge",
+   "run_id": "judge-20261214T233517",
+   "git_sha": null,
+   "prompt_version": null,
+   "results": "eval/realism/rubric/required-terms-judge-cache.json",
+   "cap_usd": 0.2,
+   "calls_logged": 47,
+   "unknown_calls": 0,
+   "first_call_logged_utc": "2026-12-14T23:35:18.056Z",
+   "last_call_logged_utc": "2026-12-14T23:36:08.881Z",
+   "round_ledger_usd": 0.005652,
+   "shared_ledger": {
+    "reservation_label": "realism-rubric-judge",
+    "reservation_written_utc": "2026-12-14T23:35:17.207Z",
+    "reserved_usd": 0.2,
+    "settled_at_usd": 0.005649,
+    "settlement_note": "actual 0.005649"
+   },
+   "round_minus_shared_usd": 0.000003
+  }
+ ],
+ "totals": {
+  "round_ledger_usd": 8.172944,
+  "shared_ledger_net_usd": 8.172764,
+  "round_minus_shared_usd": 0.00018,
+  "unknown_calls": 0,
+  "calls_logged": 517,
+  "why_they_differ": "rounding only: the round ledger rounds each call's cost to the microdollar; each settlement rounds the run's unrounded sum once, and equals the run's own total (results_file_invocation_usd, to four places)"
+ }
+}

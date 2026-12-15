@@ -53,7 +53,7 @@ export function structuredProblems(a: RawAnswer, citeProblems: (section: string,
 }
 
 /** The run options real-rules-eval.ts reads before it starts, as parseArgs gives them. */
-export type RunFlags = { cite?: unknown; structured?: unknown; "required-terms"?: unknown; half?: unknown; only?: unknown; "settled-positives"?: unknown; "results-name"?: unknown; stage?: unknown; tag?: unknown };
+export type RunFlags = { cite?: unknown; structured?: unknown; "required-terms"?: unknown; resume?: unknown; half?: unknown; only?: unknown; "settled-positives"?: unknown; "results-name"?: unknown; stage?: unknown; tag?: unknown };
 
 /**
  * Why the runner's options cannot run, or null. The committed full-run results file
@@ -61,7 +61,9 @@ export type RunFlags = { cite?: unknown; structured?: unknown; "required-terms"?
  * --structured needs --results-name rubric/<name>.json, and a --cite run over a subset (--half tune|test,
  * --only or --settled-positives) needs a --results-name other than real-rules-results.json, a --tag or a --stage.
  * A results name is a plain file name, optionally in rubric/, so it cannot reach the committed file by another path.
- * --required-terms (the required-terms check, src/prototypes/proto-b/required-terms.ts) needs --structured.
+ * --required-terms (the required-terms check, src/prototypes/proto-b/required-terms.ts) needs --structured, takes no
+ * value (`--required-terms false` would otherwise read as on), and is never resumed: a draw that stops is reported
+ * on the questions it answered (docs/evaluation/required-terms-prereg.md, "A stopped draw").
  */
 export function runFlagProblem(f: RunFlags): string | null {
   const name = typeof f["results-name"] === "string" ? f["results-name"] : null;
@@ -69,7 +71,9 @@ export function runFlagProblem(f: RunFlags): string | null {
   if (f["results-name"] !== undefined && (name === null || !/^(?:rubric\/)?[A-Za-z0-9][A-Za-z0-9._-]*\.json$/.test(name) || name.includes(".."))) return "--results-name must be <name>.json or rubric/<name>.json (no other folder, no '..')";
   if (f.structured && (!f.cite || !name?.startsWith("rubric/") || f.stage || f.tag)) return "--structured needs --cite and --results-name rubric/<name>.json (and no --stage or --tag)";
   // The required-terms check reads the structured answer's fields, so it runs only on that path.
+  if (f["required-terms"] !== undefined && f["required-terms"] !== true) return `--required-terms takes no value (got ${JSON.stringify(f["required-terms"])}); leave it out to run without the check`;
   if (f["required-terms"] && !f.structured) return "--required-terms needs --structured";
+  if (f["required-terms"] && f.resume !== undefined) return "--required-terms runs are not resumed: a stopped draw is reported on the questions it answered";
   const subset = (f.half !== undefined && f.half !== "all") || f.only !== undefined || f["settled-positives"];
   if (subset && f.cite && typeof f.stage !== "string" && typeof f.tag !== "string" && (!name || name.toLowerCase() === "real-rules-results.json")) return "--cite with --half, --only or --settled-positives runs a subset of the 63 questions: give --results-name <another name>.json (or --tag), so the committed real-rules-results.json is not overwritten";
   return null;

@@ -37,7 +37,8 @@
  * each terms entry may name the checklist ids it states (covers), and the answer may list ids the agreement does
  * not state (not_stated). After the verifier, code checks that a found answer covers every checklist id, and an
  * answer that leaves one out gets one more attempt naming the missing terms (prompt rr-v2-structured-rt).
- * Without the flag nothing the model is shown or asked changes.
+ * Without the flag nothing the model is shown or asked changes. The flag takes no value, and such a run is never
+ * resumed; a partial holding its answers is never finished without it.
  */
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -63,7 +64,7 @@ import type { Question } from "./build-real-rules.js";
 import { SETTLED_KEY_PATH } from "./build-settled-key.js";
 import { ANSWER_TERM_KINDS, termsOf } from "./rubric-lib.js";
 import { runFlagProblem, structuredProblems, searchInput } from "./cite-checks.js";
-import { REQUIRED_TERMS, isClauseKind, missingRequiredTerms, requiredTermsCoverage, requiredTermsMessage, requiredTermsText } from "../../src/prototypes/proto-b/required-terms.js";
+import { REQUIRED_TERMS, isClauseKind, missingRequiredTerms, readChecklistFields, requiredTermsCoverage, requiredTermsMessage, requiredTermsText } from "../../src/prototypes/proto-b/required-terms.js";
 
 const { flags } = parseArgs();
 const dir = join(realismDir(), "real-rules");
@@ -239,6 +240,12 @@ if (flags.cite) {
   const before = realismSpend().total;
   const stage = typeof flags.stage === "string" ? flags.stage : null;
   if (before + maxUsd > TASK_CAP_USD) { console.error(`refusing: realism spend $${before.toFixed(4)} + this cap $${maxUsd} would pass the $${TASK_CAP_USD} task cap`); process.exit(3); }
+  // A partial holding --required-terms answers is never finished without the check (and runs with it are never resumed: cite-checks.ts).
+  if (!REQUIRED && typeof flags.resume === "string") {
+    let partial: unknown = null;
+    try { partial = JSON.parse(readFileSync(flags.resume, "utf8")); } catch { /* read again below, where an unreadable file stops the run as before */ }
+    if (Array.isArray(partial) && partial.some((r) => r && typeof r === "object" && "required_terms" in r)) { console.error(`--resume ${flags.resume} holds answers from a --required-terms run; a run without the check does not finish it`); process.exit(2); }
+  }
   const client = new Anthropic({ apiKey, maxRetries: 0 });
   const ledger = join(realismDir(), "ledger.jsonl");
   const runId = `rr-${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}`;
@@ -315,6 +322,8 @@ if (flags.cite) {
             if (missing.length) {
               termsRetried = true;
               termsFirstMissing = missing.map((t) => t.id);
+              // The first attempt, for the first_pass_* fields, unless the verifier already rejected an earlier one.
+              firstPass ??= a;
               results2.push({ type: "tool_result", tool_use_id: b.id, content: requiredTermsMessage(missing), is_error: true });
               continue;
             }
@@ -339,7 +348,8 @@ if (flags.cite) {
     if (capStop) { console.error(capStop); break; }
     const malformed = answer !== null && !Array.isArray(citationsOf(answer));
     const cits = scoreCitations(q, answer);
-    const first = retried ? scoreCitations(q, firstPass) : cits;
+    // firstPass is the first rejected answer: the verifier's (only ever set together with retried), or with --required-terms the check's.
+    const first = firstPass ? scoreCitations(q, firstPass) : cits;
     const positive = q.expected.length > 0;
     const r = {
       qid: q.qid, source: q.source, kind: q.kind, positive, labelled_by: q.labelled_by, answered: Boolean(answer), found: answer?.found ?? null, turns, searches, ms: Date.now() - t0, usd: Math.round(qUsd * 1e6) / 1e6,
@@ -352,8 +362,9 @@ if (flags.cite) {
       first_pass_outcome: positive ? (first.some((c) => c.faithful && c.correct) ? "found_and_cited" : (firstPass ?? answer)?.found ? "cited_wrong_clause" : "missed") : ((firstPass ?? answer)?.found || first.length ? "false_positive" : "correct_none"),
       malformed_citations: malformed, cited_sections: cits.map((c) => c.section), unfaithful: cits.filter((c) => !c.faithful).map(({ section, why, quote }) => ({ section, why, quote })), expected_sections: q.expected, summary: answer?.summary ?? null,
       ...(STRUCTURED ? { terms: termsOf(answer?.terms).map((tm) => ({ ...tm, quote: tm.quote.slice(0, 400), faithful: citationProblems(q.issuer_id, { doc_id: `policy:${q.issuer_id}`, section: tm.section, quote: tm.quote }).length === 0 })), refused_extra_answers: refusedExtra } : {}),
-      // The recorded answer's coverage (term index lists refer to the raw terms array as sent), the ids the first rejected answer left out, and those still uncovered.
-      ...(REQUIRED && isClauseKind(q.kind) ? { required_terms: { kind: q.kind, retried: termsRetried, first_missing: termsFirstMissing, coverage: answer ? requiredTermsCoverage(q.kind, answer) : null, final_missing: answer ? missingRequiredTerms(q.kind, answer).map((t) => t.id) : null, not_stated: answer && Array.isArray(answer.not_stated) ? answer.not_stated : [] } } : {}),
+      // The recorded answer's coverage (term index lists refer to the raw terms array as sent), the ids the first rejected answer left out, and those still uncovered
+      // (null: no answer was recorded). covers and not_stated are the labels exactly as the check read them (required-terms.ts, readChecklistFields).
+      ...(REQUIRED && isClauseKind(q.kind) ? { required_terms: { kind: q.kind, retried: termsRetried, first_missing: termsFirstMissing, coverage: answer ? requiredTermsCoverage(q.kind, answer) : null, final_missing: answer ? missingRequiredTerms(q.kind, answer).map((t) => t.id) : null, ...(answer ? readChecklistFields(q.kind, answer) : { covers: [], not_stated: [] }) } } : {}),
       // Question-level outcome.
       outcome: positive ? (cits.some((c) => c.faithful && c.correct) ? "found_and_cited" : answer?.found ? "cited_wrong_clause" : "missed") : (answer?.found || cits.length ? "false_positive" : "correct_none"),
     };

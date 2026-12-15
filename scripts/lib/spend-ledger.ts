@@ -153,10 +153,11 @@ export async function reserveShared(label: string, usd: number, capFlag?: string
 /**
  * How reserveShared reaches the ledger: through wrangler's local proxy (the default), or, with
  * CLARITY_SHARED_LEDGER=local-file, through node:sqlite on the same local D1 file, for a sandbox where
- * the proxy cannot listen on 127.0.0.1. Any other value throws.
+ * the proxy cannot listen on 127.0.0.1. Any other value throws. `env` is the environment to read (the process's by default).
  */
-export function sharedLedgerMode(env = process.env.CLARITY_SHARED_LEDGER): "proxy" | "local-file" {
-  if (env === undefined || env === "") return "proxy";
-  if (env === "local-file") return "local-file";
-  throw new Error(`CLARITY_SHARED_LEDGER must be unset or "local-file", got ${JSON.stringify(env)}`);
+export function sharedLedgerMode(env: NodeJS.ProcessEnv = process.env): "proxy" | "local-file" {
+  const v = env.CLARITY_SHARED_LEDGER;
+  if (v === undefined || v === "") return "proxy";
+  if (v === "local-file") return "local-file";
+  throw new Error(`CLARITY_SHARED_LEDGER must be unset or "local-file", got ${JSON.stringify(v)}`);
 }

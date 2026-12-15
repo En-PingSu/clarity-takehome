@@ -35,10 +35,11 @@ const rows = (file: string) => {
 
 describe("the shared ledger's node:sqlite path", () => {
   it("is off unless CLARITY_SHARED_LEDGER=local-file, and refuses any other value", () => {
-    expect(sharedLedgerMode(undefined)).toBe("proxy");
-    expect(sharedLedgerMode("")).toBe("proxy");
-    expect(sharedLedgerMode("local-file")).toBe("local-file");
-    expect(() => sharedLedgerMode("file")).toThrow(/must be unset or "local-file"/);
+    // Each case passes its own environment, so the result never depends on what the test runner exported.
+    expect(sharedLedgerMode({})).toBe("proxy");
+    expect(sharedLedgerMode({ CLARITY_SHARED_LEDGER: "" })).toBe("proxy");
+    expect(sharedLedgerMode({ CLARITY_SHARED_LEDGER: "local-file" })).toBe("local-file");
+    expect(() => sharedLedgerMode({ CLARITY_SHARED_LEDGER: "file" })).toThrow(/must be unset or "local-file"/);
   });
 
   it("names the two bindings' files apart", () => {
@@ -81,6 +82,43 @@ describe("the shared ledger's node:sqlite path", () => {
     expect(() => localD1File(checkout({}, twin).root)).toThrow(/SANDBOX_DB binding has the DB binding's id same/);
     const preview = '[[d1_databases]]\nbinding = "DB"\ndatabase_id = "d"\npreview_database_id = "p"\n';
     expect(() => dbBindingId(checkout({}, preview).root)).toThrow(/preview_database_id/);
+  });
+
+  // wrangler.toml as Wrangler itself reads it: indentation and single quotes are ordinary TOML. Each case below
+  // reproduces a configuration where Wrangler gives DB and SANDBOX_DB one local file, or names DB's file by another
+  // id; each must be refused with nothing written to either file.
+  const DB_ID = "00000000-0000-0000-0000-000000000000";
+  const vars = '\n[vars]\nMONTHLY_SPEND_CAP_USD = "25"\n';
+  const refusals: [string, string, RegExp][] = [
+    ["an indented preview_database_id on DB, naming SANDBOX_DB's id", `[[d1_databases]]\nbinding = "DB"\ndatabase_id = "${DB_ID}"\n  preview_database_id = "${SANDBOX_ID}"\n\n[[d1_databases]]\nbinding = "SANDBOX_DB"\ndatabase_id = "${SANDBOX_ID}"\n${vars}`, /preview_database_id/],
+    ["SANDBOX_DB given DB's id in single quotes", `[[d1_databases]]\nbinding = "DB"\ndatabase_id = "${DB_ID}"\n\n[[d1_databases]]\nbinding = 'SANDBOX_DB'\ndatabase_id = '${DB_ID}'\n${vars}`, /SANDBOX_DB binding has the DB binding's id/],
+    ["SANDBOX_DB given DB's id on an indented line", `[[d1_databases]]\nbinding = "DB"\ndatabase_id = "${DB_ID}"\n\n[[d1_databases]]\nbinding = "SANDBOX_DB"\n    database_id = "${DB_ID}"\n${vars}`, /SANDBOX_DB binding has the DB binding's id/],
+  ];
+  for (const [what, toml, why] of refusals) {
+    it(`refuses ${what}, writing to neither file`, async () => {
+      const c = checkout({ db: true, sandbox: true }, toml);
+      await expect(reserveSharedLocal("shared-ledger-test", 1, { root: c.root })).rejects.toThrow(why);
+      expect(rows(c.dbFile)).toEqual([]);
+      expect(rows(c.sandboxFile)).toEqual([]);
+    });
+  }
+
+  it("reads indented, single-quoted keys as Wrangler does: the DB binding's file, and the cap from the same file", async () => {
+    const toml = `[[d1_databases]]\n  binding = 'SANDBOX_DB'\n  database_id = '${SANDBOX_ID}'\n\n[[d1_databases]]\n  binding = 'DB'\n  database_id = '${DB_ID}'\n\n[vars]\n  MONTHLY_SPEND_CAP_USD = '1'\n`;
+    const c = checkout({ db: true, sandbox: true }, toml);
+    await expect(reserveSharedLocal("x", 2, { root: c.root })).rejects.toThrow(/would pass the \$1 cap/);
+    const r = await reserveSharedLocal("shared-ledger-test", 0.5, { root: c.root });
+    expect(r.file).toBe(c.dbFile);
+    await r.settle(0.25);
+    expect(rows(c.dbFile)).toEqual([{ kind: "reserve", cost_micro: 500_000 }, { kind: "settle", cost_micro: -250_000 }]);
+    expect(rows(c.sandboxFile)).toEqual([]);
+  });
+
+  it("refuses a checkout with a wrangler.jsonc beside wrangler.toml (which one Wrangler reads is ambiguous)", async () => {
+    const c = checkout({ db: true });
+    writeFileSync(join(c.root, "wrangler.jsonc"), "{}");
+    await expect(reserveSharedLocal("x", 1, { root: c.root })).rejects.toThrow(/wrangler\.jsonc exists beside wrangler\.toml/);
+    expect(rows(c.dbFile)).toEqual([]);
   });
 
   it("keeps the cap: the ledger's MONTHLY_SPEND_CAP_USD, lowered by --monthly-cap-usd, never raised", async () => {

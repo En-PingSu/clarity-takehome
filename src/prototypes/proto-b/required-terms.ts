@@ -66,7 +66,16 @@ export function requiredTermsText(kind: ClauseKind): string {
   ].join("\n");
 }
 
-/** The ids an answer names, read leniently: case, spaces, hyphens and underscores do not matter. */
+/*
+ * What the check reads is the model's own labels: which checklist ids an entry says it states, and which ids the
+ * answer says the text does not state. Code checks only that every id is accounted for, never that a label is true;
+ * the terms rubric (scripts/realism/rubric-lib.ts) grades what the answer states, separately. The reading below is
+ * the one the required-terms round measured (docs/evaluation/required-terms.md): lenient about case and punctuation,
+ * a list sent as a JSON string is read as that list, and a not_stated item needs no note. Changing what it accepts
+ * changes the treatment, so it would need a new experiment.
+ */
+
+/** The ids an answer names, read leniently: case, digits, spaces, hyphens and underscores do not matter. */
 const norm = (s: unknown) => String(s ?? "").toLowerCase().replace(/[^a-z]/g, "");
 const listOf = (v: unknown): unknown[] => {
   let x = v;
@@ -74,30 +83,55 @@ const listOf = (v: unknown): unknown[] => {
   return Array.isArray(x) ? x : x === undefined || x === null ? [] : [x];
 };
 const filled = (s: unknown) => typeof s === "string" && s.trim() !== "";
+const objectOf = (v: unknown): Record<string, unknown> => (v && typeof v === "object" ? (v as Record<string, unknown>) : {});
 
-export type CoveredBy = number[] | "not_stated";
+/** One not_stated item as the check read it: its label as sent, the checklist id the label names (null if none) and its note ("" if none). */
+export interface NotStatedItem { term: string; id: string | null; note: string }
 
 /**
- * How an answer covers its checklist: for each term, the indexes of the terms entries that name it in
- * covers (a period term only through an entry that gives both period and starts), "not_stated" when the
- * answer lists it there, or [] when neither. Only a found answer is checked; a "no such clause" answer
- * covers every term.
+ * An answer's checklist fields, read once, so the check and the record see the same thing: per terms entry (by its
+ * index in the terms array as sent), the covers labels as sent; and each not_stated item, a bare string included.
  */
-export function requiredTermsCoverage(kind: ClauseKind, answer: { found?: unknown; terms?: unknown; not_stated?: unknown }): Record<string, CoveredBy> {
-  const out: Record<string, CoveredBy> = {};
-  const entries = listOf(answer.terms).map((e) => (e && typeof e === "object" ? (e as Record<string, unknown>) : {}));
-  const absent = new Set(listOf(answer.not_stated).map((n) => norm(n && typeof n === "object" ? (n as Record<string, unknown>).term : n)));
+export function readChecklistFields(kind: ClauseKind, answer: { terms?: unknown; not_stated?: unknown }): { covers: string[][]; not_stated: NotStatedItem[] } {
+  const idOf = (label: string) => REQUIRED_TERMS[kind].find((t) => norm(t.id) === norm(label))?.id ?? null;
+  return {
+    covers: listOf(answer.terms).map((e) => listOf(objectOf(e).covers).map((c) => String(c ?? ""))),
+    not_stated: listOf(answer.not_stated).map((n) => {
+      const o = n && typeof n === "object" ? (n as Record<string, unknown>) : null;
+      const term = String((o ? o.term : n) ?? "");
+      return { term, id: idOf(term), note: o && typeof o.note === "string" ? o.note : "" };
+    }),
+  };
+}
+
+/** How one checklist term is accounted for: the entries that name it in covers (a period term only through one with both period and starts), and whether the answer also lists it as not stated. */
+export interface TermCoverage { entries: number[]; not_stated: boolean }
+
+/**
+ * How an answer covers its checklist, term by term. Both are kept when an answer names a term in covers and also
+ * lists it as not stated (for example a later holder's period the text leaves out beside periods it gives).
+ */
+export function requiredTermsCoverage(kind: ClauseKind, answer: { found?: unknown; terms?: unknown; not_stated?: unknown }): Record<string, TermCoverage> {
+  const read = readChecklistFields(kind, answer);
+  const entries = listOf(answer.terms).map(objectOf);
+  const out: Record<string, TermCoverage> = {};
   for (const t of REQUIRED_TERMS[kind]) {
-    if (answer.found !== true || absent.has(norm(t.id))) { out[t.id] = "not_stated"; continue; }
-    out[t.id] = entries.flatMap((e, i) => listOf(e.covers).some((c) => norm(c) === norm(t.id)) && (!t.period || (filled(e.period) && filled(e.starts))) ? [i] : []);
+    out[t.id] = {
+      entries: entries.flatMap((e, i) => read.covers[i].some((c) => norm(c) === norm(t.id)) && (!t.period || (filled(e.period) && filled(e.starts))) ? [i] : []),
+      not_stated: read.not_stated.some((n) => n.id === t.id),
+    };
   }
   return out;
 }
 
-/** The checklist terms a found answer neither states nor lists as not stated. */
+/**
+ * The checklist terms a found answer neither names in covers nor lists as not stated. A "no such clause" answer
+ * (found not true) is not checked: it misses none.
+ */
 export function missingRequiredTerms(kind: ClauseKind, answer: { found?: unknown; terms?: unknown; not_stated?: unknown }): RequiredTerm[] {
+  if (answer.found !== true) return [];
   const cov = requiredTermsCoverage(kind, answer);
-  return REQUIRED_TERMS[kind].filter((t) => Array.isArray(cov[t.id]) && !(cov[t.id] as number[]).length);
+  return REQUIRED_TERMS[kind].filter((t) => !cov[t.id].entries.length && !cov[t.id].not_stated);
 }
 
 /** The rejection the model reads, naming each missing term (the verifier retry's shape). */
