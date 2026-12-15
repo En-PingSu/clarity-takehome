@@ -6,9 +6,11 @@
  * field or in the prose summary.
  * Haiku, one call per undecided term, at the default temperature. Every call is logged in the realism
  * ledger ($CLARITY_REALISM_DIR/ledger.jsonl, counted against CLARITY_REALISM_CAP_USD) and reserved in the
- * shared spend ledger; rubric-rescore.ts caches the verdicts in eval/realism/rubric/judge-cache.json.
+ * shared spend ledger, which is settled at this invocation's ledger lines, unknown spend included; rubric-rescore.ts
+ * caches the verdicts in eval/realism/rubric/judge-cache.json. A judge that stops early (an error, a refusal, its
+ * cap) returns the verdicts it has; the caller sees which asks have none.
  */
-import { appendFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
 import { apiKeyFromEnvFile } from "../lib/env-file.js";
@@ -74,8 +76,27 @@ export async function askJudge(asks: JudgeAsk[], maxUsd: number, capFlag?: strin
       out[a.key] = { ...parseVerdict(text, a.fields.map((f) => f.index)), model: JUDGE_MODEL, at: new Date().toISOString() };
     }
   } finally {
-    await shared.settle(spent);
+    // Settle at what this invocation left in the realism ledger: its answered calls and the estimate of any call that
+    // may have been billed without an answer (unknown-spend.ts). If that cannot be read, the whole reservation stays counted.
+    let kept: number | null = null;
+    try { kept = runLedgerUsd(ledger, runId); } catch (e) { console.error(`judge: the realism ledger could not be read (${(e as Error).message}); the shared reservation of $${maxUsd} stays counted`); }
+    if (kept !== null) await shared.settle(Math.max(spent, kept));
   }
-  console.log(`judge: ${Object.keys(out).length} calls, $${spent.toFixed(4)}`);
+  const asked = Object.keys(out).length;
+  console.log(`judge: ${asked} calls answered, $${spent.toFixed(4)}${asked < asks.length ? `; stopped early: ${asks.length - asked} of ${asks.length} asks have no verdict` : ""}`);
   return out;
+}
+
+/** The cost of one invocation's lines in the realism ledger (answered calls and unknown spend), each a finite, non-negative amount. */
+export function runLedgerUsd(ledger: string, runId: string): number {
+  if (!existsSync(ledger)) return 0;
+  let usd = 0;
+  readFileSync(ledger, "utf8").split("\n").forEach((l, i) => {
+    if (!l.trim()) return;
+    const line = JSON.parse(l) as { run_id?: unknown; cost_usd?: unknown };
+    if (line.run_id !== runId) return;
+    if (typeof line.cost_usd !== "number" || !Number.isFinite(line.cost_usd) || line.cost_usd < 0) throw new Error(`${ledger} line ${i + 1}: cost_usd ${JSON.stringify(line.cost_usd)} is not a finite amount of US dollars`);
+    usd += line.cost_usd;
+  });
+  return usd;
 }
