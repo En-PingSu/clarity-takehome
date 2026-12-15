@@ -14,8 +14,8 @@
  * counts when it is in the key's required set for a graded positive (firstMessageCoverage).
  *
  * The decision rule (pre-registration section 5) is applied only to the registered population, a full run
- * of both arms on all 63 committed questions (decisionScope); a held-out run or an --only subset is reported
- * and never decided. "Recommend-on candidate" also needs the synthetic measure (a) to have passed for the same
+ * of both arms on all 63 committed questions, with at least 2 draws, that did not stop (decisionScope); a
+ * held-out run, an --only subset, a stopped run or a 1-draw run is reported and never decided. "Recommend-on candidate" also needs the synthetic measure (a) to have passed for the same
  * number of linked sections (synthetic-offline.json, from xref-round-synthetic.ts; verdictOf).
  *
  *   npx tsx scripts/realism/xref-round-report.ts --tag main        # writes eval/realism/xref-round/summary-<tag>.json
@@ -66,11 +66,13 @@ export function firstMessageCoverage(recs: CoverageRec[], key: Map<string, KeyRo
   };
 }
 
-/** Why the decision rule does not apply to this run, or null when it is the registered population (all 63 committed questions, both arms). */
-export function decisionScope(run: Pick<Run, "corpus" | "questions" | "arms" | "split">, registered: string[], tag: string): string | null {
+/** Why the decision rule does not apply to this run, or null when it is the registered population (all 63 committed questions graded, both arms, at least 2 draws, not stopped). `questions` is the graded (kept) set. */
+export function decisionScope(run: Pick<Run, "corpus" | "questions" | "arms" | "split" | "draws" | "stopped_before">, registered: string[], tag: string): string | null {
   if (run.split === "smoke" || tag.startsWith("smoke")) return "smoke: not measured";
   if (run.corpus !== "real-rules") return "a held-out run is reported, never decided (pre-registration sections 4.3 and 5)";
   if ([...run.arms].sort().join() !== "C0,XR") return "the decision needs both arms, C0 and XR";
+  if (run.stopped_before !== null) return `the run stopped before ${run.stopped_before}; its complete questions are reported, never decided (pre-registration, stopping rule)`;
+  if (run.draws < 2) return `${run.draws} draw per arm; the decision needs 3, or 2 under the re-pricing rule`;
   const want = new Set(registered);
   if (run.questions.length !== want.size || run.questions.some((q) => !want.has(q))) return `not the registered population: ${run.questions.length} questions, not the ${want.size} committed ones (an --only subset is never decided)`;
   return null;
@@ -164,7 +166,7 @@ export function report(tag: string, dir = OUT_DIR) {
       "5_no_new_off_label_citations": { pass: X.positives.off_label <= C.positives.off_label + 5, detail: `off-label citations XR ${X.positives.off_label} vs C0 ${C.positives.off_label}` },
       "6_cost": { pass: ratio <= 1.5, detail: `$/question XR ${X.usd_per_question} vs C0 ${C.usd_per_question} = ${ratio.toFixed(2)}x` },
     };
-    const refused = decisionScope(run, keyRows.map((r) => r.qid), tag);
+    const refused = decisionScope({ ...run, questions: sets.kept }, keyRows.map((r) => r.qid), tag);
     const synFile = join(dir, "synthetic-offline.json");
     const synthetic = existsSync(synFile) ? (JSON.parse(readFileSync(synFile, "utf8")) as { passes: boolean; xref_max: number }) : null;
     decision = refused

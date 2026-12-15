@@ -136,7 +136,7 @@ For comparison only: the miss analysis recorded three C0 draws on the same quest
 | 5. Off-label citations at most C0's + 5 | 4 vs 6 | yes |
 | 6. Cost at most 1.5 × C0's | 1.20× per graded question | yes |
 
-**Registered classification: no clear win.** The primary fails and conditions 2 to 6 hold, so this is not harm. The report now gives a classification only for this population: a full two-arm run on all 63 committed questions (section 9).
+**Registered classification: no clear win.** The primary fails and conditions 2 to 6 hold, so this is not harm. The report now gives a classification only for this population: a full two-arm run on all 63 committed questions, with at least 2 draws, that did not stop (section 9).
 
 ### 3.3 What the linked sections did (post hoc, description)
 
@@ -265,7 +265,7 @@ The settled key gives these questions no required section.
   CLARITY_REALISM_DIR=<data> CLARITY_ENV_FILE=<anthropic env> npx tsx scripts/realism/xref-round-cite.ts --draws 3 --tag main
   CLARITY_REALISM_CORPUS=heldout CLARITY_REALISM_DIR=<data> CLARITY_ENV_FILE=<anthropic env> npx tsx scripts/realism/xref-round-cite.ts --split AB --scope coc --arms XR --draws 1 --tag heldout-coc
   ```
-- **Grading, offline:** `npx tsx scripts/realism/xref-round-report.ts --tag main`, and likewise with `--tag heldout-coc` and `--tag smoke`. The report decides only a full two-arm run on all 63 committed questions.
+- **Grading, offline:** `npx tsx scripts/realism/xref-round-report.ts --tag main`, and likewise with `--tag heldout-coc` and `--tag smoke`. The report decides only a full two-arm run on all 63 committed questions, with at least 2 draws, that did not stop.
 - **The agent-level wiring** the round first measured is at commit `11bd1cf`. It is not on this branch.
 
 ## 9. Corrections after review (2026-12-14)
@@ -280,7 +280,7 @@ An independent review of the first version of these results found errors and ove
    - **Records.** The raw run files are unchanged, and the saved fields are kept. The runner's comment now says what they measure.
 2. **The agent wiring was withdrawn** (section 6).
 3. **The report's verdict is guarded.**
-   - It gives the registered classification only for a full two-arm run on all 63 committed questions. A held-out run or an `--only` subset is reported, not decided.
+   - It gives the registered classification only for a full two-arm run on all 63 committed questions, with at least 2 draws, that did not stop. A held-out run, an `--only` subset, a 1-draw run or a stopped run is reported, not decided. A stopped run keeps only its complete questions, as the stopping rule says.
    - It says "recommend-on candidate" only when the offline synthetic measure has passed for the same number of linked sections.
 4. **Measure (a) now requires each section's whole text** under its own id (section 2).
 5. **Secondary reporting is complete.** The summaries now carry every measure per draw, and say which denominator each count uses (section 3.1).

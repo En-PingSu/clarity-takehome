@@ -158,13 +158,19 @@ describe("cross-reference round: first-message coverage is read against the key'
 describe("cross-reference round: the decision rule applies to the registered population only", () => {
   const all63 = Array.from({ length: 63 }, (_, i) => `Q${i}`);
   it("decides a full run of both arms on the 63 committed questions", () => {
-    expect(decisionScope({ corpus: "real-rules", questions: all63, arms: ["C0", "XR"], split: null }, all63, "main")).toBeNull();
+    expect(decisionScope({ corpus: "real-rules", questions: all63, arms: ["C0", "XR"], split: null, draws: 3, stopped_before: null }, all63, "main")).toBeNull();
   });
   it("refuses a held-out run, an --only subset, a one-arm run and a smoke run", () => {
-    expect(decisionScope({ corpus: "heldout", questions: all63, arms: ["C0", "XR"], split: null }, all63, "ho")).toMatch(/held-out/);
-    expect(decisionScope({ corpus: "real-rules", questions: all63.slice(0, 10), arms: ["C0", "XR"], split: null }, all63, "sub")).toMatch(/not the registered population/);
-    expect(decisionScope({ corpus: "real-rules", questions: all63, arms: ["XR"], split: null }, all63, "x")).toMatch(/both arms/);
-    expect(decisionScope({ corpus: "real-rules", questions: all63, arms: ["C0", "XR"], split: "smoke" }, all63, "s")).toMatch(/smoke/);
+    expect(decisionScope({ corpus: "heldout", questions: all63, arms: ["C0", "XR"], split: null, draws: 3, stopped_before: null }, all63, "ho")).toMatch(/held-out/);
+    expect(decisionScope({ corpus: "real-rules", questions: all63.slice(0, 10), arms: ["C0", "XR"], split: null, draws: 3, stopped_before: null }, all63, "sub")).toMatch(/not the registered population/);
+    expect(decisionScope({ corpus: "real-rules", questions: all63, arms: ["XR"], split: null, draws: 3, stopped_before: null }, all63, "x")).toMatch(/both arms/);
+    expect(decisionScope({ corpus: "real-rules", questions: all63, arms: ["C0", "XR"], split: "smoke", draws: 3, stopped_before: null }, all63, "s")).toMatch(/smoke/);
+  });
+  it("refuses a 1-draw run and a stopped run, and decides a 2-draw run", () => {
+    const full = { corpus: "real-rules", questions: all63, arms: ["C0", "XR"], split: null, draws: 3, stopped_before: null };
+    expect(decisionScope({ ...full, draws: 1 }, all63, "d1")).toMatch(/1 draw per arm/);
+    expect(decisionScope({ ...full, draws: 2 }, all63, "d2")).toBeNull();
+    expect(decisionScope({ ...full, stopped_before: "Q40/XR/2" }, all63, "st")).toMatch(/stopped/);
   });
   const pass = { "1_primary": { pass: true }, "2_no_citation_loss": { pass: true }, "6_cost": { pass: true } };
   it("says recommend-on candidate only with a passing synthetic measure (a) for the same configuration", () => {
@@ -189,6 +195,19 @@ describe("cross-reference round: the decision rule applies to the registered pop
     const two = report("ho2", dir);
     expect(two.tests).not.toBeNull();
     expect(two.decision!.verdict).toMatch(/^not decided: a held-out run/);
+  });
+  it("on the recorded main run: a stopped copy missing some questions is reported, not decided", () => {
+    const dir = mkdtempSync(join(tmpdir(), "xref-report-"));
+    writeFileSync(join(dir, "synthetic-offline.json"), JSON.stringify({ passes: true, xref_max: 2 }));
+    const main = JSON.parse(readFileSync(join(ROUND, "cite-main.json"), "utf8")) as { questions: string[]; results: { qid: string; arm: string; draw: number }[] };
+    const gone = new Set(main.questions.slice(50));
+    const results = main.results.filter((r) => !(gone.has(r.qid) && r.arm === "XR" && r.draw === 3));
+    writeFileSync(join(dir, "cite-cut.stopped.json"), JSON.stringify({ ...main, stopped_before: `${main.questions[50]}/XR/3`, results }));
+    const cut = report("cut", dir);
+    expect(cut.kept_questions).toBe(50);
+    expect(cut.dropped_questions).toHaveLength(13);
+    expect(cut.tests).not.toBeNull();
+    expect(cut.decision!.verdict).toMatch(/^not decided: the run stopped/);
   });
 });
 
