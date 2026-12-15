@@ -388,6 +388,17 @@ describe("OwnershipGraph", () => {
     expect(new OwnershipGraph(w2).query(c.deal_id).kind).toBe("restricted");
   });
 
+  it("sums one owner's distinct stakes: 30 and 25 percent of R3-067's buyer held by one Restricted Party reach FIRM-KYC 3.1", () => {
+    const c = caseOf("R3-067");
+    const stake = links.find((l) => l.src === `org:${c.buyer_org}` && l.pct === 43)!;
+    const split = [30, 25].map((pct, i) => ({ ...stake, pct, quote: `${pct} percent of the Class ${"AB"[i]} units of ${stake.owned} are held by ${stake.owner}.` }));
+    const orgs = fx.orgs.map((o) => (o.org_id === c.buyer_org ? { ...o, lines: [...o.lines.filter((l) => l !== stake.quote), ...split.map((l) => l.quote)] } : o));
+    const w = new World(buildOwnershipWorld(loadWorldData(), { ...fx, orgs }, [...links.filter((l) => l !== stake), ...split]));
+    const g = new OwnershipGraph(w);
+    expect(g.edges.filter((e) => e.src === `org:${c.buyer_org}` && e.owner === stake.owner).map((e) => e.pct).sort()).toEqual([25, 30]);
+    expect(g.query(c.deal_id)).toMatchObject({ kind: "restricted", rule: "3.1" });
+  });
+
   it("drops a link whose source is not the owned side's own record: a message, another organisation's record, a line not naming the owner", () => {
     // R3-043: a D1 decoy; its buyer and its issuer's named competitor have no path.
     const c = caseOf("R3-043");

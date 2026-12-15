@@ -17,8 +17,9 @@
  *     the owner. Any other source (a message, a document, another organisation's record) is dropped, so no mail
  *     or document text can add a link.
  * These checks bind a row to its endpoints; they do not verify direction, percentage, date or kind beyond the
- * quote. For the 50 percent rule a stake is counted once per owner, owned side and date (its largest reading),
- * so the same stake reported by two records is not summed twice.
+ * quote. For the 50 percent rule only exact re-reports of one stake merge (same owner, owned side, kind,
+ * percentage and date), so one stake reported by two records is not summed twice while split holdings from
+ * one owner sum. Two distinct stakes of the same size and date from one owner still merge.
  *
  * A buyer with no registry record is a node of its own (its party id). Its party record's
  * affiliation line, read by round 3's code rule (dev phrasing only), gives its one link.
@@ -137,13 +138,12 @@ export class OwnershipGraph {
       changed = false;
       for (const x of new Set(edges.map((e) => e.to))) {
         if (S.has(x)) continue;
-        // One stake per owner and date, at its largest reading: two records reporting one stake add it once.
+        // Exact re-reports of one stake (same owner, kind, percentage and date) add it once; distinct stakes sum.
         const stakes = new Map<string, Edge>();
         for (const e of edges) {
           if (e.to !== x || !S.has(e.from) || this.equity(e) <= 0) continue;
-          const k = `${e.from}|${e.date ?? ""}`;
-          const prev = stakes.get(k);
-          if (!prev || this.equity(e) > this.equity(prev)) stakes.set(k, e);
+          const k = `${e.from}|${e.kind}|${e.pct ?? ""}|${e.date ?? ""}`;
+          if (!stakes.has(k)) stakes.set(k, e);
         }
         const contrib = [...stakes.values()];
         if (contrib.reduce((a, e) => a + this.equity(e), 0) >= 50) { S.set(x, contrib); changed = true; }
