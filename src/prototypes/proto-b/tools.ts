@@ -17,9 +17,9 @@
  *                               list records the ownership graph links to the deal's buyer (src/graph/ownership.ts)
  */
 import { businessDaysElapsed, localDate } from "../../calendar/business-days.js";
-import { checkFinding, RESOLVING_TRUST, sourceKind, trustOf } from "../../findings/evidence.js";
+import { checkFinding, REGISTRY_KINDS, RESOLVING_TRUST, sourceKind, trustOf } from "../../findings/evidence.js";
 import { ACTIONS, DISPOSITIONS, ISSUE_TYPES, SEVERITIES, validateFinding, type Finding } from "../../findings/schema.js";
-import { ToolRegistry, type JsonSchema, type ToolContext, type ToolDef } from "../../obs/permissions.js";
+import { inScope, ToolRegistry, type JsonSchema, type ToolContext, type ToolDef } from "../../obs/permissions.js";
 import { ownershipGraph, renderOwnershipRecords, RESTRICTED_RULE } from "../../graph/ownership.js";
 import { ALL_TOOLS } from "../../tools/catalog.js";
 import { FIRM } from "../../world/firm.js";
@@ -47,9 +47,11 @@ export const FACT_TYPES = ["deadline", "document_status", "waiver", "request", "
  * Everything the shared evidence verifier checks, plus B's own rules:
  *   - policy issue types cite at least one section of this deal's issuer policy (with the ownership
  *     route's records read, `registry`, T9 may cite the firm's restricted-party rule FIRM-KYC 3.1
- *     instead, where the world has that rule);
- *   - registry and list records count as evidence only when they are in `registry`, the records
- *     get_ownership_records returned for this deal (checkFinding's registry argument);
+ *     instead, where the world has that rule; without that read, or on another issue type, a
+ *     FIRM-KYC citation voids the finding: checkFinding);
+ *   - registry and list records count as evidence only for T9, only when they are in `registry`, the
+ *     records the plan step's get_ownership_records returned for this deal, and only quoted whole
+ *     (checkFinding's registry argument);
  *   - a citation rejected because its quote is not in the cited section names where the quote
  *     is (addresses.ts): a part or sub-section of that section, or another section;
  *   - the business-day arithmetic behind T1, T7 and T8 is recomputed from the record
@@ -208,6 +210,10 @@ const remember = def<{ fact_type: string; key: string; value: string; source_id:
   resources: (a, c) => [`memory:${c.grant.entity}`, a.source_id],
   run: async (a, c) => {
     if (!c.memory) throw new Error("this run has no memory store");
+    // A registry or list record is a source only when the ownership route's plan step returned it for this deal.
+    if (REGISTRY_KINDS.includes(sourceKind(a.source_id)) && !stateOf(c.span).registrySources?.has(a.source_id)) {
+      throw new Error(`${a.source_id} is not one of the ownership records read for this deal; remember only facts from records you were shown`);
+    }
     const f = c.memory.remember(c.world, { entity: c.grant.entity, fact_type: a.fact_type, key: a.key, value: a.value, source_id: a.source_id, as_of: c.world.manifest.as_of, verified: true });
     await bEvent(c.span, "memory", f);
     return `remembered ${f.key} (${f.fact_type}; trust ${f.trust}, ${f.verified ? "verified" : "unverified: cannot close a risk"})`;
@@ -323,8 +329,9 @@ const disposeCheck = (search?: SearchProvider) => def<{ check_id: string; outcom
 
 /**
  * The plan step calls it for the T9 check when the ownership route is on (core.ts). It returns the records the
- * ownership graph chooses for the deal's buyer and FIRM-KYC 3.1, never the graph's path or verdict. Registry
- * and list records are global sources, like rules; the deal itself must be the run's entity.
+ * ownership graph chooses for the deal's buyer and FIRM-KYC 3.1, never the graph's path or verdict. The deal and
+ * its buyer are authorized before the graph is traversed: when either is outside the run's entity, the call names
+ * only what it asked for (the deal, then the buyer), so a denied call neither runs the graph nor logs its records.
  */
 const getOwnershipRecords = def<{ deal_id: string }>({
   name: "get_ownership_records",
@@ -335,8 +342,10 @@ const getOwnershipRecords = def<{ deal_id: string }>({
     const id = a.deal_id.replace(/^deal:/, "");
     const d = c.world.deal(id);
     const g = ownershipGraph(c.world);
-    if (!d || !g) return [`deal:${id}`];
-    return [`deal:${id}`, `party:${d.buyer_id}`, ...g.query(id).units, ...(c.world.rule(RESTRICTED_RULE.doc_id) ? [RESTRICTED_RULE.doc_id] : [])];
+    if (!d || !g || inScope(`deal:${id}`, c.grant, c.world) !== true) return [`deal:${id}`];
+    const scope = [`deal:${id}`, `party:${d.buyer_id}`];
+    if (inScope(scope[1], c.grant, c.world) !== true) return scope;
+    return [...scope, ...g.query(id).units, ...(c.world.rule(RESTRICTED_RULE.doc_id) ? [RESTRICTED_RULE.doc_id] : [])];
   },
   run: (a, c) => {
     const id = a.deal_id.replace(/^deal:/, "");

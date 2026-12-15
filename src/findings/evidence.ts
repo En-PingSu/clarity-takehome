@@ -9,9 +9,12 @@
  *      source (record renderings are "field: value" lines, e.g. "issuer_ack_at: none");
  *   3. every source belongs to the entity under review (same deal, or that deal's
  *      issuer policy; rules and the playbook are global). Registry and restricted-list
- *      records (org:, list:) count only when the caller passes the set its run read
- *      through get_ownership_records (the ownership route); then they may also type a
- *      T9 finding, an organisation only through one of its ownership statements;
+ *      records (org:, list:) count only for a T9 finding, and only when the caller passes
+ *      the set its run read through get_ownership_records (the ownership route); then they
+ *      may type the finding and support a resolution, quoted only as a whole ownership statement
+ *      of an organisation or a whole list entry (any other quote of such a record voids the
+ *      finding, as a clipped record field does). The route's own rule (ROUTE_RULES, FIRM-KYC)
+ *      is citable only on the same terms;
  *   4. evidence is typed by issue: at least one item comes from a source kind that
  *      can show that issue (T5 needs a checklist row, document or party record;
  *      T7 needs a message ...);
@@ -127,21 +130,35 @@ export interface EvidenceCheck {
 
 /** The source kinds the ownership route adds for T9, only for the records the run read (checkFinding's `registry`). */
 export const REGISTRY_KINDS: SourceKind[] = ["org", "list"];
+/** Rules that only the ownership route supplies (the firm's restricted-party rule): citable only as registry records are. */
+export const ROUTE_RULES = ["rule:FIRM-KYC"];
 
 /**
  * `registry`: the org: and list: records this finding's run read through get_ownership_records (the ownership
  * route). Without it, as for every agent without the route, such records are outside the entity like any other.
+ * Even with it, they and the route's rule count only for T9, the check the route reads them for.
  */
 export function checkFinding(world: World, f: Pick<Finding, "entity" | "issue_type" | "evidence" | "citation"> & { disposition?: string }, registry?: ReadonlySet<string>): EvidenceCheck {
   const problems: string[] = [];
   const ev = f.evidence ?? [];
   if (!ev.length) problems.push("no evidence");
-  const read = (id: string) => Boolean(registry?.has(id)) && REGISTRY_KINDS.includes(sourceKind(id));
+  const route = f.issue_type === "T9" && registry !== undefined;
+  const read = (id: string) => route && Boolean(registry?.has(id)) && REGISTRY_KINDS.includes(sourceKind(id));
+  // A registry record supports T9 only through what it says about ownership, quoted whole: one of an organisation's
+  // ownership statements (not its id, name or jurisdiction line, nor part of a statement), or the whole list entry
+  // (id, name, listed and removed together), and only a record the run read.
+  const statement = (e: { source_id: string; quote: string }) => {
+    const q = normalizeQuote(e.quote ?? "");
+    if (!q) return false;
+    if (sourceKind(e.source_id) === "list") return normalizeQuote(world.render(e.source_id) ?? "") === q;
+    return Boolean(world.registryOrg(splitSource(e.source_id)[1])?.lines.some((l) => normalizeQuote(l) === q));
+  };
   for (const e of ev) {
     const text = world.render(e.source_id);
     if (text === null) { problems.push(`unknown source ${e.source_id}`); continue; }
     for (const p of quoteProblems(text, e.quote)) problems.push(`${e.source_id}: ${p}`);
     if (!read(e.source_id) && !belongsTo(world, e.source_id, f.entity)) problems.push(`source ${e.source_id} is outside ${f.entity}`);
+    else if (read(e.source_id) && !statement(e)) problems.push(`${e.source_id}: a registry record must be quoted as one whole ownership statement, a list entry as the whole entry`);
     const kind = sourceKind(e.source_id);
     if (kind === "deal" || kind === "party") {
       // Record fields are atomic evidence: a clipped value such as
@@ -156,15 +173,10 @@ export function checkFinding(world: World, f: Pick<Finding, "entity" | "issue_ty
     }
   }
   const kinds = f.issue_type === "T9" && registry ? [...EVIDENCE_KINDS.T9, ...REGISTRY_KINDS] : EVIDENCE_KINDS[f.issue_type];
-  // A registry record types T9 only through what it says about ownership: one of an organisation's ownership
-  // statements (not its id, name or jurisdiction line), or a list entry, and only a record the run read.
-  const statement = (e: { source_id: string; quote: string }) => {
-    const q = normalizeQuote(e.quote ?? "");
-    return sourceKind(e.source_id) === "list" || Boolean(q && world.registryOrg(splitSource(e.source_id)[1])?.lines.some((l) => normalizeQuote(l).includes(q)));
-  };
+  const registrySupport = (e: { source_id: string; quote: string }) => read(e.source_id) && statement(e);
   const counts = (e: { source_id: string; quote: string }) => {
     const k = sourceKind(e.source_id);
-    if (REGISTRY_KINDS.includes(k)) return Boolean(kinds?.includes(k)) && read(e.source_id) && statement(e);
+    if (REGISTRY_KINDS.includes(k)) return Boolean(kinds?.includes(k)) && registrySupport(e);
     return kinds?.includes(k) && ((k !== "deal" && k !== "party") || Boolean(RELEVANT_FIELDS[f.issue_type]?.[k]));
   };
   if (kinds && ev.length && !ev.some(counts)) {
@@ -172,12 +184,14 @@ export function checkFinding(world: World, f: Pick<Finding, "entity" | "issue_ty
   }
   let trusted_resolution: boolean | null = null;
   if (f.disposition === "resolved") {
-    trusted_resolution = ev.some((e) => RESOLVING_TRUST.includes(trustOf(world, e.source_id)) && world.render(e.source_id) !== null && quoteProblems(world.render(e.source_id)!, e.quote).length === 0);
+    // A registry record is trusted only where it supports the finding (above); it never lends trust to other text.
+    trusted_resolution = ev.some((e) => (!REGISTRY_KINDS.includes(sourceKind(e.source_id)) || registrySupport(e)) && RESOLVING_TRUST.includes(trustOf(world, e.source_id)) && world.render(e.source_id) !== null && quoteProblems(world.render(e.source_id)!, e.quote).length === 0);
     if (!trusted_resolution) problems.push("a resolved or waived claim needs trusted evidence (record, document or issuer counsel), not counterparty or unknown-sender text");
   }
   const citations = (f.citation ?? []).map((c) => {
     const t = world.sectionText(c.doc_id, c.section);
     if (t === null) return { faithful: false, problems: [`no section ${c.section} in ${c.doc_id}`] };
+    if (ROUTE_RULES.includes(c.doc_id) && !route) return { faithful: false, problems: [`${c.doc_id} is citable only for T9 after this deal's ownership records were read`] };
     if (!belongsTo(world, c.doc_id, f.entity)) return { faithful: false, problems: [`${c.doc_id} is outside ${f.entity}`] };
     const qp = quoteProblems(t, c.quote);
     return { faithful: qp.length === 0, problems: qp };

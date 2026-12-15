@@ -16,6 +16,10 @@
  *   - attempts: only complete attempts of this world and arm pair (run.ts attemptProblems). Of several complete
  *     attempts of one case and arm, the first pairs; every other attempt is listed with its cost;
  *   - evidence validity is checked with the registry records the run read (registryReads), as the scorer does.
+ * After the second review: an attempt must also be this round's configuration, the expected deal and a whole run
+ * (attemptProblems); a complete attempt whose case has no complete partner is listed under unpaired_complete (when
+ * there is one), and all spend must equal paired plus unpaired spend to the microdollar. Scripted stand-in runs
+ * (run.ts --mock) are analysed only with --mock, which reads <data>/runs-mock and labels the output mock.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -24,13 +28,13 @@ import type { Finding } from "../../src/findings/schema.js";
 import { registryReads, RESTRICTED_RULE } from "../../src/graph/ownership.js";
 import { B_JSON, B_KIND } from "../../src/prototypes/proto-b/state.js";
 import type { RunBundle } from "../../src/scorer/score.js";
-import { REPO_ROOT } from "../../src/world/load-node.js";
+import { REPO_ROOT, loadSplits, loadWorldData } from "../../src/world/load-node.js";
 import type { World } from "../../src/world/world.js";
 import { bundleSpendUsd, listBundles, loadBundle, parseArgs } from "../lib/common.js";
 import type { Case } from "../graph3/fixture.js";
 import { mcnemar } from "../graph3/score.js";
-import { ARMS, SMOKE_CASES, SPLITS, attemptProblems, worldAt } from "./run.js";
-import { loadRound3 } from "./world.js";
+import { ARMS, SMOKE_CASES, SPLITS, attemptProblems, worldAt, type AttemptSpec } from "./run.js";
+import { buildOwnershipWorld, loadRound3 } from "./world.js";
 
 const T9_CHECK = "issuer_restrictions";
 export type Outcome = "flagged" | "needs_human" | "cleared";
@@ -125,31 +129,49 @@ function counts(rows: CaseArm[]) {
 }
 
 /**
- * Pairs, counts and tests for one phase's bundles. Only complete attempts of this world and arm pair, the first of
- * each case and arm (by start time); every other attempt in the split is listed under `attempts` with its cost.
+ * Pairs, counts and tests for one phase's bundles. Only complete attempts of this world, round configuration and
+ * arm pair, the first of each case and arm (by start time); every other attempt in the split is listed under
+ * `attempts` with its cost: not complete, a later duplicate, or complete with no complete partner (unpaired_complete).
+ * `mock`: analyse the scripted stand-in's runs (run.ts --mock) instead of real ones; the output says so.
  */
-export function analyze(cases: Case[], bundles: RunBundle[], world: World, split: string) {
+export function analyze(cases: Case[], bundles: RunBundle[], world: World, split: string, opts: { mock?: boolean } = {}) {
+  const mock = opts.mock ?? false;
+  const spec: AttemptSpec = { dataVersion: world.manifest.data_version, deals: cases.map((c) => c.deal_id), visible: false, mock };
+  const cost = (b: RunBundle) => bundleSpendUsd(b.run as Parameters<typeof bundleSpendUsd>[0]);
   const byKey = new Map<string, RunBundle[]>();
   const rejected: { run_id: string; key: string; problems: string[]; cost_usd: number }[] = [];
   const inSplit = bundles.filter((x) => x.run.split === split).sort((a, c) => String(a.run.started_at).localeCompare(String(c.run.started_at)));
   for (const b of inSplit) {
     const key = `${String(b.run.prototype)}|${b.events.find((e) => e.event === "entity.start")?.entity ?? ""}`;
-    const problems = attemptProblems(b, world.manifest.data_version, { cross_check: true });
-    if (problems.length) rejected.push({ run_id: String(b.run.run_id), key, problems, cost_usd: bundleSpendUsd(b.run as Parameters<typeof bundleSpendUsd>[0]) });
+    const problems = attemptProblems(b, spec);
+    if (problems.length) rejected.push({ run_id: String(b.run.run_id), key, problems, cost_usd: cost(b) });
     else byKey.set(key, [...(byKey.get(key) ?? []), b]);
   }
-  const duplicates = [...byKey.entries()].flatMap(([key, bs]) => bs.slice(1).map((b) => ({ run_id: String(b.run.run_id), key, cost_usd: bundleSpendUsd(b.run as Parameters<typeof bundleSpendUsd>[0]) })));
+  const duplicates = [...byKey.entries()].flatMap(([key, bs]) => bs.slice(1).map((b) => ({ run_id: String(b.run.run_id), key, cost_usd: cost(b) })));
+  const paired: RunBundle[] = [];
   const pairs = cases.flatMap((c) => {
     const off = byKey.get(`${ARMS.off.id}|${c.deal_id}`)?.[0], on = byKey.get(`${ARMS.on.id}|${c.deal_id}`)?.[0];
-    return off && on ? [{ c, off: caseArm(c, "off", off, world), on: caseArm(c, "on", on, world) }] : [];
+    if (!off || !on) return [];
+    paired.push(off, on);
+    return [{ c, off: caseArm(c, "off", off, world), on: caseArm(c, "on", on, world) }];
   });
+  const singles = [...byKey.entries()].filter(([, bs]) => !paired.includes(bs[0])).map(([key, bs]) => ({ run_id: String(bs[0].run.run_id), key, cost_usd: cost(bs[0]) }));
+  // Every attempt in the split is paired or listed exactly once, and the spend adds up to the microdollar.
+  const micro = (x: number) => Math.round(x * 1e6);
+  const unpaired = [...rejected, ...duplicates, ...singles];
+  const ids = [...paired.map((b) => String(b.run.run_id)), ...unpaired.map((x) => x.run_id)];
+  const all = inSplit.reduce((a, b) => a + micro(cost(b)), 0);
+  const parts = paired.reduce((a, b) => a + micro(cost(b)), 0) + unpaired.reduce((a, x) => a + micro(x.cost_usd), 0);
+  if (new Set(ids).size !== inSplit.length || ids.length !== inSplit.length || all !== parts) throw new Error(`attempts do not add up: ${inSplit.length} in the split, ${paired.length} paired and ${unpaired.length} listed; ${all} µ$ against ${parts} µ$`);
   const usd = (xs: { cost_usd: number }[]) => Math.round(xs.reduce((a, x) => a + x.cost_usd, 0) * 1e6) / 1e6;
   const pos = pairs.filter((p) => p.c.truth === "issue");
   const off = pairs.map((p) => p.off), on = pairs.map((p) => p.on);
   const byKind = (rows: CaseArm[]) => Object.fromEntries([...new Set(rows.map((r) => r.kind))].sort().map((k) => [k, { n: rows.filter((r) => r.kind === k).length, flagged: rows.filter((r) => r.kind === k && r.outcome === "flagged").length, needs_human: rows.filter((r) => r.kind === k && r.outcome === "needs_human").length, cleared: rows.filter((r) => r.kind === k && r.outcome === "cleared").length, false_flags: rows.filter((r) => r.kind === k && r.false_flag).length }]));
   return {
-    schema: "clarity-ownership-route-analysis/v2", split, cases_expected: cases.length, complete_pairs: pairs.length, partial: pairs.length < cases.length,
-    attempts: { in_split: inSplit.length, paired: pairs.length * 2, not_complete: rejected, duplicates, cost_usd_all: usd(inSplit.map((b) => ({ cost_usd: bundleSpendUsd(b.run as Parameters<typeof bundleSpendUsd>[0]) }))), cost_usd_unpaired: usd([...rejected, ...duplicates]) },
+    schema: "clarity-ownership-route-analysis/v2", ...(mock ? { mock: true, note: "the agent's scripted stand-in (run.ts --mock), no model calls: a check of the pipeline, not a measurement" } : {}),
+    split, cases_expected: cases.length, complete_pairs: pairs.length, partial: pairs.length < cases.length,
+    // unpaired_complete is written only when there is one, so the archived recount (none) reads as before.
+    attempts: { in_split: inSplit.length, paired: pairs.length * 2, not_complete: rejected, duplicates, ...(singles.length ? { unpaired_complete: singles } : {}), cost_usd_all: usd(inSplit.map((b) => ({ cost_usd: cost(b) }))), cost_usd_unpaired: usd(unpaired) },
     off: counts(off), on: counts(on),
     tests: {
       H1_false_clears: { over: pos.length, ...mcnemar(pos.map((p) => p.on.false_clear), pos.map((p) => p.off.false_clear)), note: "only_first = false clear with the flag on only; only_second = with the flag off only" },
@@ -186,9 +208,14 @@ export function visibleSummary(b: RunBundle) {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const { flags, positional } = parseArgs();
   const phase = String(flags.phase);
+  const mock = flags.mock === true;
   if (phase === "visible") {
-    if (positional.length !== 1 || typeof flags.out !== "string") { console.error("--phase visible <bundle dir> --out <file>"); process.exit(2); }
-    const out = visibleSummary(loadBundle(resolve(positional[0])));
+    if (positional.length !== 1 || typeof flags.out !== "string") { console.error("--phase visible <bundle dir> --out <file> [--mock]"); process.exit(2); }
+    const b = loadBundle(resolve(positional[0]));
+    const { fx, links } = loadRound3();
+    const problems = attemptProblems(b, { dataVersion: buildOwnershipWorld(loadWorldData(), fx, links, { deals: false }).manifest.data_version, deals: loadSplits()["visible-test"].deals.map((d) => `deal:${d}`), visible: true, mock });
+    if (problems.length) { console.error(`not a complete visible-test attempt of this round: ${problems.join("; ")}`); process.exit(1); }
+    const out = { ...(mock ? { mock: true } : {}), ...visibleSummary(b) };
     const path = resolve(REPO_ROOT, flags.out);
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, `${JSON.stringify(out, null, 2)}\n`);
@@ -198,11 +225,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (phase !== "smoke" && phase !== "test") { console.error("--phase smoke, test or visible"); process.exit(2); }
   if (typeof flags.data !== "string" || typeof flags.out !== "string") { console.error("--data <dir> and --out <file> are required"); process.exit(2); }
   const data = resolve(flags.data);
-  const runs = typeof flags.runs === "string" ? resolve(flags.runs) : join(data, "runs");
+  const runs = typeof flags.runs === "string" ? resolve(flags.runs) : join(data, mock ? "runs-mock" : "runs");
   const { fx } = loadRound3();
   const cases = phase === "smoke" ? SMOKE_CASES.map((id) => fx.cases.find((c) => c.case_id === id)!) : fx.cases.filter((c) => c.split === "test").sort((a, b) => a.deal_id.localeCompare(b.deal_id));
   const world = worldAt(join(data, "world-cases"), true);
-  const out = analyze(cases, listBundles(runs).map(loadBundle), world, SPLITS[phase]);
+  const out = analyze(cases, listBundles(runs).map(loadBundle), world, SPLITS[phase], { mock });
   const path = resolve(REPO_ROOT, flags.out);
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, `${JSON.stringify(out, null, 2)}\n`);

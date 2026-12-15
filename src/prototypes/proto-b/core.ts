@@ -19,7 +19,8 @@
  * verdict line. After the loop, the T9 check goes to a person (needs_human, with the reason) when that
  * read was denied or failed, when the agent's closing contradicts its own T9 finding, or, when the
  * buyer has a graph node, when the graph's path detector disagrees with the agent's open T9 claims
- * (src/graph/ownership.ts, docs/evaluation/ownership-route.md).
+ * (src/graph/ownership.ts, docs/evaluation/ownership-route.md). When the review stops before that
+ * cross-check (a model error, a budget stop), an unchecked closing of the T9 check goes to a person too.
  *
  * This file is B itself, moved verbatim from agent.ts (deployment adapter, after the freeze): it
  * imports nothing a Worker lacks (node:crypto is in nodejs_compat), so the Worker can run B. How
@@ -142,6 +143,26 @@ async function ownershipCheck(ctx: EntityContext, st: DealState, route: Route): 
   }, override ? "warn" : "info");
 }
 
+/**
+ * The review stopped before the cross-check ran: a closing of the T9 check other than needs_human was never checked,
+ * so it is superseded by needs_human (a durable check_disposition the review queue reads), with the reason and no
+ * detector output. A check still open or already with a person is left as it is.
+ */
+async function ownershipStopped(ctx: EntityContext, st: DealState, route: Route, e: unknown): Promise<void> {
+  const disp = st.dispositions.get(T9_CHECK);
+  const why = `${(e as Error)?.name ?? "Error"}: ${String((e as Error)?.message ?? e)}`.slice(0, 200);
+  let override: Disposition | null = null;
+  if (disp && disp.outcome !== "needs_human") {
+    override = { check_id: T9_CHECK, outcome: "needs_human", note: `Ownership cross-check: the review stopped before the transferee check was cross-checked (${why}); the agent had closed it ${disp.outcome}. A person decides.`, finding_ids: disp.finding_ids };
+    st.dispositions.set(T9_CHECK, override);
+    await bEvent(ctx.span, "check_disposition", override);
+  }
+  await bEvent(ctx.span, "ownership_check", {
+    check_id: T9_CHECK, agree: null, overridden: Boolean(override), failed: route.failed, contradiction: null, stopped: why,
+    agent: { disposition: disp?.outcome ?? null, cited: [], finding_ids: [], open: [], resolved: [] }, detector: null,
+  }, "warn");
+}
+
 export async function reviewDeal(ctx: EntityContext, model = B_MODEL, sectionHints = true, ownership = false): Promise<void> {
   const id = ctx.entity.replace(/^deal:/, "");
   // 1. plan: pre-fetch through the logged, permissioned tools, then the detectors.
@@ -204,35 +225,42 @@ export async function reviewDeal(ctx: EntityContext, model = B_MODEL, sectionHin
   let turns = 0;
   let nudged = false;
   let stop: string | null = null;
-  while (turns < MAX_TURNS) {
-    turns++;
-    const msg = await ctx.model({
-      // The system block is its own cache breakpoint (tools + system are identical for every deal);
-      // top-level cache_control caches the growing conversation turn by turn.
-      model, max_tokens: 16_000, system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }], tools, messages,
-      cache_control: { type: "ephemeral" }, output_config: { effort: "medium" },
-    } as Anthropic.MessageCreateParamsNonStreaming);
-    messages.push({ role: "assistant", content: msg.content as Anthropic.ContentBlockParam[] });
-    stop = msg.stop_reason ?? null;
-    if (stop === "tool_use") {
-      const results: Anthropic.ToolResultBlockParam[] = [];
-      for (const b of msg.content) {
-        if (b.type !== "tool_use") continue;
-        const r = await ctx.tool(b.name, (b.input ?? {}) as Record<string, unknown>, b.id);
-        results.push({ type: "tool_result", tool_use_id: b.id, content: r.content, is_error: r.is_error });
+  try {
+    while (turns < MAX_TURNS) {
+      turns++;
+      const msg = await ctx.model({
+        // The system block is its own cache breakpoint (tools + system are identical for every deal);
+        // top-level cache_control caches the growing conversation turn by turn.
+        model, max_tokens: 16_000, system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }], tools, messages,
+        cache_control: { type: "ephemeral" }, output_config: { effort: "medium" },
+      } as Anthropic.MessageCreateParamsNonStreaming);
+      messages.push({ role: "assistant", content: msg.content as Anthropic.ContentBlockParam[] });
+      stop = msg.stop_reason ?? null;
+      if (stop === "tool_use") {
+        const results: Anthropic.ToolResultBlockParam[] = [];
+        for (const b of msg.content) {
+          if (b.type !== "tool_use") continue;
+          const r = await ctx.tool(b.name, (b.input ?? {}) as Record<string, unknown>, b.id);
+          results.push({ type: "tool_result", tool_use_id: b.id, content: r.content, is_error: r.is_error });
+        }
+        messages.push({ role: "user", content: results });
+        continue;
       }
-      messages.push({ role: "user", content: results });
-      continue;
+      if (stop === "refusal") { needsHuman.push("the model declined to review this deal (refusal)"); break; }
+      if (stop === "max_tokens") { needsHuman.push("the model's reply was cut off (max_tokens)"); break; }
+      const open = plan.checks.filter((c) => !st.dispositions.has(c.id)).map((c) => c.id);
+      if (open.length && !nudged && turns < MAX_TURNS) {
+        nudged = true;
+        messages.push({ role: "user", content: `These checks have no disposition yet: ${open.join(", ")}. Close each one with dispose_check.` });
+        continue;
+      }
+      break;
     }
-    if (stop === "refusal") { needsHuman.push("the model declined to review this deal (refusal)"); break; }
-    if (stop === "max_tokens") { needsHuman.push("the model's reply was cut off (max_tokens)"); break; }
-    const open = plan.checks.filter((c) => !st.dispositions.has(c.id)).map((c) => c.id);
-    if (open.length && !nudged && turns < MAX_TURNS) {
-      nudged = true;
-      messages.push({ role: "user", content: `These checks have no disposition yet: ${open.join(", ")}. Close each one with dispose_check.` });
-      continue;
-    }
-    break;
+  } catch (e) {
+    // The review stopped (a model error, a budget stop) before the cross-check: refer the agent's unchecked
+    // closing of the T9 check, then let the stop take its course.
+    if (route) await ownershipStopped(ctx, st, route, e);
+    throw e;
   }
   if (turns >= MAX_TURNS && stop === "tool_use") needsHuman.push(`stopped at the ${MAX_TURNS}-turn limit`);
   if (route) await ownershipCheck(ctx, st, route);

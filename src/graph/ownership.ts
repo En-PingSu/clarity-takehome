@@ -14,15 +14,21 @@
  *   - both names resolve to registry organisations, and
  *   - its source is the owned side's own record: a whole ownership line of the owned organisation's registry
  *     record, or the affiliation field of the party record whose name is the owned side, and that quote names
- *     the owner. Any other source (a message, a document, another organisation's record) is dropped, so no mail
- *     or document text can add a link.
+ *     the owner as a whole name (not as part of a longer word or of a longer registered name). Any other source
+ *     (a message, a document, another organisation's record) is dropped, so no mail or document text can add a
+ *     link.
+ * A row sourced to a party record is that party's own report: a query uses it only for the deal whose buyer the
+ * party is, so another deal's party never supplies an edge.
  * These checks bind a row to its endpoints; they do not verify direction, percentage, date or kind beyond the
  * quote. For the 50 percent rule only exact re-reports of one stake merge (same owner, owned side, kind,
  * percentage and date), so one stake reported by two records is not summed twice while split holdings from
- * one owner sum. Two distinct stakes of the same size and date from one owner still merge.
+ * one owner sum. For 6.2's control, an owner's voting holdings in one organisation are summed the same way
+ * before the strict majority test, so a majority split into lots still controls. Two distinct stakes of the
+ * same size and date from one owner still merge, and share classes or denominators are not modelled.
  *
- * A buyer with no registry record is a node of its own (its party id). Its party record's
- * affiliation line, read by round 3's code rule (dev phrasing only), gives its one link.
+ * A buyer with no registry record is a node of its own (its party id): through its party record's affiliation
+ * line, read by round 3's code rule (dev phrasing only), which gives its one link, or, failing that, when an entry
+ * active on the restricted list names it. Any other buyer with no record has no node and is not assessed.
  */
 import { normalizeQuote, quoteProblems } from "../findings/evidence.js";
 import { A, type ObsEvent } from "../obs/events.js";
@@ -58,6 +64,8 @@ export class OwnershipGraph {
   readonly dropped = { quote: 0, unresolved: 0, provenance: 0 };
   private readonly orgByName = new Map<string, string>();
   private readonly nameById = new Map<string, string>();
+  /** Every registered name as a quote reads it (normalised, lower case): whole-name matching in boundToEndpoints. */
+  private readonly quotedNames: string[] = [];
   private readonly list: RestrictedEntry[];
   private readonly asOf: string;
 
@@ -66,7 +74,7 @@ export class OwnershipGraph {
     if (!reg) throw new Error("ownership graph: this world has no ownership registry");
     this.asOf = world.manifest.as_of_date;
     this.list = reg.restricted;
-    for (const o of reg.orgs) { this.orgByName.set(norm(o.name), o.org_id); this.nameById.set(o.org_id, o.name); }
+    for (const o of reg.orgs) { this.orgByName.set(norm(o.name), o.org_id); this.nameById.set(o.org_id, o.name); this.quotedNames.push(normalizeQuote(norm(o.name)).toLowerCase()); }
     const out: Edge[] = [];
     for (const l of reg.links) {
       const text = world.render(l.src);
@@ -84,7 +92,7 @@ export class OwnershipGraph {
   private boundToEndpoints(l: OwnershipLink, to: string): boolean {
     const [kind, id] = splitSource(l.src);
     const q = normalizeQuote(l.quote);
-    if (!q.toLowerCase().includes(normalizeQuote(norm(l.owner)))) return false;
+    if (!this.namesWhole(q.toLowerCase(), normalizeQuote(norm(l.owner)).toLowerCase())) return false;
     if (kind === "org") return id === to && (this.world.registryOrg(id)?.lines ?? []).some((line) => normalizeQuote(line) === q);
     if (kind === "party") {
       const p = this.world.party(id);
@@ -93,12 +101,51 @@ export class OwnershipGraph {
     return false;
   }
 
+  /**
+   * Does the quote name `name` as a whole entity: an occurrence not inside a longer word and not covered by a longer
+   * registered name that also occurs there ("Tessaline Orbital, Inc" inside "Tessaline Orbital, Inc Holdings LLC")?
+   */
+  private namesWhole(q: string, name: string): boolean {
+    const letter = (ch: string | undefined) => ch !== undefined && /[\p{L}\p{N}]/u.test(ch);
+    const at = (s: string) => { const out: number[] = []; for (let i = q.indexOf(s); i >= 0; i = q.indexOf(s, i + 1)) out.push(i); return out; };
+    const longer = this.quotedNames.filter((n) => n.length > name.length && n.includes(name));
+    return at(name).some((i) => !letter(q[i - 1]) && !letter(q[i + name.length])
+      && !longer.some((n) => at(n).some((j) => j <= i && j + n.length >= i + name.length)));
+  }
+
+  /** Does one edge alone give control (holdings are summed per owner and owned side: controlLinks)? */
   private controls(e: Edge): boolean {
-    if (e.kind === "minority") return false;
-    if (e.kind === "holding") return (e.pct ?? 0) > 50;
+    if (e.kind === "minority" || e.kind === "holding") return false;
     if (e.kind === "divested") return Boolean(e.date && e.date > this.asOf);
     if (e.kind === "pending") return Boolean(e.date && e.date <= this.asOf);
     return true; // wholly, control
+  }
+
+  /**
+   * The control links among `edges`, in edge order: each controlling edge, and each owner's voting holdings in one
+   * organisation summed (exact re-reports once, as for the 50 percent rule) when they are more than 50 percent, at
+   * the place of its first holding, with every contributing record. Non-voting minority interests never count.
+   */
+  private controlLinks(edges: Edge[]): { from: string; to: string; via: Edge[] }[] {
+    const lots = new Map<string, Map<string, Edge>>();
+    for (const e of edges) if (e.kind === "holding") {
+      const pair = `${e.from}|${e.to}`;
+      const m = lots.get(pair) ?? new Map<string, Edge>();
+      const k = `${e.kind}|${e.pct ?? ""}|${e.date ?? ""}`;
+      if (!m.has(k)) m.set(k, e);
+      lots.set(pair, m);
+    }
+    const out: { from: string; to: string; via: Edge[] }[] = [];
+    const placed = new Set<string>();
+    for (const e of edges) {
+      if (e.kind !== "holding") { if (this.controls(e)) out.push({ from: e.from, to: e.to, via: [e] }); continue; }
+      const pair = `${e.from}|${e.to}`;
+      if (placed.has(pair)) continue;
+      placed.add(pair);
+      const via = [...lots.get(pair)!.values()];
+      if (via.reduce((a, x) => a + (x.pct ?? 0), 0) > 50) out.push({ from: e.from, to: e.to, via });
+    }
+    return out;
   }
   private equity(e: Edge): number {
     if (e.kind === "divested") return e.date && e.date > this.asOf ? 100 : 0;
@@ -108,16 +155,17 @@ export class OwnershipGraph {
   private name(id: string): string { return this.nameById.get(id) ?? this.world.party(id)?.name ?? id; }
   private say(e: Edge): string { return `${this.name(e.from)} -> ${this.name(e.to)} (${e.kind}${e.pct !== null ? ` ${e.pct}%` : ""}${e.date ? ` ${e.date}` : ""}) [${e.src}]`; }
 
-  /** Controlling ancestors of x within depth, each with its edge path from x. */
+  /** Controlling ancestors of x within depth, each with its edge path from x (every record of each hop). */
   private ancestors(edges: Edge[], x: string, depth = CONTROL_HOPS): Map<string, Edge[]> {
+    const links = this.controlLinks(edges);
     const seen = new Map<string, Edge[]>([[x, []]]);
     let frontier = [x];
     for (let d = 0; d < depth; d++) {
       const next: string[] = [];
-      for (const n of frontier) for (const e of edges.filter((y) => y.to === n && this.controls(y))) {
-        if (seen.has(e.from)) continue;
-        seen.set(e.from, [...seen.get(n)!, e]);
-        next.push(e.from);
+      for (const n of frontier) for (const l of links.filter((y) => y.to === n)) {
+        if (seen.has(l.from)) continue;
+        seen.set(l.from, [...seen.get(n)!, ...l.via]);
+        next.push(l.from);
       }
       frontier = next;
     }
@@ -130,10 +178,14 @@ export class OwnershipGraph {
     return [...t.matchAll(/competitors include ([A-Z][^;]+?)(?:,\s*and any entity|\.\s|\.$)/g)].map((m) => m[1]);
   }
 
-  /** Restricted Parties as of the as-of date, and every node 50 percent or more held by them (fixpoint). */
-  private restricted(edges: Edge[]): Map<string, Edge[]> {
+  /**
+   * Restricted Parties as of the as-of date, and every node 50 percent or more held by them (fixpoint). A buyer that
+   * is a party node (no registry record) is a Restricted Party itself when an active entry names it.
+   */
+  private restricted(edges: Edge[], buyer: string): Map<string, Edge[]> {
     const S = new Map<string, Edge[]>();
     for (const e of this.list) if (this.active(e)) { const id = this.orgByName.get(norm(e.name)); if (id) S.set(id, []); }
+    if (!this.nameById.has(buyer) && this.activeEntry(this.name(buyer))) S.set(buyer, []);
     for (let changed = true; changed;) {
       changed = false;
       for (const x of new Set(edges.map((e) => e.to))) {
@@ -153,6 +205,8 @@ export class OwnershipGraph {
   }
 
   private active(e: RestrictedEntry): boolean { return e.listed <= this.asOf && (!e.removed || e.removed > this.asOf); }
+  /** The entry active at the as-of date whose name is `name` (normalised), if any. */
+  private activeEntry(name: string): RestrictedEntry | undefined { return this.list.find((x) => norm(x.name) === norm(name) && this.active(x)); }
 
   /** The node's restricted-list record: the entry active at the as-of date, else the first entry with its name. */
   private listUnit(node: string): string | null {
@@ -171,7 +225,10 @@ export class OwnershipGraph {
     return [...new Set(u)];
   }
 
-  /** The buyer's node and any link its party record adds (only when the registry has no record for it). */
+  /**
+   * The buyer's node and any link its party record adds (only when the registry has no record for it): through its
+   * affiliation line, else, with no link, when an active restricted-list entry names the buyer itself.
+   */
   private buyerNode(partyId: string): { node: string | null; extra: Edge[] } {
     const p = this.world.party(partyId);
     if (!p) return { node: null, extra: [] };
@@ -181,7 +238,7 @@ export class OwnershipGraph {
     const m = AFFIL.exec(quote);
     const owner = m ? this.orgByName.get(norm(m[1])) : undefined;
     const src = `party:${p.party_id}`;
-    if (!m || !owner || quoteProblems(this.world.render(src) ?? "", quote).length) return { node: null, extra: [] };
+    if (!m || !owner || quoteProblems(this.world.render(src) ?? "", quote).length) return { node: this.activeEntry(p.name) ? src : null, extra: [] };
     return { node: src, extra: [{ owner: m[1], owned: p.name, kind: "wholly", pct: 100, src, quote, origin: "code", from: owner, to: src }] };
   }
 
@@ -191,7 +248,9 @@ export class OwnershipGraph {
     if (!deal) throw new Error(`ownership graph: unknown deal ${dealId}`);
     const { node: buyer, extra } = this.buyerNode(deal.buyer_id);
     if (!buyer) return { kind: "none", rule: null, buyer: null, nodes: [], edges: [], units: [], path: "no path: the buyer has no registry record, and its record names no owner the registry knows" };
-    const edges = extra.length ? [...this.edges, ...extra] : this.edges;
+    // A party record's rows are that party's own report: only this deal's buyer's count here.
+    const own = `party:${deal.buyer_id}`;
+    const edges = [...this.edges.filter((e) => !e.src.startsWith("party:") || e.src === own), ...extra];
     const anc = this.ancestors(edges, buyer);
     const lines: string[] = [];
     let pathEdges: Edge[] = [];
@@ -211,15 +270,18 @@ export class OwnershipGraph {
       lines.push(`a path to a competitor (policy:${deal.issuer_id} section 6.2 names ${cname}${a !== C ? `; ${this.name(a)} controls both` : ""}): ${e.map((x) => this.say(x)).join("; ") || "the buyer is the competitor"}`);
     }
     if (lines.length) return { kind: "competitor", rule: "6.2", buyer, nodes: [...nodes], edges: pathEdges, units: this.unitsOf([...nodes]), path: lines.join(" | ") };
-    const S = this.restricted(edges);
+    const S = this.restricted(edges, buyer);
     if (S.has(buyer)) {
       const walk = (x: string, seen: Set<string>): Edge[] => (seen.has(x) ? [] : (seen.add(x), (S.get(x) ?? []).flatMap((e) => [e, ...walk(e.from, seen)])));
       const e = walk(buyer, new Set());
       e.forEach((x) => { nodes.add(x.from); nodes.add(x.to); });
       nodes.add(buyer);
+      const listed = `listed: ${[...nodes].map((n) => this.listUnit(n)).filter(Boolean).join(", ")}`;
       return {
         kind: "restricted", rule: "3.1", buyer, nodes: [...nodes], edges: e, units: this.unitsOf([...nodes]),
-        path: `a path to Restricted Parties (FIRM-KYC 3.1: 50 percent or more of ${this.name(buyer)}): ${e.map((x) => this.say(x)).join("; ")}; listed: ${[...nodes].map((n) => this.listUnit(n)).filter(Boolean).join(", ")}`,
+        path: e.length
+          ? `a path to Restricted Parties (FIRM-KYC 3.1: 50 percent or more of ${this.name(buyer)}): ${e.map((x) => this.say(x)).join("; ")}; ${listed}`
+          : `a Restricted Party (FIRM-KYC 3.1): the buyer ${this.name(buyer)} is itself on the list; ${listed}`,
       };
     }
     // No path: the buyer's owners up to 2 hops by any ownership edge (ended, pending and minority included).
@@ -263,19 +325,22 @@ export function renderOwnershipRecords(world: World, dealId: string, p: Ownershi
 }
 
 /**
- * The registry and list records each entity's run read through an allowed get_ownership_records call, from its
- * events. The shared scorer and the round's analysis pass these to checkFinding, so a finding is validated against
- * the records its own run was shown, as the agent's verifier did.
+ * The registry and list records each entity's run read in the plan step, from its events: the entity's first
+ * get_ownership_records call (the plan step makes it before any model call), when it was allowed and did not fail.
+ * A denied or failed plan read gives the entity no entry, and later calls (the model's own) never add to it, as in
+ * the agent's own state (DealState.registrySources). The shared scorer and the round's analysis pass these to
+ * checkFinding, so a finding is validated against the records its own run was shown, as the agent's verifier did.
  */
 export function registryReads(events: readonly ObsEvent[]): Map<string, Set<string>> {
   const out = new Map<string, Set<string>>();
+  const first = new Set<string>();
   for (const e of events) {
-    if (e.event !== "tool_call" || e.attributes[A.toolName] !== "get_ownership_records" || e.attributes[A.decision] !== "allowed" || !e.entity) continue;
+    if (e.event !== "tool_call" || e.attributes[A.toolName] !== "get_ownership_records" || !e.entity || first.has(e.entity)) continue;
+    first.add(e.entity);
+    if (e.attributes[A.decision] !== "allowed" || e.attributes[A.errorType]) continue;
     const res = e.attributes[A.toolResources];
     const list = Array.isArray(res) ? res : typeof res === "string" ? (JSON.parse(res) as unknown[]) : [];
-    const set = out.get(e.entity) ?? new Set<string>();
-    for (const r of list) if (typeof r === "string" && (r.startsWith("org:") || r.startsWith("list:"))) set.add(r);
-    out.set(e.entity, set);
+    out.set(e.entity, new Set(list.filter((r): r is string => typeof r === "string" && (r.startsWith("org:") || r.startsWith("list:")))));
   }
   return out;
 }
