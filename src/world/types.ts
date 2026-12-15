@@ -183,6 +183,47 @@ export interface WorldManifest {
   firm: { short_name: string; legal_name: string; domain: string };
 }
 
+/** One company registry record (source id org:ORG-012): ownership statements, one per line. */
+export interface RegistryOrg {
+  org_id: string; // ORG-012
+  name: string;
+  entity_type: string;
+  jurisdiction: string;
+  lines: string[];
+}
+
+/** One restricted-list entry (source id list:RESTRICTED#RP-03). */
+export interface RestrictedEntry {
+  rp_id: string; // RP-03
+  name: string;
+  listed: IsoDate;
+  removed: IsoDate | null;
+}
+
+export type OwnershipKind = "wholly" | "holding" | "control" | "minority" | "divested" | "pending";
+
+/** One link row: `owner` holds `owned`, read from `quote` in source `src` (a registry or party record). */
+export interface OwnershipLink {
+  owner: string;
+  owned: string;
+  kind: OwnershipKind;
+  pct: number | null;
+  date?: string | null;
+  src: string;
+  quote: string;
+  origin: "code" | "model";
+}
+
+/**
+ * An ownership registry: company records, the restricted list and the link table built from them.
+ * The frozen world has none. Graph round 3's synthetic registry is one (docs/evaluation/ownership-route.md).
+ */
+export interface OwnershipRegistry {
+  orgs: RegistryOrg[];
+  restricted: RestrictedEntry[];
+  links: OwnershipLink[];
+}
+
 export interface WorldData {
   manifest: WorldManifest;
   issuers: Issuer[];
@@ -196,4 +237,6 @@ export interface WorldData {
   events: DealEvent[];
   rules: RuleDoc[];
   playbook: string;
+  /** Optional ownership registry (registry.json beside the world files); absent in the frozen world. */
+  registry?: OwnershipRegistry;
 }

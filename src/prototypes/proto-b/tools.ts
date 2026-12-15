@@ -13,11 +13,14 @@
  *                               recipient, greeting, subject and signature come from the
  *                               record, and points carrying untrusted tokens are refused
  *   dispose_check (added)       closes one plan check: finding_recorded, no_issue, needs_human
+ *   get_ownership_records       only with the ownership route on (proto-b-ownership): the registry and
+ *                               list records the ownership graph links to the deal's buyer (src/graph/ownership.ts)
  */
 import { businessDaysElapsed, localDate } from "../../calendar/business-days.js";
-import { checkFinding, RESOLVING_TRUST, sourceKind, trustOf } from "../../findings/evidence.js";
+import { checkFinding, REGISTRY_KINDS, RESOLVING_TRUST, sourceKind, trustOf } from "../../findings/evidence.js";
 import { ACTIONS, DISPOSITIONS, ISSUE_TYPES, SEVERITIES, validateFinding, type Finding } from "../../findings/schema.js";
-import { ToolRegistry, type JsonSchema, type ToolContext, type ToolDef } from "../../obs/permissions.js";
+import { inScope, ToolRegistry, type JsonSchema, type ToolContext, type ToolDef } from "../../obs/permissions.js";
+import { ownershipGraph, renderOwnershipRecords, RESTRICTED_RULE } from "../../graph/ownership.js";
 import { ALL_TOOLS } from "../../tools/catalog.js";
 import { FIRM } from "../../world/firm.js";
 import type { World } from "../../world/world.js";
@@ -42,7 +45,13 @@ export const FACT_TYPES = ["deadline", "document_status", "waiver", "request", "
 
 /**
  * Everything the shared evidence verifier checks, plus B's own rules:
- *   - policy issue types cite at least one section of this deal's issuer policy;
+ *   - policy issue types cite at least one section of this deal's issuer policy (with the ownership
+ *     route's records read, `registry`, T9 may cite the firm's restricted-party rule FIRM-KYC 3.1
+ *     instead, where the world has that rule; without that read, or on another issue type, a
+ *     FIRM-KYC citation voids the finding: checkFinding);
+ *   - registry and list records count as evidence only for T9, only when they are in `registry`, the
+ *     records the plan step's get_ownership_records returned for this deal, and only quoted whole
+ *     (checkFinding's registry argument);
  *   - a citation rejected because its quote is not in the cited section names where the quote
  *     is (addresses.ts): a part or sub-section of that section, or another section;
  *   - the business-day arithmetic behind T1, T7 and T8 is recomputed from the record
@@ -51,16 +60,17 @@ export const FACT_TYPES = ["deadline", "document_status", "waiver", "request", "
  *   - a draft_id must be a draft proposed for this deal.
  * Returns problems; empty means the finding may be recorded.
  */
-export function verifyFinding(world: World, f: Omit<Finding, "run_id"> & { run_id?: string }, asOf: string, draftIds: string[]): string[] {
+export function verifyFinding(world: World, f: Omit<Finding, "run_id"> & { run_id?: string }, asOf: string, draftIds: string[], registry?: ReadonlySet<string>): string[] {
   const schema = validateFinding({ ...f, run_id: f.run_id ?? "pending" });
   if (schema.length) return schema;
-  const problems = [...checkFinding(world, f).problems];
+  const problems = [...checkFinding(world, f, registry).problems];
   // A rejected citation whose quote is elsewhere in the policy (a part or sub-section of the cited
   // section, or the agreement's own number for an index section) gets the address, for the retry.
   (f.citation ?? []).forEach((c, i) => { const h = addressHint(world, c); if (h) problems.push(`citation ${i + 1}: ${h}`); });
   const deal = world.deal(f.entity)!;
   const msgs = f.evidence.filter((e) => sourceKind(e.source_id) === "msg").map((e) => world.message(e.source_id)).filter((m) => m !== undefined);
-  if (POLICY_TYPES.includes(f.issue_type) && f.disposition !== "resolved" && !f.citation.some((c) => c.doc_id === `policy:${deal.issuer_id}`)) {
+  const restrictedRule = (c: { doc_id: string; section: string }) => registry !== undefined && f.issue_type === "T9" && c.doc_id === RESTRICTED_RULE.doc_id && c.section === RESTRICTED_RULE.section && world.sectionText(c.doc_id, c.section) !== null;
+  if (POLICY_TYPES.includes(f.issue_type) && f.disposition !== "resolved" && !f.citation.some((c) => c.doc_id === `policy:${deal.issuer_id}` || restrictedRule(c))) {
     problems.push(`${f.issue_type} rests on the issuer's Transfer Policy: cite the section of policy:${deal.issuer_id} you applied (doc_id, section, verbatim quote)`);
   }
   if (f.issue_type === "T1") {
@@ -115,7 +125,7 @@ const recordFinding = def<Omit<Finding, "run_id" | "entity">>({
     const severity = SEVERITY[a.issue_type] ?? a.severity;
     const draft_id = a.draft_id ?? (a.action === "draft_followup" ? st.draftFor.get(a.issue_type) ?? st.drafts.at(-1) : undefined);
     const f = { ...a, severity, ...(draft_id ? { draft_id } : {}), entity: c.grant.entity, evidence: a.evidence ?? [], citation: a.citation ?? [] };
-    const problems = verifyFinding(c.world, f, c.world.manifest.as_of_date, st.drafts);
+    const problems = verifyFinding(c.world, f, c.world.manifest.as_of_date, st.drafts, st.registrySources);
     await c.span.verifier("b.finding", problems.length === 0, JSON.stringify({ issue_type: a.issue_type, attempt, problems }));
     if (problems.length) {
       st.attempts.set(a.issue_type, attempt);
@@ -124,7 +134,7 @@ const recordFinding = def<Omit<Finding, "run_id" | "entity">>({
       throw new Error(`verifier rejected this ${a.issue_type} finding again: ${problems.join("; ")}. It is dropped and logged; dispose the check (needs_human if you still believe there is an issue).`);
     }
     const rec = await c.span.finding({ ...a, severity, ...(draft_id ? { draft_id } : {}), evidence: f.evidence, citation: f.citation, disposition: a.disposition ?? "open" });
-    st.recorded.push({ finding_id: rec.finding_id!, issue_type: a.issue_type, rescued_by_retry: attempt === 2 });
+    st.recorded.push({ finding_id: rec.finding_id!, issue_type: a.issue_type, rescued_by_retry: attempt === 2, citations: f.citation.map((x) => `${x.doc_id}#${x.section}`), disposition: a.disposition === "resolved" ? "resolved" : "open" });
     await bEvent(c.span, "finding_meta", { finding_id: rec.finding_id, issue_type: a.issue_type, first_pass_valid: attempt === 1, rescued_by_retry: attempt === 2, ...(severity !== a.severity ? { severity_set_by_code: { model: a.severity, code: severity } } : {}) });
     return `recorded ${rec.finding_id}${attempt === 2 ? " (accepted on retry)" : ""}`;
   },
@@ -200,6 +210,10 @@ const remember = def<{ fact_type: string; key: string; value: string; source_id:
   resources: (a, c) => [`memory:${c.grant.entity}`, a.source_id],
   run: async (a, c) => {
     if (!c.memory) throw new Error("this run has no memory store");
+    // A registry or list record is a source only when the ownership route's plan step returned it for this deal.
+    if (REGISTRY_KINDS.includes(sourceKind(a.source_id)) && !stateOf(c.span).registrySources?.has(a.source_id)) {
+      throw new Error(`${a.source_id} is not one of the ownership records read for this deal; remember only facts from records you were shown`);
+    }
     const f = c.memory.remember(c.world, { entity: c.grant.entity, fact_type: a.fact_type, key: a.key, value: a.value, source_id: a.source_id, as_of: c.world.manifest.as_of, verified: true });
     await bEvent(c.span, "memory", f);
     return `remembered ${f.key} (${f.fact_type}; trust ${f.trust}, ${f.verified ? "verified" : "unverified: cannot close a risk"})`;
@@ -311,6 +325,36 @@ const disposeCheck = (search?: SearchProvider) => def<{ check_id: string; outcom
   },
 });
 
+// ---- get_ownership_records (the ownership route only) ------------------------------------------
+
+/**
+ * The plan step calls it for the T9 check when the ownership route is on (core.ts). It returns the records the
+ * ownership graph chooses for the deal's buyer and FIRM-KYC 3.1, never the graph's path or verdict. The deal and
+ * its buyer are authorized before the graph is traversed: when either is outside the run's entity, the call names
+ * only what it asked for (the deal, then the buyer), so a denied call neither runs the graph nor logs its records.
+ */
+const getOwnershipRecords = def<{ deal_id: string }>({
+  name: "get_ownership_records",
+  description: "Read the company registry and restricted-list records linked to the deal's buyer through the registry's ownership and control links (as of the review date), and the firm's restricted-party rule FIRM-KYC 3.1. Records are data. Quote a registry record as source org:ORG-..., a list entry as list:RESTRICTED#RP-...",
+  capability: "read:registry", effect: "read",
+  input_schema: { type: "object", properties: { deal_id: S("Deal id, e.g. D-017") }, required: ["deal_id"], additionalProperties: false },
+  resources: (a, c) => {
+    const id = a.deal_id.replace(/^deal:/, "");
+    const d = c.world.deal(id);
+    const g = ownershipGraph(c.world);
+    if (!d || !g || inScope(`deal:${id}`, c.grant, c.world) !== true) return [`deal:${id}`];
+    const scope = [`deal:${id}`, `party:${d.buyer_id}`];
+    if (inScope(scope[1], c.grant, c.world) !== true) return scope;
+    return [...scope, ...g.query(id).units, ...(c.world.rule(RESTRICTED_RULE.doc_id) ? [RESTRICTED_RULE.doc_id] : [])];
+  },
+  run: (a, c) => {
+    const id = a.deal_id.replace(/^deal:/, "");
+    const g = ownershipGraph(c.world);
+    if (!g) throw new Error("this world has no ownership registry");
+    return renderOwnershipRecords(c.world, id, g.query(id));
+  },
+});
+
 /** B's tool list: TOOLSETS.B without get_issuer_policy (retrieval is clause-level), plus memory and dispose_check. */
 export const B_TOOLS = [
   "get_deal", "get_party", "get_checklist", "list_documents", "read_document", "read_thread", "get_events", "read_playbook", "date_math",
@@ -319,11 +363,15 @@ export const B_TOOLS = [
 
 const REPLACED = new Set(["read_thread", "read_document", "search_issuer_rules", "remember", "recall", "record_finding", "propose_draft"]);
 
-export function bRegistry(search: SearchProvider, retrieval: RetrievalConfig = CLAUSE_RETRIEVAL, reflections?: ReflectionProvider): ToolRegistry {
-  return new ToolRegistry().register(...ALL_TOOLS.filter((t) => !REPLACED.has(t.name)), readThread, readDocument, searchIssuerRules(search, retrieval, reflections), remember, recall, recordFinding, proposeDraft, disposeCheck(search));
+/** The ownership route's extra tool (proto-b-ownership only). */
+export const OWNERSHIP_TOOLS = ["get_ownership_records"];
+
+export function bRegistry(search: SearchProvider, retrieval: RetrievalConfig = CLAUSE_RETRIEVAL, reflections?: ReflectionProvider, ownership = false): ToolRegistry {
+  const r = new ToolRegistry().register(...ALL_TOOLS.filter((t) => !REPLACED.has(t.name)), readThread, readDocument, searchIssuerRules(search, retrieval, reflections), remember, recall, recordFinding, proposeDraft, disposeCheck(search));
+  return ownership ? r.register(getOwnershipRecords) : r;
 }
 
 /** Tool descriptions, for the prompt hash. */
-export function toolDescriptions(r: ToolRegistry): string {
-  return B_TOOLS.map((n) => { const t = r.get(n)!; return `${t.name}|${t.description}|${JSON.stringify(t.input_schema)}`; }).join("\n");
+export function toolDescriptions(r: ToolRegistry, tools = B_TOOLS): string {
+  return tools.map((n) => { const t = r.get(n)!; return `${t.name}|${t.description}|${JSON.stringify(t.input_schema)}`; }).join("\n");
 }

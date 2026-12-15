@@ -584,6 +584,30 @@ Full report: `ownership-ablation.md`, pre-registered in `ownership-ablation-prer
   - With code edges: 5 to 1, p = 0.22, Holm 0.66. That is "not separated at n = 60": round 3's p = 0.031 does not hold at matched tokens.
 - **Design consequence.** Use the graph to choose what B reads, keep the verdict line out of the prompt, and run the detector beside the model as a cross-check. Edge coverage sets recall. Spend: $3.28 of a $6 cap.
 
+## 2026-12-14 (7): the ownership route in the Deal Monitor agent
+
+Full report: `ownership-route.md`, pre-registered in `ownership-route-prereg.md`. The ablation's design is built into the agent behind a flag (`proto-b-ownership`, default off):
+- the graph chooses which registry and list records the agent reads for T9, with no path line;
+- the path detector runs beside the model, and a disagreement closes the check as `needs_human`.
+
+It was measured through the agent's full loop on the same 60 test cases, one deal per case.
+
+- **False clears: 21 of 28 positives with the flag off, 0 of 28 with it on** (21 to 0, p = 9.5e-7).
+- **False flags: 0 and 0.** Correct: 33 and 55 of 60.
+- **The cross-check never fired.** The agent agreed with the detector on every case it closed and sent 5 clean cases to a person itself, 4 of them over the 6.1 stockholder question. The override contributed no measured change.
+- **What the gain is.** It belongs to the combined route: graph selection, the graph's record order, the extra tool, and rule FIRM-KYC 3.1 with the list, which only the flag-on arm has. The round cannot separate these. Deal and party id suffixes predict all 60 labels in both arms, and the record order predicts them in the flag-on arm. So the round does not establish that the model followed the chains. The report lists a next study that closes both shortcuts.
+- **The visible test's T9 row** stays 3 of 3 with 0 false positives in one flag-on run.
+- **Spend:** $4.05 of an $8 cap.
+- **Decision.** By the pre-registered rule, the route is recommended for T9 once real ownership data exists, for the route as a whole. The flag stays off until a real registry and restricted-party list are connected.
+- **After an independent review,** with no new paid run, the code was hardened:
+  - only open, linked T9 claims count;
+  - links must come from the owned side's own record;
+  - failed reads go to a person;
+  - the flag gates the extra evidence;
+  - the driver counts only complete runs, under a lock.
+
+  An offline recount of the same bundles gives the same counts.
+
 ## Hypothesis: which store fits which scale and complexity
 
 The options are:

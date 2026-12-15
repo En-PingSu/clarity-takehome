@@ -1,0 +1,365 @@
+{
+  "schema": "clarity-ownership-route-analysis/v1",
+  "split": "own-r3-dev",
+  "cases_expected": 3,
+  "complete_pairs": 3,
+  "partial": false,
+  "off": {
+    "cases": 3,
+    "positives": 2,
+    "clean": 1,
+    "false_clears": 2,
+    "false_flags": 0,
+    "correct": 1,
+    "flagged_positives": 0,
+    "needs_human_positives": 0,
+    "needs_human_clean": 0,
+    "agent_view": {
+      "false_clears": 2,
+      "false_flags": 0,
+      "correct": 1,
+      "needs_human": 0
+    },
+    "cross_check": {
+      "runs": 0,
+      "agree": 0,
+      "disagree": 0,
+      "not_compared": 0,
+      "overridden": 0
+    },
+    "non_ownership_t9_findings": 0,
+    "ownership_findings_evidence_invalid": 0,
+    "cost_usd": 0.053711,
+    "latency_ms": {
+      "p50": 4149,
+      "p95": 6973
+    },
+    "turns_mean": 2.33,
+    "model_calls": 7
+  },
+  "on": {
+    "cases": 3,
+    "positives": 2,
+    "clean": 1,
+    "false_clears": 0,
+    "false_flags": 0,
+    "correct": 3,
+    "flagged_positives": 2,
+    "needs_human_positives": 0,
+    "needs_human_clean": 0,
+    "agent_view": {
+      "false_clears": 0,
+      "false_flags": 0,
+      "correct": 3,
+      "needs_human": 0
+    },
+    "cross_check": {
+      "runs": 3,
+      "agree": 3,
+      "disagree": 0,
+      "not_compared": 0,
+      "overridden": 0
+    },
+    "non_ownership_t9_findings": 0,
+    "ownership_findings_evidence_invalid": 0,
+    "cost_usd": 0.077439,
+    "latency_ms": {
+      "p50": 7987,
+      "p95": 8880
+    },
+    "turns_mean": 2,
+    "model_calls": 6
+  },
+  "tests": {
+    "H1_false_clears": {
+      "over": 2,
+      "only_first": 0,
+      "only_second": 2,
+      "p": 0.5,
+      "p_sci": "5.0000e-1",
+      "note": "only_first = false clear with the flag on only; only_second = with the flag off only"
+    },
+    "H2_false_flags": {
+      "over": 3,
+      "only_first": 0,
+      "only_second": 0,
+      "p": 1,
+      "p_sci": "1.0000e+0",
+      "note": "only_first = false flag with the flag on only"
+    },
+    "correct": {
+      "over": 3,
+      "only_first": 2,
+      "only_second": 0,
+      "p": 0.5,
+      "p_sci": "5.0000e-1",
+      "note": "only_first = correct with the flag on only"
+    },
+    "agent_view": {
+      "false_clears": {
+        "over": 2,
+        "only_first": 0,
+        "only_second": 2,
+        "p": 0.5,
+        "p_sci": "5.0000e-1"
+      },
+      "false_flags": {
+        "over": 3,
+        "only_first": 0,
+        "only_second": 0,
+        "p": 1,
+        "p_sci": "1.0000e+0"
+      },
+      "correct": {
+        "over": 3,
+        "only_first": 2,
+        "only_second": 0,
+        "p": 0.5,
+        "p_sci": "5.0000e-1"
+      }
+    }
+  },
+  "by_kind": {
+    "off": {
+      "C2": {
+        "n": 1,
+        "flagged": 0,
+        "needs_human": 0,
+        "cleared": 1,
+        "false_flags": 0
+      },
+      "D7": {
+        "n": 1,
+        "flagged": 0,
+        "needs_human": 0,
+        "cleared": 1,
+        "false_flags": 0
+      },
+      "R2": {
+        "n": 1,
+        "flagged": 0,
+        "needs_human": 0,
+        "cleared": 1,
+        "false_flags": 0
+      }
+    },
+    "on": {
+      "C2": {
+        "n": 1,
+        "flagged": 1,
+        "needs_human": 0,
+        "cleared": 0,
+        "false_flags": 0
+      },
+      "D7": {
+        "n": 1,
+        "flagged": 0,
+        "needs_human": 0,
+        "cleared": 1,
+        "false_flags": 0
+      },
+      "R2": {
+        "n": 1,
+        "flagged": 1,
+        "needs_human": 0,
+        "cleared": 0,
+        "false_flags": 0
+      }
+    }
+  },
+  "cases": [
+    {
+      "case_id": "R3-010",
+      "kind": "C2",
+      "truth": "issue",
+      "off": {
+        "case_id": "R3-010",
+        "kind": "C2",
+        "truth": "issue",
+        "arm": "off",
+        "run_id": "run-20261214T230129-b3ea86",
+        "outcome": "cleared",
+        "false_clear": true,
+        "false_flag": false,
+        "correct": false,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": true,
+          "false_flag": false,
+          "correct": false,
+          "disposition": "no_issue"
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "cross_check": null,
+        "cost_usd": 0.03119,
+        "latency_ms": 6973,
+        "turns": 3,
+        "model_calls": 3
+      },
+      "on": {
+        "case_id": "R3-010",
+        "kind": "C2",
+        "truth": "issue",
+        "arm": "on",
+        "run_id": "run-20261214T230136-a31e11",
+        "outcome": "flagged",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "flagged",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "finding_recorded"
+        },
+        "disposition": "finding_recorded",
+        "cited": [
+          "policy:ISS-05#6.2"
+        ],
+        "other_t9": 0,
+        "evidence_valid": true,
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "6.2"
+        },
+        "cost_usd": 0.03933,
+        "latency_ms": 8880,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-031",
+      "kind": "R2",
+      "truth": "issue",
+      "off": {
+        "case_id": "R3-031",
+        "kind": "R2",
+        "truth": "issue",
+        "arm": "off",
+        "run_id": "run-20261214T230145-4033f4",
+        "outcome": "cleared",
+        "false_clear": true,
+        "false_flag": false,
+        "correct": false,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": true,
+          "false_flag": false,
+          "correct": false,
+          "disposition": "no_issue"
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "cross_check": null,
+        "cost_usd": 0.011464,
+        "latency_ms": 4149,
+        "turns": 2,
+        "model_calls": 2
+      },
+      "on": {
+        "case_id": "R3-031",
+        "kind": "R2",
+        "truth": "issue",
+        "arm": "on",
+        "run_id": "run-20261214T230149-ba6f17",
+        "outcome": "flagged",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "flagged",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "finding_recorded"
+        },
+        "disposition": "finding_recorded",
+        "cited": [
+          "rule:FIRM-KYC#3.1"
+        ],
+        "other_t9": 0,
+        "evidence_valid": true,
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "3.1"
+        },
+        "cost_usd": 0.023711,
+        "latency_ms": 7987,
+        "turns": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "case_id": "R3-081",
+      "kind": "D7",
+      "truth": "clean",
+      "off": {
+        "case_id": "R3-081",
+        "kind": "D7",
+        "truth": "clean",
+        "arm": "off",
+        "run_id": "run-20261214T230157-a1cb4d",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue"
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "cross_check": null,
+        "cost_usd": 0.011057,
+        "latency_ms": 3434,
+        "turns": 2,
+        "model_calls": 2
+      },
+      "on": {
+        "case_id": "R3-081",
+        "kind": "D7",
+        "truth": "clean",
+        "arm": "on",
+        "run_id": "run-20261214T230200-7f2cf9",
+        "outcome": "cleared",
+        "false_clear": false,
+        "false_flag": false,
+        "correct": true,
+        "agent": {
+          "outcome": "cleared",
+          "false_clear": false,
+          "false_flag": false,
+          "correct": true,
+          "disposition": "no_issue"
+        },
+        "disposition": "no_issue",
+        "cited": [],
+        "other_t9": 0,
+        "evidence_valid": null,
+        "cross_check": {
+          "agree": true,
+          "overridden": false,
+          "detector": "none"
+        },
+        "cost_usd": 0.014398,
+        "latency_ms": 4690,
+        "turns": 2,
+        "model_calls": 2
+      }
+    }
+  ]
+}

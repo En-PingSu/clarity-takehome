@@ -7,9 +7,10 @@
  *   deal:D-017  party:P-012  checklist:D-017  events:D-017  thread:TH-D-017
  *   doc:DOC-0042  msg:M-0311  msg:CM-042  policy:ISS-04  rule:FINRA-2210
  *   playbook
+ *   org:ORG-012  list:RESTRICTED#RP-03   (only in a world with an ownership registry)
  */
 import type {
-  ChecklistItem, Deal, DealEvent, Document, Issuer, IssuerPolicy, Message, Party, RuleDoc, Staff, WorldData, WorldManifest,
+  ChecklistItem, Deal, DealEvent, Document, Issuer, IssuerPolicy, Message, Party, RegistryOrg, RestrictedEntry, RuleDoc, Staff, WorldData, WorldManifest,
 } from "./types.js";
 
 export type WorldFragment = Partial<Omit<WorldData, "manifest" | "playbook">>;
@@ -51,6 +52,8 @@ export class World {
   private readonly issuersById = new Map<string, Issuer>();
   private readonly policiesById = new Map<string, IssuerPolicy>();
   private readonly rulesById = new Map<string, RuleDoc>();
+  private readonly orgsById = new Map<string, RegistryOrg>();
+  private readonly restrictedById = new Map<string, RestrictedEntry>();
 
   constructor(readonly data: WorldData) {
     this.manifest = data.manifest;
@@ -61,9 +64,21 @@ export class World {
     for (const i of data.issuers) this.issuersById.set(i.issuer_id, i);
     for (const p of data.policies) this.policiesById.set(p.doc_id, p);
     for (const r of data.rules) this.rulesById.set(r.doc_id, r);
+    if (data.registry !== undefined) {
+      const bad = registryProblems(data.registry);
+      if (bad.length) throw new Error(`ownership registry: ${bad.slice(0, 5).join("; ")}${bad.length > 5 ? ` (and ${bad.length - 5} more)` : ""}`);
+    }
+    for (const o of data.registry?.orgs ?? []) this.orgsById.set(o.org_id, o);
+    for (const e of data.registry?.restricted ?? []) this.restrictedById.set(e.rp_id, e);
   }
 
   // ---- lookups --------------------------------------------------------------
+
+  /** A registry record by id (ORG-012), in a world with an ownership registry. */
+  registryOrg(orgId: string): RegistryOrg | undefined {
+    return this.orgsById.get(orgId.replace(/^org:/, ""));
+  }
+
   deal(id: string): Deal | undefined { return this.dealsById.get(stripPrefix(id, "deal")); }
   party(id: string): Party | undefined { return this.partiesById.get(stripPrefix(id, "party")); }
   document(id: string): Document | undefined { return this.docsById.get(stripPrefix(id, "doc")); }
@@ -122,6 +137,8 @@ export class World {
       case "policy": { const p = this.policy(`policy:${id}`); return p ? renderPolicy(p) : null; }
       case "rule": { const r = this.rulesById.get(`rule:${id}`); return r ? renderRule(r) : null; }
       case "playbook": return this.data.playbook;
+      case "org": { const o = this.orgsById.get(id); return o ? renderOrg(o) : null; }
+      case "list": { const e = id.startsWith(RESTRICTED_PREFIX) ? this.restrictedById.get(id.slice(RESTRICTED_PREFIX.length)) : undefined; return e ? renderRestricted(e) : null; }
       default: return null;
     }
   }
@@ -218,6 +235,63 @@ export function renderPolicy(p: IssuerPolicy): string {
 
 export function renderRule(r: RuleDoc): string {
   return [`${r.title} (${r.doc_id})`, `Source: ${r.source}`, r.note, ...r.sections.map((s) => `${s.section} ${s.heading}\n${s.text}`)].join("\n\n");
+}
+
+const RESTRICTED_PREFIX = "RESTRICTED#";
+
+/** A registry record as agents read it (graph round 3's rendering, scripts/graph3/fixture.ts renderOrg). */
+export function renderOrg(o: RegistryOrg): string {
+  return [`org_id: ${o.org_id}`, `name: ${o.name}`, `entity_type: ${o.entity_type}`, `jurisdiction: ${o.jurisdiction}`, "ownership:", ...(o.lines.length ? o.lines : ["no ownership statements on file"])].join("\n");
+}
+
+/** A restricted-list entry as one line (graph round 3's rendering, scripts/graph3/fixture.ts renderListEntry). */
+export function renderRestricted(e: RestrictedEntry): string {
+  return `restricted_party: ${e.rp_id} | name: ${e.name} | listed: ${e.listed} | removed: ${e.removed ?? "none"}`;
+}
+
+/** A registry name as the ownership graph matches it: spaces collapsed and trimmed, then a final period or comma dropped, lower case. */
+export const registryName = (s: string) => s.replace(/\s+/g, " ").trim().replace(/[.,]+$/, "").trim().toLowerCase();
+
+const OWNERSHIP_KINDS = new Set(["wholly", "holding", "control", "minority", "divested", "pending"]);
+const isoDate = (v: unknown) => {
+  if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  const t = Date.parse(`${v}T00:00:00Z`);
+  return Number.isFinite(t) && new Date(t).toISOString().slice(0, 10) === v;
+};
+const filled = (v: unknown) => typeof v === "string" && v.trim().length > 0;
+
+/**
+ * What is wrong with an ownership registry (empty when it is well formed). Checked when a World is built, so a
+ * registry read from registry.json is validated before any use: record ids unique, organisation names unique after
+ * registryName (an ambiguous name would let a link or a list entry resolve to either record), list dates ISO, and
+ * every link with a known kind, a percentage from 0 to 100 or null, and an ISO date or none.
+ */
+export function registryProblems(reg: unknown): string[] {
+  const r = reg as Partial<Record<"orgs" | "restricted" | "links", unknown>> | null;
+  if (!r || typeof r !== "object" || !Array.isArray(r.orgs) || !Array.isArray(r.restricted) || !Array.isArray(r.links)) return ["orgs, restricted and links must be arrays"];
+  const out: string[] = [];
+  const ids = new Set<string>(), names = new Map<string, string>(), rps = new Set<string>();
+  for (const [i, o] of (r.orgs as Record<string, unknown>[]).entries()) {
+    if (!o || !filled(o.org_id) || !filled(o.name) || typeof o.entity_type !== "string" || typeof o.jurisdiction !== "string" || !Array.isArray(o.lines) || !o.lines.every((l) => typeof l === "string")) { out.push(`org ${i}: needs org_id, name, entity_type, jurisdiction and lines`); continue; }
+    if (ids.has(o.org_id as string)) out.push(`org ${o.org_id}: duplicate id`);
+    ids.add(o.org_id as string);
+    const n = registryName(o.name as string);
+    if (names.has(n)) out.push(`org ${o.org_id}: name "${o.name}" is ambiguous with ${names.get(n)}`);
+    names.set(n, o.org_id as string);
+  }
+  for (const [i, e] of (r.restricted as Record<string, unknown>[]).entries()) {
+    if (!e || !filled(e.rp_id) || !filled(e.name) || !isoDate(e.listed) || !(e.removed === null || isoDate(e.removed))) { out.push(`list entry ${i}: needs rp_id, name, an ISO listed date and an ISO removed date or null`); continue; }
+    if (rps.has(e.rp_id as string)) out.push(`list entry ${e.rp_id}: duplicate id`);
+    rps.add(e.rp_id as string);
+  }
+  for (const [i, l] of (r.links as Record<string, unknown>[]).entries()) {
+    if (!l || !filled(l.owner) || !filled(l.owned) || !filled(l.src) || !filled(l.quote)) { out.push(`link ${i}: needs owner, owned, src and quote`); continue; }
+    if (!OWNERSHIP_KINDS.has(l.kind as string)) out.push(`link ${i}: unknown kind ${JSON.stringify(l.kind)}`);
+    if (!(l.pct === null || (typeof l.pct === "number" && Number.isFinite(l.pct) && l.pct >= 0 && l.pct <= 100))) out.push(`link ${i}: percentage ${JSON.stringify(l.pct)} is not from 0 to 100 or null`);
+    if (!(l.date === undefined || l.date === null || isoDate(l.date))) out.push(`link ${i}: date ${JSON.stringify(l.date)} is not an ISO date`);
+    if (l.origin !== "code" && l.origin !== "model") out.push(`link ${i}: origin must be code or model`);
+  }
+  return out;
 }
 
 export function splitSource(sourceId: string): [string, string] {

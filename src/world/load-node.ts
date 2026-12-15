@@ -16,6 +16,8 @@ export const WORLD_FILES = ["issuers", "policies", "parties", "staff", "deals", 
 export function loadWorldData(dir = WORLD_DIR): WorldData {
   const data: Record<string, unknown> = { manifest: readJson(join(dir, "manifest.json")), playbook: readFileSync(join(dir, "playbook.md"), "utf8") };
   for (const f of WORLD_FILES) data[f] = readJson(join(dir, `${f}.json`));
+  // An ownership registry is optional world data; the frozen world has none (src/graph/ownership.ts).
+  if (existsSync(join(dir, "registry.json"))) data.registry = readJson(join(dir, "registry.json"));
   return data as unknown as WorldData;
 }
 
