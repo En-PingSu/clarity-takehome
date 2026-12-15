@@ -13,13 +13,19 @@
  *   - the flag-on rendering does not begin with the flag-off hit blocks byte for byte (the hits changed);
  *   - a section listed in an arm has no whole block in that arm's rendering (missing or truncated text);
  *   - a deciding section delivered off is not delivered on (a loss).
- * It also checks that it reproduces the round's archived agent-level measure (eval/realism/xref-round/synthetic.json,
- * produced by the agent wiring at commit 11bd1cf, which read the plan lines of the agent's first request):
- * the same deciding sections, deliveries, gains, losses and checks with links per split, and the same top-3
- * sensitivity. Otherwise it fails too.
+ * It also fails unless it reproduces the round's archived agent-level measure (eval/realism/xref-round/synthetic.json,
+ * produced by the agent wiring at commit 11bd1cf, which read the plan lines of the agent's first request). The
+ * archive must exist, with its schema, the same number of linked sections and both splits; a missing archive or
+ * split is a failure, not a skipped comparison. Per split it compares deals, checks, deciding sections,
+ * deliveries off and on, gains, losses, checks with links, linked sections, missing text, the per-check counts
+ * and the top-3 sensitivity (which counts sections among the top 3, not their rendered text: the archive holds
+ * no text). Prompt sizes are the archive's own and are not compared.
  *
  *   npx tsx scripts/realism/xref-round-synthetic.ts               # writes eval/realism/xref-round/synthetic-offline.json
  *   npx tsx scripts/realism/xref-round-synthetic.ts --split dev   # one split, printed only
+ *
+ * A full run first replaces synthetic-offline.json with a failing placeholder, so a run that dies part way
+ * leaves no earlier pass behind; test/xref.test.ts recomputes both splits and checks the committed file.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -65,7 +71,10 @@ export type SplitResult = {
   tool_result_chars: { off_mean: number; on_mean: number };
 };
 
-async function measure(split: "dev" | "visible-test"): Promise<SplitResult> {
+export const SPLITS = ["dev", "visible-test"] as const;
+export const ARCHIVE_SCHEMA = "clarity-xref-round-synthetic/v1";
+
+export async function measure(split: (typeof SPLITS)[number]): Promise<SplitResult> {
   const world = loadWorld();
   const search = await NODE_INDEXES.clauses(world);
   const deals = loadSplits()[split].deals;
@@ -117,38 +126,63 @@ async function measure(split: "dev" | "visible-test"): Promise<SplitResult> {
   return s;
 }
 
-/** Problems with a split's result: a changed hit list, missing text, a lost section, or a mismatch with the archived agent-level measure. */
-export function problemsOf(split: string, r: Pick<SplitResult, "hits_changed" | "text_missing" | "lost"> & Partial<SplitResult>, archived?: Record<string, unknown>): string[] {
+/** Why the archived agent-level record cannot be the reference: missing, another schema or link count, or a split absent. */
+export function archiveProblems(archive: unknown): string[] {
+  if (archive === null || typeof archive !== "object") return ["the archived agent-level measure (synthetic.json) is missing: nothing to reproduce"];
+  const a = archive as { schema?: unknown; xref_max?: unknown; splits?: Record<string, unknown> | null };
+  const p: string[] = [];
+  if (a.schema !== ARCHIVE_SCHEMA) p.push(`synthetic.json has schema ${JSON.stringify(a.schema)}, not ${ARCHIVE_SCHEMA}`);
+  if (a.xref_max !== XREF_MAX) p.push(`synthetic.json ran ${JSON.stringify(a.xref_max)} linked sections, this measure ${XREF_MAX}`);
+  for (const split of SPLITS) if (!a.splits || typeof a.splits[split] !== "object" || a.splits[split] === null) p.push(`synthetic.json has no ${split} split to compare`);
+  return p;
+}
+
+/** JSON with object keys sorted, so two records compare by content. */
+const canon = (v: unknown): string => JSON.stringify(v, (_, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a.localeCompare(b))) : x));
+const COMPARED = ["deals", "checks", "deciding_sections", "delivered_off", "delivered_on", "gained", "lost", "checks_with_links", "linked_sections", "text_missing", "by_check", "sensitivity_top3"] as const;
+
+/** Problems with a split's result: a changed hit list, missing text, a lost section, no archived record for the split, or a mismatch with it. */
+export function problemsOf(split: string, r: Pick<SplitResult, "hits_changed" | "text_missing" | "lost"> & Partial<SplitResult>, archived: unknown): string[] {
   const p: string[] = [];
   if (r.hits_changed.length) p.push(`${split}: keyword hits changed on ${r.hits_changed.join(", ")}`);
   if (r.text_missing.length) p.push(`${split}: section text missing or truncated: ${r.text_missing.join(", ")}`);
   if (r.lost.length) p.push(`${split}: deciding sections lost: ${r.lost.join(", ")}`);
-  if (archived) {
-    const a = archived as { deciding_sections: number; delivered_off: number; delivered_on: number; gained: string[]; lost: string[]; checks: number; checks_with_links: number; sensitivity_top3: { off: number; on: number; gained: string[] } };
-    const pairs: [string, unknown, unknown][] = [["checks", r.checks, a.checks], ["deciding_sections", r.deciding_sections, a.deciding_sections], ["delivered_off", r.delivered_off, a.delivered_off],
-      ["delivered_on", r.delivered_on, a.delivered_on], ["gained", r.gained?.join(), a.gained.join()], ["lost", r.lost.join(), a.lost.join()], ["checks_with_links", r.checks_with_links, a.checks_with_links],
-      ["top3_off", r.sensitivity_top3?.off, a.sensitivity_top3.off], ["top3_on", r.sensitivity_top3?.on, a.sensitivity_top3.on], ["top3_gained", r.sensitivity_top3?.gained.join(), a.sensitivity_top3.gained.join()]];
-    for (const [k, mine, theirs] of pairs) if (mine !== theirs) p.push(`${split}: ${k} ${String(mine)} differs from the archived agent-level measure's ${String(theirs)}`);
+  if (archived === null || typeof archived !== "object") {
+    p.push(`${split}: no archived agent-level record to compare: not a reproduction`);
+    return p;
   }
+  const a = archived as Record<string, unknown>;
+  for (const k of COMPARED) if (canon(r[k]) !== canon(a[k])) p.push(`${split}: ${k} ${canon(r[k])} differs from the archived agent-level measure's ${canon(a[k])}`);
   return p;
+}
+
+/** Measures the given splits and compares them with the archive (null when synthetic.json is absent): every problem found, and the results. */
+export async function reproduce(archive: unknown, which: readonly (typeof SPLITS)[number][] = SPLITS): Promise<{ problems: string[]; splits: Record<string, SplitResult> }> {
+  const splits: Record<string, SplitResult> = {};
+  const problems = archiveProblems(archive);
+  const archived = archive !== null && typeof archive === "object" ? (archive as { splits?: Record<string, unknown> | null }).splits : undefined;
+  for (const split of which) {
+    const r = await measure(split);
+    splits[split] = r;
+    problems.push(...problemsOf(split, r, archived?.[split]));
+  }
+  return { problems, splits };
 }
 
 async function main() {
   const { flags } = parseArgs();
   const only = typeof flags.split === "string" ? flags.split : null;
+  if (only && !(SPLITS as readonly string[]).includes(only)) { console.error(`--split is one of ${SPLITS.join(", ")}`); process.exit(2); }
+  const file = join(OUT_DIR, "synthetic-offline.json");
+  if (!only) writeFileSync(file, `${JSON.stringify({ schema: "clarity-xref-round-synthetic-offline/v1", passes: false, problems: ["incomplete: the measure has not finished"] }, null, 1)}\n`);
   const archivePath = join(OUT_DIR, "synthetic.json");
-  const archive = existsSync(archivePath) ? (JSON.parse(readFileSync(archivePath, "utf8")) as { splits: Record<string, Record<string, unknown>> }).splits : {};
-  const splits: Record<string, SplitResult> = {};
-  const problems: string[] = [];
-  for (const split of (["dev", "visible-test"] as const).filter((x) => !only || x === only)) {
-    const r = await measure(split);
-    splits[split] = r;
-    problems.push(...problemsOf(split, r, archive[split]));
+  const archive: unknown = existsSync(archivePath) ? JSON.parse(readFileSync(archivePath, "utf8")) : null;
+  const { problems, splits } = await reproduce(archive, SPLITS.filter((x) => !only || x === only));
+  for (const [split, r] of Object.entries(splits)) {
     console.log(`${split}: deciding sections delivered off ${r.delivered_off}/${r.deciding_sections}, on ${r.delivered_on} (gained ${r.gained.length}, lost ${r.lost.length}); checks with links ${r.checks_with_links}/${r.checks}; search result mean ${r.tool_result_chars.off_mean} -> ${r.tool_result_chars.on_mean} chars; top 3: ${r.sensitivity_top3.off} -> ${r.sensitivity_top3.on}`);
   }
   for (const p of problems) console.error(p);
   if (!only) {
-    const file = join(OUT_DIR, "synthetic-offline.json");
     writeFileSync(file, `${JSON.stringify({ schema: "clarity-xref-round-synthetic-offline/v1", git_sha: gitSha(), xref_max: XREF_MAX, model_calls: 0, passes: problems.length === 0,
       reproduces: "eval/realism/xref-round/synthetic.json (the agent-level measure, wiring at commit 11bd1cf)", problems, splits }, null, 1)}\n`);
     console.log(`wrote ${file}`);

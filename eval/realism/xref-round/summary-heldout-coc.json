@@ -78,7 +78,8 @@
        "questions": []
       }
      },
-     "cited_a_linked_section_counts": "first-message links only (records lack searched_linked)",
+     "cited_a_linked_section_counts": "first-message links: faithful citations of a section in first_linked, on every record format",
+     "cited_a_linked_section_incl_searches": null,
      "first_message_coverage": {
       "population": "graded positives: draws and questions",
       "positive_draws": 51,
@@ -198,7 +199,7 @@
  "decision": null,
  "recorded_control": {
   "source": "eval/realism/router-round/cite-main.json",
-  "note": "the router round's C0 (same harness; first messages byte-identical to this runner's C0), recorded earlier: not a concurrent control",
+  "note": "the router round's C0 (same harness; its first messages, re-rendered with this runner's C0 template, match their saved lengths and keyword hits, a reconstruction: the bytes sent were not saved), recorded earlier: not a concurrent control",
   "C0_recorded": [
    {
     "draw": 1,

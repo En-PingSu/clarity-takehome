@@ -74,7 +74,8 @@
        "questions": []
       }
      },
-     "cited_a_linked_section_counts": "first-message links only (records lack searched_linked)",
+     "cited_a_linked_section_counts": "first-message links: faithful citations of a section in first_linked, on every record format",
+     "cited_a_linked_section_incl_searches": null,
      "first_message_coverage": {
       "population": "graded positives: draws and questions",
       "positive_draws": 159,
@@ -416,7 +417,8 @@
        ]
       }
      },
-     "cited_a_linked_section_counts": "first-message links only (records lack searched_linked)",
+     "cited_a_linked_section_counts": "first-message links: faithful citations of a section in first_linked, on every record format",
+     "cited_a_linked_section_incl_searches": null,
      "first_message_coverage": {
       "population": "graded positives: draws and questions",
       "positive_draws": 159,

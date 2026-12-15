@@ -1,6 +1,6 @@
 {
  "schema": "clarity-xref-round-synthetic-offline/v1",
- "git_sha": "a4d58762193952b3c90497b64af61358481be4c3-dirty",
+ "git_sha": "ead641da8f7d3921b539d4ec5f33cd4e684ca87d-dirty",
  "xref_max": 2,
  "model_calls": 0,
  "passes": true,

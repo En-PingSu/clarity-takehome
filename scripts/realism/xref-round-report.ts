@@ -14,9 +14,12 @@
  * counts when it is in the key's required set for a graded positive (firstMessageCoverage).
  *
  * The decision rule (pre-registration section 5) is applied only to the registered population, a full run
- * of both arms on all 63 committed questions, with at least 2 draws, that did not stop (decisionScope); a
- * held-out run, an --only subset, a stopped run or a 1-draw run is reported and never decided. "Recommend-on candidate" also needs the synthetic measure (a) to have passed for the same
- * number of linked sections (synthetic-offline.json, from xref-round-synthetic.ts; verdictOf).
+ * of both arms on all 63 committed questions, each graded once, with 3 draws (or 2 under the re-pricing
+ * rule), that did not stop (decisionScope); a held-out run, an --only subset, a stopped run or a run with
+ * another number of draws is reported and never decided. A question list that repeats an id is refused
+ * before any statistic. "Recommend-on candidate" also needs the synthetic measure (a) to have passed as a
+ * full reproduction with the registered 2 linked sections (synthetic-offline.json, from
+ * xref-round-synthetic.ts; syntheticProblems, verdictOf).
  *
  *   npx tsx scripts/realism/xref-round-report.ts --tag main        # writes eval/realism/xref-round/summary-<tag>.json
  *   ... --tag <tag> --dir <folder>                                  # a run file elsewhere (a dry run)
@@ -66,27 +69,56 @@ export function firstMessageCoverage(recs: CoverageRec[], key: Map<string, KeyRo
   };
 }
 
-/** Why the decision rule does not apply to this run, or null when it is the registered population (all 63 committed questions graded, both arms, at least 2 draws, not stopped). `questions` is the graded (kept) set. */
+/** The registered number of linked sections (pre-registration section 3) and of draws per arm (section 4.2: 3, or 2 under the re-pricing rule of section 6). */
+export const REGISTERED_XREF_MAX = 2;
+export const REGISTERED_DRAWS = [3, 2];
+
+/**
+ * Why the decision rule does not apply to this run, or null when it is the registered population: both
+ * arms, 3 or 2 draws, not stopped, and the graded questions (`questions`: the distinct ids of the graded
+ * records) exactly the committed ones, compared in both directions.
+ */
 export function decisionScope(run: Pick<Run, "corpus" | "questions" | "arms" | "split" | "draws" | "stopped_before">, registered: string[], tag: string): string | null {
   if (run.split === "smoke" || tag.startsWith("smoke")) return "smoke: not measured";
   if (run.corpus !== "real-rules") return "a held-out run is reported, never decided (pre-registration sections 4.3 and 5)";
   if ([...run.arms].sort().join() !== "C0,XR") return "the decision needs both arms, C0 and XR";
   if (run.stopped_before !== null) return `the run stopped before ${run.stopped_before}; its complete questions are reported, never decided (pre-registration, stopping rule)`;
-  if (run.draws < 2) return `${run.draws} draw per arm; the decision needs 3, or 2 under the re-pricing rule`;
-  const want = new Set(registered);
-  if (run.questions.length !== want.size || run.questions.some((q) => !want.has(q))) return `not the registered population: ${run.questions.length} questions, not the ${want.size} committed ones (an --only subset is never decided)`;
+  if (!REGISTERED_DRAWS.includes(run.draws)) return `${run.draws} draw${run.draws === 1 ? "" : "s"} per arm; the decision needs 3, or 2 under the re-pricing rule`;
+  const got = new Set(run.questions), want = new Set(registered);
+  if (got.size !== run.questions.length) return "the graded questions repeat an id";
+  const missing = [...want].filter((q) => !got.has(q)), extra = [...got].filter((q) => !want.has(q));
+  if (missing.length || extra.length) return `not the registered population: ${got.size} questions graded, ${missing.length} of the ${want.size} committed ones missing and ${extra.length} not among them (an --only subset is never decided)`;
   return null;
 }
 
-/** The registered verdict from the six conditions, with "recommend-on candidate" only when measure (a) passed for the same configuration. */
-export function verdictOf(cond: Record<string, { pass: boolean }>, synthetic: { passes: boolean; xref_max: number } | null, xrefMax: number | undefined): string {
+export const SYNTHETIC_SCHEMA = "clarity-xref-round-synthetic-offline/v1";
+/** Why synthetic-offline.json is not a passing full reproduction of measure (a) with the registered link count; empty when it is. */
+export function syntheticProblems(s: unknown): string[] {
+  if (s === null || typeof s !== "object") return ["the synthetic measure (a) has no result (synthetic-offline.json)"];
+  const x = s as { schema?: unknown; passes?: unknown; xref_max?: unknown; problems?: unknown; splits?: Record<string, unknown> | null };
+  const p: string[] = [];
+  if (x.schema !== SYNTHETIC_SCHEMA) p.push(`the synthetic measure (a) has schema ${JSON.stringify(x.schema)}, not ${SYNTHETIC_SCHEMA}`);
+  if (x.xref_max !== REGISTERED_XREF_MAX) p.push(`the synthetic measure (a) ran ${JSON.stringify(x.xref_max)} linked sections, not the registered ${REGISTERED_XREF_MAX}`);
+  if (x.passes !== true) p.push(`the synthetic measure (a) did not pass (passes ${JSON.stringify(x.passes)})`);
+  if (!Array.isArray(x.problems) || x.problems.length) p.push("the synthetic measure (a) lists problems");
+  for (const split of ["dev", "visible-test"]) if (!x.splits || typeof x.splits[split] !== "object" || x.splits[split] === null) p.push(`the synthetic measure (a) has no ${split} split`);
+  return p;
+}
+
+/** The registered verdict from the six conditions, with "recommend-on candidate" only when this run used the registered link count and measure (a) passed as a full reproduction with it. */
+export function verdictOf(cond: Record<string, { pass: boolean }>, synthetic: unknown, xrefMax: unknown): string {
   const failed = Object.entries(cond).filter(([k, c]) => k !== "1_primary" && !c.pass).map(([k]) => k);
   if (failed.length) return `harm (${failed.join(", ")})`;
   if (!cond["1_primary"].pass) return "no clear win";
-  if (!synthetic) return "not a recommend-on candidate: the synthetic measure (a) has no result (synthetic-offline.json)";
-  if (synthetic.xref_max !== xrefMax) return `not a recommend-on candidate: the synthetic measure (a) ran ${synthetic.xref_max} linked sections, this run ${xrefMax}`;
-  if (!synthetic.passes) return "not a recommend-on candidate: the synthetic measure (a) did not pass";
+  if (xrefMax !== REGISTERED_XREF_MAX) return `not a recommend-on candidate: this run used ${JSON.stringify(xrefMax)} linked sections, not the registered ${REGISTERED_XREF_MAX}`;
+  const probs = syntheticProblems(synthetic);
+  if (probs.length) return `not a recommend-on candidate: ${probs.join("; ")}`;
   return "recommend-on candidate";
+}
+
+/** The sections of a record's faithful citations that were linked in its first message; and, when given, also those appended to its searches. */
+export function citedLinked(r: { first_linked: { section: string }[]; cited?: { section: string; faithful: boolean }[] }, searched: string[] = []): string[] {
+  return (r.cited ?? []).filter((c) => c.faithful && (r.first_linked.some((l) => l.section === c.section) || searched.includes(c.section))).map((c) => c.section);
 }
 
 export function report(tag: string, dir = OUT_DIR) {
@@ -94,6 +126,10 @@ export function report(tag: string, dir = OUT_DIR) {
   if (existsSync(full) && existsSync(stopped)) throw new Error(`both ${full} and ${stopped} exist; move the older aside`);
   const runFile = existsSync(full) ? full : stopped;
   const run = JSON.parse(readFileSync(runFile, "utf8")) as Run;
+  // Refused before any statistic: a repeated id would pair the same question twice (and could stand in for a missing one).
+  const repeated = [...new Set(run.questions.filter((q, i) => run.questions.indexOf(q) !== i))];
+  if (repeated.length) throw new Error(`the run's question list repeats ${repeated.join(", ")}`);
+  if (!Number.isInteger(run.draws) || run.draws < 1) throw new Error(`the run's draws per arm is ${JSON.stringify(run.draws)}, not a whole number of at least 1`);
   const heldout = run.corpus === "heldout";
   let keyRows: HeldoutRow[];
   if (heldout) keyRows = (JSON.parse(readFileSync(join(HELDOUT_REPO_DIR, "key.json"), "utf8")) as { questions: HeldoutRow[] }).questions;
@@ -127,15 +163,24 @@ export function report(tag: string, dir = OUT_DIR) {
       first_message_with_links: rs.filter((r) => r.first_linked.length).length,
       first_linked_sections: sum(rs.map((r) => r.first_linked.length)),
       linked_in_searches: sum(rs.map((r) => r.linked_in_searches)),
-      cited_a_linked_section: rs.filter((r) => r.cited_linked?.length).length,
+      cited_a_linked_section: rs.filter((r) => citedLinked(r).length).length,
       cited_a_linked_section_by_grade: Object.fromEntries(["positive", "none", "scope_disputed"].map((g) => {
-        const x = gs.filter((y) => y.grade === g && (y.rec as XRec).cited_linked?.length);
+        const x = gs.filter((y) => y.grade === g && citedLinked(y.rec as XRec).length);
         return [g, { draws: x.length, questions: [...new Set(x.map((y) => y.rec.qid))].sort() }];
       })),
-      cited_a_linked_section_counts: rs.every((r) => r.searched_linked) ? "first-message and search-appended links" : "first-message links only (records lack searched_linked)",
+      cited_a_linked_section_counts: "first-message links: faithful citations of a section in first_linked, on every record format",
+      // Only when every record lists its search-appended sections; the round's paid records do not.
+      cited_a_linked_section_incl_searches: rs.every((r) => Array.isArray(r.searched_linked)) ? rs.filter((r) => citedLinked(r, r.searched_linked).length).length : null,
       first_message_coverage: firstMessageCoverage(rs, key),
     };
   };
+  const positives = sets.kept.filter((q) => key.get(q)!.grade === "positive");
+  const nones = sets.kept.filter((q) => key.get(q)!.grade === "none");
+  // Each kept question once per arm and draw: the graded counts must be the distinct questions times the draws.
+  for (const arm of run.arms) for (const [grade, qs] of [["positive", positives], ["none", nones]] as const) {
+    const n = byArm(arm, (g) => g.grade === grade).length;
+    if (n !== qs.length * run.draws) throw new Error(`${arm}: ${n} ${grade} records, not ${qs.length} questions x ${run.draws} draws`);
+  }
   const table: Record<string, Record<string, unknown>> = {};
   for (const arm of run.arms) {
     table[arm] = { overall: { ...measures(byArm(arm, measured)), xref: xref(byArm(arm)) } };
@@ -145,8 +190,6 @@ export function report(tag: string, dir = OUT_DIR) {
     table[arm].per_draw = draws.map((d) => ({ draw: d, ...measures(byArm(arm, (g) => measured(g) && g.rec.draw === d)) }));
     table[arm].undecided_terms = byArm(arm).filter((g) => g.undecided.length).map((g) => ({ qid: g.rec.qid, draw: g.rec.draw, terms: g.undecided }));
   }
-  const positives = sets.kept.filter((q) => key.get(q)!.grade === "positive");
-  const nones = sets.kept.filter((q) => key.get(q)!.grade === "none");
   let tests: Record<string, unknown> | null = null, decision: Record<string, unknown> | null = null;
   if (run.arms.includes("XR") && run.arms.includes("C0")) {
     const complete = paired(gs, positives, (g) => Boolean(g.complete), "XR", "C0");
@@ -166,12 +209,13 @@ export function report(tag: string, dir = OUT_DIR) {
       "5_no_new_off_label_citations": { pass: X.positives.off_label <= C.positives.off_label + 5, detail: `off-label citations XR ${X.positives.off_label} vs C0 ${C.positives.off_label}` },
       "6_cost": { pass: ratio <= 1.5, detail: `$/question XR ${X.usd_per_question} vs C0 ${C.usd_per_question} = ${ratio.toFixed(2)}x` },
     };
-    const refused = decisionScope({ ...run, questions: sets.kept }, keyRows.map((r) => r.qid), tag);
+    const refused = decisionScope({ ...run, questions: [...new Set(recs.map((r) => r.qid))] }, keyRows.map((r) => r.qid), tag);
     const synFile = join(dir, "synthetic-offline.json");
-    const synthetic = existsSync(synFile) ? (JSON.parse(readFileSync(synFile, "utf8")) as { passes: boolean; xref_max: number }) : null;
+    const synthetic = existsSync(synFile) ? (JSON.parse(readFileSync(synFile, "utf8")) as { passes?: unknown; xref_max?: unknown }) : null;
     decision = refused
       ? { verdict: `not decided: ${refused}`, conditions: null }
-      : { conditions: cond, synthetic: synthetic ? { file: synFile.replaceAll(`${REPO_ROOT}/`, ""), passes: synthetic.passes, xref_max: synthetic.xref_max } : null, verdict: verdictOf(cond, synthetic, run.xref_max) };
+      : { conditions: cond, synthetic: synthetic ? { file: synFile.replaceAll(`${REPO_ROOT}/`, ""), passes: synthetic.passes, xref_max: synthetic.xref_max } : null, verdict: verdictOf(cond, synthetic, run.xref_max),
+        ...(run.draws === 2 ? { draws: "2 draws: the registered fallback, valid only when the smoke run's re-pricing (pre-registration section 6) called for it; this report does not check that pricing" } : {}) };
   }
   // Measure (c) tier 2 (pre-registration section 4.3): a flag-on-only held-out run is set beside the router round's
   // three recorded C0 draws on the same questions, graded the same way. Descriptive: not concurrent, no test.
@@ -187,7 +231,7 @@ export function report(tag: string, dir = OUT_DIR) {
       return { draw: d, terms_complete: m.positives.terms_complete, strict: m.positives.strict, positives: m.positives.draws, correct_none: m.none.correct_none, none: m.none.draws, off_label: m.positives.off_label, unfaithful: m.unfaithful_citations, usd_per_question: m.usd_per_question };
     };
     recordedControl = {
-      source: rrFile.replaceAll(`${REPO_ROOT}/`, ""), note: "the router round's C0 (same harness; first messages byte-identical to this runner's C0), recorded earlier: not a concurrent control",
+      source: rrFile.replaceAll(`${REPO_ROOT}/`, ""), note: "the router round's C0 (same harness; its first messages, re-rendered with this runner's C0 template, match their saved lengths and keyword hits, a reconstruction: the bytes sent were not saved), recorded earlier: not a concurrent control",
       C0_recorded: Array.from({ length: rr.draws }, (_, i) => perDraw(cg, i + 1)),
       XR: draws.map((d) => perDraw(gs, d)),
       questions_recorded: new Set(c0.map((r) => r.qid)).size,

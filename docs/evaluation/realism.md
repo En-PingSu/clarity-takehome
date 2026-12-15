@@ -767,7 +767,7 @@ A new real-agreement set for the next route comparison, built so that nothing tu
 
 ## The cross-reference round (2026-12-14)
 
-The round tested following clause cross-references in the Deal Monitor agent's issuer-rule searches. Each search keeps its keyword hits and appends up to 2 sections they refer to, or whose defined terms they use, as supporting text. On the 63 questions under the settled key, with 3 draws per arm, the registered classification is no clear win:
+The round tested following clause cross-references in the Deal Monitor agent's issuer-rule searches. The first retrieval and each call to the search tool keep their keyword hits and append up to 2 sections they refer to, or whose defined terms they use, as supporting text. The automatic second look before a "none" answer appends none. On the 63 questions under the settled key, with 3 draws per arm, the registered classification is no clear win:
 
 - terms complete: 100 against 96 of 159 (exact sign-flip p = 0.55);
 - settled strict found-and-cited: 158 of 159 in both arms;

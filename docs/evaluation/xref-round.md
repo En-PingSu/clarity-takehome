@@ -4,16 +4,16 @@ The round ran on 2026-12-14 against its pre-registration, `xref-round-prereg.md`
 
 The round measured the change as first wired into the agent, behind a switch that was off by default (commit `11bd1cf`). After an independent review, that agent wiring was withdrawn. This branch lands the study, its records, the offline grader and the helper the runner uses (`scripts/realism/xref-lib.ts`). The Deal Monitor agent stays byte-identical to main `ef72ad3`.
 
-Section 9 lists every correction made after the review. The pre-registration is unchanged.
+Sections 9 and 10 list every correction made after the two independent reviews. The pre-registration is unchanged.
 
 ## Summary
 
-- **The change measured.** With cross-reference following on, every issuer-rule search keeps its keyword hits exactly as they are. It then appends up to 2 sections that those hits refer to, or whose defined terms they use, as supporting text. Nothing is reranked or removed. On this branch it is not wired into the agent.
+- **The change measured.** With cross-reference following on, the first retrieval and every call to the search tool keep their keyword hits exactly as they are. They then append up to 2 sections that those hits refer to, or whose defined terms they use, as supporting text. Nothing is reranked or removed. The automatic second look before a "none" answer appends no links. It skips sections already shown, linked ones included, so what it returns can differ between the arms. On this branch the change is not wired into the agent.
 - **(a) Synthetic plan checks.** Following links loses no deciding section and changes no keyword hit, on either split. It adds 7 deciding sections, each with its whole text, all §7.1 on closing-documents checks:
   - dev: 107 → 109 of 109;
   - visible-test: 340 → 345 of 345.
 
-  The §3.3/§3.2 pair needed no help: the plan step's keyword search already delivers both on every ROFR check.
+  The §3.3/§3.2 pair needed no help: the plan step's keyword search already delivers both on every ROFR deadline and watch check.
 - **(b) The 63 real-agreement questions, settled key.** The registered classification is **no clear win**.
   - **Terms complete:** 100 of 159 positive draws with links on, against 96 of 159 with them off. Per draw that is 34, 33 and 33 against 30, 32 and 34. The exact sign-flip p is 0.55: 8 questions differ, 5 one way and 3 the other.
   - **Citations:** settled strict found-and-cited is 158 of 159 in both arms.
@@ -60,13 +60,22 @@ The first-message and first-request columns come from the agent-level run at `11
   - no deciding section is lost;
   - every section counted as delivered has its whole text under its own id in the rendered result.
 
-  The offline script fails if any of these does not hold. It also fails unless it reproduces the agent-level record exactly: checks, counts, gains, losses and top-3 sensitivity. The agent-level run at `11bd1cf` counted a section by its id in the plan lines and only flagged missing text. The offline check is stricter and gives the same counts.
+  The offline script fails if any of these does not hold. It also fails unless it reproduces the agent-level record, `synthetic.json`, on each split. It compares:
+  - deals, checks and deciding sections;
+  - deliveries with links off and on, gains and losses;
+  - checks with links and linked sections;
+  - missing text and the per-check counts;
+  - top-3 sensitivity.
+
+  A missing record, or one without a split, is a failure. Top-3 sensitivity counts sections among the top 3, not their text, and prompt sizes are not compared. The agent-level run at `11bd1cf` counted a section by its id in the plan lines and only flagged missing text. The offline check is stricter and gives the same counts.
 - **Every gain is §7.1 on a `closing_docs_issuer` check:**
   - dev: D-006 and D-008;
   - visible-test: D-010, D-013, D-015, D-028 and D-037.
 
   Keyword search returns §6.3, which refers to §7.1 to §7.4, and following links appends §7.1.
-- **The §3.3/§3.2 case.** On the ROFR checks, the plan step asks for max(3, deciding sections) hits. For `rofr_deadline_record` that is 4, and keyword search returns §3.3 and §3.2 together on every deal. The reranker's failure was that it dropped §3.3 from that list. Following links cannot drop anything, but here it had nothing to add.
+- **The §3.3/§3.2 case.** The plan step asks for max(3, deciding sections) hits. For `rofr_deadline_record` that is 4. Keyword search returns §3.3 and §3.2 together on all 35 deadline checks and all 13 watch checks, where they decide. The reranker's failure was that it dropped §3.3 from the deadline check's list. Following links cannot drop anything, but on these checks it had nothing to add.
+
+  On the post-ROFR window check, where only §4.1 decides, keyword search returns both on 7 of 21 checks. On D-002, for example, it returns §4.1, §3.2 and §7.3, and following links adds §3.3.
 - **Sensitivity at the search tool's default top 3.** This is what the model's own searches get, and it is reported only:
   - dev 89 → 91 of 109;
   - visible-test 284 → 289 of 345.
@@ -80,8 +89,8 @@ The first-message and first-request columns come from the agent-level run at `11
 
 Two denominators are used:
 
-- The rows down to "Malformed answers" count the 58 graded questions × 3 draws, which is 174 records per arm. The 5 scope-disputed questions are reported in section 3.4.
-- The input-token and first-message rows count all 189 records per arm, the disputed ones included.
+- The rows down to "Malformed answers" count the 58 graded questions × 3 draws, which is 174 records per arm. The one exception is the row "Cost per question, all 63 with the disputed". The 5 scope-disputed questions are reported in section 3.4.
+- That cost row and the input-token and first-message rows count all 189 records per arm, the disputed ones included.
 
 | | C0 (links off) | XR (links on) |
 |---|---|---|
@@ -136,7 +145,7 @@ For comparison only: the miss analysis recorded three C0 draws on the same quest
 | 5. Off-label citations at most C0's + 5 | 4 vs 6 | yes |
 | 6. Cost at most 1.5 × C0's | 1.20× per graded question | yes |
 
-**Registered classification: no clear win.** The primary fails and conditions 2 to 6 hold, so this is not harm. The report now gives a classification only for this population: a full two-arm run on all 63 committed questions, with at least 2 draws, that did not stop (section 9).
+**Registered classification: no clear win.** The primary fails and conditions 2 to 6 hold, so this is not harm. The report now gives a classification only for this population: a full two-arm run on all 63 committed questions, each graded once, with 3 draws (or 2 under the re-pricing rule), that did not stop (sections 9 and 10).
 
 ### 3.3 What the linked sections did (post hoc, description)
 
@@ -154,7 +163,7 @@ For comparison only: the miss analysis recorded three C0 draws on the same quest
   - XR ahead: C06 ROFR +1, C11 assignment +1, E10 ROFR +2, E11 ROFR +3, E12 ROFR +1.
   - C0 ahead: C01 change of control −1, C13 assignment −2, E06 ROFR −1.
 
-  Three pairs were read: draw 1 of E10 ROFR, E11 ROFR and C13 assignment. In each, both arms cite the same sections, and the summaries differ only in wording, such as whether a closing deadline is mentioned. This reading was done after the results and is not a test.
+  Three pairs were read: draw 1 of E10 ROFR, E11 ROFR and C13 assignment. In each, both arms cite the same sections, and the summaries differ in content or phrasing. On E11, XR's summary adds a term: the sale must close within 60 days after the notice. On E10 and C13 only the phrasing differs. This reading was done after the results and is not a test.
 
 ### 3.4 Scope-disputed questions (reported apart, in no test)
 
@@ -167,7 +176,7 @@ The settled key gives these questions no required section.
 ## 4. (c) Held-out change-of-control questions
 
 - **Tier.** After (b) the round had spent $6.47. Tier 1 (both arms, 1 draw) was priced at $3.36, over the $3.23 limit (pre-registration section 6). So tier 2 ran: XR only, 1 draw, on the 72 questions.
-- **Comparison.** XR is set beside the router round's three recorded C0 draws on the same questions (`eval/realism/router-round/cite-main.json`). That control did not run at the same time. Its first messages are byte-identical to this runner's C0, which was checked before the pre-registration.
+- **Comparison.** XR is set beside the router round's three recorded C0 draws on the same questions (`eval/realism/router-round/cite-main.json`). That control did not run at the same time. This runner's C0 builds its first message with the same template. Re-rendered that way, all 216 recorded control messages on these questions match their saved character counts and keyword hits. This was checked before the pre-registration and again after the second review. The router round saved no message bytes, so this shows a matching reconstruction, not the exact bytes sent.
 - **Grading.** The frozen key and the held-out rubric. Regraded here, the recorded C0 gives the router round's own figures exactly: 73 complete and 142 strict over 3 × 51, and 59 of 60 "none".
 
 | | C0 recorded, draws 1 / 2 / 3 | XR, 1 draw |
@@ -224,8 +233,10 @@ The settled key gives these questions no required section.
   - the rendering;
   - the cap of 2 (an integer from 0 to 2);
   - the strict delivered-text check;
+  - that the committed offline synthetic result is what the script computes now, and a full reproduction;
   - the coverage recount;
-  - the guard on the decision.
+  - the guard on the decision, including the repeated-id case on the recorded main run;
+  - the citation count on mixed record formats, and that a run never takes in an earlier partial file.
 - **The fingerprint, re-run on this head,** for `proto-b`, `proto-b-nohints` and `proto-b-mock`. It covers first requests, configuration hash, and every tool call's name, arguments and result size. All three are identical to `ef72ad3`'s:
   - `proto-b`: first requests `fcbf0974…`, configuration `25e2ae3c…`, 444 tool calls;
   - `proto-b-nohints`: `fb51cdec…`;
@@ -235,11 +246,11 @@ The settled key gives these questions no required section.
   - visible-test `…020312-d5400a`, `…021151-184a84` and `…022041-80a548`.
 
   The configuration hash, plan events and every tool call before the first model call match the recorded bundles.
-- **The archived prompts are reproduced.**
+- **The archived prompts are reconstructed.**
   - The helper's rendering equals the withdrawn in-agent rendering on all 1,086 searches compared. These cover the plan queries on every synthetic deal, and every real-agreement and held-out question.
   - Re-rendering the first message of every paid record gives the recorded character count, keyword hits and linked sections exactly. That is main 378, smoke 8 and held-out 72 records.
 
-  The paid runs saved no prompt bytes or hashes, so this is the strongest check available. From now on the runner saves a hash of each first request.
+  The paid runs saved no prompt bytes or hashes, so this is the strongest check available. It shows a reconstruction that matches every saved field, not the exact bytes sent. From now on the runner saves a hash of each first request.
 - **`npm run b:parity`** needs local port binding, which this sandbox refuses, so it was not run. Its Node side, the first requests, is covered by the fingerprint above.
 - **`npm run check` passes:** typecheck, tests, seed check and canary check.
 - **No recorded run, score, scorecard or replay page is regenerated.** This branch adds files under `eval/realism/xref-round/` and changes none elsewhere under `eval/`.
@@ -253,19 +264,20 @@ The settled key gives these questions no required section.
   - co-sale in the report's by-kind table. The router round's kinds had none, and the committed set has 6 co-sale positives.
 - **(c) ran at tier 2,** as the pre-registered pricing rule required.
 - **No judge calls.** No term was undecided in any graded record, so none counted as not stated by default.
-- **One secondary measure is unavailable.** The pre-registration lists "how often a linked section is cited". The paid records list the sections linked in the first message, but not those appended to searches. So that count covers first-message links only. For later runs, the runner now records the search-appended sections (`searched_linked`).
+- **One secondary measure is unavailable.** The pre-registration lists "how often a linked section is cited". The paid records list the sections linked in the first message, but not those appended to searches. So that count covers first-message links only. For later runs, the runner now records the search-appended sections (`searched_linked`). The report counts first-message citations the same way on every record format. It gives the count with search-appended links only when every record lists them; for this round's records it is `null`.
 - **The pre-registration describes the withdrawn wiring:** `RetrievalConfig.xref`, `proto-b-xref` and `src/prototypes/proto-b/xref.ts`. It is kept as committed. The helper's code is now `scripts/realism/xref-lib.ts`.
 
 ## 8. Reproduce
 
-- **(a)**, with no model call: `npx tsx scripts/realism/xref-round-synthetic.ts`. It re-derives (a) offline and writes `synthetic-offline.json`. It fails unless the result passes and matches `synthetic.json`.
+- **(a)**, with no model call: `npx tsx scripts/realism/xref-round-synthetic.ts`. It re-derives (a) offline and writes `synthetic-offline.json`. It fails unless the result passes and reproduces `synthetic.json`, which must be present with both splits (section 2).
 - **The paid runs:**
   ```
   CLARITY_REALISM_DIR=<data> CLARITY_ENV_FILE=<anthropic env> npx tsx scripts/realism/xref-round-cite.ts --only REAL-C01-assignment,REAL-C01-change_of_control,REAL-C03-rofr,REAL-C14-rofr --draws 1 --tag smoke
   CLARITY_REALISM_DIR=<data> CLARITY_ENV_FILE=<anthropic env> npx tsx scripts/realism/xref-round-cite.ts --draws 3 --tag main
   CLARITY_REALISM_CORPUS=heldout CLARITY_REALISM_DIR=<data> CLARITY_ENV_FILE=<anthropic env> npx tsx scripts/realism/xref-round-cite.ts --split AB --scope coc --arms XR --draws 1 --tag heldout-coc
   ```
-- **Grading, offline:** `npx tsx scripts/realism/xref-round-report.ts --tag main`, and likewise with `--tag heldout-coc` and `--tag smoke`. The report decides only a full two-arm run on all 63 committed questions, with at least 2 draws, that did not stop.
+  A run is one invocation. The runner refuses to start while an earlier partial file for its tag exists.
+- **Grading, offline:** `npx tsx scripts/realism/xref-round-report.ts --tag main`, and likewise with `--tag heldout-coc` and `--tag smoke`. The report decides only a full two-arm run on all 63 committed questions, each graded once, with 3 draws (or 2), that did not stop. It refuses a question list that repeats an id.
 - **The agent-level wiring** the round first measured is at commit `11bd1cf`. It is not on this branch.
 
 ## 9. Corrections after review (2026-12-14)
@@ -280,10 +292,10 @@ An independent review of the first version of these results found errors and ove
    - **Records.** The raw run files are unchanged, and the saved fields are kept. The runner's comment now says what they measure.
 2. **The agent wiring was withdrawn** (section 6).
 3. **The report's verdict is guarded.**
-   - It gives the registered classification only for a full two-arm run on all 63 committed questions, with at least 2 draws, that did not stop. A held-out run, an `--only` subset, a 1-draw run or a stopped run is reported, not decided. A stopped run keeps only its complete questions, as the stopping rule says.
+   - It gives the registered classification only for a full two-arm run on all 63 committed questions, with at least 2 draws, that did not stop. A held-out run, an `--only` subset, a 1-draw run or a stopped run is reported, not decided. A stopped run keeps only its complete questions, as the stopping rule says. Section 10 tightens this.
    - It says "recommend-on candidate" only when the offline synthetic measure has passed for the same number of linked sections.
 4. **Measure (a) now requires each section's whole text** under its own id (section 2).
-5. **Secondary reporting is complete.** The summaries now carry every measure per draw, and say which denominator each count uses (section 3.1).
+5. **Secondary reporting is complete except one measure.** The summaries now carry every measure per draw, and say which denominator each count uses (section 3.1). The count of cited search-appended links is unavailable (section 7).
 6. **Claims are narrowed.**
    - The claim that the change is "safe by construction" is removed.
    - "No clear win" is the registered classification for this round, not a finding about the method in general.
@@ -299,3 +311,40 @@ An independent review of the first version of these results found errors and ove
    - Linked sections are policy text. They are placed in the prompt the same way as keyword hits, and marked as supporting text added by code.
    - Following links adds more of that text, not a new kind of input.
    - The harness still checks every citation's quote against the policy.
+
+## 10. Corrections after the second review (2026-12-15)
+
+A second independent review of the corrected branch found two gaps in the offline checks and a hazard in the runner. None of them changes a committed result. No model call was made, and no raw record, ledger or `synthetic.json` changed. In the summaries, only the wording changed: one label per arm, a new `null` field per arm, and the held-out note.
+
+1. **A repeated question id could produce a false verdict.**
+   - **What was wrong.** The report checked the count and membership of the run's question list, but not that its ids were distinct. A copy of the main run lacked 3 questions. Listing E11 ROFR two more times and E10 ROFR once more made it 63 entries again. The paired test then counted those questions more than once: 53 pairs, p = 0.0078, "recommend-on candidate". The same 60 questions listed once are correctly not decided.
+   - **The fix.**
+     - The report refuses a question list that repeats an id, before any statistic.
+     - It compares the distinct graded questions with the committed ones in both directions.
+     - It checks that each arm has its distinct positive and "none" questions times the draws.
+     - It decides only 3 draws, or 2 under the re-pricing rule. A 2-draw decision carries a note that the report does not check the re-pricing.
+   - **Tests.** The reviewer's case on the recorded main run, an unknown id in place of a committed one, and 2, 4 and 2.5 draws.
+2. **The offline synthetic check could pass a comparison it skipped.**
+   - **What was wrong.** With `synthetic.json` missing, or without a split, the script still wrote `passes: true`. The report took any truthy `passes`, such as the string `"false"`, and treated two missing link counts as equal.
+   - **The fix.**
+     - A missing archive, another schema or link count, or a missing split is now a failure.
+     - The script also compares linked sections, missing text and the per-check counts (section 2).
+     - A full run first replaces the result with a failing one, so a run that dies leaves no earlier pass behind.
+     - The report requires the expected schema, `passes` exactly `true`, no problems, both splits and the registered 2 linked sections, in both the run and the synthetic result.
+   - **Tests.** A missing archive and a missing split, run through the script's own comparison; malformed pass values. A test also recomputes both splits and checks they equal the committed `synthetic-offline.json`.
+3. **A resumed run could mix answers from different code or inputs.**
+   - **What was wrong.** `--resume` reloaded a partial file without checking what produced it, and gave the whole file the new start commit and input hashes. The input hashes were also computed by reading the files again after loading. Separately, the count of cited links switched to first-message-only for every record once one record lacked `searched_linked`.
+   - **The fix.**
+     - `--resume` is removed: a run is one invocation, and the runner refuses to start while an earlier partial file for its tag exists. A resume that checks the earlier run's code, model and inputs was not built. A later round that needs to resume should add one.
+     - The corpus files are hashed before and after loading, and a change in between stops the run before any spend.
+     - The report counts first-message citations from the faithful citations and `first_linked` on every record. It gives the count with search-appended links separately, only when every record lists them.
+     - New records keep the guard's estimate for each call (`guard_worst_case_usd_by_turn`), as well as the sum.
+   - **Tests.** A mixed-format copy of the main run, and old- and new-format partial files.
+   - **The archive.** On all 458 paid records, the new first-message count equals the saved `cited_linked`.
+4. **Claims are tightened** (sections 2, 3.1, 3.3, 4, 6 and 9):
+   - the §3.2/§3.3 claim now covers the deadline and watch checks only;
+   - "every search" now names the first retrieval and the search tool, and says what the second look does;
+   - the E11 summary difference is a term, not only wording;
+   - matching reconstructions are not called the bytes sent;
+   - the "all 63" cost row is named as an exception to its denominator;
+   - the completeness claim names the unavailable measure.

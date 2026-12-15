@@ -5,17 +5,19 @@
  * per model response, the answer's shape validated, a malformed answer rejected like a verifier failure,
  * accepted citations keeping their quotes), the router round's C0 harness (scripts/realism/router-round-cite.ts):
  *   C0  the control: BM25 top 3 first message, search tool, none check, verifier and one retry;
- *   XR  C0 with cross-reference following on (xref-lib.ts): the first message and every search keep their
- *       BM25 hits exactly, rendered by the agent's own search tool (renderHits), and append up to XREF_MAX
- *       sections the hits refer to or whose defined terms they use.
- * The system prompt, tools and everything else are the same in both arms.
+ *   XR  C0 with cross-reference following on (xref-lib.ts): the first message and every search_issuer_rules
+ *       call keep their BM25 hits exactly, rendered by the agent's own search tool (renderHits), and append up
+ *       to XREF_MAX sections the hits refer to or whose defined terms they use.
+ * The system prompt, tools and everything else are the same in both arms. The automatic second look (the none
+ * check, secondLook) is rendered without links in both arms, but it skips the sections already shown, linked
+ * ones included, so what it returns can differ between the arms even when their keyword hits are the same.
  *
  * Corpus: the 63 committed real-agreement questions (default; measure b), or the held-out set
  * (CLARITY_REALISM_CORPUS=heldout, sha256-checked on load; measure c: --split AB --scope coc, the 72
  * change-of-control questions, or --split smoke).
  *
  *   CLARITY_REALISM_DIR=<data> CLARITY_ENV_FILE=<anthropic env> npx tsx scripts/realism/xref-round-cite.ts --only <qids> --tag smoke
- *   ... --draws 3 --tag main [--resume]
+ *   ... --draws 3 --tag main
  *   CLARITY_REALISM_CORPUS=heldout ... --split AB --scope coc --draws 1 --tag heldout-coc
  *
  * Every Sonnet call goes through the router round's per-call guard (router-round-lib.ts) under this round's
@@ -24,9 +26,14 @@
  * (input at 2.4 characters per token plus margins, output at max_tokens), not a bound the provider enforces.
  *
  * Provenance: the run file records the commit at start and at write (each with "-dirty" when the tree had
- * changes), the sha256 of the corpus files read, and for every record the sha256 of its exact first request
- * and the guard's worst-case estimate summed over its calls. Records written before these fields existed
- * (the round's paid runs of 2026-12-14) have only the commit at write.
+ * changes), the sha256 of the corpus files read (hashed before and after loading; a file that changed in
+ * between stops the run before any spend), and for every record the sha256 of its exact first request and
+ * the guard's worst-case estimate for each call. Records written before these fields existed (the round's
+ * paid runs of 2026-12-14) have only the commit at write.
+ *
+ * A run is one invocation: there is no resume. Its records are written as it goes to
+ * $CLARITY_REALISM_DIR/xref-cite-<tag>.partial.json, and a run refuses to start while that file exists
+ * (freshRun), so answers from another invocation, made under other code or inputs, never join its file.
  */
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -58,12 +65,29 @@ export function xrefCapUsd(env = process.env.XREF_CAP_USD): number {
   return n;
 }
 
+/** A run starts with no records: it refuses when an earlier invocation's partial file for its tag exists, whatever its format. */
+export function freshRun(partial: string): Record<string, unknown>[] {
+  if (existsSync(partial)) throw new Error(`${partial} exists: runs are not resumed. Move it aside, or use another --tag`);
+  return [];
+}
+
+/** sha256 of each corpus file a run reads, keyed `<corpus>/<file>`. */
+export function inputHashes(corpus: "real-rules" | "heldout", dir = join(realismDir(), corpus)): Record<string, string> {
+  return Object.fromEntries((corpus === "heldout" ? ["issuers.json", "policies.json", "questions.json"] : ["policies.json", "questions.json"])
+    .map((f) => [`${corpus}/${f}`, createHash("sha256").update(readFileSync(join(dir, f))).digest("hex")]));
+}
+
 async function main() {
   const { flags } = parseArgs();
   const apiKey = apiKeyFromEnvFile(process.env.CLARITY_ENV_FILE);
   if (!apiKey) { console.error("needs CLARITY_ENV_FILE naming a file with ANTHROPIC_API_KEY"); process.exit(2); }
   const cap = xrefCapUsd();
-  const corpus = await loadCorpus(corpusName());
+  // The corpus files are hashed before and after loading, so the hashes recorded are those of the bytes loaded.
+  const name = corpusName();
+  const inputsBefore = inputHashes(name);
+  const corpus = await loadCorpus(name);
+  const inputs = inputHashes(name);
+  if (JSON.stringify(inputs) !== JSON.stringify(inputsBefore)) throw new Error("a corpus file changed while it was loaded");
   const { questions: allQ, world, search, halfOf } = corpus;
   // SDK retries off: only the provider's unbilled refusals are retried (refusalRetrying).
   const sonnet = refusalRetrying(new Anthropic({ apiKey, maxRetries: 0 }));
@@ -171,7 +195,8 @@ Rules (the same citation rules the pipeline monitor follows):
     const messages: Anthropic.MessageParam[] = [{ role: "user", content: firstContent }];
     let noneCheck = null as null | { searched: string[]; definitions: string[] };
     let answer = null as Answer | null;
-    let firstRequestSha: string | null = null, worstUsd = 0;
+    let firstRequestSha: string | null = null;
+    const worstByTurn: number[] = [];
     let turns = 0, searches = 0, retried = false, sonnetUsd = 0, inTok = 0, cacheRead = 0, cacheWrite = 0, outTok = 0, refusedExtra = 0, sonnetMs = 0;
     const searchedLinked: string[] = [];
     let firstPass = null as Answer | null;
@@ -183,7 +208,7 @@ Rules (the same citation rules the pipeline monitor follows):
       // The exact first request's bytes, hashed, so a later reader can check what was sent.
       if (turns === 1) firstRequestSha = createHash("sha256").update(JSON.stringify(params)).digest("hex");
       const { msg, usd, ms, worst } = await paidCall(sonnet, params, { step: `cite-${tag}`, qid: q.qid, arm, draw, turn: turns }, inputChars, true, cap);
-      sonnetUsd += usd; sonnetMs += ms; worstUsd += worst;
+      sonnetUsd += usd; sonnetMs += ms; worstByTurn.push(Math.round(worst * 1e6) / 1e6);
       const u = msg.usage;
       inTok += u.input_tokens; cacheRead += u.cache_read_input_tokens ?? 0; cacheWrite += u.cache_creation_input_tokens ?? 0; outTok += u.output_tokens;
       messages.push({ role: "assistant", content: msg.content as Anthropic.ContentBlockParam[] });
@@ -236,7 +261,7 @@ Rules (the same citation rules the pipeline monitor follows):
       qid: q.qid, arm, route: arm, draw, half: halfOf(q.qid), source: q.source, kind: q.kind, positive, answered: Boolean(answer), found: answer?.found ?? null, turns, searches,
       ms: Math.round(performance.now() - t0), sonnet_ms: Math.round(sonnetMs), usd: Math.round(sonnetUsd * 1e6) / 1e6, sonnet_usd: Math.round(sonnetUsd * 1e6) / 1e6,
       tokens: { input_uncached: inTok, cache_read: cacheRead, cache_write: cacheWrite, output: outTok }, first_message_chars: firstContent.length,
-      first_request_sha256: firstRequestSha, guard_worst_case_usd: Math.round(worstUsd * 1e6) / 1e6,
+      first_request_sha256: firstRequestSha, guard_worst_case_usd: Math.round(worstByTurn.reduce((a, x) => a + x, 0) * 1e6) / 1e6, guard_worst_case_usd_by_turn: worstByTurn,
       first_shown: preHits.map((h) => h.section), first_linked: preLinked.map((h) => ({ section: h.section, via: h.via, from: h.from })), linked_in_searches: searchedLinked.length, searched_linked: searchedLinked,
       // Overlap with the question's committed `expected` labels, not the settled or frozen key's required
       // sections: xref-round-report.ts recomputes coverage from the section ids and the key it grades with.
@@ -258,22 +283,17 @@ Rules (the same citation rules the pipeline monitor follows):
   const OUT = join(REPO_ROOT, "eval/realism/xref-round");
   mkdirSync(OUT, { recursive: true });
   const partial = join(realismDir(), `xref-cite-${tag}.partial.json`);
-  const results: Record<string, unknown>[] = flags.resume && existsSync(partial) ? JSON.parse(readFileSync(partial, "utf8")) : [];
-  if (!flags.resume && existsSync(partial)) { console.error(`${partial} exists: pass --resume to continue it, or use another --tag`); process.exit(2); }
-  const done = new Set(results.map((r) => `${r.qid}/${r.arm}/${r.draw}`));
+  if (flags.resume) { console.error("--resume is not supported: a run is one invocation"); process.exit(2); }
+  let results: Record<string, unknown>[];
+  try { results = freshRun(partial); } catch (e) { console.error((e as Error).message); process.exit(2); }
   // The shared ledger is the local D1 file of the top-level DB binding, chosen by that binding's id, never SANDBOX_DB's.
   const d1 = localD1File();
   const sandboxId = /^binding\s*=\s*"SANDBOX_DB"\s*$[^[]*?^database_id\s*=\s*"([^"]+)"/m.exec(readFileSync(join(REPO_ROOT, "wrangler.toml"), "utf8"))?.[1];
   if (!sandboxId || basename(d1) !== `${localD1Name(dbBindingId())}.sqlite` || basename(d1) === `${localD1Name(sandboxId)}.sqlite`) throw new Error(`${d1} is not the DB binding's local D1 file (or SANDBOX_DB's id was not found to rule it out)`);
   console.log(`shared ledger: DB binding ${dbBindingId()}, ${d1.replace(`${REPO_ROOT}/`, "")}`);
   // Provenance, taken before the first call: the code's commit (and whether the tree had changes) and the
-  // sha256 of every corpus file the run reads.
-  const corpusDir = join(realismDir(), corpus.corpus === "heldout" ? "heldout" : "real-rules");
-  const provenance = {
-    git_sha_at_start: gitSha(),
-    inputs: Object.fromEntries((corpus.corpus === "heldout" ? ["issuers.json", "policies.json", "questions.json"] : ["policies.json", "questions.json"])
-      .map((f) => [`${corpus.corpus}/${f}`, createHash("sha256").update(readFileSync(join(corpusDir, f))).digest("hex")])),
-  };
+  // sha256 of every corpus file the run read.
+  const provenance = { git_sha_at_start: gitSha(), inputs };
   const round = await openRound(`xref-round-cite-${tag}`, cap);
   let stoppedBefore: string | null = null;
   console.log(`round spend before: $${round.startSpend.toFixed(4)} of $${cap}; ${questions.length} questions (${corpus.corpus}${split ? `, ${split}${scope ? `/${scope}` : ""}` : ""}) x ${ARMS.join(",")} x ${DRAWS} draws`);
@@ -284,7 +304,6 @@ Rules (the same citation rules the pipeline monitor follows):
         const order = ARMS.map((_, j) => ARMS[(slot + j) % ARMS.length]);
         slot++;
         for (const arm of order) {
-          if (done.has(`${q.qid}/${arm}/${d}`)) continue;
           try {
             const r = await runArm(q, arm, d);
             results.push(r);
