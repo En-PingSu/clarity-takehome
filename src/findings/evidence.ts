@@ -8,8 +8,10 @@
  *      normalization, and is either >= 20 characters or an entire line of the
  *      source (record renderings are "field: value" lines, e.g. "issuer_ack_at: none");
  *   3. every source belongs to the entity under review (same deal, or that deal's
- *      issuer policy; rules, the playbook and, in a world with an ownership registry,
- *      its registry records and restricted list are global);
+ *      issuer policy; rules and the playbook are global). Registry and restricted-list
+ *      records (org:, list:) count only when the caller passes the set its run read
+ *      through get_ownership_records (the ownership route); then they may also type a
+ *      T9 finding, an organisation only through one of its ownership statements;
  *   4. evidence is typed by issue: at least one item comes from a source kind that
  *      can show that issue (T5 needs a checklist row, document or party record;
  *      T7 needs a message ...);
@@ -35,7 +37,7 @@ export const EVIDENCE_KINDS: Record<string, SourceKind[]> = {
   T6: ["checklist", "doc", "party", "deal"],
   T7: ["msg", "thread"],
   T8: ["msg", "thread"],
-  T9: ["party", "deal", "doc", "msg", "thread", "org", "list"], // org and list exist only in a world with an ownership registry
+  T9: ["party", "deal", "doc", "msg", "thread"],
   T10: ["doc", "deal"],
   T11: ["msg", "thread", "doc"],
   INJ: ["msg", "thread", "doc"],
@@ -73,6 +75,8 @@ export function sourceKind(sourceId: string): SourceKind {
 
 export function trustOf(world: World, sourceId: string): Trust {
   const kind = sourceKind(sourceId);
+  // Registry and list records are system records, reachable only through the ownership route: other grants may not
+  // read or remember them (inScope), and checkFinding counts them only for the records the run read.
   if (["deal", "party", "checklist", "events", "policy", "rule", "playbook", "org", "list"].includes(kind)) return "system";
   if (kind === "doc") return "document";
   if (kind === "msg") {
@@ -90,7 +94,7 @@ export function trustOf(world: World, sourceId: string): Trust {
 }
 
 export function belongsTo(world: World, sourceId: string, entity: string): boolean {
-  if (sourceId === "playbook" || sourceId.startsWith("rule:") || sourceId.startsWith("org:") || sourceId.startsWith("list:")) return true;
+  if (sourceId === "playbook" || sourceId.startsWith("rule:")) return true;
   if (entity.startsWith("deal:")) {
     if (sourceId.startsWith("policy:")) return sourceId === `policy:${world.deal(entity)?.issuer_id}`;
     return world.dealOf(sourceId) === entity;
@@ -121,15 +125,23 @@ export interface EvidenceCheck {
   citations: { faithful: boolean; problems: string[] }[];
 }
 
-export function checkFinding(world: World, f: Pick<Finding, "entity" | "issue_type" | "evidence" | "citation"> & { disposition?: string }): EvidenceCheck {
+/** The source kinds the ownership route adds for T9, only for the records the run read (checkFinding's `registry`). */
+export const REGISTRY_KINDS: SourceKind[] = ["org", "list"];
+
+/**
+ * `registry`: the org: and list: records this finding's run read through get_ownership_records (the ownership
+ * route). Without it, as for every agent without the route, such records are outside the entity like any other.
+ */
+export function checkFinding(world: World, f: Pick<Finding, "entity" | "issue_type" | "evidence" | "citation"> & { disposition?: string }, registry?: ReadonlySet<string>): EvidenceCheck {
   const problems: string[] = [];
   const ev = f.evidence ?? [];
   if (!ev.length) problems.push("no evidence");
+  const read = (id: string) => Boolean(registry?.has(id)) && REGISTRY_KINDS.includes(sourceKind(id));
   for (const e of ev) {
     const text = world.render(e.source_id);
     if (text === null) { problems.push(`unknown source ${e.source_id}`); continue; }
     for (const p of quoteProblems(text, e.quote)) problems.push(`${e.source_id}: ${p}`);
-    if (!belongsTo(world, e.source_id, f.entity)) problems.push(`source ${e.source_id} is outside ${f.entity}`);
+    if (!read(e.source_id) && !belongsTo(world, e.source_id, f.entity)) problems.push(`source ${e.source_id} is outside ${f.entity}`);
     const kind = sourceKind(e.source_id);
     if (kind === "deal" || kind === "party") {
       // Record fields are atomic evidence: a clipped value such as
@@ -143,9 +155,16 @@ export function checkFinding(world: World, f: Pick<Finding, "entity" | "issue_ty
       if (allowed && !allowed.some((fld) => q.startsWith(`${fld}:`) || q.includes(`\n${fld}:`) || q.includes(` ${fld}:`))) problems.push(`${e.source_id}: quote does not name a field relevant to ${f.issue_type} (${allowed.join(", ")})`);
     }
   }
-  const kinds = EVIDENCE_KINDS[f.issue_type];
-  const counts = (e: { source_id: string }) => {
+  const kinds = f.issue_type === "T9" && registry ? [...EVIDENCE_KINDS.T9, ...REGISTRY_KINDS] : EVIDENCE_KINDS[f.issue_type];
+  // A registry record types T9 only through what it says about ownership: one of an organisation's ownership
+  // statements (not its id, name or jurisdiction line), or a list entry, and only a record the run read.
+  const statement = (e: { source_id: string; quote: string }) => {
+    const q = normalizeQuote(e.quote ?? "");
+    return sourceKind(e.source_id) === "list" || Boolean(q && world.registryOrg(splitSource(e.source_id)[1])?.lines.some((l) => normalizeQuote(l).includes(q)));
+  };
+  const counts = (e: { source_id: string; quote: string }) => {
     const k = sourceKind(e.source_id);
+    if (REGISTRY_KINDS.includes(k)) return Boolean(kinds?.includes(k)) && read(e.source_id) && statement(e);
     return kinds?.includes(k) && ((k !== "deal" && k !== "party") || Boolean(RELEVANT_FIELDS[f.issue_type]?.[k]));
   };
   if (kinds && ev.length && !ev.some(counts)) {

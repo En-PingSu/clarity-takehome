@@ -9,24 +9,31 @@
  *     never put in the agent's prompt (the ablation, docs/evaluation/ownership-ablation.md). A buyer
  *     with no node gives the detector no view, so the cross-check does not compare it.
  *
- * Links are the registry's link rows. A row is kept only if its quote is verbatim in its source
- * record (the shared verifier's quoteProblems) and both names resolve to registry organisations.
- * These checks do not verify endpoints, direction, percentage, date or kind, and two reports of
- * one stake are summed twice by the 50 percent rule, as in round 3.
+ * Links are the registry's link rows (validated with the world: registryProblems). A row is kept only if
+ *   - its quote is verbatim in its source record (the shared verifier's quoteProblems),
+ *   - both names resolve to registry organisations, and
+ *   - its source is the owned side's own record: a whole ownership line of the owned organisation's registry
+ *     record, or the affiliation field of the party record whose name is the owned side, and that quote names
+ *     the owner. Any other source (a message, a document, another organisation's record) is dropped, so no mail
+ *     or document text can add a link.
+ * These checks bind a row to its endpoints; they do not verify direction, percentage, date or kind beyond the
+ * quote. For the 50 percent rule a stake is counted once per owner, owned side and date (its largest reading),
+ * so the same stake reported by two records is not summed twice.
  *
  * A buyer with no registry record is a node of its own (its party id). Its party record's
  * affiliation line, read by round 3's code rule (dev phrasing only), gives its one link.
  */
-import { quoteProblems } from "../findings/evidence.js";
+import { normalizeQuote, quoteProblems } from "../findings/evidence.js";
+import { A, type ObsEvent } from "../obs/events.js";
 import type { OwnershipLink, RestrictedEntry } from "../world/types.js";
-import type { World } from "../world/world.js";
+import { registryName, splitSource, type World } from "../world/world.js";
 
 /** The firm's restricted-party rule the route adds to the T9 check (synthetic, graph round 3). */
 export const RESTRICTED_RULE = { doc_id: "rule:FIRM-KYC", section: "3.1" } as const;
 export const CONTROL_HOPS = 4;
 export const NEAR_HOPS = 2;
 
-export const norm = (s: string) => s.replace(/\s+/g, " ").replace(/[.,]+$/, "").trim().toLowerCase();
+export const norm = registryName;
 const AFFIL = /^affiliation: wholly owned subsidiary of (.+)$/;
 
 /** A link with its endpoints resolved to node ids: from = owner, to = owned. */
@@ -47,7 +54,7 @@ export interface OwnershipPath {
 
 export class OwnershipGraph {
   readonly edges: Edge[];
-  readonly dropped = { quote: 0, unresolved: 0 };
+  readonly dropped = { quote: 0, unresolved: 0, provenance: 0 };
   private readonly orgByName = new Map<string, string>();
   private readonly nameById = new Map<string, string>();
   private readonly list: RestrictedEntry[];
@@ -66,9 +73,23 @@ export class OwnershipGraph {
       const from = this.orgByName.get(norm(l.owner));
       const to = this.orgByName.get(norm(l.owned));
       if (!from || !to || from === to) { this.dropped.unresolved++; continue; }
+      if (!this.boundToEndpoints(l, to)) { this.dropped.provenance++; continue; }
       out.push({ ...l, from, to });
     }
     this.edges = out;
+  }
+
+  /** Is the row's source the owned side's own record, quoting a whole ownership statement that names the owner? */
+  private boundToEndpoints(l: OwnershipLink, to: string): boolean {
+    const [kind, id] = splitSource(l.src);
+    const q = normalizeQuote(l.quote);
+    if (!q.toLowerCase().includes(normalizeQuote(norm(l.owner)))) return false;
+    if (kind === "org") return id === to && (this.world.registryOrg(id)?.lines ?? []).some((line) => normalizeQuote(line) === q);
+    if (kind === "party") {
+      const p = this.world.party(id);
+      return Boolean(p && p.affiliation && norm(p.name) === norm(l.owned) && q === normalizeQuote(`affiliation: ${p.affiliation}`));
+    }
+    return false;
   }
 
   private controls(e: Edge): boolean {
@@ -116,7 +137,15 @@ export class OwnershipGraph {
       changed = false;
       for (const x of new Set(edges.map((e) => e.to))) {
         if (S.has(x)) continue;
-        const contrib = edges.filter((e) => e.to === x && S.has(e.from) && this.equity(e) > 0);
+        // One stake per owner and date, at its largest reading: two records reporting one stake add it once.
+        const stakes = new Map<string, Edge>();
+        for (const e of edges) {
+          if (e.to !== x || !S.has(e.from) || this.equity(e) <= 0) continue;
+          const k = `${e.from}|${e.date ?? ""}`;
+          const prev = stakes.get(k);
+          if (!prev || this.equity(e) > this.equity(prev)) stakes.set(k, e);
+        }
+        const contrib = [...stakes.values()];
         if (contrib.reduce((a, e) => a + this.equity(e), 0) >= 50) { S.set(x, contrib); changed = true; }
       }
     }
@@ -231,4 +260,22 @@ export function renderOwnershipRecords(world: World, dealId: string, p: Ownershi
     ...blocks,
     ...(rule ? [`[${RESTRICTED_RULE.doc_id} section ${rule.section}] ${rule.heading}\n${rule.text}\n\nCite it as {"doc_id": "${RESTRICTED_RULE.doc_id}", "section": "${rule.section}", "quote": "<a verbatim sentence of at least 20 characters from that section>"}.`] : []),
   ].join("\n\n");
+}
+
+/**
+ * The registry and list records each entity's run read through an allowed get_ownership_records call, from its
+ * events. The shared scorer and the round's analysis pass these to checkFinding, so a finding is validated against
+ * the records its own run was shown, as the agent's verifier did.
+ */
+export function registryReads(events: readonly ObsEvent[]): Map<string, Set<string>> {
+  const out = new Map<string, Set<string>>();
+  for (const e of events) {
+    if (e.event !== "tool_call" || e.attributes[A.toolName] !== "get_ownership_records" || e.attributes[A.decision] !== "allowed" || !e.entity) continue;
+    const res = e.attributes[A.toolResources];
+    const list = Array.isArray(res) ? res : typeof res === "string" ? (JSON.parse(res) as unknown[]) : [];
+    const set = out.get(e.entity) ?? new Set<string>();
+    for (const r of list) if (typeof r === "string" && (r.startsWith("org:") || r.startsWith("list:"))) set.add(r);
+    out.set(e.entity, set);
+  }
+  return out;
 }

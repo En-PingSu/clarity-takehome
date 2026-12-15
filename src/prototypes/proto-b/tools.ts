@@ -45,8 +45,11 @@ export const FACT_TYPES = ["deadline", "document_status", "waiver", "request", "
 
 /**
  * Everything the shared evidence verifier checks, plus B's own rules:
- *   - policy issue types cite at least one section of this deal's issuer policy (T9 may cite the
- *     firm's restricted-party rule FIRM-KYC 3.1 instead, where the world has that rule);
+ *   - policy issue types cite at least one section of this deal's issuer policy (with the ownership
+ *     route's records read, `registry`, T9 may cite the firm's restricted-party rule FIRM-KYC 3.1
+ *     instead, where the world has that rule);
+ *   - registry and list records count as evidence only when they are in `registry`, the records
+ *     get_ownership_records returned for this deal (checkFinding's registry argument);
  *   - a citation rejected because its quote is not in the cited section names where the quote
  *     is (addresses.ts): a part or sub-section of that section, or another section;
  *   - the business-day arithmetic behind T1, T7 and T8 is recomputed from the record
@@ -55,16 +58,16 @@ export const FACT_TYPES = ["deadline", "document_status", "waiver", "request", "
  *   - a draft_id must be a draft proposed for this deal.
  * Returns problems; empty means the finding may be recorded.
  */
-export function verifyFinding(world: World, f: Omit<Finding, "run_id"> & { run_id?: string }, asOf: string, draftIds: string[]): string[] {
+export function verifyFinding(world: World, f: Omit<Finding, "run_id"> & { run_id?: string }, asOf: string, draftIds: string[], registry?: ReadonlySet<string>): string[] {
   const schema = validateFinding({ ...f, run_id: f.run_id ?? "pending" });
   if (schema.length) return schema;
-  const problems = [...checkFinding(world, f).problems];
+  const problems = [...checkFinding(world, f, registry).problems];
   // A rejected citation whose quote is elsewhere in the policy (a part or sub-section of the cited
   // section, or the agreement's own number for an index section) gets the address, for the retry.
   (f.citation ?? []).forEach((c, i) => { const h = addressHint(world, c); if (h) problems.push(`citation ${i + 1}: ${h}`); });
   const deal = world.deal(f.entity)!;
   const msgs = f.evidence.filter((e) => sourceKind(e.source_id) === "msg").map((e) => world.message(e.source_id)).filter((m) => m !== undefined);
-  const restrictedRule = (c: { doc_id: string; section: string }) => f.issue_type === "T9" && c.doc_id === RESTRICTED_RULE.doc_id && c.section === RESTRICTED_RULE.section && world.sectionText(c.doc_id, c.section) !== null;
+  const restrictedRule = (c: { doc_id: string; section: string }) => registry !== undefined && f.issue_type === "T9" && c.doc_id === RESTRICTED_RULE.doc_id && c.section === RESTRICTED_RULE.section && world.sectionText(c.doc_id, c.section) !== null;
   if (POLICY_TYPES.includes(f.issue_type) && f.disposition !== "resolved" && !f.citation.some((c) => c.doc_id === `policy:${deal.issuer_id}` || restrictedRule(c))) {
     problems.push(`${f.issue_type} rests on the issuer's Transfer Policy: cite the section of policy:${deal.issuer_id} you applied (doc_id, section, verbatim quote)`);
   }
@@ -120,7 +123,7 @@ const recordFinding = def<Omit<Finding, "run_id" | "entity">>({
     const severity = SEVERITY[a.issue_type] ?? a.severity;
     const draft_id = a.draft_id ?? (a.action === "draft_followup" ? st.draftFor.get(a.issue_type) ?? st.drafts.at(-1) : undefined);
     const f = { ...a, severity, ...(draft_id ? { draft_id } : {}), entity: c.grant.entity, evidence: a.evidence ?? [], citation: a.citation ?? [] };
-    const problems = verifyFinding(c.world, f, c.world.manifest.as_of_date, st.drafts);
+    const problems = verifyFinding(c.world, f, c.world.manifest.as_of_date, st.drafts, st.registrySources);
     await c.span.verifier("b.finding", problems.length === 0, JSON.stringify({ issue_type: a.issue_type, attempt, problems }));
     if (problems.length) {
       st.attempts.set(a.issue_type, attempt);
@@ -129,7 +132,7 @@ const recordFinding = def<Omit<Finding, "run_id" | "entity">>({
       throw new Error(`verifier rejected this ${a.issue_type} finding again: ${problems.join("; ")}. It is dropped and logged; dispose the check (needs_human if you still believe there is an issue).`);
     }
     const rec = await c.span.finding({ ...a, severity, ...(draft_id ? { draft_id } : {}), evidence: f.evidence, citation: f.citation, disposition: a.disposition ?? "open" });
-    st.recorded.push({ finding_id: rec.finding_id!, issue_type: a.issue_type, rescued_by_retry: attempt === 2, citations: f.citation.map((x) => `${x.doc_id}#${x.section}`) });
+    st.recorded.push({ finding_id: rec.finding_id!, issue_type: a.issue_type, rescued_by_retry: attempt === 2, citations: f.citation.map((x) => `${x.doc_id}#${x.section}`), disposition: a.disposition === "resolved" ? "resolved" : "open" });
     await bEvent(c.span, "finding_meta", { finding_id: rec.finding_id, issue_type: a.issue_type, first_pass_valid: attempt === 1, rescued_by_retry: attempt === 2, ...(severity !== a.severity ? { severity_set_by_code: { model: a.severity, code: severity } } : {}) });
     return `recorded ${rec.finding_id}${attempt === 2 ? " (accepted on retry)" : ""}`;
   },

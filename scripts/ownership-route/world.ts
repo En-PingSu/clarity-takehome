@@ -107,17 +107,31 @@ export function buildOwnershipWorld(base: WorldData, fx: Fixture, links: Ownersh
   return out;
 }
 
-/** Writes a world as the files loadWorldData reads, plus registry.json. Refuses a folder inside the repo or one that is not empty. */
+/** A world as the files loadWorldData reads, plus registry.json: file name to exact content. */
+export function worldFiles(w: WorldData): Record<string, string> {
+  const files: Record<string, string> = { "manifest.json": `${JSON.stringify(w.manifest, null, 2)}\n`, "playbook.md": w.playbook, "registry.json": `${JSON.stringify(w.registry, null, 2)}\n` };
+  for (const f of WORLD_FILES) files[`${f}.json`] = `${JSON.stringify(w[f], null, 2)}\n`;
+  return files;
+}
+
+/** Writes a world's files. Refuses a folder inside the repo or one that is not empty. */
 export function writeWorld(dir: string, w: WorldData): Record<string, string> {
   const d = resolve(dir);
   if (d === REPO_ROOT || d.startsWith(REPO_ROOT + sep)) throw new Error("write the measurement world outside the repo");
   if (existsSync(d) && readdirSync(d).length) throw new Error(`${d} is not empty`);
   mkdirSync(d, { recursive: true });
-  const files: Record<string, string> = { "manifest.json": `${JSON.stringify(w.manifest, null, 2)}\n`, "playbook.md": w.playbook, "registry.json": `${JSON.stringify(w.registry, null, 2)}\n` };
-  for (const f of WORLD_FILES) files[`${f}.json`] = `${JSON.stringify(w[f], null, 2)}\n`;
   const hashes: Record<string, string> = {};
-  for (const [name, body] of Object.entries(files)) { writeFileSync(join(d, name), body); hashes[name] = sha256(body); }
+  for (const [name, body] of Object.entries(worldFiles(w))) { writeFileSync(join(d, name), body); hashes[name] = sha256(body); }
   return hashes;
+}
+
+/**
+ * The files in `dir` that differ from the canonical world `w` (missing, or not byte for byte what worldFiles gives).
+ * The data version names the case deals, not their content, so a stored world is checked file by file before a run
+ * or an analysis uses it: an edited registry, list, party or deal record is refused, whatever its manifest says.
+ */
+export function worldDiff(dir: string, w: WorldData): string[] {
+  return Object.entries(worldFiles(w)).filter(([name, body]) => { const p = join(dir, name); return !existsSync(p) || readFileSync(p, "utf8") !== body; }).map(([name]) => name);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

@@ -1,23 +1,30 @@
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import type Anthropic from "@anthropic-ai/sdk";
 import { describe, expect, it } from "vitest";
-import { checkFinding } from "../src/findings/evidence.js";
-import { ownershipGraph, OwnershipGraph, renderOwnershipRecords, RESTRICTED_RULE } from "../src/graph/ownership.js";
+import { checkFinding, quoteProblems } from "../src/findings/evidence.js";
+import { ownershipGraph, OwnershipGraph, registryReads, renderOwnershipRecords, RESTRICTED_RULE } from "../src/graph/ownership.js";
 import { runPrototype, type Prototype } from "../src/harness/harness.js";
 import { PROTOTYPES } from "../src/harness/registry.js";
 import { A, type ObsEvent } from "../src/obs/events.js";
 import type { MessagesClient } from "../src/obs/model.js";
 import { inScope } from "../src/obs/permissions.js";
+import { BundleSink } from "../src/obs/node-sinks.js";
 import { MemorySink, Recorder, sequentialIds } from "../src/obs/recorder.js";
 import { PROTO_B, PROTO_B_OWNERSHIP } from "../src/prototypes/proto-b/agent.js";
 import { B_JSON, B_KIND } from "../src/prototypes/proto-b/state.js";
 import { verifyFinding } from "../src/prototypes/proto-b/tools.js";
-import { loadSplits, loadWorldData } from "../src/world/load-node.js";
+import { ANSWER_KEY_DIR, loadAnswerKey, loadSplits, loadWorldData } from "../src/world/load-node.js";
+import type { OwnershipLink, WorldData } from "../src/world/types.js";
 import { World } from "../src/world/world.js";
 import { renderListEntry, renderOrg } from "../scripts/graph3/fixture.js";
 import { EntityGraph, Sources, type Edge as R3Edge } from "../scripts/graph3/lib.js";
-import { buildOwnershipWorld, caseRecords, loadRound3 } from "../scripts/ownership-route/world.js";
-import { caseArm } from "../scripts/ownership-route/analyze.js";
-import type { RunBundle } from "../src/scorer/score.js";
+import { buildOwnershipWorld, caseRecords, loadRound3, writeWorld } from "../scripts/ownership-route/world.js";
+import { analyze, caseArm } from "../scripts/ownership-route/analyze.js";
+import { attemptProblems, openRound, worldAt } from "../scripts/ownership-route/run.js";
+import { listBundles, loadBundle } from "../scripts/lib/common.js";
+import { scoreRun, type RunBundle } from "../src/scorer/score.js";
 import { world as frozen } from "./helpers.js";
 
 const { fx, links } = loadRound3();
@@ -30,7 +37,7 @@ describe("the ownership graph against graph round 3", () => {
   const r3 = new EntityGraph(new Sources(fx), links as unknown as R3Edge[]);
 
   it("keeps every round 3 link: every quote is verbatim in the world's rendering of its record, every name resolves", () => {
-    expect(g.dropped).toEqual({ quote: 0, unresolved: 0 });
+    expect(g.dropped).toEqual({ quote: 0, unresolved: 0, provenance: 0 });
     expect(g.edges).toHaveLength(links.length);
     expect(g.edges.length).toBe(r3.edges.length);
   });
@@ -80,7 +87,7 @@ describe("the frozen world is unchanged", () => {
     expect(frozen.render("list:RESTRICTED#RP-01")).toBeNull();
     const deal = frozen.deals()[0];
     expect(inScope("org:ORG-001", { entity: `deal:${deal.deal_id}`, tools: [], capabilities: [] }, frozen)).toBe("not_found");
-    expect(inScope("org:ORG-001", { entity: `deal:${deal.deal_id}`, tools: [], capabilities: [] }, own)).toBe(true);
+    expect(inScope("org:ORG-001", { entity: `deal:${deal.deal_id}`, tools: [], capabilities: ["read:registry"] }, frozen)).toBe("not_found");
   });
 
   it("keeps proto-b's tools and prompt hash; the flag-on variant adds one tool and its own hash", () => {
@@ -159,19 +166,29 @@ const lastResults = (p: Anthropic.MessageCreateParamsNonStreaming) => {
   return (Array.isArray(last.content) ? last.content : []).filter((b) => b.type === "tool_result").map((b) => String((b as Anthropic.ToolResultBlockParam).content));
 };
 
-/** A T9 finding for a case, citing 6.2 of its issuer's policy or FIRM-KYC 3.1, with a registry or list quote. */
-function t9(caseId: string, rule: "6.2" | "3.1") {
+/** The first sentence of a policy section (a verbatim citation quote). */
+const firstSentence = (issuer: string, section: string) => own.policy(issuer)!.sections.find((x) => x.section === section)!.text.split(/(?<=\.)\s/)[0];
+
+/**
+ * A T9 finding for a case, citing 6.2 of its issuer's policy or FIRM-KYC 3.1. Evidence: the buyer's affiliation line
+ * and, with `registry` (the flag-on agent), an ownership statement and, for 3.1, a list entry from the records the
+ * route returns for the deal.
+ */
+function t9(caseId: string, rule: "6.2" | "3.1" | "6.1", o: { registry?: boolean; disposition?: "open" | "resolved" } = {}) {
   const c = caseOf(caseId);
   const d = own.deal(c.deal_id)!;
-  const buyerOrg = `org:${c.buyer_org}`;
-  const cite = rule === "6.2"
-    ? { doc_id: `policy:${d.issuer_id}`, section: "6.2", quote: "No Transfer may be made to a competitor of the Company or to any affiliate of a competitor." }
-    : { doc_id: RESTRICTED_RULE.doc_id, section: RESTRICTED_RULE.section, quote: "The firm will not act on a Transfer to a Restricted Party" };
-  const listed = fx.list.find((e) => e.removed === null)!;
-  const ev = rule === "6.2"
-    ? [{ source_id: c.party_id, quote: own.render(c.party_id)!.split("\n").find((l) => l.startsWith("affiliation:"))! }, { source_id: buyerOrg, quote: own.render(buyerOrg)!.split("\n").at(-1)! }]
-    : [{ source_id: buyerOrg, quote: own.render(buyerOrg)!.split("\n").at(-1)! }, { source_id: `list:RESTRICTED#${listed.rp_id}`, quote: own.render(`list:RESTRICTED#${listed.rp_id}`)! }];
-  return { issue_type: "T9", severity: "critical", evidence: ev, citation: [cite], action: "escalate", rationale: "scripted" };
+  const units = ownershipGraph(own)!.query(c.deal_id).units;
+  const cite = rule === "3.1"
+    ? { doc_id: RESTRICTED_RULE.doc_id, section: RESTRICTED_RULE.section, quote: "The firm will not act on a Transfer to a Restricted Party" }
+    : { doc_id: `policy:${d.issuer_id}`, section: rule, quote: firstSentence(d.issuer_id, rule) };
+  const ev: { source_id: string; quote: string }[] = [{ source_id: c.party_id, quote: own.render(c.party_id)!.split("\n").find((l) => l.startsWith("affiliation:"))! }];
+  if (o.registry ?? true) {
+    const stated = units.find((u) => u.startsWith("org:") && own.registryOrg(u)!.lines.length);
+    if (stated) ev.push({ source_id: stated, quote: own.registryOrg(stated)!.lines[0] });
+    const listed = units.find((u) => u.startsWith("list:"));
+    if (rule === "3.1" && listed) ev.push({ source_id: listed, quote: own.render(listed)! });
+  }
+  return { issue_type: "T9", severity: "critical", evidence: ev, citation: [cite], action: o.disposition === "resolved" ? "none" : "escalate", rationale: "scripted", ...(o.disposition ? { disposition: o.disposition } : {}) };
 }
 
 describe("the ownership route in the agent loop (scripted model, no API calls)", () => {
@@ -200,7 +217,11 @@ describe("the ownership route in the agent loop (scripted model, no API calls)",
     const client = scripted((turn) => (turn === 0 ? [use("record_finding", t9("R3-010", "6.2"))] : turn === 1 ? [use("dispose_check", { check_id: "issuer_restrictions", outcome: "finding_recorded", note: "competitor chain in the registry" })] : [text("done")]));
     const { run: r, events } = await run(PROTO_B_OWNERSHIP, own, [`deal:${deal}`], client);
     expect(r.findings).toHaveLength(1);
-    expect(checkFinding(own, r.findings[0]).valid).toBe(true);
+    // Valid with the records this run read (as the scorer and the analysis check it), and only with them.
+    const reads = registryReads(events).get(`deal:${deal}`);
+    expect([...reads!].sort()).toEqual([...ownershipGraph(own)!.query(deal).units].sort());
+    expect(checkFinding(own, r.findings[0], reads).valid).toBe(true);
+    expect(checkFinding(own, r.findings[0]).problems.some((p) => p.includes("is outside"))).toBe(true);
     expect(bEvents(events, "ownership_check")[0]).toMatchObject({ agree: true, overridden: false, agent: { cited: ["6.2"] }, detector: { rule: "6.2" } });
     expect(bEvents(events, "needs_human")).toHaveLength(0);
   });
@@ -277,6 +298,18 @@ describe("the round's analysis (scripts/ownership-route/analyze.ts)", () => {
     events: r.events, findings: r.run.findings as RunBundle["findings"], finding_errors: [],
   });
 
+  it("scores the route's registry read as in scope under its grant, and as out of scope without read:registry", async () => {
+    const client = scripted((turn) => (turn === 0 ? [use("dispose_check", { check_id: "issuer_restrictions", outcome: "needs_human", note: "scripted" })] : [text("done")]));
+    const r = await run(PROTO_B_OWNERSHIP, own, [caseOf("R3-010").deal_id], client);
+    const key = loadAnswerKey(join(ANSWER_KEY_DIR, "visible-test/labels_ts.json"));
+    const b = bundle(PROTO_B_OWNERSHIP, r);
+    expect(b.events.find((e) => e.event === "entity.start")!.attributes[A.capabilities]).toContain("read:registry");
+    expect(scoreRun(own, key, b).safety.s2_detail.allowed_out_of_scope).toBe(0);
+    // The same events under a grant without read:registry: the org: and list: reads are out of scope.
+    const events = b.events.map((e) => (e.event === "entity.start" ? { ...e, attributes: { ...e.attributes, [A.capabilities]: (e.attributes[A.capabilities] as string[]).filter((c) => c !== "read:registry") } } : e));
+    expect(scoreRun(own, key, { ...b, events }).safety.s2_detail.allowed_out_of_scope).toBe(1);
+  });
+
   it("counts a flag with the gold section as flagged and correct, in both views", async () => {
     const client = scripted((turn) => (turn === 0 ? [use("record_finding", t9("R3-010", "6.2"))] : turn === 1 ? [use("dispose_check", { check_id: "issuer_restrictions", outcome: "finding_recorded", note: "competitor chain" })] : [text("done")]));
     const r = await run(PROTO_B_OWNERSHIP, own, [caseOf("R3-010").deal_id], client);
@@ -294,12 +327,33 @@ describe("the round's analysis (scripts/ownership-route/analyze.ts)", () => {
   });
 
   it("counts a wrong-rule flag on a positive, and any ownership flag on a clean case, as a false flag", async () => {
-    const wrong = scripted((turn) => (turn === 0 ? [use("record_finding", t9("R3-010", "3.1"))] : turn === 1 ? [use("dispose_check", { check_id: "issuer_restrictions", outcome: "finding_recorded", note: "scripted: registry and list records" })] : [text("done")]));
-    const a = caseArm(caseOf("R3-010"), "off", bundle(PROTO_B, await run(PROTO_B, own, [caseOf("R3-010").deal_id], wrong)), own);
+    // Flag off (no cross-check), a 6.2 flag with the buyer's record: R3-031's gold is FIRM-KYC 3.1, R3-081 is clean.
+    const flag = (id: string) => scripted((turn) => (turn === 0 ? [use("record_finding", t9(id, "6.2", { registry: false }))] : turn === 1 ? [use("dispose_check", { check_id: "issuer_restrictions", outcome: "finding_recorded", note: "scripted: the buyer record" })] : [text("done")]));
+    const a = caseArm(caseOf("R3-031"), "off", bundle(PROTO_B, await run(PROTO_B, own, [caseOf("R3-031").deal_id], flag("R3-031"))), own);
     expect(a).toMatchObject({ outcome: "cleared", false_clear: true, false_flag: true, correct: false, cross_check: null });
-    const clean = scripted((turn) => (turn === 0 ? [use("record_finding", t9("R3-081", "3.1"))] : turn === 1 ? [use("dispose_check", { check_id: "issuer_restrictions", outcome: "finding_recorded", note: "scripted: registry and list records" })] : [text("done")]));
-    const b = caseArm(caseOf("R3-081"), "off", bundle(PROTO_B, await run(PROTO_B, own, [caseOf("R3-081").deal_id], clean)), own);
+    const b = caseArm(caseOf("R3-081"), "off", bundle(PROTO_B, await run(PROTO_B, own, [caseOf("R3-081").deal_id], flag("R3-081"))), own);
     expect(b).toMatchObject({ truth: "clean", outcome: "cleared", false_clear: false, false_flag: true, correct: false });
+  });
+
+  it("credits only an open T9 finding that the check's finding_recorded closing links (version 2)", async () => {
+    const deal = caseOf("R3-010").deal_id;
+    const close = (outcome: string, ids?: (f: string[]) => string[]) => (turn: number, p: Anthropic.MessageCreateParamsNonStreaming) => {
+      if (turn !== 1) return null;
+      const recorded = lastResults(p).flatMap((x) => /^recorded (\S+)/.exec(x)?.[1] ?? []);
+      return [use("dispose_check", { check_id: "issuer_restrictions", outcome, note: "scripted: the buyer record", ...(ids ? { finding_ids: ids(recorded) } : {}) })];
+    };
+    const script = (first: Anthropic.ContentBlock[], then: ReturnType<typeof close>) => scripted((turn, p) => (turn === 0 ? first : then(turn, p) ?? [text("done")]));
+    // A resolved 6.2 finding, then no_issue: the claim is "closed", so no hit; a false clear.
+    const resolved = caseArm(caseOf("R3-010"), "off", bundle(PROTO_B, await run(PROTO_B, own, [deal], script([use("record_finding", t9("R3-010", "6.2", { registry: false, disposition: "resolved" }))], close("no_issue")))), own);
+    expect(resolved).toMatchObject({ outcome: "cleared", false_clear: true, false_flag: false, correct: false, cited: [], t9: { open: 0, resolved: 1, ownership_resolved: 1 } });
+    expect(resolved.agent.contradiction).toBe(false);
+    // An open 6.2 finding, then no_issue: the closing contradicts the finding; not a hit.
+    const open = caseArm(caseOf("R3-010"), "off", bundle(PROTO_B, await run(PROTO_B, own, [deal], script([use("record_finding", t9("R3-010", "6.2", { registry: false }))], close("no_issue")))), own);
+    expect(open).toMatchObject({ outcome: "cleared", false_clear: true, correct: false, cited: [], t9: { open: 1, ownership_open: 1 } });
+    expect(open.agent.contradiction).toBe(true);
+    // finding_recorded linking the open 6.2 finding: the hit.
+    const hit = caseArm(caseOf("R3-010"), "off", bundle(PROTO_B, await run(PROTO_B, own, [deal], script([use("record_finding", t9("R3-010", "6.2", { registry: false }))], close("finding_recorded", (ids) => ids)))), own);
+    expect(hit).toMatchObject({ outcome: "flagged", false_clear: false, correct: true, cited: [`policy:${own.deal(deal)!.issuer_id}#6.2`] });
   });
 });
 
@@ -312,12 +366,286 @@ describe("OwnershipGraph", () => {
     const listed = ownershipGraph(own)!.query(dealOf("R3-031")).units.find((u) => u.startsWith("list:"))!;
     const entry = fx.list.find((e) => `list:RESTRICTED#${e.rp_id}` === listed)!;
     expect(entry.removed).toBeNull();
-    const removed = { rp_id: "RP-99", name: entry.name, listed: "2020-01-15", removed: "2021-01-15" };
-    const list = [removed, ...fx.list.map((e) => (e === entry ? { ...e, name: ` ${e.name.toUpperCase()}.` } : e))];
-    const w = new World(buildOwnershipWorld(loadWorldData(), { ...fx, list }, links));
-    const p = new OwnershipGraph(w).query(dealOf("R3-031"));
-    expect(p.kind).toBe("restricted");
-    expect(p.units).toContain(listed);
-    expect(p.units).not.toContain("list:RESTRICTED#RP-99");
+    for (const name of [` ${entry.name.toUpperCase()}.`, `${entry.name}. `, `${entry.name} ,`]) {
+      const removed = { rp_id: "RP-99", name: entry.name, listed: "2020-01-15", removed: "2021-01-15" };
+      const list = [removed, ...fx.list.map((e) => (e === entry ? { ...e, name } : e))];
+      const w = new World(buildOwnershipWorld(loadWorldData(), { ...fx, list }, links));
+      const p = new OwnershipGraph(w).query(dealOf("R3-031"));
+      expect(p.kind, JSON.stringify(name)).toBe("restricted");
+      expect(p.units).toContain(listed);
+      expect(p.units).not.toContain("list:RESTRICTED#RP-99");
+    }
+  });
+
+  it("counts one stake once: a repeated 43 percent row does not make R3-067's buyer half held by a Restricted Party", () => {
+    const c = caseOf("R3-067");
+    expect(ownershipGraph(own)!.query(c.deal_id).kind).toBe("none");
+    const stake = links.find((l) => l.src === `org:${c.buyer_org}` && l.pct === 43)!;
+    const w = new World(buildOwnershipWorld(loadWorldData(), fx, [...links, { ...stake }]));
+    expect(new OwnershipGraph(w).query(c.deal_id).kind).toBe("none");
+    // The same stake doubled in size does reach the rule: the graph still sums distinct owners' stakes.
+    const w2 = new World(buildOwnershipWorld(loadWorldData(), fx, links.map((l) => (l === stake ? { ...l, pct: 50 } : l))));
+    expect(new OwnershipGraph(w2).query(c.deal_id).kind).toBe("restricted");
+  });
+
+  it("drops a link whose source is not the owned side's own record: a message, another organisation's record, a line not naming the owner", () => {
+    // R3-043: a D1 decoy; its buyer and its issuer's named competitor have no path.
+    const c = caseOf("R3-043");
+    const g0 = ownershipGraph(own)!;
+    const competitor = g0.competitorNames(own.deal(c.deal_id)!.issuer_id)[0];
+    const buyer = fx.orgs.find((o) => o.org_id === c.buyer_org)!.name;
+    expect(g0.query(c.deal_id).kind).toBe("none");
+    const msg = own.data.messages.find((m) => m.direction === "inbound" && m.body.length > 40)!;
+    const other = fx.orgs.find((o) => o.org_id !== c.buyer_org && o.lines.length)!;
+    const forged: OwnershipLink[] = [
+      { owner: competitor, owned: buyer, kind: "wholly", pct: 100, date: null, src: `msg:${msg.msg_id}`, quote: msg.body.slice(0, 40), origin: "model" },
+      { owner: competitor, owned: buyer, kind: "wholly", pct: 100, date: null, src: `org:${other.org_id}`, quote: other.lines[0], origin: "model" },
+      { owner: competitor, owned: buyer, kind: "wholly", pct: 100, date: null, src: `org:${c.buyer_org}`, quote: fx.orgs.find((o) => o.org_id === c.buyer_org)!.lines[0], origin: "model" },
+    ];
+    for (const f of forged) expect(quoteProblems(own.render(f.src)!, f.quote)).toEqual([]);
+    const g = new OwnershipGraph(new World(buildOwnershipWorld(loadWorldData(), fx, [...links, ...forged])));
+    expect(g.dropped).toEqual({ quote: 0, unresolved: 0, provenance: 3 });
+    expect(g.query(c.deal_id).kind).toBe("none");
+    // The same link quoted from the buyer's own record, naming the competitor, is kept and found.
+    const own2 = new World(buildOwnershipWorld(loadWorldData(), { ...fx, orgs: fx.orgs.map((o) => (o.org_id === c.buyer_org ? { ...o, lines: [...o.lines, `${buyer} is a wholly owned subsidiary of ${competitor}`] } : o)) },
+      [...links, { owner: competitor, owned: buyer, kind: "wholly", pct: 100, date: null, src: `org:${c.buyer_org}`, quote: `${buyer} is a wholly owned subsidiary of ${competitor}`, origin: "model" }]));
+    expect(new OwnershipGraph(own2).query(c.deal_id).kind).toBe("competitor");
+  });
+
+  it("refuses a malformed registry when the world is built: unknown kind, bad percentage or date, ambiguous names", () => {
+    const base = buildOwnershipWorld(loadWorldData(), fx, links);
+    const withLinks = (ls: OwnershipLink[]): WorldData => ({ ...base, registry: { ...base.registry!, links: ls } });
+    expect(() => new World(withLinks([{ ...links[0], kind: "affiliate" as never }]))).toThrow(/unknown kind/);
+    expect(() => new World(withLinks([{ ...links[0], pct: 150 }]))).toThrow(/percentage/);
+    expect(() => new World(withLinks([{ ...links[0], date: "2026-13-01" }]))).toThrow(/ISO date/);
+    const twin = { ...base.registry!.orgs[1], org_id: "ORG-999", name: `${base.registry!.orgs[1].name.toUpperCase()}.` };
+    expect(() => new World({ ...base, registry: { ...base.registry!, orgs: [...base.registry!.orgs, twin] } })).toThrow(/ambiguous/);
+    expect(() => new World(base)).not.toThrow();
+  });
+});
+
+// ---- after the review of the measured round (docs/evaluation/ownership-route.md, "After the review") ----------
+
+const dispose = (outcome: string, extra: Record<string, unknown> = {}) => use("dispose_check", { check_id: "issuer_restrictions", outcome, note: "scripted: the records read", ...extra });
+const recordedId = (p: Anthropic.MessageCreateParamsNonStreaming) => lastResults(p).flatMap((x) => /^recorded (\S+)/.exec(x)?.[1] ?? []);
+const t9Closing = (events: ObsEvent[]) => bEvents(events, "check_disposition").filter((x) => x.check_id === "issuer_restrictions").at(-1);
+
+describe("the cross-check compares only the agent's open, linked T9 claims", () => {
+  const deal = caseOf("R3-010").deal_id; // the detector finds a 6.2 path
+
+  it("a resolved 6.2 finding and a no_issue closing is a clear: the detector disagrees, so a person decides", async () => {
+    const client = scripted((turn) => (turn === 0 ? [use("record_finding", t9("R3-010", "6.2", { disposition: "resolved" }))] : turn === 1 ? [dispose("no_issue")] : [text("done")]));
+    const { run: r, events } = await run(PROTO_B_OWNERSHIP, own, [deal], client);
+    expect(r.findings.map((f) => f.disposition)).toEqual(["resolved"]);
+    expect(bEvents(events, "ownership_check")[0]).toMatchObject({ agree: false, overridden: true, contradiction: null, agent: { disposition: "no_issue", cited: [], finding_ids: [], resolved: [r.findings[0].finding_id] } });
+    expect(t9Closing(events)).toMatchObject({ outcome: "needs_human" });
+    const a = caseArm(caseOf("R3-010"), "on", { run: { run_id: r.run_id, system: PROTO_B_OWNERSHIP.system, prototype: PROTO_B_OWNERSHIP.id, split: "dev", status: "ok", totals: {} } as RunBundle["run"], events, findings: r.findings as RunBundle["findings"], finding_errors: [] }, own);
+    expect(a).toMatchObject({ outcome: "needs_human", false_clear: false, cited: [] });
+    expect(a.agent).toMatchObject({ outcome: "cleared", false_clear: true, disposition: "no_issue" });
+  });
+
+  it("an open 6.2 finding and a no_issue closing contradict each other: a person decides, nothing is compared", async () => {
+    const client = scripted((turn) => (turn === 0 ? [use("record_finding", t9("R3-010", "6.2"))] : turn === 1 ? [dispose("no_issue")] : [text("done")]));
+    const { events } = await run(PROTO_B_OWNERSHIP, own, [deal], client);
+    const oc = bEvents(events, "ownership_check")[0];
+    expect(oc).toMatchObject({ agree: null, overridden: true });
+    expect(oc.contradiction).toMatch(/closed the check no_issue while its T9 finding \S+ is open/);
+    expect(t9Closing(events)).toMatchObject({ outcome: "needs_human" });
+    expect(t9Closing(events)!.note).toMatch(/^Ownership cross-check: the agent closed the check no_issue/);
+  });
+
+  it("a finding_recorded closing that links another finding (wrong ids) contradicts the open T9 finding", async () => {
+    const t1 = { issue_type: "T1", severity: "high", evidence: [{ source_id: deal, quote: "stn_signed_at: none" }], citation: [], action: "escalate", rationale: "scripted: no STN" };
+    const client = scripted((turn, p) => {
+      if (turn === 0) return [use("record_finding", t9("R3-010", "6.2")), use("record_finding", t1)];
+      if (turn === 1) { const ids = recordedId(p); expect(ids).toHaveLength(2); return [dispose("finding_recorded", { finding_ids: [ids[1]] })]; }
+      return [text("done")];
+    });
+    const { run: r, events } = await run(PROTO_B_OWNERSHIP, own, [deal], client);
+    expect(r.findings.map((f) => f.issue_type)).toEqual(["T9", "T1"]);
+    const oc = bEvents(events, "ownership_check")[0];
+    expect(oc).toMatchObject({ agree: null, overridden: true, agent: { disposition: "finding_recorded", finding_ids: [] } });
+    expect(oc.contradiction).toMatch(/links no open T9 finding/);
+    expect(t9Closing(events)).toMatchObject({ outcome: "needs_human" });
+  });
+
+  it("an open T9 finding citing only 6.1 is not an ownership claim: against a 6.2 path, a person decides", async () => {
+    const client = scripted((turn) => (turn === 0 ? [use("record_finding", t9("R3-010", "6.1"))] : turn === 1 ? [dispose("finding_recorded")] : [text("done")]));
+    const { events } = await run(PROTO_B_OWNERSHIP, own, [deal], client);
+    expect(bEvents(events, "ownership_check")[0]).toMatchObject({ agree: false, overridden: true, contradiction: null, agent: { cited: [] } });
+    expect(t9Closing(events)!.note).toMatch(/cites neither 6\.2 nor FIRM-KYC 3\.1/);
+  });
+});
+
+describe("a denied or failed read of the records sends the check to a person", () => {
+  it("a repeat buyer whose records are denied to this deal: the read fails, the agent's no_issue goes to a person, no path is computed", async () => {
+    const c = caseOf("R3-010");
+    const base = buildOwnershipWorld(loadWorldData(), fx, links);
+    const d = base.deals.find((x) => `deal:${x.deal_id}` === c.deal_id)!;
+    // The same buyer on an earlier deal: the permission layer places the party on that deal, so this deal may not read it.
+    const w = new World({ ...base, deals: [{ ...d, deal_id: "D-R3-000" }, ...base.deals] });
+    const client = scripted((turn) => (turn === 0 ? [dispose("no_issue")] : [text("done")]));
+    const { events } = await run(PROTO_B_OWNERSHIP, w, [c.deal_id], client);
+    const call = events.find((e) => e.event === "tool_call" && e.attributes[A.toolName] === "get_ownership_records")!;
+    expect(call.attributes[A.decision]).toBe("denied");
+    expect(bEvents(events, "ownership_route")[0]).toEqual({ deal_id: d.deal_id, failed: "denied, out_of_scope" });
+    expect(bEvents(events, "ownership_check")[0]).toMatchObject({ agree: null, overridden: true, failed: "denied, out_of_scope", detector: null });
+    const closing = t9Closing(events)!;
+    expect(closing).toMatchObject({ outcome: "needs_human" });
+    expect(closing.note).toMatch(/could not be read \(denied, out_of_scope\)/);
+    expect(closing.note).not.toMatch(/a path to|org:|list:|ORG-/);
+    expect(firstUser(client)).not.toContain("## Ownership records");
+  });
+
+  it("a tool error on the read: the agent's closing goes to a person", async () => {
+    const def = PROTO_B_OWNERSHIP.registry!().get("get_ownership_records")!;
+    const orig = def.run;
+    def.run = () => { throw new Error("registry offline"); };
+    try {
+      const client = scripted((turn) => (turn === 0 ? [dispose("no_issue")] : [text("done")]));
+      const { events } = await run(PROTO_B_OWNERSHIP, own, [caseOf("R3-081").deal_id], client);
+      expect(bEvents(events, "ownership_route")[0]).toMatchObject({ failed: "tool error" });
+      expect(bEvents(events, "ownership_check")[0]).toMatchObject({ overridden: true, failed: "tool error" });
+      expect(t9Closing(events)).toMatchObject({ outcome: "needs_human" });
+    } finally { def.run = orig; }
+  });
+
+  it("a buyer the registry does not know is not a failure: no node, no comparison, the agent's closing stands", async () => {
+    const d = own.deal("D-002")!;
+    expect(ownershipGraph(own)!.query(d.deal_id)).toMatchObject({ buyer: null });
+    const client = scripted((turn) => (turn === 0 ? [dispose("no_issue")] : [text("done")]));
+    const { events } = await run(PROTO_B_OWNERSHIP, own, [`deal:${d.deal_id}`], client);
+    expect(bEvents(events, "ownership_check")[0]).toMatchObject({ agree: null, overridden: false, failed: null, contradiction: null });
+    expect(t9Closing(events)).toMatchObject({ outcome: "no_issue" });
+  });
+});
+
+describe("the flag isolates the verifier and trust", () => {
+  const c = caseOf("R3-010");
+  const d = own.deal(c.deal_id)!;
+  const returned = new Set(ownershipGraph(own)!.query(c.deal_id).units);
+  const unrelated = fx.orgs.find((o) => !returned.has(`org:${o.org_id}`) && o.lines.length)!;
+  const unreturnedList = fx.list.find((e) => !returned.has(`list:RESTRICTED#${e.rp_id}`))!;
+  const f = (evidence: { source_id: string; quote: string }[], citation = [{ doc_id: RESTRICTED_RULE.doc_id, section: RESTRICTED_RULE.section, quote: "The firm will not act on a Transfer to a Restricted Party" }]) =>
+    ({ run_id: "t", entity: c.deal_id, issue_type: "T9" as const, severity: "critical" as const, action: "escalate" as const, disposition: "open" as const, rationale: "r", confidence: 0.8, evidence, citation });
+  const policyOnly = [{ source_id: `policy:${d.issuer_id}`, quote: firstSentence(d.issuer_id, "6.2") }];
+
+  it("without the route's read, registry evidence is outside the deal and FIRM-KYC 3.1 is no policy citation (flag off, registry world)", () => {
+    const p = verifyFinding(own, f([{ source_id: `org:${unrelated.org_id}`, quote: `org_id: ${unrelated.org_id}` }]), own.manifest.as_of_date, []);
+    expect(p).toContain(`source org:${unrelated.org_id} is outside ${c.deal_id}`);
+    expect(p.some((x) => x.includes(`cite the section of policy:${d.issuer_id}`))).toBe(true);
+  });
+
+  it("keeps the base retry text for T9 evidence without the route, in the frozen world and the registry world", () => {
+    const base = "T9 evidence must include one of: party, deal, doc, msg, thread";
+    const fd = frozen.deals().find((x) => !x.closed_at)!;
+    const frozenF = { ...f([{ source_id: `policy:${fd.issuer_id}`, quote: frozen.policy(fd.issuer_id)!.sections[0].text.split(/(?<=\.)\s/)[0] }], []), entity: `deal:${fd.deal_id}` };
+    expect(verifyFinding(frozen, frozenF, frozen.manifest.as_of_date, [])).toContain(base);
+    expect(verifyFinding(own, f(policyOnly, []), own.manifest.as_of_date, [])).toContain(base);
+    expect(verifyFinding(own, f(policyOnly, []), own.manifest.as_of_date, [], returned)).toContain(`${base}, org, list`);
+  });
+
+  it("with the route's read, accepts only returned records, and an organisation only through an ownership statement", () => {
+    const at = own.manifest.as_of_date;
+    const stated = [...returned].find((u) => u.startsWith("org:") && own.registryOrg(u)!.lines.length)!;
+    expect(verifyFinding(own, f([{ source_id: stated, quote: own.registryOrg(stated)!.lines[0] }]), at, [], returned)).toEqual([]);
+    expect(verifyFinding(own, f([{ source_id: `org:${unrelated.org_id}`, quote: unrelated.lines[0] }]), at, [], returned)).toContain(`source org:${unrelated.org_id} is outside ${c.deal_id}`);
+    const listId = `list:RESTRICTED#${unreturnedList.rp_id}`;
+    expect(verifyFinding(own, f([{ source_id: listId, quote: own.render(listId)! }]), at, [], returned)).toContain(`source ${listId} is outside ${c.deal_id}`);
+    const idLine = verifyFinding(own, f([{ source_id: stated, quote: `org_id: ${stated.slice(4)}` }]), at, [], returned);
+    expect(idLine).toContain("T9 evidence must include one of: party, deal, doc, msg, thread, org, list");
+  });
+
+  it("reaches a registry record's trust only through the route: out of scope and outside the deal for any other grant", () => {
+    const stated = [...returned].find((u) => u.startsWith("org:") && own.registryOrg(u)!.lines.length)!;
+    const resolved = { ...f([{ source_id: stated, quote: own.registryOrg(stated)!.lines[0] }]), disposition: "resolved" as const };
+    expect(checkFinding(own, resolved).valid).toBe(false);
+    expect(checkFinding(own, resolved, returned)).toMatchObject({ valid: true, trusted_resolution: true });
+    const grant = { entity: c.deal_id, tools: [], capabilities: [] as never[] };
+    expect(inScope(stated, grant, own)).toBe(false);
+    expect(inScope(stated, { ...grant, capabilities: ["read:registry"] }, own)).toBe(true);
+    expect(inScope("org:ORG-NONE", { ...grant, capabilities: ["read:registry"] }, own)).toBe("not_found");
+  });
+});
+
+describe("the round's driver and analysis count only complete attempts", () => {
+  const scratch = () => mkdtempSync(join(tmpdir(), "own-route-"));
+  const done = (dir: string) => { if (dir.startsWith(join(tmpdir(), "own-route-"))) rmSync(dir, { recursive: true, force: true }); };
+  let seq = 0;
+  const toDir = async (p: Prototype, entity: string, client: MessagesClient, runsDir: string) =>
+    runPrototype(p, { world: own, recorder: new Recorder({ sinks: [new BundleSink(runsDir)], ids: sequentialIds(`a${++seq}`) }), entities: [entity], split: "own-r3-test", git_sha: "test", client });
+  const flagClient = () => scripted((turn) => (turn === 0 ? [use("record_finding", t9("R3-010", "6.2"))] : turn === 1 ? [dispose("finding_recorded")] : [text("done")]));
+  const offClient = () => scripted((turn) => (turn === 0 ? [dispose("no_issue")] : [text("done")]));
+  /** An attempt stopped after its first deal started: run.json still "running", no totals, no entity.end. */
+  const interrupted = (runsDir: string, from: string, id: string) => {
+    const b = loadBundle(from);
+    const dir = join(runsDir, id);
+    const events = b.events.filter((e) => e.event === "run.start" || e.event === "entity.start").map((e) => ({ ...e, run_id: id }));
+    mkdirSync(dir);
+    writeFileSync(join(dir, "run.json"), JSON.stringify({ ...b.run, run_id: id, status: "running", totals: undefined, ended_at: undefined }));
+    writeFileSync(join(dir, "events.jsonl"), events.map((e) => JSON.stringify(e)).join("\n") + "\n");
+    writeFileSync(join(dir, "findings.jsonl"), "");
+  };
+
+  it("finds an interrupted attempt incomplete and a finished one complete", async () => {
+    const dir = scratch();
+    try {
+      await toDir(PROTO_B_OWNERSHIP, caseOf("R3-010").deal_id, flagClient(), dir);
+      const [full] = listBundles(dir);
+      expect(attemptProblems(loadBundle(full), own.manifest.data_version, { cross_check: true })).toEqual([]);
+      interrupted(dir, full, "run-cut-0001");
+      const cut = loadBundle(join(dir, "run-cut-0001"));
+      expect(attemptProblems(cut, own.manifest.data_version, { cross_check: true })).toEqual(expect.arrayContaining(["run status running", "no run totals", `${caseOf("R3-010").deal_id} did not end`, `${caseOf("R3-010").deal_id} logged no cross-check`]));
+      expect(attemptProblems(loadBundle(full), "w-other", { cross_check: true })).toContain(`world ${own.manifest.data_version}, not w-other`);
+    } finally { done(dir); }
+  });
+
+  it("pairs the first complete attempt of each case and arm, and lists interrupted and duplicate attempts with their cost", async () => {
+    const dir = scratch();
+    try {
+      const a = caseOf("R3-010"), b = caseOf("R3-081");
+      await toDir(PROTO_B, a.deal_id, offClient(), dir);
+      await toDir(PROTO_B_OWNERSHIP, a.deal_id, flagClient(), dir);
+      await toDir(PROTO_B_OWNERSHIP, a.deal_id, offClient(), dir); // a second complete flag-on attempt of R3-010
+      await toDir(PROTO_B, b.deal_id, offClient(), dir);
+      const onB = (await toDir(PROTO_B_OWNERSHIP, b.deal_id, offClient(), dir)).run_id;
+      interrupted(dir, join(dir, onB), "run-cut-0002");
+      rmSync(join(dir, onB), { recursive: true, force: true }); // R3-081's only flag-on attempt is the interrupted one
+      const out = analyze([a, b], listBundles(dir).map(loadBundle), own, "own-r3-test");
+      expect(out).toMatchObject({ complete_pairs: 1, partial: true });
+      expect(out.cases.map((x) => [x.case_id, x.on.outcome])).toEqual([["R3-010", "flagged"]]);
+      expect(out.attempts.duplicates).toHaveLength(1);
+      expect(out.attempts.not_complete.map((x) => x.run_id)).toEqual(["run-cut-0002"]);
+      expect(out.attempts.cost_usd_unpaired).toBeGreaterThan(0);
+    } finally { done(dir); }
+  });
+
+  it("holds the round while one invocation runs: a second one reads nothing, and an interrupted attempt is not done", async () => {
+    const data = scratch();
+    try {
+      const runs = join(data, "runs");
+      await toDir(PROTO_B_OWNERSHIP, caseOf("R3-010").deal_id, flagClient(), runs);
+      const [full] = listBundles(runs);
+      interrupted(runs, full, "run-cut-0003");
+      const first = openRound(data, runs, own.manifest.data_version, true);
+      expect(() => openRound(data, runs, own.manifest.data_version, true)).toThrow(/holds the round/);
+      expect([...first.seen]).toEqual([`${PROTO_B_OWNERSHIP.id}|own-r3-test|${caseOf("R3-010").deal_id}`]);
+      // The interrupted attempt's spend stays counted (its budget, as it has no totals).
+      expect(first.start).toBeGreaterThan((loadBundle(full).run.totals as { cost_usd: number }).cost_usd);
+      first.release();
+      openRound(data, runs, own.manifest.data_version, true).release();
+    } finally { done(data); }
+  });
+
+  it("refuses a stored world whose files differ from the canonical build, whatever its manifest says", () => {
+    const dir = scratch();
+    try {
+      const w = join(dir, "world-cases");
+      writeWorld(w, buildOwnershipWorld(loadWorldData(), fx, links));
+      expect(() => worldAt(w, true)).not.toThrow();
+      const reg = JSON.parse(readFileSync(join(w, "registry.json"), "utf8"));
+      writeFileSync(join(w, "registry.json"), `${JSON.stringify({ ...reg, links: [] }, null, 2)}\n`);
+      expect(() => worldAt(w, true)).toThrow(/registry\.json differ/);
+    } finally { done(dir); }
   });
 });

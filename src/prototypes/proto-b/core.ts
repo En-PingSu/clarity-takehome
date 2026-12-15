@@ -16,9 +16,10 @@
  * The ownership route (makeB's ownershipRoute, off by default; proto-b-ownership turns it on): in a
  * world with an ownership registry, the plan step also reads, through get_ownership_records, the
  * registry and list records the ownership graph links to the buyer for the T9 check, with no path or
- * verdict line; after the loop, when the buyer has a graph node, the graph's path detector is
- * compared with the agent's T9 outcome, and a disagreement closes the check as needs_human with
- * both views (src/graph/ownership.ts, docs/evaluation/ownership-route.md).
+ * verdict line. After the loop, the T9 check goes to a person (needs_human, with the reason) when that
+ * read was denied or failed, when the agent's closing contradicts its own T9 finding, or, when the
+ * buyer has a graph node, when the graph's path detector disagrees with the agent's open T9 claims
+ * (src/graph/ownership.ts, docs/evaluation/ownership-route.md).
  *
  * This file is B itself, moved verbatim from agent.ts (deployment adapter, after the freeze): it
  * imports nothing a Worker lacks (node:crypto is in nodejs_compat), so the Worker can run B. How
@@ -62,54 +63,82 @@ function firstMessage(ctx: EntityContext, plan: ReturnType<typeof buildPlan>, pr
 
 const T9_CHECK = "issuer_restrictions";
 
+/** The route on one deal: the path detector's result, or why the records could not be read (then no path is computed). */
+type Route = { path: OwnershipPath; failed: null } | { path: null; failed: string };
+
 /**
  * The ownership route's plan step: reads the T9 records through the logged tool, for the first message, and adds
- * one fact to the T9 check (FIRM-KYC 3.1 applies, when the world has that rule). Returns the path detector's result, which is logged and never shown to the model; null when
- * the deal has no T9 check or the world has no ownership registry.
+ * one fact to the T9 check (FIRM-KYC 3.1 applies, when the world has that rule). Returns the path detector's result,
+ * which is logged and never shown to the model, or, when the read is denied or fails, only the decision (so the
+ * check goes to a person after the loop, and nothing a denied read would have shown is computed or logged). Null
+ * when the deal has no T9 check or the world has no ownership registry: then the route does not apply.
  */
-async function ownershipPlanStep(ctx: EntityContext, plan: ReturnType<typeof buildPlan>, pre: Record<string, string>): Promise<OwnershipPath | null> {
+async function ownershipPlanStep(ctx: EntityContext, plan: ReturnType<typeof buildPlan>, pre: Record<string, string>, st: DealState): Promise<Route | null> {
   const check = plan.checks.find((c) => c.id === T9_CHECK);
   const g = ownershipGraph(ctx.world);
   if (!check || !g) return null;
   const r = await ctx.tool("get_ownership_records", { deal_id: plan.deal_id });
-  if (r.is_error) return null;
+  if (r.is_error) return { path: null, failed: r.decision === "denied" ? `denied, ${r.deny_reason ?? "unknown reason"}` : "tool error" };
+  const path = g.query(plan.deal_id);
+  st.registrySources = new Set(path.units);
   pre.ownership = r.content;
   if (ctx.world.sectionText(RESTRICTED_RULE.doc_id, RESTRICTED_RULE.section) !== null) {
     check.facts.push(`the firm's restricted-party rule ${RESTRICTED_RULE.doc_id.replace(/^rule:/, "")} ${RESTRICTED_RULE.section} also applies to the buyer: a breach is T9; cite {"doc_id": "${RESTRICTED_RULE.doc_id}", "section": "${RESTRICTED_RULE.section}"}`);
   }
-  return g.query(plan.deal_id);
+  return { path, failed: null };
 }
 
 /**
- * The cross-check after the loop. The agent's ownership view is "issue 6.2" / "issue 3.1" when it recorded a T9
- * finding citing section 6.2 of the deal's policy / FIRM-KYC 3.1, else "clear". They disagree when the detector's
- * rule is not among the agent's, or the detector found no path and the agent cited one; then the check closes as
- * needs_human with both views. A check the agent left open or sent to a person, or a buyer with no graph node (the
- * detector has no view), is not compared or overridden.
+ * The cross-check after the loop, on the agent's active claims: open T9 findings that its finding_recorded closing
+ * of the check links (a resolved finding claims the risk is closed, and a no_issue closing claims nothing). The
+ * agent's ownership view is "issue 6.2" / "issue 3.1" when such a finding cites section 6.2 of the deal's policy /
+ * FIRM-KYC 3.1, else "clear". The check closes as needs_human, with the reason, when
+ *   - the plan step's read of the records was denied or failed (the detector is not run, so the note shows nothing
+ *     the read would have shown);
+ *   - the closing contradicts the agent's own finding: finding_recorded with no open T9 finding linked, or no_issue
+ *     with an open T9 finding;
+ *   - the buyer has a graph node and the views disagree: the detector's rule is not among the agent's, or the
+ *     detector found no path and the agent cited one (both views go in the note).
+ * A check the agent left open or sent to a person is not overridden, and a buyer with no graph node is not compared
+ * (the detector has no view).
  */
-async function ownershipCheck(ctx: EntityContext, st: DealState, path: OwnershipPath): Promise<void> {
+async function ownershipCheck(ctx: EntityContext, st: DealState, route: Route): Promise<void> {
   const d = ctx.world.deal(ctx.entity)!;
+  const disp = st.dispositions.get(T9_CHECK);
   const t9 = st.recorded.filter((r) => r.issue_type === "T9");
+  const open = t9.filter((r) => r.disposition !== "resolved");
+  const linked = disp?.outcome === "finding_recorded" ? open.filter((r) => disp.finding_ids.includes(r.finding_id)) : [];
   const cited = new Set<"6.2" | "3.1">();
-  for (const c of t9.flatMap((r) => r.citations ?? [])) {
+  for (const c of linked.flatMap((r) => r.citations ?? [])) {
     if (c === `policy:${d.issuer_id}#6.2`) cited.add("6.2");
     if (c === `${RESTRICTED_RULE.doc_id}#${RESTRICTED_RULE.section}`) cited.add("3.1");
   }
-  const disp = st.dispositions.get(T9_CHECK);
-  const agree = !disp || disp.outcome === "needs_human" || path.buyer === null ? null : path.rule ? cited.has(path.rule) : cited.size === 0;
+  const closed = Boolean(disp && disp.outcome !== "needs_human");
+  const ids = (xs: typeof t9) => xs.map((r) => r.finding_id).join(", ");
+  const contradiction = !closed ? null
+    : disp!.outcome === "finding_recorded" && !linked.length ? `closed the check finding_recorded, but it links no open T9 finding (${t9.length ? `${ids(t9)}: ${t9.map((r) => r.disposition ?? "open").join(", ")}` : "none recorded"}; linked ${disp!.finding_ids.join(", ") || "none"})`
+    : disp!.outcome === "no_issue" && open.length ? `closed the check no_issue while its T9 finding ${ids(open)} is open`
+    : null;
+  const path = route.path;
+  const agree = !closed || route.failed || contradiction || !path || path.buyer === null ? null : path.rule ? cited.has(path.rule) : cited.size === 0;
   const name = (r: "6.2" | "3.1") => (r === "6.2" ? `policy:${d.issuer_id} section 6.2` : "FIRM-KYC 3.1");
+  let reason: string | null = null;
+  if (closed && route.failed) reason = `Ownership cross-check: the ownership records for this deal's buyer could not be read (${route.failed}), so the transferee check was not cross-checked; the agent closed it ${disp!.outcome}. A person decides.`;
+  else if (contradiction) reason = `Ownership cross-check: the agent ${contradiction}. A person decides.`;
+  else if (agree === false) {
+    const agent = cited.size ? `recorded ${ids(linked)} (T9) citing ${[...cited].map(name).join(" and ")}` : `closed the check ${disp!.outcome}${linked.length ? ` (${ids(linked)} cites neither 6.2 nor FIRM-KYC 3.1)` : ""}: ${disp!.note}`;
+    reason = `Ownership cross-check: the agent ${agent}; the ownership path detector found ${path!.path}. They disagree, so a person decides.`;
+  }
   let override: Disposition | null = null;
-  if (agree === false && disp) {
-    const ids = t9.map((r) => r.finding_id).join(", ");
-    const agent = cited.size ? `recorded ${ids} (T9) citing ${[...cited].map(name).join(" and ")}` : `closed the check ${disp.outcome}${t9.length ? ` (${ids} cites neither 6.2 nor FIRM-KYC 3.1)` : ""}: ${disp.note}`;
-    override = { check_id: T9_CHECK, outcome: "needs_human", note: `Ownership cross-check: the agent ${agent}; the ownership path detector found ${path.path}. They disagree, so a person decides.`, finding_ids: disp.finding_ids };
+  if (reason && disp) {
+    override = { check_id: T9_CHECK, outcome: "needs_human", note: reason, finding_ids: disp.finding_ids };
     st.dispositions.set(T9_CHECK, override);
     await bEvent(ctx.span, "check_disposition", override);
   }
   await bEvent(ctx.span, "ownership_check", {
-    check_id: T9_CHECK, agree, overridden: Boolean(override),
-    agent: { disposition: disp?.outcome ?? null, cited: [...cited].sort(), finding_ids: t9.map((r) => r.finding_id) },
-    detector: { kind: path.kind, rule: path.rule, path: path.path },
+    check_id: T9_CHECK, agree, overridden: Boolean(override), failed: route.failed, contradiction,
+    agent: { disposition: disp?.outcome ?? null, cited: [...cited].sort(), finding_ids: linked.map((r) => r.finding_id), open: open.map((r) => r.finding_id), resolved: t9.filter((r) => r.disposition === "resolved").map((r) => r.finding_id) },
+    detector: path ? { kind: path.kind, rule: path.rule, path: path.path } : null,
   }, override ? "warn" : "info");
 }
 
@@ -159,12 +188,12 @@ export async function reviewDeal(ctx: EntityContext, model = B_MODEL, sectionHin
   if (reflections.size) pre.reflections = [...reflections.entries()].sort(byKey).map(([, t]) => t).join("\n\n");
   pre.clauses = [...clauses.entries()].sort(byKey).map(([, t]) => t).join("\n\n")
     + (clauses.size ? `\n\nCite a section as {"doc_id": "policy:${d.issuer_id}", "section": "<section>", "quote": "<a verbatim sentence of at least 20 characters from that section>"}.` : "");
-  const route = ownership ? await ownershipPlanStep(ctx, plan, pre) : null;
+  const route = ownership ? await ownershipPlanStep(ctx, plan, pre, st) : null;
   await bEvent(ctx.span, "plan", { deal_id: id, stage: plan.stage, checks: plan.checks.map((c) => ({ id: c.id, status: c.status, issue_types: c.issue_types, facts: c.facts, policy_sections: c.policy_sections })) });
-  if (route) {
+  if (route?.path) {
     const g = ownershipGraph(ctx.world)!;
-    await bEvent(ctx.span, "ownership_route", { deal_id: id, buyer_node: route.buyer, units: route.units, detector: { kind: route.kind, rule: route.rule, path: route.path }, links: g.edges.length, links_dropped: g.dropped });
-  }
+    await bEvent(ctx.span, "ownership_route", { deal_id: id, buyer_node: route.path.buyer, units: route.path.units, detector: { kind: route.path.kind, rule: route.path.rule, path: route.path.path }, links: g.edges.length, links_dropped: g.dropped });
+  } else if (route) await bEvent(ctx.span, "ownership_route", { deal_id: id, failed: route.failed }, "warn");
 
   // 2. loop.
   const system = sectionHints ? systemPrompt(ctx.world.data.playbook) : withoutSectionNumbers(systemPrompt(ctx.world.data.playbook));

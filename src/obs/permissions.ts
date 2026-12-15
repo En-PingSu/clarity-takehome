@@ -105,10 +105,14 @@ export function validateArgs(schema: JsonSchema, args: unknown): string[] {
   return errs;
 }
 
-/** Is `resource` inside the grant's entity? Global corpora (rules, playbook, calendar) always are, and so are an ownership registry's records and list. */
+/**
+ * Is `resource` inside the grant's entity? Global corpora (rules, playbook, calendar) always are. An ownership
+ * registry's records and list are, but only for a grant that holds read:registry (the ownership route's tool);
+ * for any other grant they are checked like every other source.
+ */
 export function inScope(resource: string, grant: Grant, world: World): boolean | "not_found" {
   if (resource === "playbook" || resource.startsWith("calendar") || resource.startsWith("rule:")) return true;
-  if (resource.startsWith("org:") || resource.startsWith("list:")) return world.exists(resource) ? true : "not_found";
+  if ((resource.startsWith("org:") || resource.startsWith("list:")) && grant.capabilities.includes("read:registry")) return world.exists(resource) ? true : "not_found";
   if (resource.startsWith("memory:")) return resource === `memory:${grant.entity}`;
   if (grant.entity.startsWith("deal:")) {
     const deal = world.deal(grant.entity);
