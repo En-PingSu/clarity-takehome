@@ -40,4 +40,13 @@ describe("reviewer-facing run names", () => {
     expect(runName(mock, [real, mock])).toBe("Mock check · Holdout 1 (unseen, pre-registered) · Nov 29 UTC");
     expect(runName(real, [real, mock])).toBe("Holdout 1 (unseen, pre-registered) · Nov 29 UTC");
   });
+
+  it("names a run of the variant with the advisory draft check apart from the submitted agent's run on the same day", () => {
+    const real = { run_id: "v", system: "B", split: "visible-test", started_at: "2026-12-15T00:02:57Z" };
+    const variant = { ...real, run_id: "w", system: "B-draftcheck" };
+    expect(runName(variant, [real, variant])).toBe("With the draft check · Visible test · Dec 15 UTC");
+    expect(runName(real, [real, variant])).toBe("Visible test · Dec 15 UTC");
+    expect(agentName("B-draftcheck")).toBe("Deal Monitor agent with the advisory draft check (off by default)");
+    expect(agentName("B-draftcheck")).not.toContain("ablation");
+  });
 });

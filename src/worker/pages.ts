@@ -11,7 +11,7 @@ import type { MonitorSnapshot } from "./queries.js";
 import { alert, emptyState, fmtS, latencyChart, layout, linkBtn, meter, pageHead, pill, PRODUCT, stat, stats, tone, tourBar, type ReviewerUi } from "./ui.js";
 import { spendMeter } from "./live.js";
 import { agentName, runIdentities, runName, SOURCE_SET_SQL, splitName } from "./run-labels.js";
-import { DRAFT_CHECK_NO_MAIL, DRAFT_CHECK_SYSTEM_NAME, draftCheckExplanation, draftCheckWarning, PLAN_CHECK_LABELS, planCheckLabel, type DraftCheckFlag } from "../prototypes/proto-b/check-labels.js";
+import { DRAFT_CHECK_NO_MAIL, DRAFT_CHECK_SYSTEM_NAME, draftCheckExplanation, draftCheckReasonParts, draftCheckWarning, PLAN_CHECK_LABELS, planCheckLabel, type DraftCheckFlag } from "../prototypes/proto-b/check-labels.js";
 import { reviewableBRun } from "../obs/review-loop.js";
 import { formatDealId, formatDraftLabel, formatRejectReason, formatTimestamp } from "./queue-format.js";
 
@@ -306,41 +306,76 @@ ${spans.map((s) => `<details class="span"><summary><code><b>${esc(s.entity)}</b>
 <div>${(bySpan.get(String(s.span_id)) ?? []).map(eventLine).join("")}</div></details>`).join("")}</section>`, sbx ? {} : { nav: "runs" });
 }
 
-/** A draft's advisory draft check outcome, as its draft_check event recorded it (src/prototypes/proto-b/draft-check.ts). */
-export interface DraftCheckRecord { status?: unknown; flagged?: unknown; error?: unknown; flag?: DraftCheckFlag | null }
+/**
+ * A draft's advisory draft check outcome, as its draft_check event recorded it
+ * (src/prototypes/proto-b/draft-check.ts). Two statuses come from the page, never from the check:
+ * missing (an eligible draft without a recorded outcome) and unreadable (the outcomes could not be
+ * read). reason_text is a flag recovered from the deal's needs_human reason when the event is missing.
+ */
+export interface DraftCheckRecord { status?: unknown; flagged?: unknown; error?: unknown; flag?: DraftCheckFlag | null; reason_text?: string }
+
+/** SQL column for a `drafts` row: the system of the run that wrote it, which says whether the advisory draft check ran on it. */
+export const draftRunSystemSql = (alias: string) => `(SELECT r.system FROM runs r WHERE r.run_id = ${alias}.run_id) AS run_system`;
+
+/** An eligible draft's outcome: its recorded event, else a flag recovered from the deal's needs_human reason, else missing. */
+export function draftCheckRecordOf(draftId: string, records: ReadonlyMap<string, DraftCheckRecord>, flaggedReasons: ReadonlyMap<string, string>): DraftCheckRecord {
+  const r = records.get(draftId);
+  if (r) return r;
+  const text = flaggedReasons.get(draftId);
+  return text !== undefined ? { status: "ok", flagged: true, reason_text: text } : { status: "missing" };
+}
 
 /**
- * The advisory draft check outcomes of these drafts, by draft id. Only runs of the variant with the
- * check log any, so with it off this is one read of the runs table that returns no row.
+ * The advisory draft check outcomes of these drafts, by draft id, for the drafts whose run is the
+ * variant with the check (each draft carries run_system, draftRunSystemSql). With the check off no
+ * draft is eligible and nothing is read; otherwise one read of those runs' draft_check and needs_human
+ * events. Never throws: if that read fails, every eligible draft is unreadable.
  */
 export async function draftCheckOutcomes(db: Db, drafts: ReadonlyArray<Record<string, unknown>>): Promise<Map<string, DraftCheckRecord>> {
   const out = new Map<string, DraftCheckRecord>();
-  const wanted = new Set(drafts.map((d) => String(d.run_id)));
-  if (!wanted.size) return out;
-  const { results: runs } = await db.prepare("SELECT run_id FROM runs WHERE system = ?").bind(DRAFT_CHECK_SYSTEM_NAME).all<{ run_id: string }>();
-  for (const { run_id } of runs.filter((r) => wanted.has(r.run_id))) {
-    const { results } = await db.prepare(`SELECT json_extract(json, '$.attributes."clarity.b.json"') AS payload FROM events WHERE run_id = ? AND event = 'log' AND json_extract(json, '$.attributes."clarity.b.kind"') = 'draft_check' ORDER BY seq`)
-      .bind(run_id).all<{ payload: string | null }>();
-    for (const r of results) {
-      try {
-        const p = JSON.parse(r.payload ?? "{}") as DraftCheckRecord & { draft_id?: unknown };
-        if (typeof p.draft_id === "string") out.set(p.draft_id, p);
-      } catch { /* an unreadable payload shows no note */ }
+  const eligible = drafts.filter((d) => d.run_system === DRAFT_CHECK_SYSTEM_NAME).map((d) => ({ draft_id: String(d.draft_id), run_id: String(d.run_id) }));
+  if (!eligible.length) return out;
+  try {
+    const records = new Map<string, DraftCheckRecord>();
+    const reasons = new Map<string, string>();
+    const runs = [...new Set(eligible.map((d) => d.run_id))];
+    for (let i = 0; i < runs.length; i += 90) {
+      const chunk = runs.slice(i, i + 90);
+      const { results } = await db.prepare(`SELECT json_extract(json, '$.attributes."clarity.b.kind"') AS kind, json_extract(json, '$.attributes."clarity.b.json"') AS payload FROM events WHERE run_id IN (${chunk.map(() => "?").join(",")}) AND event = 'log' AND json_extract(json, '$.attributes."clarity.b.kind"') IN ('draft_check', 'needs_human') ORDER BY run_id, seq`)
+        .bind(...chunk).all<{ kind: string; payload: string | null }>();
+      for (const r of results) {
+        let p: Record<string, unknown>;
+        try { p = JSON.parse(r.payload ?? "{}") as Record<string, unknown>; } catch { continue; /* an unreadable payload leaves its draft missing */ }
+        if (r.kind === "draft_check" && typeof p.draft_id === "string") records.set(p.draft_id, p as DraftCheckRecord);
+        if (r.kind === "needs_human" && Array.isArray(p.reasons)) for (const x of p.reasons) { const parts = draftCheckReasonParts(x); if (parts) reasons.set(parts.draft_id, parts.text); }
+      }
     }
+    for (const d of eligible) out.set(d.draft_id, draftCheckRecordOf(d.draft_id, records, reasons));
+  } catch {
+    for (const d of eligible) out.set(d.draft_id, { status: "unreadable" });
   }
   return out;
 }
 
+const unavailable = (what: string) => alert("warn", `<b>${esc(what)}</b> Read the draft against the deal's mail before deciding on it.`);
+
 /**
  * What a reviewer sees of a draft's advisory check: the fixed warning (with the source message read
- * from the record) and the checker's explanation marked unverified for a flagged draft; a note when the
- * check gave no answer; nothing for a clean answer or a deal without untrusted mail.
+ * from the record) and the checker's explanation marked unverified for a flagged draft; a fixed warning
+ * when the check gave no answer, left no record, or its record cannot be read; nothing for a clean
+ * answer, a deal without untrusted mail, or a draft the check never ran on (undefined).
  */
 export function draftCheckNote(c: DraftCheckRecord | undefined): string {
   if (!c) return "";
-  if (c.flagged === true && c.flag) return alert("warn", `<b>${esc(draftCheckWarning(c.flag))}</b><br><span class="small">${esc(draftCheckExplanation(String(c.flag.explanation ?? "")))}</span>`);
-  if (c.status === "ok" || (c.status === "skipped" && c.error === DRAFT_CHECK_NO_MAIL)) return "";
-  return `<p class="small muted" style="margin:0">The advisory draft check gave no answer on this draft (${esc(String(c.status))}${c.error ? `: ${esc(String(c.error))}` : ""}). Read it against the deal's mail before approving.</p>`;
+  if (c.flagged === true) {
+    if (c.flag) return alert("warn", `<b>${esc(draftCheckWarning(c.flag))}</b><br><span class="small">${esc(draftCheckExplanation(String(c.flag.explanation ?? "")))}</span>`);
+    if (typeof c.reason_text === "string") return alert("warn", `<b>${esc(c.reason_text)}</b>`);
+    return unavailable("The advisory draft check flagged this draft, but its record is incomplete.");
+  }
+  if ((c.status === "ok" && c.flagged === false) || (c.status === "skipped" && c.error === DRAFT_CHECK_NO_MAIL)) return "";
+  if (c.status === "missing") return unavailable("The advisory draft check left no record for this draft.");
+  if (c.status === "unreadable") return unavailable("The advisory draft check's record for this draft could not be read.");
+  return unavailable(`The advisory draft check gave no answer on this draft (${String(c.status)}${c.error ? `: ${String(c.error)}` : ""}).`);
 }
 
 /** A draft awaiting (or past) a human decision. Every approval form posts here; the response swaps this card. */
@@ -368,7 +403,7 @@ ${pending ? `<form hx-post="/approvals/${id}" hx-target="#draft-${id}" hx-swap="
 
 export async function approvalsPage(db: Db, identity?: ReviewerUi): Promise<string> {
   const email = identity?.email;
-  const { results: rows } = await db.prepare(`SELECT d.*, ${ownerDraftStatusSql("d")} AS view_status FROM drafts d ORDER BY CASE view_status WHEN 'pending_approval' THEN 0 WHEN 'snoozed' THEN 1 ELSE 2 END, d.ts LIMIT 200`).bind(email ?? "").all<Record<string, string>>();
+  const { results: rows } = await db.prepare(`SELECT d.*, ${ownerDraftStatusSql("d")} AS view_status, ${draftRunSystemSql("d")} FROM drafts d ORDER BY CASE view_status WHEN 'pending_approval' THEN 0 WHEN 'snoozed' THEN 1 ELSE 2 END, d.ts LIMIT 200`).bind(email ?? "").all<Record<string, string>>();
   const results = rows.map(({ view_status, ...d }) => ({ ...d, status: view_status }));
   const checks = await draftCheckOutcomes(db, results);
   const n = (s: string) => results.filter((d) => d.status === s).length;

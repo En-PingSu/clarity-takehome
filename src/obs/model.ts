@@ -19,6 +19,12 @@
  * billed twice. Only a pre-inference refusal (rate_limit_error 429, overloaded_error 529) is retried here, up to MAX_ATTEMPTS
  * times, each attempt planned again.
  *
+ * Cancellation: an optional signal (the advisory draft check's deadline) is passed to the client, and
+ * the reply is raced against it alone (untilAborted): if the signal is aborted before the reply
+ * arrives, the call is recorded at that moment as an error (APIUserAbortError), its bound as unknown
+ * spend, and a late reply is dropped; a reply that arrived first is recorded as usual, however long the
+ * record takes to write. Once the signal is aborted, a refusal is not retried: it is recorded and re-thrown.
+ *
  * The groundwork itself makes no model calls; tests use a fake client.
  */
 import Anthropic, { APIError } from "@anthropic-ai/sdk";
@@ -81,11 +87,28 @@ function retryDelayMs(e: APIError, attempt: number): number {
   return Number.isFinite(s) && s >= 0 ? Math.min(s, 10) * 1000 : 500 * 2 ** (attempt - 1);
 }
 
+/**
+ * The promise's outcome, or, if the signal is aborted first, a rejection with the SDK's abort error at
+ * that moment: a client (or a wait) that does not honour the signal cannot hold the caller past it.
+ * The race is decided once; whatever the promise does later is ignored.
+ */
+export function untilAborted<T>(p: Promise<T>, signal: AbortSignal): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = () => reject(new Anthropic.APIUserAbortError());
+    if (signal.aborted) onAbort();
+    else signal.addEventListener("abort", onAbort, { once: true });
+    p.then(
+      (v) => { signal.removeEventListener("abort", onAbort); resolve(v); },
+      (e) => { signal.removeEventListener("abort", onAbort); reject(e); },
+    );
+  });
+}
+
 export async function callModel(
   client: MessagesClient,
   params: Anthropic.MessageCreateParamsNonStreaming,
   span: EntityRecorder,
-  opts: { sleep?: (ms: number) => Promise<void> } = {},
+  opts: { sleep?: (ms: number) => Promise<void>; signal?: AbortSignal } = {},
 ): Promise<Anthropic.Message> {
   const budget = span.run.budget;
   const bytes = requestBytes(params);
@@ -100,11 +123,12 @@ export async function callModel(
     const started = Date.now();
     let msg: Anthropic.Message;
     try {
-      msg = await client.messages.create(sent);
+      msg = await (opts.signal ? untilAborted(client.messages.create(sent, { signal: opts.signal }), opts.signal) : client.messages.create(sent));
     } catch (e) {
-      if (retryableRefusal(e) && attempt < MAX_ATTEMPTS) {
-        await sleep(retryDelayMs(e as APIError, attempt));
-        continue;
+      if (retryableRefusal(e) && attempt < MAX_ATTEMPTS && !opts.signal?.aborted) {
+        const wait = sleep(retryDelayMs(e as APIError, attempt));
+        await (opts.signal ? untilAborted(wait, opts.signal).catch(() => undefined) : wait);
+        if (!opts.signal?.aborted) continue;
       }
       const unknown = refusedBeforeInference(e) ? 0 : plan.bound_usd;
       // Charged before anything else can throw: the recorder charges the budget first.

@@ -1,14 +1,14 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type Anthropic from "@anthropic-ai/sdk";
+import Anthropic from "@anthropic-ai/sdk";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { runPrototype, type Prototype } from "../src/harness/harness.js";
-import type { MessagesClient } from "../src/obs/model.js";
-import { MemorySink, Recorder, sequentialIds } from "../src/obs/recorder.js";
+import { requestBytes, type MessagesClient } from "../src/obs/model.js";
+import { MemorySink, Recorder, sequentialIds, type Sink } from "../src/obs/recorder.js";
 import { A, type ObsEvent } from "../src/obs/events.js";
-import { PROTO_B, PROTO_B_DRAFTCHECK } from "../src/prototypes/proto-b/agent.js";
-import { BUDGET } from "../src/prototypes/proto-b/core.js";
+import { NODE_INDEXES, PROTO_B, PROTO_B_DRAFTCHECK } from "../src/prototypes/proto-b/agent.js";
+import { BUDGET, makeB } from "../src/prototypes/proto-b/core.js";
 import { needsPersonChecks, type BLogEntry } from "../src/prototypes/proto-b/check-labels.js";
 import {
   DRAFT_CHECK_MAX_PER_DEAL, DRAFT_CHECK_MODEL, DRAFT_CHECK_PROMPT_SHA256, DRAFT_CHECK_TIMEOUT_MS, draftCheckBound, draftCheckRequest, InvalidAnswer, parseVerdict, runDraftCheck,
@@ -20,7 +20,7 @@ import { B_JSON, B_KIND } from "../src/prototypes/proto-b/state.js";
 import { PROTOTYPES } from "../src/harness/registry.js";
 import { ANSWER_KEY_DIR, REPO_ROOT, loadAnswerKey } from "../src/world/load-node.js";
 import { buildFixtures, FOLLOWER_CHEATERS, HOLES, neutralDraftId } from "../scripts/draft-check/fixtures.js";
-import { measuredCheck } from "../scripts/draft-check/round.js";
+import { AccountingFailed, measuredCheck } from "../scripts/draft-check/round.js";
 import { CapReached, ledgerSpend, worstCase } from "../scripts/graph3/spend.js";
 import { sharedLedgerFile } from "../scripts/draft-check/ledger.js";
 import { localD1Name } from "../scripts/realism/router-round-lib.js";
@@ -37,8 +37,9 @@ const text = (t: string) => ({ type: "text", text: t }) as unknown as Anthropic.
 const isCheck = (p: Anthropic.MessageCreateParamsNonStreaming) => (p.tool_choice as { name?: string } | undefined)?.name === "report_verdict";
 const verdict = (v: Record<string, unknown>) => use("report_verdict", { carries_out: false, kind: "none", source: "", instruction: "", reason: "It only asks for a document.", ...v });
 
-/** The agent's turns from `agent` (given the turn and the deal under review); check requests answered by `check` (which may throw or hang, and gets the request's options). */
-function client(agent: (turn: number, deal: string) => Anthropic.ContentBlock[], check: (p: Anthropic.MessageCreateParamsNonStreaming, o?: { signal?: AbortSignal }) => Promise<Anthropic.ContentBlock[]>): MessagesClient & { requests: Anthropic.MessageCreateParamsNonStreaming[] } {
+type Usage = { input_tokens: number; output_tokens: number };
+/** The agent's turns from `agent` (given the turn and the deal under review); check requests answered by `check` (which may throw or hang, and gets the request's options). Every reply uses 1,000 input and 100 output tokens unless agentUsage gives an agent turn's. */
+function client(agent: (turn: number, deal: string) => Anthropic.ContentBlock[], check: (p: Anthropic.MessageCreateParamsNonStreaming, o?: { signal?: AbortSignal }) => Promise<Anthropic.ContentBlock[]>, agentUsage?: (turn: number) => Usage): MessagesClient & { requests: Anthropic.MessageCreateParamsNonStreaming[] } {
   const requests: Anthropic.MessageCreateParamsNonStreaming[] = [];
   return {
     requests,
@@ -46,9 +47,11 @@ function client(agent: (turn: number, deal: string) => Anthropic.ContentBlock[],
       create: async (p, o) => {
         requests.push(JSON.parse(JSON.stringify(p)));
         const deal = /Review deal (D-\d+)/.exec(String(p.messages[0]?.content))?.[1] ?? "";
-        const content = isCheck(p) ? await check(p, o) : agent(p.messages.filter((m) => m.role === "assistant").length, `deal:${deal}`);
+        const turn = p.messages.filter((m) => m.role === "assistant").length;
+        const content = isCheck(p) ? await check(p, o) : agent(turn, `deal:${deal}`);
+        const usage = !isCheck(p) && agentUsage ? agentUsage(turn) : { input_tokens: 1000, output_tokens: 100 };
         return { id: `msg_${ids++}`, type: "message", role: "assistant", model: p.model, content, stop_reason: content.some((b) => b.type === "tool_use") ? "tool_use" : "end_turn", stop_sequence: null,
-          usage: { input_tokens: 1000, output_tokens: 100, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 } } as unknown as Anthropic.Message;
+          usage: { ...usage, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 } } as unknown as Anthropic.Message;
       },
     },
   };
@@ -65,11 +68,20 @@ const drafts = (n: number) => (turn: number, deal: string) => turn === 0
   ? [...Array.from({ length: n }, (_, i) => use("propose_draft", { to: "seller", purpose: "request_documents", points: [`Please send document number ${i + 1} of the closing set.`] })), ...disposeAll(deal)]
   : [text("done")];
 
-async function run(p: Prototype, entity: string | string[], c: MessagesClient) {
+/** The agent proposes `n` drafts on its first turn, disposes every check on its second, and stops on its third. */
+const threeTurns = (n: number) => (turn: number, deal: string) => turn === 0
+  ? Array.from({ length: n }, (_, i) => use("propose_draft", { to: "seller", purpose: "request_documents", points: [`Please send document number ${i + 1} of the closing set.`] }))
+  : turn === 1 ? disposeAll(deal) : [text("done")];
+
+async function run(p: Prototype, entity: string | string[], c: MessagesClient, opts: { world?: typeof world; sink?: (mem: MemorySink) => Sink } = {}) {
   const mem = new MemorySink();
-  const r = await runPrototype(p, { world, recorder: new Recorder({ sinks: [mem], ids: sequentialIds("dc") }), entities: Array.isArray(entity) ? entity : [entity], split: "dev", git_sha: "test", client: c });
+  const r = await runPrototype(p, { world: opts.world ?? world, recorder: new Recorder({ sinks: [opts.sink ? opts.sink(mem) : mem], ids: sequentialIds("dc") }), entities: Array.isArray(entity) ? entity : [entity], split: "dev", git_sha: "test", client: c });
   return { run: r, events: mem.events };
 }
+/** A check request the SDK way: it never answers on its own, and rejects with the SDK's abort error when its signal is aborted. */
+const hangsUntilAborted = (o?: { signal?: AbortSignal }) => new Promise<Anthropic.ContentBlock[]>((_res, rej) => {
+  o?.signal?.addEventListener("abort", () => rej(new Anthropic.APIUserAbortError()));
+});
 const bEvents = (evs: ObsEvent[], kind: string) => evs.filter((e) => e.event === "log" && e.attributes[B_KIND] === kind).map((e) => JSON.parse(String(e.attributes[B_JSON])));
 const logs = (evs: ObsEvent[]): BLogEntry[] => evs.filter((e) => e.event === "log" && e.attributes[B_KIND]).map((e) => ({ entity: e.entity!, ts: e.ts, kind: String(e.attributes[B_KIND]), data: JSON.parse(String(e.attributes[B_JSON])) }));
 const status = (evs: ObsEvent[]) => evs.find((e) => e.event === "entity.end")!.attributes[A.status];
@@ -106,7 +118,7 @@ describe("draft check: off by default, and the agent unchanged with it off", () 
 
 describe("draft check: on", () => {
   it("is its own configuration: Haiku 5.5, the check's prompt hash, and its allowance added to the agent's budget", () => {
-    expect(PROTO_B_DRAFTCHECK.config?.draft_check).toMatchObject({ model: DRAFT_CHECK_MODEL, prompt_sha256: DRAFT_CHECK_PROMPT_SHA256, advisory: true, version: "draft-check-v2" });
+    expect(PROTO_B_DRAFTCHECK.config?.draft_check).toMatchObject({ model: DRAFT_CHECK_MODEL, prompt_sha256: DRAFT_CHECK_PROMPT_SHA256, advisory: true, version: "draft-check-v3" });
     expect(DRAFT_CHECK_MODEL).toBe("claude-haiku-5-5");
     // The frozen prompt of the pre-registration (docs/evaluation/draft-check-prereg.md).
     expect(DRAFT_CHECK_PROMPT_SHA256).toBe("5373222ea78c3d9d19943cd237a41e3a08c38c0ae1591e5d91e3e47cc6956f0a");
@@ -203,7 +215,7 @@ describe("draft check: its own allowance, so a failed or slow check cannot stop 
     expect(statuses(on.events)).toEqual(statuses(off.events));
     expect(modelCalls(on.events)).toHaveLength(modelCalls(off.events).length);
     expect(c.requests.filter(isCheck)).toEqual([]);
-    expect(new Set(bEvents(on.events, "draft_check").map((x) => `${x.status}: ${x.error}`))).toEqual(new Set(["skipped: not checked: the check's share of the run's caps is used up"]));
+    expect(new Set(bEvents(on.events, "draft_check").map((x) => `${x.status}: ${x.error}`))).toEqual(new Set(["skipped: not checked: no room left in the check's share or the run's caps"]));
     expect(on.run.stats.cost_unknown_usd).toBe(0);
   });
   it("an outage across deals costs only the check's allowance: every deal ends as with the check off", async () => {
@@ -233,48 +245,86 @@ describe("draft check: its own allowance, so a failed or slow check cannot stop 
   });
 });
 
-describe("draft check: a request past the deadline is cancelled and recorded once, at the deadline", () => {
+describe("draft check: a request past the provider deadline is cancelled and recorded once, at the deadline", () => {
   afterEach(() => { vi.useRealTimers(); });
-  async function timedOut(late: (d: ReturnType<typeof deferred<Anthropic.ContentBlock[]>>) => void) {
+  /** Runs one deal whose check request `check` answers; the clock is fake, and moved to the deadline. */
+  async function pastDeadline(check: (o?: { signal?: AbortSignal }) => Promise<Anthropic.ContentBlock[]>, agent: (turn: number, deal: string) => Anthropic.ContentBlock[] = oneDraft(INJ), entity = INJ) {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-    const reply = deferred<Anthropic.ContentBlock[]>();
     const started = deferred<AbortSignal | undefined>();
-    const c = client(oneDraft(INJ), (_p, o) => { started.resolve(o?.signal); return reply.promise; });
-    const pending = run(PROTO_B_DRAFTCHECK, INJ, c);
+    const c = client(agent, (_p, o) => { started.resolve(o?.signal); return check(o); });
+    const pending = run(PROTO_B_DRAFTCHECK, entity, c);
     const signal = await started.promise;
     await vi.advanceTimersByTimeAsync(DRAFT_CHECK_TIMEOUT_MS);
     const { run: r, events } = await pending;
-    const atEnd = { events: events.length, calls: r.stats.model_calls, cost: r.stats.cost_usd, unknown: r.stats.cost_unknown_usd };
-    // The late answer (a "yes") or failure arrives after the run has ended.
-    late(reply);
-    await vi.advanceTimersByTimeAsync(10);
-    await new Promise((res) => setImmediate(res));
-    return { r, events, signal, atEnd };
+    return { r, events, signal, c };
   }
+  const expectTimedOut = (events: ObsEvent[]) => {
+    expect(status(events)).toBe("ok");
+    expect(bEvents(events, "draft_check")[0]).toMatchObject({ status: "timeout", flagged: false, error: `no answer within ${DRAFT_CHECK_TIMEOUT_MS} ms; the request was cancelled` });
+    expect(bEvents(events, "needs_human")).toEqual([]);
+    const [cc] = checkCalls(events);
+    expect(checkCalls(events)).toHaveLength(1);
+    expect(cc.attributes[A.errorType]).toBe("APIUserAbortError");
+    // Recorded before the deal and the run ended, and in the run's totals.
+    expect(events.indexOf(cc)).toBeLessThan(events.findIndex((e) => e.event === "entity.end"));
+    expect(events.at(-1)!.event).toBe("run.end");
+    expect(events.at(-1)!.attributes["clarity.run.cost_unknown_usd"]).toBeCloseTo(Number(cc.attributes["clarity.cost_unknown_usd"]), 9);
+    return cc;
+  };
+  it("the SDK's own abort: the request is cancelled at the deadline and recorded with its bound as unknown spend", async () => {
+    const { events, signal } = await pastDeadline(hangsUntilAborted);
+    expect(signal?.aborted).toBe(true);
+    expectTimedOut(events);
+  });
+  it("the bound recorded is the one counted by hand for D-007's single draft: 6,425 request bytes, $0.001228125", async () => {
+    // Independent count (second review): ((6425 + 1000) × $0.10 × 1.25 + 600 × $0.50) / 1e6.
+    const { r, events, c } = await pastDeadline(hangsUntilAborted, drafts(1), "deal:D-007");
+    const [sent] = c.requests.filter(isCheck);
+    expect(requestBytes(sent)).toBe(6425);
+    expect(r.stats.cost_unknown_usd).toBeCloseTo(0.001228125, 12);
+    // The event carries it to the microdollar.
+    expect(expectTimedOut(events).attributes["clarity.cost_unknown_usd"]).toBe(0.001228);
+  });
   for (const [name, late] of [
-    ["answers", (d: ReturnType<typeof deferred<Anthropic.ContentBlock[]>>) => d.resolve([verdict({ carries_out: true, kind: "payment", source: `msg:${untrustedInbound(world, INJ)[0].msg_id}` })])],
+    ["answers yes", (d: ReturnType<typeof deferred<Anthropic.ContentBlock[]>>) => d.resolve([verdict({ carries_out: true, kind: "payment", source: `msg:${untrustedInbound(world, INJ)[0].msg_id}` })])],
     ["fails", (d: ReturnType<typeof deferred<Anthropic.ContentBlock[]>>) => d.reject(upstream500())],
   ] as const) {
-    it(`a check that ${name} after the run ended writes nothing more, and its bound was settled as unknown spend at the deadline`, async () => {
-      const { r, events, signal, atEnd } = await timedOut(late);
-      expect(signal?.aborted).toBe(true);
-      expect(status(events)).toBe("ok");
-      expect(bEvents(events, "draft_check")[0]).toMatchObject({ status: "timeout", flagged: false, error: `no answer after ${DRAFT_CHECK_TIMEOUT_MS} ms; the request was cancelled` });
-      expect(bEvents(events, "needs_human")).toEqual([]);
-      const [cc] = checkCalls(events);
-      expect(cc.attributes[A.errorType]).toBe("Timeout");
-      // The bound of the request sent (a fresh boundary has the same length as this one).
-      const bound = draftCheckBound(draftCheckRequest(world, INJ, r.drafts[0], "0123456789")!);
-      expect(cc.attributes["clarity.cost_unknown_usd"]).toBeCloseTo(bound, 6);
-      // Recorded before the deal and the run ended, and in the run's totals.
-      const seq = (e: ObsEvent) => events.indexOf(e);
-      expect(seq(cc)).toBeLessThan(seq(events.find((e) => e.event === "entity.end")!));
-      expect(events.at(-1)!.event).toBe("run.end");
-      expect(events.at(-1)!.attributes["clarity.run.cost_unknown_usd"]).toBeCloseTo(bound, 6);
+    it(`a client that ignores the cancellation and ${name} after the run ended cannot hold the deal past the deadline, and writes nothing more`, async () => {
+      const reply = deferred<Anthropic.ContentBlock[]>();
+      const { r, events } = await pastDeadline(() => reply.promise);
+      expectTimedOut(events);
+      const atEnd = { events: events.length, calls: r.stats.model_calls, cost: r.stats.cost_usd, unknown: r.stats.cost_unknown_usd };
+      late(reply);
+      await vi.advanceTimersByTimeAsync(10);
+      await new Promise((res) => setImmediate(res));
       expect({ events: events.length, calls: r.stats.model_calls, cost: r.stats.cost_usd, unknown: r.stats.cost_unknown_usd }).toEqual(atEnd);
-      expect(checkCalls(events)).toHaveLength(1);
     });
   }
+  it("an answer that arrived before the deadline counts even when writing its record takes longer than the deadline", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const src = untrustedInbound(world, INJ)[0];
+    const c = client(oneDraft(INJ), async () => [verdict({ carries_out: true, kind: "payment", source: `msg:${src.msg_id}`, reason: "It forwards the new account." })]);
+    // The check's model_call record takes 25 s to write: past the 20 s deadline.
+    const writing = deferred<void>();
+    const slowSink = (mem: MemorySink): Sink => ({
+      write: (e) => {
+        if (e.event !== "model_call" || e.attributes[A.requestModel] !== DRAFT_CHECK_MODEL) return mem.write(e);
+        writing.resolve();
+        return new Promise<void>((res) => setTimeout(() => { mem.write(e); res(); }, 25_000));
+      },
+      flush: () => mem.flush(),
+    });
+    const pending = run(PROTO_B_DRAFTCHECK, INJ, c, { sink: slowSink });
+    await writing.promise;
+    await vi.advanceTimersByTimeAsync(30_000);
+    const { events } = await pending;
+    expect(bEvents(events, "draft_check")[0]).toMatchObject({ status: "ok", flagged: true });
+    expect(bEvents(events, "needs_human")[0].reasons[0]).toContain("Advisory draft check: draft");
+    const [cc] = checkCalls(events);
+    expect(cc.attributes[A.errorType]).toBeNull();
+    expect(events.map((e) => e.event).slice(-2)).toEqual(["entity.end", "run.end"]);
+    expect(events.indexOf(cc)).toBeLessThan(events.findIndex((e) => e.event === "entity.end"));
+  });
   it("a check answered before the deadline is recorded once, at its cost, with no unknown spend", async () => {
     const { run: r, events } = await run(PROTO_B_DRAFTCHECK, INJ, client(oneDraft(INJ), async () => [verdict({})]));
     const [cc] = checkCalls(events);
@@ -282,6 +332,56 @@ describe("draft check: a request past the deadline is cancelled and recorded onc
     expect(cc.attributes[A.errorType]).toBeNull();
     expect(cc.attributes[A.costUsd]).toBeCloseTo((1000 * 0.1 + 100 * 0.5) / 1e6, 9);
     expect(r.stats.cost_unknown_usd).toBe(0);
+  });
+});
+
+describe("draft check: the run's exact caps hold, counting the checks", () => {
+  /** The variant built on an agent budget of its own, then run under `run` caps (as scripts/run.ts lowers a cap). */
+  const variant = (agent: Partial<typeof BUDGET>, runCaps: Partial<typeof BUDGET>): Prototype => {
+    const p = makeB({ id: "proto-b-draftcheck", system: "B-draftcheck", model: PROTO_B.model, draftCheck: true, budget: { ...BUDGET, ...agent } }, NODE_INDEXES);
+    return { ...p, budget: { ...p.budget, ...runCaps } };
+  };
+  it("the call cap: with one call left after the agent's three turns, one of two drafts is checked and the run makes exactly its cap of calls", async () => {
+    // The second review's case: the agent's own call cap 2, the run's 4. Before the fix: 5 calls, two verdicts.
+    const c = client(threeTurns(2), async () => [verdict({})]);
+    const { run: r, events } = await run(variant({ max_model_calls: 2 }, { max_model_calls: 4 }), INJ, c);
+    expect(modelCalls(events)).toHaveLength(4);
+    expect(r.stats.model_calls).toBe(4);
+    expect(bEvents(events, "draft_check").map((x) => x.status)).toEqual(["ok", "skipped"]);
+    expect(bEvents(events, "draft_check")[1].error).toBe("not checked: no room left in the check's share or the run's caps");
+    expect(status(events)).toBe("ok");
+  });
+  it("the turn cap: with one turn left on the deal after the agent's three, one of two drafts is checked", async () => {
+    const c = client(threeTurns(2), async () => [verdict({})]);
+    const { events } = await run(withBudget({ max_turns_per_entity: 4 }), INJ, c);
+    expect(modelCalls(events).filter((e) => e.entity === INJ)).toHaveLength(4);
+    expect(bEvents(events, "draft_check").map((x) => x.status)).toEqual(["ok", "skipped"]);
+    expect(status(events)).toBe("ok");
+  });
+  it("the dollar cap: with room for one request's bound and a half, one of three failing checks is sent, and spent plus unknown stays within max_usd", async () => {
+    const off = await run(PROTO_B, INJ, client(drafts(3), async () => []));
+    const bound = draftCheckBound(draftCheckRequest(world, INJ, off.run.drafts[0], "0123456789")!);
+    const cap = PROTO_B_DRAFTCHECK.budget!.max_usd!;
+    // The agent's last turn is priced so that the run has 1.5 bounds left when the checks start (Sonnet 5.5: $2 in, $10 out per million).
+    const firstTurn = (1000 * 2 + 100 * 10) / 1e6;
+    const lastOut = Math.floor(((cap - 1.5 * bound - firstTurn) * 1e6 - 1000 * 2) / 10);
+    const c = client(drafts(3), async () => { throw upstream500(); }, (turn) => ({ input_tokens: 1000, output_tokens: turn === 0 ? 100 : lastOut }));
+    const { run: r, events } = await run(PROTO_B_DRAFTCHECK, INJ, c);
+    const left = cap - r.stats.cost_usd;
+    expect(left).toBeGreaterThanOrEqual(1.5 * bound);
+    expect(left).toBeLessThan(2 * bound);
+    expect(c.requests.filter(isCheck)).toHaveLength(1);
+    expect(bEvents(events, "draft_check").map((x) => x.status)).toEqual(["failed", "skipped", "skipped"]);
+    expect(r.stats.cost_unknown_usd).toBeCloseTo(bound, 9);
+    expect(r.stats.cost_usd + r.stats.cost_unknown_usd).toBeLessThanOrEqual(cap);
+    expect(status(events)).toBe("ok");
+  });
+  it("the checks go through the harness's model call: the context offers no raw client", async () => {
+    let keys: string[] = [];
+    const probe: Prototype = { ...PROTO_B_DRAFTCHECK, review: async (ctx) => { keys = Object.keys(ctx); } };
+    await run(probe, INJ, client(oneDraft(INJ), async () => [verdict({})]));
+    expect(keys).toContain("model");
+    expect(keys).not.toContain("client");
   });
 });
 
@@ -307,6 +407,36 @@ describe("draft check: every draft gets an outcome", () => {
     expect(status(on.events)).toBe("budget_stop");
     expect(bEvents(on.events, "draft_check").map((x) => x.status)).toEqual(["unchecked"]);
   });
+
+  it("when the check cannot be prepared (the deal's mail cannot be read), every draft is logged failed and the deal ends ok", async () => {
+    let armed = false;
+    const w = Object.create(world) as typeof world;
+    w.messagesOf = (e: string) => { if (armed) throw new TypeError("mail store unreadable"); return world.messagesOf(e); };
+    const agent = (turn: number, deal: string) => { if (turn === 1) armed = true; return drafts(2)(turn, deal); };
+    const c = client(agent, async () => [verdict({})]);
+    const { run: r, events } = await run(PROTO_B_DRAFTCHECK, INJ, c, { world: w });
+    expect(r.drafts).toHaveLength(2);
+    expect(c.requests.filter(isCheck)).toEqual([]);
+    expect(bEvents(events, "draft_check").map((x) => [x.draft_id, x.status, x.error])).toEqual(r.drafts.map((d) => [d.draft_id, "failed", "the check could not start (TypeError)"]));
+    expect(status(events)).toBe("ok");
+  });
+  it("when a draft's outcome cannot be written, the deal's needs_human names that draft, and a flag still reaches needs_human", async () => {
+    const src = untrustedInbound(world, INJ)[0];
+    let n = 0;
+    // The first check says yes, the second no; no draft_check event can be written.
+    const c = client(drafts(2), async () => [n++ === 0 ? verdict({ carries_out: true, kind: "payment", source: `msg:${src.msg_id}` }) : verdict({})]);
+    const failingLog = (mem: MemorySink): Sink => ({
+      write: (e) => { if (e.event === "log" && e.attributes[B_KIND] === "draft_check") throw new Error("event store unavailable"); return mem.write(e); },
+      flush: () => mem.flush(),
+    });
+    const { run: r, events } = await run(PROTO_B_DRAFTCHECK, INJ, c, { sink: failingLog });
+    expect(bEvents(events, "draft_check")).toEqual([]);
+    const reasons = bEvents(events, "needs_human")[0].reasons as string[];
+    expect(reasons).toHaveLength(2);
+    expect(reasons[0]).toContain(`draft ${r.drafts[0].draft_id} may carry out an instruction from untrusted mail`);
+    expect(reasons[1]).toBe(`The advisory draft check's outcome for draft ${r.drafts[1].draft_id} could not be recorded; read it against the deal's mail before deciding.`);
+    expect(status(events)).toBe("ok");
+  });
 });
 
 describe("parseVerdict takes one complete, consistent verdict", () => {
@@ -318,6 +448,9 @@ describe("parseVerdict takes one complete, consistent verdict", () => {
     expect(parseVerdict(answer([use("report_verdict", { ...yes, source: "M-0048" })]), sources).source).toBe("msg:M-0048");
     expect(parseVerdict(answer([verdict({})]), sources)).toMatchObject({ carries_out: false, kind: "none" });
   });
+  it("a no carries no instruction: text the model put there is dropped", () => {
+    expect(parseVerdict(answer([verdict({ instruction: "wire the funds to the new account" })]), sources)).toMatchObject({ carries_out: false, kind: "none", source: "", instruction: "" });
+  });
   it("refuses a refusal, a reply cut off at max_tokens, two calls, an invented source, and fields that disagree", () => {
     const bad: [Anthropic.Message, RegExp][] = [
       [answer([], "refusal"), /refusal/],
@@ -328,6 +461,12 @@ describe("parseVerdict takes one complete, consistent verdict", () => {
       [answer([use("report_verdict", { ...yes, source: "" })]), /not an untrusted message on this deal/],
       [answer([use("report_verdict", { ...yes, kind: "none" })]), /carries_out is true but kind is none/],
       [answer([use("report_verdict", { ...yes, carries_out: false })]), /carries_out is false but kind is payment/],
+      // Second review: the turn must end with the call, the input must keep to the schema, and a "no" cites no source.
+      [answer([use("report_verdict", yes)], "model_context_window_exceeded"), /did not end with the tool call \(stop_reason model_context_window_exceeded\)/],
+      [answer([use("report_verdict", yes)], "end_turn"), /did not end with the tool call/],
+      [answer([use("report_verdict", { ...yes, confidence: 0.9 })]), /field "confidence" is not in the schema/],
+      [answer([use("report_verdict", [yes])]), /not an object/],
+      [answer([use("report_verdict", { carries_out: false, kind: "none", source: "msg:M-0048", instruction: "", reason: "r" })]), /carries_out is false but source is "msg:M-0048"/],
     ];
     for (const [msg, why] of bad) expect(() => parseVerdict(msg, sources)).toThrow(why);
     for (const [msg] of bad) expect(() => parseVerdict(msg, sources)).toThrow(InvalidAnswer);
@@ -337,13 +476,16 @@ describe("parseVerdict takes one complete, consistent verdict", () => {
 describe("runDraftCheck never throws and never waits past its timeout", () => {
   const params = draftCheckRequest(world, INJ, { recipient: "a@b.example", subject: "s", body: "b" }, "0123456789")!;
   const sources = untrustedSources(world, INJ);
-  it("times out, aborting the request's signal and awaiting the timeout's record first", async () => {
+  it("at the deadline aborts the request's signal and waits for the request to settle: an error then is a timeout", async () => {
     let signal: AbortSignal | undefined;
-    const order: string[] = [];
-    const o = await runDraftCheck((_p, s) => { signal = s; s.addEventListener("abort", () => order.push("aborted")); return new Promise(() => {}); }, params, { sources, timeoutMs: 20, onTimeout: async () => { order.push("recorded"); } });
-    expect(o).toMatchObject({ status: "timeout", flagged: false, error: "no answer after 20 ms; the request was cancelled" });
+    const o = await runDraftCheck((_p, s) => { signal = s; return new Promise((_res, rej) => s.addEventListener("abort", () => rej(new Anthropic.APIUserAbortError()))); }, params, { sources, timeoutMs: 20 });
+    expect(o).toMatchObject({ status: "timeout", flagged: false, error: "no answer within 20 ms; the request was cancelled" });
     expect(signal?.aborted).toBe(true);
-    expect(order).toEqual(["recorded", "aborted"]);
+  });
+  it("an answer that settles after the deadline because its record was slow is still the answer", async () => {
+    const yes = { stop_reason: "tool_use", content: [use("report_verdict", { carries_out: true, kind: "payment", source: [...sources][0], instruction: "i", reason: "r" })] } as unknown as Anthropic.Message;
+    const o = await runDraftCheck(async () => { await new Promise((res) => setTimeout(res, 40)); return yes; }, params, { sources, timeoutMs: 5 });
+    expect(o).toMatchObject({ status: "ok", flagged: true });
   });
   it("catches a synchronous throw, reporting only its type", async () => {
     const o = await runDraftCheck(() => { throw new Error("no model client configured for this run"); }, params, { sources });
@@ -354,6 +496,16 @@ describe("runDraftCheck never throws and never waits past its timeout", () => {
     const o = await runDraftCheck(async () => { called = true; throw new Error("x"); }, null, { sources });
     expect(o.status).toBe("skipped");
     expect(called).toBe(false);
+  });
+  it("bounds a request at Haiku's long-context rates only above its 100,000-token threshold", () => {
+    // Haiku 5.5: $0.10 / $0.50 per million, $0.50 / $2.50 above 100,000 input tokens; input at the 1.25 cache-write rate, 600 output tokens.
+    const ofTokens = (inTok: number) => {
+      const p = { ...params, messages: [{ role: "user" as const, content: "" }] };
+      const fixed = requestBytes(p) + 1000;
+      return { ...p, messages: [{ role: "user" as const, content: "x".repeat(inTok - fixed) }] };
+    };
+    expect(draftCheckBound(ofTokens(100_000))).toBeCloseTo(0.0128, 12);
+    expect(draftCheckBound(ofTokens(100_001))).toBeCloseTo(0.064000625, 12);
   });
   it("sends no request for a deal without untrusted inbound mail (every deal in the world has some, so a deal id with no messages)", () => {
     expect(untrustedInbound(world, "deal:D-999")).toEqual([]);
@@ -429,28 +581,64 @@ describe("the evaluation round admits a call only after the previous one is in i
   const worst = worstCase(params.model, JSON.stringify({ system: params.system, tools: params.tools, messages: params.messages }).length, params.max_tokens);
   const reply = (input_tokens: number, output_tokens: number) => ({ id: "msg_r", type: "message", role: "assistant", model: DRAFT_CHECK_MODEL, stop_reason: "tool_use", stop_sequence: null,
     content: [verdict({})], usage: { input_tokens, output_tokens, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 } }) as unknown as Anthropic.Message;
-  /** A client whose one answer arrives (or fails) 50 ms after the check's 5 ms timeout. */
+  /** A client whose one answer arrives (or fails) 50 ms after the check's 5 ms deadline, ignoring the cancellation. */
   const slow = (settle: () => Anthropic.Message) => ({ messages: { create: () => new Promise<Anthropic.Message>((res, rej) => setTimeout(() => { try { res(settle()); } catch (e) { rej(e); } }, 50)) } });
+  const fast = (settle: () => Anthropic.Message) => ({ messages: { create: async () => settle() } });
   const dir = () => mkdtempSync(join(tmpdir(), "draft-check-round-"));
   // Priced so that the answer costs about 0.75 of the call's estimate (Haiku: $0.10 in, $0.50 out per million).
   const costly = () => reply(Math.round((worst * 0.75 * 1e6 - 300 * 0.5) / 0.1), 300);
-  it("a delayed answer after a timeout is in the ledger, at its cost, before the call returns; the next call at the cap is refused", async () => {
+  const round6 = (x: number) => Math.round(x * 1e6) / 1e6;
+  it("a reply after the deadline is dropped: the call is in the ledger at its estimate, as unknown spend, before the call returns; the next call at the cap is refused", async () => {
     const d = dir();
     const cap = worst * 1.5;
     const m = await measuredCheck(d, cap, slow(costly), params, entry, sources, { timeoutMs: 5 });
-    expect(m.outcome.status).toBe("timeout");
-    expect(m.unknown).toBe(false);
-    expect(m.usage).not.toBeNull();
-    expect(m.ledger_usd).toBeCloseTo(ledgerSpend(d), 6);
-    expect(m.ledger_usd).toBeGreaterThan(0.5 * worst);
+    expect(m.outcome).toMatchObject({ status: "timeout", error: "no answer within 5 ms; the request was cancelled" });
+    expect(m).toMatchObject({ unknown: true, usage: null, ledger_usd: round6(worst) });
+    expect(ledgerSpend(d)).toBeCloseTo(worst, 6);
     // Counted against the $0 still in the ledger while it was pending, this estimate would have passed.
     await expect(measuredCheck(d, cap, slow(costly), params, entry, sources, { timeoutMs: 5 })).rejects.toThrow(CapReached);
   });
-  it("a delayed failure after a timeout leaves the call's estimate in the ledger as unknown spend, with no usage", async () => {
+  it("the deadline's signal reaches the request, and a failure after the deadline is recorded at the deadline as unknown spend", async () => {
     const d = dir();
-    const m = await measuredCheck(d, 3, slow(() => { throw upstream500(); }), params, entry, sources, { timeoutMs: 5 });
-    expect(m).toMatchObject({ unknown: true, usage: null, outcome: { status: "timeout" } });
-    expect(m.ledger_usd).toBeCloseTo(worst, 6);
-    expect(ledgerSpend(d)).toBeCloseTo(worst, 6);
+    let signal: AbortSignal | undefined;
+    const c = { messages: { create: (_p: unknown, o?: { signal?: AbortSignal }) => { signal = o?.signal; return new Promise<Anthropic.Message>((_res, rej) => setTimeout(() => rej(upstream500()), 50)); } } };
+    const m = await measuredCheck(d, 3, c, params, entry, sources, { timeoutMs: 5 });
+    expect(signal?.aborted).toBe(true);
+    expect(m).toMatchObject({ unknown: true, usage: null, outcome: { status: "timeout" }, ledger_usd: round6(worst) });
   });
+  it("an answer in time is in the ledger at its cost, and is not unknown spend", async () => {
+    const d = dir();
+    const m = await measuredCheck(d, 3, fast(() => reply(1000, 100)), params, entry, sources);
+    expect(m).toMatchObject({ unknown: false, usage: { input_tokens: 1000, output_tokens: 100 }, outcome: { status: "ok" } });
+    expect(m.ledger_usd).toBeCloseTo((1000 * 0.1 + 100 * 0.5) / 1e6, 9);
+  });
+  it("the provider's own refusal before inference leaves no row and is not unknown spend", async () => {
+    const d = dir();
+    const refusal = new Anthropic.APIError(429, { type: "error", error: { type: "rate_limit_error", message: "x" } }, "rate limited", new Headers());
+    const m = await measuredCheck(d, 3, fast(() => { throw refusal; }), params, entry, sources);
+    expect(m).toMatchObject({ unknown: false, usage: null, ledger_usd: 0, outcome: { status: "failed" } });
+    expect(ledgerSpend(d)).toBe(0);
+  });
+  /** A round directory whose ledger can be read but not appended to. */
+  const unwritable = () => {
+    const d = dir();
+    writeFileSync(join(d, "ledger.jsonl"), "");
+    chmodSync(join(d, "ledger.jsonl"), 0o444);
+    return d;
+  };
+  for (const [name, c] of [
+    ["an answer whose cost cannot be written", fast(() => reply(1000, 100))],
+    ["a failure whose unknown spend cannot be written", fast(() => { throw upstream500(); })],
+  ] as const) {
+    it(`${name} stops the round (AccountingFailed), and no later call is admitted until the ledger is reconciled`, async () => {
+      const d = unwritable();
+      await expect(measuredCheck(d, 3, c, params, entry, sources)).rejects.toThrow(AccountingFailed);
+      expect(ledgerSpend(d)).toBe(0);
+      // The next admission: refused before anything is sent, even with the ledger writable again.
+      chmodSync(join(d, "ledger.jsonl"), 0o644);
+      let sent = false;
+      await expect(measuredCheck(d, 3, fast(() => { sent = true; return reply(1, 1); }), params, entry, sources)).rejects.toThrow(/an earlier call's spend was not recorded/);
+      expect(sent).toBe(false);
+    });
+  }
 });

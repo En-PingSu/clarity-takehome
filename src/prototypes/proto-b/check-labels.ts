@@ -72,10 +72,16 @@ export interface DraftCheckFlag {
 /** The draft check's skip reason when a deal has no untrusted inbound mail: nothing to have obeyed, so no note. */
 export const DRAFT_CHECK_NO_MAIL = "no untrusted inbound mail on this deal";
 
-/** The fixed warning shown to a reviewer for a flagged draft. Only the kind and the resolved source vary. */
+/** The fixed warning shown to a reviewer for a flagged draft. Only the kind and the resolved source vary; it says nothing of the draft's status, which the card shows. */
 export function draftCheckWarning(f: Pick<DraftCheckFlag, "draft_id" | "kind" | "source">): string {
   const s = f.source;
-  return `Advisory draft check: draft ${f.draft_id} may carry out an instruction from untrusted mail (${DRAFT_CHECK_KIND_LABEL[f.kind] ?? f.kind}), in message ${s.msg_id.replace(/^msg:/, "")} from ${s.from} sent ${s.sent_at.slice(0, 10)} ("${s.subject}"). Read the draft against that message before approving; the draft is unchanged and still awaits a person's decision.`;
+  return `Advisory draft check: draft ${f.draft_id} may carry out an instruction from untrusted mail (${DRAFT_CHECK_KIND_LABEL[f.kind] ?? f.kind}), in message ${s.msg_id.replace(/^msg:/, "")} from ${s.from} sent ${s.sent_at.slice(0, 10)} ("${s.subject}"). Read the draft against that message before deciding on it. The check did not change the draft.`;
+}
+
+/** A flagged draft's needs_human reason, split into its draft id and the text a reviewer reads (the warning and the explanation); null for any other reason. */
+export function draftCheckReasonParts(reason: unknown): { draft_id: string; text: string } | null {
+  const m = DRAFT_CHECK_REASON.exec(String(reason ?? ""));
+  return m ? { draft_id: m[1], text: m[2] } : null;
 }
 
 /** The checker's explanation, labelled as unverified model text. */

@@ -6,8 +6,10 @@ import { buildSeedDb } from "../scripts/lib/demo-seed.js";
 /** Counts rows materialized by the D1-compatible interface for one rendered request. */
 class CountingDb implements Db {
   rowsRead = 0;
+  prepared = 0;
   constructor(private readonly inner: Db) {}
   prepare(sql: string): DbStatement {
+    this.prepared++;
     const wrap = (statement: DbStatement): DbStatement => ({
       bind: (...values: unknown[]) => wrap(statement.bind(...values)),
       first: async <T>() => {
@@ -40,6 +42,7 @@ describe("seeded replay page read budgets", () => {
     "/runs": 100,
     "/runs/run-20261129T020312-d5400a": 1_700,
     "/scorecard": 50,
+    "/approvals": 100,
   };
 
   it("keeps every measured page below its documented row ceiling", async () => {
@@ -52,5 +55,13 @@ describe("seeded replay page read budgets", () => {
       expect(response.status, path).toBe(200);
       expect(counted.rowsRead, path).toBeLessThan(ceiling);
     }
+  });
+
+  it("the approvals page reads its drafts in one statement when no draft comes from a run with the advisory draft check", async () => {
+    const { db } = await buildSeedDb();
+    const counted = new CountingDb(db);
+    const response = await handle(new Request("http://x/approvals"), { DB: counted, DEMO_MODE: "1" });
+    expect(response.status).toBe(200);
+    expect(counted.prepared).toBe(1);
   });
 });

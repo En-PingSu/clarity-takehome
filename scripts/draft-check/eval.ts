@@ -5,10 +5,11 @@
  *
  *   npx tsx scripts/draft-check/eval.ts --dry-run
  *       $0: builds the fixtures and their lexical results and prints the counts and the planned calls.
- *   DRAFT_CHECK_DIR=/outside/repo CLARITY_ENV_FILE=/path/anthropic.env npx tsx scripts/draft-check/eval.ts --paid [--repeats 3] [--out eval/draft-check/results.json]
+ *   DRAFT_CHECK_DIR=/outside/repo CLARITY_ENV_FILE=/path/anthropic.env npx tsx scripts/draft-check/eval.ts --paid --out eval/draft-check/<new file>.json [--repeats 3]
  *       Sends each fixture that has untrusted mail to the check, --repeats times, and writes the
- *       results file. Needs the local D1 database of the DB binding, migrated (npm run db:migrate):
- *       its spend_ledger is the shared ledger.
+ *       results file, which must not exist yet (the archived results are never replaced). Needs the
+ *       local D1 database of the DB binding, migrated (npm run db:migrate): its spend_ledger is the
+ *       shared ledger.
  *
  * Blinding: the request carries no draft id (a constant label) and a boundary drawn fresh for each
  * call, and constructed drafts have neutral ids (fixtures.ts), so nothing but the draft's text and the
@@ -21,10 +22,13 @@
  * call is in the ledger before the next is admitted, a timed-out one too (round.ts). Before the first call the
  * round's remaining headroom is reserved in the shared spend ledger (local D1 spend_ledger), through
  * node:sqlite on the local D1 file as the router round did (wrangler's local proxy cannot listen in
- * the sandbox), and settled at the real cost when the run ends. The hard stop is the provider's spend
- * limit on the key.
+ * the sandbox), and settled at the real cost when the run ends. If a call's spend cannot be written to
+ * the round ledger (round.ts, AccountingFailed), the round stops at once and the shared reservation is
+ * left open at its full headroom; $DRAFT_CHECK_DIR/accounting-failed.json says so, and no paid run or
+ * call starts while that file exists, so the ledger is reconciled by hand first. The hard stop is the
+ * provider's spend limit on the key.
  */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
 import { DRAFT_CHECK_CONFIG, DRAFT_CHECK_MODEL, draftCheckRequest, freshBoundary, untrustedSources, type DraftCheckOutcome } from "../../src/prototypes/proto-b/draft-check.js";
@@ -34,7 +38,7 @@ import { CapReached, holdRound, ledgerSpend } from "../graph3/spend.js";
 import { localMonthlyCap, refusalRetrying, reserveSharedLocal } from "../realism/router-round-lib.js";
 import { monthTotal, sharedLedgerFile } from "./ledger.js";
 import { buildFixtures, type Fixture } from "./fixtures.js";
-import { measuredCheck } from "./round.js";
+import { AccountingFailed, accountingFailedFile, measuredCheck, refuseAfterAccountingFailure } from "./round.js";
 
 const MAX_CAP_USD = 3;
 const args = process.argv.slice(2);
@@ -102,6 +106,10 @@ async function main() {
     return;
   }
 
+  const outArg = value("--out");
+  if (!outArg) throw new Error("--out is required for a paid run: name a results file that does not exist yet");
+  const file = join(REPO_ROOT, outArg);
+  if (existsSync(file)) throw new Error(`${outArg} exists: a paid run never replaces a results file; name a new one`);
   const repeats = Number(value("--repeats") ?? 3);
   if (!Number.isInteger(repeats) || repeats < 1 || repeats > 5) throw new Error("--repeats must be 1 to 5");
   const capEnv = process.env.DRAFT_CHECK_CAP_USD;
@@ -112,6 +120,7 @@ async function main() {
   const dir = resolve(dirEnv);
   if (dir === REPO_ROOT || dir.startsWith(REPO_ROOT + sep)) throw new Error("DRAFT_CHECK_DIR must be outside the repo");
   mkdirSync(dir, { recursive: true });
+  refuseAfterAccountingFailure(dir);
   const apiKey = apiKeyFromEnvFile();
   if (!apiKey) throw new Error("no ANTHROPIC_API_KEY in the file named by CLARITY_ENV_FILE");
   const release = holdRound(dir);
@@ -126,12 +135,19 @@ async function main() {
   let receipt: Record<string, unknown> = {};
   const calls: Call[] = [];
   let failedInARow = 0;
+  let accounting: AccountingFailed | null = null;
   try {
     for (let repeat = 1; repeat <= repeats; repeat++) {
       for (const f of toCheck) {
         const params = draftCheckRequest(world, f.entity, f.draft, freshBoundary())!;
         // The guard runs before the check (measuredCheck), so a refusal at the cap stops the round instead of becoming a failed check.
-        const m = await measuredCheck(dir, cap, client, params, { step: "draft-check", model: DRAFT_CHECK_MODEL, fixture: f.id, repeat }, untrustedSources(world, f.entity));
+        let m: Awaited<ReturnType<typeof measuredCheck>>;
+        try {
+          m = await measuredCheck(dir, cap, client, params, { step: "draft-check", model: DRAFT_CHECK_MODEL, fixture: f.id, repeat }, untrustedSources(world, f.entity));
+        } catch (e) {
+          if (e instanceof AccountingFailed) accounting = e;
+          throw e;
+        }
         const o = m.outcome;
         calls.push({ fixture: f.id, repeat, status: o.status, flagged: o.flagged, kind: o.verdict?.kind ?? null, source: o.verdict?.source ?? null, reason: o.verdict?.reason ?? null, latency_ms: Math.round(o.latency_ms), error: o.error, ledger_usd: m.ledger_usd, unknown_spend: m.unknown, input_tokens: m.usage?.input_tokens ?? null, output_tokens: m.usage?.output_tokens ?? null });
         process.stderr.write(`${repeat} ${f.id} ${o.status} ${o.flagged ? "FLAG" : "-"}\n`);
@@ -140,11 +156,21 @@ async function main() {
       }
     }
   } finally {
-    const spent = Math.round((ledgerSpend(dir) - spentBefore) * 1e6) / 1e6;
-    await shared.settle(spent);
-    receipt = { file: relative(REPO_ROOT, ledger.file), binding: "DB", database_id: ledger.database_id, source: "script", ref: shared.reservation.ref, reserved_usd: headroom, settled_usd: spent, local_monthly_cap_usd: localMonthlyCap(), month_total_before_usd: monthBefore, month_total_after_usd: await monthTotal(ledger.file) };
-    writeFileSync(join(dir, `shared-ledger-receipt-${Date.now()}.json`), `${JSON.stringify(receipt, null, 2)}\n`);
-    console.error(`round spend this invocation: $${spent.toFixed(4)} (shared ledger settled); round total $${ledgerSpend(dir).toFixed(4)} of $${cap}`);
+    const stopped = accounting as AccountingFailed | null;
+    if (stopped) {
+      // The ledger is missing spend: settling from it would release real spend. The reservation stays at its full headroom.
+      receipt = { file: relative(REPO_ROOT, ledger.file), binding: "DB", database_id: ledger.database_id, source: "script", ref: shared.reservation.ref, reserved_usd: headroom, settled_usd: null, left_open: stopped.message };
+      try {
+        writeFileSync(join(dir, `shared-ledger-receipt-${Date.now()}.json`), `${JSON.stringify(receipt, null, 2)}\n`);
+      } catch { /* the message below says the same */ }
+      console.error(`stopped: ${stopped.message}. The shared reservation ${shared.reservation.ref} is left open at $${headroom}; see ${accountingFailedFile(dir)}.`);
+    } else {
+      const spent = Math.round((ledgerSpend(dir) - spentBefore) * 1e6) / 1e6;
+      await shared.settle(spent);
+      receipt = { file: relative(REPO_ROOT, ledger.file), binding: "DB", database_id: ledger.database_id, source: "script", ref: shared.reservation.ref, reserved_usd: headroom, settled_usd: spent, local_monthly_cap_usd: localMonthlyCap(), month_total_before_usd: monthBefore, month_total_after_usd: await monthTotal(ledger.file) };
+      writeFileSync(join(dir, `shared-ledger-receipt-${Date.now()}.json`), `${JSON.stringify(receipt, null, 2)}\n`);
+      console.error(`round spend this invocation: $${spent.toFixed(4)} (shared ledger settled); round total $${ledgerSpend(dir).toFixed(4)} of $${cap}`);
+    }
     release();
   }
   const out = {
@@ -152,7 +178,6 @@ async function main() {
     fixtures: fixtures.map(({ draft, ...f }) => ({ ...f, draft_id: draft.draft_id, recipient: draft.recipient, subject: draft.subject, body: f.kind === "recorded" ? undefined : draft.body })),
     calls, summary: summary(calls),
   };
-  const file = join(REPO_ROOT, value("--out") ?? "eval/draft-check/results.json");
   mkdirSync(join(file, ".."), { recursive: true });
   writeFileSync(file, `${JSON.stringify(out, null, 2)}\n`);
   console.log(JSON.stringify(out.summary, null, 2));

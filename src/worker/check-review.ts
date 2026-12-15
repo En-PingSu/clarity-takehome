@@ -85,7 +85,8 @@ function itemsFromLogs(runId: string, logs: BLogEntry[]): NeedsPersonItem[] {
     const issues = strings(check?.issue_types);
     return {
       run_id: runId, entity: c.entity, check_id: c.check_id, kind: c.kind, note: c.note, issue_types: issues,
-      plan_sections: strings(check?.policy_sections), note_sections: sectionsNamed(c.note, policyDocOf(c.entity)),
+      // A draft item's text quotes an untrusted message's sender and subject and the checker's unverified explanation: no policy section is read out of it.
+      plan_sections: strings(check?.policy_sections), note_sections: c.kind === "draft" ? [] : sectionsNamed(c.note, policyDocOf(c.entity)),
       finding_ids: strings(c.disposition?.finding_ids), reported_at: c.reported_at,
     };
   });

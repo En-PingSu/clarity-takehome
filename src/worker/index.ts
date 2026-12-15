@@ -15,9 +15,10 @@ import { dealMapPage } from "./deal-map.js";
 import { overrideDecision, reviewCardAfterOverride, reviewPage } from "./review.js";
 import { needsPersonCardAfter, needsPersonSectionAfter, resolveCheck } from "./check-review.js";
 import { DEMO_B_RUN_ID, defaultLiveDeps, demoPrelude, demoWriteAllowed, isDemo, liveConfig, livePage, liveRun, type DemoEnv, type LiveDeps, type WaitUntil } from "./live.js";
-import { approvalsPage, draftCard, draftCheckOutcomes, type DraftCheckRecord, headline, homePage, howToReadPage, layout, monitorPage, replayIndex, replayPage, runsPage, scorecardIndex, tracePage } from "./pages.js";
+import { approvalsPage, draftCard, draftCheckOutcomes, draftRunSystemSql, headline, homePage, howToReadPage, layout, monitorPage, replayIndex, replayPage, runsPage, scorecardIndex, tracePage } from "./pages.js";
 import { ACCOUNT_SLOT, BUILD_SLOT, buildLabel, HTMX_PATH, linkBtn, pageHead, type ReviewerUi } from "./ui.js";
 import { esc } from "../scorer/html.js";
+import { DRAFT_CHECK_SYSTEM_NAME } from "../prototypes/proto-b/check-labels.js";
 import { HTMX_JS } from "./htmx.js";
 import { configuredSecret, cookieValue, randomNonce, safeReturnPath, signIdentity, verifyIdentity } from "./auth.js";
 import { requestKey } from "./access.js";
@@ -128,9 +129,24 @@ const signInLink = (env: Env, returnPath: string) => `${env.SIGNIN_URL}?return=$
 const liveSignInRefused = (configured: boolean) => html(layout("Live run refused", `${pageHead({ label: "Live run", title: configured ? "Sign in to start a live run" : "Live run refused" })}
 <div style="max-width:720px"><p class="bad">${configured ? "Live runs need a signed-in email as well as the demo passcode." : "Sign-in not configured yet."}</p>
 <div class="row">${configured ? linkBtn(signInHref("/live"), "Sign in with your email", "primary") : ""}${linkBtn("/live", "Back to live run")}</div></div>`, { nav: "live" }), configured ? 401 : 503);
-/** The advisory draft check's outcome for a decided draft's card; a failed lookup shows no note rather than turning a recorded decision into an error. */
-const draftCheckOf = async (db: Db, row: Record<string, string> | null) =>
-  row ? (await draftCheckOutcomes(db, [row]).catch(() => new Map<string, DraftCheckRecord>())).get(String(row.draft_id)) : undefined;
+/**
+ * The advisory draft check's outcome for the card a decision returns. Eligibility comes with the draft
+ * read (run_system) or, for the error card, from the run; if that cannot be read either, the card warns
+ * as if the record were unreadable rather than show the draft as checked. Never throws, so a lookup
+ * failure cannot turn a recorded decision into an error.
+ */
+const draftCheckOf = async (db: Db, row: Record<string, string> | null) => {
+  if (!row) return undefined;
+  let system: unknown = row.run_system;
+  if (system === undefined) {
+    try {
+      system = (await db.prepare("SELECT system FROM runs WHERE run_id = ?").bind(row.run_id).first<{ system: string }>())?.system ?? null;
+    } catch {
+      system = DRAFT_CHECK_SYSTEM_NAME;
+    }
+  }
+  return (await draftCheckOutcomes(db, [{ ...row, run_system: system }])).get(String(row.draft_id));
+};
 
 const validOrigin = (req: Request) => {
   const origin = req.headers.get("origin");
@@ -284,7 +300,7 @@ async function route(req: Request, env: Env, deps: LiveDeps, ctx?: WaitUntil): P
       else return html(`<p class="bad">Unknown decision</p>`, 400);
       try {
         const r = await decideDraft(db, m[1], reviewer, d, new Date(), signedIn ? { ownerEmail: reviewer } : {});
-        const row = await db.prepare("SELECT * FROM drafts WHERE draft_id = ?").bind(m[1]).first<Record<string, string>>();
+        const row = await db.prepare(`SELECT d.*, ${draftRunSystemSql("d")} FROM drafts d WHERE d.draft_id = ?`).bind(m[1]).first<Record<string, string>>();
         return html(draftCard({ ...row!, status: r.status }, `${d.decision} recorded (${r.approval_id}${r.outbox_id ? `, mock outbox ${r.outbox_id}` : ""})`, ui(signedIn), await draftCheckOf(db, row)));
       } catch (e) {
         // HTMX swaps only 2xx responses by default, so return the error inside a 200 card.

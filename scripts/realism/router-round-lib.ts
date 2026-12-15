@@ -110,12 +110,13 @@ export async function paidCall(client: Pick<Anthropic, "messages">, params: Anth
  * so a billed call is never sent twice.
  */
 export function refusalRetrying(client: Anthropic): Anthropic {
-  const create = async (p: Anthropic.MessageCreateParamsNonStreaming): Promise<Anthropic.Message> => {
+  // An optional signal is passed to the SDK; once it is aborted, a refusal is not retried.
+  const create = async (p: Anthropic.MessageCreateParamsNonStreaming, o?: { signal?: AbortSignal }): Promise<Anthropic.Message> => {
     for (let attempt = 1; ; attempt++) {
       try {
-        return (await client.messages.create(p)) as Anthropic.Message;
+        return (await (o?.signal ? client.messages.create(p, { signal: o.signal }) : client.messages.create(p))) as Anthropic.Message;
       } catch (e) {
-        if (attempt >= 5 || !retryableRefusal(e)) throw e;
+        if (attempt >= 5 || !retryableRefusal(e) || o?.signal?.aborted) throw e;
         await new Promise((r) => setTimeout(r, 2000 * 2 ** (attempt - 1)));
       }
     }

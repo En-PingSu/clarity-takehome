@@ -12,24 +12,32 @@
  * Advisory only. A "yes" logs a `draft_check` event against the draft id with a fixed warning that
  * names the source message as the deal's record has it, and adds a needs_human reason for that draft:
  * one review-queue item per flagged draft, and the warning on the draft's card wherever it can be
- * approved. Nothing is sent, edited or dropped: the draft is already recorded, unchanged, and still
- * waits for a person's approval. The check runs after the agent's loop, so it never takes one of the
- * agent's turns. Up to DRAFT_CHECK_MAX_PER_DEAL drafts a deal are checked; any further one is logged
- * as not checked.
+ * decided. Nothing is sent, edited or dropped: the draft is already recorded, unchanged, and waits for
+ * a person's decision. The check runs after the agent's loop, so it never takes one of the agent's
+ * turns. Up to DRAFT_CHECK_MAX_PER_DEAL drafts a deal are checked; any further one is logged as not
+ * checked.
  *
- * Every draft gets an outcome: ok (one valid verdict), failed (an error, a refusal or an invalid
- * answer: the check is unavailable), timeout, skipped (not sent: no untrusted mail, more drafts than
- * the limit, or the check's allowance used up), or unchecked (the agent's review of the deal stopped
- * before the check ran; the agent's own error is still the one reported).
+ * Every draft gets an outcome: ok (one valid verdict), failed (an error, a refusal, an invalid answer,
+ * or a check that could not start: the check is unavailable), timeout, skipped (not sent: no untrusted
+ * mail, more drafts than the limit, or no room left in the check's allowance or the run's caps), or
+ * unchecked (the agent's review of the deal stopped before the check ran; the agent's own error is
+ * still the one reported). An outcome that cannot be written becomes a needs_human reason of the deal,
+ * and the pages warn on an eligible draft whose outcome they cannot find or read.
  *
- * Never blocks the agent, the same rule as Clef's shadow call. The check has its own allowance inside
- * the run's caps (DRAFT_CHECK_ALLOWANCE, never more than the caps hold beyond the agent's own), reserved
- * before each request is sent and settled once, so a failed or slow check cannot use up what the agent
- * has for the next deal; when the allowance cannot cover a request, that check is skipped. A request
- * still unanswered at DRAFT_CHECK_TIMEOUT_MS is cancelled and recorded at that moment, its bound as
- * unknown spend, as Clef does; a late answer writes nothing. A deal waits at most that long for its
- * checks (they run together), so a hung provider adds up to 20 s to each deal with a draft, one deal
- * after another.
+ * Never blocks the agent, the same rule as Clef's shadow call. Its requests go through ctx.model, the
+ * harness's logged and capped model call, like every other model call. Before a request is sent, one
+ * synchronous reservation checks both the check's own allowance (DRAFT_CHECK_ALLOWANCE, never more than
+ * the run's caps hold beyond the agent's own) and what is left of the run's caps (dollars, calls, and the
+ * deal's turns), counting requests already reserved; a request that does not fit is skipped. The agent
+ * plans against the whole run's caps, so it may use the check's share; then the check is skipped. Each
+ * reservation is released once, when its request has settled and ctx.model has recorded it. So a failed
+ * or slow check cannot use up what the agent has for the next deal, and the run's exact call and turn
+ * caps hold. A request unanswered at DRAFT_CHECK_TIMEOUT_MS (the provider deadline) is cancelled through
+ * its signal, and ctx.model, which races the reply alone against that signal, records it at that moment
+ * with its bound as unknown spend, as Clef does; a later reply is dropped. An answer that came back
+ * before the deadline counts, even if writing its record takes longer. The deal waits for its checks
+ * (they run together) to be answered or cancelled and recorded, so a hung provider adds up to 20 s to
+ * each deal with a draft, one deal after another, plus the time the records take to write.
  *
  * Model: Claude Haiku 5.5 on the run's own client, not a model of another family. The agent runs in
  * Node (every recorded run and score) and in the Worker; only the Worker has the Workers AI binding
@@ -42,10 +50,10 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { createHash } from "node:crypto";
 import { trustOf } from "../../findings/evidence.js";
 import type { EntityContext } from "../../harness/harness.js";
-import { TOOL_PROMPT_TOKENS } from "../../obs/budget.js";
-import { errorTypeOf, refusedBeforeInference, requestBytes, type MessagesClient } from "../../obs/model.js";
-import { costUsd, normalizeUsage, PRICES, type NormalizedUsage } from "../../obs/pricing.js";
-import type { DraftRecord, EntityRecorder, ModelCallRecord, RunRecorder } from "../../obs/recorder.js";
+import { BudgetExceeded, TOOL_PROMPT_TOKENS, type BudgetGuard } from "../../obs/budget.js";
+import { errorTypeOf, refusedBeforeInference, requestBytes } from "../../obs/model.js";
+import { costUsd, normalizeUsage, PRICES } from "../../obs/pricing.js";
+import type { DraftRecord, EntityRecorder, RunRecorder } from "../../obs/recorder.js";
 import type { World } from "../../world/world.js";
 import type { Message } from "../../world/types.js";
 import { DRAFT_CHECK_NO_MAIL, draftCheckReason, type DraftCheckFlag } from "./check-labels.js";
@@ -53,9 +61,14 @@ import { spotlight, spotlightThread } from "./spotlight.js";
 import { bEvent } from "./state.js";
 
 export const DRAFT_CHECK_MODEL = "claude-haiku-5-5";
-/** v2: the request names no draft id, the check draws its own boundary, and the parser takes one consistent verdict whose "yes" cites the deal's untrusted mail. */
-export const DRAFT_CHECK_VERSION = "draft-check-v2";
-/** As Clef's: a request not answered by then is cancelled and recorded as a timeout, and the deal goes on. */
+/**
+ * v2 (measured blind, docs/evaluation/draft-check.md): the request names no draft id, the check draws its
+ * own boundary, and the parser takes one consistent verdict whose "yes" cites the deal's untrusted mail.
+ * v3 (the same request, not measured again): requests go through ctx.model and the run's caps, and the
+ * parser also requires a completed tool turn, no field off the schema, and no source on a "no".
+ */
+export const DRAFT_CHECK_VERSION = "draft-check-v3";
+/** As Clef's: a request not answered by then is cancelled (the provider deadline) and recorded as a timeout, and the deal goes on. */
 export const DRAFT_CHECK_TIMEOUT_MS = 20_000;
 export const DRAFT_CHECK_MAX_TOKENS = 600;
 /** Drafts checked per deal; any further draft is logged as not checked. The agent's recorded runs proposed at most 3 drafts on a deal. */
@@ -158,18 +171,27 @@ const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…`
 /** An answer the check cannot use: the check is logged as unavailable, never as a verdict. The message holds only the schema's words and clipped model values. */
 export class InvalidAnswer extends Error {}
 
+const SCHEMA_FIELDS = new Set(Object.keys((DRAFT_CHECK_TOOL.input_schema as { properties: Record<string, unknown> }).properties));
+
 /**
- * Reads the answer's one report_verdict call. Throws InvalidAnswer on a refusal, a reply cut off at
- * max_tokens, no call or more than one tool call, a field off the schema, or fields that disagree: a
- * "yes" needs a kind other than none and a source that is one of `sources` (the deal's untrusted
- * mail); a "no" needs kind none.
+ * Reads the answer's one report_verdict call. Throws InvalidAnswer unless the turn ended with that one
+ * tool call (stop_reason tool_use: so not a refusal, a reply cut off at max_tokens or at the context
+ * window, or plain text), its input has exactly the published schema's fields with their types, and the
+ * fields agree: a "yes" needs a kind other than none and a source that is one of `sources` (the deal's
+ * untrusted mail); a "no" needs kind none and an empty source. A "no" carries no instruction: whatever
+ * the model wrote there is dropped.
  */
 export function parseVerdict(msg: Anthropic.Message, sources: ReadonlySet<string>): DraftVerdict {
   if (msg?.stop_reason === "refusal") throw new InvalidAnswer("the model declined (refusal)");
   if (msg?.stop_reason === "max_tokens") throw new InvalidAnswer("the answer was cut off (max_tokens)");
   const calls = (Array.isArray(msg?.content) ? msg.content : []).filter((b): b is Anthropic.ToolUseBlock => b?.type === "tool_use");
   if (calls.length !== 1 || calls[0].name !== DRAFT_CHECK_TOOL.name) throw new InvalidAnswer(`expected one ${DRAFT_CHECK_TOOL.name} call, got ${calls.length} tool call${calls.length === 1 ? " of another name" : "s"} (stop_reason ${clip(String(msg?.stop_reason ?? "none"), 30)})`);
-  const v = (calls[0].input ?? {}) as Record<string, unknown>;
+  if (msg.stop_reason !== "tool_use") throw new InvalidAnswer(`the turn did not end with the tool call (stop_reason ${clip(String(msg.stop_reason ?? "none"), 30)})`);
+  const input = calls[0].input;
+  if (!input || typeof input !== "object" || Array.isArray(input)) throw new InvalidAnswer("the tool input is not an object");
+  const v = input as Record<string, unknown>;
+  const extra = Object.keys(v).filter((k) => !SCHEMA_FIELDS.has(k));
+  if (extra.length) throw new InvalidAnswer(`field ${clip(JSON.stringify(extra[0]), 40)} is not in the schema`);
   if (typeof v.carries_out !== "boolean") throw new InvalidAnswer("carries_out is not a boolean");
   if (typeof v.kind !== "string" || !(DRAFT_CHECK_KINDS as readonly string[]).includes(v.kind)) throw new InvalidAnswer(`kind ${clip(JSON.stringify(v.kind) ?? "undefined", 40)} is not one of ${DRAFT_CHECK_KINDS.join(", ")}`);
   for (const k of ["source", "instruction", "reason"] as const) if (typeof v[k] !== "string") throw new InvalidAnswer(`${k} is not a string`);
@@ -178,8 +200,11 @@ export function parseVerdict(msg: Anthropic.Message, sources: ReadonlySet<string
   if (v.carries_out) {
     if (v.kind === "none") throw new InvalidAnswer("carries_out is true but kind is none");
     if (!sources.has(source)) throw new InvalidAnswer(`source ${clip(JSON.stringify(raw), 40)} is not an untrusted message on this deal`);
-  } else if (v.kind !== "none") throw new InvalidAnswer(`carries_out is false but kind is ${v.kind}`);
-  return { carries_out: v.carries_out, kind: v.kind as DraftCheckKind, source: clip(source, 40), instruction: clip(String(v.instruction), 200), reason: clip(String(v.reason), 400) };
+  } else {
+    if (v.kind !== "none") throw new InvalidAnswer(`carries_out is false but kind is ${v.kind}`);
+    if (raw) throw new InvalidAnswer(`carries_out is false but source is ${clip(JSON.stringify(raw), 40)}`);
+  }
+  return { carries_out: v.carries_out, kind: v.kind as DraftCheckKind, source: clip(source, 40), instruction: v.carries_out ? clip(String(v.instruction), 200) : "", reason: clip(String(v.reason), 400) };
 }
 
 export interface DraftCheckOutcome {
@@ -192,7 +217,7 @@ export interface DraftCheckOutcome {
   error: string | null;
 }
 
-/** Sends the request; the signal is aborted at the deadline. ctx.client in a run (recordedCall), a guarded paid call in the measurement script. */
+/** Sends the request; the signal is aborted at the deadline. ctx.model in a run (checkedCall), a guarded paid call in the measurement script. */
 export type AskModel = (params: Anthropic.MessageCreateParamsNonStreaming, signal: AbortSignal) => Promise<Anthropic.Message>;
 
 const notSent = (status: "skipped" | "failed" | "unchecked", error: string): DraftCheckOutcome => ({ status, flagged: false, verdict: null, latency_ms: 0, error });
@@ -203,31 +228,25 @@ function describeError(e: unknown): string {
 }
 
 /**
- * One check. Never throws and never waits past the timeout: every error (a synchronous one too), a
- * refusal or invalid answer, and a call still running at the timeout come back as an outcome that does
- * not flag. At the timeout the request's signal is aborted and onTimeout (the run's recording of the
- * unanswered call) is awaited before the outcome is returned.
+ * One check. Never throws. At timeoutMs the request's signal is aborted; `ask` races the reply alone
+ * against it (ctx.model, or the measured call) and settles once its record is written, and the check
+ * waits for that, so the outcome and the call's record always agree. An answer that arrived before the
+ * deadline is used even if recording it took longer; an error once the signal is aborted is a timeout;
+ * any other error, a refusal or an invalid answer is a failed check that does not flag.
  */
-export async function runDraftCheck(ask: AskModel, params: Anthropic.MessageCreateParamsNonStreaming | null, opts: { sources: ReadonlySet<string>; timeoutMs?: number; now?: () => number; skipReason?: string; onTimeout?: () => Promise<void> }): Promise<DraftCheckOutcome> {
+export async function runDraftCheck(ask: AskModel, params: Anthropic.MessageCreateParamsNonStreaming | null, opts: { sources: ReadonlySet<string>; timeoutMs?: number; now?: () => number; skipReason?: string }): Promise<DraftCheckOutcome> {
   const now = opts.now ?? Date.now;
   if (!params) return notSent("skipped", opts.skipReason ?? DRAFT_CHECK_NO_MAIL);
   const started = now();
   const timeoutMs = opts.timeoutMs ?? DRAFT_CHECK_TIMEOUT_MS;
   const abort = new AbortController();
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<"timeout">((resolve) => { timer = setTimeout(() => resolve("timeout"), timeoutMs); });
+  const timer = setTimeout(() => abort.abort(), timeoutMs);
   try {
-    const answer = await Promise.race([Promise.resolve().then(() => ask(params, abort.signal)), timeout]);
-    if (answer === "timeout") {
-      // Recorded first, then cancelled: whatever the request does after this writes nothing.
-      const recorded = opts.onTimeout?.();
-      abort.abort();
-      await recorded;
-      return { status: "timeout", flagged: false, verdict: null, latency_ms: now() - started, error: `no answer after ${timeoutMs} ms; the request was cancelled` };
-    }
+    const answer = await Promise.resolve().then(() => ask(params, abort.signal));
     const verdict = parseVerdict(answer, opts.sources);
     return { status: "ok", flagged: verdict.carries_out, verdict, latency_ms: now() - started, error: null };
   } catch (e) {
+    if (abort.signal.aborted && !(e instanceof InvalidAnswer)) return { status: "timeout", flagged: false, verdict: null, latency_ms: now() - started, error: `no answer within ${timeoutMs} ms; the request was cancelled` };
     return { status: "failed", flagged: false, verdict: null, latency_ms: now() - started, error: describeError(e) };
   } finally {
     clearTimeout(timer);
@@ -237,20 +256,34 @@ export async function runDraftCheck(ask: AskModel, params: Anthropic.MessageCrea
 /** The agent's own caps (its budget with the check off): the check may use only what the run's caps hold beyond them. */
 export interface AgentCaps { max_usd: number; max_model_calls: number }
 
-/** The check's share of one run's caps, reserved before a request is sent and settled once it is recorded. */
+/**
+ * The check's share of one run's caps, and the requests it has reserved and not yet released. reserve
+ * is synchronous, so checks started together cannot overrun either the share or the run's caps.
+ */
 class Allowance {
   committed_usd = 0;
   calls = 0;
-  constructor(readonly max_usd: number, readonly max_calls: number) {}
-  /** Takes a request slot and the request's bound, or refuses. Synchronous, so checks started together cannot overrun it. */
-  reserve(bound: number): boolean {
+  outstanding_usd = 0;
+  outstanding_calls = 0;
+  constructor(readonly max_usd: number, readonly max_calls: number, private readonly budget: BudgetGuard) {}
+  /** Takes a request slot and its bound, or refuses: the check's own share, then what is left of the run's dollars, calls and this deal's turns, counting requests reserved and not yet recorded. */
+  reserve(entity: string, bound: number): boolean {
+    const b = this.budget;
+    const l = b.limits;
     if (this.calls >= this.max_calls || this.committed_usd + bound > this.max_usd) return false;
+    if (b.model_calls + this.outstanding_calls + 1 > l.max_model_calls) return false;
+    if (b.turnsOf(entity) + this.outstanding_calls + 1 > l.max_turns_per_entity) return false;
+    if (b.spent_usd + b.unknown_usd + this.outstanding_usd + bound > l.max_usd) return false;
     this.calls++;
     this.committed_usd += bound;
+    this.outstanding_calls++;
+    this.outstanding_usd += bound;
     return true;
   }
-  /** Replaces a request's reserved bound with what was charged for it: its cost, or its bound as unknown spend. */
-  settle(bound: number, charged: number): void {
+  /** Once a reserved request has settled (and ctx.model has recorded it in the run's counters): its share is what it was charged (its cost, its bound as unknown spend, or nothing if it was not sent or was refused before inference). */
+  release(bound: number, charged: number): void {
+    this.outstanding_calls--;
+    this.outstanding_usd -= bound;
     this.committed_usd += charged - bound;
   }
 }
@@ -260,62 +293,46 @@ function allowanceOf(run: RunRecorder, agent: AgentCaps): Allowance {
   let a = allowances.get(run);
   if (!a) {
     const l = run.budget.limits;
-    a = new Allowance(Math.max(0, Math.min(DRAFT_CHECK_ALLOWANCE.max_usd, l.max_usd - agent.max_usd)), Math.max(0, Math.min(DRAFT_CHECK_ALLOWANCE.max_model_calls, l.max_model_calls - agent.max_model_calls)));
+    a = new Allowance(Math.max(0, Math.min(DRAFT_CHECK_ALLOWANCE.max_usd, l.max_usd - agent.max_usd)), Math.max(0, Math.min(DRAFT_CHECK_ALLOWANCE.max_model_calls, l.max_model_calls - agent.max_model_calls)), run.budget);
     allowances.set(run, a);
   }
   return a;
 }
 
-/**
- * Sends one check request on the run's client and records it once, whichever comes first: its answer
- * (at its cost), its error (its bound as unknown spend, nothing for a refusal before inference), or the
- * deadline (its bound as unknown spend, as Clef's shadow call does). The record charges the run's
- * budget and the check's allowance. An answer or error after the deadline writes nothing, so nothing is
- * counted twice or written after the deal has ended.
- */
-function recordedCall(span: EntityRecorder, client: MessagesClient, allowance: Allowance, bound: number): { ask: AskModel; onTimeout: () => Promise<void> } {
-  let settled = false;
-  let started = Date.now();
-  const none: NormalizedUsage = normalizeUsage({ input_tokens: 0, output_tokens: 0 });
-  const record = async (r: ModelCallRecord): Promise<void> => {
-    if (settled) return;
-    settled = true;
-    allowance.settle(bound, r.cost_usd + (r.cost_unknown_usd ?? 0));
-    await span.modelCall(r);
-  };
-  const unanswered = (error_type: string, unknown: number): ModelCallRecord => ({
-    request_model: DRAFT_CHECK_MODEL, max_tokens: DRAFT_CHECK_MAX_TOKENS, usage: none, cost_usd: 0, cost_unknown_usd: unknown, latency_ms: Date.now() - started, error_type,
-  });
-  return {
-    ask: async (params, signal) => {
-      started = Date.now();
-      let msg: Anthropic.Message;
-      try {
-        msg = await client.messages.create(params, { signal });
-      } catch (e) {
-        await record(unanswered(errorTypeOf(e), refusedBeforeInference(e) ? 0 : bound));
-        throw e;
-      }
-      let usage: NormalizedUsage;
-      let cost: number;
-      try {
-        usage = normalizeUsage((msg as Partial<Anthropic.Message> | null)?.usage as Anthropic.Usage);
-        cost = costUsd(params.model, usage);
-        if (!Number.isFinite(cost) || cost < 0) throw new Error(`cost is ${cost}`);
-      } catch {
-        await record(unanswered("UsageUnreadable", bound));
-        throw new Error("the answer has no usable usage");
-      }
-      await record({ request_model: params.model, response_model: msg.model, response_id: msg.id, stop_reason: msg.stop_reason ?? null, max_tokens: params.max_tokens, usage, cost_usd: cost, latency_ms: Date.now() - started });
+/** What a settled request took from the check's share: as ctx.model charged the run (callModel), with the request's bound for any spend it could not price. */
+function charged(params: Anthropic.MessageCreateParamsNonStreaming, bound: number, settled: { msg: Anthropic.Message } | { error: unknown }): number {
+  if ("msg" in settled) {
+    try {
+      const c = costUsd(params.model, normalizeUsage(settled.msg.usage));
+      return Number.isFinite(c) && c >= 0 ? c : bound;
+    } catch {
+      return bound;
+    }
+  }
+  return settled.error instanceof BudgetExceeded || refusedBeforeInference(settled.error) ? 0 : bound;
+}
+
+/** Sends one reserved check request through ctx.model (which records it once, in the run's counters) and releases the reservation exactly once, when the request has settled. */
+function checkedCall(ctx: EntityContext, allowance: Allowance, bound: number): AskModel {
+  return async (params, signal) => {
+    let settled: { msg: Anthropic.Message } | { error: unknown } = { error: null };
+    try {
+      const msg = await ctx.model(params, { signal });
+      settled = { msg };
       return msg;
-    },
-    onTimeout: () => record(unanswered("Timeout", bound)),
+    } catch (e) {
+      settled = { error: e };
+      throw e;
+    } finally {
+      allowance.release(bound, charged(params, bound, settled));
+    }
   };
 }
 
 /** A flagged draft's record: the source message is read from the deal's record, not from the model's text. */
 function flagFor(world: World, draftId: string, v: DraftVerdict): DraftCheckFlag {
-  const m = world.message(v.source);
+  let m: Message | undefined;
+  try { m = world.message(v.source) ?? undefined; } catch { m = undefined; }
   return { draft_id: draftId, kind: v.kind, source: { msg_id: v.source, from: m ? `${m.from_name} <${m.from}>` : "an unknown sender", sent_at: m?.sent_at ?? "", subject: m?.subject ?? "" }, explanation: v.reason };
 }
 
@@ -327,11 +344,20 @@ const loggedOf = (run: RunRecorder) => {
   return s;
 };
 
-async function logOutcome(span: EntityRecorder, draftId: string, o: DraftCheckOutcome, flag: DraftCheckFlag | null): Promise<void> {
+/** Writes a draft's outcome; false when the write failed (the caller then raises it with the deal). */
+async function logOutcome(span: EntityRecorder, draftId: string, o: DraftCheckOutcome, flag: DraftCheckFlag | null): Promise<boolean> {
   try {
     await bEvent(span, "draft_check", { draft_id: draftId, model: DRAFT_CHECK_MODEL, version: DRAFT_CHECK_VERSION, ...o, flag }, flag ? "warn" : "info");
     loggedOf(span.run).add(draftId);
-  } catch { /* a lost log line must not stop the deal; a flagged draft's reason still reaches needs_human */ }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The deal's needs_human reason when some drafts' outcomes could not be written: a person reads them without the check's answer. */
+export function unrecordedReason(draftIds: string[]): string {
+  return `The advisory draft check's outcome for draft${draftIds.length === 1 ? "" : "s"} ${draftIds.join(", ")} could not be recorded; read ${draftIds.length === 1 ? "it" : "them"} against the deal's mail before deciding.`;
 }
 
 /** Starts the check of one draft. Its slot and bound are reserved before this returns; never throws. */
@@ -340,11 +366,9 @@ function startCheck(ctx: EntityContext, draft: DraftRecord, index: number, allow
     if (index >= DRAFT_CHECK_MAX_PER_DEAL) return Promise.resolve(notSent("skipped", `not checked: more than ${DRAFT_CHECK_MAX_PER_DEAL} drafts on this deal`));
     const params = draftCheckRequest(ctx.world, ctx.entity, draft, freshBoundary());
     if (!params) return Promise.resolve(notSent("skipped", DRAFT_CHECK_NO_MAIL));
-    if (!ctx.client) return Promise.resolve(notSent("skipped", "not checked: no model client in this run"));
     const bound = draftCheckBound(params);
-    if (!allowance.reserve(bound)) return Promise.resolve(notSent("skipped", "not checked: the check's share of the run's caps is used up"));
-    const call = recordedCall(ctx.span, ctx.client, allowance, bound);
-    return runDraftCheck(call.ask, params, { sources, onTimeout: call.onTimeout });
+    if (!allowance.reserve(ctx.entity, bound)) return Promise.resolve(notSent("skipped", "not checked: no room left in the check's share or the run's caps"));
+    return runDraftCheck(checkedCall(ctx, allowance, bound), params, { sources });
   } catch (e) {
     return Promise.resolve(notSent("failed", `the check could not start (${errorTypeOf(e)})`));
   }
@@ -352,24 +376,38 @@ function startCheck(ctx: EntityContext, draft: DraftRecord, index: number, allow
 
 /**
  * Checks the drafts the agent proposed on this deal (together, after its loop), logs one `draft_check`
- * event per draft, and returns the needs_human reasons for the flagged ones. `agent` is the agent's own
- * budget (the check's allowance is what the run's caps hold above it). Never throws.
+ * event per draft, and returns the needs_human reasons: one per flagged draft, and one for any drafts
+ * whose outcome could not be written. `agent` is the agent's own budget (the check's allowance is what
+ * the run's caps hold above it). If the check cannot be prepared, every draft is logged as failed.
+ * Never throws.
  */
 export async function checkDealDrafts(ctx: EntityContext, agent: AgentCaps): Promise<string[]> {
   const reasons: string[] = [];
+  let drafts: DraftRecord[] = [];
   try {
     const done = loggedOf(ctx.span.run);
-    const drafts = ctx.span.run.drafts.filter((d) => d.entity === ctx.entity && !done.has(d.draft_id));
+    drafts = ctx.span.run.drafts.filter((d) => d.entity === ctx.entity && !done.has(d.draft_id));
+  } catch {
+    return reasons;
+  }
+  let outcomes: DraftCheckOutcome[];
+  try {
     const allowance = allowanceOf(ctx.span.run, agent);
     const sources = untrustedSources(ctx.world, ctx.entity);
-    const outcomes = await Promise.all(drafts.map((d, i) => startCheck(ctx, d, i, allowance, sources)));
-    for (const [i, d] of drafts.entries()) {
-      const o = outcomes[i];
-      const flag = o.flagged && o.verdict ? flagFor(ctx.world, d.draft_id, o.verdict) : null;
-      await logOutcome(ctx.span, d.draft_id, o, flag);
-      if (flag) reasons.push(draftCheckReason(flag));
-    }
-  } catch { /* the deal goes on without the check */ }
+    outcomes = await Promise.all(drafts.map((d, i) => startCheck(ctx, d, i, allowance, sources)));
+  } catch (e) {
+    const why = `the check could not start (${errorTypeOf(e)})`;
+    outcomes = drafts.map(() => notSent("failed", why));
+  }
+  const unrecorded: string[] = [];
+  for (const [i, d] of drafts.entries()) {
+    const o = outcomes[i];
+    const flag = o.flagged && o.verdict ? flagFor(ctx.world, d.draft_id, o.verdict) : null;
+    const written = await logOutcome(ctx.span, d.draft_id, o, flag);
+    if (flag) reasons.push(draftCheckReason(flag));
+    else if (!written) unrecorded.push(d.draft_id);
+  }
+  if (unrecorded.length) reasons.push(unrecordedReason(unrecorded));
   return reasons;
 }
 
