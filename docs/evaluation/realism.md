@@ -765,6 +765,16 @@ Reproduce:
 
 A new real-agreement set for the next route comparison, built so that nothing tuned so far has seen it: 234 questions on 78 unused CUAD contracts, two blind model readers, a settled key and a terms rubric in this section's shapes, split by template family. No agent or retriever was run on it until the router round (`router-round.md`). See `heldout-set.md` (datasheet) and `heldout-prereg.md` (protocol, committed before labelling); files in `eval/realism/heldout/`.
 
+## The cross-reference round (2026-12-14)
+
+The round tested following clause cross-references in the Deal Monitor agent's issuer-rule searches. The first retrieval and each call to the search tool keep their keyword hits and append up to 2 sections they refer to, or whose defined terms they use, as supporting text. The automatic second look before a "none" answer appends none. On the 63 questions under the settled key, with 3 draws per arm, the registered classification is no clear win:
+
+- terms complete: 100 against 96 of 159 (exact sign-flip p = 0.55);
+- settled strict found-and-cited: 158 of 159 in both arms;
+- cost: 1.20 times as much per question over the 58 graded questions, and 1.18 times over all 63.
+
+It is not turned on. After review, the agent-level wiring was withdrawn, and the agent is unchanged from main. The study, its records and the offline grader are kept, with `scripts/realism/xref-lib.ts` as the helper. Pre-registration: `xref-round-prereg.md`. Results: `xref-round.md`.
+
 ## The required-terms round (2026-12-14)
 
 A check that shows the model a short checklist of the terms each kind of clause answer must state, and sends back once an answer that leaves one out. It is off by default and turned on in the clause test with `--required-terms`. On the 53 graded positives, 3 draws each, answers stating every graded term rose from 100 to 114 of 159 (p = 0.099), with citations at 156 against 159 (p = 0.5) and 1.36 times the cost. By the registered rule that is no clear gain; post hoc, the whole gain is in ROFR. See `required-terms-prereg.md` and `required-terms.md`.

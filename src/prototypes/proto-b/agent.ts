@@ -49,6 +49,13 @@ export const PROTO_B_NOHINTS = makeB({
 }, NODE_INDEXES);
 
 /**
+ * The Deal Monitor agent with the advisory semantic draft check on (draft-check.ts, docs/evaluation/draft-check.md): each
+ * draft is read by Claude Haiku 5.5 beside the deal's untrusted inbound mail, and a draft that carries
+ * out an instruction from that mail is marked and sent to needs_human. Off in every other configuration.
+ */
+export const PROTO_B_DRAFTCHECK = makeB({ id: "proto-b-draftcheck", system: "B-draftcheck", model: B_MODEL, draftCheck: true }, NODE_INDEXES);
+
+/**
  * B's pipeline with a scripted stand-in for the model (mock-client.ts): used to build
  * and test the loop, verifier, drafts, pages and scorecard without an API key. Its
  * numbers measure the plumbing, never B's quality; it is its own scorecard column.

@@ -1,0 +1,536 @@
+{
+ "schema": "clarity-xref-round-summary/v1",
+ "tag": "smoke",
+ "run_file": "eval/realism/xref-round/cite-smoke.json",
+ "corpus": "real-rules",
+ "split": null,
+ "scope": null,
+ "stopped_before": null,
+ "key": "eval/realism/real-rules-settled-key-v1.json (settled)",
+ "rubric": "eval/realism/real-rules-rubric-v1.json",
+ "kept_questions": 4,
+ "dropped_questions": [],
+ "population": {
+  "graded_positives": 3,
+  "none": 1,
+  "disputed": 0
+ },
+ "round_spend_usd_at_write": 0.1252,
+ "judge_cache_entries_read": 19,
+ "denominators": "citations, terms, none, cost, latency and behaviour: graded questions only (positives and none; scope-disputed left out); xref prompt-size and link counts: every record; first_message_coverage: graded positives",
+ "measures": {
+  "C0": {
+   "overall": {
+    "records": 4,
+    "positives": {
+     "draws": 3,
+     "terms_complete": 3,
+     "terms_stated": 9,
+     "terms_of": 9,
+     "terms_undecided": 0,
+     "strict": 3,
+     "clause": 3,
+     "off_label": 1
+    },
+    "none": {
+     "draws": 1,
+     "correct_none": 1
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": 0.014849,
+    "cold_usd_per_question": 0.014849,
+    "usd_total": 0.0594,
+    "p50_s": 3.1,
+    "p95_s": 4.4,
+    "turns": 7,
+    "searches": 2,
+    "none_checks": 1,
+    "retried": 0,
+    "rerank_fills": 0,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {
+     "C0": 4
+    },
+    "xref": {
+     "first_message_chars_mean": 5108,
+     "input_tokens_per_question": 6821,
+     "first_message_with_links": 0,
+     "first_linked_sections": 0,
+     "linked_in_searches": 0,
+     "cited_a_linked_section": 0,
+     "cited_a_linked_section_by_grade": {
+      "positive": {
+       "draws": 0,
+       "questions": []
+      },
+      "none": {
+       "draws": 0,
+       "questions": []
+      },
+      "scope_disputed": {
+       "draws": 0,
+       "questions": []
+      }
+     },
+     "cited_a_linked_section_counts": "first-message links: faithful citations of a section in first_linked, on every record format",
+     "cited_a_linked_section_incl_searches": null,
+     "first_message_coverage": {
+      "population": "graded positives: draws and questions",
+      "positive_draws": 3,
+      "positive_questions": 3,
+      "keyword_hits_hold_a_required_section": {
+       "draws": 2,
+       "questions": 2
+      },
+      "linked_sections_hold_a_required_section": {
+       "draws": 0,
+       "questions": 0,
+       "qids": []
+      },
+      "linked_sections_newly_cover_a_required_section": {
+       "draws": 0,
+       "questions": 0,
+       "qids": []
+      },
+      "linked_sections_accepted_but_not_required": {
+       "draws": 0,
+       "questions": 0,
+       "qids": []
+      }
+     }
+    }
+   },
+   "rofr": {
+    "records": 2,
+    "positives": {
+     "draws": 1,
+     "terms_complete": 1,
+     "terms_stated": 4,
+     "terms_of": 4,
+     "terms_undecided": 0,
+     "strict": 1,
+     "clause": 1,
+     "off_label": 0
+    },
+    "none": {
+     "draws": 1,
+     "correct_none": 1
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": 0.014516,
+    "cold_usd_per_question": 0.014516,
+    "usd_total": 0.029,
+    "p50_s": 3.1,
+    "p95_s": 3.3,
+    "turns": 4,
+    "searches": 1,
+    "none_checks": 1,
+    "retried": 0,
+    "rerank_fills": 0,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {
+     "C0": 2
+    }
+   },
+   "assignment": {
+    "records": 1,
+    "positives": {
+     "draws": 1,
+     "terms_complete": 1,
+     "terms_stated": 2,
+     "terms_of": 2,
+     "terms_undecided": 0,
+     "strict": 1,
+     "clause": 1,
+     "off_label": 1
+    },
+    "none": {
+     "draws": 0,
+     "correct_none": 0
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": 0.009596,
+    "cold_usd_per_question": 0.009596,
+    "usd_total": 0.0096,
+    "p50_s": 2.4,
+    "p95_s": 2.4,
+    "turns": 1,
+    "searches": 0,
+    "none_checks": 0,
+    "retried": 0,
+    "rerank_fills": 0,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {
+     "C0": 1
+    }
+   },
+   "change_of_control": {
+    "records": 1,
+    "positives": {
+     "draws": 1,
+     "terms_complete": 1,
+     "terms_stated": 3,
+     "terms_of": 3,
+     "terms_undecided": 0,
+     "strict": 1,
+     "clause": 1,
+     "off_label": 0
+    },
+    "none": {
+     "draws": 0,
+     "correct_none": 0
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": 0.02077,
+    "cold_usd_per_question": 0.02077,
+    "usd_total": 0.0208,
+    "p50_s": 4.7,
+    "p95_s": 4.7,
+    "turns": 2,
+    "searches": 1,
+    "none_checks": 0,
+    "retried": 0,
+    "rerank_fills": 0,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {
+     "C0": 1
+    }
+   },
+   "per_draw_terms_complete": [
+    3
+   ],
+   "per_draw_strict": [
+    3
+   ],
+   "per_draw": [
+    {
+     "draw": 1,
+     "records": 4,
+     "positives": {
+      "draws": 3,
+      "terms_complete": 3,
+      "terms_stated": 9,
+      "terms_of": 9,
+      "terms_undecided": 0,
+      "strict": 3,
+      "clause": 3,
+      "off_label": 1
+     },
+     "none": {
+      "draws": 1,
+      "correct_none": 1
+     },
+     "unfaithful_citations": 0,
+     "usd_per_question": 0.014849,
+     "cold_usd_per_question": 0.014849,
+     "usd_total": 0.0594,
+     "p50_s": 3.1,
+     "p95_s": 4.4,
+     "turns": 7,
+     "searches": 2,
+     "none_checks": 1,
+     "retried": 0,
+     "rerank_fills": 0,
+     "rerank_errors": 0,
+     "malformed": 0,
+     "no_answer": 0,
+     "routes": {
+      "C0": 4
+     }
+    }
+   ],
+   "undecided_terms": []
+  },
+  "XR": {
+   "overall": {
+    "records": 4,
+    "positives": {
+     "draws": 3,
+     "terms_complete": 3,
+     "terms_stated": 9,
+     "terms_of": 9,
+     "terms_undecided": 0,
+     "strict": 3,
+     "clause": 3,
+     "off_label": 1
+    },
+    "none": {
+     "draws": 1,
+     "correct_none": 1
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": 0.016459,
+    "cold_usd_per_question": 0.016459,
+    "usd_total": 0.0658,
+    "p50_s": 3.3,
+    "p95_s": 4.7,
+    "turns": 7,
+    "searches": 2,
+    "none_checks": 1,
+    "retried": 0,
+    "rerank_fills": 0,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {
+     "XR": 4
+    },
+    "xref": {
+     "first_message_chars_mean": 7528,
+     "input_tokens_per_question": 7955,
+     "first_message_with_links": 4,
+     "first_linked_sections": 8,
+     "linked_in_searches": 3,
+     "cited_a_linked_section": 0,
+     "cited_a_linked_section_by_grade": {
+      "positive": {
+       "draws": 0,
+       "questions": []
+      },
+      "none": {
+       "draws": 0,
+       "questions": []
+      },
+      "scope_disputed": {
+       "draws": 0,
+       "questions": []
+      }
+     },
+     "cited_a_linked_section_counts": "first-message links: faithful citations of a section in first_linked, on every record format",
+     "cited_a_linked_section_incl_searches": null,
+     "first_message_coverage": {
+      "population": "graded positives: draws and questions",
+      "positive_draws": 3,
+      "positive_questions": 3,
+      "keyword_hits_hold_a_required_section": {
+       "draws": 2,
+       "questions": 2
+      },
+      "linked_sections_hold_a_required_section": {
+       "draws": 0,
+       "questions": 0,
+       "qids": []
+      },
+      "linked_sections_newly_cover_a_required_section": {
+       "draws": 0,
+       "questions": 0,
+       "qids": []
+      },
+      "linked_sections_accepted_but_not_required": {
+       "draws": 0,
+       "questions": 0,
+       "qids": []
+      }
+     }
+    }
+   },
+   "rofr": {
+    "records": 2,
+    "positives": {
+     "draws": 1,
+     "terms_complete": 1,
+     "terms_stated": 4,
+     "terms_of": 4,
+     "terms_undecided": 0,
+     "strict": 1,
+     "clause": 1,
+     "off_label": 0
+    },
+    "none": {
+     "draws": 1,
+     "correct_none": 1
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": 0.018176,
+    "cold_usd_per_question": 0.018176,
+    "usd_total": 0.0364,
+    "p50_s": 3.8,
+    "p95_s": 4.7,
+    "turns": 4,
+    "searches": 1,
+    "none_checks": 1,
+    "retried": 0,
+    "rerank_fills": 0,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {
+     "XR": 2
+    }
+   },
+   "assignment": {
+    "records": 1,
+    "positives": {
+     "draws": 1,
+     "terms_complete": 1,
+     "terms_stated": 2,
+     "terms_of": 2,
+     "terms_undecided": 0,
+     "strict": 1,
+     "clause": 1,
+     "off_label": 1
+    },
+    "none": {
+     "draws": 0,
+     "correct_none": 0
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": 0.007377,
+    "cold_usd_per_question": 0.007377,
+    "usd_total": 0.0074,
+    "p50_s": 2.4,
+    "p95_s": 2.4,
+    "turns": 1,
+    "searches": 0,
+    "none_checks": 0,
+    "retried": 0,
+    "rerank_fills": 0,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {
+     "XR": 1
+    }
+   },
+   "change_of_control": {
+    "records": 1,
+    "positives": {
+     "draws": 1,
+     "terms_complete": 1,
+     "terms_stated": 3,
+     "terms_of": 3,
+     "terms_undecided": 0,
+     "strict": 1,
+     "clause": 1,
+     "off_label": 0
+    },
+    "none": {
+     "draws": 0,
+     "correct_none": 0
+    },
+    "unfaithful_citations": 0,
+    "usd_per_question": 0.022108,
+    "cold_usd_per_question": 0.022108,
+    "usd_total": 0.0221,
+    "p50_s": 3.9,
+    "p95_s": 3.9,
+    "turns": 2,
+    "searches": 1,
+    "none_checks": 0,
+    "retried": 0,
+    "rerank_fills": 0,
+    "rerank_errors": 0,
+    "malformed": 0,
+    "no_answer": 0,
+    "routes": {
+     "XR": 1
+    }
+   },
+   "per_draw_terms_complete": [
+    3
+   ],
+   "per_draw_strict": [
+    3
+   ],
+   "per_draw": [
+    {
+     "draw": 1,
+     "records": 4,
+     "positives": {
+      "draws": 3,
+      "terms_complete": 3,
+      "terms_stated": 9,
+      "terms_of": 9,
+      "terms_undecided": 0,
+      "strict": 3,
+      "clause": 3,
+      "off_label": 1
+     },
+     "none": {
+      "draws": 1,
+      "correct_none": 1
+     },
+     "unfaithful_citations": 0,
+     "usd_per_question": 0.016459,
+     "cold_usd_per_question": 0.016459,
+     "usd_total": 0.0658,
+     "p50_s": 3.3,
+     "p95_s": 4.7,
+     "turns": 7,
+     "searches": 2,
+     "none_checks": 1,
+     "retried": 0,
+     "rerank_fills": 0,
+     "rerank_errors": 0,
+     "malformed": 0,
+     "no_answer": 0,
+     "routes": {
+      "XR": 4
+     }
+    }
+   ],
+   "undecided_terms": []
+  }
+ },
+ "tests": {
+  "primary_terms_complete": {
+   "population": "3 graded positives",
+   "n": 3,
+   "sum_d": 0,
+   "nonzero": 0,
+   "signflip_p": 1,
+   "sign": {
+    "router_more": 0,
+    "control_more": 0,
+    "p": 1
+   }
+  },
+  "settled_strict": {
+   "n": 3,
+   "sum_d": 0,
+   "nonzero": 0,
+   "signflip_p": 1,
+   "sign": {
+    "router_more": 0,
+    "control_more": 0,
+    "p": 1
+   }
+  },
+  "settled_clause": {
+   "n": 3,
+   "sum_d": 0,
+   "nonzero": 0,
+   "signflip_p": 1,
+   "sign": {
+    "router_more": 0,
+    "control_more": 0,
+    "p": 1
+   }
+  },
+  "correct_none": {
+   "n": 1,
+   "sum_d": 0,
+   "nonzero": 0,
+   "signflip_p": 1,
+   "sign": {
+    "router_more": 0,
+    "control_more": 0,
+    "p": 1
+   }
+  },
+  "per_question": []
+ },
+ "decision": {
+  "verdict": "not decided: smoke: not measured",
+  "conditions": null
+ },
+ "recorded_control": null
+}

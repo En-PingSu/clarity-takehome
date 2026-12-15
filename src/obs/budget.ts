@@ -127,6 +127,11 @@ export class BudgetGuard {
     this.unknown_usd += usd;
   }
 
+  /** Model turns this entity has used so far (for a caller that reserves its own calls against the per-entity cap). */
+  turnsOf(entity: string): number {
+    return this.turns.get(entity) ?? 0;
+  }
+
   afterModelCall(entity: string, costUsd: number): void {
     this.model_calls++;
     this.spent_usd += costUsd;
