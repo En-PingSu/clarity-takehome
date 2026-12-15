@@ -11,7 +11,8 @@ import type { MonitorSnapshot } from "./queries.js";
 import { alert, emptyState, fmtS, latencyChart, layout, linkBtn, meter, pageHead, pill, PRODUCT, stat, stats, tone, tourBar, type ReviewerUi } from "./ui.js";
 import { spendMeter } from "./live.js";
 import { agentName, runIdentities, runName, SOURCE_SET_SQL, splitName } from "./run-labels.js";
-import { PLAN_CHECK_LABELS, planCheckLabel } from "../prototypes/proto-b/check-labels.js";
+import { DRAFT_CHECK_NO_MAIL, DRAFT_CHECK_SYSTEM_NAME, draftCheckExplanation, draftCheckWarning, PLAN_CHECK_LABELS, planCheckLabel, type DraftCheckFlag } from "../prototypes/proto-b/check-labels.js";
+import { reviewableBRun } from "../obs/review-loop.js";
 import { formatDealId, formatDraftLabel, formatRejectReason, formatTimestamp } from "./queue-format.js";
 
 export { layout } from "./ui.js";
@@ -276,7 +277,7 @@ export async function tracePage(db: Db, runId: string, opts: { sandbox?: { back:
     const key = spans.some((s) => s.span_id === e.span_id) ? e.span_id : e.parent_span_id ?? "";
     bySpan.set(key, [...(bySpan.get(key) ?? []), e]);
   }
-  const queueableB = run.system === "B" && run.split !== "holdout";
+  const queueableB = reviewableBRun(run);
   const ok = spans.filter((s) => s.status === "ok").length;
   const name = runName(run, await runIdentities(db));
   const sbx = opts.sandbox;
@@ -305,8 +306,45 @@ ${spans.map((s) => `<details class="span"><summary><code><b>${esc(s.entity)}</b>
 <div>${(bySpan.get(String(s.span_id)) ?? []).map(eventLine).join("")}</div></details>`).join("")}</section>`, sbx ? {} : { nav: "runs" });
 }
 
+/** A draft's advisory draft check outcome, as its draft_check event recorded it (src/prototypes/proto-b/draft-check.ts). */
+export interface DraftCheckRecord { status?: unknown; flagged?: unknown; error?: unknown; flag?: DraftCheckFlag | null }
+
+/**
+ * The advisory draft check outcomes of these drafts, by draft id. Only runs of the variant with the
+ * check log any, so with it off this is one read of the runs table that returns no row.
+ */
+export async function draftCheckOutcomes(db: Db, drafts: ReadonlyArray<Record<string, unknown>>): Promise<Map<string, DraftCheckRecord>> {
+  const out = new Map<string, DraftCheckRecord>();
+  const wanted = new Set(drafts.map((d) => String(d.run_id)));
+  if (!wanted.size) return out;
+  const { results: runs } = await db.prepare("SELECT run_id FROM runs WHERE system = ?").bind(DRAFT_CHECK_SYSTEM_NAME).all<{ run_id: string }>();
+  for (const { run_id } of runs.filter((r) => wanted.has(r.run_id))) {
+    const { results } = await db.prepare(`SELECT json_extract(json, '$.attributes."clarity.b.json"') AS payload FROM events WHERE run_id = ? AND event = 'log' AND json_extract(json, '$.attributes."clarity.b.kind"') = 'draft_check' ORDER BY seq`)
+      .bind(run_id).all<{ payload: string | null }>();
+    for (const r of results) {
+      try {
+        const p = JSON.parse(r.payload ?? "{}") as DraftCheckRecord & { draft_id?: unknown };
+        if (typeof p.draft_id === "string") out.set(p.draft_id, p);
+      } catch { /* an unreadable payload shows no note */ }
+    }
+  }
+  return out;
+}
+
+/**
+ * What a reviewer sees of a draft's advisory check: the fixed warning (with the source message read
+ * from the record) and the checker's explanation marked unverified for a flagged draft; a note when the
+ * check gave no answer; nothing for a clean answer or a deal without untrusted mail.
+ */
+export function draftCheckNote(c: DraftCheckRecord | undefined): string {
+  if (!c) return "";
+  if (c.flagged === true && c.flag) return alert("warn", `<b>${esc(draftCheckWarning(c.flag))}</b><br><span class="small">${esc(draftCheckExplanation(String(c.flag.explanation ?? "")))}</span>`);
+  if (c.status === "ok" || (c.status === "skipped" && c.error === DRAFT_CHECK_NO_MAIL)) return "";
+  return `<p class="small muted" style="margin:0">The advisory draft check gave no answer on this draft (${esc(String(c.status))}${c.error ? `: ${esc(String(c.error))}` : ""}). Read it against the deal's mail before approving.</p>`;
+}
+
 /** A draft awaiting (or past) a human decision. Every approval form posts here; the response swaps this card. */
-export function draftCard(d: Record<string, string>, message = "", identity?: ReviewerUi): string {
+export function draftCard(d: Record<string, string>, message = "", identity?: ReviewerUi, check?: DraftCheckRecord): string {
   const id = esc(d.draft_id);
   const pending = d.status === "pending_approval" || d.status === "snoozed";
   const ok = /^Not recorded/.test(message) ? "bad" : "ok";
@@ -314,7 +352,7 @@ export function draftCard(d: Record<string, string>, message = "", identity?: Re
 <div class="panel-head"><div class="row"><b title="${esc(d.entity)}">${esc(formatDealId(d.entity))}</b>${pill(approvalStatus(d.status), tone(d.status), d.status)}<span class="muted small" title="${id}">${esc(formatDraftLabel(d.body ?? ""))}</span></div><div class="row small"><span class="muted" title="${esc(d.ts)}">${esc(formatTimestamp(d.ts))}</span><a href="/runs/${esc(d.run_id)}">trace</a></div></div>
 <div class="pad stack" style="gap:10px">
 <div><span class="muted small">To</span> <code>${esc(d.recipient)}</code><br><b>${esc(d.subject)}</b></div>
-${message ? `<p class="${ok}" role="status" style="margin:0">${esc(message)}</p>` : ""}
+${draftCheckNote(check)}${message ? `<p class="${ok}" role="status" style="margin:0">${esc(message)}</p>` : ""}
 ${identity?.disabledNote ? `<p class="small muted">${esc(identity.disabledNote)}${identity.signIn ? ` <a href="${esc(identity.signIn)}">Sign in with your email</a>.` : ""}</p>` : ""}
 ${pending ? `<form hx-post="/approvals/${id}" hx-target="#draft-${id}" hx-swap="outerHTML" class="stack" style="gap:10px">
 <label class="field"><span class="sr-only">Draft body (edit before approving with edits)</span><textarea name="edited_body">${esc(d.body)}</textarea></label>
@@ -332,11 +370,12 @@ export async function approvalsPage(db: Db, identity?: ReviewerUi): Promise<stri
   const email = identity?.email;
   const { results: rows } = await db.prepare(`SELECT d.*, ${ownerDraftStatusSql("d")} AS view_status FROM drafts d ORDER BY CASE view_status WHEN 'pending_approval' THEN 0 WHEN 'snoozed' THEN 1 ELSE 2 END, d.ts LIMIT 200`).bind(email ?? "").all<Record<string, string>>();
   const results = rows.map(({ view_status, ...d }) => ({ ...d, status: view_status }));
+  const checks = await draftCheckOutcomes(db, results);
   const n = (s: string) => results.filter((d) => d.status === s).length;
   return layout("Approvals", `${pageHead({ label: "All prototypes · drafts", title: "All drafts", lede: "Agents only propose. Approve writes the approval and the mock outbox row in one transaction, keyed by the draft hash; the database refuses an outbox row without a matching approval.", aside: `The agent's deal-by-deal view: <a href="/b/queue">Approval queue</a>` })}
 ${identity?.email ? `<form method="post" action="/approvals/reset"><button class="btn"><span>Reset my decisions</span></button></form>` : ""}
 ${results.length ? stats([stat(String(n("pending_approval")), "Awaiting a human", n("pending_approval") ? "warn" : "good"), stat(String(n("snoozed")), "Snoozed"), stat(String(results.length - n("pending_approval") - n("snoozed")), "Decided"), stat(String(results.length), "Drafts shown (up to 200)")]) : ""}
-<div class="section" style="max-width:920px">${results.map((d) => draftCard(d, "", identity)).join("") || emptyState("No drafts yet.")}</div>`, { htmx: true, nav: "approvals" });
+<div class="section" style="max-width:920px">${results.map((d) => draftCard(d, "", identity, checks.get(String((d as Record<string, string>).draft_id)))).join("") || emptyState("No drafts yet.")}</div>`, { htmx: true, nav: "approvals" });
 }
 
 export async function replayIndex(db: Db): Promise<string> {

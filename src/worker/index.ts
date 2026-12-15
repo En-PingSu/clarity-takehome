@@ -15,7 +15,7 @@ import { dealMapPage } from "./deal-map.js";
 import { overrideDecision, reviewCardAfterOverride, reviewPage } from "./review.js";
 import { needsPersonCardAfter, needsPersonSectionAfter, resolveCheck } from "./check-review.js";
 import { DEMO_B_RUN_ID, defaultLiveDeps, demoPrelude, demoWriteAllowed, isDemo, liveConfig, livePage, liveRun, type DemoEnv, type LiveDeps, type WaitUntil } from "./live.js";
-import { approvalsPage, draftCard, headline, homePage, howToReadPage, layout, monitorPage, replayIndex, replayPage, runsPage, scorecardIndex, tracePage } from "./pages.js";
+import { approvalsPage, draftCard, draftCheckOutcomes, headline, homePage, howToReadPage, layout, monitorPage, replayIndex, replayPage, runsPage, scorecardIndex, tracePage } from "./pages.js";
 import { ACCOUNT_SLOT, BUILD_SLOT, buildLabel, HTMX_PATH, linkBtn, pageHead, type ReviewerUi } from "./ui.js";
 import { esc } from "../scorer/html.js";
 import { HTMX_JS } from "./htmx.js";
@@ -281,11 +281,11 @@ async function route(req: Request, env: Env, deps: LiveDeps, ctx?: WaitUntil): P
       try {
         const r = await decideDraft(db, m[1], reviewer, d, new Date(), signedIn ? { ownerEmail: reviewer } : {});
         const row = await db.prepare("SELECT * FROM drafts WHERE draft_id = ?").bind(m[1]).first<Record<string, string>>();
-        return html(draftCard({ ...row!, status: r.status }, `${d.decision} recorded (${r.approval_id}${r.outbox_id ? `, mock outbox ${r.outbox_id}` : ""})`, ui(signedIn)));
+        return html(draftCard({ ...row!, status: r.status }, `${d.decision} recorded (${r.approval_id}${r.outbox_id ? `, mock outbox ${r.outbox_id}` : ""})`, ui(signedIn), (await draftCheckOutcomes(db, [row!])).get(m[1])));
       } catch (e) {
         // HTMX swaps only 2xx responses by default, so return the error inside a 200 card.
         const row = await draftForOwner<Record<string, string>>(db, m[1], signedIn?.email);
-        return html(row ? draftCard(row, `Not recorded: ${(e as Error).message}`, ui(signedIn)) : `<p class="bad">${(e as Error).message}</p>`);
+        return html(row ? draftCard(row, `Not recorded: ${(e as Error).message}`, ui(signedIn), (await draftCheckOutcomes(db, [row])).get(m[1])) : `<p class="bad">${(e as Error).message}</p>`);
       }
     }
     if (req.method === "GET" && path === "/review") return html(await reviewPage(db, ui(signedIn)));

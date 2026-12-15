@@ -25,9 +25,9 @@ import Anthropic, { APIError } from "@anthropic-ai/sdk";
 import { costUsd, normalizeUsage, type NormalizedUsage } from "./pricing.js";
 import type { EntityRecorder } from "./recorder.js";
 
-/** The slice of the SDK client this wrapper needs (lets tests pass a fake). */
+/** The slice of the SDK client this wrapper needs (lets tests pass a fake). The optional signal cancels a request (the advisory draft check's deadline). */
 export interface MessagesClient {
-  messages: { create(params: Anthropic.MessageCreateParamsNonStreaming): Promise<Anthropic.Message> };
+  messages: { create(params: Anthropic.MessageCreateParamsNonStreaming, options?: { signal?: AbortSignal }): Promise<Anthropic.Message> };
 }
 
 export const MAX_ATTEMPTS = 3;

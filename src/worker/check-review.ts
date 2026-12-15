@@ -17,7 +17,7 @@
  */
 import { appendAudit } from "../obs/audit.js";
 import type { Db } from "../obs/db.js";
-import { REVIEWABLE_B_RUN_SQL, reviewableBLogs } from "../obs/review-loop.js";
+import { REVIEWABLE_B_RUN_SQL, reviewableBLogs, reviewableBRun } from "../obs/review-loop.js";
 import { esc } from "../scorer/html.js";
 import { issueLabel } from "../issue-labels.js";
 import { bundledWorld } from "../world/bundled.js";
@@ -33,8 +33,8 @@ export interface NeedsPersonItem {
   run_id: string;
   entity: string;
   check_id: string;
-  /** disposition: B chose needs_human; open: no disposition after one nudge; deal: the whole deal stopped. */
-  kind: "disposition" | "open" | "deal";
+  /** disposition: B chose needs_human; open: no disposition after one nudge; deal: the whole deal stopped; draft: the advisory draft check flagged one draft. */
+  kind: "disposition" | "open" | "deal" | "draft";
   /** What B gave: its needs_human note, or the reason core.ts logged. */
   note: string;
   issue_types: string[];
@@ -81,7 +81,7 @@ function itemsFromLogs(runId: string, logs: BLogEntry[]): NeedsPersonItem[] {
   return needsPersonChecks(logs).map((c) => {
     const mine = logs.filter((l) => l.entity === c.entity);
     const plan = (mine.find((l) => l.kind === "plan")?.data.checks ?? []) as { id: string; issue_types?: string[]; policy_sections?: string[] }[];
-    const check = c.kind === "deal" ? undefined : plan.find((x) => x.id === c.check_id);
+    const check = c.kind === "deal" || c.kind === "draft" ? undefined : plan.find((x) => x.id === c.check_id);
     const issues = strings(check?.issue_types);
     return {
       run_id: runId, entity: c.entity, check_id: c.check_id, kind: c.kind, note: c.note, issue_types: issues,
@@ -158,6 +158,7 @@ const KIND_TEXT: Record<NeedsPersonItem["kind"], string> = {
   disposition: "What the agent could not settle, in its words",
   open: "Why it is here",
   deal: "What stopped the agent on this deal",
+  draft: "What the advisory draft check found",
 };
 
 function clause(policyDoc: string, section: string): string {
@@ -173,8 +174,8 @@ export function needsPersonCard(item: NeedsPersonItem, opts: { run?: RunIdentity
   const id = domId(item);
   const latest = opts.latest;
   const status = latest ? pill(latest.resolution === "resolved" ? "Resolved" : "Dismissed", latest.resolution === "resolved" ? "ok" : "", latest.resolution) : pill("Needs a person", "crit", "needs_human");
-  const checkName = item.kind === "deal" ? "Whole deal" : planCheckLabel(item.check_id);
-  const queueable = opts.run?.system === "B" && opts.run.split !== "holdout";
+  const checkName = item.kind === "deal" ? "Whole deal" : item.kind === "draft" ? `Draft ${item.check_id.replace(/^draft:/, "")}` : planCheckLabel(item.check_id);
+  const queueable = reviewableBRun(opts.run);
   const noteSet = new Set(item.note_sections);
   const planOnly = item.plan_sections.filter((s) => !noteSet.has(s));
   const findings = (opts.findings ?? []).map((f) => {

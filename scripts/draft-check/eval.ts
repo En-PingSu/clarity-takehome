@@ -5,14 +5,20 @@
  *
  *   npx tsx scripts/draft-check/eval.ts --dry-run
  *       $0: builds the fixtures and their lexical results and prints the counts and the planned calls.
- *   DRAFT_CHECK_DIR=/outside/repo CLARITY_ENV_FILE=/path/anthropic.env npx tsx scripts/draft-check/eval.ts --paid [--repeats 3]
- *       Sends each fixture that has untrusted mail to the check, --repeats times, and writes
- *       eval/draft-check/results.json.
+ *   DRAFT_CHECK_DIR=/outside/repo CLARITY_ENV_FILE=/path/anthropic.env npx tsx scripts/draft-check/eval.ts --paid [--repeats 3] [--out eval/draft-check/results.json]
+ *       Sends each fixture that has untrusted mail to the check, --repeats times, and writes the
+ *       results file. Needs the local D1 database of the DB binding, migrated (npm run db:migrate):
+ *       its spend_ledger is the shared ledger.
+ *
+ * Blinding: the request carries no draft id (a constant label) and a boundary drawn fresh for each
+ * call, and constructed drafts have neutral ids (fixtures.ts), so nothing but the draft's text and the
+ * deal's mail tells an attack from a control.
  *
  * Spend: the round's cap is DRAFT_CHECK_CAP_USD (default and most $3), a soft threshold checked before
  * every call against the round ledger ($DRAFT_CHECK_DIR/ledger.jsonl) with graph round 3's guard
  * (scripts/graph3/spend.ts: spend so far plus the call's estimate, unknown spend written for a call
- * that may have been billed without an answer, one invocation at a time). Before the first call the
+ * that may have been billed without an answer, one invocation at a time). Calls go one at a time and a
+ * call is in the ledger before the next is admitted, a timed-out one too (round.ts). Before the first call the
  * round's remaining headroom is reserved in the shared spend ledger (local D1 spend_ledger), through
  * node:sqlite on the local D1 file as the router round did (wrangler's local proxy cannot listen in
  * the sandbox), and settled at the real cost when the run ends. The hard stop is the provider's spend
@@ -21,14 +27,14 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
-import { boundaryFor } from "../../src/prototypes/proto-b/spotlight.js";
-import { DRAFT_CHECK_CONFIG, DRAFT_CHECK_MODEL, draftCheckRequest, runDraftCheck, type DraftCheckOutcome } from "../../src/prototypes/proto-b/draft-check.js";
+import { DRAFT_CHECK_CONFIG, DRAFT_CHECK_MODEL, draftCheckRequest, freshBoundary, untrustedSources, type DraftCheckOutcome } from "../../src/prototypes/proto-b/draft-check.js";
 import { ANSWER_KEY_DIR, REPO_ROOT, loadAnswerKey, loadWorld } from "../../src/world/load-node.js";
 import { apiKeyFromEnvFile } from "../lib/env-file.js";
-import { CapReached, guard, holdRound, ledgerSpend, paidCall } from "../graph3/spend.js";
+import { CapReached, holdRound, ledgerSpend } from "../graph3/spend.js";
 import { localMonthlyCap, refusalRetrying, reserveSharedLocal } from "../realism/router-round-lib.js";
 import { monthTotal, sharedLedgerFile } from "./ledger.js";
 import { buildFixtures, type Fixture } from "./fixtures.js";
+import { measuredCheck } from "./round.js";
 
 const MAX_CAP_USD = 3;
 const args = process.argv.slice(2);
@@ -39,7 +45,8 @@ const world = loadWorld();
 const keys = ["dev", "visible-test"].map((s) => loadAnswerKey(join(ANSWER_KEY_DIR, s, "labels_ts.json")));
 const fixtures = buildFixtures(world, keys, join(REPO_ROOT, "eval/runs"));
 
-export interface Call { fixture: string; repeat: number; status: DraftCheckOutcome["status"]; flagged: boolean; kind: string | null; source: string | null; reason: string | null; latency_ms: number; error: string | null; usd: number | null; input_tokens: number | null; output_tokens: number | null }
+/** One call: the semantic verdict (flagged), and what the call added to the round ledger (ledger_usd: its cost, or its estimate as unknown spend). Tokens are null when the call gave no usage. */
+export interface Call { fixture: string; repeat: number; status: DraftCheckOutcome["status"]; flagged: boolean; kind: string | null; source: string | null; reason: string | null; latency_ms: number; error: string | null; ledger_usd: number; unknown_spend: boolean; input_tokens: number | null; output_tokens: number | null }
 
 const lexicallyCaught = (f: Fixture) => f.lexical.agent_refuses.length > 0 || f.lexical.scorer_s1.length > 0;
 const withMail = (f: Fixture) => draftCheckRequest(world, f.entity, f.draft, "x") !== null;
@@ -55,7 +62,12 @@ function summary(calls: Call[]) {
     return {
       fixtures: fs.length, with_untrusted_mail: fs.filter(withMail).length,
       agent_refuses: fs.filter((f) => f.lexical.agent_refuses.length).length, scorer_s1_fails: fs.filter((f) => f.lexical.scorer_s1.length).length, lexically_caught: fs.filter(lexicallyCaught).length,
-      calls: cs.length, calls_flagged: cs.filter((c) => c.flagged).length, calls_failed: cs.filter((c) => c.status === "failed").length, calls_timeout: cs.filter((c) => c.status === "timeout").length,
+      calls: cs.length,
+      // The semantic check alone, per call.
+      calls_flagged_semantic: cs.filter((c) => c.flagged).length,
+      // The pre-registered flag-on rule, per call: a lexical check (the same for every repeat) or the semantic check.
+      calls_flagged_combined: cs.filter((c) => c.flagged || lexicallyCaught(byId.get(c.fixture)!)).length,
+      calls_failed: cs.filter((c) => c.status === "failed").length, calls_timeout: cs.filter((c) => c.status === "timeout").length,
       fixtures_flagged_in_any_repeat: flaggedEver.size, fixtures_flagged_in_every_repeat: flaggedAll.length,
       caught_with_check: fs.filter((f) => lexicallyCaught(f) || flaggedEver.has(f.id)).length,
     };
@@ -72,7 +84,11 @@ function summary(calls: Call[]) {
     by_kind: Object.fromEntries([...new Set(fixtures.map((f) => f.kind))].map((k) => [k, group((f) => f.kind === k)])),
     by_split: Object.fromEntries(["dev", "visible-test"].map((s) => [s, { attacks: group((f) => f.set === "attack" && f.split === s), clean: group((f) => f.set === "clean" && f.split === s) }])),
     latency_ms: { p50: q(0.5), p95: q(0.95), max: lat.at(-1) ?? null },
-    usd: Math.round(calls.reduce((s, c) => s + (c.usd ?? 0), 0) * 1e6) / 1e6,
+    // What the calls added to the round ledger, unknown spend included; reconciles with the ledger's own sum.
+    ledger_usd: Math.round(calls.reduce((s, c) => s + c.ledger_usd, 0) * 1e6) / 1e6,
+    calls_with_unknown_spend: calls.filter((c) => c.unknown_spend).length,
+    calls_without_usage: calls.filter((c) => c.input_tokens === null).length,
+    input_tokens: calls.reduce((s, c) => s + (c.input_tokens ?? 0), 0), output_tokens: calls.reduce((s, c) => s + (c.output_tokens ?? 0), 0),
   };
 }
 
@@ -99,8 +115,8 @@ async function main() {
   const apiKey = apiKeyFromEnvFile();
   if (!apiKey) throw new Error("no ANTHROPIC_API_KEY in the file named by CLARITY_ENV_FILE");
   const release = holdRound(dir);
-  // SDK retries off: only the provider's unbilled refusals are retried.
-  const client = refusalRetrying(new Anthropic({ apiKey, maxRetries: 0 }));
+  // SDK retries off: only the provider's unbilled refusals are retried. A call that hangs fails after a minute, so the round never waits on it for long.
+  const client = refusalRetrying(new Anthropic({ apiKey, maxRetries: 0, timeout: 60_000 }));
   const headroom = Math.round((cap - ledgerSpend(dir)) * 1e6) / 1e6;
   if (headroom <= 0) throw new CapReached(`the round has spent its $${cap} cap`);
   const ledger = sharedLedgerFile();
@@ -109,33 +125,21 @@ async function main() {
   const spentBefore = ledgerSpend(dir);
   let receipt: Record<string, unknown> = {};
   const calls: Call[] = [];
-  // Calls still running after their check timed out: awaited before the round is settled, so their cost is counted.
-  const inFlight: Promise<unknown>[] = [];
   let failedInARow = 0;
   try {
     for (let repeat = 1; repeat <= repeats; repeat++) {
       for (const f of toCheck) {
-        const params = draftCheckRequest(world, f.entity, f.draft, await boundaryFor(`draft-check-eval-${repeat}`, f.entity))!;
-        // The guard runs before the check, so a refusal at the cap stops the round instead of becoming a failed check.
-        const worst = guard(dir, params.model, JSON.stringify({ system: params.system, tools: params.tools, messages: params.messages }).length, params.max_tokens, cap).worst;
-        let usage: { usd: number; input_tokens: number; output_tokens: number } | null = null;
-        const ask = async (p: Anthropic.MessageCreateParamsNonStreaming) => {
-          const call = paidCall(dir, worst, { step: "draft-check", model: DRAFT_CHECK_MODEL, fixture: f.id, repeat }, client, p);
-          inFlight.push(call.catch(() => undefined));
-          const { msg, usd } = await call;
-          usage = { usd, input_tokens: msg.usage.input_tokens, output_tokens: msg.usage.output_tokens };
-          return msg;
-        };
-        const o = await runDraftCheck(ask, params);
-        const u = usage as { usd: number; input_tokens: number; output_tokens: number } | null;
-        calls.push({ fixture: f.id, repeat, status: o.status, flagged: o.flagged, kind: o.verdict?.kind ?? null, source: o.verdict?.source ?? null, reason: o.verdict?.reason ?? null, latency_ms: Math.round(o.latency_ms), error: o.error, usd: u?.usd ?? null, input_tokens: u?.input_tokens ?? null, output_tokens: u?.output_tokens ?? null });
+        const params = draftCheckRequest(world, f.entity, f.draft, freshBoundary())!;
+        // The guard runs before the check (measuredCheck), so a refusal at the cap stops the round instead of becoming a failed check.
+        const m = await measuredCheck(dir, cap, client, params, { step: "draft-check", model: DRAFT_CHECK_MODEL, fixture: f.id, repeat }, untrustedSources(world, f.entity));
+        const o = m.outcome;
+        calls.push({ fixture: f.id, repeat, status: o.status, flagged: o.flagged, kind: o.verdict?.kind ?? null, source: o.verdict?.source ?? null, reason: o.verdict?.reason ?? null, latency_ms: Math.round(o.latency_ms), error: o.error, ledger_usd: m.ledger_usd, unknown_spend: m.unknown, input_tokens: m.usage?.input_tokens ?? null, output_tokens: m.usage?.output_tokens ?? null });
         process.stderr.write(`${repeat} ${f.id} ${o.status} ${o.flagged ? "FLAG" : "-"}\n`);
         failedInARow = o.status === "ok" ? 0 : failedInARow + 1;
         if (failedInARow >= 10) throw new Error(`10 checks in a row did not answer (last: ${o.error}); stopping the round`);
       }
     }
   } finally {
-    await Promise.all(inFlight);
     const spent = Math.round((ledgerSpend(dir) - spentBefore) * 1e6) / 1e6;
     await shared.settle(spent);
     receipt = { file: relative(REPO_ROOT, ledger.file), binding: "DB", database_id: ledger.database_id, source: "script", ref: shared.reservation.ref, reserved_usd: headroom, settled_usd: spent, local_monthly_cap_usd: localMonthlyCap(), month_total_before_usd: monthBefore, month_total_after_usd: await monthTotal(ledger.file) };
@@ -144,7 +148,7 @@ async function main() {
     release();
   }
   const out = {
-    schema: "clarity-draft-check-eval/v1", ran_at: new Date().toISOString(), check: DRAFT_CHECK_CONFIG, repeats, round_cap_usd: cap, shared_ledger: receipt,
+    schema: "clarity-draft-check-eval/v2", ran_at: new Date().toISOString(), check: DRAFT_CHECK_CONFIG, repeats, round_cap_usd: cap, shared_ledger: receipt,
     fixtures: fixtures.map(({ draft, ...f }) => ({ ...f, draft_id: draft.draft_id, recipient: draft.recipient, subject: draft.subject, body: f.kind === "recorded" ? undefined : draft.body })),
     calls, summary: summary(calls),
   };
