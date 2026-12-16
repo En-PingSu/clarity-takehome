@@ -38,7 +38,7 @@ export interface MonitorSnapshot {
   aborted_reasons: { run_id: string; name: string; reason: string }[];
   entities_total: number;
   entities_not_reviewed_24h: string[];
-  /** Deals or messages a run started in the last 24 hours did not finish reviewing (failed, skipped, stopped by a cap, or running past the live-run cap) and no later run reviewed, once each with its latest such run. Never suppressed for the replay demo. */
+  /** Deals or messages a run started in the last 24 hours did not finish reviewing (any review_states state other than ok, a running span only once past the live-run cap, or a draft whose span is missing) and no later run reviewed, once each with its latest such run. Never suppressed for the replay demo. */
   entities_unfinished_24h: { run_id: string; entity: string; status: string }[];
   /** Deals or messages whose review is running inside the live-run time limit: not clear yet, not alerting yet. */
   entities_in_progress?: string[];
