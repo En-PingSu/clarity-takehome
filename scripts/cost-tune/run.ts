@@ -11,7 +11,7 @@
  * which the analysis reconciles its groups against (analyze.ts). A "run" receipt follows when the run returns.
  *
  * Bundles go to <data>/runs (<data>/runs-mock with --mock). <data> must resolve outside the repo, and its runs folders
- * and receipts file must not be symbolic links. Spend: each paid invocation takes one strict snapshot of every run
+ * and receipts files must not be symbolic links. Spend: each paid invocation takes one strict snapshot of every run
  * folder in <data>/runs (spendSnapshot: each run.json read once and validated; a run without totals counts at its
  * budget); any unreadable or invalid record stops the driver, before reserving and before each run. Before each run,
  * the snapshot's total plus that run's cap must stay within COST_TUNE_CAP_USD ($60); a run's cap is the agent's $2.00,
