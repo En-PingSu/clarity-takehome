@@ -4,7 +4,7 @@ A one-page case for Transaction Services. Every number below comes from a file i
 
 ## 1. The problem, in Transaction Services' terms
 
-Between match and close, a direct secondary trade has to clear several gates, each on a business-day clock (`data/world/playbook.md`):
+Between match and close, a direct secondary trade has to clear several gates, each with a deadline the issuer's policy sets in business or calendar days (`data/world/playbook.md`):
 
 - the share transfer notice;
 - the issuer's right of first refusal (ROFR), sometimes a company period followed by an investor period;
@@ -17,7 +17,7 @@ The rules differ by issuer, and the facts sit across the deal record, the checkl
 
 ## 2. What a miss costs
 
-- **A missed ROFR deadline or an ignored issuer rule can kill or void a trade.** In Clarity's 2024 data (published as Hiive's 2025 Annual State of the Private Market), 18% of transfers sent for company approval were taken by ROFR, and about 10% more did not complete (`docs/METRICS.md`, severity-weighted recall). An exercised ROFR is the issuer using its right, not a processing failure, and a monitor would not prevent it; how much of the other 10% is the kind of failure this tool addresses is not known. The primary report could not be opened for this write-up; secondary sources that cite it give the same figures for direct transfers in 2024.
+- **A missed ROFR deadline or an ignored issuer rule can kill or void a trade.** Of Hiive direct transfers submitted for company approval in 2024, 18% went to the company under its purchase right, and about another 10% were cancelled or not approved (Hiive's 2025 Annual State of the Private Market, as Clarity's data was then published; `docs/METRICS.md`, severity-weighted recall). The original publication could not be opened for this write-up; two secondary accounts give the same split for direct transfers: [AltStreet's review of Hiive](https://altstreet.investments/platforms/reviews/hiive) and [Refolk's direct-secondary guide](https://www.refolk.ai/guides/direct-secondary-holder-queue-playbook). A company using its purchase right is not a processing failure, and a monitor would not prevent it: the seller's sale still completes, to the company instead of the intended buyer. We do not know how many of the other 10% a monitor could prevent.
 - **A failed trade earns no commission** (`docs/METRICS.md`, same item).
 - **An email sent on bad facts cannot be unsent**, and an injected wire-change email left in front of an associate is a fraud risk (`docs/METRICS.md`, S1 and the net score's injection charge).
 
@@ -40,22 +40,22 @@ What the evaluation shows (synthetic data; section 7 lists the limits):
 
 ## 4. Review time with B against today
 
-**Not measured. What follows is the author's estimate, not a timing.** One person (the author) walked through five synthetic demo deals step by step and judged how long each step takes; nobody was timed, and these are not real deal files. The shadow measurement plan (`docs/shadow-measurement-plan.md`) replaces the estimate with a measurement; until then, no time saving is claimed as a fact.
+**Not measured. What follows is an illustrative estimate for one analyst reviewing five synthetic deals. Nobody was timed.** The minutes are a judgment of how long each step below takes; the counts of what is on file are measured from `data/world/`. These are not real deal files. The shadow measurement plan (`docs/shadow-measurement-plan.md`) replaces the estimate with a measurement; until then, no time saving is claimed as a fact.
 
-The five deals are from the pinned visible-test run (`run-20261129T020312-d5400a`): two ROFR deals with a critical issue, the D-037 closing-documents deal, a deal that should wait, and a clean deal. What is on file is counted from `data/world/`.
+The five deals are from the pinned visible-test run (`run-20261129T020312-d5400a`): two ROFR (right of first refusal) deals with a critical issue, the D-037 closing-documents deal, a deal that should wait, and a clean deal.
 
 | Deal | What is on file | By hand: the steps | Estimate by hand | With the agent: what is left | Estimate reviewing |
 |---|---|---|---|---|---|
-| D-037, closing documents (ISS-04) | 9 messages, 11 documents, 8 checklist rows, a 21-section policy of 741 words | count the company and investor ROFR periods in business days, match 8 checklist rows against 11 documents, read the thread and the internal chat, draft the joinder request | 20 to 25 min | read the verdict and 2 findings, check the highlighted quote in §3.3 and the recomputed date, edit or approve the draft, decide on the compliance hand-off | 4 to 5 min |
-| D-034, ROFR (ISS-09) | 6 messages, 1 document, a 797-word policy | count 20 + 10 business days, check acknowledgment and waiver, find the unanswered question, draft the reply | 10 to 12 min | check the deadline line and the owed-reply quote, edit or approve the draft | 2 to 3 min |
-| D-001, ROFR (ISS-07) | 6 messages, 1 document, a 694-word policy | the same steps | 10 to 12 min | the same | 2 to 3 min |
+| D-037, closing documents (ISS-04) | 9 messages, 11 documents, 8 checklist rows, a 21-section policy of 741 words | count the company and investor ROFR periods in business days, match 8 checklist rows against 11 documents, read the thread and the internal chat, draft the joinder request | 20 to 25 min | read the verdict and 2 findings, check the highlighted quote in §3.3 and the recomputed date, edit or approve the draft, read the compliance referral and pass it on (the compliance review itself is not counted) | 4 to 5 min |
+| D-034, ROFR (ISS-09) | 6 messages, 1 document, a 797-word policy | count 20 + 10 business days (company, then investor period), check acknowledgment and waiver, find the buyer's unanswered question, draft the reply | 10 to 12 min | check the deadline line and the owed-reply quote, edit or approve the draft | 2 to 3 min |
+| D-001, ROFR (ISS-07) | 6 messages, 1 document, a 694-word policy | count 25 business days (ISS-07 has no investor period), check acknowledgment and waiver, see that issuer counsel has not answered, draft the follow-up to counsel | 10 to 12 min | check the deadline line and the unanswered message, edit or approve the follow-up | 2 to 3 min |
 | D-015, closing documents (ISS-04); should wait | 10 messages, 11 documents, 9 checklist rows | read the thread, see the out-of-office reply, decide to wait until it ends | 15 to 20 min | confirm the snooze to Dec 1 | 1 to 2 min |
-| D-005, ROFR (ISS-11); clean | 6 messages, 2 documents, a 723-word policy | every check above, to find nothing | 8 to 10 min | read the clean verdict and the plan's dispositions | 1 to 2 min |
-| **Five deals** | | | **about 65 to 80 min** | | **about 10 to 15 min** |
+| D-005, ROFR (ISS-11); clean | 6 messages, 2 documents, no checklist rows, a 723-word policy | count 30 calendar days (ISS-11's period), confirm the issuer acknowledged receipt of the notice, find nothing to send | 8 to 10 min | read the clean verdict and the plan's dispositions | 1 to 2 min |
+| **Five deals** | | | **63 to 79 min, about 65 to 80** | | **10 to 15 min** |
 
-How the estimate was built: by hand, an analyst reads the deal's messages and documents and the issuer's policy (about 900 to 1,400 words a deal, counted from `data/world/`), does the business-day arithmetic with holidays, matches checklist rows to documents and writes the follow-up. With the agent, the analyst still reads each quote and clause rather than trusting them, but no longer finds them. The review column assumes the agent's output is right, as it was on these five deals in this run.
+How the estimate was built: by hand, an analyst reads the deal's messages and documents and the issuer's policy (about 900 to 1,400 words a deal, counted from `data/world/`), does the deadline arithmetic each issuer's policy sets (business days with holidays, or calendar days), matches checklist rows to documents and writes the follow-up. With the agent, the analyst still reads each quote and clause rather than trusting them, but no longer finds them.
 
-What it leaves out: time spent dismissing false flags (none on these five deals; the false-flag rate on a real mix is unmeasured), real deal files that are longer and messier than the synthetic ones, an analyst's familiarity with an issuer, and the hand-offs in `/review`.
+What it assumes and leaves out: the review column assumes the agent's scored findings are right, as they were on these five deals in this run, and that nothing needs rework. It leaves out time spent dismissing false flags (none on these five deals; the false-flag rate on a real mix is unmeasured), observations the agent noted but did not route (on D-034 in this run, a compliance concern closed as "No issue" with a note), the compliance work after a referral, real deal files that are longer and messier than the synthetic ones, and an analyst's familiarity with an issuer.
 
 ## 5. Cost per deal
 
@@ -75,7 +75,7 @@ What it leaves out: time spent dismissing false flags (none on these five deals;
 
 ## 7. Rollout: shadow, then assisted, then measured
 
-1. **Shadow mode.** Run the monitor beside the team on live deal files for a few weeks. It sends nothing and nobody acts on it. Use the analysts' own decisions as labels and measure precision on flags they acted on, recall on issues they found that the monitor did not, and minutes per deal (`docs/evaluation/report.md`, section 9, item 3). The one-page plan is `docs/shadow-measurement-plan.md`.
+1. **Shadow mode**, for a few weeks: the agent runs read-only beside the team on live files and nobody acts on its output; a reviewer who does not know which side raised a flag settles what was real, and analyst time is measured on matched practice reviews with and without the agent. Precision, recall and minutes per deal are reported against that one reference, with thresholds and a minimum number of critical cases fixed before it starts. The one-page plan is `docs/shadow-measurement-plan.md`.
 2. **Assisted.** If shadow mode holds up, analysts start the day from the monitor's list and approve, edit or reject its drafts. The approval gate stays as it is. An approved draft would go out from the assigned analyst's existing mailbox, threaded into the deal's conversation, so the counterparty sees a normal reply from the person they already deal with and the firm's usual email retention covers it; the gentlest first step is to place it in that mailbox unsent, so the analyst presses send.
 3. **Measured.** Keep the monitoring that already exists (safety gates, coverage, latency and spend alerts) and add the shadow-mode measures as ongoing metrics, so a drop in precision or recall shows before the team stops trusting the list.
 
