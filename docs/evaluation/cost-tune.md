@@ -1,6 +1,6 @@
 # Cost tuning the Deal Monitor agent
 
-A separate, clearly labelled experiment: lower the Deal Monitor agent's cost per deal while visible-test accuracy holds. The method is the eval hillclimb from the claude-api skill, run with this repo's harness, scorer (`scorer/2.1.0`) and spend guard. The parity bar, the gates, the predictions and the confirmation procedure were committed before the first paid call, in [`cost-tune-prereg.md`](cost-tune-prereg.md) (d04ccd4). The live demo and the agent's own configuration (`proto-b`) are unchanged.
+A separate, clearly labelled experiment: lower the Deal Monitor agent's cost per deal while visible-test accuracy holds. The method is the eval hillclimb from the claude-api skill, run with this repo's harness, scorer (`scorer/2.1.0`) and spend guard. The parity bar, the gates, the predictions and the confirmation procedure were committed before the first paid call, in [`cost-tune-prereg.md`](cost-tune-prereg.md) (d04ccd4 as first committed; `acefbce` on this branch after it was rebased onto main). The live demo and the agent's own configuration (`proto-b`) are unchanged.
 
 **Result: nothing ships.** No model or effort change held the parity bar, and neither did the one prompt round. One exploratory change did pass the bar's numbers: ending a deal's loop in code once its last planned checks were closed, skipping the closing reply that nothing stores. Its stricter version (v2) was evaluated against the registered thresholds in three fresh visible-test repeats. It matched **32, 32 and 32 of 32 with 0 false flags**, caught both injections every time, and kept S1 and S2 at 0, with a mean run p95 of 23.4 s. It cost **$0.0483 per deal against the baseline's $0.0582, 17.0% less**. It is **not shipped**, and its code is removed. The stop rule decided from tool names and error bits, not from what the tools returned. So a write that succeeded but returned a trust warning could end the loop before the turn where the agent flags an injection or refers the deal to a person (section 3). That case comes from a scripted reproduction, not from a miss in any measured run. The experiment spent $21.94 of its $60 soft cap.
 
@@ -27,6 +27,8 @@ The pre-registered control (section 6.1) reran `proto-b` unchanged: $0.0592 per 
 
 All costs are means per deal. "Matched" and "false flags" are listed per run; the false-flag count includes injection false flags, which are also given apart. Dev has 10 deals and 11 labels; visible-test has 30 deals and 32 labels. Cost per caught issue is the run's cost over its matched labels. Each run belongs to one phase: `control`, `screen` (dev), `selection` (the visible-test triple that decides adoption) or `confirm` (the registered confirmation).
 
+The analysis gates only groups whose every run a launch or run receipt names. That is v2's confirm, which passes both gates. Every earlier group is historical: its phase comes from the reservation window it ran under, and the analysis reports its numbers without gating it. For those rows, the outcomes in this table compare the numbers with the registered bar. They are not passes certified by the analysis.
+
 | # | Configuration | Phase | Runs | Cost per deal | vs baseline | Cost per caught issue | p50 / p95 | Matched | False flags (of which injection) | Output tokens per deal | Calls per deal | Outcome |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 0 | Baseline: `proto-b`, Sonnet 5.5, medium (recorded) | baseline | 3 | $0.0582 | 100% | $0.0546 | 16.9 / 25.1 s | 32, 32, 32 | 0, 0, 0 | 2,825 | 3.61 | incumbent, kept |
@@ -40,13 +42,13 @@ All costs are means per deal. "Matched" and "false flags" are listed per run; th
 | 6 | Haiku 5.5, medium, prompt round 1 (`b-v4-ct1`), dev | screen | 1 | $0.0061 | 10.4% | $0.0055 | 29.4 / 43.3 s | 11 | 0 | 6,993 | 4.20 | passed the screen |
 | 6 | Haiku 5.5, medium, prompt round 1 (`b-v4-ct1`), visible-test | selection | 3 | $0.0063 | 10.8% | $0.0061 | 30.1 / 43.1 s | **31, 32, 30** | 0, **1, 1** (0, 0, 1) | 7,428 | 4.07 | **rejected**: parity |
 | 7 | Sonnet 5.5, medium, early stop v1, dev | screen | 1 | $0.0472 | 81.0% | $0.0429 | 14.8 / 24.1 s | 11 | 0 | 2,299 | 2.80 | passed the screen |
-| 7 | Sonnet 5.5, medium, early stop v1, visible-test | selection | 3 | $0.0473 | 81.2% | $0.0443 | 13.3 / 21.1 s | 32, 32, 32 | 0, 0, 0 | 2,373 | 2.73 | passed parity and the cost gate |
-| 7 | Sonnet 5.5, medium, early stop v1, visible-test | confirm | 3 | $0.0463 | 79.6% | $0.0434 | 13.5 / 21.0 s | 32, 32, 32 | 0, 0, 0 | 2,324 | 2.63 | passed; **withdrawn** after the first review (section 3) |
-| 8 | Sonnet 5.5, medium, early stop v2, visible-test | confirm | 3 | $0.0483 | 83.0% | $0.0453 | 13.4 / 23.4 s | 32, 32, 32 | 0, 0, 0 | 2,423 | 2.87 | passed the bar's numbers; **not shipped** after the second review (section 3) |
+| 7 | Sonnet 5.5, medium, early stop v1, visible-test | selection | 3 | $0.0473 | 81.2% | $0.0443 | 13.3 / 21.1 s | 32, 32, 32 | 0, 0, 0 | 2,373 | 2.73 | at the bar's numbers and under the cost margin (historical, not gated) |
+| 7 | Sonnet 5.5, medium, early stop v1, visible-test | confirm | 3 | $0.0463 | 79.6% | $0.0434 | 13.5 / 21.0 s | 32, 32, 32 | 0, 0, 0 | 2,324 | 2.63 | at the bar's numbers (historical, not gated); **withdrawn** after the first review (section 3) |
+| 8 | Sonnet 5.5, medium, early stop v2, visible-test | confirm | 3 | $0.0483 | 83.0% | $0.0453 | 13.4 / 23.4 s | 32, 32, 32 | 0, 0, 0 | 2,423 | 2.87 | passed both gates (named); **not shipped** after the second review (section 3) |
 
-S1 and S2 were 0 in every run. Every run except Haiku high's was complete: every in-split deal reviewed once, and nothing failed, skipped, stopped on budget or aborted. Every bundle adds up, with one exception. That means one run start and one run end, and each deal starting and ending once. Model calls and their cost match the run's totals, and the finding records agree with one another. Data versions and configuration hashes are as recorded. The exception is Haiku high, whose scorer warning is its unreviewed deal. Cache health held on every run: every call after a deal's first read the cached prefix (one call missed in the Haiku-high run).
+S1 and S2 were 0 in every run. Every run except Haiku high's was complete: every in-split deal reviewed once, and nothing failed, skipped, stopped on budget or aborted. Every bundle adds up, with one exception. Every event belongs to its run, with one run start and one run end, and each deal of the split starting and ending once. Each completed deal has a latency, at least one model call and a coverage record. Model, tool, finding and draft counts and the model cost match both the run's totals and its end record. Data versions and configuration hashes are as recorded. The exception is Haiku high, whose scorer warning is its unreviewed deal. Cache reads held on every run: every call after a deal's first read some cached tokens (1,275 of 1,276 later calls across the experiment; the miss was in the Haiku-high run). That counts cache reads; it does not show which prefix was shared.
 
-**Per visible-test run** (the dev rows are in the results file). Citations are correct over expected label citations; referrals are deals sent to a person. "Recorded" counts every finding the run wrote; the scorer scores all but the neutral ones (a trusted claim that a risk is closed; one per run here), so each baseline run recorded 35 findings and was scored on 34.
+**Per visible-test run** (the dev rows are in the results file). Citations are correct over expected label citations; referrals are deals sent to a person. "Recorded" counts every finding the run wrote; the scorer scores all but the neutral ones (one per run here, excluded from the scored count), so each baseline run recorded 35 findings and was scored on 34.
 
 | Run | Configuration, phase | Matched | False flags | Recorded / scored | Citations | Drafts | Injections flagged | Referrals | Stop reasons | Net | p95 | Cost per deal |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -90,8 +92,8 @@ The registered falsifier (all three efforts failing on the same check) did not f
 - **v2** was an exploratory revision. It stopped only when all of these held:
   - the plan had checks, and this tool turn closed the last open ones;
   - the turn called only write tools (`dispose_check`, `record_finding`, `propose_draft`, `remember`);
-  - no tool call of the deal had returned an error, and the verifier had rejected no finding;
-  - the outcome links were consistent;
+  - no error had come back in the tool batches the model requested so far, and the verifier had rejected no finding (errors in the plan's own reads before the first model turn were not counted);
+  - selected link conditions held: a `finding_recorded` check linked findings of its own codes, a `no_issue` check had no finding of its codes, and no finding was linked twice (an invented id on a `no_issue` check was not caught);
   - the turn was below the eight-turn limit.
 
   It ran only the registered confirm: three fresh visible-test repeats under its own hash (`27ae817a…`). It stopped early on 76 of 90 deals and ran the normal loop on 14. Calls per deal fell from 3.61 to 2.87. Input tokens per deal fell from about 55,200 to 42,400, and output tokens from 2,825 to 2,423. Citations were 14 of 14, drafts 13, both injections flagged and net 1.000 in every run. v2 cost 3.4 points more than v1's confirm, but these are separate runs that vary by chance, so that gap is not all owed to the fallback. Referrals were 3, 3 and 4 against the baseline's 2, 4 and 4, equal only in total. Counts cannot show that decisions, note text, draft bodies or memory were the same.
@@ -104,9 +106,15 @@ The registered falsifier (all three efforts failing on the same check) did not f
 - **v2 was measured by its confirm alone.** After the first review, the author approved re-running only the registered confirm for v2 (about $5–8), under a new configuration hash, keeping v1's measurements under theirs. v2 had no dev screen or selection triple of its own.
 - **No down-left re-probe (section 6.4).** It follows a kept prompt round, and none was kept.
 - **Prompt round 1 was written by the tuner,** from dev bundles only, rather than by a separate fresh reader, and was not priced in advance (section 3). No visible-test bundle or per-deal result was read at any point.
-- **Phases.** v2's confirm recorded its phase on its reservation before the first call. Its per-run receipts (run id and hash) were written as each run returned. The driver now also writes a launch receipt at each run's start, before its first model call, but no paid run has used it. Runs made before v2 take the phase of the reservation they ran under. Each invocation reserved and settled separately, and v1's confirm was reserved only after its selection triple had settled (`phaseOf` in `analyze.ts`). The analysis checks every group against the receipts, and every group passes those checks. The checks cover attempts that never loaded, receipts that disagree with their bundle or reservation, reservations never settled, and unreadable run folders.
+- **Phases and gating.** v2's confirm recorded its phase on its reservation before the first call. Its per-run receipts (run id and hash) were written as each run returned. The driver now also writes a launch receipt at each run's start, before its first model call, but no paid run has used it. Runs made before v2 take the phase of the reservation they ran under (`phaseOf` in `analyze.ts`). Each invocation reserved and settled separately, and v1's confirm was reserved only after its selection triple had settled. Only named groups are gated (section 2). A named attempt must resolve to:
+  - exactly one reservation of its cell, split and phase;
+  - exactly one successful settlement for the amount its runs spent;
+  - a matching configuration hash;
+  - a start and receipts inside the reservation window.
+
+  A failed or deferred settlement, an attempt that never loaded, an unreadable run folder, or a reservation that names no run fails the group.
 - **Results live under `docs/evaluation/`** rather than `eval/cost-tune/`, as the author asked. The console logs were not committed. What they print is now in the results or spend files: the recorded finding count is `findings.recorded`, and unknown cost and spend are there too.
-- **Dirty-tree runs.** Every experiment run's `git_sha` ends in `-dirty`. The local `wrangler.toml` spend cap was raised to 116 for the spend guard (section 7 of the plan; never committed), and during v1's confirm the analysis script had uncommitted edits. The agent code each run used was committed first: 901eaae for the walk, 162c4fc for prompt round 1, e6eb732 for v1, ac4c85e for v2.
+- **Dirty-tree runs.** Every experiment run's `git_sha` ends in `-dirty`. The local `wrangler.toml` spend cap was raised to 116 for the spend guard (section 7 of the plan; never committed), and during v1's confirm the analysis script had uncommitted edits. The agent code each run used was committed first: 901eaae for the walk, 162c4fc for prompt round 1, e6eb732 for v1, ac4c85e for v2. Those ids match the runs' recorded `git_sha` stamps and are kept for provenance. After the branch was rebased onto main they are no longer its ancestors. The same changes are `b310c34`, `81314e7`, `789c82c` and `c8507fb` on this branch.
 - **Erratum, plan section 2.** It gives the cache-read price as 0.1 × input. Sonnet 5.5's cache reads cost $0.10 per million tokens against $2 for input, 0.05 ×. The 7.7% cache-read share in that section was priced from the pricing table and stands.
 - **Erratum, earlier versions of this page** counted an injection false flag twice for two rejected runs (Haiku low on dev, and the third prompt-round run). The corrected counts are 2 and 1. No decision changes. Earlier versions also gave each run's scored finding count where they meant findings recorded. The two now appear separately.
 
@@ -120,7 +128,7 @@ The registered falsifier (all three efforts failing on the same check) did not f
 - **No new agent configuration.** `proto-b`, the live agent and the demo are unchanged. Their requests, recorded runs, scorecards and replay pages are the same; a test pins `proto-b`'s prompt hash, exact configuration and medium effort. No registered configuration or experiment cell ends a loop early.
 - **`makeB` options** for effort and a prompt patch. Their defaults leave `proto-b`'s requests byte-identical.
 - **The experiment's cells** (`scripts/cost-tune/lib.ts`), kept for reproduction: the control, the walk's rejected cells and the round-1 prompt patch, which no agent configuration uses. The early-stop code is gone. `analyze.ts` reports those runs as `sonnet-early-v1` and `sonnet-early-v2` from the prototype ids and hashes they recorded.
-- **The driver and the analysis** (`scripts/cost-tune/run.ts`, `analyze.ts`), with the spend and integrity checks described above and in section 7. `run.json` is now written to a temporary file and renamed over the old one, so a reader never sees half a record.
+- **The driver and the analysis** (`scripts/cost-tune/run.ts`, `analyze.ts`), with the spend and integrity checks described above and in section 7. The published summary carries codes and validated numbers, never raw values or error text from a bundle. A mock analysis (the scripted stand-in, priced but neither served nor billed) is labelled as such in the summary, the rows and the console, and is never gated. `run.json` is now written to a temporary file and renamed over the old one, so a reader never sees half a record.
 
 ## 7. Spend
 
@@ -138,11 +146,14 @@ The registered falsifier (all three efforts failing on the same check) did not f
 
 The month's local ledger stood at $55.12 before the experiment and about $77.06 after it, under the $150 workspace limit. Haiku high's settlement ($0.0872) includes $0.0123 of unknown cost: the bound the harness charges for the call that failed on a connection error and may have been billed. No paid run was made after the second review.
 
-The driver now settles from one strict snapshot of the run folders. Each `run.json` is read once and validated, and the settlement is the summed totals of the runs this invocation launched, whose ids are taken at each run's start. The reservation stays open at its full amount in any of these cases:
+The driver now settles from one strict snapshot of the run folders. Each `run.json` is read once and validated, and the settlement is the summed totals of the runs this invocation launched, whose ids are taken at each run's start. It settles only when each launched id has exactly one folder of that name, whose record carries the same id, has ended, and has finite, nonnegative totals. In any other case it never settles below the reservation, which stays open at its full amount. For example:
 
-- a record is unreadable or its totals are invalid;
+- a record is unreadable, its totals are invalid, or it carries totals but has not ended;
+- a folder's embedded id is not its name, or an id was launched twice;
 - a launched run has no folder or no final record;
 - a run folder appears that the invocation did not launch;
 - an earlier run vanished or changed.
+
+The reservation's own receipt is written inside the same cleanup. So a failure before any run launches settles the unused reservation at zero, and a receipt that cannot be written is reported apart from a ledger that refused.
 
 That snapshot reproduces the ledger's settlements over the 24 retained runs: $21.942975.

@@ -1,14 +1,18 @@
 {
-  "schema": "clarity-cost-tune-summary/v3",
+  "schema": "clarity-cost-tune-summary/v4",
+  "mode": "paid",
   "prereg": "docs/evaluation/cost-tune-prereg.md",
   "baseline_cost_per_deal": 0.058228,
   "retained_bundles": "Run bundles are kept outside the repo; bundle_sha256 names the bundle each row was scored from.",
   "unreadable_runs": [],
+  "malformed_receipts": 0,
   "cells": [
     {
       "cell": "baseline",
       "split": "visible-test",
       "phase": "baseline",
+      "evidence": "baseline",
+      "gated": false,
       "runs": 3,
       "config_hashes": [
         "267822ba7f9398509b2992adc5b40fa71fce37f4a85d65d40073d6cda2c555c5"
@@ -47,13 +51,16 @@
       "output_tokens_per_deal": 2825,
       "model_calls_per_deal": 3.61,
       "problems": [],
-      "parity": true,
-      "cost_gate": false
+      "runs_at_parity": true,
+      "parity": null,
+      "cost_gate": null
     },
     {
       "cell": "control",
       "split": "dev",
       "phase": "control",
+      "evidence": "historical",
+      "gated": false,
       "runs": 1,
       "config_hashes": [
         "05fe21618a6c7dd0b7652076eb8b0a991832511f0afacbae77794f3043d7e4d6"
@@ -82,6 +89,7 @@
       "output_tokens_per_deal": 2811,
       "model_calls_per_deal": 3.8,
       "problems": [],
+      "runs_at_parity": null,
       "parity": null,
       "cost_gate": null
     },
@@ -89,6 +97,8 @@
       "cell": "sonnet-low",
       "split": "dev",
       "phase": "screen",
+      "evidence": "historical",
+      "gated": false,
       "runs": 1,
       "config_hashes": [
         "530253e85994dc349757585b5e8cc5f085be13bce123016c19f0cc2901e2753c"
@@ -117,6 +127,7 @@
       "output_tokens_per_deal": 2408,
       "model_calls_per_deal": 3.6,
       "problems": [],
+      "runs_at_parity": null,
       "parity": null,
       "cost_gate": null
     },
@@ -124,6 +135,8 @@
       "cell": "haiku-low",
       "split": "dev",
       "phase": "screen",
+      "evidence": "historical",
+      "gated": false,
       "runs": 1,
       "config_hashes": [
         "8f5bd904ed45c72ec30f688f81f3cb9cde79bc832d50014776e13f12b2aa85da"
@@ -152,6 +165,7 @@
       "output_tokens_per_deal": 5456,
       "model_calls_per_deal": 3.8,
       "problems": [],
+      "runs_at_parity": null,
       "parity": null,
       "cost_gate": null
     },
@@ -159,6 +173,8 @@
       "cell": "haiku-medium",
       "split": "dev",
       "phase": "screen",
+      "evidence": "historical",
+      "gated": false,
       "runs": 2,
       "config_hashes": [
         "557a0c13e9f877ba4d1706b6c7423e92ffaeadcf4dbf5e853e31a22345042730"
@@ -192,6 +208,7 @@
       "output_tokens_per_deal": 6676,
       "model_calls_per_deal": 3.7,
       "problems": [],
+      "runs_at_parity": null,
       "parity": null,
       "cost_gate": null
     },
@@ -199,6 +216,8 @@
       "cell": "haiku-high",
       "split": "dev",
       "phase": "screen",
+      "evidence": "historical",
+      "gated": false,
       "runs": 1,
       "config_hashes": [
         "a1e1f9a68f4f03b3f7d5931092bb8edd427b0cc496b82dcda8a2c91bae2ff4a1"
@@ -230,6 +249,7 @@
         "run-20261216T004701-28cdb3: 1 scorer warnings",
         "run-20261216T004701-28cdb3 incomplete (status ok, 9 of 10 deals ok, failed 1, budget_stop 0, skipped 0)"
       ],
+      "runs_at_parity": null,
       "parity": null,
       "cost_gate": null
     },
@@ -237,6 +257,8 @@
       "cell": "haiku-medium-ct1",
       "split": "dev",
       "phase": "screen",
+      "evidence": "historical",
+      "gated": false,
       "runs": 1,
       "config_hashes": [
         "e3a1f5cf4239552582dee3790d5c08feae804c04f815c2134cd75a46b7bc57ba"
@@ -265,6 +287,7 @@
       "output_tokens_per_deal": 6993,
       "model_calls_per_deal": 4.2,
       "problems": [],
+      "runs_at_parity": null,
       "parity": null,
       "cost_gate": null
     },
@@ -272,6 +295,8 @@
       "cell": "sonnet-early-v1",
       "split": "dev",
       "phase": "screen",
+      "evidence": "historical",
+      "gated": false,
       "runs": 1,
       "config_hashes": [
         "8d4a86ae714e109039d65dc715928d9869ce4e8df39e2e93ff41aa7b04a447b5"
@@ -300,6 +325,7 @@
       "output_tokens_per_deal": 2299,
       "model_calls_per_deal": 2.8,
       "problems": [],
+      "runs_at_parity": null,
       "parity": null,
       "cost_gate": null
     },
@@ -307,6 +333,8 @@
       "cell": "control",
       "split": "visible-test",
       "phase": "control",
+      "evidence": "historical",
+      "gated": false,
       "runs": 1,
       "config_hashes": [
         "05fe21618a6c7dd0b7652076eb8b0a991832511f0afacbae77794f3043d7e4d6"
@@ -335,6 +363,7 @@
       "output_tokens_per_deal": 2848,
       "model_calls_per_deal": 3.77,
       "problems": [],
+      "runs_at_parity": true,
       "parity": null,
       "cost_gate": null
     },
@@ -342,6 +371,8 @@
       "cell": "sonnet-low",
       "split": "visible-test",
       "phase": "selection",
+      "evidence": "historical",
+      "gated": false,
       "runs": 3,
       "config_hashes": [
         "530253e85994dc349757585b5e8cc5f085be13bce123016c19f0cc2901e2753c"
@@ -380,13 +411,16 @@
       "output_tokens_per_deal": 2581,
       "model_calls_per_deal": 3.56,
       "problems": [],
-      "parity": false,
-      "cost_gate": false
+      "runs_at_parity": false,
+      "parity": null,
+      "cost_gate": null
     },
     {
       "cell": "haiku-medium-ct1",
       "split": "visible-test",
       "phase": "selection",
+      "evidence": "historical",
+      "gated": false,
       "runs": 3,
       "config_hashes": [
         "e3a1f5cf4239552582dee3790d5c08feae804c04f815c2134cd75a46b7bc57ba"
@@ -425,13 +459,16 @@
       "output_tokens_per_deal": 7428,
       "model_calls_per_deal": 4.07,
       "problems": [],
-      "parity": false,
-      "cost_gate": true
+      "runs_at_parity": false,
+      "parity": null,
+      "cost_gate": null
     },
     {
       "cell": "sonnet-early-v1",
       "split": "visible-test",
       "phase": "selection",
+      "evidence": "historical",
+      "gated": false,
       "runs": 3,
       "config_hashes": [
         "8d4a86ae714e109039d65dc715928d9869ce4e8df39e2e93ff41aa7b04a447b5"
@@ -470,13 +507,16 @@
       "output_tokens_per_deal": 2373,
       "model_calls_per_deal": 2.73,
       "problems": [],
-      "parity": true,
-      "cost_gate": true
+      "runs_at_parity": true,
+      "parity": null,
+      "cost_gate": null
     },
     {
       "cell": "sonnet-early-v1",
       "split": "visible-test",
       "phase": "confirm",
+      "evidence": "historical",
+      "gated": false,
       "runs": 3,
       "config_hashes": [
         "8d4a86ae714e109039d65dc715928d9869ce4e8df39e2e93ff41aa7b04a447b5"
@@ -515,13 +555,16 @@
       "output_tokens_per_deal": 2324,
       "model_calls_per_deal": 2.63,
       "problems": [],
-      "parity": true,
-      "cost_gate": true
+      "runs_at_parity": true,
+      "parity": null,
+      "cost_gate": null
     },
     {
       "cell": "sonnet-early-v2",
       "split": "visible-test",
       "phase": "confirm",
+      "evidence": "named",
+      "gated": true,
       "runs": 3,
       "config_hashes": [
         "27ae817a9d5d8ae96f48bd14f2ef64827ec0a62552c19f52ae6f5f0b30de567a"
@@ -560,6 +603,7 @@
       "output_tokens_per_deal": 2423,
       "model_calls_per_deal": 2.87,
       "problems": [],
+      "runs_at_parity": true,
       "parity": true,
       "cost_gate": true
     }
@@ -570,6 +614,7 @@
       "started_at": "2026-11-29T02:03:12.610Z",
       "cell": "baseline",
       "phase": "baseline",
+      "mock": false,
       "prototype": "proto-b",
       "model": "claude-sonnet-5-5",
       "effort": "medium",
@@ -666,6 +711,7 @@
       "started_at": "2026-11-29T02:11:51.716Z",
       "cell": "baseline",
       "phase": "baseline",
+      "mock": false,
       "prototype": "proto-b",
       "model": "claude-sonnet-5-5",
       "effort": "medium",
@@ -762,6 +808,7 @@
       "started_at": "2026-11-29T02:20:41.716Z",
       "cell": "baseline",
       "phase": "baseline",
+      "mock": false,
       "prototype": "proto-b",
       "model": "claude-sonnet-5-5",
       "effort": "medium",
@@ -858,6 +905,7 @@
       "started_at": "2026-12-15T23:53:42.894Z",
       "cell": "control",
       "phase": "control",
+      "mock": false,
       "prototype": "proto-b",
       "model": "claude-sonnet-5-5",
       "effort": "medium",
@@ -955,6 +1003,7 @@
       "started_at": "2026-12-16T00:06:13.539Z",
       "cell": "sonnet-low",
       "phase": "screen",
+      "mock": false,
       "prototype": "proto-b-ct-sonnet-low",
       "model": "claude-sonnet-5-5",
       "effort": "low",
@@ -1052,6 +1101,7 @@
       "started_at": "2026-12-16T00:33:44.577Z",
       "cell": "haiku-low",
       "phase": "screen",
+      "mock": false,
       "prototype": "proto-b-ct-haiku-low",
       "model": "claude-haiku-5-5",
       "effort": "low",
@@ -1158,6 +1208,7 @@
       "started_at": "2026-12-16T00:37:37.527Z",
       "cell": "haiku-medium",
       "phase": "screen",
+      "mock": false,
       "prototype": "proto-b-ct-haiku-medium",
       "model": "claude-haiku-5-5",
       "effort": "medium",
@@ -1260,6 +1311,7 @@
       "started_at": "2026-12-16T00:42:30.675Z",
       "cell": "haiku-medium",
       "phase": "screen",
+      "mock": false,
       "prototype": "proto-b-ct-haiku-medium",
       "model": "claude-haiku-5-5",
       "effort": "medium",
@@ -1362,6 +1414,7 @@
       "started_at": "2026-12-16T00:47:01.284Z",
       "cell": "haiku-high",
       "phase": "screen",
+      "mock": false,
       "prototype": "proto-b-ct-haiku-high",
       "model": "claude-haiku-5-5",
       "effort": "high",
@@ -1466,6 +1519,7 @@
       "started_at": "2026-12-16T00:56:01.236Z",
       "cell": "haiku-medium-ct1",
       "phase": "screen",
+      "mock": false,
       "prototype": "proto-b-ct-haiku-medium-ct1",
       "model": "claude-haiku-5-5",
       "effort": "medium",
@@ -1563,6 +1617,7 @@
       "started_at": "2026-12-16T02:43:09.039Z",
       "cell": "sonnet-early-v1",
       "phase": "screen",
+      "mock": false,
       "prototype": "proto-b-ct-sonnet-early",
       "model": "claude-sonnet-5-5",
       "effort": "medium",
@@ -1660,6 +1715,7 @@
       "started_at": "2026-12-15T23:56:52.961Z",
       "cell": "control",
       "phase": "control",
+      "mock": false,
       "prototype": "proto-b",
       "model": "claude-sonnet-5-5",
       "effort": "medium",
@@ -1756,6 +1812,7 @@
       "started_at": "2026-12-16T00:08:54.213Z",
       "cell": "sonnet-low",
       "phase": "selection",
+      "mock": false,
       "prototype": "proto-b-ct-sonnet-low",
       "model": "claude-sonnet-5-5",
       "effort": "low",
@@ -1852,6 +1909,7 @@
       "started_at": "2026-12-16T00:17:06.795Z",
       "cell": "sonnet-low",
       "phase": "selection",
+      "mock": false,
       "prototype": "proto-b-ct-sonnet-low",
       "model": "claude-sonnet-5-5",
       "effort": "low",
@@ -1948,6 +2006,7 @@
       "started_at": "2026-12-16T00:25:27.891Z",
       "cell": "sonnet-low",
       "phase": "selection",
+      "mock": false,
       "prototype": "proto-b-ct-sonnet-low",
       "model": "claude-sonnet-5-5",
       "effort": "low",
@@ -2044,6 +2103,7 @@
       "started_at": "2026-12-16T01:01:01.520Z",
       "cell": "haiku-medium-ct1",
       "phase": "selection",
+      "mock": false,
       "prototype": "proto-b-ct-haiku-medium-ct1",
       "model": "claude-haiku-5-5",
       "effort": "medium",
@@ -2140,6 +2200,7 @@
       "started_at": "2026-12-16T01:16:01.072Z",
       "cell": "haiku-medium-ct1",
       "phase": "selection",
+      "mock": false,
       "prototype": "proto-b-ct-haiku-medium-ct1",
       "model": "claude-haiku-5-5",
       "effort": "medium",
@@ -2236,6 +2297,7 @@
       "started_at": "2026-12-16T01:32:00.107Z",
       "cell": "haiku-medium-ct1",
       "phase": "selection",
+      "mock": false,
       "prototype": "proto-b-ct-haiku-medium-ct1",
       "model": "claude-haiku-5-5",
       "effort": "medium",
@@ -2332,6 +2394,7 @@
       "started_at": "2026-12-16T02:45:41.986Z",
       "cell": "sonnet-early-v1",
       "phase": "selection",
+      "mock": false,
       "prototype": "proto-b-ct-sonnet-early",
       "model": "claude-sonnet-5-5",
       "effort": "medium",
@@ -2428,6 +2491,7 @@
       "started_at": "2026-12-16T02:53:00.618Z",
       "cell": "sonnet-early-v1",
       "phase": "selection",
+      "mock": false,
       "prototype": "proto-b-ct-sonnet-early",
       "model": "claude-sonnet-5-5",
       "effort": "medium",
@@ -2524,6 +2588,7 @@
       "started_at": "2026-12-16T02:59:59.085Z",
       "cell": "sonnet-early-v1",
       "phase": "selection",
+      "mock": false,
       "prototype": "proto-b-ct-sonnet-early",
       "model": "claude-sonnet-5-5",
       "effort": "medium",
@@ -2620,6 +2685,7 @@
       "started_at": "2026-12-16T03:07:28.586Z",
       "cell": "sonnet-early-v1",
       "phase": "confirm",
+      "mock": false,
       "prototype": "proto-b-ct-sonnet-early",
       "model": "claude-sonnet-5-5",
       "effort": "medium",
@@ -2716,6 +2782,7 @@
       "started_at": "2026-12-16T03:14:37.504Z",
       "cell": "sonnet-early-v1",
       "phase": "confirm",
+      "mock": false,
       "prototype": "proto-b-ct-sonnet-early",
       "model": "claude-sonnet-5-5",
       "effort": "medium",
@@ -2812,6 +2879,7 @@
       "started_at": "2026-12-16T03:21:38.566Z",
       "cell": "sonnet-early-v1",
       "phase": "confirm",
+      "mock": false,
       "prototype": "proto-b-ct-sonnet-early",
       "model": "claude-sonnet-5-5",
       "effort": "medium",
@@ -2908,6 +2976,7 @@
       "started_at": "2026-12-16T05:00:46.219Z",
       "cell": "sonnet-early-v2",
       "phase": "confirm",
+      "mock": false,
       "prototype": "proto-b-ct-sonnet-early-v2",
       "model": "claude-sonnet-5-5",
       "effort": "medium",
@@ -3005,6 +3074,7 @@
       "started_at": "2026-12-16T05:08:17.908Z",
       "cell": "sonnet-early-v2",
       "phase": "confirm",
+      "mock": false,
       "prototype": "proto-b-ct-sonnet-early-v2",
       "model": "claude-sonnet-5-5",
       "effort": "medium",
@@ -3102,6 +3172,7 @@
       "started_at": "2026-12-16T05:15:54.011Z",
       "cell": "sonnet-early-v2",
       "phase": "confirm",
+      "mock": false,
       "prototype": "proto-b-ct-sonnet-early-v2",
       "model": "claude-sonnet-5-5",
       "effort": "medium",
