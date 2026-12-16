@@ -157,3 +157,14 @@ The driver now settles from one strict snapshot of the run folders. Each `run.js
 The reservation's own receipt is written inside the same cleanup. So a failure before any run launches settles the unused reservation at zero, and a receipt that cannot be written is reported apart from a ledger that refused.
 
 That snapshot reproduces the ledger's settlements over the 24 retained runs: $21.942975.
+
+## 8. Known limits
+
+The spend settlement and the analysis assume that their own run records and receipts were not edited by hand. They catch damaged, missing, duplicated and inconsistent records, but not every edit that keeps a record self-consistent. The gaps still known:
+
+- A final record whose cost field contradicts the recorder's amount, but is otherwise valid, settles at the recorded field, which can be below what the recorder counted.
+- A receipt naming a different phase under a reservation reference that other receipts share can pass, if the rest of that reservation agrees.
+- Unknown cost (the bound charged for a call that failed and may have been billed) is read only from the run's metadata, not recomputed from its events.
+- The export checks the shape of identifier-like fields such as `run.model` and a deal's `stop_reason`, but does not check them against a list of known values.
+
+The real receipts reconcile with the retained runs at $21.94 (section 7).
