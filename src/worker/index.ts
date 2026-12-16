@@ -16,7 +16,7 @@ import { overrideDecision, reviewCardAfterOverride, reviewPage } from "./review.
 import { needsPersonCardAfter, needsPersonSectionAfter, resolveCheck } from "./check-review.js";
 import { WRITES_LOCAL_ONLY, backingPrecedents, overridePrecedentAnswer, precedentWriter, precedentsOn, precedentsSection, precedentsView, resolveWithPrecedent, revokePrecedent } from "./precedents.js";
 import { DEMO_B_RUN_ID, defaultLiveDeps, demoPrelude, demoWriteAllowed, isDemo, liveConfig, livePage, liveRun, type DemoEnv, type LiveDeps, type WaitUntil } from "./live.js";
-import { approvalsPage, draftCard, draftCheckOutcomes, draftRunSystemSql, headline, homePage, howToReadPage, layout, monitorPage, replayIndex, replayPage, runsPage, scorecardIndex, tracePage } from "./pages.js";
+import { approvalsPage, draftCard, draftCheckOutcomes, headline, homePage, howToReadPage, layout, monitorPage, replayIndex, replayPage, runsPage, scorecardIndex, tracePage } from "./pages.js";
 import { ACCOUNT_SLOT, BUILD_SLOT, buildLabel, HTMX_PATH, linkBtn, pageHead, type ReviewerUi } from "./ui.js";
 import { esc } from "../scorer/html.js";
 import { DRAFT_CHECK_SYSTEM_NAME } from "../prototypes/proto-b/check-labels.js";
@@ -266,7 +266,7 @@ async function route(req: Request, env: Env, deps: LiveDeps, ctx?: WaitUntil): P
       const page = await bQueuePage(db, { run, defaultRunId: isDemo(env) ? DEMO_B_RUN_ID : null, entity: url.searchParams.get("entity"), tour: url.searchParams.get("tour"), sort: url.searchParams.get("sort"), severity: url.searchParams.get("severity"), issue: url.searchParams.get("issue"), status: url.searchParams.get("status"), deal: url.searchParams.get("deal") }, ui(signedIn));
       return page === null ? html(notFound("No such deal"), 404) : html(page);
     }
-    if (req.method === "GET" && path === "/b/queue/deal") { const run = url.searchParams.get("run") ?? ""; if (!(await queueRunExists(db, run))) return html(notFound("No such run"), 404); return html(await bDealPanes(db, run, url.searchParams.get("entity") ?? "", ui(await session(req, env)))); }
+    if (req.method === "GET" && path === "/b/queue/deal") { const run = url.searchParams.get("run") ?? ""; if (!(await queueRunExists(db, run))) return html(notFound("No such run"), 404); const panes = await bDealPanes(db, run, url.searchParams.get("entity") ?? "", ui(await session(req, env))); return panes === null ? html(notFound("No such deal in this run"), 404) : html(panes); }
     if (req.method === "GET" && path === "/b/deal-map") { const page = await dealMapPage(db, { run: url.searchParams.get("run") || (isDemo(env) ? DEMO_B_RUN_ID : null), entity: url.searchParams.get("entity"), email: (await session(req, env))?.email, view: url.searchParams.get("view") }); return page === null ? html(notFound("No such deal"), 404) : html(page); }
     let m = /^\/runs\/([\w-]+)$/.exec(path);
     if (req.method === "GET" && m) { const page = await tracePage(db, m[1]); return html(page ?? notFound("No such run"), page ? 200 : 404); }
@@ -299,14 +299,23 @@ async function route(req: Request, env: Env, deps: LiveDeps, ctx?: WaitUntil): P
       else if (decision === "reject") d = { decision: "reject", reason_code: String(form.get("reason_code") ?? "other") as RejectReason };
       else if (decision === "snooze") d = { decision: "snooze", snooze_until: String(form.get("snooze_until") ?? "") };
       else return html(`<p class="bad">Unknown decision</p>`, 400);
+      let r: Awaited<ReturnType<typeof decideDraft>>;
       try {
-        const r = await decideDraft(db, m[1], reviewer, d, new Date(), signedIn ? { ownerEmail: reviewer } : {});
-        const row = await db.prepare(`SELECT d.*, ${draftRunSystemSql("d")} FROM drafts d WHERE d.draft_id = ?`).bind(m[1]).first<Record<string, string>>();
-        return html(draftCard({ ...row!, status: r.status }, `${d.decision} recorded (${r.approval_id}${r.outbox_id ? `, mock outbox ${r.outbox_id}` : ""})`, ui(signedIn), await draftCheckOf(db, row)));
+        r = await decideDraft(db, m[1], reviewer, d, new Date(), signedIn ? { ownerEmail: reviewer } : {});
       } catch (e) {
         // HTMX swaps only 2xx responses by default, so return the error inside a 200 card.
-        const row = await draftForOwner<Record<string, string>>(db, m[1], signedIn?.email);
-        return html(row ? draftCard(row, `Not recorded: ${(e as Error).message}`, ui(signedIn), await draftCheckOf(db, row)) : `<p class="bad">${(e as Error).message}</p>`);
+        const row = await draftForOwner<Record<string, string>>(db, m[1], signedIn?.email).catch(() => null);
+        return html(row ? draftCard(row, `Not recorded: ${(e as Error).message}`, ui(signedIn), await draftCheckOf(db, row).catch(() => undefined)) : `<p class="bad">Not recorded: ${esc((e as Error).message)}</p>`);
+      }
+      // The decision is committed from here on: a failure to redraw the card must not read as "not recorded".
+      const receipt = `${d.decision} recorded (${r.approval_id}${r.outbox_id ? `, mock outbox ${r.outbox_id}` : ""})`;
+      try {
+        // Read back as this reviewer sees it, so the card shows the copy that was approved, as a reload would.
+        const row = await draftForOwner<Record<string, string>>(db, m[1], signedIn ? reviewer : undefined);
+        if (!row) throw new Error("draft not found after the decision");
+        return html(draftCard(row, receipt, ui(signedIn), await draftCheckOf(db, row)));
+      } catch {
+        return html(`<article class="panel" id="draft-${esc(m[1])}" style="margin-bottom:14px"><div class="pad stack" style="gap:10px"><p class="ok" role="status" style="margin:0">${esc(receipt)}</p><p class="small muted" style="margin:0">The decision is saved, but the card could not be redrawn. Reload the page to see it.</p></div></article>`);
       }
     }
     if (req.method === "GET" && path === "/review") return html(await reviewPage(db, ui(signedIn), { precedents: precedentsOn(env), precedentWrites: precedentWriter(req, Boolean(signedIn)) }));

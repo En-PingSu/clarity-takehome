@@ -4,7 +4,7 @@
  * what an agent did or how it was scored.
  */
 import type { Db } from "../obs/db.js";
-import { ownerDraftStatusSql, REJECT_REASONS } from "../obs/approvals.js";
+import { ownerDraftBinds, ownerDraftColumnsSql, REJECT_REASONS, reviewStateText, reviewUnfinished } from "../obs/approvals.js";
 import { esc, evaluationDetails, scorecardLegend, scorecardTable } from "../scorer/html.js";
 import { SCORER_VERSION, type Scorecard } from "../scorer/score.js";
 import type { MonitorSnapshot } from "./queries.js";
@@ -152,9 +152,12 @@ export function howToReadPage(): string {
 
 export function monitorPage(s: MonitorSnapshot, tour = false): string {
   const g = (n: number) => (n > 0 ? "crit" : "good");
+  const inProgress = s.entities_in_progress ?? [];
+  // A review still running is neither an alert nor clear: it is named, and "All clear" waits for it to end.
+  const running = inProgress.length ? alert("info", `<b>IN PROGRESS</b> ${inProgress.length} ${inProgress.length === 1 ? "review is" : "reviews are"} still running: ${inProgress.slice(0, 5).map((e) => esc(e.replace(/^deal:/, ""))).join(", ")}${inProgress.length > 5 ? ", …" : ""}.`, "status") : "";
   const alerts = s.alerts.length
-    ? s.alerts.map((a) => alert(a.level === "critical" ? "crit" : "warn", `<b>${esc(a.code)}</b> ${esc(a.message)}`, a.level === "critical" ? "alert" : "")).join("")
-    : alert("ok", `<b>All clear.</b> No alert rule fires: both safety gates at 0, the audit chain intact, spend and latency inside budget.`, "status");
+    ? s.alerts.map((a) => alert(a.level === "critical" ? "crit" : "warn", `<b>${esc(a.code)}</b> ${esc(a.message)}`, a.level === "critical" ? "alert" : "")).join("") + running
+    : running || alert("ok", `<b>All clear.</b> No alert rule fires: both safety gates at 0, the audit chain intact, spend and latency inside budget.`, "status");
   const lat = s.latency_by_system;
   const replayNote = s.replay_demo
     ? alert("info", `<b>Replay demo.</b> These pages replay recorded runs${s.latest_run_at ? ` (the newest started ${esc(formatTimestamp(s.latest_run_at))})` : ""}, so the counters for today and the last 24 hours stay at 0 or n/a until someone starts a live run, and do not alert. Coverage below counts the recorded runs instead. Seeded drafts stay pending because each visitor's decisions are kept apart.`, "note")
@@ -251,7 +254,8 @@ function checkNamesNote(json: unknown): string {
   return ids.length ? ` (${ids.length === 1 ? "check" : "checks"}: ${ids.map(planCheckLabel).join(", ")})` : "";
 }
 
-function eventLine(e: EvRow): string {
+/** One event of a trace or replay; `notReviewed` (span id to reason) marks the end of a deal span that was not reviewed. */
+function eventLine(e: EvRow, notReviewed?: Map<string, string>): string {
   const a = (JSON.parse(e.json) as { attributes: Record<string, unknown> }).attributes;
   const g = (k: string) => a[k];
   let text = "";
@@ -271,7 +275,8 @@ function eventLine(e: EvRow): string {
     default: text = JSON.stringify(a).slice(0, 300);
   }
   const denied = e.event === "tool_call" && g("clarity.permission.decision") === "denied" ? " denied" : "";
-  return `<div class="ev ${esc(e.event)}${denied}" data-seq="${e.seq}"><code>${esc(e.ts.slice(11, 23))}</code> <span class="evn">${esc(e.event)}</span> ${e.entity ? `<span class="muted">${esc(e.entity)}</span>` : ""} ${esc(text)}</div>`;
+  const unreviewed = e.event === "entity.end" ? notReviewed?.get(e.span_id) : undefined;
+  return `<div class="ev ${esc(e.event)}${denied}" data-seq="${e.seq}"><code>${esc(e.ts.slice(11, 23))}</code> <span class="evn">${esc(e.event)}</span> ${e.entity ? `<span class="muted">${esc(e.entity)}</span>` : ""} ${esc(text)}${unreviewed ? ` ${pill("Not reviewed", "crit", unreviewed)}` : ""}</div>`;
 }
 
 /**
@@ -281,8 +286,11 @@ function eventLine(e: EvRow): string {
 export async function tracePage(db: Db, runId: string, opts: { sandbox?: { back: string; banner: string } } = {}): Promise<string | null> {
   const run = await db.prepare(`SELECT r.*, ${SOURCE_SET_SQL} FROM runs r WHERE r.run_id = ?`).bind(runId).first<Record<string, string>>();
   if (!run) return null;
-  const { results: spans } = await db.prepare("SELECT * FROM entity_runs WHERE run_id = ? ORDER BY started_at").bind(runId).all<Record<string, string | number>>();
+  // review_state beside each span's own status: a span that ended ok with its plan unfinished is not reviewed (migration 0015).
+  const { results: spans } = await db.prepare("SELECT e.*, s.review_state FROM entity_runs e JOIN review_states s ON s.span_id = e.span_id WHERE e.run_id = ? ORDER BY e.started_at").bind(runId).all<Record<string, string | number>>();
   const { results: evs } = await db.prepare("SELECT * FROM events WHERE run_id = ? ORDER BY seq").bind(runId).all<EvRow>();
+  const notReviewed = new Map(spans.filter((s) => s.review_state !== "ok").map((s) => [String(s.span_id), String(s.review_state)]));
+  const line = (e: EvRow) => eventLine(e, notReviewed);
   const totals = await db.prepare(`SELECT COUNT(*) AS calls, COALESCE(SUM(cost_usd),0) AS cost, COALESCE(SUM(input_tokens),0) AS input, COALESCE(SUM(output_tokens),0) AS output FROM model_calls WHERE run_id = ?`).bind(runId).first<Record<string, number>>();
   const bySpan = new Map<string, EvRow[]>();
   for (const e of evs) {
@@ -290,7 +298,7 @@ export async function tracePage(db: Db, runId: string, opts: { sandbox?: { back:
     bySpan.set(key, [...(bySpan.get(key) ?? []), e]);
   }
   const queueableB = reviewableBRun(run);
-  const ok = spans.filter((s) => s.status === "ok").length;
+  const ok = spans.filter((s) => s.review_state === "ok").length;
   const name = runName(run, await runIdentities(db));
   const sbx = opts.sandbox;
   const aside = sbx ? `<div class="row">${linkBtn(sbx.back, "Back to the sandbox result")}</div>` : `<div class="row">${linkBtn(`/replay/${runId}`, "Replay saved results")}${queueableB ? linkBtn(`/b/queue?run=${runId}`, "Open in the queue") : ""}</div>`;
@@ -298,7 +306,7 @@ export async function tracePage(db: Db, runId: string, opts: { sandbox?: { back:
 ${run.error ? alert("crit", `<b>${esc(run.status)}</b> ${esc(run.error)}`) : ""}
 ${stats([
     stat(esc(run.status), "Status", run.status === "ok" ? "good" : run.status === "running" ? "" : "crit"),
-    stat(`${ok}<span class="muted" style="font-size:.5em"> / ${spans.length}</span>`, "Entities finished ok"),
+    stat(`${ok}<span class="muted" style="font-size:.5em"> / ${spans.length}</span>`, "Entities reviewed"),
     stat(String(totals?.calls ?? 0), "Model calls"),
     stat(`${Number(totals?.input ?? 0).toLocaleString("en-US")}`, `Input tokens · ${Number(totals?.output ?? 0).toLocaleString("en-US")} output`),
     stat(usd(Number(totals?.cost ?? 0)), "Model spend"),
@@ -313,9 +321,9 @@ ${stats([
 <dt>Trace id</dt><dd><code>${esc(run.trace_id)}</code></dd>
 </dl>
 <section class="section" aria-labelledby="evs"><h2 id="evs">Events</h2><p class="small muted">Run-level events first, then one panel per deal or message. Open a panel for its model calls, tool calls, findings and drafts.</p>
-<div style="margin-bottom:12px">${(bySpan.get(evs.find((e) => e.event === "run.start")?.span_id ?? "") ?? []).filter((e) => !spans.some((s) => s.span_id === e.span_id)).map(eventLine).join("")}</div>
-${spans.map((s) => `<details class="span"><summary><code><b>${esc(s.entity)}</b></code> ${pill(s.status)} <code class="muted">${s.latency_ms !== null && s.latency_ms !== undefined ? fmtS(Number(s.latency_ms)) : ""}</code> ${s.error ? `<span class="bad">${esc(s.error)}</span>` : ""}</summary>
-<div>${(bySpan.get(String(s.span_id)) ?? []).map(eventLine).join("")}</div></details>`).join("")}</section>`, sbx ? {} : { nav: "runs" });
+<div style="margin-bottom:12px">${(bySpan.get(evs.find((e) => e.event === "run.start")?.span_id ?? "") ?? []).filter((e) => !spans.some((s) => s.span_id === e.span_id)).map(line).join("")}</div>
+${spans.map((s) => `<details class="span"><summary><code><b>${esc(s.entity)}</b></code> ${pill(s.status)}${s.review_state !== "ok" ? ` ${pill("Not reviewed", "crit", String(s.review_state))}` : ""} <code class="muted">${s.latency_ms !== null && s.latency_ms !== undefined ? fmtS(Number(s.latency_ms)) : ""}</code> ${s.error ? `<span class="bad">${esc(s.error)}</span>` : ""}</summary>
+<div>${(bySpan.get(String(s.span_id)) ?? []).map(line).join("")}</div></details>`).join("")}</section>`, sbx ? {} : { nav: "runs" });
 }
 
 /**
@@ -390,32 +398,45 @@ export function draftCheckNote(c: DraftCheckRecord | undefined): string {
   return unavailable(`The advisory draft check gave no answer on this draft (${String(c.status)}${c.error ? `: ${String(c.error)}` : ""}).`);
 }
 
-/** A draft awaiting (or past) a human decision. Every approval form posts here; the response swaps this card. */
+/**
+ * One draft and its decision form; every approval form posts here and the response swaps this card.
+ * `d.final_body` (ownerFinalBodySql) is the text an edit-and-approve sent, shown in place of the draft once
+ * decided; `d.receipt` (ownerReceiptSql) names the decision and mock send, so a reload shows them too;
+ * `d.review_status` (draftReviewStatusSql) holds the approve buttons back unless the deal's review finished,
+ * and a "Not reviewed" note stays on the card whatever was decided.
+ */
 export function draftCard(d: Record<string, string>, message = "", identity?: ReviewerUi, check?: DraftCheckRecord): string {
   const id = esc(d.draft_id);
   const pending = d.status === "pending_approval" || d.status === "snoozed";
   const ok = /^Not recorded/.test(message) ? "bad" : "ok";
+  const unreviewed = reviewUnfinished(d.review_status);
+  const off = identity && !identity.email ? " disabled" : "";
+  const approveOff = unreviewed ? " disabled" : off;
+  const [approvalId, outboxId, decidedBy] = String(d.receipt ?? "").split("|");
+  const receipt = approvalId && !message ? `<p class="small muted" style="margin:0">Decision <code>${esc(approvalId)}</code>${outboxId ? `, mock outbox <code>${esc(outboxId)}</code>` : ""}${decidedBy ? ` by ${esc(decidedBy)}` : ""}.</p>` : "";
+  const decided = `${receipt}${d.final_body ? `<span class="label">Approved copy, as edited</span><pre>${esc(d.final_body)}</pre><details class="small"><summary>The agent's original draft</summary><pre>${esc(d.body)}</pre></details>` : `<pre>${esc(d.body)}</pre>`}`;
   return `<article class="panel" id="draft-${id}" style="margin-bottom:14px">
 <div class="panel-head"><div class="row"><b title="${esc(d.entity)}">${esc(formatDealId(d.entity))}</b>${pill(approvalStatus(d.status), tone(d.status), d.status)}<span class="muted small" title="${id}">${esc(formatDraftLabel(d.body ?? ""))}</span></div><div class="row small"><span class="muted" title="${esc(d.ts)}">${esc(formatTimestamp(d.ts))}</span><a href="/runs/${esc(d.run_id)}">trace</a></div></div>
 <div class="pad stack" style="gap:10px">
 <div><span class="muted small">To</span> <code>${esc(d.recipient)}</code><br><b>${esc(d.subject)}</b></div>
 ${draftCheckNote(check)}${message ? `<p class="${ok}" role="status" style="margin:0">${esc(message)}</p>` : ""}
 ${identity?.disabledNote ? `<p class="small muted">${esc(identity.disabledNote)}${identity.signIn ? ` <a href="${esc(identity.signIn)}">Sign in with your email</a>.` : ""}</p>` : ""}
+${unreviewed ? `<p class="bad small draft-unreviewed" style="margin:0"><b>Not reviewed.</b> The agent's review of this deal did not finish (${esc(reviewStateText(d.review_status))}), so ${pending ? "this draft cannot be approved until the deal is reviewed" : "the deal still needs a manual review"}.</p>` : ""}
 ${pending ? `<form hx-post="/approvals/${id}" hx-target="#draft-${id}" hx-swap="outerHTML" class="stack" style="gap:10px">
 <label class="field"><span class="sr-only">Draft body (edit before approving with edits)</span><textarea name="edited_body">${esc(d.body)}</textarea></label>
 <div class="row">${identity ? "" : `<label class="field" style="flex:1 1 220px"><span class="sr-only">Reviewer name</span><input name="reviewer" placeholder="Your name (required)" required autocomplete="name"></label>
-`}<button class="btn teal" name="decision" value="approve"${identity && !identity.email ? " disabled" : ""}><span>Approve</span><i aria-hidden="true">→</i></button>
-<button class="btn" name="decision" value="edit_approve"${identity && !identity.email ? " disabled" : ""}><span>Approve with edits</span></button></div>
+`}<button class="btn teal" name="decision" value="approve"${approveOff}><span>Approve</span><i aria-hidden="true">→</i></button>
+<button class="btn" name="decision" value="edit_approve"${approveOff}><span>Approve with edits</span></button></div>
 <div class="row"><label><span class="sr-only">Reject reason</span><select name="reason_code">${REJECT_REASONS.map((r) => `<option value="${r}" title="${r}">${formatRejectReason(r)}</option>`).join("")}</select></label>
-<button class="btn danger" name="decision" value="reject"${identity && !identity.email ? " disabled" : ""}><span>Reject</span></button>
-<label><span class="sr-only">Snooze until</span><input type="date" name="snooze_until"></label><button class="btn" name="decision" value="snooze"${identity && !identity.email ? " disabled" : ""}><span>Snooze</span></button></div>
-</form>` : `<pre>${esc(d.body)}</pre>`}
+<button class="btn danger" name="decision" value="reject"${off}><span>Reject</span></button>
+<label><span class="sr-only">Snooze until</span><input type="date" name="snooze_until"></label><button class="btn" name="decision" value="snooze"${off}><span>Snooze</span></button></div>
+</form>` : decided}
 </div></article>`;
 }
 
 export async function approvalsPage(db: Db, identity?: ReviewerUi): Promise<string> {
   const email = identity?.email;
-  const { results: rows } = await db.prepare(`SELECT d.*, ${ownerDraftStatusSql("d")} AS view_status, ${draftRunSystemSql("d")} FROM drafts d ORDER BY CASE view_status WHEN 'pending_approval' THEN 0 WHEN 'snoozed' THEN 1 ELSE 2 END, d.ts LIMIT 200`).bind(email ?? "").all<Record<string, string>>();
+  const { results: rows } = await db.prepare(`SELECT d.*, ${ownerDraftColumnsSql("d", "view_status")}, ${draftRunSystemSql("d")} FROM drafts d ORDER BY CASE view_status WHEN 'pending_approval' THEN 0 WHEN 'snoozed' THEN 1 ELSE 2 END, d.ts LIMIT 200`).bind(...ownerDraftBinds(email)).all<Record<string, string>>();
   const results = rows.map(({ view_status, ...d }) => ({ ...d, status: view_status }));
   const checks = await draftCheckOutcomes(db, results);
   const n = (s: string) => results.filter((d) => d.status === s).length;
@@ -436,6 +457,8 @@ ${results.map((r) => `<tr><td><a href="/replay/${esc(r.run_id)}" title="${esc(r.
 export async function replayPage(db: Db, runId: string): Promise<string | null> {
   const { results: evs } = await db.prepare("SELECT * FROM events WHERE run_id = ? ORDER BY seq").bind(runId).all<EvRow>();
   if (!evs.length) return null;
+  const { results: states } = await db.prepare("SELECT span_id, review_state FROM review_states WHERE run_id = ? AND review_state <> 'ok'").bind(runId).all<{ span_id: string; review_state: string }>();
+  const notReviewed = new Map(states.map((s) => [String(s.span_id), String(s.review_state)]));
   const runs = await runIdentities(db);
   const run = runs.find((x) => x.run_id === runId);
   const name = run ? runName(run, runs) : null;
@@ -443,7 +466,7 @@ export async function replayPage(db: Db, runId: string): Promise<string | null> 
 <div class="panel pad" style="margin-bottom:14px"><div class="row">
 <button class="btn" id="prev" type="button"><span>← Previous</span></button><button class="btn teal" id="next" type="button"><span>Next</span><i aria-hidden="true">→</i></button><button class="btn" id="all" type="button"><span>Show all</span></button>
 <label style="flex:1 1 200px;display:flex;align-items:center;gap:10px"><span class="sr-only">Step</span><input id="step" type="range" min="1" max="${evs.length}" value="1" style="flex:1"></label><code id="pos" aria-live="polite">1 / ${evs.length}</code></div></div>
-<div id="events">${evs.map(eventLine).join("")}</div>
+<div id="events">${evs.map((e) => eventLine(e, notReviewed)).join("")}</div>
 <script>
 const evs = [...document.querySelectorAll('#events .ev')]; const step = document.getElementById('step'); const pos = document.getElementById('pos');
 function show(n) { n = Math.max(1, Math.min(evs.length, n)); step.value = n; pos.textContent = n + ' / ' + evs.length; evs.forEach((e, i) => e.classList.toggle('hidden', i >= n)); }

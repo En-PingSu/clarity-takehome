@@ -126,7 +126,8 @@ describe("review-loop report", () => {
 
   it("reads a database from before owner_email (migration 0005)", async () => {
     const { db } = await seeded();
-    await db.exec("DROP INDEX approvals_owner_draft; ALTER TABLE approvals DROP COLUMN owner_email;");
+    // A database from before 0005 predates 0014's one-decision trigger too, which reads owner_email.
+    await db.exec("DROP TRIGGER approvals_one_decision; DROP INDEX approvals_owner_draft; ALTER TABLE approvals DROP COLUMN owner_email;");
     const r = await reviewLoopReport(db);
     expect(r.approvals.rows).toBe(0);
   });

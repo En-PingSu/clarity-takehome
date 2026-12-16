@@ -199,3 +199,16 @@ export function deadlineCountdown(deadline: DealDeadline, asOf: IsoDate, open: b
   if (deadline.date === asOf) return `Due today${mark}`;
   return `${businessDaysLeft(asOf, deadline.date)}${mark}`;
 }
+
+/**
+ * Whether the agent's note on a check it closed as "no issue" hands something to a person: a
+ * compliance concern it noticed outside the check's codes (D-034's promise of IPO returns to a retail
+ * buyer), or a line asking a person or reviewer to review, look or confirm. A reviewer precedent the
+ * note cites is not such a request. Display only: the recorded disposition is unchanged.
+ */
+export function notedForPerson(note: unknown): boolean {
+  const text = String(note ?? "");
+  return /\bcomplian(?:ce|t)\b/i.test(text)
+    || /\bnote for (?:a )?(?:human|person)\b/i.test(text)
+    || /\b(?:a person|human|reviewer)\b(?! precedent)[^.;]*\b(?:review|look|confirm)/i.test(text);
+}

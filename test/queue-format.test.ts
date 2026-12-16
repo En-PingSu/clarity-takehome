@@ -174,7 +174,7 @@ describe("approval queue deadline on the rendered page", () => {
     const run = await db.prepare("SELECT as_of FROM runs WHERE run_id = ?").bind(DEMO_B_RUN_ID).first<{ as_of: string }>();
     const fact = (value: string) => ({ entity: "deal:D-037", kind: "memory", data: { key: "rofr_true_deadline", value, verified: true } });
     const orders = async (logs: ReturnType<typeof fact>[]) => {
-      const items = await queueItems(db, DEMO_B_RUN_ID, run!.as_of, undefined, logs);
+      const items = await queueItems(db, DEMO_B_RUN_ID, run!.as_of, undefined, logs, new Set());
       return [filterQueueItems(items, { sort: "deadline" }), filterQueueItems(items, {})].map((list) => list.map((i) => i.deal).join(","));
     };
     // Dec 1 would put D-037 first, Jan 15 last, if proposals drove the order; Dec 9 is the code's own date.

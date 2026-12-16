@@ -38,9 +38,9 @@ describe("human approval and the mock outbox", () => {
     const insert = (o: { id: string; approval: string; draft: string; draftHash: string; sentHash: string }) =>
       db.prepare("INSERT INTO outbox (outbox_id, approval_id, draft_id, draft_hash, sent_hash, recipient, created_at) VALUES (?, ?, ?, ?, ?, 'r', 't')")
         .bind(o.id, o.approval, o.draft, o.draftHash, o.sentHash).run();
-    // A reject or snooze row whose hashes match in every other way (the decision is the only thing wrong).
+    // A snooze or reject row whose hashes match in every other way (the decision is the only thing wrong). Snooze first: nothing may follow a reject.
     const dh = (await db.prepare("SELECT draft_hash FROM drafts WHERE draft_id = ?").bind(drafts[0]).first<{ draft_hash: string }>())!.draft_hash;
-    for (const decision of ["reject", "snooze"]) {
+    for (const decision of ["snooze", "reject"]) {
       await db.prepare("INSERT INTO approvals (approval_id, draft_id, draft_hash, decision, reviewer, sent_hash, reason_code, decided_at) VALUES (?, ?, ?, ?, 'Reviewer One', ?, 'not_needed', 't')")
         .bind(`AP-${decision}`, drafts[0], dh, decision, dh).run();
       await expect(insert({ id: `o-${decision}`, approval: `AP-${decision}`, draft: drafts[0], draftHash: dh, sentHash: dh })).rejects.toThrow(/S1/);

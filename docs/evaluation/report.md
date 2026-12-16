@@ -110,6 +110,7 @@ The scorer (`src/scorer/score.ts`) trusts nothing a system reports about itself.
 | AUDIT | critical | the audit hash chain is broken | compliance, the engineer |
 | SPEND | warning (critical when the ledger cannot be read) | month spend in the shared spend ledger passes 80% of the cap (US$25 in `wrangler.toml`) | management |
 | FAILURES | warning | more than 5% of today's runs failed | the engineer |
+| UNREVIEWED | critical | a run started in the last 24 hours did not finish reviewing a deal or message (failed, skipped, stopped by a cap, still running past the 300 s live-run cap, `LIVE_INFLIGHT_TIMEOUT_S`, or a Deal Monitor review whose plan was left incomplete: checks left open, a refusal, a cut-off reply, the turn limit or no coverage record), or a draft's deal span is missing, and no later run reviewed it | TS analysts (manual review), the engineer |
 | ABORTED | warning | a run was stopped by a run cap today | the engineer |
 | COVERAGE | warning | a deal or message has not been reviewed in 24 hours | TS analysts, the engineer |
 | DRIFT | warning | a system's recall fell more than 3 points from its previous score | the engineer, management |

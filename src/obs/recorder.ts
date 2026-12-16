@@ -392,9 +392,24 @@ const AUDITED: Partial<Record<EventName, (e: ObsEvent) => Omit<AuditEntry, "ts" 
 };
 
 /**
+ * Closes reviews a stopped Worker left running: every span and run still running that started before
+ * `cutoff` (an ISO time) becomes failed, with a note that no end was recorded. Each update is guarded on
+ * status = 'running', so a review that ended in the meantime is left as it ended.
+ */
+export async function reconcileAbandoned(db: Db, cutoff: string, now = new Date().toISOString()): Promise<void> {
+  const why = "abandoned: no end was recorded before the live-run time limit";
+  await db.batch([
+    db.prepare("UPDATE entity_runs SET status = 'failed', ended_at = ?, error = ? WHERE status = 'running' AND started_at < ?").bind(now, why, cutoff),
+    db.prepare("UPDATE runs SET status = 'failed', ended_at = ?, error = ? WHERE status = 'running' AND started_at < ?").bind(now, why, cutoff),
+  ]);
+}
+
+/**
  * Writes events into the D1 tables (and the audit chain). Statements are buffered
  * and written in one transaction per flush, which keeps a live run inside the
- * Workers free-plan subrequest limit.
+ * Workers free-plan subrequest limit. Each entity start is flushed at once, with the
+ * run start before it, so a review in progress is visible (and a Worker that never
+ * returns leaves a running span the monitors can see) before the first model call.
  */
 export class D1Sink implements Sink {
   private stmts: DbStatement[] = [];
@@ -417,14 +432,15 @@ export class D1Sink implements Sink {
           .bind(e.run_id, e.trace_id, s(A.system), s(A.prototype), s(A.mode), s(A.split), s(A.trigger), s(A.asOf), s(A.gitSha), s(A.promptVersion), s(A.dataVersion), s(A.model), s(A.budgetUsd), e.ts, s(A.config) ?? "{}"));
         break;
       case "run.end":
-        this.stmts.push(db.prepare(`UPDATE runs SET ended_at = ?, status = ?, error = ? WHERE run_id = ?`).bind(e.ts, s(A.status), s(A.error), e.run_id));
+        this.stmts.push(db.prepare(`UPDATE runs SET ended_at = ?, status = ?, error = ? WHERE run_id = ? AND status = 'running'`).bind(e.ts, s(A.status), s(A.error), e.run_id));
         break;
       case "entity.start":
         this.stmts.push(db.prepare(`INSERT INTO entity_runs (span_id, run_id, entity, capabilities, started_at, status) VALUES (?, ?, ?, ?, ?, 'running')`)
           .bind(e.span_id, e.run_id, e.entity, JSON.stringify(a[A.capabilities] ?? []), e.ts));
         break;
       case "entity.end":
-        this.stmts.push(db.prepare(`UPDATE entity_runs SET ended_at = ?, latency_ms = ?, status = ?, error = ? WHERE span_id = ?`)
+        // Guarded: a span already closed as abandoned (reconcileAbandoned) is not reopened by a late end.
+        this.stmts.push(db.prepare(`UPDATE entity_runs SET ended_at = ?, latency_ms = ?, status = ?, error = ? WHERE span_id = ? AND status = 'running'`)
           .bind(e.ts, s(A.latencyMs), s(A.status), s(A.error), e.span_id));
         break;
       case "model_call":
@@ -451,9 +467,10 @@ export class D1Sink implements Sink {
           .bind(s(A.findingId), e.span_id, e.run_id, e.entity, e.ts, s(A.issueType), s(A.severity), s(A.evidence), s(A.citation), s(A.action), s(A.draftId), s(A.confidence), s(A.rationale)));
         break;
       case "draft":
-        this.stmts.push(db.prepare(`INSERT INTO drafts (draft_id, span_id, run_id, entity, ts, channel, recipient, subject, body, draft_hash, template, source_tool, status)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending_approval')`)
-          .bind(s(A.draftId), e.span_id, e.run_id, e.entity, e.ts, s(A.channel), s(A.recipient), s(A.subject), s(A.body), s(A.draftHash), s(A.template), s(A.sourceTool)));
+        // entity_span_id (migration 0015): the deal span that wrote the draft, whose review state governs its approval.
+        this.stmts.push(db.prepare(`INSERT INTO drafts (draft_id, span_id, entity_span_id, run_id, entity, ts, channel, recipient, subject, body, draft_hash, template, source_tool, status)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending_approval')`)
+          .bind(s(A.draftId), e.span_id, e.parent_span_id, e.run_id, e.entity, e.ts, s(A.channel), s(A.recipient), s(A.subject), s(A.body), s(A.draftHash), s(A.template), s(A.sourceTool)));
         break;
       case "decision": {
         const v = a[A.decisionVerifier];
@@ -469,7 +486,7 @@ export class D1Sink implements Sink {
     }
     const audit = AUDITED[e.event]?.(e);
     if (audit) this.audit.push({ ...audit, ts: e.ts, run_id: e.run_id, payload: e });
-    if (this.opts.flushEvery && this.stmts.length >= this.opts.flushEvery) await this.flush();
+    if (e.event === "entity.start" || (this.opts.flushEvery && this.stmts.length >= this.opts.flushEvery)) await this.flush();
   }
 
   async flush(): Promise<void> {

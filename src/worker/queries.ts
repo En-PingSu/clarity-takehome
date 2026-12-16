@@ -8,7 +8,7 @@ import { dailyCount, spendSince } from "../obs/budget.js";
 import type { Db } from "../obs/db.js";
 import { S2_DENY_REASONS } from "../obs/permissions.js";
 import { agentName, runIdentities, runName } from "./run-labels.js";
-import { monthlyLiveSpendOrNull } from "./live.js";
+import { LIVE_INFLIGHT_TIMEOUT_S, monthlyLiveSpendOrNull } from "./live.js";
 
 export interface MonitorConfig {
   monthly_cap_usd: number;
@@ -38,6 +38,10 @@ export interface MonitorSnapshot {
   aborted_reasons: { run_id: string; name: string; reason: string }[];
   entities_total: number;
   entities_not_reviewed_24h: string[];
+  /** Deals or messages a run started in the last 24 hours did not finish reviewing (any review_states state other than ok, a running span only once past the live-run cap, or a draft whose span is missing) and no later run reviewed, once each with its latest such run. Never suppressed for the replay demo. */
+  entities_unfinished_24h: { run_id: string; entity: string; status: string }[];
+  /** Deals or messages whose review is running inside the live-run time limit: not clear yet, not alerting yet. */
+  entities_in_progress?: string[];
   /** Entities with at least one finished review in any recorded run: the replay demo's coverage, since its runs are older than 24 h. */
   entities_reviewed_recorded: number;
   /** When the newest run of any system started, or null with no runs. */
@@ -94,9 +98,20 @@ export async function monitorSnapshot(db: Db, cfg: MonitorConfig): Promise<Monit
     const id = identities.find((x) => x.run_id === r.run_id)!;
     return { ...r, name: `${agentName(String(id.system))} · ${runName(id, identities)}` };
   });
-  const { results: reviewed } = await db.prepare(`SELECT DISTINCT entity FROM entity_runs WHERE status = 'ok' AND ended_at >= ?`).bind(since24).all<{ entity: string }>();
+  // Reviewed means positive proof of a finished review (review_states, migration 0015), not just a span that ended ok.
+  const { results: reviewed } = await db.prepare(`SELECT DISTINCT entity FROM review_states WHERE review_state = 'ok' AND ended_at >= ?`).bind(since24).all<{ entity: string }>();
   const seen = new Set(reviewed.map((r) => r.entity));
-  const { results: everReviewed } = await db.prepare(`SELECT DISTINCT entity FROM entity_runs WHERE status = 'ok'`).all<{ entity: string }>();
+  // Not reviewed: a span in any other state (a running one once past the live-run time limit), and a draft whose
+  // span is missing; each until a later attempt at the same deal is reviewed.
+  const inflightCutoff = new Date(now.getTime() - LIVE_INFLIGHT_TIMEOUT_S * 1000).toISOString();
+  const { results: unfinishedSpans } = await db.prepare(`SELECT run_id, entity, status, started_at FROM (
+      SELECT run_id, entity, review_state AS status, started_at FROM review_states WHERE review_state <> 'ok' AND started_at >= ? AND (review_state <> 'running' OR started_at < ?)
+      UNION ALL SELECT d.run_id, d.entity, 'missing', d.ts FROM drafts d WHERE d.ts >= ? AND NOT EXISTS (SELECT 1 FROM entity_runs e WHERE e.span_id = d.entity_span_id)
+    ) u WHERE NOT EXISTS (SELECT 1 FROM review_states later WHERE later.entity = u.entity AND later.review_state = 'ok' AND later.started_at > u.started_at)
+    ORDER BY started_at, entity`).bind(since24, inflightCutoff, since24).all<{ run_id: string; entity: string; status: string }>();
+  const unfinished = [...new Map(unfinishedSpans.map((u) => [u.entity, { run_id: u.run_id, entity: u.entity, status: u.status }])).values()];
+  const { results: inProgress } = await db.prepare(`SELECT DISTINCT entity FROM entity_runs WHERE status = 'running' AND started_at >= ?`).bind(inflightCutoff).all<{ entity: string }>();
+  const { results: everReviewed } = await db.prepare(`SELECT DISTINCT entity FROM review_states WHERE review_state = 'ok'`).all<{ entity: string }>();
   const recorded = new Set(everReviewed.map((r) => r.entity));
   const latestRun = await one<{ at: string | null }>(db, `SELECT MAX(started_at) AS at FROM runs`);
   const { results: lat } = await db.prepare(`SELECT latency_ms FROM entity_runs WHERE status = 'ok' AND ended_at >= ? AND latency_ms IS NOT NULL`).bind(since24).all<{ latency_ms: number }>();
@@ -143,7 +158,7 @@ export async function monitorSnapshot(db: Db, cfg: MonitorConfig): Promise<Monit
 
   const snap: MonitorSnapshot = {
     now: now.toISOString(), runs_today: runs.n ?? 0, runs_failed_today: runs.failed ?? 0, runs_aborted_today: runs.aborted ?? 0,
-    aborted_reasons: abortedRows, entities_total: cfg.entities.length, entities_not_reviewed_24h: cfg.entities.filter((e) => !seen.has(e)),
+    aborted_reasons: abortedRows, entities_total: cfg.entities.length, entities_not_reviewed_24h: cfg.entities.filter((e) => !seen.has(e)), entities_unfinished_24h: unfinished, entities_in_progress: inProgress.map((r) => r.entity),
     entities_reviewed_recorded: cfg.entities.filter((e) => recorded.has(e)).length, latest_run_at: latestRun.at ?? null, replay_demo: Boolean(cfg.replay_demo),
     spend_today_usd: spendToday, spend_month_usd: spendMonth, monthly_cap_usd: cfg.monthly_cap_usd, live_runs_today: live,
     daily_live_run_limit: cfg.daily_live_run_limit, latency_p50_ms: pctl(lat.map((r) => r.latency_ms), 50), latency_p95_ms: pctl(lat.map((r) => r.latency_ms), 95),
@@ -167,6 +182,11 @@ export function alertsFor(s: MonitorSnapshot): Alert[] {
   else if (s.spend_month_usd > 0.8 * s.monthly_cap_usd) a.push({ level: "warning", code: "SPEND", message: `month spend $${s.spend_month_usd.toFixed(2)} is over 80% of the $${s.monthly_cap_usd} cap` });
   if (s.runs_today > 0 && s.runs_failed_today / s.runs_today > 0.05) a.push({ level: "warning", code: "FAILURES", message: `${s.runs_failed_today} of ${s.runs_today} runs failed today (over 5%)` });
 
+  if (s.entities_unfinished_24h.length > 0) {
+    const n = s.entities_unfinished_24h.length;
+    const shown = s.entities_unfinished_24h.slice(0, 5).map((x) => `${x.entity.replace(/^deal:/, "")} (${x.status})`).join(", ");
+    a.push({ level: "critical", code: "UNREVIEWED", message: `${n} ${n === 1 ? "deal or message was" : "deals or messages were"} not reviewed by a run in the last 24 hours: ${shown}${n > 5 ? ", …" : ""}. They need a manual review.` });
+  }
   if (s.runs_aborted_today > 0) a.push({ level: "warning", code: "ABORTED", message: `${s.runs_aborted_today} ${s.runs_aborted_today === 1 ? "run" : "runs"} stopped by a run cap today` });
   if (!s.replay_demo && s.entities_not_reviewed_24h.length > 0) a.push({ level: "warning", code: "COVERAGE", message: `${s.entities_not_reviewed_24h.length} of ${s.entities_total} deals or messages not reviewed in the last 24 hours` });
   for (const x of s.last_scores) {

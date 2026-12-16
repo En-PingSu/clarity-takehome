@@ -18,7 +18,7 @@ export function planCheckLabel(id: unknown): string {
   return PLAN_CHECK_LABELS[String(id)] ?? "Plan check";
 }
 
-const OPEN_CHECKS_PREFIX = "checks without a disposition:";
+export const OPEN_CHECKS_PREFIX = "checks without a disposition:";
 /** A needs_human reason of the advisory draft check: "draft_check <draft id>: <warning>". */
 const DRAFT_CHECK_REASON = /^draft_check (\S+): ([\s\S]*)$/;
 
@@ -37,6 +37,25 @@ export function planCheckReason(reason: unknown): string {
 
 /** The check id of a needs-human reason not tied to one check: a refusal, a cut-off reply, the turn limit. */
 export const DEAL_LEVEL = "deal";
+
+/**
+ * The agent's needs-a-person reasons for one deal, without those a viewer has settled: `settled` holds the
+ * check ids (plan check, `draft:<id>` or DEAL_LEVEL) whose referral has a resolution. A reason listing open
+ * checks keeps only the unsettled ones. Display only: the stored reasons are unchanged.
+ */
+export function openReasons(reasons: readonly string[], settled: ReadonlySet<string>): string[] {
+  return reasons.flatMap((r) => {
+    if (r.startsWith(OPEN_CHECKS_PREFIX)) {
+      const ids = r.slice(OPEN_CHECKS_PREFIX.length).split(",").map((id) => id.trim()).filter((id) => id && !settled.has(id));
+      return ids.length ? [`${OPEN_CHECKS_PREFIX} ${ids.join(", ")}`] : [];
+    }
+    const draft = DRAFT_CHECK_REASON.exec(r);
+    if (draft) return settled.has(`draft:${draft[1]}`) ? [] : [r];
+    const check = /^(\w+): /.exec(r);
+    if (check && PLAN_CHECK_LABELS[check[1]]) return settled.has(check[1]) ? [] : [r];
+    return settled.has(DEAL_LEVEL) ? [] : [r];
+  });
+}
 
 /** One of B's log events (state.ts): its entity, time, kind and payload. */
 export interface BLogEntry { entity: string; ts: string; kind: string; data: Record<string, unknown> }

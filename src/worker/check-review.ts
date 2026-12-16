@@ -54,7 +54,8 @@ export interface CheckReviewRow {
 }
 
 export const itemKey = (x: { run_id: string; entity: string; check_id: string }) => `${x.run_id}|${x.entity}|${x.check_id}`;
-const domId = (x: { run_id: string; entity: string; check_id: string }) => `chk-${itemKey(x).replace(/[^\w-]+/g, "-")}`;
+/** The id of an item's card on /review, so the approval queue can link to it. */
+export const domId = (x: { run_id: string; entity: string; check_id: string }) => `chk-${itemKey(x).replace(/[^\w-]+/g, "-")}`;
 
 const strings = (v: unknown) => (Array.isArray(v) ? v.map(String) : []);
 
@@ -112,6 +113,19 @@ export function latestByItem(rows: CheckReviewRow[]): Map<string, CheckReviewRow
   for (const r of rows) out.set(itemKey(r), r);
   return out;
 }
+
+/**
+ * One run's needs-a-person items, each with the latest resolution this viewer sees (none while it is
+ * open), as /review lists them. `logs`, the run's log events from the Deal Monitor agent when the caller has already read them, saves reading them again.
+ */
+export async function runReferrals(db: Db, runId: string, ownerEmail?: string, logs?: { entity: string; kind: string; data: Record<string, unknown>; ts?: string }[]): Promise<{ item: NeedsPersonItem; latest?: CheckReviewRow }[]> {
+  const items = logs ? itemsFromLogs(runId, logs.map((l) => ({ ...l, ts: l.ts ?? "" }))) : await needsPersonItems(db, runId);
+  const latest = items.length ? latestByItem(await checkReviews(db, runId, ownerEmail)) : new Map<string, CheckReviewRow>();
+  return items.map((item) => ({ item, latest: latest.get(itemKey(item)) }));
+}
+
+/** The deals of runReferrals with at least one item still open for this viewer. */
+export const openReferralDeals = (referrals: { item: NeedsPersonItem; latest?: CheckReviewRow }[]) => new Set(referrals.filter((r) => !r.latest).map((r) => r.item.entity));
 
 /** Raised when another submission superseded the same row first (the table's one-successor guard). */
 const RACE = /already superseded|check_reviews_one_(successor|first)/;
