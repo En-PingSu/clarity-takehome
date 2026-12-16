@@ -29,7 +29,7 @@ describe("offline replay with the network unavailable", () => {
       throw new TypeError("network unavailable");
     }) as typeof fetch;
     app = await offlineApp();
-  });
+  }, 60_000); // building the in-memory seed takes over 10 s when the suite runs in parallel
   afterAll(() => { globalThis.fetch = realFetch; });
 
   it("serves every walkthrough page, with the run pinned on queue and map links", async () => {
@@ -120,7 +120,7 @@ describe("offline replay plumbing", () => {
 
 describe("offline replay isolation in the browser", () => {
   let app: Awaited<ReturnType<typeof offlineApp>>;
-  beforeAll(async () => { app = await offlineApp(); });
+  beforeAll(async () => { app = await offlineApp(); }, 60_000);
 
   /** Every reference in a page that would make a browser load from, or navigate to, another host. */
   const externalRefs = (html: string): string[] => {
@@ -158,7 +158,7 @@ describe("offline replay isolation in the browser", () => {
     }
     expect(pages).toBeGreaterThan(20);
     expect(failures).toEqual([]);
-  });
+  }, 120_000); // crawls 20+ rendered pages
 
   it("drops web-font links and turns links to other sites into plain text", () => {
     const html = offlineHtml('<head><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter"><link rel="stylesheet" href="/app.css"></head><a href="https://github.com/x/y" target="_blank">Clef doc</a> <a href="/b/queue">queue</a>');
