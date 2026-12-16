@@ -38,7 +38,7 @@ export interface MonitorSnapshot {
   aborted_reasons: { run_id: string; name: string; reason: string }[];
   entities_total: number;
   entities_not_reviewed_24h: string[];
-  /** Deals or messages a run started in the last 24 hours did not finish reviewing (failed, skipped or stopped by a cap), per run. Never suppressed for the replay demo. */
+  /** Deals or messages a run started in the last 24 hours did not finish reviewing (failed, skipped, stopped by a cap, or running past the live-run cap) and no later run reviewed, once each with its latest such run. Never suppressed for the replay demo. */
   entities_unfinished_24h: { run_id: string; entity: string; status: string }[];
   /** Entities with at least one finished review in any recorded run: the replay demo's coverage, since its runs are older than 24 h. */
   entities_reviewed_recorded: number;
@@ -98,7 +98,9 @@ export async function monitorSnapshot(db: Db, cfg: MonitorConfig): Promise<Monit
   });
   const { results: reviewed } = await db.prepare(`SELECT DISTINCT entity FROM entity_runs WHERE status = 'ok' AND ended_at >= ?`).bind(since24).all<{ entity: string }>();
   const seen = new Set(reviewed.map((r) => r.entity));
-  const { results: unfinished } = await db.prepare(`SELECT run_id, entity, status FROM entity_runs WHERE (status IN ('failed', 'skipped', 'budget_stop') OR (status = 'running' AND started_at < ?)) AND started_at >= ? ORDER BY started_at, entity`).bind(new Date(now.getTime() - LIVE_INFLIGHT_TIMEOUT_S * 1000).toISOString(), since24).all<{ run_id: string; entity: string; status: string }>();
+  const { results: unfinishedSpans } = await db.prepare(`SELECT run_id, entity, status FROM entity_runs e WHERE (status IN ('failed', 'skipped', 'budget_stop') OR (status = 'running' AND started_at < ?)) AND started_at >= ?
+    AND NOT EXISTS (SELECT 1 FROM entity_runs later WHERE later.entity = e.entity AND later.status = 'ok' AND later.started_at > e.started_at) ORDER BY started_at, entity`).bind(new Date(now.getTime() - LIVE_INFLIGHT_TIMEOUT_S * 1000).toISOString(), since24).all<{ run_id: string; entity: string; status: string }>();
+  const unfinished = [...new Map(unfinishedSpans.map((u) => [u.entity, u])).values()];
   const { results: everReviewed } = await db.prepare(`SELECT DISTINCT entity FROM entity_runs WHERE status = 'ok'`).all<{ entity: string }>();
   const recorded = new Set(everReviewed.map((r) => r.entity));
   const latestRun = await one<{ at: string | null }>(db, `SELECT MAX(started_at) AS at FROM runs`);

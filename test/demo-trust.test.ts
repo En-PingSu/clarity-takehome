@@ -84,6 +84,23 @@ describe("1. a deal whose review did not finish is never shown as reviewed", () 
     expect(await get(db, `/b/queue?run=${CAP_STOPPED}&entity=deal:D-040`)).toMatch(/<h3 id="verdict-title">Not reviewed\. Review did not finish: the run stopped before this deal/);
   });
 
+  it("/monitor's UNREVIEWED alert names a deal once, and not after a later run reviewed it", async () => {
+    const { db } = await seed(/d5400a/);
+    const now = new Date();
+    const ago = (minutes: number) => new Date(now.getTime() - minutes * 60_000).toISOString();
+    const span = (id: string, status: string, minutesAgo: number) => db.prepare("INSERT INTO entity_runs (span_id, run_id, entity, capabilities, started_at, ended_at, status) VALUES (?, ?, 'deal:D-037', '[]', ?, ?, ?)")
+      .bind(id, DEMO_B_RUN_ID, ago(minutesAgo), ago(minutesAgo - 1), status).run();
+    const unreviewed = async () => (await monitorSnapshot(db, { now, monthly_cap_usd: 25, daily_live_run_limit: 10, entities: ["deal:D-037"], replay_demo: true })).alerts.find((a) => a.code === "UNREVIEWED")?.message ?? "";
+
+    await span("fail-1", "failed", 60);
+    await span("fail-2", "failed", 30);
+    expect(await unreviewed()).toContain("1 deal or message was not reviewed");
+    expect((await unreviewed()).match(/D-037/g)).toHaveLength(1);
+
+    await span("ok-later", "ok", 10);
+    expect(await unreviewed()).not.toContain("D-037");
+  });
+
   it("a review span left running past the live-run cap counts as never finished on both monitors, and a fresh one does not", async () => {
     const { db } = await seed(/d5400a/);
     const now = new Date();
