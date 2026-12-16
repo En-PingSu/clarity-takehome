@@ -21,7 +21,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { buildSeedDb, DEMO_RUNS } from "../scripts/lib/demo-seed.js";
 import { runPrototype } from "../src/harness/harness.js";
-import { decideDraft, unapprovedOutbox } from "../src/obs/approvals.js";
+import { decideDraft, nextUtcDay, unapprovedOutbox } from "../src/obs/approvals.js";
 import type { Db, DbStatement } from "../src/obs/db.js";
 import { D1Sink, MemorySink, reconcileAbandoned, Recorder } from "../src/obs/recorder.js";
 import { scoreRun } from "../src/scorer/score.js";
@@ -274,7 +274,7 @@ describe("F4. the terminal decision is what every reload shows", () => {
     const email = "v@example.test";
     const t = Date.now();
     const sentence = "The approved copy that must survive a reload.";
-    await decideDraft(db, draft, email, { decision: "snooze", snooze_until: "2026-12-31" }, new Date(t + 5), { ownerEmail: email });
+    await decideDraft(db, draft, email, { decision: "snooze", snooze_until: nextUtcDay(new Date(t + 5)) }, new Date(t + 5), { ownerEmail: email });
     await decideDraft(db, draft, email, { decision: "edit_approve", edited_body: sentence }, new Date(t), { ownerEmail: email });
     const v = visitor(db, email);
     for (const page of [await v.get(`/b/queue?run=${DEMO_B_RUN_ID}&entity=deal:D-034`), await v.get(`/b/queue/deal?run=${DEMO_B_RUN_ID}&entity=deal:D-034`), await v.get("/approvals")]) {

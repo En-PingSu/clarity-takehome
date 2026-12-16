@@ -11,8 +11,10 @@
  * for its current behaviour, stated as known limits), and that early stopping and automatic skips stay off.
  * No model calls, no network, no deploy.
  */
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
 import { buildSeedDb, DEMO_RUNS } from "../scripts/lib/demo-seed.js";
 import { offlineEnv } from "../scripts/lib/demo-offline.js";
@@ -23,17 +25,32 @@ import { buildPlan } from "../src/prototypes/proto-b/plan.js";
 import { handle, type Env } from "../src/worker/index.js";
 import { bIndexSeeded, liveB } from "../src/worker/live-b.js";
 import { DEMO_B_RUN_ID, LIVE_RECOVERY, LIVE_SCRIPT } from "../src/worker/live.js";
-import { SANDBOX_DISCLOSURE } from "../src/worker/sandbox.js";
+import { signIdentity, randomNonce } from "../src/worker/auth.js";
 import { addedMailTrust, buildSandboxDeal, DEMO_TWISTS, validateInput } from "../src/worker/sandbox-deal.js";
 import { bundledWorld } from "../src/world/bundled.js";
 import { REPO_ROOT } from "../src/world/load-node.js";
 import { World } from "../src/world/world.js";
-import { allowLimiter, world } from "./helpers.js";
+import { allowLimiter, freshDb, world } from "./helpers.js";
 
 const noFetch = { fetch: (async () => new Response(null, { status: 500 })) as typeof fetch, modelClient: () => { throw new Error("no model client"); } };
 const seed = () => buildSeedDb({ runs: DEMO_RUNS.filter((r) => r.path.endsWith(DEMO_B_RUN_ID)) });
 const get = async (db: Db, path: string, env: Partial<Env> = {}) => (await handle(new Request(`http://x${path}`), { DB: db, DEMO_MODE: "1", ANONYMOUS_LOCAL: "1", LIVE_RUNS: "off", ...env } as Env, noFetch)).text();
 const count = async (db: Db, sql: string) => Number((await db.prepare(sql).first<{ n: number }>())!.n);
+/** wrangler.toml as section name -> its keys: a line reader for the plain `key = value` lines and `[section]` headers the file uses. */
+const wranglerKeys = (): Map<string, string[]> => {
+  const sections = new Map<string, string[]>([["", []]]);
+  let current = "";
+  for (const raw of readFileSync(join(REPO_ROOT, "wrangler.toml"), "utf8").split("\n")) {
+    const line = raw.trim();
+    if (!line || line.startsWith("#")) continue;
+    const header = /^\[\[?\s*([^\]]+?)\s*\]\]?$/.exec(line);
+    if (header) { current = header[1]; if (!sections.has(current)) sections.set(current, []); continue; }
+    const key = /^([A-Za-z0-9_.-]+)\s*=/.exec(line);
+    if (key) sections.get(current)!.push(key[1]);
+  }
+  return sections;
+};
+const isVars = (section: string) => section === "vars" || /^env\.[^.]+\.vars$/.test(section);
 const draftOf = async (db: Db) => (await db.prepare("SELECT draft_id FROM drafts WHERE run_id = ? AND entity = 'deal:D-037'").bind(DEMO_B_RUN_ID).first<{ draft_id: string }>())!.draft_id;
 
 describe("demo mode requires sign-in unless the local exception is explicit", () => {
@@ -71,9 +88,14 @@ describe("demo mode requires sign-in unless the local exception is explicit", ()
   });
 
   it("no wrangler.toml environment sets the exception, and env files stay out of git", () => {
-    expect(readFileSync(join(REPO_ROOT, "wrangler.toml"), "utf8")).not.toMatch(/ANONYMOUS_LOCAL/);
-    const ignore = readFileSync(join(REPO_ROOT, ".gitignore"), "utf8").split("\n");
-    for (const pattern of [".dev.vars", ".dev.vars*", ".env", ".env.*"]) expect(ignore).toContain(pattern);
+    const vars = [...wranglerKeys()].filter(([section]) => isVars(section));
+    expect(vars.map(([section]) => section).sort()).toEqual(["env.demo.vars", "env.preview.vars", "vars"]);
+    expect(Object.fromEntries(vars)["env.demo.vars"]).toContain("DEMO_MODE");
+    for (const [section, keys] of vars) expect(keys, section).not.toContain("ANONYMOUS_LOCAL");
+    const envFiles = [".dev.vars", ".dev.vars.demo", ".env", ".env.local"];
+    const ignored = execFileSync("git", ["check-ignore", ...envFiles], { cwd: REPO_ROOT, encoding: "utf8" }).trim().split("\n");
+    expect(ignored).toEqual(envFiles);
+    expect(() => execFileSync("git", ["check-ignore", "wrangler.toml"], { cwd: REPO_ROOT, stdio: "pipe" })).toThrow();
   });
 });
 
@@ -102,11 +124,22 @@ describe("error text on public pages is redacted", () => {
 });
 
 describe("the sandbox says what happens to typed text, and its spoof example is safe", () => {
-  it("states that input is stored and sent to the model, and that a sender is simulated from its address", () => {
-    const t = SANDBOX_DISCLOSURE.replace(/<[^>]+>/g, "");
-    expect(t).toContain("Use invented details only.");
-    expect(t).toContain("stored in the sandbox database under your email and sent to the model");
-    expect(t).toContain("nothing here verifies who sent an email");
+  it("states beside the build form and the run button that input is stored and sent to the model, and that a sender is simulated from its address", async () => {
+    // Oracle: docs/deal-sandbox.md, "What the form discloses".
+    const secret = "hardening-test-secret-0123456789";
+    const cookie = `clarity_session=${await signIdentity({ typ: "session", email: "ana@example.test", issued: Date.now(), exp: Date.now() + 3_600_000, nonce: randomNonce() }, secret)}`;
+    const env = { DB: (await seed()).db, SANDBOX_DB: freshDb(), DECISION_RATE_LIMIT: allowLimiter, DEMO_MODE: "1", LIVE_RUNS: "on", SANDBOX: "on", DEMO_PASSCODE: "p", TURNSTILE_SECRET: "s", TURNSTILE_SITE_KEY: "k",
+      ANTHROPIC_API_KEY: "sk-test", SIGNIN_URL: "https://signin.example", SIGNIN_SECRET: secret } as Env;
+    const r = await handle(new Request("http://x/sandbox?twist=3", { headers: { cookie } }), env, noFetch);
+    expect(r.status).toBe(200);
+    const html = await r.text();
+    const formOf = (open: RegExp) => { const i = html.search(open); expect(i, String(open)).toBeGreaterThanOrEqual(0); return html.slice(i, html.indexOf("</form>", i)).replace(/<[^>]+>/g, "").replace(/\s+/g, " "); };
+    for (const form of [formOf(/<form[^>]*action="\/sandbox\/preview"/), formOf(/<form[^>]*action="\/sandbox\/run"/)]) {
+      expect(form).toContain("Use invented details only.");
+      expect(form).toContain("stored in the sandbox database under your email and sent to the model");
+      expect(form).toContain("There is no delete");
+      expect(form).toContain("nothing here verifies who sent an email");
+    }
   });
 
   it("the saved spoof twist uses only invented .example addresses and is labelled an unknown sender; choosing counsel as the sender simulates counsel", () => {
@@ -150,6 +183,55 @@ describe("the clause-index check compares content, not only a row count", () => 
   });
 });
 
+/** LIVE_SCRIPT run in a bare VM context against a hand-written page: the live form, its controls, the status elements and a manual clock. */
+function livePage(respond: () => Promise<Response>) {
+  type El = { hidden: boolean; textContent: string; disabled: boolean; dataset: Record<string, string>; attrs: Record<string, string> };
+  const node = (hidden = false): El => ({ hidden, textContent: "", disabled: false, dataset: {}, attrs: {} });
+  const el: Record<string, El> = { "live-status": node(true), "live-error": node(true), "live-slow": node(true), "live-status-text": node(), "live-elapsed": node() };
+  const controls = [node(), node(), node()];
+  let onSubmit: ((e: { preventDefault(): void }) => void) | null = null;
+  const form = Object.assign(node(), {
+    action: "/live/run",
+    addEventListener: (type: string, fn: typeof onSubmit) => { if (type === "submit") onSubmit = fn; },
+    querySelectorAll: () => controls,
+    querySelector: () => null,
+    setAttribute(this: El, k: string, v: string) { this.attrs[k] = v; },
+    removeAttribute(this: El, k: string) { delete this.attrs[k]; },
+  });
+  let now = 0;
+  let nextId = 1;
+  const timers = new Map<number, { at: number; every: number | null; fn: () => void }>();
+  const advance = (ms: number) => {
+    const end = now + ms;
+    for (;;) {
+      const due = [...timers].filter(([, t]) => t.at <= end).sort((a, b) => a[1].at - b[1].at)[0];
+      if (!due) break;
+      const [id, t] = due;
+      now = t.at;
+      if (t.every === null) timers.delete(id); else t.at += t.every;
+      t.fn();
+    }
+    now = end;
+  };
+  let fetches = 0;
+  const fetchFake = () => { fetches++; return respond(); };
+  const window = { fetch: fetchFake, FormData: class {} };
+  runInNewContext(LIVE_SCRIPT.replace(/^<script>/, "").replace(/<\/script>$/, ""), {
+    window, fetch: fetchFake, FormData: window.FormData, AbortSignal: { timeout: () => undefined }, String, Math,
+    Date: { now: () => now },
+    setTimeout: (fn: () => void, ms: number) => { timers.set(nextId, { at: now + ms, every: null, fn }); return nextId++; },
+    setInterval: (fn: () => void, ms: number) => { timers.set(nextId, { at: now + ms, every: ms, fn }); return nextId++; },
+    clearTimeout: (id: number) => timers.delete(id), clearInterval: (id: number) => timers.delete(id),
+    location: { assign: () => {} },
+    document: { getElementById: (id: string) => (id === "live-form" ? form : el[id] ?? null) },
+  });
+  return {
+    el, controls, advance,
+    get fetches() { return fetches; },
+    submit: () => onSubmit!({ preventDefault: () => {} }),
+  };
+}
+
 describe("a live run the page stops waiting for can be found again", () => {
   it("lists recent live runs on /live and keeps the form locked after a timeout or a cut-off request", async () => {
     const { db } = await seed();
@@ -162,10 +244,29 @@ describe("a live run the page stops waiting for can be found again", () => {
     expect(page).toContain(`id="live-slow"`);
     expect(page).toContain(LIVE_RECOVERY);
     expect(page).not.toContain("Up to a minute");
-    // After 30 s the recovery note shows; a failed or timed-out request never re-enables the controls.
-    expect(LIVE_SCRIPT).toContain("30000");
-    expect(LIVE_SCRIPT).not.toMatch(/c\.disabled=c\.dataset\.wasDisabled/);
-    expect(LIVE_SCRIPT).toContain("this form stays locked");
+    expect(page).toContain(LIVE_SCRIPT);
+  });
+
+  it("the page script shows the recovery note after 30 s and never re-enables the form after a failed request", async () => {
+    const waiting = livePage(() => new Promise<Response>(() => {}));
+    waiting.submit();
+    expect(waiting.controls.every((c) => c.disabled)).toBe(true);
+    waiting.advance(29_999);
+    expect(waiting.el["live-slow"].hidden).toBe(true);
+    waiting.advance(1);
+    expect(waiting.el["live-slow"].hidden).toBe(false);
+    expect(waiting.el["live-status"].hidden).toBe(false);
+
+    const cut = livePage(() => Promise.reject(new TypeError("Failed to fetch")));
+    cut.submit();
+    await new Promise((r) => setImmediate(r));
+    expect(cut.el["live-error"].hidden).toBe(false);
+    expect(cut.el["live-slow"].hidden).toBe(false);
+    expect(cut.controls.every((c) => c.disabled)).toBe(true);
+    cut.advance(300_000);
+    expect(cut.controls.every((c) => c.disabled)).toBe(true);
+    cut.submit();
+    expect(cut.fetches).toBe(1);
   });
 });
 
@@ -198,8 +299,8 @@ describe("early stopping and automatic skips stay off", () => {
     const p = liveB((await seed()).db);
     expect(p.config ?? {}).not.toHaveProperty("early_stop");
     expect(JSON.stringify(p.config ?? {})).not.toMatch(/early|skip/i);
-    const toml = readFileSync(join(REPO_ROOT, "wrangler.toml"), "utf8");
-    expect(toml).toContain("Clef never gates or skips B");
-    expect(toml).not.toMatch(/^\s*(EARLY_STOP|CLEF_GATE|AUTO_SKIP)\s*=/m);
+    const keys = [...wranglerKeys().values()].flat();
+    expect(keys).toContain("CLEF_ENABLED");
+    for (const k of ["EARLY_STOP", "CLEF_GATE", "AUTO_SKIP"]) expect(keys).not.toContain(k);
   });
 });

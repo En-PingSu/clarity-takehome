@@ -3,7 +3,7 @@
  * review paths (decideDraft, overrideDecision), then read back as the report's numbers.
  */
 import { describe, expect, it } from "vitest";
-import { decideDraft } from "../src/obs/approvals.js";
+import { decideDraft, nextUtcDay } from "../src/obs/approvals.js";
 import { D1Sink, Recorder, sequentialIds } from "../src/obs/recorder.js";
 import { reviewLoopReport } from "../src/obs/review-loop.js";
 import { BASELINE } from "../src/baseline/rules.js";
@@ -42,7 +42,7 @@ describe("review-loop report", () => {
     await decideDraft(db, d0.draft_id, "Reviewer One", { decision: "approve" }, after(d0.ts, 60_000));
     await decideDraft(db, d1.draft_id, "Reviewer One", { decision: "edit_approve", edited_body: "Hello, a shorter follow-up. Clarity Capital Limited" }, after(d1.ts, 120_000));
     await decideDraft(db, d2.draft_id, "Reviewer One", { decision: "reject", reason_code: "not_needed" }, after(d2.ts, 30_000));
-    await decideDraft(db, d3.draft_id, "Reviewer Two", { decision: "snooze", snooze_until: "2026-12-31" }, after(d3.ts, 10_000));
+    await decideDraft(db, d3.draft_id, "Reviewer Two", { decision: "snooze", snooze_until: nextUtcDay(after(d3.ts, 10_000)) }, after(d3.ts, 10_000));
     await decideDraft(db, d3.draft_id, "Reviewer Two", { decision: "reject", reason_code: "wrong_facts" }, after(d3.ts, 90_000));
     const truth = new Map([[d0.draft_id, "warranted" as const], [d2.draft_id, "warranted" as const], [d3.draft_id, "unwarranted" as const], [d4.draft_id, "unwarranted" as const]]);
     const r = await reviewLoopReport(db, { draftTruth: truth, ruleProblems: (_e, text) => (/guarantee/i.test(text) ? ["promissory"] : []) });

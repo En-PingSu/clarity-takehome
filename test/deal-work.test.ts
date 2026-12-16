@@ -15,6 +15,7 @@ import { randomNonce, signIdentity } from "../src/worker/auth.js";
 import { dealWorkProblems, saveDealWork, workState } from "../src/worker/deal-work.js";
 import { handle, type Env } from "../src/worker/index.js";
 import { DEMO_B_RUN_ID } from "../src/worker/live.js";
+import { monitorSnapshot } from "../src/worker/queries.js";
 
 const noFetch = { fetch: (async () => new Response(null, { status: 500 })) as typeof fetch, modelClient: () => { throw new Error("no model client on a page view"); } };
 const secret = "a-long-test-secret-that-is-not-a-real-production-secret";
@@ -60,7 +61,10 @@ describe("draft snooze: a real date, and the draft comes back on it", () => {
   it("shows a snooze with its date while it holds, and awaiting approval again once the date has come, in the shared view and a visitor's", async () => {
     const { db } = await seed();
     const draft = await draftOf(db, "deal:D-037");
+    const awaiting = async () => (await monitorSnapshot(db, { monthly_cap_usd: 25, daily_live_run_limit: 10, entities: ["deal:D-037"], replay_demo: true })).pending_approvals;
+    const before = await awaiting();
     await decideDraft(db, draft, "Sara", { decision: "snooze", snooze_until: nextUtcDay() });
+    expect(await awaiting()).toBe(before - 1);
     let page = await get(db, queue());
     expect(page).toContain(`Snoozed until ${nextUtcDay()} (UTC)`);
     expect(page).toMatch(new RegExp(`id="draft-${draft}"[\\s\\S]*?title="snoozed"`));
@@ -69,6 +73,7 @@ describe("draft snooze: a real date, and the draft comes back on it", () => {
     page = await get(db, queue());
     expect(page).toMatch(new RegExp(`id="draft-${draft}"[\\s\\S]*?title="pending_approval"`));
     expect(page).not.toContain("Snoozed until");
+    expect(await awaiting()).toBe(before);
 
     const v = visitor(db, "v@example.test");
     expect(await (await v.post(`/approvals/${draft}`, { decision: "snooze", snooze_until: nextUtcDay() })).text()).toMatch(/snooze recorded/);
