@@ -46,6 +46,9 @@ export const MAX_TURNS = 8;
 /** Per-run caps (max_usd is a soft threshold, src/obs/budget.ts). max_usd was 1.6 for visible-test repeat 1, which stopped that run on deal 28 of 30; a 30-deal run costs about $1.75. */
 export const BUDGET = { max_usd: 2.0, max_model_calls: 300, max_tool_calls: 2_000, max_turns_per_entity: MAX_TURNS + 2 };
 export const LATENCY_BUDGET_MS = 60_000;
+/** The early stop's rule version, in the configuration (and so its hash): v2 is earlyStopSafe; v1, measured first, was removed. */
+export const EARLY_STOP_RULE = "closed-by-clean-write-batch/v2";
+
 /** The loop's effort. A configuration may set another (makeB's effort); the agent's own stays medium. */
 export type Effort = "low" | "medium" | "high";
 export const B_EFFORT: Effort = "medium";
@@ -179,9 +182,9 @@ async function ownershipStopped(ctx: EntityContext, st: DealState, route: Route,
  * the plan step hands each check the active ones of its issuer, kind and clause. Without it the agent is unchanged.
  * effort: the loop's output_config effort (medium unless a configuration sets another, docs/evaluation/cost-tune.md).
  * promptPatch: a change to the system prompt that only a cost-tuning configuration sets (none by default).
- * earlyStop: end the loop in code after a tool turn that leaves every planned check with a disposition and returns no
- * tool error, instead of asking the model for its closing reply (stored nowhere). Off by default; only the cost-tuning
- * early-stop configuration sets it (docs/evaluation/cost-tune.md).
+ * earlyStop: end the loop in code, instead of asking the model for its closing reply (stored nowhere), only when
+ * earlyStopSafe holds for the tool turn just run; otherwise the loop goes on as it does with the flag off. Off by
+ * default; only the cost-tuning early-stop configuration sets it (docs/evaluation/cost-tune.md).
  */
 export async function reviewDeal(ctx: EntityContext, model = B_MODEL, sectionHints = true, draftCheck: AgentCaps | null = null, ownership = false, precedents?: Db, effort: Effort = B_EFFORT, promptPatch: PromptPatch = (p) => p, earlyStop = false): Promise<void> {
   const id = ctx.entity.replace(/^deal:/, "");
@@ -257,6 +260,7 @@ export async function reviewDeal(ctx: EntityContext, model = B_MODEL, sectionHin
   let turns = 0;
   let nudged = false;
   let stop: string | null = null;
+  let toolError = false;
   try {
     while (turns < MAX_TURNS) {
       turns++;
@@ -269,6 +273,8 @@ export async function reviewDeal(ctx: EntityContext, model = B_MODEL, sectionHin
       messages.push({ role: "assistant", content: msg.content as Anthropic.ContentBlockParam[] });
       stop = msg.stop_reason ?? null;
       if (stop === "tool_use") {
+        const openBefore = plan.checks.filter((c) => !st.dispositions.has(c.id)).length;
+        const batch = msg.content.filter((b): b is Anthropic.ToolUseBlock => b.type === "tool_use").map((b) => b.name);
         const results: Anthropic.ToolResultBlockParam[] = [];
         for (const b of msg.content) {
           if (b.type !== "tool_use") continue;
@@ -276,7 +282,9 @@ export async function reviewDeal(ctx: EntityContext, model = B_MODEL, sectionHin
           results.push({ type: "tool_result", tool_use_id: b.id, content: r.content, is_error: r.is_error });
         }
         messages.push({ role: "user", content: results });
-        if (earlyStop && !results.some((r) => r.is_error) && plan.checks.every((c) => st.dispositions.has(c.id))) { stop = "all_checks_closed"; break; }
+        if (results.some((r) => r.is_error)) toolError = true;
+        // Below the turn limit only, so a deal closed on the last allowed turn keeps the limit's warning and referral.
+        if (earlyStop && turns < MAX_TURNS && earlyStopSafe(st, openBefore, batch, toolError)) { stop = "all_checks_closed"; break; }
         continue;
       }
       if (stop === "refusal") { needsHuman.push("the model declined to review this deal (refusal)"); break; }
@@ -312,6 +320,32 @@ export async function reviewDeal(ctx: EntityContext, model = B_MODEL, sectionHin
   if (needsHuman.length) await bEvent(ctx.span, "needs_human", { reasons: needsHuman, checks: [...humanChecks.map((h) => h.check_id), ...open] }, "warn");
 }
 
+/** The only tools a closing batch may call for the early stop: they write, and their result needs no reading. */
+export const EARLY_STOP_WRITES: ReadonlySet<string> = new Set(["dispose_check", "record_finding", "propose_draft", "remember"]);
+
+/**
+ * When the early stop may end a deal's loop after a tool turn, so that the reply it skips could only be the closing text.
+ * All must hold: the plan has checks; this turn closed the last open ones (some were open before it); the turn called
+ * only the write tools above; no tool call of the deal so far returned an error and the verifier rejected no finding
+ * (a rejection may still be retried); every finding_recorded check links findings of its own issue codes, no no_issue
+ * check has a finding of its codes, and no finding is linked to two checks. Anything else falls back to the loop.
+ */
+export function earlyStopSafe(st: DealState, openBefore: number, batch: string[], toolError: boolean): boolean {
+  const checks = st.plan.checks;
+  if (!checks.length || openBefore === 0 || toolError || st.attempts.size > 0) return false;
+  if (!batch.length || batch.some((n) => !EARLY_STOP_WRITES.has(n))) return false;
+  if (checks.some((c) => !st.dispositions.has(c.id))) return false;
+  const typeOf = new Map(st.recorded.map((r) => [r.finding_id, r.issue_type]));
+  const linked = new Set<string>();
+  for (const c of checks) {
+    const d = st.dispositions.get(c.id)!;
+    if (d.outcome === "finding_recorded" && (!d.finding_ids.length || d.finding_ids.some((id) => !c.issue_types.includes(typeOf.get(id) ?? "")))) return false;
+    if (d.outcome === "no_issue" && st.recorded.some((r) => c.issue_types.includes(r.issue_type))) return false;
+    for (const id of d.finding_ids) { if (linked.has(id)) return false; linked.add(id); }
+  }
+  return true;
+}
+
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 
 /** Where B's indexes come from: in-memory node:sqlite in Node (agent.ts), the Worker's D1 binding on Cloudflare (src/worker/live-b.ts). */
@@ -345,7 +379,7 @@ export function makeB(opts: { id: string; system: string; model: string; prompt_
     id: opts.id, system: opts.system, task: "ts", model: opts.model, prompt_version: opts.prompt_version ?? PROMPT_VERSION,
     prompt_sha256: sha(hints ? text : withoutSectionNumbers(text)),
     tools, memory: true, budget: draftCheck ? draftCheckBudget(budget) : budget, registry,
-    config: { pattern: "react+code-plan+verified-retry", retrieval: "fts5-clause", effort, max_turns: MAX_TURNS, latency_budget_ms: LATENCY_BUDGET_MS, ...(opts.precedents ? { precedents: "check_precedents" } : {}), ...(opts.config ?? {}), ...(earlyStop ? { early_stop: "all_checks_closed" } : {}), ...(draftCheck ? { draft_check: DRAFT_CHECK_CONFIG } : {}) },
+    config: { pattern: "react+code-plan+verified-retry", retrieval: "fts5-clause", effort, max_turns: MAX_TURNS, latency_budget_ms: LATENCY_BUDGET_MS, ...(opts.precedents ? { precedents: "check_precedents" } : {}), ...(opts.config ?? {}), ...(earlyStop ? { early_stop: EARLY_STOP_RULE } : {}), ...(draftCheck ? { draft_check: DRAFT_CHECK_CONFIG } : {}) },
     review: draftCheck
       ? async (ctx) => {
         try {

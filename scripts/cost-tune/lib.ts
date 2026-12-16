@@ -26,7 +26,8 @@ export const CELLS: Readonly<Record<string, Prototype>> = {
   "haiku-high": cell("haiku-high", "claude-haiku-5-5", "high"),
   /** Prompt round 1 (prereg section 6.3) on the walk's best Haiku cell: the T4 rule of prompt.ts's withCt1. */
   "haiku-medium-ct1": makeB({ id: "proto-b-ct-haiku-medium-ct1", system: "B-ct-haiku-medium-ct1", model: "claude-haiku-5-5", effort: "medium", prompt_version: CT1_PROMPT_VERSION, promptPatch: withCt1, config: { experiment: "cost-tune", prompt_round: 1 } }, NODE_INDEXES),
-  "sonnet-early": makeB({ id: "proto-b-ct-sonnet-early", system: "B-ct-sonnet-early", model: B_MODEL, effort: "medium", earlyStop: true, config: { experiment: "cost-tune", loop_round: 1 } }, NODE_INDEXES),
+  /** The early-stop round, rule v2 (core.ts earlyStopSafe). Its v1 cell, proto-b-ct-sonnet-early, was measured and then removed: analyze.ts HISTORICAL_CELLS. */
+  "sonnet-early-v2": makeB({ id: "proto-b-ct-sonnet-early-v2", system: "B-ct-sonnet-early-v2", model: B_MODEL, effort: "medium", earlyStop: true, config: { experiment: "cost-tune", loop_round: 1 } }, NODE_INDEXES),
 };
 
 /**
@@ -34,7 +35,7 @@ export const CELLS: Readonly<Record<string, Prototype>> = {
  * (a mock run's cost is the stand-in's token counts priced at the cell's model rates, with no API call; never counted).
  */
 export function cellPrototype(name: string, maxUsd: number, mock: boolean): Prototype {
-  const base = CELLS[name];
+  const base = Object.hasOwn(CELLS, name) ? CELLS[name] : undefined;
   if (!base) throw new Error(`unknown cell ${name}; cells: ${Object.keys(CELLS).join(", ")}`);
   return { ...base, system: mock ? `${base.system}-mock` : base.system, budget: { ...base.budget!, max_usd: maxUsd } };
 }

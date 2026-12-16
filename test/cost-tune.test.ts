@@ -8,7 +8,7 @@ import { MemorySink, Recorder, sequentialIds } from "../src/obs/recorder.js";
 import { A } from "../src/obs/events.js";
 import { PROTO_B, PROTO_B_EARLYSTOP } from "../src/prototypes/proto-b/agent.js";
 import { PROTOTYPES } from "../src/harness/registry.js";
-import { B_EFFORT } from "../src/prototypes/proto-b/core.js";
+import { B_EFFORT, EARLY_STOP_RULE } from "../src/prototypes/proto-b/core.js";
 import { MockModelClient } from "../src/prototypes/proto-b/mock-client.js";
 import { B_JSON, B_KIND } from "../src/prototypes/proto-b/state.js";
 import { REPO_ROOT, loadSplits } from "../src/world/load-node.js";
@@ -110,26 +110,27 @@ describe("cost tuning: prompt round 1", () => {
 });
 
 describe("cost tuning: the early-stop loop round", () => {
-  it("ends each deal after the tool turn that closes the last check, with the same findings and dispositions, and proto-b keeps its closing call", async () => {
-    const p = CELLS["sonnet-early"];
+  it("on the scripted dev deals, stops early where the rule allows and leaves every deal's findings, dispositions, memory, drafts and referrals as proto-b does", async () => {
+    const p = CELLS["sonnet-early-v2"];
     expect(p.model).toBe(PROTO_B.model);
     expect(p.prompt_sha256).toBe(PROTO_B.prompt_sha256);
-    expect(p.config).toMatchObject({ effort: "medium", early_stop: "all_checks_closed", experiment: "cost-tune" });
+    expect(p.config).toMatchObject({ effort: "medium", early_stop: EARLY_STOP_RULE, experiment: "cost-tune" });
     expect(PROTO_B.config).not.toHaveProperty("early_stop");
     const base = await run(PROTO_B, dev);
     const early = await run(p, dev);
     expect(early.requests.length).toBeLessThan(base.requests.length);
-    const earlyCoverage = bEvents(early.events, "coverage");
-    expect(earlyCoverage).toHaveLength(dev.length);
-    for (const c of earlyCoverage) expect(c.stop_reason).toBe("all_checks_closed");
-    const baseCoverage = bEvents(base.events, "coverage");
-    expect(baseCoverage).toHaveLength(dev.length);
-    for (const c of baseCoverage) expect(c.stop_reason).not.toBe("all_checks_closed");
-    const disp = (ev: typeof base.events) => ev.filter((e) => JSON.stringify(e).includes("check_disposition")).length;
-    expect(disp(early.events)).toBe(disp(base.events));
-    const calls = (ev: typeof base.events, name: string) => ev.filter((e) => e.event === "tool_call" && JSON.stringify(e).includes(name)).length;
-    expect(calls(base.events, "record_finding")).toBeGreaterThan(0);
-    expect(calls(early.events, "record_finding")).toBe(calls(base.events, "record_finding"));
+    const stops = bEvents(early.events, "coverage").map((c) => c.stop_reason);
+    expect(stops).toHaveLength(dev.length);
+    expect(stops).toContain("all_checks_closed");
+    for (const c of bEvents(base.events, "coverage")) expect(c.stop_reason).not.toBe("all_checks_closed");
+    const left = (ev: Events) => ({
+      findings: ev.filter((e) => e.event === "finding").map((e) => [e.entity, e.attributes[A.issueType] ?? null]),
+      drafts: ev.filter((e) => e.event === "draft").map((e) => e.entity),
+      ...Object.fromEntries(["check_disposition", "memory", "needs_human", "finding_meta"].map((k) => [k, bEvents(ev, k)])),
+    });
+    // Finding ids carry a span sequence, which shifts when a model call is skipped.
+    const norm = (x: unknown) => JSON.parse(JSON.stringify(x).replace(/F-[a-z0-9]+-/g, "F-"));
+    expect(norm(left(early.events))).toEqual(norm(left(base.events)));
   });
 });
 
@@ -153,11 +154,11 @@ describe("cost tuning: the analysis", () => {
 describe("cost tuning: the shipped configuration", () => {
   it("registers proto-b-earlystop with the measured cell's model, effort, prompt, tools and requests, and leaves proto-b without it", async () => {
     expect(PROTOTYPES["proto-b-earlystop"]).toBe(PROTO_B_EARLYSTOP);
-    const cell = CELLS["sonnet-early"];
+    const cell = CELLS["sonnet-early-v2"];
     expect(PROTO_B_EARLYSTOP.model).toBe(cell.model);
     expect(PROTO_B_EARLYSTOP.prompt_sha256).toBe(PROTO_B.prompt_sha256);
     expect(PROTO_B_EARLYSTOP.tools).toEqual(PROTO_B.tools);
-    expect(PROTO_B_EARLYSTOP.config).toEqual({ ...PROTO_B.config, early_stop: "all_checks_closed" });
+    expect(PROTO_B_EARLYSTOP.config).toEqual({ ...PROTO_B.config, early_stop: EARLY_STOP_RULE });
     const a = await run(PROTO_B_EARLYSTOP, dev);
     const b = await run(cell, dev);
     const norm = (qs: typeof a.requests) => qs.map((q) => JSON.stringify(q).replace(/toolu_mock_\d+/g, "toolu_mock"));

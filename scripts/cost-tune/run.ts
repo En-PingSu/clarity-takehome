@@ -32,7 +32,7 @@ const outside = (d: string) => d !== REPO_ROOT && !d.startsWith(REPO_ROOT + sep)
 async function main() {
   const { flags } = parseArgs();
   const name = String(flags.cell ?? "");
-  if (!CELLS[name]) throw new Error(`--cell ${Object.keys(CELLS).join("|")}`);
+  if (!Object.hasOwn(CELLS, name)) throw new Error(`--cell ${Object.keys(CELLS).join("|")}`);
   const split = String(flags.split ?? "") as (typeof SPLITS)[number];
   if (!SPLITS.includes(split)) throw new Error(`--split ${SPLITS.join("|")}`);
   if (typeof flags.data !== "string" || !outside(resolve(flags.data))) throw new Error("--data <dir outside the repo> is required");
