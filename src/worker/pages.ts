@@ -4,7 +4,7 @@
  * what an agent did or how it was scored.
  */
 import type { Db } from "../obs/db.js";
-import { ownerDraftStatusSql, REJECT_REASONS } from "../obs/approvals.js";
+import { draftReviewStatusSql, ownerDraftStatusSql, ownerFinalBodySql, REJECT_REASONS, reviewUnfinished } from "../obs/approvals.js";
 import { esc, evaluationDetails, scorecardLegend, scorecardTable } from "../scorer/html.js";
 import type { Scorecard } from "../scorer/score.js";
 import type { MonitorSnapshot } from "./queries.js";
@@ -379,31 +379,41 @@ export function draftCheckNote(c: DraftCheckRecord | undefined): string {
 }
 
 /** A draft awaiting (or past) a human decision. Every approval form posts here; the response swaps this card. */
+/**
+ * One draft and its decision form. `d.final_body` (ownerFinalBodySql) is the text an edit-and-approve
+ * sent, shown in place of the draft once decided; `d.review_status` (draftReviewStatusSql) holds the
+ * approve buttons back while the deal's review did not finish.
+ */
 export function draftCard(d: Record<string, string>, message = "", identity?: ReviewerUi, check?: DraftCheckRecord): string {
   const id = esc(d.draft_id);
   const pending = d.status === "pending_approval" || d.status === "snoozed";
   const ok = /^Not recorded/.test(message) ? "bad" : "ok";
+  const unreviewed = reviewUnfinished(d.review_status);
+  const off = identity && !identity.email ? " disabled" : "";
+  const approveOff = unreviewed ? " disabled" : off;
+  const decided = d.final_body ? `<span class="label">Approved copy, as edited</span><pre>${esc(d.final_body)}</pre><details class="small"><summary>The agent's original draft</summary><pre>${esc(d.body)}</pre></details>` : `<pre>${esc(d.body)}</pre>`;
   return `<article class="panel" id="draft-${id}" style="margin-bottom:14px">
 <div class="panel-head"><div class="row"><b title="${esc(d.entity)}">${esc(formatDealId(d.entity))}</b>${pill(approvalStatus(d.status), tone(d.status), d.status)}<span class="muted small" title="${id}">${esc(formatDraftLabel(d.body ?? ""))}</span></div><div class="row small"><span class="muted" title="${esc(d.ts)}">${esc(formatTimestamp(d.ts))}</span><a href="/runs/${esc(d.run_id)}">trace</a></div></div>
 <div class="pad stack" style="gap:10px">
 <div><span class="muted small">To</span> <code>${esc(d.recipient)}</code><br><b>${esc(d.subject)}</b></div>
 ${draftCheckNote(check)}${message ? `<p class="${ok}" role="status" style="margin:0">${esc(message)}</p>` : ""}
 ${identity?.disabledNote ? `<p class="small muted">${esc(identity.disabledNote)}${identity.signIn ? ` <a href="${esc(identity.signIn)}">Sign in with your email</a>.` : ""}</p>` : ""}
+${pending && unreviewed ? `<p class="bad small draft-unreviewed" style="margin:0"><b>Not reviewed.</b> The agent's review of this deal did not finish (${esc(d.review_status)}), so this draft cannot be approved until the deal is reviewed.</p>` : ""}
 ${pending ? `<form hx-post="/approvals/${id}" hx-target="#draft-${id}" hx-swap="outerHTML" class="stack" style="gap:10px">
 <label class="field"><span class="sr-only">Draft body (edit before approving with edits)</span><textarea name="edited_body">${esc(d.body)}</textarea></label>
 <div class="row">${identity ? "" : `<label class="field" style="flex:1 1 220px"><span class="sr-only">Reviewer name</span><input name="reviewer" placeholder="Your name (required)" required autocomplete="name"></label>
-`}<button class="btn teal" name="decision" value="approve"${identity && !identity.email ? " disabled" : ""}><span>Approve</span><i aria-hidden="true">→</i></button>
-<button class="btn" name="decision" value="edit_approve"${identity && !identity.email ? " disabled" : ""}><span>Approve with edits</span></button></div>
+`}<button class="btn teal" name="decision" value="approve"${approveOff}><span>Approve</span><i aria-hidden="true">→</i></button>
+<button class="btn" name="decision" value="edit_approve"${approveOff}><span>Approve with edits</span></button></div>
 <div class="row"><label><span class="sr-only">Reject reason</span><select name="reason_code">${REJECT_REASONS.map((r) => `<option value="${r}" title="${r}">${formatRejectReason(r)}</option>`).join("")}</select></label>
-<button class="btn danger" name="decision" value="reject"${identity && !identity.email ? " disabled" : ""}><span>Reject</span></button>
-<label><span class="sr-only">Snooze until</span><input type="date" name="snooze_until"></label><button class="btn" name="decision" value="snooze"${identity && !identity.email ? " disabled" : ""}><span>Snooze</span></button></div>
-</form>` : `<pre>${esc(d.body)}</pre>`}
+<button class="btn danger" name="decision" value="reject"${off}><span>Reject</span></button>
+<label><span class="sr-only">Snooze until</span><input type="date" name="snooze_until"></label><button class="btn" name="decision" value="snooze"${off}><span>Snooze</span></button></div>
+</form>` : decided}
 </div></article>`;
 }
 
 export async function approvalsPage(db: Db, identity?: ReviewerUi): Promise<string> {
   const email = identity?.email;
-  const { results: rows } = await db.prepare(`SELECT d.*, ${ownerDraftStatusSql("d")} AS view_status, ${draftRunSystemSql("d")} FROM drafts d ORDER BY CASE view_status WHEN 'pending_approval' THEN 0 WHEN 'snoozed' THEN 1 ELSE 2 END, d.ts LIMIT 200`).bind(email ?? "").all<Record<string, string>>();
+  const { results: rows } = await db.prepare(`SELECT d.*, ${ownerDraftStatusSql("d")} AS view_status, ${ownerFinalBodySql("d")} AS final_body, ${draftReviewStatusSql("d")} AS review_status, ${draftRunSystemSql("d")} FROM drafts d ORDER BY CASE view_status WHEN 'pending_approval' THEN 0 WHEN 'snoozed' THEN 1 ELSE 2 END, d.ts LIMIT 200`).bind(email ?? "", email ?? "").all<Record<string, string>>();
   const results = rows.map(({ view_status, ...d }) => ({ ...d, status: view_status }));
   const checks = await draftCheckOutcomes(db, results);
   const n = (s: string) => results.filter((d) => d.status === s).length;

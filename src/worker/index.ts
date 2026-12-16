@@ -16,7 +16,7 @@ import { overrideDecision, reviewCardAfterOverride, reviewPage } from "./review.
 import { needsPersonCardAfter, needsPersonSectionAfter, resolveCheck } from "./check-review.js";
 import { WRITES_LOCAL_ONLY, backingPrecedents, overridePrecedentAnswer, precedentWriter, precedentsOn, precedentsSection, precedentsView, resolveWithPrecedent, revokePrecedent } from "./precedents.js";
 import { DEMO_B_RUN_ID, defaultLiveDeps, demoPrelude, demoWriteAllowed, isDemo, liveConfig, livePage, liveRun, type DemoEnv, type LiveDeps, type WaitUntil } from "./live.js";
-import { approvalsPage, draftCard, draftCheckOutcomes, draftRunSystemSql, headline, homePage, howToReadPage, layout, monitorPage, replayIndex, replayPage, runsPage, scorecardIndex, tracePage } from "./pages.js";
+import { approvalsPage, draftCard, draftCheckOutcomes, headline, homePage, howToReadPage, layout, monitorPage, replayIndex, replayPage, runsPage, scorecardIndex, tracePage } from "./pages.js";
 import { ACCOUNT_SLOT, BUILD_SLOT, buildLabel, HTMX_PATH, linkBtn, pageHead, type ReviewerUi } from "./ui.js";
 import { esc } from "../scorer/html.js";
 import { DRAFT_CHECK_SYSTEM_NAME } from "../prototypes/proto-b/check-labels.js";
@@ -293,15 +293,20 @@ async function route(req: Request, env: Env, deps: LiveDeps, ctx?: WaitUntil): P
       if (formTooLarge(form)) return html(`<p class="bad">Not recorded: submitted text is too long.</p>`, 400);
       const reviewer = signedIn?.email ?? String(form.get("reviewer") ?? "").trim();
       const decision = String(form.get("decision") ?? "");
+      // A textarea submits \r\n line ends; the draft's own text uses \n.
+      const edited = form.has("edited_body") ? String(form.get("edited_body") ?? "").replace(/\r\n/g, "\n") : null;
+      const original = edited === null ? null : (await db.prepare("SELECT body FROM drafts WHERE draft_id = ?").bind(m[1]).first<{ body: string }>())?.body ?? null;
       let d: Decision;
-      if (decision === "approve") d = { decision: "approve" };
-      else if (decision === "edit_approve") d = { decision: "edit_approve", edited_body: String(form.get("edited_body") ?? "") };
+      // Approve sends what the card shows: text changed in the box before Approve is approved as edited.
+      if (decision === "approve") d = edited !== null && original !== null && edited !== original ? { decision: "edit_approve", edited_body: edited } : { decision: "approve" };
+      else if (decision === "edit_approve") d = { decision: "edit_approve", edited_body: edited ?? "" };
       else if (decision === "reject") d = { decision: "reject", reason_code: String(form.get("reason_code") ?? "other") as RejectReason };
       else if (decision === "snooze") d = { decision: "snooze", snooze_until: String(form.get("snooze_until") ?? "") };
       else return html(`<p class="bad">Unknown decision</p>`, 400);
       try {
         const r = await decideDraft(db, m[1], reviewer, d, new Date(), signedIn ? { ownerEmail: reviewer } : {});
-        const row = await db.prepare(`SELECT d.*, ${draftRunSystemSql("d")} FROM drafts d WHERE d.draft_id = ?`).bind(m[1]).first<Record<string, string>>();
+        // Read back as this reviewer sees it, so the card shows the copy that was approved, as a reload would.
+        const row = await draftForOwner<Record<string, string>>(db, m[1], signedIn ? reviewer : undefined);
         return html(draftCard({ ...row!, status: r.status }, `${d.decision} recorded (${r.approval_id}${r.outbox_id ? `, mock outbox ${r.outbox_id}` : ""})`, ui(signedIn), await draftCheckOf(db, row)));
       } catch (e) {
         // HTMX swaps only 2xx responses by default, so return the error inside a 200 card.

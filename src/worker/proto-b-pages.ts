@@ -19,7 +19,7 @@
  * and the mock outbox row are written in one transaction keyed by the draft hash.
  */
 import type { Db } from "../obs/db.js";
-import { ownerDraftStatusSql } from "../obs/approvals.js";
+import { draftReviewStatusSql, ownerDraftStatusSql, ownerFinalBodySql } from "../obs/approvals.js";
 import { esc } from "../scorer/html.js";
 import { issueLabel } from "../issue-labels.js";
 import { oneHop, type Via } from "../graph/link-table.js";
@@ -31,8 +31,9 @@ import { agentName, runIdentities, runName, runTimestamp, shortRunName, SOURCE_S
 import { monthlyLiveSpendOrNull, spendMeter } from "./live.js";
 import { CLEF_DOC_URL, CLEF_REVIEW_THRESHOLD, clefForRun, clefInjectionSuspected, type ClefView } from "./clef.js";
 import { DRAFT_CHECK_SYSTEM_NAME, draftCheckReasonParts, planCheckLabel, planCheckReason, plural } from "../prototypes/proto-b/check-labels.js";
+import { type CheckReviewRow, domId, type NeedsPersonItem, openReferralDeals, runReferrals } from "./check-review.js";
 import { localDate } from "../calendar/business-days.js";
-import { dealDeadline, deadlineCountdown, deadlinePhrase, type DealDeadline, formatDate, formatDealId, formatEvidenceSource, formatFindingLabel, formatStage, worldDateNote } from "./queue-format.js";
+import { dealDeadline, deadlineCountdown, deadlinePhrase, type DealDeadline, formatDate, formatDealId, formatEvidenceSource, formatFindingLabel, formatStage, notedForPerson, worldDateNote } from "./queue-format.js";
 
 export const LATENCY_BUDGET_MS = 60_000;
 const B_SYSTEMS = ["B", "B-mock", DRAFT_CHECK_SYSTEM_NAME];
@@ -62,14 +63,14 @@ function pctl(xs: number[], p: number): number | null {
   return s[Math.min(s.length - 1, Math.max(0, Math.ceil((p / 100) * s.length) - 1))];
 }
 
-async function bLogs(db: Db, runId: string, kinds?: string | string[]): Promise<{ entity: string; kind: string; data: Record<string, unknown> }[]> {
+async function bLogs(db: Db, runId: string, kinds?: string | string[]): Promise<{ entity: string; kind: string; data: Record<string, unknown>; ts: string }[]> {
   const wanted = kinds === undefined ? [] : Array.isArray(kinds) ? kinds : [kinds];
   const { results } = await db.prepare(
-    `SELECT entity, json FROM events WHERE run_id = ? AND event = 'log' AND json_extract(json, '$.attributes."clarity.b.kind"') IS NOT NULL${wanted.length ? ` AND json_extract(json, '$.attributes."clarity.b.kind"') IN (${wanted.map(() => "?").join(", ")})` : ""} ORDER BY seq`,
-  ).bind(runId, ...wanted).all<{ entity: string; json: string }>();
+    `SELECT entity, ts, json FROM events WHERE run_id = ? AND event = 'log' AND json_extract(json, '$.attributes."clarity.b.kind"') IS NOT NULL${wanted.length ? ` AND json_extract(json, '$.attributes."clarity.b.kind"') IN (${wanted.map(() => "?").join(", ")})` : ""} ORDER BY seq`,
+  ).bind(runId, ...wanted).all<{ entity: string; ts: string; json: string }>();
   return results.map((r) => {
     const a = (JSON.parse(r.json) as { attributes: Record<string, string> }).attributes;
-    return { entity: r.entity, kind: a["clarity.b.kind"], data: JSON.parse(a["clarity.b.json"] ?? "{}") };
+    return { entity: r.entity, ts: r.ts, kind: a["clarity.b.kind"], data: JSON.parse(a["clarity.b.json"] ?? "{}") };
   });
 }
 
@@ -109,10 +110,13 @@ export interface BRunStats {
   dispositioned: number;
   drafts_refused: number;
   severity_set_by_code: number;
+  /** Deals of the run whose review did not end ok (failed, skipped, budget_stop or running), with that status. */
+  unfinished: { entity: string; status: string }[];
 }
 
 export async function bRunStats(db: Db, runId: string): Promise<BRunStats> {
   const { results: ents } = await db.prepare(`SELECT entity, latency_ms FROM entity_runs WHERE run_id = ? AND status = 'ok'`).bind(runId).all<{ entity: string; latency_ms: number }>();
+  const { results: unfinished } = await db.prepare(`SELECT entity, status FROM entity_runs WHERE run_id = ? AND status <> 'ok' ORDER BY entity`).bind(runId).all<{ entity: string; status: string }>();
   const { results: calls } = await db.prepare(`SELECT latency_ms FROM model_calls WHERE run_id = ? AND latency_ms IS NOT NULL`).bind(runId).all<{ latency_ms: number }>();
   const logs = await bLogs(db, runId, ["finding_meta", "coverage", "finding_dropped", "needs_human", "draft_rejected"]);
   const meta = logs.filter((l) => l.kind === "finding_meta");
@@ -126,6 +130,7 @@ export async function bRunStats(db: Db, runId: string): Promise<BRunStats> {
     dropped: logs.filter((l) => l.kind === "finding_dropped").length, needs_human: logs.filter((l) => l.kind === "needs_human").length,
     checks: cov.reduce((s, c) => s + Number(c.data.checks ?? 0), 0), dispositioned: cov.reduce((s, c) => s + Number(c.data.dispositioned ?? 0), 0),
     drafts_refused: logs.filter((l) => l.kind === "draft_rejected").length, severity_set_by_code: meta.filter((m) => m.data.severity_set_by_code).length,
+    unfinished,
   };
 }
 
@@ -157,6 +162,7 @@ export async function bMonitorPage(db: Db, runId?: string | null, monthlyCapUsd 
   if (over) alerts.push(alert("warn", `<b>LATENCY</b> p95 per deal ${fmtS(stats0!.deal_p95_ms)} is over the ${LATENCY_BUDGET_MS / 1000} s budget (${plural(stats0!.over_budget.length, "deal")} over: ${stats0!.over_budget.map(esc).join(", ")})`));
   if (liveSpend === null) alerts.push(alert("crit", `<b>SPEND</b> this month's spend could not be read from the spend ledger, so paid runs are refused`));
   else if (liveSpend > 0.8 * monthlyCapUsd) alerts.push(alert("warn", `<b>SPEND</b> spend this month is $${liveSpend.toFixed(2)} of the $${monthlyCapUsd} cap`));
+  if (stats0?.unfinished.length) alerts.push(alert("crit", `<b>UNREVIEWED</b> ${plural(stats0.unfinished.length, "deal")} in the run shown ${stats0.unfinished.length === 1 ? "was" : "were"} not reviewed: ${stats0.unfinished.map((u) => `${esc(u.entity.replace(/^deal:/, ""))} (${esc(u.status)})`).join(", ")}. They need a manual review; the tiles below cover only the deals that finished.`));
   if (stats0 && stats0.dispositioned < stats0.checks) alerts.push(alert("warn", `<b>COVERAGE</b> ${plural(stats0.checks - stats0.dispositioned, "plan check")} left open in the run shown`));
   if (stats0 && !alerts.length) alerts.push(alert("ok", `<b>All clear.</b> p95 per deal inside the ${LATENCY_BUDGET_MS / 1000} s budget, every plan check dispositioned, live spend inside the monthly cap.`, "status"));
   const chartRuns = [...rows].reverse().slice(-12);
@@ -319,7 +325,7 @@ ${messages ? `<div><span class="label">Inbound message labels</span><ul class="p
 <p class="small muted" style="margin:0">${esc(timing)}</p>`);
 }
 
-export async function bDealPanes(db: Db, runId: string, entity: string, identity?: ReviewerUi, recordedLogs?: { entity: string; kind: string; data: Record<string, unknown> }[], clefView?: ClefView | null): Promise<string> {
+export async function bDealPanes(db: Db, runId: string, entity: string, identity?: ReviewerUi, recordedLogs?: { entity: string; kind: string; data: Record<string, unknown>; ts?: string }[], clefView?: ClefView | null, runReferralList?: { item: NeedsPersonItem; latest?: CheckReviewRow }[]): Promise<string> {
   const w = bundledWorld();
   const deal = w.deal(entity);
   const runRow = await db.prepare("SELECT as_of, mode, split, system FROM runs WHERE run_id = ?").bind(runId).first<Row>();
@@ -330,8 +336,14 @@ export async function bDealPanes(db: Db, runId: string, entity: string, identity
   const clefPanel = await clefSection(db, runId, entity, clef, runMode === "live", runSplit === "visible-test");
   const runAsOf = localDate(String(runRow?.as_of ?? new Date().toISOString()));
   const { results: findings } = await db.prepare("SELECT * FROM findings WHERE run_id = ? AND entity = ? ORDER BY ts").bind(runId, entity).all<Row>();
-  const { results: drafts } = await db.prepare(`SELECT d.*, ${ownerDraftStatusSql("d")} AS status FROM drafts d WHERE d.run_id = ? AND d.entity = ? ORDER BY d.ts`).bind(identity?.email ?? "", runId, entity).all<Record<string, string>>();
-  const logs = (recordedLogs ?? await bLogs(db, runId)).filter((l) => l.entity === entity);
+  const { results: drafts } = await db.prepare(`SELECT d.*, ${ownerDraftStatusSql("d")} AS status, ${ownerFinalBodySql("d")} AS final_body, ${draftReviewStatusSql("d")} AS review_status FROM drafts d WHERE d.run_id = ? AND d.entity = ? ORDER BY d.ts`).bind(identity?.email ?? "", identity?.email ?? "", runId, entity).all<Record<string, string>>();
+  const span = await db.prepare("SELECT status, error FROM entity_runs WHERE run_id = ? AND entity = ?").bind(runId, entity).first<{ status: string; error: string | null }>();
+  // Positive proof of a finished review is required before anything below may read as clear.
+  const unreviewed = span ? !reviewed(span) : false;
+  const runLogs = recordedLogs ?? await bLogs(db, runId);
+  const logs = runLogs.filter((l) => l.entity === entity);
+  const referrals = (runReferralList ?? await runReferrals(db, runId, identity?.email, runLogs)).filter((r) => r.item.entity === entity);
+  const openReferral = referrals.some((r) => !r.latest);
   const memory = logs.filter((l) => l.kind === "memory").map((l) => l.data);
   const disp = logs.filter((l) => l.kind === "check_disposition").map((l) => l.data);
   const plan = logs.find((l) => l.kind === "plan")?.data as { checks?: { id: string; status: string; issue_types: string[] }[] } | undefined;
@@ -363,7 +375,7 @@ ${cites.map((c, i) => {
 
   const crit = findings.filter((f) => f.severity === "critical").length;
   const preview = `<div class="small stack" style="gap:6px"><div><b>${esc(PRODUCT)}</b> <span class="pill">app</span></div>
-<div>${findings.length ? (crit ? "🚨" : "⚠️") : "✅"} <b>${esc(deal?.deal_id ?? entity)}</b> · ${esc(issuer?.name ?? "")} · ${findings.length ? `${plural(findings.length, "issue")}${crit ? `, ${plural(crit, "critical issue")}` : ""}` : "no issues"}${human?.reasons?.length ? " · needs a human" : ""}</div>
+<div>${unreviewed ? "🛑" : findings.length ? (crit ? "🚨" : "⚠️") : openReferral ? "✋" : "✅"} <b>${esc(deal?.deal_id ?? entity)}</b> · ${esc(issuer?.name ?? "")} · ${unreviewed ? "not reviewed, manual review required" : findings.length ? `${plural(findings.length, "issue")}${crit ? `, ${plural(crit, "critical issue")}` : ""}` : "no issues"}${openReferral ? " · needs a human" : ""}</div>
 ${sortedFindings.length || human?.reasons?.length ? `<ul style="margin:0;padding-left:18px">${sortedFindings.map((f) => `<li><b title="${esc(String(f.issue_type))}">${esc(issueLabel(f.issue_type))}</b> ${esc(String(f.rationale ?? "").slice(0, 120))}</li>`).join("")}${(human?.reasons ?? []).slice(0, 2).map((r) => `<li>✋ ${esc(planCheckReason(r).slice(0, 120))}</li>`).join("")}</ul>` : ""}
 <div class="row">${drafts.length ? `<span class="pill teal">Review ${plural(drafts.length, "draft")}</span>` : ""}<span class="pill teal">Open trace</span></div>
 <p class="muted" style="margin:0">Preview only: nothing is posted.</p></div>`;
@@ -372,18 +384,33 @@ ${sortedFindings.length || human?.reasons?.length ? `<ul style="margin:0;padding
   const checks = (plan?.checks ?? []).map((c) => {
     const d = disp.find((x) => x.check_id === c.id);
     const outcome = d ? String(d.outcome) : "open";
-    const t = d ? (outcome === "needs_human" ? "crit" : outcome === "finding_recorded" ? "warn" : "ok") : "crit";
+    // A "no issue" whose note hands something to a person (a compliance concern outside the check) is not shown green.
+    const noted = outcome === "no_issue" && notedForPerson(d?.note);
+    const t = d ? (outcome === "needs_human" ? "crit" : outcome === "finding_recorded" || noted ? "warn" : "ok") : "crit";
     const method = c.status === "needs_policy" ? "policy check" : c.status === "needs_reading" ? "document review" : outcomeLabel(c.status).replace(/^Needs /, "").toLowerCase();
-    return `<li><div class="row" style="justify-content:space-between"><b title="${esc(c.id)}">${esc(planCheckLabel(c.id))}</b>${pill(outcomeLabel(outcome), t, outcome)}</div><span class="muted small" title="${esc(`${c.status} · ${c.issue_types.join("/")}`)}">Looks for: ${c.issue_types.map(issueLabel).map(esc).join(" / ")} · method: ${esc(method)}</span>${d?.note ? `<br><span class="small">${esc(d.note)}</span>` : ""}</li>`;
+    return `<li><div class="row" style="justify-content:space-between"><b title="${esc(c.id)}">${esc(planCheckLabel(c.id))}</b>${pill(noted ? "No issue · noted for a person" : outcomeLabel(outcome), t, outcome)}</div><span class="muted small" title="${esc(`${c.status} · ${c.issue_types.join("/")}`)}">Looks for: ${c.issue_types.map(issueLabel).map(esc).join(" / ")} · method: ${esc(method)}</span>${d?.note ? `<br><span class="small">${esc(d.note)}</span>` : ""}</li>`;
   }).join("");
 
   const sub = deal ? `${deal.shares.toLocaleString("en-US")} ${esc(deal.share_class)} shares at $${deal.price_per_share.toFixed(2)} · <span title="${esc(deal.stage)}">${esc(formatStage(deal.stage))}</span> · <span title="${esc(issuer?.policy_doc_id ?? "")}">${esc(formatEvidenceSource(issuer?.policy_doc_id ?? ""))}</span>` : "";
-  const verdict = dealVerdict({ findings: sortedFindings.map((f) => ({ severity: String(f.severity), issue_type: String(f.issue_type), rationale: f.rationale === null ? null : String(f.rationale) })), needsHuman: Boolean(human?.reasons?.length), deadline, asOf: runAsOf });
+  const verdict = unreviewed
+    ? `Not reviewed. ${notReviewedReason(span!.status, span!.error)}. Manual review required.`
+    : dealVerdict({ findings: sortedFindings.map((f) => ({ severity: String(f.severity), issue_type: String(f.issue_type), rationale: f.rationale === null ? null : String(f.rationale) })), needsHuman: openReferral, deadline, asOf: runAsOf });
+  const reviewLinks = referrals.map(({ item, latest }) => {
+    const name = item.kind === "deal" ? "Whole deal" : item.kind === "draft" ? `Draft ${item.check_id.replace(/^draft:/, "")}` : planCheckLabel(item.check_id);
+    const state = latest ? `${latest.resolution === "resolved" ? "resolved" : "dismissed"} by ${latest.reviewer}${latest.note ? `: ${latest.note}` : ""}` : "open";
+    return `<a href="/review#${esc(domId(item))}">${esc(name)}</a> · ${esc(state)}`;
+  });
+  // Each referred check links to its card on /review, which records the resolution this pane then reads.
+  const links = reviewLinks.length ? `<p class="small review-links" style="margin:0">In the review queue: ${reviewLinks.join("; ")}</p>` : "";
+  const referralAlert = openReferral || (human?.reasons?.length && !referrals.length)
+    ? `${alert("warn", `<b>Needs a human</b><br>${(human?.reasons ?? []).map(planCheckReason).map(esc).join("<br>") || "The agent handed a check on this deal to a person."}`)}${links}`
+    : referrals.length ? `${alert("ok", "<b>Referred to a person, now settled.</b> Every check the agent handed to a person on this deal has a reviewer resolution.")}${links}` : "";
   return `<section id="center" class="stack" aria-label="Selected deal">
 <div><h2 style="font-size:clamp(26px,3vw,34px)" title="${esc(entity)}">${esc(formatDealId(deal?.deal_id ?? entity))} · ${esc(issuer?.name ?? "")}</h2><p class="small muted" style="margin:6px 0 0">${sub}</p></div>
+${unreviewed ? alert("crit", `<b>Not reviewed.</b> ${esc(notReviewedReason(span!.status, span!.error))}. Anything below is partial: nothing here means the deal is clear, and its drafts cannot be approved until it is reviewed.`) : ""}
 <section id="queue-verdict" class="panel queue-verdict" tabindex="-1" aria-labelledby="verdict-title"><div class="pad"><span class="label">Verdict</span><h3 id="verdict-title">${esc(verdict)}</h3><p class="small muted world-date" style="margin:8px 0 0">${esc(worldDateNote(runAsOf))} Recorded findings and deadline only; review the evidence before deciding.</p></div></section>
 ${deal ? `<p class="small"><a href="/b/deal-map?run=${esc(runId)}&entity=${esc(entity)}">See how this deal connects →</a></p>` : ""}
-${human?.reasons?.length ? alert("warn", `<b>Needs a human</b><br>${human.reasons.map(planCheckReason).map(esc).join("<br>")}`) : ""}
+${referralAlert}
 <div class="stack"><h3 class="pane-title">Findings</h3>${findingCards || `<p class="small muted">No findings.</p>`}</div>
 ${clefPanel}
 <div><h3 class="pane-title">Action</h3>${drafts.map((d) => draftCard(d, "", identity, checked ? draftCheckRecordOf(d.draft_id, draftChecks, flaggedReasons) : undefined)).join("") || (crit ? `<p class="small muted">Escalated, no email drafted.</p>` : `<p class="small muted">No drafts await a decision.</p>`)}</div>
@@ -396,7 +423,22 @@ ${clefPanel}
 `;
 }
 
-export interface QueueItem { entity: string; status: string; draft_statuses: string[]; pending: number; findings: number; critical: number; top_severity: string | null; top_issue: string | null; deal: string; deadline: string | null; deadline_label?: string | null; issuer: string; needs_human: boolean }
+/**
+ * One deal of the queue. `status` is how its review ended in the run (entity_runs): anything but ok
+ * means the deal was not reviewed, whatever its findings say. `finding_types` is every finding's
+ * severity and issue, which the filters match; top_severity and top_issue only order and label it.
+ */
+export interface QueueItem { entity: string; status: string; draft_statuses: string[]; pending: number; findings: number; critical: number; top_severity: string | null; top_issue: string | null; finding_types?: { severity: string; issue: string }[]; deal: string; deadline: string | null; deadline_label?: string | null; issuer: string; needs_human: boolean }
+
+/** A deal is reviewed only when its review span ended ok: failed, skipped, budget_stop and running are not. */
+export const reviewed = (e: Pick<QueueItem, "status">) => e.status === "ok";
+
+/** Why a deal is not reviewed, for its verdict and list line. */
+export function notReviewedReason(status: string, error?: string | null): string {
+  if (status === "running") return "Review still running";
+  const why = status === "skipped" ? "the run stopped before this deal" : status === "budget_stop" ? "a run cap stopped it" : "the review failed";
+  return `Review did not finish: ${why}${error ? ` (${error})` : ""}`;
+}
 export interface QueueFilters { sort?: string | null; severity?: string | null; issue?: string | null; status?: string | null; deal?: string | null }
 
 const DRAFT_STATUSES: [string, string][] = [["pending_approval", "awaiting approval"], ["snoozed", "snoozed"], ["sent", "approved · mock outbox (not sent)"], ["rejected", "rejected"]];
@@ -408,26 +450,33 @@ const severityRank = (s: unknown) => {
 /** Pure filter/sort used by the server-rendered queue and its URL-parameter tests. */
 export function filterQueueItems(items: QueueItem[], filters: QueueFilters = {}): QueueItem[] {
   const needle = String(filters.deal ?? "").trim().toLowerCase();
+  // Severity and issue match any one finding of the deal, and both the same finding when both are set.
+  const findingsOf = (x: QueueItem) => x.finding_types ?? (x.top_severity ? [{ severity: x.top_severity, issue: String(x.top_issue ?? "") }] : []);
   const filtered = items.filter((x) =>
-    (!filters.severity || x.top_severity === filters.severity) &&
-    (!filters.issue || x.top_issue === filters.issue) &&
+    ((!filters.severity && !filters.issue) || findingsOf(x).some((f) => (!filters.severity || f.severity === filters.severity) && (!filters.issue || f.issue === filters.issue))) &&
     (!filters.status || x.draft_statuses.includes(filters.status)) &&
     (!needle || `${x.deal} ${x.issuer}`.toLowerCase().includes(needle)),
   );
   return filtered.sort((a, b) => {
     if (filters.sort === "deal") return a.deal.localeCompare(b.deal);
     if (filters.sort === "deadline") return String(a.deadline ?? "9999-12-31").localeCompare(String(b.deadline ?? "9999-12-31"));
-    return (severityRank(a.top_severity) - severityRank(b.top_severity)) || Number(b.pending) - Number(a.pending) || String(a.deadline ?? "9999").localeCompare(String(b.deadline ?? "9999")) || a.deal.localeCompare(b.deal);
+    // A deal nobody reviewed comes first: no severity can be read from it.
+    return Number(reviewed(a)) - Number(reviewed(b)) || (severityRank(a.top_severity) - severityRank(b.top_severity)) || Number(b.pending) - Number(a.pending) || String(a.deadline ?? "9999").localeCompare(String(b.deadline ?? "9999")) || a.deal.localeCompare(b.deal);
   });
 }
 
-/** The queue's per-deal urgency inputs for one run, as seen by the given reviewer. */
-export async function queueItems(db: Db, runId: string, runAsOf: string, email?: string, recordedLogs?: { entity: string; kind: string; data: Record<string, unknown> }[]): Promise<QueueItem[]> {
+/**
+ * The queue's per-deal urgency inputs for one run, as seen by the given reviewer. `openReferrals`, the
+ * deals with a needs-a-person check this reviewer has not resolved (openReferralDeals), sets needs_human;
+ * without it, any needs_human event does.
+ */
+export async function queueItems(db: Db, runId: string, runAsOf: string, email?: string, recordedLogs?: { entity: string; kind: string; data: Record<string, unknown> }[], openReferrals?: ReadonlySet<string>): Promise<QueueItem[]> {
   const logs = recordedLogs ?? await bLogs(db, runId, "memory");
   const { results: ents } = await db.prepare(`WITH finding_stats AS (
       SELECT run_id, entity,
         COUNT(*) AS findings,
-        SUM(severity = 'critical') AS critical
+        SUM(severity = 'critical') AS critical,
+        group_concat(severity || ':' || issue_type, ',') AS finding_types
       FROM findings WHERE run_id = ? GROUP BY run_id, entity
     ), top_finding AS (
       SELECT run_id, entity, severity AS top_severity, issue_type AS top_issue, rationale AS top_rationale FROM (
@@ -442,13 +491,13 @@ export async function queueItems(db: Db, runId: string, runAsOf: string, email?:
       FROM drafts d WHERE d.run_id = ? GROUP BY d.run_id, d.entity
     )
     SELECT e.entity, e.status, COALESCE(ds.pending, 0) AS pending, COALESCE(fs.findings, 0) AS findings,
-      COALESCE(fs.critical, 0) AS critical, ds.draft_statuses, tf.top_severity, tf.top_issue, tf.top_rationale
+      COALESCE(fs.critical, 0) AS critical, fs.finding_types, ds.draft_statuses, tf.top_severity, tf.top_issue, tf.top_rationale
     FROM entity_runs e
     LEFT JOIN finding_stats fs ON fs.run_id = e.run_id AND fs.entity = e.entity
     LEFT JOIN top_finding tf ON tf.run_id = e.run_id AND tf.entity = e.entity
     LEFT JOIN draft_stats ds ON ds.run_id = e.run_id AND ds.entity = e.entity
     WHERE e.run_id = ? ORDER BY critical DESC, pending DESC, findings DESC, e.entity`).bind(runId, runId, email ?? "", email ?? "", runId, runId).all<Row>();
-  const human = new Set(logs.filter((l) => l.kind === "needs_human").map((l) => l.entity));
+  const human = openReferrals ?? new Set(logs.filter((l) => l.kind === "needs_human").map((l) => l.entity));
   const asOf = localDate(runAsOf);
   const w = bundledWorld();
   return ents.map((e) => {
@@ -456,7 +505,7 @@ export async function queueItems(db: Db, runId: string, runAsOf: string, email?:
     const deal = w.deal(String(e.entity));
     const issuer = deal ? w.issuer(deal.issuer_id)?.name ?? "" : "";
     const deadline = findingDeadline(e.top_rationale ? String(e.top_rationale) : null, dealDeadline(deal, logs.filter((l) => l.entity === String(e.entity) && l.kind === "memory").map((l) => l.data)), asOf);
-    return { entity: String(e.entity), status: String(e.status), draft_statuses: e.draft_statuses ? String(e.draft_statuses).split(",") : [], pending: Number(e.pending), findings: Number(e.findings), critical: Number(e.critical), top_severity: e.top_severity ? String(e.top_severity) : null, top_issue: e.top_issue ? String(e.top_issue) : null, deal: id, issuer, deadline: deadline?.date ?? null, deadline_label: deadline ? deadlineCountdown(deadline, asOf, Number(e.findings) > 0) : null, needs_human: human.has(String(e.entity)) };
+    return { entity: String(e.entity), status: String(e.status), draft_statuses: e.draft_statuses ? String(e.draft_statuses).split(",") : [], pending: Number(e.pending), findings: Number(e.findings), critical: Number(e.critical), top_severity: e.top_severity ? String(e.top_severity) : null, top_issue: e.top_issue ? String(e.top_issue) : null, finding_types: e.finding_types ? String(e.finding_types).split(",").map((x) => { const [severity, issue] = x.split(":"); return { severity, issue: issue ?? "" }; }) : [], deal: id, issuer, deadline: deadline?.date ?? null, deadline_label: deadline ? deadlineCountdown(deadline, asOf, Number(e.findings) > 0) : null, needs_human: human.has(String(e.entity)) };
   });
 }
 
@@ -482,14 +531,16 @@ export async function bQueuePage(db: Db, opts: { run?: string | null; defaultRun
   const runId = String(run.run_id);
   const identities = await runIdentities(db);
   const logs = await bLogs(db, runId);
-  const all = await queueItems(db, runId, String(run.as_of), identity?.email, logs);
+  // A deal needs a person while one of its referred checks is open for this viewer, as on /review.
+  const referrals = await runReferrals(db, runId, identity?.email, logs);
+  const all = await queueItems(db, runId, String(run.as_of), identity?.email, logs, openReferralDeals(referrals));
   const clef = await clefForRun(db, { run_id: runId, mode: run.mode == null ? null : String(run.mode), split: run.split == null ? null : String(run.split) }, all.map((e) => e.deal));
   if (opts.entity && !all.some((e) => e.entity === opts.entity) && !bundledWorld().deals().some((d) => `deal:${d.deal_id}` === opts.entity)) return null;
   const shown = filterQueueItems(all, opts);
   const critical = shown.find((e) => e.top_severity === "critical") ?? all.find((e) => e.top_severity === "critical");
   const tourDeal = all.find((e) => e.entity === "deal:D-037")?.entity ?? critical?.entity;
   const sel = opts.entity && shown.some((e) => e.entity === opts.entity) ? opts.entity : opts.tour === "2" ? String(tourDeal ?? "") : String(shown[0]?.entity ?? "");
-  const action = all.filter((e) => Number(e.pending) || Number(e.findings) || e.needs_human).length;
+
   const query = (extra: Record<string, string | null | undefined> = {}) => {
     const p = new URLSearchParams();
     const values = { run: runId, tour: opts.tour, sort: opts.sort, severity: opts.severity, issue: opts.issue, status: opts.status, deal: opts.deal, ...extra };
@@ -514,20 +565,24 @@ export async function bQueuePage(db: Db, opts: { run?: string | null; defaultRun
     : "";
   // A guided tour stays on the pinned run: the notice would invite a detour mid-tour.
   const liveNotice = newerLive && !opts.tour ? newerLiveRunNotice(String(newerLive.started_at), query({ run: String(newerLive.run_id) })) : "";
-  const severities = [...new Set(all.map((e) => String(e.top_severity ?? "")).filter(Boolean))];
-  const issues = [...new Set(all.map((e) => String(e.top_issue ?? "")).filter(Boolean))];
+  // Options from every finding, not only each deal's top one, in severity and issue order.
+  const findingTypes = all.flatMap((e) => e.finding_types ?? []);
+  const severities = [...new Set(findingTypes.map((f) => f.severity).filter(Boolean))].sort((a, b) => severityRank(a) - severityRank(b));
+  const issues = [...new Set(findingTypes.map((f) => f.issue).filter(Boolean))].sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
   const active = Boolean(opts.severity || opts.issue || opts.status || opts.deal || (opts.sort && opts.sort !== "urgency"));
   const listItem = (e: QueueItem) => {
     const id = e.deal;
-    const top = e.top_severity ? pill(e.top_severity) : pill("clear", "ok");
+    // Not reviewed outranks every severity; a referral to a person is never shown as clear.
+    const top = !reviewed(e) ? pill("not reviewed", "crit", e.status) : e.top_severity ? pill(e.top_severity) : e.needs_human ? pill("needs a person", "warn", "needs_human") : pill("clear", "ok");
     const deadline = e.deadline_label ? `<span title="${esc(e.deadline ?? "")}">${esc(e.deadline_label)}</span>` : "";
-    const issue = e.top_issue ? `<span title="${esc(e.top_issue)}">${esc(issueLabel(e.top_issue))}</span>` : "No issues found";
+    const issue = !reviewed(e) ? esc(notReviewedReason(e.status)) : e.top_issue ? `<span title="${esc(e.top_issue)}">${esc(issueLabel(e.top_issue))}</span>` : e.needs_human ? "Needs a person to review" : "No issues found";
     const href = query({ entity: String(e.entity) });
     const second = clefChip(clef.get(e.deal));
     return `<li><a href="${esc(href)}"${e.entity === sel ? ` aria-current="true"` : ""} hx-get="/b/queue/deal?run=${esc(runId)}&entity=${esc(e.entity)}" hx-target="#panes" hx-push-url="${esc(href)}">
 <span class="queue-item-title"><b>${esc(id)}${e.issuer ? ` <span class="iss">${esc(e.issuer)}</span>` : ""}</b>${top}</span><span class="queue-item-detail">${issue}${deadline ? ` · ${deadline}` : ""}</span>${second}</a></li>`;
   };
-  const needsAction = (e: QueueItem) => Number(e.pending) > 0 || Number(e.findings) > 0 || e.needs_human;
+  const needsAction = (e: QueueItem) => !reviewed(e) || Number(e.pending) > 0 || Number(e.findings) > 0 || e.needs_human;
+  const action = all.filter(needsAction).length;
   const actionItems = shown.filter(needsAction);
   const clearItems = shown.filter((e) => !needsAction(e));
   const list = `${actionItems.map(listItem).join("")}${clearItems.length ? `<li class="queue-clear"><details${clearItems.some((e) => e.entity === sel) ? " open" : ""}><summary>${plural(clearItems.length, "clear deal")}</summary><ul>${clearItems.map(listItem).join("")}</ul></details></li>` : ""}`;
@@ -535,8 +590,8 @@ export async function bQueuePage(db: Db, opts: { run?: string | null; defaultRun
 ${identity ? `<p class="small muted">This is a working demo: sign in to approve, edit, reject or snooze. Your decisions are recorded under your email for you only, and nothing is ever emailed.${!identity.email && identity.signIn ? ` <a href="${esc(identity.signIn)}">Sign in with your email</a>.` : ""}</p>` : ""}${liveNotice}${opts.tour === "1" ? tourBar(1, "Start in the approval queue: urgent deal issues come first, and every draft waits for a human decision.", "/", query({ tour: "2", entity: String(tourDeal ?? "") })) : opts.tour === "2" ? tourBar(2, `Inspect ${esc(String(tourDeal ?? "").replace("deal:", ""))}: start with the <a href="#queue-verdict">verdict</a>, then read the verified cited policy clause and open the <a href="/b/deal-map?run=${esc(runId)}&entity=${esc(encodeURIComponent(String(tourDeal ?? "")))}">deal map</a> before deciding on its draft.`, query({ tour: "1", entity: null }), "/scorecard?tour=3") : ""}
 <form class="panel pad" method="get" action="/b/queue" style="margin-bottom:18px"><input type="hidden" name="run" value="${esc(runId)}"><div class="row" style="align-items:end"><label class="field" style="flex:1 1 180px"><span>Find a deal</span><input name="deal" value="${esc(opts.deal ?? "")}" placeholder="Deal ID or issuer"></label><label class="field"><span>Severity</span><select name="severity"><option value="">All severities</option>${severities.map((x) => `<option${opts.severity === x ? " selected" : ""}>${esc(x)}</option>`).join("")}</select></label><label class="field"><span>Issue type</span><select name="issue"><option value="">All issue types</option>${issues.map((x) => `<option${opts.issue === x ? " selected" : ""} value="${esc(x)}">${esc(issueLabel(x))}</option>`).join("")}</select></label><label class="field"><span>Draft status</span><select name="status"><option value="">All statuses</option>${DRAFT_STATUSES.map(([x, label]) => `<option${opts.status === x ? " selected" : ""} value="${x}">${label}</option>`).join("")}</select></label><label class="field"><span>Sort</span><select name="sort"><option value="urgency"${!opts.sort || opts.sort === "urgency" ? " selected" : ""}>Urgency / severity</option><option value="deadline"${opts.sort === "deadline" ? " selected" : ""}>Deadline soonest</option><option value="deal"${opts.sort === "deal" ? " selected" : ""}>Deal</option></select></label><button class="btn teal"><span>Apply</span><i aria-hidden="true">→</i></button>${active ? `<a class="btn" href="/b/queue?run=${esc(runId)}"><span>Clear filters</span></a>` : ""}</div></form>
 <div class="fq">
-<nav class="panel fq-list" aria-label="Deals"><details class="fq-worklist" open><summary><h2>Deals</h2><span class="small muted">${shown.length} of ${all.length} items · ${action} need action</span></summary><ul>${list || `<li class="pad muted">No deals match these filters. <a href="/b/queue?run=${esc(runId)}">Clear filters</a>.</li>`}</ul></details></nav>
-<div id="panes" style="display:contents">${sel ? await bDealPanes(db, runId, sel, identity, logs, clef.get(sel.replace(/^deal:/, "")) ?? null) : ""}</div>
+<nav class="panel fq-list" aria-label="Deals"><details class="fq-worklist" open><summary><h2>Deals</h2><span class="small muted">${active ? `${shown.length} of ${all.length} items · ${actionItems.length} of these need action (${action} in all)` : `${all.length} items · ${action} need action`}</span></summary><ul>${list || `<li class="pad muted">No deals match these filters. <a href="/b/queue?run=${esc(runId)}">Clear filters</a>.</li>`}</ul></details></nav>
+<div id="panes" style="display:contents">${sel ? await bDealPanes(db, runId, sel, identity, logs, clef.get(sel.replace(/^deal:/, "")) ?? null, referrals) : ""}</div>
 </div>
 <script>
 { const list = document.querySelector('.fq-worklist'); const mobile = matchMedia('(max-width:820px)'); const keepOpen = () => { if (list && !mobile.matches) list.open = true; }; const revealSelected = () => document.querySelector('.fq-list a[aria-current]')?.scrollIntoView({ block: 'nearest' }); list?.addEventListener('toggle', keepOpen); mobile.addEventListener('change', keepOpen); requestAnimationFrame(revealSelected); document.addEventListener('htmx:afterRequest', (e) => { const a = e.detail.elt; if (!a.closest || !a.closest('.fq-list')) return; document.querySelectorAll('.fq-list a[aria-current]').forEach((x) => x.removeAttribute('aria-current')); a.setAttribute('aria-current', 'true'); revealSelected(); }); }

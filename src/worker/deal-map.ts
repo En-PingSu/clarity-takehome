@@ -313,7 +313,7 @@ async function pickerDeals(db: Db, run: { run_id: string; as_of: string }, email
   const items = await queueItems(db, run.run_id, run.as_of, email);
   return filterQueueItems(items.filter((item) => item.entity.startsWith("deal:"))).map((item) => ({
     entity: item.entity,
-    label: [`${item.deal}${item.issuer ? ` ${item.issuer}` : ""}`, item.top_severity ?? (item.pending ? "awaiting approval" : "clear"), item.top_issue && issueLabel(item.top_issue)].filter(Boolean).join(" · "),
+    label: [`${item.deal}${item.issuer ? ` ${item.issuer}` : ""}`, (item.status !== "ok" ? "not reviewed" : item.top_severity ?? (item.pending ? "awaiting approval" : "clear")), item.top_issue && issueLabel(item.top_issue)].filter(Boolean).join(" · "),
   }));
 }
 

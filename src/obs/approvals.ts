@@ -70,10 +70,25 @@ function eventStmt(db: Db, run_id: string, ts: string, event: string, span_id: s
 /** SQL for the status of drafts row `alias` as one visitor sees it; bind the visitor's email ("" for the shared view). */
 export const ownerDraftStatusSql = (alias: string) => `COALESCE((SELECT CASE a.decision WHEN 'approve' THEN 'sent' WHEN 'edit_approve' THEN 'sent' WHEN 'reject' THEN 'rejected' WHEN 'snooze' THEN 'snoozed' END FROM approvals a WHERE a.draft_id = ${alias}.draft_id AND a.owner_email = ? ORDER BY a.decided_at DESC LIMIT 1), ${alias}.status)`;
 
-/** One draft with the status the given visitor sees (the recorded status when ownerEmail is absent). */
-export async function draftForOwner<T = DraftRow>(db: Db, draftId: string, ownerEmail?: string): Promise<T | null> {
-  return db.prepare(`SELECT d.*, ${ownerDraftStatusSql("d")} AS status FROM drafts d WHERE d.draft_id = ?`).bind(ownerEmail ?? "", draftId).first<T>();
+/**
+ * SQL for the text a visitor's edit-and-approve sent for drafts row `alias` (null when it was approved as
+ * written or not approved); bind the visitor's email ("" for the shared view, which reads the shared rows).
+ */
+export const ownerFinalBodySql = (alias: string) => `(SELECT a.edited_body FROM approvals a WHERE a.draft_id = ${alias}.draft_id AND a.decision = 'edit_approve' AND a.owner_email IS NULLIF(?, '') ORDER BY a.decided_at DESC LIMIT 1)`;
+
+/** SQL for how the review of drafts row `alias`'s deal ended in its run (ok, failed, skipped, budget_stop or running; null with no span). No binds. */
+export const draftReviewStatusSql = (alias: string) => `(SELECT e.status FROM entity_runs e WHERE e.run_id = ${alias}.run_id AND e.entity = ${alias}.entity)`;
+
+/** A deal whose review span exists and did not end ok has not been reviewed: none of its drafts may be approved. */
+export const reviewUnfinished = (reviewStatus: unknown): boolean => reviewStatus != null && reviewStatus !== "" && reviewStatus !== "ok";
+
+/** One draft with the status the given visitor sees (the recorded status when ownerEmail is absent), the text that visitor approved, and how its deal's review ended. */
+export async function draftForOwner<T = DraftRow & { final_body: string | null; review_status: string | null }>(db: Db, draftId: string, ownerEmail?: string): Promise<T | null> {
+  return db.prepare(`SELECT d.*, ${ownerDraftStatusSql("d")} AS status, ${ownerFinalBodySql("d")} AS final_body, ${draftReviewStatusSql("d")} AS review_status FROM drafts d WHERE d.draft_id = ?`).bind(ownerEmail ?? "", ownerEmail ?? "", draftId).first<T>();
 }
+
+/** Raised by the one-decision trigger (migrations/0014_one_decision_per_draft.sql) when another decision on the draft landed first. */
+const DECIDED = /draft already decided/;
 
 /** In demo scope the seeded draft is never changed; a visitor only sees their own decision. */
 export async function decideDraft(db: Db, draftId: string, reviewer: string, d: Decision, now = new Date(), opts: { ownerEmail?: string } = {}): Promise<ApprovalResult> {
@@ -81,6 +96,10 @@ export async function decideDraft(db: Db, draftId: string, reviewer: string, d: 
   const draft = await draftForOwner(db, draftId, opts.ownerEmail);
   if (!draft) throw new Error(`no draft ${draftId}`);
   if (draft.status !== "pending_approval" && draft.status !== "snoozed") throw new Error(`draft ${draftId} is already ${draft.status}`);
+  if ((d.decision === "approve" || d.decision === "edit_approve") && reviewUnfinished(draft.review_status)) {
+    throw new Error(`the review of ${draft.entity} did not finish (${draft.review_status}), so its drafts cannot be approved until the deal is reviewed`);
+  }
+  if (d.decision === "edit_approve" && !String(d.edited_body ?? "").trim()) throw new Error("the approved text is empty");
   // The stored hash must still match the stored text: a draft edited outside the queue is refused.
   if ((await draftHash(draft)) !== draft.draft_hash) throw new Error(`draft ${draftId} text does not match its hash; refusing`);
 
@@ -124,7 +143,14 @@ export async function decideDraft(db: Db, draftId: string, reviewer: string, d: 
     );
     audit.push({ ts, actor_type: "human", actor_id: reviewer, action: "outbox.mock_send", object_type: "outbox", object_id: outbox_id, run_id: draft.run_id, payload: { approval_id, draft_hash: draft.draft_hash, sent_hash: sentHash } });
   }
-  await appendAudit(db, audit, stmts);
+  try {
+    await appendAudit(db, audit, stmts);
+  } catch (e) {
+    // Two decisions raced past the status read above: the trigger let the first one in and refused this one, and nothing of it was written.
+    if (!DECIDED.test(String((e as Error)?.message ?? e))) throw e;
+    const now = await draftForOwner(db, draftId, opts.ownerEmail);
+    throw new Error(`draft ${draftId} is already ${now?.status ?? "decided"}`);
+  }
   return { approval_id, outbox_id, status, edit_distance: distance };
 }
 

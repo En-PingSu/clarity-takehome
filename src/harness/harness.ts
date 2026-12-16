@@ -7,7 +7,8 @@
  *   - every tool call through the permission layer, every model call through callModel;
  *   - run caps: BudgetExceeded aborts the run (run.aborted) and the remaining
  *     entities are logged as skipped, so coverage gaps are visible, never silent;
- *   - an exception in one entity marks that span failed and the run continues.
+ *   - an exception in one entity marks that span failed and the run continues, then ends failed
+ *     with the entities that did not finish, so a partial run never reads as ok.
  */
 import type Anthropic from "@anthropic-ai/sdk";
 import { BudgetExceeded, type BudgetLimits } from "../obs/budget.js";
@@ -89,6 +90,7 @@ export async function runPrototype(p: Prototype, o: RunOptions): Promise<RunReco
     model: p.model, budget: p.budget, config: { tools: p.tools, entities: o.entities.length, ...(p.config ?? {}) },
   });
   let aborted: BudgetExceeded | null = null;
+  const failed: { entity: string; error: string }[] = [];
   for (const entity of o.entities) {
     const grant = grantFor(registry, entity, p.tools);
     const span = await run.entity(entity, grant.capabilities);
@@ -113,11 +115,15 @@ export async function runPrototype(p: Prototype, o: RunOptions): Promise<RunReco
         await span.budgetStop(e.message);
         await span.end("budget_stop", e.message);
       } else {
-        await span.end("failed", String((e as Error)?.message ?? e));
+        const error = String((e as Error)?.message ?? e);
+        failed.push({ entity, error });
+        await span.end("failed", error);
       }
     }
   }
   if (aborted) await run.abort(aborted.message, aborted.cap);
+  // A run with an entity that was never reviewed is not ok: it ends failed and says which.
+  else if (failed.length) await run.end("failed", `${failed.length} of ${o.entities.length} reviews did not finish: ${failed.map((f) => `${f.entity} (${f.error})`).join("; ")}`);
   else await run.end("ok");
   return run;
 }

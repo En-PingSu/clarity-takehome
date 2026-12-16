@@ -177,11 +177,13 @@ describe("prototype A: permission layer, caps and latency", () => {
     expect(events.find((e) => e.event === "run.aborted")?.attributes["clarity.abort.cap"]).toBe("max_usd");
     expect(events.filter((e) => e.event === "entity.end").map((e) => e.attributes[A.status])).toEqual(["budget_stop", "skipped"]);
   });
-  it("a model refusal marks the deal failed and the run continues", async () => {
+  it("a model refusal marks the deal failed, the run continues, and the run ends failed naming the deals", async () => {
     const refuse: MessagesClient = { messages: { create: async (p) => ({ id: "x", type: "message", role: "assistant", model: p.model, content: [], stop_reason: "refusal", stop_sequence: null, usage: { input_tokens: 10, output_tokens: 0 } }) as unknown as Anthropic.Message } };
     const { events } = await run(refuse, [`deal:${unsent}`, `deal:${fresh}`]);
     expect(events.filter((e) => e.event === "entity.end").map((e) => e.attributes[A.status])).toEqual(["failed", "failed"]);
-    expect(events.find((e) => e.event === "run.end")?.attributes[A.status]).toBe("ok");
+    const end = events.find((e) => e.event === "run.end")!;
+    expect(end.attributes[A.status]).toBe("failed");
+    expect(String(end.attributes[A.error])).toMatch(new RegExp(`^2 of 2 reviews did not finish: deal:${unsent} \\(.+\\); deal:${fresh} \\(`));
   });
   it("the mock client runs the whole dev split with per-call and per-deal latency and no spend", async () => {
     const { events } = await run(mockMessagesClient(), dev.map((d) => `deal:${d}`));
@@ -226,7 +228,7 @@ describe("API key and monitor", () => {
     expect(apiKeyFromEnvFile(join(dir, "missing.env"))).toBeNull();
   });
   it("raises LATENCY when a system's p95 per deal passes the 60 s budget", () => {
-    const base = { s1_violations: 0, s2_violations: 0, s2_breakdown: {}, audit: { ok: true }, spend_month_usd: 0, monthly_cap_usd: 25, runs_today: 0, runs_failed_today: 0, runs_aborted_today: 0, entities_not_reviewed_24h: [], entities_total: 0, last_scores: [], live_runs_today: 0, daily_live_run_limit: 20, latency_budget_ms: 60_000 };
+    const base = { s1_violations: 0, s2_violations: 0, s2_breakdown: {}, audit: { ok: true }, spend_month_usd: 0, monthly_cap_usd: 25, runs_today: 0, runs_failed_today: 0, runs_aborted_today: 0, entities_not_reviewed_24h: [], entities_unfinished_24h: [], entities_total: 0, last_scores: [], live_runs_today: 0, daily_live_run_limit: 20, latency_budget_ms: 60_000 };
     const slow = alertsFor({ ...base, latency_by_system: [{ system: "A", entities: 30, p50_ms: 20_000, p95_ms: 75_000, model_call_p95_ms: 9_000 }] } as unknown as MonitorSnapshot);
     expect(slow.map((a) => a.code)).toEqual(["LATENCY"]);
     const ok = alertsFor({ ...base, latency_by_system: [{ system: "A", entities: 30, p50_ms: 20_000, p95_ms: 45_000, model_call_p95_ms: 9_000 }] } as unknown as MonitorSnapshot);
