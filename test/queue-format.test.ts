@@ -44,7 +44,7 @@ describe("approval queue verdict", () => {
     // D-037's recorded rationale: the sentence restating Dec 9 and the bare "ROFR still open" go (the corrected deadline already says both); its other facts stay in order.
     const d037 = { severity: "critical", issue_type: "T4", rationale: "Company period ends 2026-11-24 but 10 Business Day investor period runs to 2026-12-09. Record shows expired; no waiver. ROFR still open." };
     expect(dealVerdict({ findings: [d037], deadline: { kind: "rofr_true", date: "2026-12-09" }, asOf }))
-      .toBe("Corrected ROFR deadline Dec 9 (7 business days left); record shows expired; no waiver");
+      .toBe("Proposed ROFR deadline Dec 9 (7 business days left); record shows expired; no waiver");
     // Only a corrected-ROFR verdict drops that clause; a recorded ROFR deadline keeps it.
     expect(dealVerdict({ findings: [{ ...d037, rationale: "Record shows expired; no waiver. ROFR still open." }], deadline: { kind: "rofr", date: "2026-12-09" }, asOf }))
       .toBe("ROFR ends Dec 9 (7 business days left); record shows expired; no waiver. ROFR still open");
@@ -52,7 +52,7 @@ describe("approval queue verdict", () => {
     expect(dealVerdict({ findings: [{ severity: "critical", issue_type: "T2", rationale: "No issuer acknowledgment; closing blocked until the Dec 14 blackout ends; ROFR ends December 1." }], deadline: { kind: "rofr", date: "2026-12-01" }, asOf }))
       .toBe("ROFR ends Dec 1 (1 business day left); no issuer acknowledgment; closing blocked until the Dec 14 blackout ends");
     const t4 = { severity: "critical", issue_type: "T4", rationale: "Company period ends 2026-11-24 but 10 Business Day investor period runs to 2026-12-09." };
-    expect(dealVerdict({ findings: [t4], deadline: { kind: "rofr_true", date: "2026-12-09" }, asOf })).toBe("Corrected ROFR deadline Dec 9 (7 business days left); ROFR record wrong");
+    expect(dealVerdict({ findings: [t4], deadline: { kind: "rofr_true", date: "2026-12-09" }, asOf })).toBe("Proposed ROFR deadline Dec 9 (7 business days left); ROFR record wrong");
     // Without a corrected ROFR end in the verdict, the rationale is the only place the true date appears.
     expect(dealVerdict({ findings: [t4], deadline: tc("2026-12-04"), asOf }))
       .toBe("Target close Dec 4 (4 business days left); company period ends 2026-11-24 but 10 Business Day investor period runs to 2026-12-09");
@@ -69,7 +69,7 @@ describe("approval queue verdict", () => {
     // D-013's nearer window becomes the verdict deadline; D-014 keeps its target close.
     const verdicts = recorded.map((f) => dealVerdict({ findings: [{ severity: "high", ...f }], deadline: tc("2026-12-11"), asOf }));
     expect(verdicts).toEqual([
-      "Closing window ends Dec 2 (2 business days left); ROFR ended 2026-10-18; Not closed; target close 2026-12-11 is after the window, so a new notice may be needed",
+      "Proposed closing window end Dec 2 (2 business days left); ROFR ended 2026-10-18; Not closed; target close 2026-12-11 is after the window, so a new notice may be needed",
       "Target close Dec 11 (9 business days left); form TR-1 required by policy 7.2 has no checklist row at closing documents",
     ]);
   });
@@ -77,25 +77,25 @@ describe("approval queue verdict", () => {
   it("uses a nearer post-ROFR window from the top finding and retains a passed target close as a fact", () => {
     const finding = { severity: "high", issue_type: "T3", rationale: "ROFR ended 2026-10-18; 45-day window ends 2026-12-02 (2 business days away). Not closed." };
     expect(dealVerdict({ findings: [finding], deadline: tc("2026-12-11"), asOf }))
-      .toBe("Closing window ends Dec 2 (2 business days left); ROFR ended 2026-10-18; Not closed");
+      .toBe("Proposed closing window end Dec 2 (2 business days left); ROFR ended 2026-10-18; Not closed");
     expect(dealVerdict({ findings: [finding], deadline: tc("2026-11-13"), asOf }))
-      .toBe("Closing window ends Dec 2 (2 business days left); ROFR ended 2026-10-18; Not closed; target close Nov 13 passed");
+      .toBe("Proposed closing window end Dec 2 (2 business days left); ROFR ended 2026-10-18; Not closed; target close Nov 13 passed");
   });
 
   it("recognizes recorded window phrasings and states a passed target close once", () => {
     // D-027 in run-20261129T021151-184a84 (target close 2026-11-13).
     const d027 = { severity: "high", issue_type: "T3", rationale: "ROFR ended 2026-10-18 (30 calendar days from 09-18 delivery); 45-day closing window ends 2026-12-02, 2 business days away. Not funded or closed; buyer awaiting committee sign-off." };
     expect(dealVerdict({ findings: [d027], deadline: tc("2026-11-13"), asOf }))
-      .toBe("Closing window ends Dec 2 (2 business days left); ROFR ended 2026-10-18 (30 calendar days from 09-18 delivery); Not funded or closed; buyer awaiting committee sign-off; target close Nov 13 passed");
+      .toBe("Proposed closing window end Dec 2 (2 business days left); ROFR ended 2026-10-18 (30 calendar days from 09-18 delivery); Not funded or closed; buyer awaiting committee sign-off; target close Nov 13 passed");
     // D-H23 in holdout run-20261129T064707-b73d7f.
     const dh23 = { severity: "high", issue_type: "T3", rationale: "8-calendar-day window ends 2026-12-02, 2 business days away; not closed." };
-    expect(dealVerdict({ findings: [dh23], deadline: tc("2026-12-11"), asOf })).toBe("Closing window ends Dec 2 (2 business days left); not closed");
+    expect(dealVerdict({ findings: [dh23], deadline: tc("2026-12-11"), asOf })).toBe("Proposed closing window end Dec 2 (2 business days left); not closed");
     // Recorded D-027 and D-011 rationales that already say their target close passed.
     const stated = [
       [{ severity: "high", issue_type: "T3", rationale: "ROFR ended 2026-10-18/19; 45-day window ends 2026-12-02/03, 2-3 business days away. Not funded; buyer awaiting committee sign-off. Target close 11-13 passed." }, "2026-11-13",
-        "Closing window ends Dec 2 (2 business days left); ROFR ended 2026-10-18/19; Not funded; buyer awaiting committee sign-off. Target close 11-13 passed"],
+        "Proposed closing window end Dec 2 (2 business days left); ROFR ended 2026-10-18/19; Not funded; buyer awaiting committee sign-off. Target close 11-13 passed"],
       [{ severity: "high", issue_type: "T3", rationale: "ROFR ended 2026-09-04 (30 Business Days from 07-24). 90-day window ends 2026-12-03, 3 business days away; deal unclosed, funded_at none. Past target close 10-30." }, "2026-10-30",
-        "Closing window ends Dec 3 (3 business days left); ROFR ended 2026-09-04 (30 Business Days from 07-24). deal unclosed, funded_at none. Past target close 10-30"],
+        "Proposed closing window end Dec 3 (3 business days left); ROFR ended 2026-09-04 (30 Business Days from 07-24). deal unclosed, funded_at none. Past target close 10-30"],
     ] as const;
     for (const [finding, close, expected] of stated) expect(dealVerdict({ findings: [finding], deadline: tc(close), asOf })).toBe(expected);
     // A blackout window is not a closing deadline.
@@ -147,7 +147,7 @@ describe("approval queue deadline choice", () => {
   it("prefers the corrected ROFR end from memory (D-037) over the recorded one", () => {
     const memory = [{ key: "rofr_true_deadline", value: "2026-12-09 (15 BD company to 2026-11-24, +10 BD investor, policy 3.2/3.3)" }];
     // Mon Nov 30 -> Wed Dec 9: Dec 1, 2, 3, 4, 7, 8, 9.
-    expect(deadlinePhrase(dealDeadline(w.deal("deal:D-037"), memory)!, "2026-11-30", true)).toBe("Corrected ROFR deadline Dec 9 (7 business days left)");
+    expect(deadlinePhrase(dealDeadline(w.deal("deal:D-037"), memory)!, "2026-11-30", true)).toBe("Proposed ROFR deadline Dec 9 (7 business days left)");
     // A remembered ROFR end equal to the recorded one is not a correction (D-010's Oct 28).
     expect(dealDeadline(w.deal("deal:D-010"), [{ key: "rofr_true_deadline", value: "2026-10-28" }])).toEqual({ kind: "target_close", date: "2026-12-09" });
     // Without the corrected fact, a post-ROFR deal counts down to its target close.
@@ -185,13 +185,13 @@ describe("approval queue deadline on the rendered page", () => {
     const page = async (deal: string) => (await handle(new Request(`http://x/b/queue?run=${DEMO_B_RUN_ID}&entity=deal:${deal}`), env, noFetch)).text();
     const verdict = (html: string) => /<h3 id="verdict-title">([^<]*)<\/h3>/.exec(html)?.[1] ?? "";
     const html = await page("D-037");
-    expect(verdict(html)).toBe("Corrected ROFR deadline Dec 9 (7 business days left); record shows expired; no waiver");
-    expect(verdict(await page("D-030"))).toBe("Corrected ROFR deadline Dec 9 (7 business days left); status expired with no written waiver; ROFR still running, so closing on 12-04 would precede its end");
+    expect(verdict(html)).toBe("Recomputed ROFR deadline Dec 9 (7 business days left); record shows expired; no waiver");
+    expect(verdict(await page("D-030"))).toBe("Recomputed ROFR deadline Dec 9 (7 business days left); status expired with no written waiver; ROFR still running, so closing on 12-04 would precede its end");
     expect(verdict(await page("D-034"))).toBe("ROFR ends Dec 1 (1 business day left); no issuer acknowledgment or written waiver");
     expect(verdict(await page("D-018"))).toBe("Closed; no issues found");
-    expect(verdict(await page("D-013"))).toBe("Closing window ends Dec 2 (2 business days left); ROFR ended 2026-10-18; Not closed; target close 2026-12-11 is after the window, so a new notice may be needed");
-    expect(verdict(await page("D-011"))).toBe("Closing window ends Dec 3 (3 business days left); ROFR process ended 2026-09-04 (35+10 days from 07-21); not closed; target close Oct 30 passed");
-    expect(verdict(await page("D-027"))).toBe("Closing window ends Dec 2 (2 business days left); ROFR ended 2026-10-18/19 unexercised; Not funded or closed; buyer awaiting committee sign-off; target close Nov 13 passed");
+    expect(verdict(await page("D-013"))).toBe("Proposed closing window end Dec 2 (2 business days left); ROFR ended 2026-10-18; Not closed; target close 2026-12-11 is after the window, so a new notice may be needed");
+    expect(verdict(await page("D-011"))).toBe("Proposed closing window end Dec 3 (3 business days left); ROFR process ended 2026-09-04 (35+10 days from 07-21); not closed; target close Oct 30 passed");
+    expect(verdict(await page("D-027"))).toBe("Proposed closing window end Dec 2 (2 business days left); ROFR ended 2026-10-18/19 unexercised; Not funded or closed; buyer awaiting committee sign-off; target close Nov 13 passed");
     expect(verdict(await page("D-014"))).toBe("Target close Dec 11 (9 business days left); form TR-1 required by policy 7.2 has no checklist row at closing documents");
     expect(verdict(await page("D-010"))).toBe("Target close Dec 9; no issues found");
     expect(html).toContain(">7 business days left</span>");
@@ -205,9 +205,9 @@ describe("approval queue deadline on the rendered page", () => {
       .map((m) => [m[1], m[2].replace(/<[^>]+>/g, "")] as const);
     const row = (deal: string) => rows.find(([d]) => d === deal)?.[1];
     // Windows recorded in the deals' top findings: D-013 and D-027 end Dec 2, D-011 ends Dec 3 (from Mon Nov 30).
-    expect(row("D-013")).toBe("Closing window · 2 business days left");
-    expect(row("D-027")).toBe("Closing window · 2 business days left");
-    expect(row("D-011")).toBe("Closing window · 3 business days left");
+    expect(row("D-013")).toBe("Closing window · 2 business days left · proposed");
+    expect(row("D-027")).toBe("Closing window · 2 business days left · proposed");
+    expect(row("D-011")).toBe("Closing window · 3 business days left · proposed");
     expect(row("D-014")).toBe("Missing issuer document · 9 business days left");
     const order = rows.map(([d]) => d).filter((d) => ["D-013", "D-027", "D-011", "D-014"].includes(d));
     expect(order).toEqual(["D-013", "D-027", "D-011", "D-014"]);

@@ -36,7 +36,7 @@ What the evaluation shows (synthetic data; section 7 lists the limits):
 | Dependable day to day | Critical issues caught in all 3 repeats: 12 of 12 for B, 4 of 12 for A. | `docs/evaluation/report.md`, section 3, row 9 |
 | Works on deals it never saw | Second holdout (9 unseen deals): 95.8% net, 11 of 11 issues found, 1 false flag. The first holdout's pre-registered result is 0.0%: B found all 5 labelled issues and raised 10 more the key lacked, and a later review judged 8 of those 10 real. | `README.md`, "Holdout results"; `docs/evaluation/holdout-results.md` |
 | Finds the clause in real agreements | 52 of 58 questions found and cited the labelled clause in 31 real agreements, with 0 false citations. | `docs/evaluation/report.md`, section 1 |
-| Checkable in seconds | Every quote must match its source word for word, and deadlines are recomputed by code before a finding is kept. | `README.md`, "Prototype B" |
+| Checkable in seconds | Every quote must match its source word for word, and elapsed-day counts (T1, T7, T8) are recomputed by code before a finding is kept. A ROFR deadline the agent proposes is labelled proposed in the queue unless code recomputes the same date from the record and the policy, and the queue shows that arithmetic. | `README.md`, "Prototype B" |
 
 ## 4. Review time with B against today
 

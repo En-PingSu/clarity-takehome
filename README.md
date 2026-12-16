@@ -54,6 +54,8 @@ npm run cheaters       # the cheater table below
 npm run scorecards     # check the committed run bundles' hashes and regenerate every scorecard from them (no model calls)
 ```
 
+To replay the demo itself with no network and no setup (after `npm install`), `npm run demo:offline` serves the deployed pages from the committed recorded runs at `http://127.0.0.1:8787`, pinned to the demo's run (`docs/walkthrough.md`, "Fallback").
+
 Requirements: Node 22.13 or later (uses `node:sqlite` in tests). Wrangler runs locally; no Cloudflare account is needed.
 
 ## What is here

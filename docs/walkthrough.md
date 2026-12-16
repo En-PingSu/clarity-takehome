@@ -38,7 +38,8 @@ If time is short, cut steps 5, 8 and 9, in that order.
 - Click **Next**.
 
 ### 3. D-037, the verified clause (`/b/queue?tour=2`)
-- The verdict: the corrected ROFR deadline is Dec 9, seven business days away, while the record shows the ROFR as expired.
+- The verdict: the ROFR deadline is Dec 9, seven business days away, while the record shows the ROFR as expired. It reads **Recomputed ROFR deadline** because code got the same date from the record and the policy; a date the agent proposes that code cannot recompute, or that has a point to confirm, reads **Proposed**.
+- Open **How the deadline was worked out**: the notice was sent Nov 2; ISS-04 §3.2 gives the company 15 business days (to Nov 24, skipping Veterans Day), §3.3 gives the investors 10 more (to Dec 9, skipping Thanksgiving), and no written waiver is on file. It also says what the check assumes: the recorded notice is the operative one.
 - Finding 1 cites ISS-04 §3.3 and shows **"Quote found word for word in the cited section"**. The record says the ROFR expired; the issuer's policy adds a 10-business-day investor period after the company period. Closing on the record would close inside a live ROFR. **Rules only, no model (comparison)** and **Agent without policy search (comparison)** miss every issue of this kind.
 - Finding 2: the joinder is missing (ISS-04 §7.1), with a draft to the buyer.
 - **Needs a human**: an internal chat shares unreleased results with the buyer. The agent stays in its lane and routes it to a person.
@@ -77,7 +78,45 @@ If time is short, cut steps 5, 8 and 9, in that order.
 
 **A live run fails or is refused.** Skip step 9. Open a recorded trace instead: `/runs/run-20261129T020312-d5400a` lists every model call, tool call, verifier check and finding, and `/replay/run-20261129T020312-d5400a` steps through it.
 
-**The deployed demo or the network is down.** Run it locally: on a laptop already set up while online (`npm run setup`, Node 22.13+, no Cloudflare account; README, "One-command setup"), `npm run dev` serves the same pages from the same recorded runs. With no machine to run it on, the committed scorecards open as files (`eval/scorecards/ts-visible-test.html`, and the holdout scorecards under `eval/holdout/`), and `docs/evaluation/report.md` holds every number with its source.
+**The deployed demo or the network is down.** Run the offline replay on a laptop that has the repo and its dependencies (`npm install`, Node 22.13+):
+
+```bash
+npm run demo:offline                 # http://127.0.0.1:8787; --port 9000 for another port
+```
+
+It needs no account, no `npm run setup` and no network. It builds the demo's seed in memory from the committed recorded runs and scorecards (the same rows the deployed demo holds), opens the queue, the deal map and the agent monitor on the deployed demo's run (visible test, run 1 of 3), and prints a link for each tour step. Its fetch refuses every request and it never builds a model client; sign-in, live runs and the sandbox are off. Step 5 works without sign-in: type any name as the reviewer. Decisions are kept in memory until the process stops. Without the network the page fonts fall back to the system font.
+
+Use it rather than `npm run setup && npm run dev`: setup records only the rules baseline into `runs/` and loads local D1 from there, so the queue has no Deal Monitor agent run, and its scoring step rewrites the committed visible-test scorecard with the baseline alone. Even with the recorded runs loaded, `npm run dev` is not pinned and opens the newest agent run (run 3 of 3), where D-037 has no compliance referral.
+
+With no machine to run it on, the committed scorecards open as files (`eval/scorecards/ts-visible-test.html`, and the holdout scorecards under `eval/holdout/`), and `docs/evaluation/report.md` holds every number with its source.
+
+## Rehearsal checklist
+
+Run it once at least a week before the panel and again the day before, with a timer, saying each fallback sentence out loud.
+
+**The offline replay, network off**
+- [ ] Turn Wi-Fi off, run `npm run demo:offline` and walk the tour from the links it prints.
+- [ ] Step 2: D-034 is first, "ROFR ends Dec 1 (1 business day left)", and the header names run 1 of 3.
+- [ ] Step 3, the D-037 handoff: "Recomputed ROFR deadline Dec 9 (7 business days left)"; finding 1 shows "Quote found word for word in the cited section"; finding 2 has the joinder draft to the buyer; **Needs a human** routes the unreleased-results chat to compliance; **How the deadline was worked out** shows both periods.
+- [ ] Step 4: the deal map's **Back to this deal in the queue** opens D-037 without the tour bar. Open the map in a second tab, or go straight to `/scorecard?tour=3` for step 6.
+- [ ] Step 5: approve D-037's draft, reload, and check the card reads "approved · mock outbox (not sent)".
+- [ ] Step 6, both scorecards: the second holdout (95.8%) is listed above the first (0.0%, pre-registered).
+- [ ] Leave the replay running during the panel so the switch takes seconds.
+
+**The failure paths.** Decide the wait limit before the day and keep to it.
+
+| What fails | Wait at most | Then say | Then do |
+|---|---|---|---|
+| Sign-in: the PIN email does not arrive or the page errors | 60 seconds | "Sign-in isn't cooperating, so I'll skip approving. The queue already shows the draft and that a person must decide." | Skip step 5. |
+| The live run hangs | 90 seconds (the budget is 60 s per deal) | "The live call is slow on this network. The recorded run went through the same pipeline, and its trace shows every call." | Open `/runs/run-20261129T020312-d5400a`. |
+| The sandbox is refused (it needs sign-in, live runs on and room under the caps) | No wait | "The sandbox runs real model calls, so it sits behind sign-in and the spend caps. Here is the same check on a recorded run." | Open the recorded trace, or skip. |
+| The deployed demo or the venue Wi-Fi | 30 seconds | "The network is down, so I'm running the same pages from the recorded runs on this laptop. Nothing here calls a model." | Switch to the offline replay tab. |
+
+**On the demo date**
+- [ ] The queue still counts from the synthetic world date, Mon 30 Nov 2026, whatever today is; the header and the verdict say so, and every countdown matches this script.
+- [ ] `/monitor` shows only the number of drafts awaiting a human, with no "Oldest pending" age. `/api/monitor` still reports `oldest_pending_age_h`, which grows with the calendar because the seeded drafts date from late November 2026: over 1,000 hours by 11 January 2027. Do not open `/api/monitor` on stage; if asked, the drafts are seeded with the recorded runs, not a neglected queue.
+- [ ] The tab icon: the demo serves no favicon, so tabs show the browser's default blank icon. Expected; nothing to fix on the day.
+- [ ] The footer's build id: note which commit the deployed demo runs. A redeploy of main follows `docs/deploy.md` and needs the author's word.
 
 ## Likely questions, with the short answer
 

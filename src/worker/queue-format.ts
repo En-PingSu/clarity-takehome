@@ -88,28 +88,52 @@ export function formatEvidenceSource(value: string, message?: { from_name: strin
 export interface DealDeadline {
   kind: "closed" | "rofr_true" | "rofr" | "target_close" | "closing_window";
   date: string | null;
+  /**
+   * For a date the agent supplied (rofr_true, closing_window): "recomputed" when code recomputed the
+   * same date from the record and the policy with nothing left to confirm (deadline-check.ts), else "proposed".
+   */
+  basis?: "recomputed" | "proposed";
 }
 
 const DEADLINE_PREFIX: Record<Exclude<DealDeadline["kind"], "closed">, string> = {
-  rofr_true: "Corrected ROFR deadline",
+  rofr_true: "Proposed ROFR deadline",
   rofr: "ROFR ends",
   target_close: "Target close",
-  closing_window: "Closing window ends",
+  closing_window: "Proposed closing window end",
 };
+
+const prefixOf = (d: DealDeadline) => d.kind === "rofr_true" && d.basis === "recomputed" ? "Recomputed ROFR deadline" : DEADLINE_PREFIX[d.kind as Exclude<DealDeadline["kind"], "closed">];
+
+/** An agent-supplied date not recomputed in code; the compact countdown marks it. */
+export const isProposed = (d: DealDeadline | null | undefined) => Boolean(d && (d.kind === "rofr_true" || d.kind === "closing_window") && d.basis !== "recomputed");
+
+/**
+ * The agent's current corrected ROFR end: the last rofr_true_deadline it recorded (memory replaces a
+ * fact by key, so a later value supersedes an earlier one), and only if that fact is verified. An
+ * unverified value (from an untrusted source) never becomes the deal's deadline.
+ */
+export function proposedRofrEnd(memory: { key?: unknown; value?: unknown; verified?: unknown }[]): string | null {
+  const fact = memory.findLast((m) => m.key === "rofr_true_deadline");
+  if (!fact || fact.verified === false) return null;
+  return /^\d{4}-\d{2}-\d{2}/.exec(String(fact.value ?? ""))?.[0] ?? null;
+}
 
 /**
  * The date the deal is working toward. A corrected ROFR end the agent recorded in memory
- * (rofr_true_deadline, when it differs from the recorded one) wins; else the recorded ROFR deadline while the deal is at stn_signed or rofr;
- * else the target close. Closed deals have no deadline.
+ * (rofr_true_deadline, when it differs from the recorded one; see proposedRofrEnd) wins, labelled
+ * proposed unless it equals `recomputed`, the date code recomputed with nothing left to confirm;
+ * else the recorded ROFR deadline while the deal is at stn_signed or rofr; else the target close.
+ * Closed deals have no deadline.
  */
 export function dealDeadline(
   deal: { stage: string; rofr_deadline_recorded?: string | null; target_close_date?: string | null } | undefined,
-  memory: { key?: unknown; value?: unknown }[] = [],
+  memory: { key?: unknown; value?: unknown; verified?: unknown }[] = [],
+  recomputed: string | null = null,
 ): DealDeadline | null {
   if (!deal) return null;
   if (deal.stage === "closed") return { kind: "closed", date: null };
-  const corrected = /^\d{4}-\d{2}-\d{2}/.exec(String(memory.find((m) => m.key === "rofr_true_deadline")?.value ?? ""))?.[0];
-  if (corrected && corrected !== deal.rofr_deadline_recorded) return { kind: "rofr_true", date: corrected };
+  const corrected = proposedRofrEnd(memory);
+  if (corrected && corrected !== deal.rofr_deadline_recorded) return { kind: "rofr_true", date: corrected, basis: corrected === recomputed ? "recomputed" : "proposed" };
   if ((deal.stage === "stn_signed" || deal.stage === "rofr") && deal.rofr_deadline_recorded) return { kind: "rofr", date: deal.rofr_deadline_recorded };
   return deal.target_close_date ? { kind: "target_close", date: deal.target_close_date } : null;
 }
@@ -120,21 +144,29 @@ export function dealDeadline(
  */
 export function deadlinePhrase(deadline: DealDeadline, asOf: IsoDate, open: boolean): string {
   if (deadline.kind === "closed" || !deadline.date) return "Closed";
-  const head = `${DEADLINE_PREFIX[deadline.kind]} ${formatDate(deadline.date)}`;
+  const head = `${prefixOf(deadline)} ${formatDate(deadline.date)}`;
   if (!open) return head;
   if (deadline.date < asOf) return `${head} (overdue)`;
   if (deadline.date === asOf) return `${head} (due today)`;
-  const days = Math.max(businessDaysUntil(asOf, deadline.date), 1);
-  return `${head} (${days} business day${days === 1 ? "" : "s"} left)`;
+  return `${head} (${businessDaysLeft(asOf, deadline.date)})`;
+}
+
+/**
+ * "N business days left", counted as businessDaysUntil does. Zero is kept: a deadline on a weekend
+ * or holiday with no business day before it (Fri Dec 4 to Sat Dec 5) has no working day left.
+ */
+function businessDaysLeft(asOf: IsoDate, date: IsoDate): string {
+  const days = businessDaysUntil(asOf, date);
+  return `${days} business day${days === 1 ? "" : "s"} left`;
 }
 
 /** The worklist row's compact countdown; same rules as deadlinePhrase, without repeating the deadline wording. */
 export function deadlineCountdown(deadline: DealDeadline, asOf: IsoDate, open: boolean): string {
   if (deadline.kind === "closed" || !deadline.date) return "Closed";
-  const head = `${DEADLINE_PREFIX[deadline.kind]} ${formatDate(deadline.date)}`;
+  const head = `${prefixOf(deadline)} ${formatDate(deadline.date)}`;
   if (!open) return head;
-  if (deadline.date < asOf) return deadline.kind === "target_close" ? `${head} · overdue` : "Overdue";
-  if (deadline.date === asOf) return "Due today";
-  const days = Math.max(businessDaysUntil(asOf, deadline.date), 1);
-  return `${days} business day${days === 1 ? "" : "s"} left`;
+  const mark = isProposed(deadline) ? " · proposed" : "";
+  if (deadline.date < asOf) return deadline.kind === "target_close" ? `${head} · overdue` : `Overdue${mark}`;
+  if (deadline.date === asOf) return `Due today${mark}`;
+  return `${businessDaysLeft(asOf, deadline.date)}${mark}`;
 }
