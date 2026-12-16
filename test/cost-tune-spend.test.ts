@@ -1,66 +1,111 @@
 /**
- * The cost-tuning driver's spend handling (scripts/cost-tune/run.ts): a run folder whose metadata cannot be read, or a
- * launched run without durable totals, keeps the reservation open instead of settling it low; run.json is replaced
- * whole, so a failed final write leaves the previous complete record; and each phase fits only its cell and split.
+ * The cost-tuning driver's spend handling (scripts/cost-tune/run.ts). Settlement is the summed totals of the runs an
+ * invocation launched, from one strict snapshot; it defers (the reservation stays open at its full amount) whenever
+ * a record cannot be read or validated, a launched run has no final record or no folder, or an earlier run changed.
+ * The oracle for each deferral: the ledger may settle below the reservation only on spend it can prove.
  */
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, existsSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, existsSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { runPrototype } from "../src/harness/harness.js";
+import type { ObsEvent } from "../src/obs/events.js";
 import { BundleSink } from "../src/obs/node-sinks.js";
-import { Recorder } from "../src/obs/recorder.js";
+import { Recorder, type Sink } from "../src/obs/recorder.js";
 import { PROTO_B_MOCK } from "../src/prototypes/proto-b/agent.js";
 import { MockModelClient } from "../src/prototypes/proto-b/mock-client.js";
 import { loadSplits } from "../src/world/load-node.js";
-import { phaseFits, settlement, unreadableRuns } from "../scripts/cost-tune/run.js";
+import { launchSink, linkedPaths, phaseFits, settlement, spendSnapshot, type RunSpend } from "../scripts/cost-tune/run.js";
 import { world } from "./helpers.js";
 
 const runJson = (dir: string, name: string, body: string) => { mkdirSync(join(dir, name), { recursive: true }); writeFileSync(join(dir, name, "run.json"), body); };
-const done = (usd: number) => JSON.stringify({ status: "ok", budget_usd: 2, totals: { cost_usd: usd, cost_unknown_usd: 0 } });
+const done = (id: string, usd: number, unknown = 0) => JSON.stringify({ run_id: id, status: "ok", budget_usd: 2, totals: { cost_usd: usd, cost_unknown_usd: unknown } });
+const beforeOf = (dir: string): Map<string, RunSpend> => { const s = spendSnapshot(dir); if (!s.ok) throw new Error(s.reason); return new Map(s.runs); };
 
-describe("cost tuning: settlement fails closed", () => {
-  it("settles what the launched runs added once each has durable totals", () => {
+describe("cost tuning: settlement from one strict snapshot", () => {
+  it("settles the summed known and unknown cost of exactly the runs it launched", () => {
     const dir = mkdtempSync(join(tmpdir(), "ct-settle-"));
-    runJson(dir, "run-a", done(1));
-    runJson(dir, "run-b", done(0.5));
-    expect(settlement(dir, new Set(["run-a"]), 1, () => 1.5)).toEqual({ ok: true, added: 0.5 });
+    runJson(dir, "run-a", done("run-a", 1));
+    const before = beforeOf(dir);
+    runJson(dir, "run-b", done("run-b", 0.5, 0.25));
+    expect(settlement(dir, before, ["run-b"])).toEqual({ ok: true, added: 0.75 });
   });
 
-  it("does not settle when a run.json was cut short by a failed final write, or is missing", () => {
+  it("defers when the one read of a launched run's record fails (it would otherwise settle at zero)", () => {
     const dir = mkdtempSync(join(tmpdir(), "ct-settle-"));
-    runJson(dir, "run-a", done(1));
-    runJson(dir, "run-b", done(0.5).slice(0, 20));
-    mkdirSync(join(dir, "run-c"));
-    expect(unreadableRuns(dir)).toEqual(["run-b", "run-c"]);
-    const s = settlement(dir, new Set(["run-a"]), 1, () => { throw new Error("logged must not be read"); });
+    const before = beforeOf(dir);
+    runJson(dir, "run-b", done("run-b", 1.727227));
+    const failing = (p: string) => { if (p.includes("run-b")) throw new Error("EIO"); return readFileSync(p, "utf8"); };
+    const s = settlement(dir, before, ["run-b"], failing);
     expect(s.ok).toBe(false);
-    expect(!s.ok && s.reason).toContain("run-b, run-c");
+    expect(!s.ok && s.reason).toContain("run-b (unreadable)");
+    expect(settlement(dir, before, ["run-b"])).toEqual({ ok: true, added: 1.727227 });
   });
 
-  it("does not settle while a launched run has no totals (its calls may be billed)", () => {
+  it("defers on totals it cannot use: empty, non-numeric, negative or infinite", () => {
+    for (const totals of [{}, { cost_usd: "1.7", cost_unknown_usd: 0 }, { cost_usd: -1, cost_unknown_usd: 0 }, { cost_usd: 1, cost_unknown_usd: null }]) {
+      const dir = mkdtempSync(join(tmpdir(), "ct-settle-"));
+      const before = beforeOf(dir);
+      runJson(dir, "run-b", JSON.stringify({ run_id: "run-b", status: "ok", budget_usd: 2, totals }));
+      const s = settlement(dir, before, ["run-b"]);
+      expect(s, JSON.stringify(totals)).toEqual({ ok: false, reason: "run metadata unreadable or invalid: run-b (invalid totals)" });
+    }
+  });
+
+  it("defers when a launched run's folder disappeared, or it has no final record", () => {
     const dir = mkdtempSync(join(tmpdir(), "ct-settle-"));
-    runJson(dir, "run-a", done(1));
-    runJson(dir, "run-b", JSON.stringify({ status: "running", budget_usd: 2 }));
-    const s = settlement(dir, new Set(["run-a"]), 1, () => 3);
-    expect(s).toEqual({ ok: false, reason: "runs without durable totals: run-b" });
+    const before = beforeOf(dir);
+    expect(settlement(dir, before, ["run-gone"])).toEqual({ ok: false, reason: "launched runs without a run folder: run-gone" });
+    runJson(dir, "run-b", JSON.stringify({ run_id: "run-b", status: "running", budget_usd: 2 }));
+    expect(settlement(dir, before, ["run-b"])).toEqual({ ok: false, reason: "launched runs without durable totals: run-b" });
+    expect(spendSnapshot(dir)).toMatchObject({ ok: true, total: 2 });
+  });
+
+  it("defers when an earlier run vanished or changed, or a run folder appeared that it did not launch", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ct-settle-"));
+    runJson(dir, "run-a", done("run-a", 1));
+    const before = beforeOf(dir);
+    runJson(dir, "run-b", done("run-b", 0.5));
+    runJson(dir, "run-a", done("run-a", 0.1));
+    expect(settlement(dir, before, ["run-b"])).toEqual({ ok: false, reason: "earlier runs vanished or changed: run-a" });
+    runJson(dir, "run-a", done("run-a", 1));
+    runJson(dir, "run-c", done("run-c", 0.5));
+    expect(settlement(dir, before, ["run-b"])).toEqual({ ok: false, reason: "run folders this invocation did not launch: run-c" });
+  });
+
+  it("a run whose final write fails mid-run is left without totals, so settlement defers", async () => {
+    const root = mkdtempSync(join(tmpdir(), "ct-sink-"));
+    const before = beforeOf(root);
+    const launched: string[] = [];
+    // After run.start, block the temporary file every later run.json write goes through: run.end's write fails.
+    const breaker: Sink = { write: (e: ObsEvent) => { if (e.event === "entity.start") mkdirSync(join(root, e.run_id, "run.json.tmp"), { recursive: true }); }, flush: async () => {} };
+    const sink = new BundleSink(root);
+    await runPrototype(PROTO_B_MOCK, { world, recorder: new Recorder({ sinks: [launchSink((id) => launched.push(id)), sink, breaker] }), entities: [`deal:${loadSplits().dev.deals[0]}`], split: "dev", git_sha: "test", client: new MockModelClient(world) }).catch(() => null);
+    expect(launched).toHaveLength(1);
+    const run = JSON.parse(readFileSync(join(root, launched[0], "run.json"), "utf8"));
+    expect(run.status).toBe("running");
+    expect(run.totals).toBeUndefined();
+    expect(settlement(root, before, launched)).toEqual({ ok: false, reason: `launched runs without durable totals: ${launched[0]}` });
+  });
+
+  it("writes run.json whole: no temporary file is left after a good run", async () => {
+    const root = mkdtempSync(join(tmpdir(), "ct-sink-"));
+    const launched: string[] = [];
+    await runPrototype(PROTO_B_MOCK, { world, recorder: new Recorder({ sinks: [launchSink((id) => launched.push(id)), new BundleSink(root)] }), entities: [`deal:${loadSplits().dev.deals[0]}`], split: "dev", git_sha: "test", client: new MockModelClient(world) });
+    expect(existsSync(join(root, launched[0], "run.json.tmp"))).toBe(false);
+    const s = settlement(root, new Map(), launched);
+    expect(s.ok).toBe(true);
   });
 });
 
-describe("cost tuning: run.json is replaced whole", () => {
-  it("leaves the previous complete run.json when the final write fails, and no temporary file after a good one", async () => {
-    const root = mkdtempSync(join(tmpdir(), "ct-sink-"));
-    const sink = new BundleSink(root);
-    const r = await runPrototype(PROTO_B_MOCK, { world, recorder: new Recorder({ sinks: [sink] }), entities: [`deal:${loadSplits().dev.deals[0]}`], split: "dev", git_sha: "test", client: new MockModelClient(world) });
-    const dir = join(root, r.run_id);
-    const good = JSON.parse(readFileSync(join(dir, "run.json"), "utf8"));
-    expect(good.totals).toBeTruthy();
-    expect(existsSync(join(dir, "run.json.tmp"))).toBe(false);
-    // The next write cannot create its temporary file: it fails, and run.json is still the complete record.
-    mkdirSync(join(dir, "run.json.tmp"));
-    expect(() => sink.write({ schema: "clarity-event/v1", seq: 9_999, ts: new Date().toISOString(), event: "run.end", run_id: r.run_id, trace_id: "t", span_id: "s", parent_span_id: null, entity: null, attributes: { "clarity.status": "ok" } } as never)).toThrow();
-    expect(JSON.parse(readFileSync(join(dir, "run.json"), "utf8"))).toEqual(good);
-    expect(unreadableRuns(root)).toEqual([]);
+describe("cost tuning: the driver's data folder", () => {
+  it("names a runs folder or receipts file that is a symbolic link", () => {
+    const data = mkdtempSync(join(tmpdir(), "ct-data-"));
+    const elsewhere = mkdtempSync(join(tmpdir(), "ct-elsewhere-"));
+    expect(linkedPaths(data)).toEqual([]);
+    symlinkSync(elsewhere, join(data, "runs"));
+    symlinkSync(join(elsewhere, "r.jsonl"), join(data, "ledger-receipts.jsonl"));
+    expect(linkedPaths(data)).toEqual(["runs", "ledger-receipts.jsonl"]);
   });
 });
 
@@ -69,11 +114,11 @@ describe("cost tuning: phases recorded at launch", () => {
     expect(phaseFits("control", "dev", "control")).toBe(true);
     expect(phaseFits("control", "visible-test", "control")).toBe(true);
     expect(phaseFits("control", "dev", "screen")).toBe(false);
-    expect(phaseFits("sonnet-early-v2", "dev", "screen")).toBe(true);
-    expect(phaseFits("sonnet-early-v2", "visible-test", "confirm")).toBe(true);
-    expect(phaseFits("sonnet-early-v2", "visible-test", "selection")).toBe(true);
-    expect(phaseFits("sonnet-early-v2", "visible-test", "screen")).toBe(false);
-    expect(phaseFits("sonnet-early-v2", "dev", "confirm")).toBe(false);
-    expect(phaseFits("sonnet-early-v2", "visible-test", "control")).toBe(false);
+    expect(phaseFits("sonnet-low", "dev", "screen")).toBe(true);
+    expect(phaseFits("sonnet-low", "visible-test", "confirm")).toBe(true);
+    expect(phaseFits("sonnet-low", "visible-test", "selection")).toBe(true);
+    expect(phaseFits("sonnet-low", "visible-test", "screen")).toBe(false);
+    expect(phaseFits("sonnet-low", "dev", "confirm")).toBe(false);
+    expect(phaseFits("sonnet-low", "visible-test", "control")).toBe(false);
   });
 });

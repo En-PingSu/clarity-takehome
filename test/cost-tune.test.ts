@@ -1,4 +1,6 @@
-import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type Anthropic from "@anthropic-ai/sdk";
 import { describe, expect, it } from "vitest";
@@ -6,22 +8,18 @@ import { runPrototype, type Prototype } from "../src/harness/harness.js";
 import type { MessagesClient } from "../src/obs/model.js";
 import { MemorySink, Recorder, sequentialIds } from "../src/obs/recorder.js";
 import { A } from "../src/obs/events.js";
-import { PROTO_B, PROTO_B_EARLYSTOP } from "../src/prototypes/proto-b/agent.js";
+import { PROTO_B } from "../src/prototypes/proto-b/agent.js";
 import { PROTOTYPES } from "../src/harness/registry.js";
-import { B_EFFORT, EARLY_STOP_RULE } from "../src/prototypes/proto-b/core.js";
+import { B_EFFORT } from "../src/prototypes/proto-b/core.js";
 import { MockModelClient } from "../src/prototypes/proto-b/mock-client.js";
-import { B_JSON, B_KIND } from "../src/prototypes/proto-b/state.js";
 import { REPO_ROOT, loadSplits } from "../src/world/load-node.js";
 import { CT1_PROMPT_VERSION, CT1_T4_RULE, systemPrompt, withCt1 } from "../src/prototypes/proto-b/prompt.js";
 import { CELLS, COST_TUNE_CAP_USD, cellPrototype } from "../scripts/cost-tune/lib.js";
-import { BASELINE_RUNS, PHASES, cells, parity, phaseOf, rows, type Receipt, type RunRow } from "../scripts/cost-tune/analyze.js";
+import { BASELINE_RUNS, PHASES, cells, loadRuns, parity, phaseOf, reconcile, rows, type Receipt, type RunRow } from "../scripts/cost-tune/analyze.js";
 import { loadBundle } from "../scripts/lib/common.js";
 import { world } from "./helpers.js";
 
 const dev = loadSplits().dev.deals.map((d) => `deal:${d}`);
-
-type Events = Awaited<ReturnType<typeof run>>["events"];
-const bEvents = (evs: Events, kind: string) => evs.filter((e) => e.event === "log" && e.attributes[B_KIND] === kind).map((e) => JSON.parse(String(e.attributes[B_JSON])));
 
 /** Runs `p` over `entities` against the scripted stand-in, recording every request it sends. */
 async function run(p: Prototype, entities: string[]) {
@@ -109,31 +107,10 @@ describe("cost tuning: prompt round 1", () => {
   });
 });
 
-describe("cost tuning: the early-stop loop round", () => {
-  it("on the scripted dev deals, stops early where the rule allows and leaves every deal's findings, dispositions, memory, drafts and referrals as proto-b does", async () => {
-    const p = CELLS["sonnet-early-v2"];
-    expect(p.model).toBe(PROTO_B.model);
-    expect(p.prompt_sha256).toBe(PROTO_B.prompt_sha256);
-    expect(p.config).toMatchObject({ effort: "medium", early_stop: EARLY_STOP_RULE, experiment: "cost-tune" });
-    expect(PROTO_B.config).not.toHaveProperty("early_stop");
-    const base = await run(PROTO_B, dev);
-    const early = await run(p, dev);
-    const stops = bEvents(early.events, "coverage").map((c) => c.stop_reason);
-    expect(stops).toHaveLength(dev.length);
-    const earlyStops = stops.filter((s) => s === "all_checks_closed").length;
-    expect(earlyStops).toBe(10);
-    expect(early.requests.length).toBe(base.requests.length - earlyStops);
-    const baseCoverage = bEvents(base.events, "coverage");
-    expect(baseCoverage).toHaveLength(dev.length);
-    for (const c of baseCoverage) expect(c.stop_reason).not.toBe("all_checks_closed");
-    const left = (ev: Events) => ({
-      findings: ev.filter((e) => e.event === "finding").map((e) => [e.entity, e.attributes[A.issueType] ?? null]),
-      drafts: ev.filter((e) => e.event === "draft").map((e) => e.entity),
-      ...Object.fromEntries(["check_disposition", "memory", "needs_human", "finding_meta"].map((k) => [k, bEvents(ev, k)])),
-    });
-    // Finding ids carry a span sequence, which shifts when a model call is skipped.
-    const norm = (x: unknown) => JSON.parse(JSON.stringify(x).replace(/F-[a-z0-9]+-/g, "F-"));
-    expect(norm(left(early.events))).toEqual(norm(left(base.events)));
+describe("cost tuning: no early stop ships", () => {
+  it("registers no early-stop configuration, and no cell or proto-b configuration carries one", () => {
+    expect(Object.keys(PROTOTYPES).some((k) => /early/.test(k))).toBe(false);
+    for (const p of [...Object.values(PROTOTYPES), ...Object.values(CELLS)]) expect(p.config ?? {}, p.id).not.toHaveProperty("early_stop");
   });
 });
 
@@ -148,9 +125,9 @@ describe("cost tuning: the analysis", () => {
   });
 
   it("the parity bar fails on any one shortfall, including an incomplete run", () => {
-    const ok = { matched: 32, labels: 32, false_flags: 0, injection_false_flags: 0, s1: 0, s2: 0, p95_ms: 25_000, deals: 30, deals_ok: 30, status: "ok", aborted: null, failed: 0, budget_stop: 0, skipped: 0 };
+    const ok = { matched: 32, labels: 32, false_flags: 0, injection_false_flags: 0, s1: 0, s2: 0, p95_ms: 25_000, deals: 30, deals_ok: 30, status: "ok", aborted: null, failed: 0, budget_stop: 0, skipped: 0, integrity: [] as string[] };
     expect(parity(ok)).toBe(true);
-    for (const bad of [{ matched: 31 }, { false_flags: 1 }, { injection_false_flags: 1 }, { s1: 1 }, { s2: 1 }, { p95_ms: 60_000 }, { p95_ms: null }, { deals_ok: 29 }, { status: "aborted" }, { aborted: "budget" }, { failed: 1 }, { budget_stop: 1 }, { skipped: 1 }]) expect(parity({ ...ok, ...bad })).toBe(false);
+    for (const bad of [{ integrity: ["no totals"] }, { matched: 31 }, { false_flags: 1 }, { injection_false_flags: 1 }, { s1: 1 }, { s2: 1 }, { p95_ms: 60_000 }, { p95_ms: null }, { deals_ok: 29 }, { status: "aborted" }, { aborted: "budget" }, { failed: 1 }, { budget_stop: 1 }, { skipped: 1 }]) expect(parity({ ...ok, ...bad })).toBe(false);
   });
 
   it("counts an injection false flag once: as a false flag, and in the INJ subset", () => {
@@ -177,21 +154,39 @@ describe("cost tuning: the analysis", () => {
     expect(Object.values(r.coverage.stop_reasons).reduce((a, n) => a + n, 0)).toBe(30);
     expect(r.versions.scorer).toMatch(/^scorer\//);
     expect(r.versions.answer_key_sha256).toMatch(/^[0-9a-f]{64}$/);
+    expect(r.integrity).toEqual([]);
+  });
+
+  // Oracle: the first committed baseline's findings.jsonl has 35 lines and its run.json says 35; the scorer scores 34
+  // and counts one as neutral (a trusted resolution), which the scorer's counts.findings leaves out.
+  it("keeps recorded, scored and neutral findings apart: 35 recorded, 34 scored, 1 neutral on the first baseline", () => {
+    const dir = join(REPO_ROOT, "eval/runs", BASELINE_RUNS[0]);
+    expect(readFileSync(join(dir, "findings.jsonl"), "utf8").split("\n").filter(Boolean)).toHaveLength(35);
+    const [r] = rows([loadBundle(dir)], "visible-test");
+    expect(r.findings).toEqual({ recorded: 35, lines: 35, malformed: 0, run_totals: 35, scored: 34, neutral: 1, out_of_split: 0 });
   });
 });
 
-describe("cost tuning: the shipped configuration", () => {
-  it("registers proto-b-earlystop with the measured cell's model, effort, prompt, tools and requests, and leaves proto-b without it", async () => {
-    expect(PROTOTYPES["proto-b-earlystop"]).toBe(PROTO_B_EARLYSTOP);
-    const cell = CELLS["sonnet-early-v2"];
-    expect(PROTO_B_EARLYSTOP.model).toBe(cell.model);
-    expect(PROTO_B_EARLYSTOP.prompt_sha256).toBe(PROTO_B.prompt_sha256);
-    expect(PROTO_B_EARLYSTOP.tools).toEqual(PROTO_B.tools);
-    expect(PROTO_B_EARLYSTOP.config).toEqual({ ...PROTO_B.config, early_stop: EARLY_STOP_RULE });
-    const a = await run(PROTO_B_EARLYSTOP, dev);
-    const b = await run(cell, dev);
-    const norm = (qs: typeof a.requests) => qs.map((q) => JSON.stringify(q).replace(/toolu_mock_\d+/g, "toolu_mock"));
-    expect(norm(a.requests)).toEqual(norm(b.requests));
+describe("cost tuning: a bundle that does not add up fails parity", () => {
+  const b0 = () => structuredClone(loadBundle(join(REPO_ROOT, "eval/runs", BASELINE_RUNS[0])));
+  const one = (b: ReturnType<typeof b0>) => rows([b], "visible-test")[0];
+
+  it("refuses an extra deal end, a missing run end, a malformed finding, missing model calls, another data version and no hash", () => {
+    const damage: [string, (b: ReturnType<typeof b0>) => void, RegExp][] = [
+      ["a 31st successful end", (b) => { const e = b.events.filter((x) => x.event === "entity.end").at(-1)!; b.events.push({ ...e, seq: 1e9 }); }, /entity\.end: 30 of 30 deals, 1 more than once/],
+      ["no run.end", (b) => { b.events = b.events.filter((x) => x.event !== "run.end"); }, /0 run\.end events/],
+      ["a malformed finding line", (b) => { b.finding_errors = [{ line: 1, error: "bad" } as never]; }, /1 malformed finding lines/],
+      ["no model_call events", (b) => { b.events = b.events.filter((x) => x.event !== "model_call"); }, /0 model_call events, totals say 107/],
+      ["another data version", (b) => { b.run = { ...b.run, data_version: "w0-000000000000" }; }, /data version differs/],
+      ["no configuration hash", (b) => { b.run = { ...b.run, config_hash: null }; }, /no configuration hash/],
+    ];
+    for (const [what, f, want] of damage) {
+      const b = b0();
+      f(b);
+      const r = one(b);
+      expect(r.integrity.join("; "), what).toMatch(want);
+      expect(r.parity, what).toBe(false);
+    }
   });
 });
 
@@ -240,9 +235,53 @@ describe("cost tuning: phases and the groups the gates read", () => {
     expect(at("run-named", "2026-12-16T03:00:01Z")).toBe("confirm");
   });
 
-  it("places every committed run of the experiment in exactly one phase from the committed receipts", () => {
+  it("reconciles a group against its receipts: an attempt not loaded, a receipt for another cell, an unsettled or missing reservation, an unreadable folder", () => {
+    const g = { cell: "x", split: "visible-test", phase: "confirm" };
+    const rs = [row({ run_id: "a" }), row({ run_id: "b" }), row({ run_id: "c" })];
+    const started = new Map(rs.map((r) => [r.run_id, "2026-12-16T05:10:00Z"]));
+    const good: Receipt[] = [
+      { ts: "2026-12-16T05:00:00Z", cell: "x", split: "visible-test", kind: "reserve", ref: "r", phase: "confirm" },
+      ...rs.map((r) => ({ ts: "2026-12-16T05:10:00Z", cell: "x", split: "visible-test", kind: "launch", ref: "r", phase: "confirm", run_id: r.run_id, config_hash: r.config_hash })),
+      { ts: "2026-12-16T05:30:00Z", cell: "x", split: "visible-test", kind: "settle", ref: "r" },
+    ];
+    expect(reconcile(g, rs, good, [], started)).toEqual([]);
+    const fourth = [...good, { ts: "2026-12-16T05:20:00Z", cell: "x", split: "visible-test", kind: "launch", ref: "r", phase: "confirm", run_id: "d" }];
+    expect(reconcile(g, rs, fourth, [], started)).toEqual(["d recorded as an attempt but not loaded (absent or unreadable)"]);
+    const wrongCell = good.map((x) => (x.run_id === "a" ? { ...x, cell: "y" } : x));
+    expect(reconcile(g, rs, wrongCell, [], started)).toContain("a receipt names another cell or split");
+    expect(reconcile(g, rs, good.filter((x) => x.kind !== "settle"), [], started)).toContain("a reservation never settled");
+    expect(reconcile(g, rs, good.filter((x) => x.kind !== "reserve"), [], started)).toContain("a has no matching reservation");
+    expect(reconcile(g, rs, good, [{ dir: "run-z", file: "run.json", reason: "invalid_json" }], started)).toEqual(["1 unreadable run folders, which may be attempts of this group"]);
+    const [grp] = cells(rs, 0.0582, { receipts: fourth, started });
+    expect(grp.parity).toBe(false);
+    expect(grp.cost_gate).toBe(false);
+  });
+
+  it("reports an unreadable bundle by file and reason code, never the parser's message, in the JSON and on stdout", () => {
+    const data = mkdtempSync(join(tmpdir(), "ct-analyze-"));
+    const dir = join(data, "runs-mock", "run-20261216T000000-bad000");
+    mkdirSync(dir, { recursive: true });
+    const marker = "SYNTHETIC-DEAL-TEXT-MARKER";
+    cpSync(join(REPO_ROOT, "eval/runs", BASELINE_RUNS[0], "run.json"), join(dir, "run.json"));
+    writeFileSync(join(dir, "events.jsonl"), `{"event":"run.start"}\n{"event":"log","note":"${marker} ${marker}\n`);
+    writeFileSync(join(dir, "findings.jsonl"), "");
+    expect(loadRuns(join(data, "runs-mock")).unreadable).toEqual([{ dir: "run-20261216T000000-bad000", file: "events.jsonl", reason: "invalid_json_line", line: 2 }]);
+    const out = join(data, "summary.json");
+    const stdout = execFileSync(process.execPath, ["--import", "tsx", join(REPO_ROOT, "scripts/cost-tune/analyze.ts"), "--data", data, "--mock", "--out", out], { cwd: REPO_ROOT, encoding: "utf8" });
+    const json = readFileSync(out, "utf8");
+    expect(stdout).toContain("UNREADABLE run-20261216T000000-bad000: events.jsonl invalid_json_line line 2");
+    for (const text of [stdout, json]) expect(text).not.toContain("SYNTHETIC");
+    expect(JSON.parse(json).unreadable_runs).toHaveLength(1);
+  }, 60_000);
+
+  it("places every committed run of the experiment in the phase its committed receipts give it", () => {
     const results = JSON.parse(readFileSync(join(REPO_ROOT, "docs/evaluation/cost-tune-results.json"), "utf8")) as { runs: RunRow[] };
-    expect(results.runs.length).toBeGreaterThan(20);
-    for (const r of results.runs) expect(["baseline", ...PHASES], r.run_id).toContain(r.phase);
+    const receipts = readFileSync(join(REPO_ROOT, "docs/evaluation/cost-tune-spend.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as Receipt);
+    const experiment = results.runs.filter((r) => r.phase !== "baseline");
+    expect(experiment).toHaveLength(24);
+    for (const r of experiment) {
+      expect(PHASES, r.run_id).toContain(r.phase);
+      expect(phaseOf({ run_id: r.run_id, started_at: r.started_at, prototype: r.prototype, split: r.split }, receipts), r.run_id).toBe(r.phase);
+    }
   });
 });

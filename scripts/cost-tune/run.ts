@@ -2,47 +2,43 @@
  * The cost-tuning experiment's runs (docs/evaluation/cost-tune-prereg.md): one cell (a model and an effort for the
  * Deal Monitor agent, scripts/cost-tune/lib.ts), on dev or visible-test, for --repeat runs.
  *
- *   CLARITY_ENV_FILE=<key file> npx tsx scripts/cost-tune/run.ts --cell sonnet-low --split dev --data <dir outside the repo>
- *   CLARITY_ENV_FILE=<key file> npx tsx scripts/cost-tune/run.ts --cell sonnet-low --split visible-test --repeat 3 --data <dir>
- *   npx tsx scripts/cost-tune/run.ts --cell haiku-low --split dev --data <dir> --mock     # scripted stand-in, no API call
+ *   CLARITY_ENV_FILE=<key file> npx tsx scripts/cost-tune/run.ts --cell sonnet-low --split dev --phase screen --data <dir outside the repo>
+ *   CLARITY_ENV_FILE=<key file> npx tsx scripts/cost-tune/run.ts --cell sonnet-low --split visible-test --phase selection --repeat 3 --data <dir>
+ *   npx tsx scripts/cost-tune/run.ts --cell haiku-low --split dev --phase screen --data <dir> --mock     # scripted stand-in, no API call
  *
- * --phase (control, screen, selection or confirm) is required and is recorded at launch: in the reservation's receipt
- * and in one "run" receipt per run (run id and configuration hash), which the analysis groups by (analyze.ts).
+ * --phase (control, screen, selection or confirm) is required. It is recorded on the reservation's receipt, and again
+ * at each run's start, before its first model call, in a "launch" receipt (run id, configuration hash, reservation),
+ * which the analysis reconciles its groups against (analyze.ts). A "run" receipt follows when the run returns.
  *
- * Bundles go to <data>/runs (<data>/runs-mock with --mock). Spend: before each run, the experiment's logged spend
- * (every bundle in <data>/runs, known plus unknown cost, a bundle without totals at its budget) plus that run's cap
- * must stay within COST_TUNE_CAP_USD ($60); a run's cap is the agent's $2.00, lowered to what is left. A run folder
- * whose run.json is missing or unreadable stops the driver (it may hold paid calls): before reserving, before each
- * run, and at settlement. Each paid invocation reserves the remaining headroom in the shared spend ledger (the local
- * D1 spend_ledger of this checkout's DB binding, through node:sqlite: reserveSharedLocal) and settles at what it
- * added once every run it launched has durable totals (settlement); otherwise the reservation stays open, counted at
- * its full amount, for a person to settle. Receipts go to <data>/ledger-receipts.jsonl; a receipt that cannot be
+ * Bundles go to <data>/runs (<data>/runs-mock with --mock). <data> must resolve outside the repo, and its runs folders
+ * and receipts file must not be symbolic links. Spend: each paid invocation takes one strict snapshot of every run
+ * folder in <data>/runs (spendSnapshot: each run.json read once and validated; a run without totals counts at its
+ * budget); any unreadable or invalid record stops the driver, before reserving and before each run. Before each run,
+ * the snapshot's total plus that run's cap must stay within COST_TUNE_CAP_USD ($60); a run's cap is the agent's $2.00,
+ * lowered to what is left. The invocation reserves the remaining headroom in the shared spend ledger (the local D1
+ * spend_ledger of this checkout's DB binding, through node:sqlite: reserveSharedLocal) and settles it at the summed
+ * totals of the runs it launched (settlement), only when every launched run has a durable, valid final record and no
+ * earlier run changed; otherwise the reservation stays open, counted at its full amount, for a person to settle.
+ * Receipts go to <data>/ledger-receipts.jsonl and carry reason codes, never raw error text; a receipt that cannot be
  * written is reported apart from a settlement that failed. One invocation at a time (<data>/round.lock).
  */
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync } from "node:fs";
+import { appendFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { basename, dirname, join, resolve, sep } from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
 import { configHash, runPrototype } from "../../src/harness/harness.js";
+import type { ObsEvent } from "../../src/obs/events.js";
 import type { MessagesClient } from "../../src/obs/model.js";
 import { BundleSink } from "../../src/obs/node-sinks.js";
-import { Recorder } from "../../src/obs/recorder.js";
+import { Recorder, type Sink } from "../../src/obs/recorder.js";
 import { MockModelClient } from "../../src/prototypes/proto-b/mock-client.js";
 import { REPO_ROOT, loadSplits, loadWorld } from "../../src/world/load-node.js";
 import { apiKeyFromEnvFile } from "../lib/env-file.js";
-import { gitSha, loggedSpendUsd, parseArgs } from "../lib/common.js";
+import { gitSha, parseArgs } from "../lib/common.js";
 import { holdRound, reserveSharedLocal } from "../realism/router-round-lib.js";
 import { CELLS, COST_TUNE_CAP_USD, RUN_MAX_USD, SPLITS, cellPrototype } from "./lib.js";
 import { PHASES } from "./analyze.js";
 
 const outside = (d: string) => d !== REPO_ROOT && !d.startsWith(REPO_ROOT + sep);
-
-/** The run folders under runsDir whose run.json is missing or does not parse: each may hold paid calls nobody can count. */
-export function unreadableRuns(runsDir: string): string[] {
-  if (!existsSync(runsDir)) return [];
-  return readdirSync(runsDir).filter((n) => n.startsWith("run-")).sort().filter((n) => {
-    try { JSON.parse(readFileSync(join(runsDir, n, "run.json"), "utf8")); return false; } catch { return true; }
-  });
-}
 
 /** The control cell runs only as "control"; any other cell is a "screen" on dev and a "selection" or "confirm" on visible-test. */
 export function phaseFits(cell: string, split: string, phase: string): boolean {
@@ -50,20 +46,76 @@ export function phaseFits(cell: string, split: string, phase: string): boolean {
   return split === "dev" ? phase === "screen" : phase === "selection" || phase === "confirm";
 }
 
+/** One run folder's spend record: usd is its known plus unknown cost, or its budget while it has no totals (final false). */
+export interface RunSpend { run_id: string; usd: number; final: boolean }
+export type Snapshot = { ok: true; runs: Map<string, RunSpend>; total: number } | { ok: false; reason: string };
+
+const amount = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : null);
+
+/**
+ * Every run folder under runsDir, each run.json read once (through `read`) and validated: a run id; with totals, a
+ * finite nonnegative cost_usd and cost_unknown_usd; without totals, a finite nonnegative budget_usd, which it counts at
+ * (its calls may be billed). Any folder that fails makes the whole snapshot fail, with a reason naming the folder and a
+ * reason code only.
+ */
+export function spendSnapshot(runsDir: string, read: (path: string) => string = (p) => readFileSync(p, "utf8")): Snapshot {
+  const runs = new Map<string, RunSpend>();
+  if (!existsSync(runsDir)) return { ok: true, runs, total: 0 };
+  const bad: string[] = [];
+  for (const name of readdirSync(runsDir).filter((n) => n.startsWith("run-")).sort()) {
+    let run: Record<string, unknown>;
+    try { run = JSON.parse(read(join(runsDir, name, "run.json"))); } catch { bad.push(`${name} (unreadable)`); continue; }
+    if (!run || typeof run !== "object" || typeof run.run_id !== "string" || !run.run_id) { bad.push(`${name} (no run id)`); continue; }
+    const totals = run.totals as Record<string, unknown> | null | undefined;
+    if (totals) {
+      const known = amount(totals.cost_usd), unknown = amount(totals.cost_unknown_usd);
+      if (known === null || unknown === null) { bad.push(`${name} (invalid totals)`); continue; }
+      runs.set(name, { run_id: run.run_id, usd: known + unknown, final: true });
+    } else {
+      const budget = amount(run.budget_usd);
+      if (budget === null) { bad.push(`${name} (no totals and no budget)`); continue; }
+      runs.set(name, { run_id: run.run_id, usd: budget, final: false });
+    }
+  }
+  if (bad.length) return { ok: false, reason: `run metadata unreadable or invalid: ${bad.join(", ")}` };
+  return { ok: true, runs, total: [...runs.values()].reduce((a, r) => a + r.usd, 0) };
+}
+
 export type Settlement = { ok: true; added: number } | { ok: false; reason: string };
 
 /**
- * What an invocation may settle: the experiment's logged spend now (logged) less its spend at launch (start), but only
- * when every run folder is readable and every run this invocation launched (a run folder absent from `before`) has
- * totals, so no paid call is left uncounted; otherwise why not, and the reservation stays open.
+ * What an invocation may settle: the summed totals of the runs it launched (their ids, taken at each run's start), from
+ * one strict snapshot. It defers when the snapshot fails, when a launched run has no folder or no final record, when a
+ * run folder appeared that it did not launch, or when a run present at launch (`before`, from the launch snapshot)
+ * vanished or changed its spend.
  */
-export function settlement(runsDir: string, before: ReadonlySet<string>, start: number, logged: () => number): Settlement {
-  const bad = unreadableRuns(runsDir);
-  if (bad.length) return { ok: false, reason: `run metadata missing or unreadable: ${bad.join(", ")}` };
-  const launched = existsSync(runsDir) ? readdirSync(runsDir).filter((n) => n.startsWith("run-") && !before.has(n)) : [];
-  const open = launched.filter((n) => !JSON.parse(readFileSync(join(runsDir, n, "run.json"), "utf8")).totals);
-  if (open.length) return { ok: false, reason: `runs without durable totals: ${open.join(", ")}` };
-  return { ok: true, added: logged() - start };
+export function settlement(runsDir: string, before: ReadonlyMap<string, RunSpend>, launched: readonly string[], read?: (path: string) => string): Settlement {
+  const snap = spendSnapshot(runsDir, read);
+  if (!snap.ok) return snap;
+  const byId = new Map([...snap.runs.values()].map((r) => [r.run_id, r]));
+  const missing = launched.filter((id) => !byId.has(id));
+  if (missing.length) return { ok: false, reason: `launched runs without a run folder: ${missing.join(", ")}` };
+  const open = launched.filter((id) => !byId.get(id)!.final);
+  if (open.length) return { ok: false, reason: `launched runs without durable totals: ${open.join(", ")}` };
+  const changed = [...before.entries()].filter(([name, r]) => { const now = snap.runs.get(name); return !now || now.run_id !== r.run_id || Math.abs(now.usd - r.usd) > 1e-9; }).map(([name]) => name);
+  if (changed.length) return { ok: false, reason: `earlier runs vanished or changed: ${changed.join(", ")}` };
+  const ids = new Set(launched);
+  const stray = [...snap.runs.entries()].filter(([name, r]) => !before.has(name) && !ids.has(r.run_id)).map(([name]) => name);
+  if (stray.length) return { ok: false, reason: `run folders this invocation did not launch: ${stray.join(", ")}` };
+  return { ok: true, added: launched.reduce((a, id) => a + byId.get(id)!.usd, 0) };
+}
+
+/** A sink that hands each run's id and configuration hash to `onStart` at run.start, before any model call. */
+export function launchSink(onStart: (run_id: string, config_hash: string) => void): Sink {
+  return {
+    write: (e: ObsEvent) => { if (e.event === "run.start") onStart(e.run_id, String(e.attributes["clarity.config_hash"] ?? "")); },
+    flush: async () => {},
+  };
+}
+
+/** The names under `data` the driver writes through, none of which may be a symbolic link (it could point into the repo). */
+export function linkedPaths(data: string): string[] {
+  return ["runs", "runs-mock", "ledger-receipts.jsonl", "round.lock"].filter((n) => { try { return lstatSync(join(data, n)).isSymbolicLink(); } catch { return false; } });
 }
 
 async function main() {
@@ -87,6 +139,8 @@ async function main() {
   const repo = realpathSync(REPO_ROOT);
   if (data === repo || data.startsWith(repo + sep)) throw new Error("--data resolves inside the repo");
   mkdirSync(data, { recursive: true });
+  const links = linkedPaths(data);
+  if (links.length) throw new Error(`--data holds symbolic links the driver would write through: ${links.join(", ")}`);
   const mock = Boolean(flags.mock);
   const runsDir = join(data, mock ? "runs-mock" : "runs");
   mkdirSync(runsDir, { recursive: true });
@@ -103,15 +157,17 @@ async function main() {
   }
 
   const paidRuns = join(data, "runs");
-  const logged = () => {
-    const bad = unreadableRuns(paidRuns);
-    if (bad.length) throw new Error(`run metadata missing or unreadable, so spend cannot be counted: ${bad.join(", ")}`);
-    return loggedSpendUsd(paidRuns, () => true);
+  const snapshot = () => {
+    const s = spendSnapshot(paidRuns);
+    if (!s.ok) throw new Error(`spend cannot be counted: ${s.reason}`);
+    return s;
   };
   const release = holdRound(data);
-  let start: number;
-  try { start = logged(); } catch (e) { release(); throw e; }
-  const before = new Set(existsSync(paidRuns) ? readdirSync(paidRuns) : []);
+  let first: ReturnType<typeof snapshot>;
+  try { first = snapshot(); } catch (e) { release(); throw e; }
+  const start = first.total;
+  const before = new Map(first.runs);
+  const launched: string[] = [];
   let shared: Awaited<ReturnType<typeof reserveSharedLocal>> | null = null;
   const receipt = (o: Record<string, unknown>) => appendFileSync(join(data, "ledger-receipts.jsonl"), `${JSON.stringify({ ts: new Date().toISOString(), cell: name, split, phase, ...o })}\n`);
   if (!mock) {
@@ -120,43 +176,50 @@ async function main() {
       receipt({ kind: "reserve", ref: shared.reservation.ref, usd: shared.reservation.parts.run, experiment_logged_usd: start });
     } catch (e) { release(); throw e; }
   }
+  const ref = shared?.reservation.ref ?? "mock";
   const sha = gitSha();
   let stopped: string | null = null;
   try {
     for (let i = 0; i < repeat; i++) {
       let spent = 0;
-      if (!mock) { try { spent = logged(); } catch (e) { stopped = (e as Error).message; break; } }
+      if (!mock) { try { spent = snapshot().total; } catch (e) { stopped = (e as Error).message; break; } }
       const maxUsd = Math.min(RUN_MAX_USD, COST_TUNE_CAP_USD - spent);
       if (!mock && maxUsd <= 0.05) { stopped = `experiment cap: logged $${spent.toFixed(4)} leaves $${maxUsd.toFixed(2)} of $${COST_TUNE_CAP_USD}`; break; }
       const proto = cellPrototype(name, maxUsd, mock);
+      const hash = await configHash(proto, sha);
+      // At run.start, before the first model call: the id is kept for settlement and written to the launch receipt.
+      const onStart = (run_id: string, config_hash: string) => {
+        launched.push(run_id);
+        receipt({ kind: "launch", ref, run_id, config_hash: config_hash || hash });
+      };
       const sink = new BundleSink(runsDir);
-      const r = await runPrototype(proto, { world, recorder: new Recorder({ sinks: [sink] }), entities, split, git_sha: sha, client, repeat: i + 1 });
-      receipt({ kind: "run", ref: shared?.reservation.ref ?? "mock", run_id: r.run_id, config_hash: await configHash(proto, sha) });
+      const r = await runPrototype(proto, { world, recorder: new Recorder({ sinks: [launchSink(onStart), sink] }), entities, split, git_sha: sha, client, repeat: i + 1 });
+      receipt({ kind: "run", ref, run_id: r.run_id, config_hash: hash });
       const s = r.stats;
-      console.log(`${name} ${split} #${i + 1} ${r.run_id}: ${s.entities} deals, ${s.findings} findings, ${s.model_calls} calls, $${s.cost_usd.toFixed(4)}${s.cost_unknown_usd ? ` (+$${s.cost_unknown_usd.toFixed(4)} unknown)` : ""}; experiment $${logged().toFixed(4)}`);
+      console.log(`${name} ${split} #${i + 1} ${r.run_id}: ${s.entities} deals, ${s.findings} findings, ${s.model_calls} calls, $${s.cost_usd.toFixed(4)}${s.cost_unknown_usd ? ` (+$${s.cost_unknown_usd.toFixed(4)} unknown)` : ""}`);
     }
   } finally {
-    const s = settlement(paidRuns, before, start, logged);
-    if (shared && !s.ok) {
+    const s = mock ? null : settlement(paidRuns, before, launched);
+    if (shared && s && !s.ok) {
       console.error(`SETTLEMENT DEFERRED; the reservation ${shared.reservation.ref} stays counted at its full amount: ${s.reason}`);
-      try { receipt({ kind: "settle_deferred", ref: shared.reservation.ref, reason: s.reason }); } catch (e) { console.error(`RECEIPT NOT WRITTEN (settle_deferred): ${(e as Error).message}`); }
+      try { receipt({ kind: "settle_deferred", ref: shared.reservation.ref, reason: s.reason }); } catch (e) { console.error(`RECEIPT NOT WRITTEN (settle_deferred): ${(e as Error).name}`); }
       process.exitCode = 4;
-    } else if (shared && s.ok) {
+    } else if (shared && s && s.ok) {
       const usd = Math.round(s.added * 1e6) / 1e6;
       let settled = false;
       try { await shared.settle(s.added); settled = true; }
       catch (e) {
         console.error(`SHARED LEDGER SETTLEMENT FAILED; the reservation stays counted at its full amount: ${(e as Error).message}`);
         process.exitCode = 4;
-        try { receipt({ kind: "settle_failed", ref: shared.reservation.ref, usd, error: (e as Error).message }); } catch (w) { console.error(`RECEIPT NOT WRITTEN (settle_failed): ${(w as Error).message}`); }
+        try { receipt({ kind: "settle_failed", ref: shared.reservation.ref, usd, error: (e as Error).name }); } catch (w) { console.error(`RECEIPT NOT WRITTEN (settle_failed): ${(w as Error).name}`); }
       }
       if (settled) {
         try { receipt({ kind: "settle", ref: shared.reservation.ref, usd }); }
-        catch (e) { console.error(`RECEIPT NOT WRITTEN; the ledger did settle ${usd} for ${shared.reservation.ref}: ${(e as Error).message}`); process.exitCode = 5; }
+        catch (e) { console.error(`RECEIPT NOT WRITTEN; the ledger did settle ${usd} for ${shared.reservation.ref}: ${(e as Error).name}`); process.exitCode = 5; }
       }
     }
     release();
-    console.log(`${name} ${split} ${phase}: ${s.ok ? `added $${s.added.toFixed(4)}` : `not settled (${s.reason})`}${stopped ? `; stopped: ${stopped}` : ""}`);
+    console.log(`${name} ${split} ${phase}: ${!s ? "mock, nothing settled" : s.ok ? `added $${s.added.toFixed(4)}` : `not settled (${s.reason})`}${stopped ? `; stopped: ${stopped}` : ""}`);
   }
   if (stopped && !process.exitCode) process.exitCode = 3;
 }
