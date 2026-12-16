@@ -8,7 +8,8 @@ import { Readable } from "node:stream";
 import type { IncomingMessage } from "node:http";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DEMO_B_RUN_ID } from "../src/worker/live.js";
-import { NetworkRefused, OFFLINE_TOUR, nodeRequest, offlineApp, offlineDeps, refusingFetch } from "../scripts/lib/demo-offline.js";
+import { NetworkRefused, OFFLINE_TOUR, PREFLIGHT_RECOVERY, nodeRequest, offlineApp, offlineDeps, offlineHtml, preflight, refusingFetch } from "../scripts/lib/demo-offline.js";
+import { buildSeedDb } from "../scripts/lib/demo-seed.js";
 
 const plain = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#39;/g, "'").replace(/\s+/g, " ");
 const base = "http://127.0.0.1:8787";
@@ -114,5 +115,72 @@ describe("offline replay plumbing", () => {
     expect(Object.fromEntries(await req.formData())).toEqual({ decision: "approve", reviewer: "a@b.c" });
     const get = await nodeRequest(Object.assign(Readable.from([]), { method: "GET", url: "/", headers: {} }) as unknown as IncomingMessage, "127.0.0.1:8787");
     expect(get.url).toBe("http://127.0.0.1:8787/");
+  });
+});
+
+describe("offline replay isolation in the browser", () => {
+  let app: Awaited<ReturnType<typeof offlineApp>>;
+  beforeAll(async () => { app = await offlineApp(); });
+
+  /** Every reference in a page that would make a browser load from, or navigate to, another host. */
+  const externalRefs = (html: string): string[] => {
+    const offHost = (u: string) => /^(?:[a-z][a-z0-9+.-]*:)?\/\//i.test(u.trim()) && !/^(?:https?:)?\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?(?:\/|$)/i.test(u.trim());
+    const attrs = [...html.matchAll(/\b(?:src|href|action|formaction|srcset|poster|data|background)\s*=\s*["']([^"']*)["']/gi)].map((m) => m[1]).filter(offHost);
+    const css = [...html.matchAll(/url\(\s*["']?([^"')]+)/gi)].map((m) => m[1]).filter(offHost);
+    const imports = [...html.matchAll(/@import\s+(?:url\()?\s*["']?([^"');\s]+)/gi)].map((m) => m[1]).filter(offHost);
+    const refresh = [...html.matchAll(/<meta[^>]+http-equiv=["']refresh["'][^>]*>/gi)].map((m) => m[0]);
+    return [...attrs, ...css, ...imports, ...refresh];
+  };
+
+  it("serves no page that loads from or links to another host, and sends a same-origin-only policy", async () => {
+    // Every tour page and every same-origin page linked from them (one hop), plus the side routes.
+    const seen = new Set<string>();
+    const queue = [...OFFLINE_TOUR.map((t) => t.path), "/how-to-read", "/runs", "/approvals", "/review", "/replay", "/live", "/sandbox"];
+    const failures: string[] = [];
+    let pages = 0;
+    while (queue.length && pages < 160) {
+      const path = queue.shift()!;
+      if (seen.has(path)) continue;
+      seen.add(path);
+      const r = await app.handle(new Request(`${base}${path}`));
+      const csp = r.headers.get("content-security-policy") ?? "";
+      if (!/default-src 'self'/.test(csp) || !/font-src 'self'/.test(csp) || !/form-action 'self'/.test(csp)) failures.push(`${path}: policy ${csp || "missing"}`);
+      if (!r.headers.get("content-type")?.startsWith("text/html")) continue;
+      pages++;
+      const html = await r.text();
+      for (const ref of externalRefs(html)) failures.push(`${path}: ${ref}`);
+      if (seen.size <= OFFLINE_TOUR.length + 7) {
+        for (const m of html.matchAll(/href="(\/[^"#]*)"/g)) {
+          const link = m[1].replaceAll("&amp;", "&");
+          if (!seen.has(link) && !/\.(?:json|csv|txt)(?:\?|$)|^\/api\//.test(link)) queue.push(link);
+        }
+      }
+    }
+    expect(pages).toBeGreaterThan(20);
+    expect(failures).toEqual([]);
+  });
+
+  it("drops web-font links and turns links to other sites into plain text", () => {
+    const html = offlineHtml('<head><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter"><link rel="stylesheet" href="/app.css"></head><a href="https://github.com/x/y" target="_blank">Clef doc</a> <a href="/b/queue">queue</a>');
+    expect(html).not.toContain("googleapis");
+    expect(html).toContain('<link rel="stylesheet" href="/app.css">');
+    expect(html).toContain('<span class="offline-link" title="External link, off in the offline replay: https://github.com/x/y">Clef doc</span>');
+    expect(html).toContain('<a href="/b/queue">queue</a>');
+  });
+});
+
+describe("offline replay preflight", () => {
+  it("finds nothing missing in the committed results", async () => {
+    expect((await offlineApp()).problems).toEqual([]);
+  });
+
+  it("warns when the visible-test scorecard lost the Deal Monitor agent's column, as after npm run setup", async () => {
+    const { db } = await buildSeedDb();
+    const baselineOnly = JSON.stringify({ columns: [{ system: "baseline" }] });
+    const stale = { prepare: (sql: string) => ({ bind: (...v: unknown[]) => ({
+      first: async <T>() => (/FROM scorecards/.test(sql) && v[0] === "ts-visible-test" ? { json: baselineOnly } : await db.prepare(sql).bind(...v).first<T>()) as T | null,
+    }) }) };
+    expect(await preflight(stale)).toEqual(["The visible-test scorecard (eval/scorecards/ts-visible-test.json) has no Deal Monitor agent column (it shows baseline)."]);
+    expect(PREFLIGHT_RECOVERY).toContain("git checkout -- eval/scorecards eval/holdout");
   });
 });

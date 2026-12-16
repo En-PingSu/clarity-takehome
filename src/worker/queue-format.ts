@@ -93,6 +93,10 @@ export interface DealDeadline {
    * same date from the record and the policy with nothing left to confirm (deadline-check.ts), else "proposed".
    */
   basis?: "recomputed" | "proposed";
+  /** A different date code recomputed for the same clock: the shown date needs confirming, and the queue orders by this one. */
+  conflict?: string;
+  /** Why the clock may not be running (a lapsed notice, a waiver on file): replaces the countdown. */
+  hold?: string;
 }
 
 const DEADLINE_PREFIX: Record<Exclude<DealDeadline["kind"], "closed">, string> = {
@@ -102,20 +106,41 @@ const DEADLINE_PREFIX: Record<Exclude<DealDeadline["kind"], "closed">, string> =
   closing_window: "Proposed closing window end",
 };
 
-const prefixOf = (d: DealDeadline) => d.kind === "rofr_true" && d.basis === "recomputed" ? "Recomputed ROFR deadline" : DEADLINE_PREFIX[d.kind as Exclude<DealDeadline["kind"], "closed">];
+function prefixOf(d: DealDeadline): string {
+  if (d.kind === "rofr_true" && d.basis === "recomputed") return "Recomputed ROFR deadline";
+  if (d.kind === "closing_window" && d.basis === "recomputed") return "Closing window ends";
+  return DEADLINE_PREFIX[d.kind as Exclude<DealDeadline["kind"], "closed">];
+}
 
 /** An agent-supplied date not recomputed in code; the compact countdown marks it. */
 export const isProposed = (d: DealDeadline | null | undefined) => Boolean(d && (d.kind === "rofr_true" || d.kind === "closing_window") && d.basis !== "recomputed");
 
+/** A real calendar date written YYYY-MM-DD (2026-02-31 is not one). */
+export function isIsoDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const d = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
+}
+
 /**
  * The agent's current corrected ROFR end: the last rofr_true_deadline it recorded (memory replaces a
- * fact by key, so a later value supersedes an earlier one), and only if that fact is verified. An
- * unverified value (from an untrusted source) never becomes the deal's deadline.
+ * fact by key, so a later value supersedes an earlier one), and only if that fact is marked verified
+ * and starts with a real calendar date. An unverified value, or one with no verification flag, never
+ * becomes the deal's deadline.
  */
 export function proposedRofrEnd(memory: { key?: unknown; value?: unknown; verified?: unknown }[]): string | null {
   const fact = memory.findLast((m) => m.key === "rofr_true_deadline");
-  if (!fact || fact.verified === false) return null;
-  return /^\d{4}-\d{2}-\d{2}/.exec(String(fact.value ?? ""))?.[0] ?? null;
+  if (!fact || fact.verified !== true) return null;
+  const date = /^\d{4}-\d{2}-\d{2}/.exec(String(fact.value ?? ""))?.[0];
+  return date && isIsoDate(date) ? date : null;
+}
+
+/** Why the queue did not use a recorded corrected ROFR value, or null when it could. */
+export function rejectedRofrReason(fact: { value?: unknown; verified?: unknown }): string | null {
+  if (fact.verified !== true) return fact.verified === false ? "unverified" : "no verification flag";
+  const date = /^\d{4}-\d{2}-\d{2}/.exec(String(fact.value ?? ""))?.[0];
+  if (!date) return "no leading date";
+  return isIsoDate(date) ? null : "not a real calendar date";
 }
 
 /**
@@ -145,6 +170,8 @@ export function dealDeadline(
 export function deadlinePhrase(deadline: DealDeadline, asOf: IsoDate, open: boolean): string {
   if (deadline.kind === "closed" || !deadline.date) return "Closed";
   const head = `${prefixOf(deadline)} ${formatDate(deadline.date)}`;
+  if (deadline.hold) return `${head} (${deadline.hold})`;
+  if (deadline.conflict) return `${head} (code recomputes ${formatDate(deadline.conflict)}: confirm)`;
   if (!open) return head;
   if (deadline.date < asOf) return `${head} (overdue)`;
   if (deadline.date === asOf) return `${head} (due today)`;
@@ -164,6 +191,8 @@ function businessDaysLeft(asOf: IsoDate, date: IsoDate): string {
 export function deadlineCountdown(deadline: DealDeadline, asOf: IsoDate, open: boolean): string {
   if (deadline.kind === "closed" || !deadline.date) return "Closed";
   const head = `${prefixOf(deadline)} ${formatDate(deadline.date)}`;
+  if (deadline.hold) return `${deadline.hold.charAt(0).toUpperCase()}${deadline.hold.slice(1)}`;
+  if (deadline.conflict) return `Proposed date conflicts: confirm`;
   if (!open) return head;
   const mark = isProposed(deadline) ? " · proposed" : "";
   if (deadline.date < asOf) return deadline.kind === "target_close" ? `${head} · overdue` : `Overdue${mark}`;

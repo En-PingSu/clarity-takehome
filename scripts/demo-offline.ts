@@ -11,7 +11,7 @@
  */
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { parseArgs } from "./lib/common.js";
-import { OFFLINE_TOUR, nodeRequest, offlineApp, refusingFetch } from "./lib/demo-offline.js";
+import { OFFLINE_TOUR, PREFLIGHT_RECOVERY, nodeRequest, offlineApp, refusingFetch } from "./lib/demo-offline.js";
 
 globalThis.fetch = refusingFetch;
 
@@ -45,5 +45,10 @@ server.listen(port, "127.0.0.1", () => {
   console.log(`offline replay: ${app.runs} recorded runs in memory (audit head seq ${app.head.seq}), ready in ${((Date.now() - started) / 1000).toFixed(1)} s`);
   console.log("network: none (fetch refused, no model client); sign-in, live runs and the sandbox are off; decisions are kept in memory only\n");
   for (const t of OFFLINE_TOUR) console.log(`  ${t.step.padEnd(42)} ${base}${t.path}`);
-  console.log("\nCtrl-C to stop.");
+  if (app.problems.length) {
+    console.log("\nWARNING: this copy cannot give the full tour:");
+    for (const p of app.problems) console.log(`  - ${p}`);
+    console.log(`  ${PREFLIGHT_RECOVERY}`);
+  }
+  console.log("\nCtrl-C to stop. After rehearsing an approval, restart it so D-037's draft is pending again.");
 });

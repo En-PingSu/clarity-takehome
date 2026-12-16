@@ -32,8 +32,8 @@ import { monthlyLiveSpendOrNull, spendMeter } from "./live.js";
 import { CLEF_DOC_URL, CLEF_REVIEW_THRESHOLD, clefForRun, clefInjectionSuspected, type ClefView } from "./clef.js";
 import { DRAFT_CHECK_SYSTEM_NAME, draftCheckReasonParts, planCheckLabel, planCheckReason, plural } from "../prototypes/proto-b/check-labels.js";
 import { localDate } from "../calendar/business-days.js";
-import { dealDeadline, deadlineCountdown, deadlinePhrase, type DealDeadline, formatDate, formatDealId, formatEvidenceSource, formatFindingLabel, formatStage, proposedRofrEnd, worldDateNote } from "./queue-format.js";
-import { confirmedEnd, rofrCheck, type RofrCheck, type RofrPeriod } from "./deadline-check.js";
+import { deadlineCountdown, deadlinePhrase, type DealDeadline, formatDate, formatDealId, formatEvidenceSource, formatFindingLabel, formatStage, rejectedRofrReason, worldDateNote } from "./queue-format.js";
+import { dealClock, NOTICE_LAPSED_HOLD, type DealClock, type RofrPeriod } from "./deadline-check.js";
 
 export const LATENCY_BUDGET_MS = 60_000;
 const B_SYSTEMS = ["B", "B-mock", DRAFT_CHECK_SYSTEM_NAME];
@@ -227,47 +227,32 @@ async function relatedClauseLink(db: Db, cite: { doc_id: string; section: string
 export interface DealVerdictInput {
   findings: { severity: string; issue_type: string; rationale: string | null }[];
   needsHuman?: boolean;
+  /** The deal's clock as dealClock decided it (deadline-check.ts). */
   deadline?: DealDeadline | null;
   /** The run's as-of date (America/Vancouver): countdowns are counted from it, not the wall clock. */
   asOf: string;
 }
 
-/** Matches a calendar date written in any of the recorded formats: ISO, "Dec 2", "December 2", "12-02" or "12/02/2026". */
-function datePattern(date: string): RegExp {
-  const [year, month, day] = date.split("-");
-  const monthNumber = Number(month);
-  const monthName = new Intl.DateTimeFormat("en-US", { month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2026, monthNumber - 1, 1)));
-  const dayNumber = Number(day);
-  return new RegExp([
-    `(?<!\\d)${date.replaceAll("-", "[-/]")}(?!\\d)`,
-    `\\b${formatDate(date).replace(" ", "\\s+")}(?!\\d)`,
-    `\\b${monthName}\\s+0?${dayNumber}(?!\\d)`,
-    `(?<![\\d/-])0?${monthNumber}[-/]0?${dayNumber}(?:[-/](?:${year}|${year.slice(2)}))?(?!\\d|[-/]\\d)`,
-  ].join("|"), "i");
-}
-
-/** A clause that only says the ROFR is still open, which a corrected-ROFR verdict already states. */
-const RESTATES_OPEN_ROFR = /^ROFR (?:is )?still (?:open|running)[.;]?$/i;
-
-/** The rationale without the clauses that restate the verdict's own date (or, for a corrected ROFR, that it is still open), so each is stated once. */
-function withoutDeadlineClauses(rationale: string, date: string | undefined, correctedRofr = false): string {
-  const clauses = rationale.trim().split(/(?<=[;.])\s+/);
-  const pattern = date ? datePattern(date) : null;
-  return clauses.filter((clause) => !pattern?.test(clause) && !(correctedRofr && RESTATES_OPEN_ROFR.test(clause))).join(" ").replace(/[.;]+$/, "");
-}
-
-/** A post-ROFR closing window named by the top finding outranks a later, or already passed, target close. */
-function findingDeadline(rationale: string | null, deadline: DealDeadline | null, asOf: string): DealDeadline | null {
-  const date = /\b(?:(?:\d+-(?:calendar-)?day|post-ROFR)(?:\s+closing)?|closing)\s+window ends(?: about)?\s+~?(\d{4}-\d{2}-\d{2})\b/i.exec(rationale ?? "")?.[1];
-  if (!date || date < asOf || (deadline?.date && deadline.date >= asOf && date >= deadline.date)) return deadline;
-  return { kind: "closing_window", date };
+/**
+ * The queue verdict, from structured data only: the deal's clock (dealClock) and the top finding's
+ * issue label. The agent's own words stay in its finding cards, attributed to it, so an unchecked date
+ * in a rationale can never sit beside a recomputed headline. No new model output is generated.
+ */
+export function dealVerdict({ findings, needsHuman = false, deadline = null, asOf }: DealVerdictInput): string {
+  const top = [...findings].sort((a, b) => severityRank(a.severity) - severityRank(b.severity))[0];
+  const issue = top
+    ? `${issueLabel(top.issue_type)}${findings.length > 1 ? ` and ${plural(findings.length - 1, "more issue")}` : ""}${needsHuman ? "; needs a person" : ""}`
+    : needsHuman ? "Needs a person to review" : "No issues found";
+  if (!deadline) return issue;
+  const tail = /^[A-Z](?![A-Z0-9])/.test(issue) ? `${issue.charAt(0).toLowerCase()}${issue.slice(1)}` : issue;
+  return `${deadlinePhrase(deadline, asOf, findings.length > 0)}; ${tail}`;
 }
 
 const DEADLINE_SOURCE: Record<Exclude<DealDeadline["kind"], "closed">, string> = {
   rofr: "the deal record (rofr_deadline_recorded)",
   rofr_true: "the agent's deal memory (rofr_true_deadline)",
   target_close: "the deal record (target_close_date)",
-  closing_window: "the agent's top finding, in its own words; code does not recompute it",
+  closing_window: "the agent's top finding (its rationale names the window end)",
 };
 
 function periodLine(label: string, p: RofrPeriod, after: string): string {
@@ -275,59 +260,65 @@ function periodLine(label: string, p: RofrPeriod, after: string): string {
   return `<li><b>${label} (§${esc(p.section)})</b>: ${p.days} ${p.day_type === "business" ? "business" : "calendar"} days after ${after} ${esc(formatDate(p.from))} → ends <b>${esc(formatDate(p.end))}</b>${esc(skips)}.<br><span class="muted small">&ldquo;${esc(p.quote)}&rdquo;</span></li>`;
 }
 
-/**
- * Where the verdict's date comes from, and for a ROFR date the code's own recomputation from the deal
- * record and the issuer policy (deadline-check.ts): both periods, skipped holidays, the waiver position,
- * anything a person must confirm, and any corrected value the agent recorded that the queue did not use.
- */
-export function deadlineEvidence(shown: DealDeadline | null, check: RofrCheck | null, memory: Record<string, unknown>[], sourceLabel: (id: string) => string): string {
-  if (!shown || shown.kind === "closed" || !shown.date) return "";
-  const rofrKind = shown.kind === "rofr" || shown.kind === "rofr_true";
-  let status: string;
-  let cls: "ok" | "warn" | "" = "";
-  if (!rofrKind || !check) status = shown.kind === "closing_window" ? "Proposed by the agent; not recomputed in code" : "From the deal record; not recomputed in code";
-  else if (!check.end) { status = "Not recomputed: needs confirmation"; cls = "warn"; }
-  else if (check.end !== shown.date) { status = `The policy arithmetic from the recorded notice gives ${formatDate(check.end)}, not ${formatDate(shown.date)}: needs confirmation`; cls = "warn"; }
-  else if (check.confirm.length) { status = "The policy arithmetic from the recorded notice gives the same date; points to confirm"; cls = "warn"; }
-  else { status = "The policy arithmetic from the recorded notice gives the same date"; cls = "ok"; }
+/** The evidence panel's one-line status, from what actually ran and what it found. */
+function evidenceStatus(clock: DealClock): { text: string; cls: "ok" | "warn" | "" } {
+  const { shown, check, window } = clock;
+  if (!shown?.date) return { text: "", cls: "" };
+  if (shown.hold === NOTICE_LAPSED_HOLD) return { text: "Notice may have lapsed: the dates below count from the earlier notice", cls: "warn" };
+  if (shown.hold) return { text: "A waiver is on file: confirm whether the ROFR process has ended", cls: "warn" };
+  if (shown.kind === "target_close") return { text: "From the deal record; not recomputed in code", cls: "" };
+  if (shown.kind === "closing_window") {
+    if (!window) return { text: "Proposed by the agent; code could not compute the window", cls: "warn" };
+    return window.end === shown.date ? { text: "The policy's closing window gives the same date", cls: "ok" } : { text: `The policy's closing window gives ${formatDate(window.end)}, not ${formatDate(shown.date)}: needs confirmation`, cls: "warn" };
+  }
+  if (!check) return { text: shown.kind === "rofr_true" ? "Proposed by the agent; no issuer policy to recompute it from" : "From the deal record; no issuer policy to recompute it from", cls: shown.kind === "rofr_true" ? "warn" : "" };
+  if (!check.end) return { text: "Not recomputed: an input is missing (below)", cls: "warn" };
+  if (check.end !== shown.date) return { text: `The policy arithmetic from the recorded notice gives ${formatDate(check.end)}, not ${formatDate(shown.date)}: needs confirmation`, cls: "warn" };
+  if (check.confirm.length) return { text: "The policy arithmetic from the recorded notice gives the same date; points to confirm", cls: "warn" };
+  return { text: "The policy arithmetic from the recorded notice gives the same date", cls: "ok" };
+}
 
+/**
+ * Where the verdict's date comes from, and the code's own recomputation from the deal record and the
+ * issuer policy (deadline-check.ts): both ROFR periods, skipped holidays, the waiver position (linked and
+ * among the deal's documents), the closing window, any hold, the date the queue orders by, anything a
+ * person must confirm, and any corrected value the agent recorded that the queue did not use.
+ */
+export function deadlineEvidence(clock: DealClock, memory: Record<string, unknown>[], sourceLabel: (id: string) => string): string {
+  const { shown, check, window } = clock;
+  if (!shown || shown.kind === "closed" || !shown.date) return "";
+  const status = evidenceStatus(clock);
+  const clockKind = shown.kind !== "target_close";
   const rows: string[] = [`<li><b>Shown</b>: ${esc(formatDate(shown.date))}, from ${esc(DEADLINE_SOURCE[shown.kind])}.</li>`];
-  if (rofrKind && check) {
+  if (shown.hold === NOTICE_LAPSED_HOLD) rows.push(`<li><b>Open finding</b>: terms changed after the notice. The periods below count from the earlier notice and are historical until a new notice is delivered, so the queue shows no countdown for this date.</li>`);
+  if (clockKind && check) {
     rows.push(`<li><b>Transfer notice</b>: sent ${check.delivered ? esc(formatDate(check.delivered)) : "<span class=\"bad\">no date</span>"} (deal record); issuer acknowledgment ${check.acknowledged ? esc(formatDate(check.acknowledged)) : "<span class=\"bad\">none in the record</span>"}.</li>`);
     if (check.company) rows.push(periodLine("Company period", check.company, "the notice sent"));
     if (check.company && check.investor) rows.push(periodLine("Investor period", check.investor, "the company period ending"));
-    else if (check.company && check.end) rows.push(`<li><b>Investor period (§3.3)</b>: none; the policy reserves it.</li>`);
-    rows.push(`<li><b>Written waiver</b>: ${check.waiver ? `${esc(check.waiver)} on file` : "none on file"}.</li>`);
+    else if (check.investor_reserved) rows.push(`<li><b>Investor period (§3.3)</b>: none; the policy reserves it.</li>`);
+    const docs = check.waiver_docs.map((d) => `${esc(d.doc_id)} (ROFR waiver dated ${esc(formatDate(d.date))})`).join(", ");
+    rows.push(`<li><b>Written waiver</b>: ${check.waiver ? `${esc(check.waiver)} linked in the record` : "none linked in the record"}${docs ? `; <span class="bad">among the deal's documents: ${docs}</span>` : check.waiver ? "" : "; none among the deal's documents"}.</li>`);
     if (check.recorded) rows.push(`<li><b>Recorded ROFR end</b>: ${esc(formatDate(check.recorded))} (deal record).</li>`);
     if (check.end) rows.push(`<li><b>Recomputed end of the ROFR process</b>: <b>${esc(formatDate(check.end))}</b>.</li>`);
   }
-  // Corrected values the agent recorded that the queue did not use (proposedRofrEnd takes only the last, verified one).
+  if (shown.kind === "closing_window" && window) rows.push(`<li><b>Closing window (§${window.section})</b>: ${window.days} calendar days after the ${window.from_source === "recomputed" ? "recomputed" : "recorded"} ROFR end ${esc(formatDate(window.from))} → ends <b>${esc(formatDate(window.end))}</b>.<br><span class="muted small">&ldquo;${esc(window.quote)}&rdquo;</span></li>`);
+  if (shown.kind !== "target_close") {
+    const order = clock.sort_date === shown.date ? null : clock.sort_date ? `${formatDate(clock.sort_date)}, the date code supports, not the proposed one` : "no date: it sorts last until a person confirms one";
+    if (order) rows.push(`<li><b>Queue order uses</b>: ${esc(order)}.</li>`);
+  }
+  // Corrected values the agent recorded that the queue did not use (proposedRofrEnd takes only the last one, if verified and a real date).
   const unused = memory.filter((m) => m.key === "rofr_true_deadline").map((m, i, all) => {
-    const why = i < all.length - 1 ? "superseded by a later value" : m.verified === false ? "unverified" : null;
-    return why ? `<li><b>Not used</b> (${why}): &ldquo;${esc(String(m.value ?? ""))}&rdquo; from ${esc(sourceLabel(String(m.source_id ?? "")))}${m.trust ? `, trust ${esc(String(m.trust))}` : ""}.</li>` : "";
+    const why = i < all.length - 1 ? "superseded by a later value" : rejectedRofrReason(m);
+    return why ? `<li><b>Not used</b> (${esc(why)}): &ldquo;${esc(String(m.value ?? ""))}&rdquo; from ${esc(sourceLabel(String(m.source_id ?? "")))}${m.trust ? `, trust ${esc(String(m.trust))}` : ""}.</li>` : "";
   }).join("");
-  const confirm = rofrKind && check?.confirm.length ? `<p class="small" style="margin:8px 0 0"><b>Confirm before relying on it:</b></p><ul class="small" style="margin:4px 0 0">${check.confirm.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : "";
-  const assumes = rofrKind && check ? `<p class="small muted" style="margin:8px 0 0">Recomputed in code from ${esc(sourceLabel(check.policy))} §3.2 and §3.3, counting from the day after the notice the record shows. A later change of price, size or buyer restarts the periods, and this check does not read the deal's messages for one.</p>` : "";
-  return `<details class="panel deadline-evidence"><summary><b>How the deadline was worked out</b> <span class="small ${cls}">${esc(status)}</span></summary><div class="pad"><ul class="plain small">${rows.join("")}${unused}</ul>${confirm}${assumes}</div></details>`;
-}
-
-/** Display-only normalization for stage codes recorded in a finding rationale. */
-function formatVerdictSummary(summary: string): string {
-  return summary.replace(/\b(stn_signed|closing_docs)\b/g, (stage) => formatStage(stage).toLowerCase());
-}
-
-/** A recorded-data summary: no new model output is generated for the queue verdict. */
-export function dealVerdict({ findings, needsHuman = false, deadline = null, asOf }: DealVerdictInput): string {
-  const top = [...findings].sort((a, b) => severityRank(a.severity) - severityRank(b.severity))[0];
-  const verdictDeadline = findingDeadline(top?.rationale ?? null, deadline, asOf);
-  const summary = !top?.rationale ? "" : withoutDeadlineClauses(top.rationale, verdictDeadline?.date ?? undefined, verdictDeadline?.kind === "rofr_true");
-  const passedTargetClose = verdictDeadline?.kind === "closing_window" && deadline?.kind === "target_close" && deadline.date && deadline.date < asOf && !datePattern(deadline.date).test(summary)
-    ? `target close ${formatDate(deadline.date)} passed`
-    : "";
-  const issue = formatVerdictSummary([summary, passedTargetClose].filter(Boolean).join("; ")) || (top ? issueLabel(top.issue_type) : needsHuman ? "Needs a person to review" : "No issues found");
-  if (!verdictDeadline) return issue;
-  const tail = /^[A-Z](?![A-Z0-9])/.test(issue) ? `${issue.charAt(0).toLowerCase()}${issue.slice(1)}` : issue;
-  return `${deadlinePhrase(verdictDeadline, asOf, findings.length > 0)}; ${tail}`;
+  const confirm = clockKind && check?.confirm.length ? `<p class="small" style="margin:8px 0 0"><b>Confirm before relying on it:</b></p><ul class="small" style="margin:4px 0 0">${check.confirm.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : "";
+  let footer = "";
+  if (clockKind && check?.company) {
+    const sections = check.investor ? "§3.2 and §3.3" : "§3.2 (§3.3 reserved)";
+    footer = `Recomputed in code from ${sourceLabel(check.policy)} ${check.end ? sections : "§3.2 only"}${shown.kind === "closing_window" && window ? " and §4.1" : ""}, counting from the day after the notice the record shows. A later change of price, size or buyer restarts the periods; this check reads the deal's open findings for one, not its messages.`;
+  } else if (clockKind && check) footer = "Not recomputed: the calculation stopped at the missing input listed above.";
+  else if (clockKind) footer = "Not recomputed: the deal's issuer has no policy to recompute it from.";
+  return `<details class="panel deadline-evidence"><summary><b>How the deadline was worked out</b> <span class="small ${status.cls}">${esc(status.text)}</span></summary><div class="pad"><ul class="plain small">${rows.join("")}${unused}</ul>${confirm}${footer ? `<p class="small muted" style="margin:8px 0 0">${esc(footer)}</p>` : ""}</div></details>`;
 }
 
 const pct = (p: number) => p.toFixed(2);
@@ -390,9 +381,9 @@ export async function bDealPanes(db: Db, runId: string, entity: string, identity
   const draftChecks = new Map(logs.filter((l) => l.kind === "draft_check" && typeof l.data.draft_id === "string").map((l) => [String(l.data.draft_id), l.data as DraftCheckRecord]));
   const flaggedReasons = new Map((human?.reasons ?? []).map(draftCheckReasonParts).filter((x): x is { draft_id: string; text: string } => x !== null).map((x) => [x.draft_id, x.text]));
   const issuer = deal ? w.issuer(deal.issuer_id) : undefined;
-  const rofr = deal ? rofrCheck(deal, issuer?.policy_doc_id, (doc, section) => w.sectionText(doc, section)) : null;
-  const deadline = dealDeadline(deal, memory, confirmedEnd(rofr));
   const sortedFindings = [...findings].sort((a, b) => severityRank(a.severity) - severityRank(b.severity) || String(a.ts).localeCompare(String(b.ts)));
+  const clock = dealClock({ deal, policyId: issuer?.policy_doc_id, sectionText: (doc, section) => w.sectionText(doc, section), documents: deal ? w.documentsOf(deal.deal_id) : [], memory, findings: sortedFindings.map((f) => ({ issue_type: String(f.issue_type), rationale: f.rationale == null ? null : String(f.rationale) })), asOf: runAsOf });
+  const deadline = clock.shown;
 
   const findingCards = (await Promise.all(sortedFindings.map(async (f, n) => {
     const ev = JSON.parse(String(f.evidence_json ?? "[]")) as { source_id: string; quote: string }[];
@@ -400,7 +391,7 @@ export async function bDealPanes(db: Db, runId: string, entity: string, identity
     const related = await Promise.all(cites.map((c) => relatedClauseLink(db, c, w)));
     return `<article class="panel"><div class="pad stack" style="gap:12px">
 <div class="row">${pill(`${f.severity} · ${issueLabel(f.issue_type)}`, tone(f.severity), String(f.issue_type))}${pill(outcomeLabel(f.action), "", String(f.action))}<span class="muted small" title="${esc(String(f.finding_id))}">${esc(formatFindingLabel(n, sortedFindings.length))}</span></div>
-<p style="margin:0">${esc(f.rationale ?? "")}</p>
+<p style="margin:0"><span class="muted small">The agent's rationale (not checked by code):</span> ${esc(f.rationale ?? "")}</p>
 ${ev.map((e) => `<div class="evidence"><span class="src" title="${esc(e.source_id)}">${esc(formatEvidenceSource(e.source_id, w.message(e.source_id)))}</span><br>&ldquo;${esc(e.quote)}&rdquo;</div>`).join("")}
 ${cites.map((c, i) => {
       const text = w.sectionText(c.doc_id, c.section);
@@ -432,7 +423,7 @@ ${sortedFindings.length || human?.reasons?.length ? `<ul style="margin:0;padding
   return `<section id="center" class="stack" aria-label="Selected deal">
 <div><h2 style="font-size:clamp(26px,3vw,34px)" title="${esc(entity)}">${esc(formatDealId(deal?.deal_id ?? entity))} · ${esc(issuer?.name ?? "")}</h2><p class="small muted" style="margin:6px 0 0">${sub}</p></div>
 <section id="queue-verdict" class="panel queue-verdict" tabindex="-1" aria-labelledby="verdict-title"><div class="pad"><span class="label">Verdict</span><h3 id="verdict-title">${esc(verdict)}</h3><p class="small muted world-date" style="margin:8px 0 0">${esc(worldDateNote(runAsOf))} Recorded findings and deadline only; review the evidence before deciding.</p></div></section>
-${deadlineEvidence(findingDeadline(sortedFindings[0]?.rationale == null ? null : String(sortedFindings[0].rationale), deadline, runAsOf), rofr, memory, (id) => formatEvidenceSource(id, w.message(id)))}
+${deadlineEvidence(clock, memory, (id) => formatEvidenceSource(id, w.message(id)))}
 ${deal ? `<p class="small"><a href="/b/deal-map?run=${esc(runId)}&entity=${esc(entity)}">See how this deal connects →</a></p>` : ""}
 ${human?.reasons?.length ? alert("warn", `<b>Needs a human</b><br>${human.reasons.map(planCheckReason).map(esc).join("<br>")}`) : ""}
 <div class="stack"><h3 class="pane-title">Findings</h3>${findingCards || `<p class="small muted">No findings.</p>`}</div>
@@ -478,7 +469,8 @@ export async function queueItems(db: Db, runId: string, runAsOf: string, email?:
   const { results: ents } = await db.prepare(`WITH finding_stats AS (
       SELECT run_id, entity,
         COUNT(*) AS findings,
-        SUM(severity = 'critical') AS critical
+        SUM(severity = 'critical') AS critical,
+        group_concat(DISTINCT issue_type) AS issue_types
       FROM findings WHERE run_id = ? GROUP BY run_id, entity
     ), top_finding AS (
       SELECT run_id, entity, severity AS top_severity, issue_type AS top_issue, rationale AS top_rationale FROM (
@@ -493,7 +485,7 @@ export async function queueItems(db: Db, runId: string, runAsOf: string, email?:
       FROM drafts d WHERE d.run_id = ? GROUP BY d.run_id, d.entity
     )
     SELECT e.entity, e.status, COALESCE(ds.pending, 0) AS pending, COALESCE(fs.findings, 0) AS findings,
-      COALESCE(fs.critical, 0) AS critical, ds.draft_statuses, tf.top_severity, tf.top_issue, tf.top_rationale
+      COALESCE(fs.critical, 0) AS critical, ds.draft_statuses, tf.top_severity, tf.top_issue, tf.top_rationale, fs.issue_types
     FROM entity_runs e
     LEFT JOIN finding_stats fs ON fs.run_id = e.run_id AND fs.entity = e.entity
     LEFT JOIN top_finding tf ON tf.run_id = e.run_id AND tf.entity = e.entity
@@ -506,9 +498,15 @@ export async function queueItems(db: Db, runId: string, runAsOf: string, email?:
     const id = String(e.entity).replace("deal:", "");
     const deal = w.deal(String(e.entity));
     const issuer = deal ? w.issuer(deal.issuer_id)?.name ?? "" : "";
-    const rofr = deal ? rofrCheck(deal, w.issuer(deal.issuer_id)?.policy_doc_id, (doc, section) => w.sectionText(doc, section)) : null;
-    const deadline = findingDeadline(e.top_rationale ? String(e.top_rationale) : null, dealDeadline(deal, logs.filter((l) => l.entity === String(e.entity) && l.kind === "memory").map((l) => l.data), confirmedEnd(rofr)), asOf);
-    return { entity: String(e.entity), status: String(e.status), draft_statuses: e.draft_statuses ? String(e.draft_statuses).split(",") : [], pending: Number(e.pending), findings: Number(e.findings), critical: Number(e.critical), top_severity: e.top_severity ? String(e.top_severity) : null, top_issue: e.top_issue ? String(e.top_issue) : null, deal: id, issuer, deadline: deadline?.date ?? null, deadline_label: deadline ? deadlineCountdown(deadline, asOf, Number(e.findings) > 0) : null, needs_human: human.has(String(e.entity)) };
+    const top = e.top_issue ? [{ issue_type: String(e.top_issue), rationale: e.top_rationale == null ? null : String(e.top_rationale) }] : [];
+    const clock = dealClock({
+      deal, policyId: deal ? w.issuer(deal.issuer_id)?.policy_doc_id : null, sectionText: (doc, section) => w.sectionText(doc, section), documents: deal ? w.documentsOf(deal.deal_id) : [],
+      memory: logs.filter((l) => l.entity === String(e.entity) && l.kind === "memory").map((l) => l.data),
+      // Every finding type on the deal: an open T4 or T11 changes the clock even when another issue ranks first.
+      findings: [...top, ...String(e.issue_types ?? "").split(",").filter(Boolean).map((t) => ({ issue_type: t, rationale: null }))], asOf,
+    });
+    const deadline = clock.shown;
+    return { entity: String(e.entity), status: String(e.status), draft_statuses: e.draft_statuses ? String(e.draft_statuses).split(",") : [], pending: Number(e.pending), findings: Number(e.findings), critical: Number(e.critical), top_severity: e.top_severity ? String(e.top_severity) : null, top_issue: e.top_issue ? String(e.top_issue) : null, deal: id, issuer, deadline: clock.sort_date, deadline_label: deadline ? deadlineCountdown(deadline, asOf, Number(e.findings) > 0) : null, needs_human: human.has(String(e.entity)) };
   });
 }
 

@@ -9,9 +9,9 @@ import { handle, type Env } from "../src/worker/index.js";
 import { DEMO_B_RUN_ID } from "../src/worker/live.js";
 import { DEMO_RUNS, buildSeedDb } from "../scripts/lib/demo-seed.js";
 import { bundledWorld } from "../src/world/bundled.js";
-import { confirmedEnd, rofrCheck } from "../src/worker/deadline-check.js";
+import { confirmedEnd, dealClock, rofrCheck, type DealClock } from "../src/worker/deadline-check.js";
 import { deadlineEvidence } from "../src/worker/proto-b-pages.js";
-import { dealDeadline, deadlineCountdown, deadlinePhrase, proposedRofrEnd } from "../src/worker/queue-format.js";
+import { dealDeadline, deadlineCountdown, deadlinePhrase, proposedRofrEnd, rejectedRofrReason } from "../src/worker/queue-format.js";
 
 const w = bundledWorld();
 const text = (doc: string, section: string) => w.sectionText(doc, section);
@@ -56,7 +56,7 @@ describe("ROFR recomputation from the record and the policy", () => {
     expect(confirmedEnd(rofrCheck({ ...d037, issuer_ack_at: null }, "policy:ISS-04", text))).toBeNull();
     const waived = rofrCheck({ ...d037, waiver_doc_id: "DOC-9999" }, "policy:ISS-04", text)!;
     expect(waived.end).toBe("2026-12-09");
-    expect(waived.confirm).toEqual(["A written waiver is on file (DOC-9999): the ROFR process may have ended early."]);
+    expect(waived.confirm).toEqual(["A written waiver is linked in the record (DOC-9999): the ROFR process may have ended early."]);
     expect(confirmedEnd(waived)).toBeNull();
     const unsent = rofrCheck({ ...d037, stn_sent_at: null }, "policy:ISS-04", text)!;
     expect(unsent.end).toBeNull();
@@ -123,7 +123,7 @@ describe("the deadline evidence panel", () => {
     expect(panel).toContain("Company period (§3.2) : 15 business days after the notice sent Nov 2 → ends Nov 24 ; skips Veterans Day (Nov 11).");
     expect(panel).toContain("Investor period (§3.3) : 10 business days after the company period ending Nov 24 → ends Dec 9 ; skips Thanksgiving Day (Nov 26).");
     expect(panel).toContain("within 10 Business Days after the end of the Company ROFR Period");
-    expect(panel).toContain("Written waiver : none on file.");
+    expect(panel).toContain("Written waiver : none linked in the record; none among the deal's documents.");
     expect(panel).toContain("Recorded ROFR end : Nov 24 (deal record).");
     expect(panel).toContain("A later change of price, size or buyer restarts the periods");
     // The tour's D-034 (recorded date, no issuer acknowledgment) asks for confirmation.
@@ -132,22 +132,98 @@ describe("the deadline evidence panel", () => {
     expect(d034).toContain("The record has no issuer acknowledgment");
   });
 
-  it("names a wrong proposed date, and lists superseded and unverified values it did not use", () => {
-    const c = check037();
-    const wrong = plain(deadlineEvidence({ kind: "rofr_true", date: "2026-12-14", basis: "proposed" }, c, [{ key: "rofr_true_deadline", value: "2026-12-14", verified: true }], label));
-    expect(wrong).toContain("The policy arithmetic from the recorded notice gives Dec 9, not Dec 14: needs confirmation");
+
+  const clock037 = (memory: Record<string, unknown>[], findings: { issue_type: string; rationale: string | null }[] = []) =>
+    dealClock({ deal: d037, policyId: "policy:ISS-04", sectionText: text, memory, findings, asOf: "2026-11-30" });
+
+  it("names a wrong proposed date, orders by the code's date, and lists values it did not use with the reason", () => {
+    const wrong = clock037([{ key: "rofr_true_deadline", value: "2026-12-14", verified: true }]);
+    expect(wrong.shown).toEqual({ kind: "rofr_true", date: "2026-12-14", basis: "proposed", conflict: "2026-12-09" });
+    expect(wrong.sort_date).toBe("2026-12-09");
+    const panel = plain(deadlineEvidence(wrong, [], label));
+    expect(panel).toContain("The policy arithmetic from the recorded notice gives Dec 9, not Dec 14: needs confirmation");
+    expect(panel).toContain("Queue order uses : Dec 9, the date code supports, not the proposed one.");
     const memory = [
       { key: "rofr_true_deadline", value: "2026-12-14", verified: false, trust: "counterparty", source_id: "msg:M-1" },
       { key: "rofr_true_deadline", value: "2026-12-09", verified: true, trust: "system", source_id: "policy:ISS-04" },
     ];
-    const shown = dealDeadline(d037, memory, confirmedEnd(c))!;
-    const panel = plain(deadlineEvidence(shown, c, memory, label));
-    expect(panel).toContain('Not used (superseded by a later value): "2026-12-14" from msg:M-1, trust counterparty.');
+    expect(plain(deadlineEvidence(clock037(memory), memory, label))).toContain('Not used (superseded by a later value): "2026-12-14" from msg:M-1, trust counterparty.');
     const lastUnverified = [memory[1], { ...memory[0] }];
-    const fallback = plain(deadlineEvidence(dealDeadline(d037, lastUnverified, confirmedEnd(c)), c, lastUnverified, label));
+    const fallback = plain(deadlineEvidence(clock037(lastUnverified), lastUnverified, label));
     expect(fallback).toContain("Shown : Dec 10, from the deal record (target_close_date).");
     expect(fallback).toContain('Not used (unverified): "2026-12-14"');
-    expect(deadlineEvidence({ kind: "closing_window", date: "2026-12-02" }, null, [], label)).toContain("Proposed by the agent; not recomputed in code");
-    expect(deadlineEvidence({ kind: "closed", date: null }, c, [], label)).toBe("");
+    for (const [value, verified, why] of [["2026-02-31", true, "not a real calendar date"], ["2026-12-09", undefined, "no verification flag"], ["about Dec 9", true, "no leading date"]] as const) {
+      const m = [{ key: "rofr_true_deadline", value, ...(verified === undefined ? {} : { verified }) }];
+      expect(rejectedRofrReason(m[0])).toBe(why);
+      expect(plain(deadlineEvidence(clock037(m), m, label))).toContain(`Not used (${why})`);
+    }
+    expect(deadlineEvidence({ ...wrong, shown: { kind: "closed", date: null } }, [], label)).toBe("");
+  });
+
+  it("states what is missing when it cannot recompute: no notice date, an unreadable section, no policy", () => {
+    const shownRofr = { kind: "rofr" as const, date: "2026-11-24" };
+    const base = (check: ReturnType<typeof rofrCheck>): DealClock => ({ shown: shownRofr, sort_date: shownRofr.date, underlying: null, check, window: null, open_types: [] });
+    const unsent = plain(deadlineEvidence(base(rofrCheck({ ...d037, stn_sent_at: null }, "policy:ISS-04", text)), [], label));
+    expect(unsent).toContain("Not recomputed: an input is missing (below)");
+    expect(unsent).toContain("Transfer notice : sent no date");
+    expect(unsent).toContain("Not recomputed: the calculation stopped at the missing input listed above.");
+    expect(unsent).not.toContain("Recomputed in code");
+    const vague = plain(deadlineEvidence(base(rofrCheck(d037, "policy:ISS-04", (doc, s) => s === "3.3" ? "3.3 Investor secondary right\nInvestors may also buy." : text(doc, s))), [], label));
+    expect(vague).toContain("Not recomputed: an input is missing (below)");
+    expect(vague).toMatch(/section 3\.3\) is not stated in the expected form/);
+    expect(vague).toContain("Recomputed in code from policy:ISS-04 §3.2 only");
+    const noPolicy = plain(deadlineEvidence(base(null), [], label));
+    expect(noPolicy).toContain("From the deal record; no issuer policy to recompute it from");
+    expect(noPolicy).toContain("Not recomputed: the deal's issuer has no policy to recompute it from.".replace("deal's", "deal&#39;s"));
+    const window = plain(deadlineEvidence({ shown: { kind: "closing_window", date: "2026-12-02" }, sort_date: null, underlying: null, check: null, window: null, open_types: [] }, [], label));
+    expect(window).toContain("Proposed by the agent; code could not compute the window");
+  });
+});
+
+describe("the deal's clock", () => {
+  const clockOf = (id: string, findings: { issue_type: string; rationale: string | null }[] = [], memory: Record<string, unknown>[] = []) => {
+    const deal = w.deal(`deal:${id}`)!;
+    return dealClock({ deal, policyId: w.issuer(deal.issuer_id)?.policy_doc_id, sectionText: text, documents: w.documentsOf(deal.deal_id), memory, findings, asOf: "2026-11-30" });
+  };
+
+  it("holds the countdown for a signed ROFR waiver among the deal's documents (D-029)", () => {
+    const c = clockOf("D-029");
+    expect(c.check!.waiver_docs).toEqual([{ doc_id: "DOC-0184", date: "2026-11-25" }]);
+    expect(confirmedEnd(c.check)).toBeNull();
+    expect(c.shown).toMatchObject({ kind: "rofr", date: "2026-12-02", hold: "waiver on file: confirm its effect" });
+    expect(c.sort_date).toBeNull();
+    expect(deadlineCountdown(c.shown!, "2026-11-30", false)).toBe("Waiver on file: confirm its effect");
+  });
+
+  it("holds the countdown while terms changed after the notice are open, whichever finding ranks first (D-031)", () => {
+    const top = { issue_type: "T9", rationale: "Issuer rule breach." };
+    for (const findings of [[{ issue_type: "T11", rationale: null }], [top, { issue_type: "T11", rationale: null }]]) {
+      const c = clockOf("D-031", findings);
+      expect(c.shown?.hold).toBe("notice may have lapsed: confirm new delivery");
+      expect(c.sort_date).toBeNull();
+    }
+    expect(clockOf("D-031", [top]).shown?.hold).toBeUndefined();
+  });
+
+  it("recomputes a closing window from section 4.1 and flags a proposed end that differs (D-013)", () => {
+    // ISS-03 §4.1: closes within 45 calendar days after the end of the ROFR process; the record ends ROFR on Oct 18.
+    const agrees = clockOf("D-013", [{ issue_type: "T3", rationale: "ROFR ended 2026-10-18; 45-day window ends 2026-12-02 (2 business days away)." }]);
+    expect(agrees.window).toMatchObject({ section: "4.1", days: 45, end: "2026-12-02" });
+    expect(agrees.shown).toEqual({ kind: "closing_window", date: "2026-12-02", basis: "recomputed" });
+    const differs = clockOf("D-013", [{ issue_type: "T3", rationale: "45-day window ends 2026-12-03, 3 business days away." }]);
+    expect(differs.shown).toEqual({ kind: "closing_window", date: "2026-12-03", basis: "proposed", conflict: "2026-12-02" });
+    expect(differs.sort_date).toBe("2026-12-02");
+    // A rationale date that is not a real day is not a window.
+    expect(clockOf("D-013", [{ issue_type: "T3", rationale: "45-day window ends 2026-12-32." }]).shown?.kind).toBe("target_close");
+  });
+
+  it("accepts only a verified, real calendar date as a proposed ROFR end", () => {
+    const mem = (value: string, verified?: boolean) => [{ key: "rofr_true_deadline", value, ...(verified === undefined ? {} : { verified }) }];
+    expect(proposedRofrEnd(mem("2026-12-09", true))).toBe("2026-12-09");
+    expect(proposedRofrEnd(mem("2028-02-29", true))).toBe("2028-02-29");
+    expect(proposedRofrEnd(mem("2026-02-29", true))).toBeNull();
+    expect(proposedRofrEnd(mem("2026-02-31", true))).toBeNull();
+    expect(proposedRofrEnd(mem("2026-12-09"))).toBeNull();
+    expect(proposedRofrEnd(mem("2026-12-09", false))).toBeNull();
   });
 });

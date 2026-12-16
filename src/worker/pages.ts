@@ -117,7 +117,7 @@ export function homePage(counts: { deals: number; messages: number; data_version
 <div class="vlines" aria-hidden="true"></div>
 <section class="steps">
 <div><span class="label">1 · Plan in code</span><p>Checks are decided before the model reads a word, so an email can never add or drop one.</p></div>
-<div><span class="label">2 · Verify every finding</span><p>Quotes must match their source word for word and day counts are recomputed in code; one retry, then the finding is dropped. A ROFR date the agent proposes shows its arithmetic beside the verdict.</p></div>
+<div><span class="label">2 · Verify every finding</span><p>Quotes must match their source word for word, and the elapsed business days behind an undelivered notice, an overdue follow-up and an unanswered question are recounted in code; one retry, then the finding is dropped. ROFR dates get a separate check in the queue.</p></div>
 <div><span class="label">3 · A person approves</span><p>Drafts wait in the queue. The database refuses an outbox row without a matching human approval.</p></div>
 </section>
 ${whyItMatters(v)}

@@ -62,10 +62,66 @@ export async function nodeRequest(req: IncomingMessage, fallbackHost: string): P
   return new Request(`http://${req.headers.host ?? fallbackHost}${req.url ?? "/"}`, { method, headers, body });
 }
 
+/**
+ * The browser side of the isolation: a page may only load from its own origin. Inline styles and
+ * scripts stay allowed (the pages use them); everything else, fonts included, is same-origin only.
+ */
+export const OFFLINE_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'";
+
+/**
+ * A page as the offline replay serves it: no tag that makes the browser load from another host
+ * (the web-font preconnects and stylesheet go, so the system fonts in the page's own font stack are
+ * used), and every link to another site becomes plain text naming its address, so nothing on the
+ * page can navigate off the laptop.
+ */
+export function offlineHtml(html: string): string {
+  return html
+    .replace(/<link\b[^>]*\bhref="(?:https?:)?\/\/[^"]*"[^>]*>/gi, "")
+    .replace(/<script\b[^>]*\bsrc="(?:https?:)?\/\/[^"]*"[^>]*>\s*<\/script>/gi, "")
+    .replace(/<a\b[^>]*\bhref="((?:https?:)?\/\/[^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, (_m, url: string, text: string) => `<span class="offline-link" title="External link, off in the offline replay: ${url}">${text}</span>`);
+}
+
 /** Build the in-memory seed and return a request handler over it. */
-export async function offlineApp(): Promise<{ handle: (req: Request) => Promise<Response>; runs: number; head: { seq: number; hash: string } }> {
+export async function offlineApp(): Promise<{ handle: (req: Request) => Promise<Response>; runs: number; head: { seq: number; hash: string }; problems: string[] }> {
   const { db, runs, head } = await buildSeedDb();
   const env = offlineEnv(db);
   const deps = offlineDeps();
-  return { handle: (req) => handle(req, env, deps), runs, head };
+  const problems = await preflight(db);
+  return {
+    handle: async (req) => {
+      const r = await handle(req, env, deps);
+      const headers = new Headers(r.headers);
+      headers.set("content-security-policy", OFFLINE_CSP);
+      if (!headers.get("content-type")?.startsWith("text/html")) return new Response(r.body, { status: r.status, statusText: r.statusText, headers });
+      return new Response(offlineHtml(await r.text()), { status: r.status, statusText: r.statusText, headers });
+    },
+    runs, head, problems,
+  };
 }
+
+/** The scorecards the tour shows, each of which must carry the submitted agent's column. */
+const PREFLIGHT_CARDS: { name: string; label: string }[] = [
+  { name: "ts-visible-test", label: "visible-test scorecard (eval/scorecards/ts-visible-test.json)" },
+  { name: "holdout-1-ts", label: "first holdout scorecard" },
+  { name: "holdout-2-ts", label: "second holdout scorecard" },
+];
+
+/**
+ * What would make the replay show less than the tour needs: a scorecard missing, or without the
+ * Deal Monitor agent's column (a laptop once prepared with `npm run setup` has a baseline-only
+ * visible-test card), or the pinned run missing. Empty when the tour is complete.
+ */
+export async function preflight(db: { prepare(sql: string): { bind(...v: unknown[]): { first<T>(): Promise<T | null> } } }): Promise<string[]> {
+  const problems: string[] = [];
+  for (const card of PREFLIGHT_CARDS) {
+    const row = await db.prepare("SELECT json FROM scorecards WHERE name = ?").bind(card.name).first<{ json: string }>();
+    if (!row) { problems.push(`The ${card.label} is missing.`); continue; }
+    const columns = (JSON.parse(row.json) as { columns?: { system?: string }[] }).columns ?? [];
+    if (!columns.some((c) => c.system === "B")) problems.push(`The ${card.label} has no Deal Monitor agent column (it shows ${columns.map((c) => c.system).join(", ") || "nothing"}).`);
+  }
+  if (!(await db.prepare("SELECT 1 AS x FROM runs WHERE run_id = ?").bind(DEMO_B_RUN_ID).first())) problems.push(`The pinned run ${DEMO_B_RUN_ID} is missing.`);
+  return problems;
+}
+
+/** What to do about preflight problems, printed by the CLI. */
+export const PREFLIGHT_RECOVERY = "Restore the committed results with `git checkout -- eval/scorecards eval/holdout` (this discards local changes there), or run the replay from a clean copy of the repo, then restart `npm run demo:offline`.";
