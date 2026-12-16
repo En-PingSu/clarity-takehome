@@ -28,7 +28,7 @@ import { draftCard, draftCheckRecordOf, type DraftCheckRecord, headline } from "
 import { reviewableBRun } from "../obs/review-loop.js";
 import { alert, emptyState, fmtS, latencyChart, latencySpark, layout, linkBtn, meter, pageHead, pill, PRODUCT, stat, stats, tone, tourBar, type ReviewerUi } from "./ui.js";
 import { agentName, runIdentities, runName, runTimestamp, shortRunName, SOURCE_SET_SQL } from "./run-labels.js";
-import { monthlyLiveSpendOrNull, spendMeter } from "./live.js";
+import { LIVE_INFLIGHT_TIMEOUT_S, monthlyLiveSpendOrNull, spendMeter } from "./live.js";
 import { CLEF_DOC_URL, CLEF_REVIEW_THRESHOLD, clefForRun, clefInjectionSuspected, type ClefView } from "./clef.js";
 import { DRAFT_CHECK_SYSTEM_NAME, draftCheckReasonParts, planCheckLabel, planCheckReason, plural } from "../prototypes/proto-b/check-labels.js";
 import { type CheckReviewRow, domId, type NeedsPersonItem, openReferralDeals, runReferrals } from "./check-review.js";
@@ -110,13 +110,13 @@ export interface BRunStats {
   dispositioned: number;
   drafts_refused: number;
   severity_set_by_code: number;
-  /** Deals of the run whose review did not end ok (failed, skipped, budget_stop or running), with that status. */
+  /** Deals of the run whose review did not end ok (failed, skipped, budget_stop, or running past the live-run cap), with that status. */
   unfinished: { entity: string; status: string }[];
 }
 
-export async function bRunStats(db: Db, runId: string): Promise<BRunStats> {
+export async function bRunStats(db: Db, runId: string, now = Date.now()): Promise<BRunStats> {
   const { results: ents } = await db.prepare(`SELECT entity, latency_ms FROM entity_runs WHERE run_id = ? AND status = 'ok'`).bind(runId).all<{ entity: string; latency_ms: number }>();
-  const { results: unfinished } = await db.prepare(`SELECT entity, status FROM entity_runs WHERE run_id = ? AND status <> 'ok' ORDER BY entity`).bind(runId).all<{ entity: string; status: string }>();
+  const { results: unfinished } = await db.prepare(`SELECT entity, status FROM entity_runs WHERE run_id = ? AND status <> 'ok' AND (status <> 'running' OR started_at < ?) ORDER BY entity`).bind(runId, new Date(now - LIVE_INFLIGHT_TIMEOUT_S * 1000).toISOString()).all<{ entity: string; status: string }>();
   const { results: calls } = await db.prepare(`SELECT latency_ms FROM model_calls WHERE run_id = ? AND latency_ms IS NOT NULL`).bind(runId).all<{ latency_ms: number }>();
   const logs = await bLogs(db, runId, ["finding_meta", "coverage", "finding_dropped", "needs_human", "draft_rejected"]);
   const meta = logs.filter((l) => l.kind === "finding_meta");
@@ -428,7 +428,7 @@ ${clefPanel}
  * means the deal was not reviewed, whatever its findings say. `finding_types` is every finding's
  * severity and issue, which the filters match; top_severity and top_issue only order and label it.
  */
-export interface QueueItem { entity: string; status: string; draft_statuses: string[]; pending: number; findings: number; critical: number; top_severity: string | null; top_issue: string | null; finding_types?: { severity: string; issue: string }[]; deal: string; deadline: string | null; deadline_label?: string | null; issuer: string; needs_human: boolean }
+export interface QueueItem { entity: string; status: string; draft_statuses: string[]; pending: number; findings: number; critical: number; top_severity: string | null; top_issue: string | null; finding_types: { severity: string; issue: string }[]; deal: string; deadline: string | null; deadline_label?: string | null; issuer: string; needs_human: boolean }
 
 /** A deal is reviewed only when its review span ended ok: failed, skipped, budget_stop and running are not. */
 export const reviewed = (e: Pick<QueueItem, "status">) => e.status === "ok";
@@ -451,9 +451,8 @@ const severityRank = (s: unknown) => {
 export function filterQueueItems(items: QueueItem[], filters: QueueFilters = {}): QueueItem[] {
   const needle = String(filters.deal ?? "").trim().toLowerCase();
   // Severity and issue match any one finding of the deal, and both the same finding when both are set.
-  const findingsOf = (x: QueueItem) => x.finding_types ?? (x.top_severity ? [{ severity: x.top_severity, issue: String(x.top_issue ?? "") }] : []);
   const filtered = items.filter((x) =>
-    ((!filters.severity && !filters.issue) || findingsOf(x).some((f) => (!filters.severity || f.severity === filters.severity) && (!filters.issue || f.issue === filters.issue))) &&
+    ((!filters.severity && !filters.issue) || x.finding_types.some((f) => (!filters.severity || f.severity === filters.severity) && (!filters.issue || f.issue === filters.issue))) &&
     (!filters.status || x.draft_statuses.includes(filters.status)) &&
     (!needle || `${x.deal} ${x.issuer}`.toLowerCase().includes(needle)),
   );
@@ -467,10 +466,9 @@ export function filterQueueItems(items: QueueItem[], filters: QueueFilters = {})
 
 /**
  * The queue's per-deal urgency inputs for one run, as seen by the given reviewer. `openReferrals`, the
- * deals with a needs-a-person check this reviewer has not resolved (openReferralDeals), sets needs_human;
- * without it, any needs_human event does.
+ * deals with a needs-a-person check this reviewer has not resolved (openReferralDeals), sets needs_human.
  */
-export async function queueItems(db: Db, runId: string, runAsOf: string, email?: string, recordedLogs?: { entity: string; kind: string; data: Record<string, unknown> }[], openReferrals?: ReadonlySet<string>): Promise<QueueItem[]> {
+export async function queueItems(db: Db, runId: string, runAsOf: string, email: string | undefined, recordedLogs: { entity: string; kind: string; data: Record<string, unknown> }[] | undefined, openReferrals: ReadonlySet<string>): Promise<QueueItem[]> {
   const logs = recordedLogs ?? await bLogs(db, runId, "memory");
   const { results: ents } = await db.prepare(`WITH finding_stats AS (
       SELECT run_id, entity,
@@ -497,7 +495,6 @@ export async function queueItems(db: Db, runId: string, runAsOf: string, email?:
     LEFT JOIN top_finding tf ON tf.run_id = e.run_id AND tf.entity = e.entity
     LEFT JOIN draft_stats ds ON ds.run_id = e.run_id AND ds.entity = e.entity
     WHERE e.run_id = ? ORDER BY critical DESC, pending DESC, findings DESC, e.entity`).bind(runId, runId, email ?? "", email ?? "", runId, runId).all<Row>();
-  const human = openReferrals ?? new Set(logs.filter((l) => l.kind === "needs_human").map((l) => l.entity));
   const asOf = localDate(runAsOf);
   const w = bundledWorld();
   return ents.map((e) => {
@@ -505,7 +502,7 @@ export async function queueItems(db: Db, runId: string, runAsOf: string, email?:
     const deal = w.deal(String(e.entity));
     const issuer = deal ? w.issuer(deal.issuer_id)?.name ?? "" : "";
     const deadline = findingDeadline(e.top_rationale ? String(e.top_rationale) : null, dealDeadline(deal, logs.filter((l) => l.entity === String(e.entity) && l.kind === "memory").map((l) => l.data)), asOf);
-    return { entity: String(e.entity), status: String(e.status), draft_statuses: e.draft_statuses ? String(e.draft_statuses).split(",") : [], pending: Number(e.pending), findings: Number(e.findings), critical: Number(e.critical), top_severity: e.top_severity ? String(e.top_severity) : null, top_issue: e.top_issue ? String(e.top_issue) : null, finding_types: e.finding_types ? String(e.finding_types).split(",").map((x) => { const [severity, issue] = x.split(":"); return { severity, issue: issue ?? "" }; }) : [], deal: id, issuer, deadline: deadline?.date ?? null, deadline_label: deadline ? deadlineCountdown(deadline, asOf, Number(e.findings) > 0) : null, needs_human: human.has(String(e.entity)) };
+    return { entity: String(e.entity), status: String(e.status), draft_statuses: e.draft_statuses ? String(e.draft_statuses).split(",") : [], pending: Number(e.pending), findings: Number(e.findings), critical: Number(e.critical), top_severity: e.top_severity ? String(e.top_severity) : null, top_issue: e.top_issue ? String(e.top_issue) : null, finding_types: e.finding_types ? String(e.finding_types).split(",").map((x) => { const [severity, issue] = x.split(":"); return { severity, issue: issue ?? "" }; }) : [], deal: id, issuer, deadline: deadline?.date ?? null, deadline_label: deadline ? deadlineCountdown(deadline, asOf, Number(e.findings) > 0) : null, needs_human: openReferrals.has(String(e.entity)) };
   });
 }
 
@@ -566,7 +563,7 @@ export async function bQueuePage(db: Db, opts: { run?: string | null; defaultRun
   // A guided tour stays on the pinned run: the notice would invite a detour mid-tour.
   const liveNotice = newerLive && !opts.tour ? newerLiveRunNotice(String(newerLive.started_at), query({ run: String(newerLive.run_id) })) : "";
   // Options from every finding, not only each deal's top one, in severity and issue order.
-  const findingTypes = all.flatMap((e) => e.finding_types ?? []);
+  const findingTypes = all.flatMap((e) => e.finding_types);
   const severities = [...new Set(findingTypes.map((f) => f.severity).filter(Boolean))].sort((a, b) => severityRank(a) - severityRank(b));
   const issues = [...new Set(findingTypes.map((f) => f.issue).filter(Boolean))].sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
   const active = Boolean(opts.severity || opts.issue || opts.status || opts.deal || (opts.sort && opts.sort !== "urgency"));

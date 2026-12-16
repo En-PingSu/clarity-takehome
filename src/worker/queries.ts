@@ -8,7 +8,7 @@ import { dailyCount, spendSince } from "../obs/budget.js";
 import type { Db } from "../obs/db.js";
 import { S2_DENY_REASONS } from "../obs/permissions.js";
 import { agentName, runIdentities, runName } from "./run-labels.js";
-import { monthlyLiveSpendOrNull } from "./live.js";
+import { LIVE_INFLIGHT_TIMEOUT_S, monthlyLiveSpendOrNull } from "./live.js";
 
 export interface MonitorConfig {
   monthly_cap_usd: number;
@@ -98,7 +98,7 @@ export async function monitorSnapshot(db: Db, cfg: MonitorConfig): Promise<Monit
   });
   const { results: reviewed } = await db.prepare(`SELECT DISTINCT entity FROM entity_runs WHERE status = 'ok' AND ended_at >= ?`).bind(since24).all<{ entity: string }>();
   const seen = new Set(reviewed.map((r) => r.entity));
-  const { results: unfinished } = await db.prepare(`SELECT run_id, entity, status FROM entity_runs WHERE status IN ('failed', 'skipped', 'budget_stop') AND started_at >= ? ORDER BY started_at, entity`).bind(since24).all<{ run_id: string; entity: string; status: string }>();
+  const { results: unfinished } = await db.prepare(`SELECT run_id, entity, status FROM entity_runs WHERE (status IN ('failed', 'skipped', 'budget_stop') OR (status = 'running' AND started_at < ?)) AND started_at >= ? ORDER BY started_at, entity`).bind(new Date(now.getTime() - LIVE_INFLIGHT_TIMEOUT_S * 1000).toISOString(), since24).all<{ run_id: string; entity: string; status: string }>();
   const { results: everReviewed } = await db.prepare(`SELECT DISTINCT entity FROM entity_runs WHERE status = 'ok'`).all<{ entity: string }>();
   const recorded = new Set(everReviewed.map((r) => r.entity));
   const latestRun = await one<{ at: string | null }>(db, `SELECT MAX(started_at) AS at FROM runs`);

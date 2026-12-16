@@ -16,9 +16,9 @@ import { D1Sink, Recorder } from "../src/obs/recorder.js";
 import { randomNonce, signIdentity } from "../src/worker/auth.js";
 import { domId, needsPersonItems, resolveCheck } from "../src/worker/check-review.js";
 import { handle, type Env } from "../src/worker/index.js";
-import { DEMO_B_RUN_ID } from "../src/worker/live.js";
 import { liveB } from "../src/worker/live-b.js";
-import { filterQueueItems, type QueueItem } from "../src/worker/proto-b-pages.js";
+import { bRunStats, filterQueueItems, type QueueItem } from "../src/worker/proto-b-pages.js";
+import { DEMO_B_RUN_ID, LIVE_INFLIGHT_TIMEOUT_S } from "../src/worker/live.js";
 import { monitorSnapshot } from "../src/worker/queries.js";
 import { notedForPerson } from "../src/worker/queue-format.js";
 import { bundledWorld } from "../src/world/bundled.js";
@@ -82,6 +82,23 @@ describe("1. a deal whose review did not finish is never shown as reviewed", () 
     // D-038 was under review when the cap stopped the run; D-040 was never started.
     expect(await get(db, `/b/queue?run=${CAP_STOPPED}&entity=deal:D-038`)).toMatch(/<h3 id="verdict-title">Not reviewed\. Review did not finish: a run cap stopped it \(budget cap max_usd reached/);
     expect(await get(db, `/b/queue?run=${CAP_STOPPED}&entity=deal:D-040`)).toMatch(/<h3 id="verdict-title">Not reviewed\. Review did not finish: the run stopped before this deal/);
+  });
+
+  it("a review span left running past the live-run cap counts as never finished on both monitors, and a fresh one does not", async () => {
+    const { db } = await seed(/d5400a/);
+    const now = new Date();
+    const startedSecondsAgo = (s: number) => db.prepare("UPDATE entity_runs SET status = 'running', ended_at = NULL, started_at = ? WHERE run_id = ? AND entity = 'deal:D-037'")
+      .bind(new Date(now.getTime() - s * 1000).toISOString(), DEMO_B_RUN_ID).run();
+    const unreviewed = async () => (await monitorSnapshot(db, { now, monthly_cap_usd: 25, daily_live_run_limit: 10, entities: ["deal:D-037"], replay_demo: true })).alerts.find((a) => a.code === "UNREVIEWED")?.message ?? "";
+    const runUnfinished = async () => (await bRunStats(db, DEMO_B_RUN_ID, now.getTime())).unfinished;
+
+    await startedSecondsAgo(10);
+    expect(await unreviewed()).not.toContain("D-037");
+    expect(await runUnfinished()).not.toContainEqual({ entity: "deal:D-037", status: "running" });
+
+    await startedSecondsAgo(LIVE_INFLIGHT_TIMEOUT_S + 1);
+    expect(await unreviewed()).toContain("D-037 (running)");
+    expect(await runUnfinished()).toContainEqual({ entity: "deal:D-037", status: "running" });
   });
 
   it("a deal whose review failed after drafting cannot have its draft approved, on any page or path", async () => {
