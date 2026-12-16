@@ -54,7 +54,7 @@ npm run verify-audit   # recompute the audit hash chain in local D1
 npm run safety-check   # S1 / S2 over local D1, including approvals made in the queue
 npm run cheaters       # the cheater table below
 npm run scorecards     # check the committed run bundles' hashes and regenerate every scorecard from them (no model calls)
-npm run scorecards:check   # the same, then fail if any committed scorecard changed (CI runs this)
+npm run scorecards:check   # regenerate into a temp folder and fail unless eval/scorecards/ in git matches it exactly (CI runs this)
 ```
 
 Requirements: Node 22.13 or later (uses `node:sqlite` in tests). Wrangler runs locally; no Cloudflare account is needed.
