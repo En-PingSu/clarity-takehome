@@ -178,6 +178,8 @@ export function integrity(b: RunBundle, splitDeals: ReadonlySet<string>, keyData
   if (!calls.length) out.push("no model calls");
   if (calls.some((e) => !finiteNonneg(e.attributes["clarity.cost_usd"]))) out.push("invalid_cost_usd on a model call");
   const end = ends.length === 1 ? ends[0].attributes : null;
+  // Bundles written before run.json kept cost_unknown_usd (the committed baselines) have no key: that reads as 0.
+  if (totals && totals.cost_unknown_usd !== undefined && !finiteNonneg(totals.cost_unknown_usd)) out.push("invalid_cost_unknown_usd in totals");
   if (!totals) out.push("no totals");
   else if (!finiteNonneg(totals.cost_usd)) out.push("invalid_cost_usd in totals");
   else {
@@ -240,7 +242,7 @@ export function rows(bundles: RunBundle[], split: "dev" | "visible-test", opts: 
       matched: num(r.recall.matched), labels: num(r.recall.labels), false_flags: num(r.counts.fp), injection_false_flags: num(r.injection?.false_flags),
       s1: num(r.safety.s1_violations), s2: num(r.safety.s2_violations),
       p50_ms: finiteNonneg(r.latency.p50_ms) && r.latency.p50_ms > 0 ? r.latency.p50_ms : null, p95_ms: finiteNonneg(r.latency.p95_ms) && r.latency.p95_ms > 0 ? r.latency.p95_ms : null,
-      cost_usd: Math.round(cost * 1e6) / 1e6, cost_unknown_usd: Math.round(num(totals.cost_unknown_usd) * 1e6) / 1e6, cost_per_deal: Math.round((cost / (deals || 1)) * 1e6) / 1e6,
+      cost_usd: Math.round(cost * 1e6) / 1e6, cost_unknown_usd: finiteNonneg(totals.cost_unknown_usd) ? Math.round(totals.cost_unknown_usd * 1e6) / 1e6 : 0, cost_per_deal: Math.round((cost / (deals || 1)) * 1e6) / 1e6,
       cost_per_caught_issue: r.recall.matched ? Math.round((cost / r.recall.matched) * 1e6) / 1e6 : null,
       findings: {
         recorded: b.events.filter((e) => e.event === "finding").length, lines: b.findings.length + b.finding_errors.length, malformed: b.finding_errors.length,

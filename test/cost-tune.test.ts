@@ -185,6 +185,7 @@ describe("cost tuning: a bundle that does not add up fails parity", () => {
       ["every deal latency null", (b) => { b.events = b.events.map((x) => (x.event === "entity.end" ? { ...x, attributes: { ...x.attributes, "clarity.latency_ms": null } } : x)); }, /30 completed deals without a valid latency/],
       ["another data version", (b) => { b.run = { ...b.run, data_version: "w0-000000000000" }; }, /data version differs/],
       ["no configuration hash", (b) => { b.run = { ...b.run, config_hash: null }; }, /no configuration hash/],
+      ["a negative unknown cost", (b) => { b.run = { ...b.run, totals: { ...(b.run.totals as object), cost_unknown_usd: -1 } }; }, /invalid_cost_unknown_usd in totals/],
     ];
     for (const [what, f, want] of damage) {
       const b = b0();
