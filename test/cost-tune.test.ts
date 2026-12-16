@@ -197,6 +197,18 @@ describe("cost tuning: a bundle that does not add up fails parity", () => {
     }
   });
 
+  // Oracle: the recorder ends a run as ok, failed or budget_stop (src/obs/recorder.ts end and abort), and the bundle
+  // sink's first record says running; each is published as itself, and a stopped run is still incomplete.
+  it("publishes each of the recorder's run statuses as itself", () => {
+    for (const status of ["ok", "failed", "budget_stop", "running"]) {
+      const b = b0();
+      b.run = { ...b.run, status } as typeof b.run;
+      const r = one(b);
+      expect(r.status, status).toBe(status);
+      if (status !== "ok") expect(r.complete, status).toBe(false);
+    }
+  });
+
   it("publishes codes for invalid values, never the values themselves", () => {
     const marker = "SYNTHETIC-PRIVATE-FRAGMENT";
     const b = b0();

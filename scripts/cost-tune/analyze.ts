@@ -130,7 +130,8 @@ const ID_RE = /^[A-Za-z0-9._:\/+-]{1,120}$/;
 export const safeId = (v: unknown): string => (typeof v === "string" && ID_RE.test(v) ? v : "invalid");
 const safeOf = (v: unknown, allowed: readonly string[]): string => (typeof v === "string" && allowed.includes(v) ? v : "invalid");
 const safeTime = (v: unknown): string => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/.test(v) && Number.isFinite(Date.parse(v)) ? v : "invalid");
-const STATUSES = ["ok", "error", "running", "aborted", "partial"] as const;
+// The recorder's run statuses (src/obs/recorder.ts end and abort, plus the running record BundleSink writes first).
+const STATUSES = ["ok", "failed", "budget_stop", "running"] as const;
 const EFFORTS = ["low", "medium", "high", "xhigh", "max", ""] as const;
 const finiteNonneg = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v >= 0;
 
