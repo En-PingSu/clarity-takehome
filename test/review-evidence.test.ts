@@ -159,6 +159,8 @@ describe("F1. a review that returns with its plan unfinished is not reviewed", (
     const span = (await db.prepare("SELECT span_id FROM entity_runs WHERE run_id = ? AND entity = 'deal:D-037'").bind(DEMO_B_RUN_ID).first<{ span_id: string }>())!.span_id;
     const coverage = "SELECT COUNT(*) AS n FROM events WHERE parent_span_id = ? AND json_extract(json, '$.attributes.\"clarity.b.kind\"') = 'coverage'";
     expect(await count(db, coverage, span)).toBe(1);
+    const recorded = async () => ((await (await handle(new Request("http://x/api/monitor"), env(db), noFetch)).json()) as { entities_reviewed_recorded: number }).entities_reviewed_recorded;
+    const before = await recorded();
     await db.prepare("DELETE FROM events WHERE parent_span_id = ? AND json_extract(json, '$.attributes.\"clarity.b.kind\"') = 'coverage'").bind(span).run();
     expect(await count(db, "SELECT COUNT(*) AS n FROM events WHERE parent_span_id = ? AND json_extract(json, '$.attributes.\"clarity.b.kind\"') = 'coverage'", span)).toBe(0);
     const draft = (await db.prepare("SELECT draft_id FROM drafts WHERE run_id = ? AND entity = 'deal:D-037'").bind(DEMO_B_RUN_ID).first<{ draft_id: string }>())!.draft_id;
@@ -166,6 +168,7 @@ describe("F1. a review that returns with its plan unfinished is not reviewed", (
     const pane = await get(db, `/b/queue?run=${DEMO_B_RUN_ID}&entity=deal:D-037`);
     expect(/<h3 id="verdict-title">([^<]*)</.exec(pane)?.[1]).toMatch(/^Not reviewed\./);
     expect(await get(db, `/b?run=${DEMO_B_RUN_ID}`)).toContain("<b>UNREVIEWED</b>");
+    expect(await recorded()).toBe(before - 1);
   });
 });
 

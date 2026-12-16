@@ -111,7 +111,7 @@ export async function monitorSnapshot(db: Db, cfg: MonitorConfig): Promise<Monit
     ORDER BY started_at, entity`).bind(since24, inflightCutoff, since24).all<{ run_id: string; entity: string; status: string }>();
   const unfinished = [...new Map(unfinishedSpans.map((u) => [u.entity, { run_id: u.run_id, entity: u.entity, status: u.status }])).values()];
   const { results: inProgress } = await db.prepare(`SELECT DISTINCT entity FROM entity_runs WHERE status = 'running' AND started_at >= ?`).bind(inflightCutoff).all<{ entity: string }>();
-  const { results: everReviewed } = await db.prepare(`SELECT DISTINCT entity FROM entity_runs WHERE status = 'ok'`).all<{ entity: string }>();
+  const { results: everReviewed } = await db.prepare(`SELECT DISTINCT entity FROM review_states WHERE review_state = 'ok'`).all<{ entity: string }>();
   const recorded = new Set(everReviewed.map((r) => r.entity));
   const latestRun = await one<{ at: string | null }>(db, `SELECT MAX(started_at) AS at FROM runs`);
   const { results: lat } = await db.prepare(`SELECT latency_ms FROM entity_runs WHERE status = 'ok' AND ended_at >= ? AND latency_ms IS NOT NULL`).bind(since24).all<{ latency_ms: number }>();
