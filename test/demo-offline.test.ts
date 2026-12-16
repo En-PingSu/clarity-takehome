@@ -71,12 +71,22 @@ describe("offline replay with the network unavailable", () => {
   });
 
   it("records a mock decision on D-037's draft without sign-in, then shows it after reload", async () => {
+    // The draft's own card, not the page: "approved · mock outbox (not sent)" is also a status filter option on every queue page.
+    const draftCard = async () => {
+      const html = (await get(`/b/queue?run=${DEMO_B_RUN_ID}&entity=deal:D-037`)).html;
+      const start = html.indexOf('id="draft-DR-f969506a"');
+      expect(start).toBeGreaterThan(-1);
+      return plain(html.slice(start, html.indexOf("</article>", start)));
+    };
+    expect(await draftCard()).toContain("Awaiting approval");
     const form = new URLSearchParams({ decision: "approve", reviewer: "rehearsal@example.com" });
     const r = await app.handle(new Request(`${base}/approvals/DR-f969506a`, { method: "POST", body: form, headers: { origin: base, "content-type": "application/x-www-form-urlencoded" } }));
     expect(r.status).toBe(200);
     const card = plain(await r.text());
     expect(card).toMatch(/approve recorded \(\S+, mock outbox \S+\)/);
-    expect(plain((await get(`/b/queue?run=${DEMO_B_RUN_ID}&entity=deal:D-037`)).html)).toContain("approved · mock outbox (not sent)");
+    const after = await draftCard();
+    expect(after).toContain("Approved · mock outbox (not sent)");
+    expect(after).not.toContain("Awaiting approval");
     expect(attempts).toEqual([]);
   });
 
