@@ -179,8 +179,11 @@ async function ownershipStopped(ctx: EntityContext, st: DealState, route: Route,
  * the plan step hands each check the active ones of its issuer, kind and clause. Without it the agent is unchanged.
  * effort: the loop's output_config effort (medium unless a configuration sets another, docs/evaluation/cost-tune.md).
  * promptPatch: a change to the system prompt that only a cost-tuning configuration sets (none by default).
+ * earlyStop: end the loop in code after a tool turn that leaves every planned check with a disposition and returns no
+ * tool error, instead of asking the model for its closing reply (stored nowhere). Off by default; only the cost-tuning
+ * early-stop configuration sets it (docs/evaluation/cost-tune.md).
  */
-export async function reviewDeal(ctx: EntityContext, model = B_MODEL, sectionHints = true, draftCheck: AgentCaps | null = null, ownership = false, precedents?: Db, effort: Effort = B_EFFORT, promptPatch: PromptPatch = (p) => p): Promise<void> {
+export async function reviewDeal(ctx: EntityContext, model = B_MODEL, sectionHints = true, draftCheck: AgentCaps | null = null, ownership = false, precedents?: Db, effort: Effort = B_EFFORT, promptPatch: PromptPatch = (p) => p, earlyStop = false): Promise<void> {
   const id = ctx.entity.replace(/^deal:/, "");
   // 1. plan: pre-fetch through the logged, permissioned tools, then the detectors.
   const plan = buildPlan(ctx.world, ctx.entity, ctx.as_of_date);
@@ -273,6 +276,7 @@ export async function reviewDeal(ctx: EntityContext, model = B_MODEL, sectionHin
           results.push({ type: "tool_result", tool_use_id: b.id, content: r.content, is_error: r.is_error });
         }
         messages.push({ role: "user", content: results });
+        if (earlyStop && !results.some((r) => r.is_error) && plan.checks.every((c) => st.dispositions.has(c.id))) { stop = "all_checks_closed"; break; }
         continue;
       }
       if (stop === "refusal") { needsHuman.push("the model declined to review this deal (refusal)"); break; }
@@ -325,7 +329,8 @@ export interface BIndexes { clauses: SearchProvider; reflections?: ReflectionPro
  * effort: the loop's effort (default medium, B_EFFORT): only the cost-tuning configurations set another (docs/evaluation/cost-tune.md).
  * promptPatch: a cost-tuning prompt round's change to the system prompt (none by default); it is in the prompt hash.
  */
-export function makeB(opts: { id: string; system: string; model: string; prompt_version?: string; config?: Record<string, unknown>; retrieval?: RetrievalConfig; sectionHints?: boolean; budget?: typeof BUDGET; draftCheck?: boolean; ownershipRoute?: boolean; precedents?: Db; effort?: Effort; promptPatch?: PromptPatch }, indexes: BIndexes): Prototype {
+export function makeB(opts: { id: string; system: string; model: string; prompt_version?: string; config?: Record<string, unknown>; retrieval?: RetrievalConfig; sectionHints?: boolean; budget?: typeof BUDGET; draftCheck?: boolean; ownershipRoute?: boolean; precedents?: Db; effort?: Effort; promptPatch?: PromptPatch; earlyStop?: boolean }, indexes: BIndexes): Prototype {
+  const earlyStop = opts.earlyStop ?? false;
   const effort = opts.effort ?? B_EFFORT;
   const patch: PromptPatch = opts.promptPatch ?? ((p) => p);
   const retrieval = opts.retrieval ?? CLAUSE_RETRIEVAL;
@@ -340,17 +345,17 @@ export function makeB(opts: { id: string; system: string; model: string; prompt_
     id: opts.id, system: opts.system, task: "ts", model: opts.model, prompt_version: opts.prompt_version ?? PROMPT_VERSION,
     prompt_sha256: sha(hints ? text : withoutSectionNumbers(text)),
     tools, memory: true, budget: draftCheck ? draftCheckBudget(budget) : budget, registry,
-    config: { pattern: "react+code-plan+verified-retry", retrieval: "fts5-clause", effort, max_turns: MAX_TURNS, latency_budget_ms: LATENCY_BUDGET_MS, ...(opts.precedents ? { precedents: "check_precedents" } : {}), ...(opts.config ?? {}), ...(draftCheck ? { draft_check: DRAFT_CHECK_CONFIG } : {}) },
+    config: { pattern: "react+code-plan+verified-retry", retrieval: "fts5-clause", effort, max_turns: MAX_TURNS, latency_budget_ms: LATENCY_BUDGET_MS, ...(opts.precedents ? { precedents: "check_precedents" } : {}), ...(opts.config ?? {}), ...(earlyStop ? { early_stop: "all_checks_closed" } : {}), ...(draftCheck ? { draft_check: DRAFT_CHECK_CONFIG } : {}) },
     review: draftCheck
       ? async (ctx) => {
         try {
-          await reviewDeal(ctx, opts.model, hints, budget, ownership, opts.precedents, effort, patch);
+          await reviewDeal(ctx, opts.model, hints, budget, ownership, opts.precedents, effort, patch, earlyStop);
         } catch (e) {
           await markUnchecked(ctx, e);
           throw e;
         }
       }
-      : (ctx) => reviewDeal(ctx, opts.model, hints, null, ownership, opts.precedents, effort, patch),
+      : (ctx) => reviewDeal(ctx, opts.model, hints, null, ownership, opts.precedents, effort, patch, earlyStop),
   };
 }
 

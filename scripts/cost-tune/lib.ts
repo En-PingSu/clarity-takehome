@@ -4,7 +4,7 @@
  * unchanged. Cells are built here, for the experiment's driver only; none is registered or used by the agent.
  */
 import { NODE_INDEXES, PROTO_B } from "../../src/prototypes/proto-b/agent.js";
-import { BUDGET, makeB, type Effort } from "../../src/prototypes/proto-b/core.js";
+import { BUDGET, B_MODEL, makeB, type Effort } from "../../src/prototypes/proto-b/core.js";
 import { CT1_PROMPT_VERSION, withCt1 } from "../../src/prototypes/proto-b/prompt.js";
 import type { Prototype } from "../../src/harness/harness.js";
 
@@ -26,6 +26,7 @@ export const CELLS: Readonly<Record<string, Prototype>> = {
   "haiku-high": cell("haiku-high", "claude-haiku-5-5", "high"),
   /** Prompt round 1 (prereg section 6.3) on the walk's best Haiku cell: the T4 rule of prompt.ts's withCt1. */
   "haiku-medium-ct1": makeB({ id: "proto-b-ct-haiku-medium-ct1", system: "B-ct-haiku-medium-ct1", model: "claude-haiku-5-5", effort: "medium", prompt_version: CT1_PROMPT_VERSION, promptPatch: withCt1, config: { experiment: "cost-tune", prompt_round: 1 } }, NODE_INDEXES),
+  "sonnet-early": makeB({ id: "proto-b-ct-sonnet-early", system: "B-ct-sonnet-early", model: B_MODEL, effort: "medium", earlyStop: true, config: { experiment: "cost-tune", loop_round: 1 } }, NODE_INDEXES),
 };
 
 /**

@@ -104,6 +104,26 @@ describe("cost tuning: prompt round 1", () => {
   });
 });
 
+describe("cost tuning: the early-stop loop round", () => {
+  it("ends each deal after the tool turn that closes the last check, with the same findings and dispositions, and proto-b keeps its closing call", async () => {
+    const p = CELLS["sonnet-early"];
+    expect(p.model).toBe(PROTO_B.model);
+    expect(p.prompt_sha256).toBe(PROTO_B.prompt_sha256);
+    expect(p.config).toMatchObject({ effort: "medium", early_stop: "all_checks_closed", experiment: "cost-tune" });
+    expect(PROTO_B.config).not.toHaveProperty("early_stop");
+    const base = await run(PROTO_B, dev);
+    const early = await run(p, dev);
+    expect(early.requests.length).toBeLessThan(base.requests.length);
+    const coverage = early.events.filter((e) => JSON.stringify(e).includes("all_checks_closed"));
+    expect(coverage.length).toBeGreaterThan(0);
+    const disp = (ev: typeof base.events) => ev.filter((e) => JSON.stringify(e).includes("check_disposition")).length;
+    expect(disp(early.events)).toBe(disp(base.events));
+    const calls = (ev: typeof base.events, name: string) => ev.filter((e) => e.event === "tool_call" && JSON.stringify(e).includes(name)).length;
+    expect(calls(base.events, "record_finding")).toBeGreaterThan(0);
+    expect(calls(early.events, "record_finding")).toBe(calls(base.events, "record_finding"));
+  });
+});
+
 describe("cost tuning: the analysis", () => {
   it("recomputes the baseline from the committed bundles: $0.0582 per deal, 32 of 32, parity", () => {
     const rs = rows(BASELINE_RUNS.map((id) => loadBundle(join(REPO_ROOT, "eval/runs", id))), "visible-test");
