@@ -56,6 +56,20 @@ describe("demo mode requires sign-in unless the local exception is explicit", ()
     expect(await (await post(db, `/approvals/${draft}`, { ANONYMOUS_LOCAL: "1" }, { decision: "reject", reason_code: "other", reviewer: "anon" })).text()).toMatch(/reject recorded/);
   });
 
+  it("keeps every replay page public in demo mode: anonymous visitors read them, with sign-in configured or not", async () => {
+    const { db } = await seed();
+    const pages = ["/", "/how-to-read", `/b/queue?run=${DEMO_B_RUN_ID}&tour=1`, `/b/queue?run=${DEMO_B_RUN_ID}&tour=2`, `/b/deal-map?run=${DEMO_B_RUN_ID}&entity=deal:D-037`,
+      "/scorecard?tour=3", "/monitor?tour=4", `/b?run=${DEMO_B_RUN_ID}`, "/runs", `/runs/${DEMO_B_RUN_ID}`, `/replay/${DEMO_B_RUN_ID}`, "/approvals", "/review", "/live"];
+    const envs: Partial<Env>[] = [{}, { SIGNIN_URL: "https://signin.example.test", SIGNIN_SECRET: "a-long-test-secret-that-is-not-a-real-production-secret" }];
+    for (const extra of envs) {
+      for (const p of pages) {
+        const r = await handle(new Request(`http://x${p}`), { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off", ...extra } as Env, noFetch);
+        expect(r.status, `${p} ${JSON.stringify(Object.keys(extra))}`).toBe(200);
+        expect(await r.text(), p).not.toMatch(/Something went wrong|Sign in to use the sandbox|Live run refused/);
+      }
+    }
+  });
+
   it("no wrangler.toml environment sets the exception, and env files stay out of git", () => {
     expect(readFileSync(join(REPO_ROOT, "wrangler.toml"), "utf8")).not.toMatch(/ANONYMOUS_LOCAL/);
     const ignore = readFileSync(join(REPO_ROOT, ".gitignore"), "utf8").split("\n");
