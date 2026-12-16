@@ -5,7 +5,8 @@
  *
  * Every bundle in <data>/runs (or runs-mock) is scored with the repo's scorer against its split's answer key; the
  * baseline is the agent's three committed visible-test runs (eval/runs). Each run belongs to a phase (control, screen,
- * selection, confirm) recorded in <data>/ledger-receipts.jsonl, at launch ("launch") or when the run returned ("run");
+ * selection, confirm) recorded in <data>/ledger-receipts.jsonl (mock-receipts.jsonl with --mock), at launch ("launch")
+ * or when the run returned ("run");
  * a run made before phases were recorded takes the phase of the reservation it ran under (phaseOf). Runs are grouped by
  * cell, split and phase, and each group is reconciled against the receipts (reconcile): an attempt a receipt names
  * that did not load, a receipt that disagrees with its bundle or reservation, a reservation never settled, and any
@@ -265,7 +266,8 @@ export interface Unreadable { dir: string; file: string | null; reason: string; 
  * A group's problems from the receipts: each attempt a launch or run receipt places in this cell, split and phase must
  * be one of its loaded runs, named consistently (one phase, its own cell, split and configuration hash), under a
  * reservation of the same cell, split and phase that began before the run and was settled after it. Every unreadable
- * run folder is a problem for every group: it may be an attempt of any of them.
+ * run folder is a problem for every group: it may be an attempt of any of them. A mock run (reservation "mock") has no
+ * reservation to check.
  */
 export function reconcile(group: { cell: string; split: string; phase: string }, rs: RunRow[], receipts: Receipt[], unreadable: Unreadable[], started: ReadonlyMap<string, string> = new Map()): string[] {
   const out: string[] = [];
@@ -283,6 +285,7 @@ export function reconcile(group: { cell: string; split: string; phase: string },
     const refs = new Set(mine.map((x) => x.ref));
     if (refs.size !== 1) { out.push(`${r.run_id} receipts name ${refs.size} reservations`); continue; }
     const ref = [...refs][0];
+    if (ref === "mock") continue;
     const reserve = receipts.find((x) => x.kind === "reserve" && x.ref === ref);
     const settle = receipts.find((x) => x.kind === "settle" && x.ref === ref);
     const t = Date.parse(started.get(r.run_id) ?? "");
@@ -356,7 +359,7 @@ async function main() {
   const { flags } = parseArgs();
   if (typeof flags.data !== "string") throw new Error("--data <dir> is required");
   const data = resolve(flags.data);
-  const receiptsFile = join(data, "ledger-receipts.jsonl");
+  const receiptsFile = join(data, flags.mock ? "mock-receipts.jsonl" : "ledger-receipts.jsonl");
   const receipts: Receipt[] = existsSync(receiptsFile) ? readFileSync(receiptsFile, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)) : [];
   const { bundles: loaded, unreadable } = loadRuns(join(data, flags.mock ? "runs-mock" : "runs"));
   const digests = new Map(loaded.map(({ dir, bundle }) => [bundle.run.run_id, bundleDigest(dir)]));

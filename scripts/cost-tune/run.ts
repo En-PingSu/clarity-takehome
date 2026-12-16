@@ -19,8 +19,9 @@
  * spend_ledger of this checkout's DB binding, through node:sqlite: reserveSharedLocal) and settles it at the summed
  * totals of the runs it launched (settlement), only when every launched run has a durable, valid final record and no
  * earlier run changed; otherwise the reservation stays open, counted at its full amount, for a person to settle.
- * Receipts go to <data>/ledger-receipts.jsonl and carry reason codes, never raw error text; a receipt that cannot be
- * written is reported apart from a settlement that failed. One invocation at a time (<data>/round.lock).
+ * Receipts go to <data>/ledger-receipts.jsonl (<data>/mock-receipts.jsonl with --mock, so mock and paid receipts never
+ * mix) and carry reason codes, never raw error text; a receipt that cannot be written is reported apart from a
+ * settlement that failed. One invocation at a time (<data>/round.lock).
  */
 import { appendFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { basename, dirname, join, resolve, sep } from "node:path";
@@ -115,7 +116,7 @@ export function launchSink(onStart: (run_id: string, config_hash: string) => voi
 
 /** The names under `data` the driver writes through, none of which may be a symbolic link (it could point into the repo). */
 export function linkedPaths(data: string): string[] {
-  return ["runs", "runs-mock", "ledger-receipts.jsonl", "round.lock"].filter((n) => { try { return lstatSync(join(data, n)).isSymbolicLink(); } catch { return false; } });
+  return ["runs", "runs-mock", "ledger-receipts.jsonl", "mock-receipts.jsonl", "round.lock"].filter((n) => { try { return lstatSync(join(data, n)).isSymbolicLink(); } catch { return false; } });
 }
 
 async function main() {
@@ -169,7 +170,7 @@ async function main() {
   const before = new Map(first.runs);
   const launched: string[] = [];
   let shared: Awaited<ReturnType<typeof reserveSharedLocal>> | null = null;
-  const receipt = (o: Record<string, unknown>) => appendFileSync(join(data, "ledger-receipts.jsonl"), `${JSON.stringify({ ts: new Date().toISOString(), cell: name, split, phase, ...o })}\n`);
+  const receipt = (o: Record<string, unknown>) => appendFileSync(join(data, mock ? "mock-receipts.jsonl" : "ledger-receipts.jsonl"), `${JSON.stringify({ ts: new Date().toISOString(), cell: name, split, phase, ...o })}\n`);
   if (!mock) {
     try {
       shared = await reserveSharedLocal(`cost-tune:${name}:${split}`, Math.max(0, COST_TUNE_CAP_USD - start));

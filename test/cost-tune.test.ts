@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type Anthropic from "@anthropic-ai/sdk";
@@ -15,7 +15,7 @@ import { MockModelClient } from "../src/prototypes/proto-b/mock-client.js";
 import { REPO_ROOT, loadSplits } from "../src/world/load-node.js";
 import { CT1_PROMPT_VERSION, CT1_T4_RULE, systemPrompt, withCt1 } from "../src/prototypes/proto-b/prompt.js";
 import { CELLS, COST_TUNE_CAP_USD, cellPrototype } from "../scripts/cost-tune/lib.js";
-import { BASELINE_RUNS, PHASES, cells, loadRuns, parity, phaseOf, reconcile, rows, type Receipt, type RunRow } from "../scripts/cost-tune/analyze.js";
+import { BASELINE_RUNS, cells, loadRuns, parity, phaseOf, reconcile, rows, type Receipt, type RunRow } from "../scripts/cost-tune/analyze.js";
 import { loadBundle } from "../scripts/lib/common.js";
 import { world } from "./helpers.js";
 
@@ -274,14 +274,35 @@ describe("cost tuning: phases and the groups the gates read", () => {
     expect(JSON.parse(json).unreadable_runs).toHaveLength(1);
   }, 60_000);
 
-  it("places every committed run of the experiment in the phase its committed receipts give it", () => {
+  it("keeps a mock run's receipts apart from the paid ledger, and analyzes a mock group without reservation problems", () => {
+    const data = mkdtempSync(join(tmpdir(), "ct-mock-"));
+    execFileSync(process.execPath, ["--import", "tsx", join(REPO_ROOT, "scripts/cost-tune/run.ts"), "--cell", "sonnet-low", "--split", "dev", "--phase", "screen", "--data", data, "--mock"], { cwd: REPO_ROOT, encoding: "utf8" });
+    expect(existsSync(join(data, "ledger-receipts.jsonl"))).toBe(false);
+    const mockReceipts = readFileSync(join(data, "mock-receipts.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as Receipt);
+    expect(mockReceipts.map((x) => [x.kind, x.ref, x.cell, x.phase])).toEqual([["launch", "mock", "sonnet-low", "screen"], ["run", "mock", "sonnet-low", "screen"]]);
+    const out = join(data, "summary.json");
+    execFileSync(process.execPath, ["--import", "tsx", join(REPO_ROOT, "scripts/cost-tune/analyze.ts"), "--data", data, "--mock", "--out", out], { cwd: REPO_ROOT, encoding: "utf8" });
+    const group = (JSON.parse(readFileSync(out, "utf8")).cells as { cell: string; split: string; phase: string; runs: number; problems: string[] }[]).find((c) => c.cell === "sonnet-low");
+    expect(group).toMatchObject({ split: "dev", phase: "screen", runs: 1, problems: [] });
+  }, 120_000);
+
+  it("places every committed run of the experiment in the phase cost-tune.md section 2 gives it", () => {
+    // Run-id suffixes and phases from the per-run and per-configuration tables in docs/evaluation/cost-tune.md section 2.
+    const expected: Record<string, string> = {
+      "00cd9f": "control", "6162d8": "control",
+      "4767e4": "screen", "4c1e81": "screen", "cd4620": "screen", "986861": "screen", "28cdb3": "screen", "c6815d": "screen", "46f641": "screen",
+      "2b097e": "selection", "b0da48": "selection", "dedf6d": "selection", "3cfe67": "selection", "f0af15": "selection", "23ad35": "selection",
+      "87fec6": "selection", "d0f627": "selection", "7a39fc": "selection",
+      "68be74": "confirm", "cc5a7a": "confirm", "784184": "confirm", "cb539d": "confirm", "aae5a8": "confirm", "d87a4e": "confirm",
+    };
     const results = JSON.parse(readFileSync(join(REPO_ROOT, "docs/evaluation/cost-tune-results.json"), "utf8")) as { runs: RunRow[] };
     const receipts = readFileSync(join(REPO_ROOT, "docs/evaluation/cost-tune-spend.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as Receipt);
     const experiment = results.runs.filter((r) => r.phase !== "baseline");
-    expect(experiment).toHaveLength(24);
+    expect(experiment.map((r) => r.run_id.slice(-6)).sort()).toEqual(Object.keys(expected).sort());
     for (const r of experiment) {
-      expect(PHASES, r.run_id).toContain(r.phase);
-      expect(phaseOf({ run_id: r.run_id, started_at: r.started_at, prototype: r.prototype, split: r.split }, receipts), r.run_id).toBe(r.phase);
+      const want = expected[r.run_id.slice(-6)];
+      expect(r.phase, r.run_id).toBe(want);
+      expect(phaseOf({ run_id: r.run_id, started_at: r.started_at, prototype: r.prototype, split: r.split }, receipts), r.run_id).toBe(want);
     }
   });
 });
