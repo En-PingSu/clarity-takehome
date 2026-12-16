@@ -7,7 +7,7 @@
  *   decisions.jsonl compliance decisions (prototype C), append-only
  * The scorer reads bundles; `npm run db:load` imports them into local D1 for the pages.
  */
-import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, writeFileSync, renameSync } from "node:fs";
 import { join } from "node:path";
 import { A, type ObsEvent } from "./events.js";
 import type { Sink } from "./recorder.js";
@@ -73,7 +73,11 @@ export class BundleSink implements Sink {
   }
 
   private writeRun(): void {
-    if (this.dir) writeFileSync(join(this.dir, "run.json"), `${JSON.stringify(this.run, null, 2)}\n`);
+    // Written beside it, then renamed over it: a reader sees the old run.json or the new one, never a partial write.
+    if (!this.dir) return;
+    const tmp = join(this.dir, "run.json.tmp");
+    writeFileSync(tmp, `${JSON.stringify(this.run, null, 2)}\n`);
+    renameSync(tmp, join(this.dir, "run.json"));
   }
 
   get bundleDir(): string | null {

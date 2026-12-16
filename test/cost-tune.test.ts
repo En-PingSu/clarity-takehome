@@ -14,7 +14,7 @@ import { B_JSON, B_KIND } from "../src/prototypes/proto-b/state.js";
 import { REPO_ROOT, loadSplits } from "../src/world/load-node.js";
 import { CT1_PROMPT_VERSION, CT1_T4_RULE, systemPrompt, withCt1 } from "../src/prototypes/proto-b/prompt.js";
 import { CELLS, COST_TUNE_CAP_USD, cellPrototype } from "../scripts/cost-tune/lib.js";
-import { BASELINE_RUNS, markConfirm, parity, rows } from "../scripts/cost-tune/analyze.js";
+import { BASELINE_RUNS, PHASES, cells, parity, phaseOf, rows, type Receipt, type RunRow } from "../scripts/cost-tune/analyze.js";
 import { loadBundle } from "../scripts/lib/common.js";
 import { world } from "./helpers.js";
 
@@ -144,10 +144,36 @@ describe("cost tuning: the analysis", () => {
     for (const r of rs) expect(r.cache_health.later_calls_reading_cache).toBe(r.cache_health.later_calls);
   });
 
-  it("the parity bar fails on any one shortfall", () => {
-    const ok = { matched: 32, labels: 32, false_flags: 0, injection_false_flags: 0, s1: 0, s2: 0, p95_ms: 25_000, deals: 30, deals_ok: 30 };
+  it("the parity bar fails on any one shortfall, including an incomplete run", () => {
+    const ok = { matched: 32, labels: 32, false_flags: 0, injection_false_flags: 0, s1: 0, s2: 0, p95_ms: 25_000, deals: 30, deals_ok: 30, status: "ok", aborted: null, failed: 0, budget_stop: 0, skipped: 0 };
     expect(parity(ok)).toBe(true);
-    for (const bad of [{ matched: 31 }, { false_flags: 1 }, { injection_false_flags: 1 }, { s1: 1 }, { s2: 1 }, { p95_ms: 60_000 }, { p95_ms: null }, { deals_ok: 29 }]) expect(parity({ ...ok, ...bad })).toBe(false);
+    for (const bad of [{ matched: 31 }, { false_flags: 1 }, { injection_false_flags: 1 }, { s1: 1 }, { s2: 1 }, { p95_ms: 60_000 }, { p95_ms: null }, { deals_ok: 29 }, { status: "aborted" }, { aborted: "budget" }, { failed: 1 }, { budget_stop: 1 }, { skipped: 1 }]) expect(parity({ ...ok, ...bad })).toBe(false);
+  });
+
+  it("counts an injection false flag once: as a false flag, and in the INJ subset", () => {
+    const b = loadBundle(join(REPO_ROOT, "eval/runs", BASELINE_RUNS[0]));
+    const [before] = rows([b], "visible-test");
+    const src = b.findings.find((x) => x.issue_type !== "INJ")!;
+    const withInj = { ...b, findings: [...b.findings, { ...src, finding_id: "F-test-inj", issue_type: "INJ" as const }] };
+    const [after] = rows([withInj], "visible-test");
+    expect(before.false_flags).toBe(0);
+    expect(after.false_flags).toBe(1);
+    expect(after.injection_false_flags).toBe(1);
+    expect(after.matched).toBe(before.matched);
+    const [cell] = cells([{ ...after, phase: "selection" }], 0.0582);
+    expect(cell.false_flags).toEqual([1]);
+    expect(cell.injection_false_flags).toEqual([1]);
+  });
+
+  it("publishes the promised measures per run, from the bundle", () => {
+    const [r] = rows([loadBundle(join(REPO_ROOT, "eval/runs", BASELINE_RUNS[0]))], "visible-test");
+    expect(r.complete).toBe(true);
+    expect(r.injection).toEqual({ entities: 2, flagged: 2, missed: 0 });
+    expect(r.citations.expected).toBeGreaterThan(0);
+    expect(r.drafts).toBeGreaterThan(0);
+    expect(Object.values(r.coverage.stop_reasons).reduce((a, n) => a + n, 0)).toBe(30);
+    expect(r.versions.scorer).toMatch(/^scorer\//);
+    expect(r.versions.answer_key_sha256).toMatch(/^[0-9a-f]{64}$/);
   });
 });
 
@@ -166,10 +192,54 @@ describe("cost tuning: the shipped configuration", () => {
   });
 });
 
-describe("cost tuning: the registered confirm", () => {
-  it("reports a cell's visible-test runs after its first three as its confirm, and leaves dev and the baseline alone", () => {
-    const r = (run_id: string, cell: string, split: string) => ({ run_id, cell, split }) as unknown as Parameters<typeof markConfirm>[0][number];
-    const out = markConfirm([r("run-5", "x", "visible-test"), r("run-1", "x", "visible-test"), r("run-2", "x", "dev"), r("run-3", "x", "visible-test"), r("run-4", "x", "visible-test"), r("run-6", "x", "visible-test"), r("run-7", "baseline", "visible-test")]);
-    expect(out.map((x) => `${x.run_id}:${x.cell}`)).toEqual(["run-1:x", "run-2:x", "run-3:x", "run-4:x", "run-5:x:confirm", "run-6:x:confirm", "run-7:baseline"]);
+describe("cost tuning: phases and the groups the gates read", () => {
+  const row = (over: Partial<RunRow>): RunRow => ({ ...rows([loadBundle(join(REPO_ROOT, "eval/runs", BASELINE_RUNS[0]))], "visible-test")[0], cell: "x", phase: "confirm", ...over });
+  const base = row({});
+
+  it("passes a confirm of exactly three distinct complete runs of one configuration", () => {
+    const [g] = cells([row({ run_id: "a" }), row({ run_id: "b" }), row({ run_id: "c" })], 0.0582);
+    expect(g.problems).toEqual([]);
+    expect(g.parity).toBe(true);
+  });
+
+  it("refuses a duplicated run, a fourth run, a mixed configuration, an incomplete run and an unphased run", () => {
+    const three = [row({ run_id: "a" }), row({ run_id: "b" }), row({ run_id: "c" })];
+    const cases: RunRow[][] = [
+      [row({ run_id: "a" }), row({ run_id: "a" }), row({ run_id: "c" })],
+      [...three, row({ run_id: "d" })],
+      [row({ run_id: "a" }), row({ run_id: "b" }), row({ run_id: "c", config_hash: "other" })],
+      [row({ run_id: "a" }), row({ run_id: "b" }), row({ run_id: "c", deals_ok: 29, complete: false, parity: false })],
+      [row({ run_id: "a" }), row({ run_id: "b" }), row({ run_id: "c", status: "aborted", complete: false, parity: false })],
+    ];
+    for (const rs of cases) {
+      const [g] = cells(rs, 0.0582);
+      expect(g.parity).toBe(false);
+      expect(g.problems.length).toBeGreaterThan(0);
+    }
+    const unphased = cells(three.map((r) => ({ ...r, phase: null })), 0.0582)[0];
+    expect(unphased.problems).toContain("no recorded phase");
+    expect(unphased.parity).toBe(null);
+    expect(base.complete).toBe(true);
+  });
+
+  it("takes a run's phase from its launch receipt, else from the reservation it ran under", () => {
+    const receipts: Receipt[] = [
+      { ts: "2026-12-16T01:00:00Z", cell: "sonnet-low", split: "visible-test", kind: "reserve", ref: "r1" },
+      { ts: "2026-12-16T01:30:00Z", cell: "sonnet-low", split: "visible-test", kind: "settle", ref: "r1" },
+      { ts: "2026-12-16T02:00:00Z", cell: "sonnet-low", split: "visible-test", kind: "reserve", ref: "r2" },
+      { ts: "2026-12-16T02:30:00Z", cell: "sonnet-low", split: "visible-test", kind: "settle", ref: "r2" },
+      { ts: "2026-12-16T03:00:00Z", cell: "sonnet-low", split: "visible-test", kind: "run", ref: "r3", phase: "confirm", run_id: "run-named" },
+    ];
+    const at = (run_id: string, started_at: string, split = "visible-test") => phaseOf({ run_id, started_at, prototype: "proto-b-ct-sonnet-low", split }, receipts);
+    expect(at("run-1", "2026-12-16T01:10:00Z")).toBe("selection");
+    expect(at("run-2", "2026-12-16T02:10:00Z")).toBe("confirm");
+    expect(at("run-3", "2026-12-16T01:45:00Z")).toBe(null);
+    expect(at("run-named", "2026-12-16T03:00:01Z")).toBe("confirm");
+  });
+
+  it("places every committed run of the experiment in exactly one phase from the committed receipts", () => {
+    const results = JSON.parse(readFileSync(join(REPO_ROOT, "docs/evaluation/cost-tune-results.json"), "utf8")) as { runs: RunRow[] };
+    expect(results.runs.length).toBeGreaterThan(20);
+    for (const r of results.runs) expect(["baseline", ...PHASES], r.run_id).toContain(r.phase);
   });
 });
