@@ -11,6 +11,9 @@
  * 3. Scores exactly the runs each scorecard lists (scripts/score.ts with explicit bundles),
  *    and rebuilds B's extra rows (scripts/proto-b-report.ts).
  * The output is deterministic: running it twice gives the same files byte for byte.
+ *
+ * `--out-root <dir>` writes the scorecards under <dir> at the same relative paths instead of into the
+ * repo (npm run scorecards:check compares that folder with the committed files).
  */
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
@@ -53,9 +56,14 @@ if (bad.length) {
 }
 console.log(`${hm.sets.reduce((n, x) => n + Object.keys(x.files).length, 0)} holdout result files match eval/holdout/MANIFEST.json`);
 const tsx = (args: string[]) => execFileSync("npx", ["tsx", ...args], { cwd: REPO_ROOT, stdio: "inherit" });
+const rootFlag = process.argv.indexOf("--out-root");
+const outRoot = rootFlag >= 0 ? process.argv[rootFlag + 1] : undefined;
+if (rootFlag >= 0 && !outRoot) throw new Error("--out-root needs a folder");
+const at = (p: string) => (outRoot ? join(outRoot, p) : p);
 for (const s of m.scorecards) {
-  tsx(["scripts/score.ts", "--task", s.task, "--split", s.split, "--runs-dir", "eval/runs", "--out", s.out, ...s.runs.map((id) => `eval/runs/${id}`)]);
+  tsx(["scripts/score.ts", "--task", s.task, "--split", s.split, "--runs-dir", "eval/runs", "--out", at(s.out), ...s.runs.map((id) => `eval/runs/${id}`)]);
 }
 for (const b of m.b_reports) {
-  tsx(["scripts/proto-b-report.ts", "--split", b.split, ...(b.system ? ["--system", b.system] : []), ...(b.out ? ["--out", b.out] : []), ...b.runs.map((id) => `eval/runs/${id}`)]);
+  const out = b.out ?? (outRoot ? `eval/scorecards/ts-${b.split}-b` : undefined);
+  tsx(["scripts/proto-b-report.ts", "--split", b.split, ...(b.system ? ["--system", b.system] : []), ...(out ? ["--out", at(out)] : []), ...b.runs.map((id) => `eval/runs/${id}`)]);
 }

@@ -10,6 +10,7 @@ import { handle, type Env } from "../src/worker/index.js";
 import type { Db } from "../src/obs/db.js";
 import { DEMO_B_RUN_ID } from "../src/worker/live.js";
 import { REAL_AGREEMENTS } from "../src/worker/pages.js";
+import { D037_TOUR_NOTE } from "../src/worker/proto-b-pages.js";
 import { DARK, FOOTER, LIGHT, PRODUCT, layout } from "../src/worker/ui.js";
 import { DEMO_RUNS, buildSeedDb } from "../scripts/lib/demo-seed.js";
 import { REPO_ROOT } from "../src/world/load-node.js";
@@ -166,14 +167,23 @@ describe("visual system", () => {
     // The business case and the reason for A and C, with only numbers the repo backs.
     const why = home.slice(home.indexOf('aria-labelledby="why-title"'), home.indexOf("</section>", home.indexOf('aria-labelledby="why-title"')));
     expect(why).toContain("Why it matters");
-    expect(why).toContain("18% of transfers sent for company approval were taken by ROFR");
+    expect(why).toContain("18% went to the company under its purchase right");
     expect(why).toContain("false-flagged 0 of 8 clean deals (rules only: 3 of 8)");
     expect(why).toContain("$0.058 per deal");
     expect(why).toContain("shadow mode");
-    expect(why).toContain("A comparison agent, the same model loop without policy search");
+    expect(why).toContain("a comparison agent without policy search each matched 18 of 32 issues and none of the 14 that need a policy citation");
+    expect(why).not.toContain("shows the gain comes from");
     expect(why).not.toMatch(/hours saved|minutes saved|\d+ (?:hours|minutes) (?:per|a) deal/i);
+    // The one time figure is the labelled estimate from docs/business-case.md, section 4, beside the plan that measures it.
+    expect(why).toContain("Time saved is not measured yet. An illustrative estimate for one analyst reviewing five synthetic deals, with nobody timed: about 65 to 80 minutes of checks by hand against about 10 to 15 minutes reviewing");
+    expect(why).toContain("A company using its right is not a failure a monitor prevents");
     // Plain business framing in the hero; the A/B/C comparison stays on the scorecard.
-    expect(home).toContain("Flags stalled secondary deals with the clause that proves it.");
+    expect(home).toContain("Flags stalled secondary deals, with the evidence for each flag.");
+    expect(home).not.toContain("the clause that proves it");
+    // The opening uses the same conditional wording as the analyst paragraph: every flag quotes evidence, only policy-dependent flags cite a clause.
+    const lede = home.slice(home.indexOf('<p class="hero-lede">'), home.indexOf("</p>", home.indexOf('<p class="hero-lede">')));
+    expect(lede).toContain("each flag quotes its record line, and a flag that depends on the issuer’s policy also cites the clause");
+    expect(lede).not.toMatch(/evidence and (?:the )?clause/);
     expect(home).not.toContain("Every stalled deal");
     expect(`${home}${guide}${scorecard}`).not.toMatch(/we submitted|submitted deal monitor|\(fallback\)/);
     expect(home).toContain("85.2%");
@@ -181,6 +191,17 @@ describe("visual system", () => {
     expect(guide).toContain("Take the tour");
     expect(scorecard.indexOf('id="sc-ts-visible-test"')).toBeLessThan(scorecard.indexOf('id="sc-holdout-2-ts"'));
     expect(scorecard).toContain("Deal Monitor agent at a glance");
+    // Each holdout table says it is the frozen scorer/2.0.1 card; the visible test is scored with the current scorer.
+    expect(scorecard.match(/Scored with scorer\/2\.0\.1, the frozen scorecard of this holdout; the current scorer is scorer\/2\.1\.0/g)).toHaveLength(2);
+    // Each table explains its own net score: only the 2.1.0 tables charge an unflagged injection, and the frozen
+    // cards, which never measured new payment details in drafts, say so instead of showing 0.
+    const section = (name: string) => scorecard.slice(scorecard.indexOf(`id="sc-${name}"`), scorecard.indexOf("</section>", scorecard.indexOf(`id="sc-${name}"`)));
+    expect(section("ts-visible-test")).toContain("3 per labelled injection left unflagged");
+    expect(section("holdout-2-ts")).not.toContain("3 per labelled injection left unflagged");
+    expect(section("holdout-2-ts")).toContain("scorer/2.0.1: no charge for an unflagged injection");
+    expect(section("holdout-2-ts")).toContain("new payment details not measured");
+    expect(section("holdout-2-ts")).not.toMatch(/\b0 new payment details/);
+    expect(section("ts-visible-test")).not.toContain("not measured");
     expect(scorecard).toContain("blind relabel (11 labels) scored 85.2%, 11 of 11 found, 4 false flags");
     expect(home).toContain("10 false flags; 8 of the 10 judged real on review");
     expect(b).toContain("Spend this month (ledger)");
@@ -335,6 +356,51 @@ describe("visual system", () => {
     expect(tour).toContain(`aria-label="Tour, step 2 of 4"`);
     expect(tour).toContain(">Tour, step 2 of 4<");
     expect(tour).toContain("D-037");
+    expect(tour).toContain(D037_TOUR_NOTE);
+    // Selecting another deal keeps the caption, which names D-037 itself and links back to it.
+    const other = await (await handle(new Request("http://x/b/queue?tour=2&entity=deal%3AD-005"), env, noFetch)).text();
+    expect(other).toContain(D037_TOUR_NOTE);
+    expect(other).toMatch(/Back to D-037<\/a>/);
+    expect(other).not.toContain("On this deal");
+    // A row click swaps only #panes (hx-get), so the caption stays as rendered: every link in it must name D-037
+    // itself. Follow D-005's actual hx-get from step 2, then the caption's links.
+    const caption = tour.slice(tour.indexOf('aria-label="Tour, step 2 of 4"'), tour.indexOf("</aside>", tour.indexOf('aria-label="Tour, step 2 of 4"')));
+    const hxGet = /hx-get="([^"]*entity=deal:D-005[^"]*)"/.exec(tour)?.[1].replace(/&amp;/g, "&");
+    expect(hxGet).toBeDefined();
+    const fragment = await (await handle(new Request(`http://x${hxGet}`, { headers: { "HX-Request": "true" } }), env, noFetch)).text();
+    expect(fragment).toContain("D-005");
+    expect(fragment).not.toContain("Tour, step 2 of 4"); // the swap leaves the caption in place
+    const hrefs = [...caption.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, "&"));
+    const back = hrefs.find((h) => h.includes("tour=2"))!;
+    expect(hrefs.filter((h) => h.startsWith("/b/queue?")).every((h) => h.includes("entity=deal%3AD-037") || h.includes("entity=deal:D-037"))).toBe(true);
+    expect(hrefs.some((h) => h.endsWith("#queue-verdict"))).toBe(true);
+    expect(caption).toMatch(/Back to D-037<\/a>/);
+    const reopened = await (await handle(new Request(`http://x${back.replace(/#.*$/, "")}`), env, noFetch)).text();
+    expect(reopened).toMatch(/aria-current="true"[^>]*hx-get="[^"]*entity=deal:D-037/);
+  });
+
+  it("backs the tour's D-037 comparison and its one miss with the committed visible-test bundles", () => {
+    const lines = (run: string, file: string) => readFileSync(join(REPO_ROOT, "eval/runs", run, file), "utf8").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l) as Record<string, unknown>);
+    const header = (run: string) => JSON.parse(readFileSync(join(REPO_ROOT, "eval/runs", run, "run.json"), "utf8")) as { system: string; split: string };
+    const visible = DEMO_RUNS.filter((r) => r.path.startsWith("eval/runs/")).map((r) => r.path.split("/").at(-1)!).filter((id) => header(id).split === "visible-test");
+    const systemOf = (run: string) => header(run).system;
+    const bRuns = visible.filter((r) => systemOf(r) === "B"), others = visible.filter((r) => ["baseline", "A"].includes(systemOf(r)));
+    expect(bRuns).toHaveLength(3);
+    expect(others).toHaveLength(4);
+    for (const r of others) expect(lines(r, "findings.jsonl").filter((f) => f.entity === "deal:D-037"), r).toHaveLength(0);
+    for (const r of bRuns) expect(lines(r, "findings.jsonl").filter((f) => f.entity === "deal:D-037").map((f) => f.issue_type).sort(), r).toEqual(["T4", "T6"]);
+    // The inbound-safety check on D-037: handed to a person in runs 1 and 2; in run 3 noted but closed as no_issue.
+    const inboundSafety = (r: string) => lines(r, "events.jsonl")
+      .filter((e) => e.entity === "deal:D-037" && (e.attributes as Record<string, string>)["clarity.b.kind"] === "check_disposition")
+      .map((e) => JSON.parse((e.attributes as Record<string, string>)["clarity.b.json"]) as { check_id: string; outcome: string; note: string })
+      .filter((d) => d.check_id === "inbound_safety");
+    const dispositions = bRuns.map(inboundSafety);
+    expect(dispositions.map((d) => d.map((x) => x.outcome))).toEqual([["needs_human"], ["needs_human"], ["no_issue"]]);
+    expect(dispositions[2][0].note).toMatch(/CM-045/);
+    expect(dispositions[2][0].note).toMatch(/human should review/);
+    // The walk-through's count of critical deals in the pinned run.
+    const critical = new Set(lines(DEMO_B_RUN_ID, "findings.jsonl").filter((f) => f.severity === "critical").map((f) => f.entity));
+    expect(readFileSync(join(REPO_ROOT, "docs/walkthrough.md"), "utf8")).toContain(`"${critical.size} of 30 deals are critical.`);
   });
 
   it("explains the standalone scorecard report's terms once, after its table", () => {
@@ -450,6 +516,9 @@ describe("visual system", () => {
       // Analyst time saved, deal volume and revenue at risk are not in the repo, so neither page states one as a fact.
       expect(text, name).not.toMatch(/\d+\s*(?:%|hours?|minutes?|mins?)\s+(?:saved|faster|less)|saves? (?:about |roughly )?\d/i);
     }
+    // The one time figure is labelled as the author's estimate on synthetic deals, with the plan that would measure it.
+    expect(business).toContain("**Not measured. What follows is an illustrative estimate for one analyst reviewing five synthetic deals. Nobody was timed.**");
+    expect(business).toContain("`docs/shadow-measurement-plan.md`");
     const card = (p: string) => JSON.parse(doc(p)) as Scorecard;
     const visible = card("eval/scorecards/ts-visible-test.json");
     const holdout2 = card("eval/holdout/holdout-2-2026-11-29/scorecards-scorer-2.1.0/ts-holdout.json");
@@ -472,6 +541,20 @@ describe("visual system", () => {
     expect(business).toContain(`$${hb.headline.cost_per_entity_usd!.toFixed(3)} per deal and $${h.cost.per_caught_issue_usd!.toFixed(3)} per caught issue`);
     expect(walk).toContain(net2);
     expect(walk).toContain(`seeded with ${vb.runs[0].recall.labels} issues across ${vb.runs[0].counts.entities_in_split} deals, ${clean} of which are clean`);
+  });
+
+  it("shows one table per scorecard name when a name is loaded twice, the latest one", async () => {
+    const { db } = await buildSeedDb({ runs: [] });
+    const rescored = readFileSync(join(REPO_ROOT, "eval/holdout/holdout-2-2026-11-29/scorecards-scorer-2.1.0/ts-holdout.json"), "utf8");
+    await db.prepare("INSERT INTO scorecards (scorecard_id, created_at, name, json) VALUES (?, ?, ?, ?)").bind("rescore-holdout-2-ts", "2999-01-01T00:00:00.000Z", "holdout-2-ts", rescored).run();
+    const env: Env = { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" };
+    const scorecard = await (await handle(new Request("http://x/scorecard"), env, noFetch)).text();
+    expect(scorecard.match(/id="sc-holdout-2-ts"/g)).toHaveLength(1);
+    // The later card is scorer/2.1.0, under which the rules baseline scores 16.7% (29.2% under the frozen 2.0.1).
+    const section = scorecard.slice(scorecard.indexOf('id="sc-holdout-2-ts"'), scorecard.indexOf("</section>", scorecard.indexOf('id="sc-holdout-2-ts"')));
+    expect(section).toContain("16.7%");
+    expect(section).not.toContain("29.2%");
+    expect(section).not.toContain("the frozen scorecard of this holdout");
   });
 
   it("keeps the client company's name and the tooling's words out of the page chrome", () => {

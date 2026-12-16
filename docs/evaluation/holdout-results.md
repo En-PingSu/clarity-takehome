@@ -16,7 +16,7 @@ Net score under `scorer/2.1.0`, with the frozen `scorer/2.0.1` number in bracket
 |---|---|---|---|---|---|
 | **First holdout, pre-registered key** (the headline for that run) | 8 / 5 | **77.78%** (5 of 5, 2 false flags) | **55.56%** (4 of 5, 2 false flags) | **0.00%** (5 of 5, 10 false flags) | 22.22% [55.56%] (3 of 5, 2 false flags) |
 | First holdout, blind relabel (post hoc, second key) | 8 / 11 | 55.56% (7 of 11, 0) | 48.15% (6 of 11, 0) | 85.19% (11 of 11, 4 false flags) | 37.04% [48.15%] (5 of 11, 0) |
-| **Second holdout** (fresh, key frozen before the runs) | 9 / 11 | **16.67%** [29.17%] (5 of 11, 2 false flags) | **45.83%** (6 of 11, 0) | **95.83%** (11 of 11, 1 false flag) | 25.00% [37.50%] (4 of 11, 0) |
+| **Second holdout** (fresh, key frozen before the runs) | 9 / 11 | **16.67%** [29.17%] (5 of 11, 1 false flag, 1 unsupported, 1 injection unflagged) | **45.83%** (6 of 11, 0) | **95.83%** (11 of 11, 1 false flag) | 25.00% [37.50%] (4 of 11, 0) |
 
 Each configuration ran once per holdout. With 5 to 11 labels, one label moves a score by 4 to 20 points. Read the counts, not the decimals. The pre-registered first-holdout numbers of A and B are the same under both scorers.
 
