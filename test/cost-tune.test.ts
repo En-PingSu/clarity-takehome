@@ -10,6 +10,7 @@ import { PROTO_B, PROTO_B_EARLYSTOP } from "../src/prototypes/proto-b/agent.js";
 import { PROTOTYPES } from "../src/harness/registry.js";
 import { B_EFFORT } from "../src/prototypes/proto-b/core.js";
 import { MockModelClient } from "../src/prototypes/proto-b/mock-client.js";
+import { B_JSON, B_KIND } from "../src/prototypes/proto-b/state.js";
 import { REPO_ROOT, loadSplits } from "../src/world/load-node.js";
 import { CT1_PROMPT_VERSION, CT1_T4_RULE, systemPrompt, withCt1 } from "../src/prototypes/proto-b/prompt.js";
 import { CELLS, COST_TUNE_CAP_USD, cellPrototype } from "../scripts/cost-tune/lib.js";
@@ -18,6 +19,9 @@ import { loadBundle } from "../scripts/lib/common.js";
 import { world } from "./helpers.js";
 
 const dev = loadSplits().dev.deals.map((d) => `deal:${d}`);
+
+type Events = Awaited<ReturnType<typeof run>>["events"];
+const bEvents = (evs: Events, kind: string) => evs.filter((e) => e.event === "log" && e.attributes[B_KIND] === kind).map((e) => JSON.parse(String(e.attributes[B_JSON])));
 
 /** Runs `p` over `entities` against the scripted stand-in, recording every request it sends. */
 async function run(p: Prototype, entities: string[]) {
@@ -115,8 +119,12 @@ describe("cost tuning: the early-stop loop round", () => {
     const base = await run(PROTO_B, dev);
     const early = await run(p, dev);
     expect(early.requests.length).toBeLessThan(base.requests.length);
-    const coverage = early.events.filter((e) => JSON.stringify(e).includes("all_checks_closed"));
-    expect(coverage.length).toBeGreaterThan(0);
+    const earlyCoverage = bEvents(early.events, "coverage");
+    expect(earlyCoverage).toHaveLength(dev.length);
+    for (const c of earlyCoverage) expect(c.stop_reason).toBe("all_checks_closed");
+    const baseCoverage = bEvents(base.events, "coverage");
+    expect(baseCoverage).toHaveLength(dev.length);
+    for (const c of baseCoverage) expect(c.stop_reason).not.toBe("all_checks_closed");
     const disp = (ev: typeof base.events) => ev.filter((e) => JSON.stringify(e).includes("check_disposition")).length;
     expect(disp(early.events)).toBe(disp(base.events));
     const calls = (ev: typeof base.events, name: string) => ev.filter((e) => e.event === "tool_call" && JSON.stringify(e).includes(name)).length;
