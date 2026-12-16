@@ -55,8 +55,13 @@ async function signedInWorld(extra: Partial<Env> = {}) {
   const db = freshDb();
   await runToBundle(BASELINE, ["deal:D-001"], [new D1Sink(db)]);
   const draft = (await db.prepare("SELECT draft_id, run_id, entity FROM drafts LIMIT 1").first<{ draft_id: string; run_id: string; entity: string }>())!;
-  // The approval queue only lists B runs, so present this recorded run as one.
+  // The approval queue only lists B runs, so present this recorded run as one, with the finished-plan
+  // record a run of the Deal Monitor agent leaves (without it the deal reads as not reviewed).
   await db.prepare("UPDATE runs SET system = 'B' WHERE run_id = ?").bind(draft.run_id).run();
+  await db.prepare(`INSERT INTO events (run_id, seq, ts, event, span_id, parent_span_id, entity, json)
+    SELECT e.run_id, (SELECT MAX(seq) + 1 FROM events WHERE run_id = e.run_id), e.started_at, 'log', 'cov-' || e.span_id, e.span_id, e.entity,
+      json_object('attributes', json_object('clarity.b.kind', 'coverage', 'clarity.b.json', '{"checks":10,"dispositioned":10,"stop_reason":"end_turn"}'))
+    FROM entity_runs e WHERE e.run_id = ?`).bind(draft.run_id).run();
   const env = { DB: db, DEMO_MODE: "1", SIGNIN_URL: "https://signin.example.test", SIGNIN_SECRET: secret, ...extra } as Env;
   const as = async (email: string) => {
     const cookie = `clarity_session=${await token("session", email)}`;

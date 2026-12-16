@@ -53,7 +53,7 @@ import { tryConsumeDaily, dailyCount, utcDay } from "../obs/budget.js";
 import { SpendLedgerUnreadable, ledgerSpendSince, newReservationRef, releaseSpend, reserveSpend, settleSpend, type Reservation, type SpendSource } from "../obs/spend-ledger.js";
 import type { Db } from "../obs/db.js";
 import type { MessagesClient } from "../obs/model.js";
-import { D1Sink, Recorder, type RunRecorder } from "../obs/recorder.js";
+import { D1Sink, reconcileAbandoned, Recorder, type RunRecorder } from "../obs/recorder.js";
 import { runPrototype, type Prototype } from "../harness/harness.js";
 import { PROTO_A, PROTO_A_HAIKU } from "../prototypes/proto-a/agent.js";
 import { bIndexSeeded, liveB } from "./live-b.js";
@@ -508,6 +508,8 @@ export async function gatedRun<T extends GateTarget>(req: Request, db: Db, env: 
     const limited = await spec.consume();
     if (limited) return limited;
 
+    // A run a stopped Worker left behind is closed as failed before this one starts, so it never stays "running".
+    await reconcileAbandoned(db, new Date(Date.now() - LIVE_INFLIGHT_TIMEOUT_S * 1000).toISOString());
     const base = target.proto;
     const proto: Prototype = { ...base, budget: { ...base.budget, max_usd: Math.min(base.budget?.max_usd ?? Infinity, spec.run_cap_usd) } };
     // The sandbox's deal insert comes before any paid work: if it fails, the reservation is given back.

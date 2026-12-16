@@ -97,7 +97,11 @@ describe("1. a deal whose review did not finish is never shown as reviewed", () 
     expect(await unreviewed()).toContain("1 deal or message was not reviewed");
     expect((await unreviewed()).match(/D-037/g)).toHaveLength(1);
 
+    // A later span counts as a review only with its finished-plan record.
     await span("ok-later", "ok", 10);
+    expect(await unreviewed()).toContain("D-037 (incomplete)");
+    await db.prepare(`INSERT INTO events (run_id, seq, ts, event, span_id, parent_span_id, entity, json) VALUES (?, 100000, ?, 'log', 'cov-later', 'ok-later', 'deal:D-037',
+      json_object('attributes', json_object('clarity.b.kind', 'coverage', 'clarity.b.json', '{"checks":10,"dispositioned":10,"stop_reason":"end_turn"}')))`).bind(DEMO_B_RUN_ID, ago(10)).run();
     expect(await unreviewed()).not.toContain("D-037");
   });
 

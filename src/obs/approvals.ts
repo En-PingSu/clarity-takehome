@@ -67,28 +67,63 @@ function eventStmt(db: Db, run_id: string, ts: string, event: string, span_id: s
     .bind(run_id, ts, event, span_id, entity, JSON.stringify(e), run_id);
 }
 
-/** SQL for the status of drafts row `alias` as one visitor sees it; bind the visitor's email ("" for the shared view). */
-export const ownerDraftStatusSql = (alias: string) => `COALESCE((SELECT CASE a.decision WHEN 'approve' THEN 'sent' WHEN 'edit_approve' THEN 'sent' WHEN 'reject' THEN 'rejected' WHEN 'snooze' THEN 'snoozed' END FROM approvals a WHERE a.draft_id = ${alias}.draft_id AND a.owner_email = ? ORDER BY a.decided_at DESC LIMIT 1), ${alias}.status)`;
+/** The rows of drafts row `alias`'s decisions in one reviewer scope; one bind: the visitor's email, or "" for the shared view (owner_email NULL). */
+const scopeOf = (alias: string) => `a.draft_id = ${alias}.draft_id AND a.owner_email IS NULLIF(?, '')`;
+const TERMINAL = `a.decision IN ('approve', 'edit_approve', 'reject')`;
 
 /**
- * SQL for the text a visitor's edit-and-approve sent for drafts row `alias` (null when it was approved as
- * written or not approved); bind the visitor's email ("" for the shared view, which reads the shared rows).
+ * SQL for the status of drafts row `alias` as one visitor sees it. The terminal decision (approve, edit-approve
+ * or reject: one per draft and scope, migration 0014) is authoritative whatever its timestamp, so a snooze
+ * that committed first never masks it; only without one does a snooze show. Two binds: the visitor's email twice.
  */
-export const ownerFinalBodySql = (alias: string) => `(SELECT a.edited_body FROM approvals a WHERE a.draft_id = ${alias}.draft_id AND a.decision = 'edit_approve' AND a.owner_email IS NULLIF(?, '') ORDER BY a.decided_at DESC LIMIT 1)`;
+export const ownerDraftStatusSql = (alias: string) => `COALESCE(
+  (SELECT CASE a.decision WHEN 'reject' THEN 'rejected' ELSE 'sent' END FROM approvals a WHERE ${scopeOf(alias)} AND ${TERMINAL} ORDER BY a.rowid LIMIT 1),
+  (SELECT 'snoozed' FROM approvals a WHERE ${scopeOf(alias)} AND a.decision = 'snooze' LIMIT 1),
+  ${alias}.status)`;
 
-/** SQL for how the review of drafts row `alias`'s deal ended in its run (ok, failed, skipped, budget_stop or running; null with no span). No binds. */
-export const draftReviewStatusSql = (alias: string) => `(SELECT e.status FROM entity_runs e WHERE e.run_id = ${alias}.run_id AND e.entity = ${alias}.entity)`;
+/** SQL for the text the terminal edit-and-approve sent for drafts row `alias` (null when it was approved as written or not approved). One bind. */
+export const ownerFinalBodySql = (alias: string) => `(SELECT a.edited_body FROM approvals a WHERE ${scopeOf(alias)} AND a.decision = 'edit_approve' ORDER BY a.rowid LIMIT 1)`;
 
-/** A deal whose review span exists and did not end ok has not been reviewed: none of its drafts may be approved. */
-export const reviewUnfinished = (reviewStatus: unknown): boolean => reviewStatus != null && reviewStatus !== "" && reviewStatus !== "ok";
+/** SQL for the receipt of the terminal decision on drafts row `alias`: "approval_id|outbox_id|reviewer" (outbox_id empty for a reject). One bind. */
+export const ownerReceiptSql = (alias: string) => `(SELECT a.approval_id || '|' || COALESCE((SELECT o.outbox_id FROM outbox o WHERE o.approval_id = a.approval_id), '') || '|' || a.reviewer FROM approvals a WHERE ${scopeOf(alias)} AND ${TERMINAL} ORDER BY a.rowid LIMIT 1)`;
 
-/** One draft with the status the given visitor sees (the recorded status when ownerEmail is absent), the text that visitor approved, and how its deal's review ended. */
-export async function draftForOwner<T = DraftRow & { final_body: string | null; review_status: string | null }>(db: Db, draftId: string, ownerEmail?: string): Promise<T | null> {
-  return db.prepare(`SELECT d.*, ${ownerDraftStatusSql("d")} AS status, ${ownerFinalBodySql("d")} AS final_body, ${draftReviewStatusSql("d")} AS review_status FROM drafts d WHERE d.draft_id = ?`).bind(ownerEmail ?? "", ownerEmail ?? "", draftId).first<T>();
+/**
+ * SQL for the review state of the deal span that wrote drafts row `alias` (review_states, migration 0015): ok,
+ * or failed, skipped, budget_stop, running, incomplete, or missing when no such span is recorded. No binds.
+ */
+export const draftReviewStatusSql = (alias: string) => `COALESCE((SELECT s.review_state FROM review_states s WHERE s.span_id = ${alias}.entity_span_id), 'missing')`;
+
+/** Every column a draft card needs as one visitor sees it (status under `statusAs`); bind ownerDraftBinds(email) for them, in order. */
+export const ownerDraftColumnsSql = (alias: string, statusAs = "status") =>
+  `${ownerDraftStatusSql(alias)} AS ${statusAs}, ${ownerFinalBodySql(alias)} AS final_body, ${ownerReceiptSql(alias)} AS receipt, ${draftReviewStatusSql(alias)} AS review_status`;
+export const ownerDraftBinds = (email?: string | null) => Array<string>(4).fill(email ?? "");
+
+/** Only positive proof of a finished review allows approval: anything but ok, a missing or empty state included, is unfinished. */
+export const reviewUnfinished = (reviewStatus: unknown): boolean => reviewStatus !== "ok";
+
+/** A review state in words, for the draft card and refusals. */
+export function reviewStateText(state: unknown): string {
+  switch (String(state ?? "")) {
+    case "ok": return "the review finished";
+    case "running": return "the review is still running";
+    case "skipped": return "the run stopped before this deal";
+    case "budget_stop": return "a run cap stopped the review";
+    case "incomplete": return "the review stopped before every check was closed";
+    case "failed": return "the review failed";
+    default: return "no finished review is recorded";
+  }
+}
+
+/** One draft as the given visitor sees it (the shared view when ownerEmail is absent): status, the approved text, the decision's receipt and its deal's review state. */
+export async function draftForOwner<T = DraftRow & { final_body: string | null; receipt: string | null; review_status: string }>(db: Db, draftId: string, ownerEmail?: string): Promise<T | null> {
+  return db.prepare(`SELECT d.*, ${ownerDraftColumnsSql("d")} FROM drafts d WHERE d.draft_id = ?`).bind(...ownerDraftBinds(ownerEmail), draftId).first<T>();
 }
 
 /** Raised by the one-decision trigger (migrations/0014_one_decision_per_draft.sql) when another decision on the draft landed first. */
 const DECIDED = /draft already decided/;
+/** Raised by the review trigger (migrations/0015_review_states.sql) when the draft's deal is not reviewed at write time. */
+const UNREVIEWED = /draft review not complete/;
+const unreviewedError = (entity: string, state: unknown) => new Error(`the review of ${entity} did not finish (${reviewStateText(state)}), so its drafts cannot be approved until the deal is reviewed`);
 
 /** In demo scope the seeded draft is never changed; a visitor only sees their own decision. */
 export async function decideDraft(db: Db, draftId: string, reviewer: string, d: Decision, now = new Date(), opts: { ownerEmail?: string } = {}): Promise<ApprovalResult> {
@@ -97,7 +132,7 @@ export async function decideDraft(db: Db, draftId: string, reviewer: string, d: 
   if (!draft) throw new Error(`no draft ${draftId}`);
   if (draft.status !== "pending_approval" && draft.status !== "snoozed") throw new Error(`draft ${draftId} is already ${draft.status}`);
   if ((d.decision === "approve" || d.decision === "edit_approve") && reviewUnfinished(draft.review_status)) {
-    throw new Error(`the review of ${draft.entity} did not finish (${draft.review_status}), so its drafts cannot be approved until the deal is reviewed`);
+    throw unreviewedError(draft.entity, draft.review_status);
   }
   if (d.decision === "edit_approve" && !String(d.edited_body ?? "").trim()) throw new Error("the approved text is empty");
   // The stored hash must still match the stored text: a draft edited outside the queue is refused.
@@ -147,7 +182,10 @@ export async function decideDraft(db: Db, draftId: string, reviewer: string, d: 
     await appendAudit(db, audit, stmts);
   } catch (e) {
     // Two decisions raced past the status read above: the trigger let the first one in and refused this one, and nothing of it was written.
-    if (!DECIDED.test(String((e as Error)?.message ?? e))) throw e;
+    const message = String((e as Error)?.message ?? e);
+    // The review state changed between the read above and the write: the trigger re-checked it and refused.
+    if (UNREVIEWED.test(message)) throw unreviewedError(draft.entity, (await draftForOwner(db, draftId, opts.ownerEmail))?.review_status);
+    if (!DECIDED.test(message)) throw e;
     const now = await draftForOwner(db, draftId, opts.ownerEmail);
     throw new Error(`draft ${draftId} is already ${now?.status ?? "decided"}`);
   }
