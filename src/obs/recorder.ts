@@ -347,7 +347,7 @@ export class EntityRecorder {
     await this.run.emit("budget_stop", this.child(), this.span_id, this.entity, { [A.detail]: reason });
   }
 
-  async end(status: "ok" | "failed" | "budget_stop" | "skipped" | "incomplete", error?: string): Promise<void> {
+  async end(status: "ok" | "failed" | "budget_stop" | "skipped", error?: string): Promise<void> {
     if (this.done) return;
     this.done = true;
     await this.run.emit("entity.end", this.span_id, this.run.rootSpan, this.entity, {

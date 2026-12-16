@@ -293,13 +293,9 @@ async function route(req: Request, env: Env, deps: LiveDeps, ctx?: WaitUntil): P
       if (formTooLarge(form)) return html(`<p class="bad">Not recorded: submitted text is too long.</p>`, 400);
       const reviewer = signedIn?.email ?? String(form.get("reviewer") ?? "").trim();
       const decision = String(form.get("decision") ?? "");
-      // A textarea submits \r\n line ends; the draft's own text uses \n.
-      const edited = form.has("edited_body") ? String(form.get("edited_body") ?? "").replace(/\r\n/g, "\n") : null;
-      const original = edited === null ? null : (await db.prepare("SELECT body FROM drafts WHERE draft_id = ?").bind(m[1]).first<{ body: string }>())?.body ?? null;
       let d: Decision;
-      // Approve sends what the card shows: text changed in the box before Approve is approved as edited.
-      if (decision === "approve") d = edited !== null && original !== null && edited !== original ? { decision: "edit_approve", edited_body: edited } : { decision: "approve" };
-      else if (decision === "edit_approve") d = { decision: "edit_approve", edited_body: edited ?? "" };
+      if (decision === "approve") d = { decision: "approve" };
+      else if (decision === "edit_approve") d = { decision: "edit_approve", edited_body: String(form.get("edited_body") ?? "") };
       else if (decision === "reject") d = { decision: "reject", reason_code: String(form.get("reason_code") ?? "other") as RejectReason };
       else if (decision === "snooze") d = { decision: "snooze", snooze_until: String(form.get("snooze_until") ?? "") };
       else return html(`<p class="bad">Unknown decision</p>`, 400);

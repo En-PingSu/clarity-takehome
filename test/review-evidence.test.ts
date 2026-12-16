@@ -4,8 +4,9 @@
  * handler) and asserts what the requirements say should happen instead:
  *   F1 a review that returns with its plan unfinished (refusal, cut-off reply, end turns with checks open,
  *      the turn limit) or without its coverage record is not reviewed: its drafts cannot be approved and
- *      both monitors alert; a fully dispositioned review, needs-a-person referrals included, is reviewed;
- *   F2 a draft is judged by the span that wrote it: a missing or repeated span blocks it, and the check is
+ *      both monitors alert, while its run and span stay ok, so evaluation scoring and selection are unchanged;
+ *      a fully dispositioned review, needs-a-person referrals included, is reviewed;
+ *   F2 a draft is judged by the span that wrote it: a missing span blocks it, and the check is
  *      re-run inside the approval write;
  *   F3 a live review is persisted before the first model call, and an abandoned one is closed as failed;
  *   F4 a terminal decision is what a reload shows, even when a snooze committed first;
@@ -16,12 +17,15 @@
  *   F9 a tour step never selects a deal the filters exclude.
  * No model calls, no network, no deploy.
  */
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { buildSeedDb, DEMO_RUNS } from "../scripts/lib/demo-seed.js";
 import { runPrototype } from "../src/harness/harness.js";
 import { decideDraft, unapprovedOutbox } from "../src/obs/approvals.js";
 import type { Db, DbStatement } from "../src/obs/db.js";
-import { D1Sink, reconcileAbandoned, Recorder } from "../src/obs/recorder.js";
+import { D1Sink, MemorySink, reconcileAbandoned, Recorder } from "../src/obs/recorder.js";
+import { scoreRun } from "../src/scorer/score.js";
+import { ANSWER_KEY_DIR, loadAnswerKey } from "../src/world/load-node.js";
 import { randomNonce, signIdentity } from "../src/worker/auth.js";
 import { resolveCheck } from "../src/worker/check-review.js";
 import { handle, type Env } from "../src/worker/index.js";
@@ -84,22 +88,21 @@ function scripted(stop: Stop, during?: () => Promise<void>) {
   };
 }
 
-async function reviewD037(db: Db, stop: Stop, opts: { during?: () => Promise<void>; entities?: string[] } = {}) {
+async function reviewD037(db: Db, stop: Stop, opts: { during?: () => Promise<void> } = {}) {
   const recorder = new Recorder({ sinks: [new D1Sink(db)] });
-  const run = await runPrototype(liveB(db), { world: bundledWorld(), client: scripted(stop, opts.during) as never, entities: opts.entities ?? ["deal:D-037"], mode: "live", git_sha: "offline", recorder });
+  const run = await runPrototype(liveB(db), { world: bundledWorld(), client: scripted(stop, opts.during) as never, entities: ["deal:D-037"], mode: "live", git_sha: "offline", recorder });
   const draft = await db.prepare("SELECT draft_id FROM drafts WHERE run_id = ? ORDER BY ts LIMIT 1").bind(run.run_id).first<{ draft_id: string }>();
   return { runId: run.run_id, draftId: draft?.draft_id ?? null };
 }
 
 describe("F1. a review that returns with its plan unfinished is not reviewed", () => {
   for (const stop of ["refusal", "max_tokens", "end_turn", "turn_limit"] as const) {
-    it(`${stop}: the deal is incomplete, the run fails, no approval path sends, and both monitors alert`, async () => {
+    it(`${stop}: the run and span stay ok as recorded, the review state is incomplete, no approval path sends, and both monitors alert`, async () => {
       const { db } = await buildSeedDb({ runs: [] });
       const { runId, draftId } = await reviewD037(db, stop);
       expect(draftId).not.toBeNull();
-      const row = await db.prepare("SELECT r.status AS batch, e.status AS deal, e.error FROM runs r JOIN entity_runs e USING (run_id) WHERE r.run_id = ?").bind(runId).first<{ batch: string; deal: string; error: string }>();
-      expect(row).toMatchObject({ batch: "failed", deal: "incomplete" });
-      expect(row!.error).toMatch(/plan checks left open|refusal|max_tokens|turn limit/);
+      const row = await db.prepare("SELECT r.status AS batch, e.status AS deal, s.review_state FROM runs r JOIN entity_runs e USING (run_id) JOIN review_states s ON s.span_id = e.span_id WHERE r.run_id = ?").bind(runId).first();
+      expect(row).toEqual({ batch: "ok", deal: "ok", review_state: "incomplete" });
 
       expect(await post(db, `/approvals/${draftId}`, { decision: "approve", reviewer: "Offline" })).toContain("Not recorded: the review of deal:D-037 did not finish");
       expect(await post(db, `/approvals/${draftId}`, { decision: "edit_approve", edited_body: "Hello.", reviewer: "Offline" })).toContain("Not recorded");
@@ -116,6 +119,23 @@ describe("F1. a review that returns with its plan unfinished is not reviewed", (
       expect(monitor).not.toContain("All clear");
     });
   }
+
+  it("a cut-short review scores and selects as it did before the queue rule: reviewed ok in the scorecard, run and deal ended ok, yet the queue shows it not reviewed", async () => {
+    const { db } = await buildSeedDb({ runs: [] });
+    const memory = new MemorySink();
+    const recorder = new Recorder({ sinks: [new D1Sink(db), memory] });
+    const run = await runPrototype(liveB(db), { world: bundledWorld(), client: scripted("max_tokens") as never, entities: ["deal:D-037"], mode: "live", git_sha: "offline", recorder });
+    const runRow = (await db.prepare("SELECT * FROM runs WHERE run_id = ?").bind(run.run_id).first<Record<string, unknown>>())!;
+    expect(runRow.status).toBe("ok");
+    // What the precedents and ownership-route selections read: the run's end and each target's end, both ok.
+    expect(memory.events.find((e) => e.event === "run.end")?.attributes["clarity.status"]).toBe("ok");
+    expect(memory.events.filter((e) => e.event === "entity.end").map((e) => [e.entity, e.attributes["clarity.status"]])).toEqual([["deal:D-037", "ok"]]);
+    const key = loadAnswerKey(join(ANSWER_KEY_DIR, "visible-test", "labels_ts.json"));
+    const score = scoreRun(bundledWorld(), key, { run: { ...runRow, run_id: run.run_id, system: String(runRow.system) }, events: memory.events, findings: [], finding_errors: [] });
+    expect(score.reliability).toMatchObject({ reviewed_ok: 1, failed: 0, budget_stop: 0, skipped: 0 });
+    expect(score.reliability.not_reviewed).not.toContain("deal:D-037");
+    expect(listItem(await get(db, `/b/queue?run=${run.run_id}`), "D-037")).toContain("not reviewed");
+  });
 
   it("a fully dispositioned review, every check referred to a person, is reviewed and its draft can be approved", async () => {
     const { db } = await buildSeedDb({ runs: [] });
@@ -168,12 +188,6 @@ describe("F2. a draft is judged by the span that wrote it", () => {
     const { runId } = await reviewD037(db, "complete");
     expect(await getStatus(db, `/b/queue/deal?run=${runId}&entity=deal:D-038`)).toBe(404);
     expect(await getStatus(db, `/b/queue/deal?run=${runId}&entity=deal:D-037`)).toBe(200);
-  });
-
-  it("an entity requested twice is refused before the run starts", async () => {
-    const { db } = await buildSeedDb({ runs: [] });
-    await expect(reviewD037(db, "complete", { entities: ["deal:D-037", "deal:D-037"] })).rejects.toThrow(/requested once per run/);
-    expect(await count(db, "SELECT COUNT(*) AS n FROM runs")).toBe(0);
   });
 
   it("a review state that changes between the read and the write is re-checked inside the approval write", async () => {

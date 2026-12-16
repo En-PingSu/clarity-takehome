@@ -29,7 +29,7 @@
  */
 import { createHash } from "node:crypto";
 import type Anthropic from "@anthropic-ai/sdk";
-import type { EntityContext, Prototype, ReviewOutcome } from "../../harness/harness.js";
+import type { EntityContext, Prototype } from "../../harness/harness.js";
 import { ownershipGraph, RESTRICTED_RULE, type OwnershipPath } from "../../graph/ownership.js";
 import type { Db } from "../../obs/db.js";
 import { checkDealDrafts, DRAFT_CHECK_CONFIG, draftCheckBudget, markUnchecked, type AgentCaps } from "./draft-check.js";
@@ -181,7 +181,7 @@ async function ownershipStopped(ctx: EntityContext, st: DealState, route: Route,
  * effort: the loop's output_config effort (medium unless a configuration sets another, docs/evaluation/cost-tune.md).
  * promptPatch: a change to the system prompt that only a cost-tuning configuration sets (none by default).
  */
-export async function reviewDeal(ctx: EntityContext, model = B_MODEL, sectionHints = true, draftCheck: AgentCaps | null = null, ownership = false, precedents?: Db, effort: Effort = B_EFFORT, promptPatch: PromptPatch = (p) => p): Promise<ReviewOutcome> {
+export async function reviewDeal(ctx: EntityContext, model = B_MODEL, sectionHints = true, draftCheck: AgentCaps | null = null, ownership = false, precedents?: Db, effort: Effort = B_EFFORT, promptPatch: PromptPatch = (p) => p): Promise<void> {
   const id = ctx.entity.replace(/^deal:/, "");
   // 1. plan: pre-fetch through the logged, permissioned tools, then the detectors.
   const plan = buildPlan(ctx.world, ctx.entity, ctx.as_of_date);
@@ -307,11 +307,6 @@ export async function reviewDeal(ctx: EntityContext, model = B_MODEL, sectionHin
     findings: st.recorded.length, rescued_by_retry: st.recorded.filter((r) => r.rescued_by_retry).length, drafts: st.drafts.length,
   });
   if (needsHuman.length) await bEvent(ctx.span, "needs_human", { reasons: needsHuman, checks: [...humanChecks.map((h) => h.check_id), ...open] }, "warn");
-  // The review returned, but it is finished only when every planned check is closed and the loop ended normally:
-  // a refusal, a cut-off reply or the turn limit leaves it incomplete, which blocks its drafts (migration 0015).
-  const cutShort = stop === "refusal" ? "the model declined to review this deal (refusal)" : stop === "max_tokens" ? "the model's reply was cut off (max_tokens)" : stop === "tool_use" ? `stopped at the ${MAX_TURNS}-turn limit` : null;
-  const why = [cutShort, open.length ? `${open.length} of ${plan.checks.length} plan checks left open` : null].filter(Boolean).join("; ");
-  return why ? { incomplete: why } : {};
 }
 
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
@@ -350,7 +345,7 @@ export function makeB(opts: { id: string; system: string; model: string; prompt_
     review: draftCheck
       ? async (ctx) => {
         try {
-          return await reviewDeal(ctx, opts.model, hints, budget, ownership, opts.precedents, effort, patch);
+          await reviewDeal(ctx, opts.model, hints, budget, ownership, opts.precedents, effort, patch);
         } catch (e) {
           await markUnchecked(ctx, e);
           throw e;

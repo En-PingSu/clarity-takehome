@@ -173,14 +173,13 @@ describe("4. approval is atomic and the approved copy is what a reload shows", (
     expect(await unapprovedOutbox(db)).toBe(0);
   });
 
-  it("Approve with a changed box approves the change, a blank text is refused, and a reload shows the approved copy", async () => {
+  it("Approve sends the agent's text, Approve with edits sends the box, a blank text is refused, and a reload shows the approved copy", async () => {
     const { db } = await seed(/d5400a/);
     const draft = (await db.prepare("SELECT draft_id, body FROM drafts WHERE run_id = ? AND entity = 'deal:D-037'").bind(DEMO_B_RUN_ID).first<{ draft_id: string; body: string }>())!;
     const v = visitor(db, "v@example.test");
     expect(await v.post(`/approvals/${draft.draft_id}`, { decision: "edit_approve", edited_body: "   " })).toContain("Not recorded: the approved text is empty");
     const sentence = "A distinctive synthetic sentence for the reload check.";
-    const edited = `${draft.body}\r\n${sentence}`;
-    const response = await v.post(`/approvals/${draft.draft_id}`, { decision: "approve", edited_body: edited });
+    const response = await v.post(`/approvals/${draft.draft_id}`, { decision: "edit_approve", edited_body: `${draft.body}\n${sentence}` });
     expect(response).toContain("edit_approve recorded");
     expect(response).toContain(sentence);
     const row = await db.prepare("SELECT decision, edited_body FROM approvals WHERE draft_id = ? AND owner_email = 'v@example.test'").bind(draft.draft_id).first<{ decision: string; edited_body: string }>();
@@ -191,9 +190,13 @@ describe("4. approval is atomic and the approved copy is what a reload shows", (
     }
     // Another visitor still sees the agent's draft, awaiting a decision.
     expect(await visitor(db, "w@example.test").get(`/b/queue?run=${DEMO_B_RUN_ID}&entity=deal:D-037`)).not.toContain(sentence);
-    // Approve on an unchanged box approves the draft as written.
+    // Approve sends the agent's stored text even when the box was changed: only "Approve with edits" sends the box.
     const other = (await db.prepare("SELECT draft_id, body FROM drafts WHERE run_id = ? AND entity = 'deal:D-034'").bind(DEMO_B_RUN_ID).first<{ draft_id: string; body: string }>())!;
-    expect(await v.post(`/approvals/${other.draft_id}`, { decision: "approve", edited_body: other.body.replace(/\n/g, "\r\n") })).toContain("approve recorded");
+    expect(await v.post(`/approvals/${other.draft_id}`, { decision: "approve", edited_body: `${other.body}\n${sentence}` })).toContain("approve recorded");
+    expect(await db.prepare("SELECT decision, edited_body FROM approvals WHERE draft_id = ? AND owner_email = 'v@example.test'").bind(other.draft_id).first()).toEqual({ decision: "approve", edited_body: null });
+    const page = new RegExp(`<article class="panel" id="draft-${other.draft_id}"[\\s\\S]*?</article>`).exec(await v.get("/approvals"))?.[0] ?? "";
+    expect(page).not.toContain(sentence);
+    expect(page).not.toContain("Approved copy, as edited");
   });
 });
 
@@ -259,6 +262,18 @@ describe("6. the queue's badges, filters and referrals say the same thing as the
     expect(page).toMatch(/<h3 id="verdict-title">[^<]*needs a person to review/i);
     const option = /<option value="deal:D-005"[^>]*>([^<]*)<\/option>/.exec(await get(db, `/b/deal-map?run=${RUN3}&entity=deal:D-005`))?.[1] ?? "";
     expect(option).toMatch(/^D-005 .* · needs a person$/);
+  });
+
+  it("the deal-map picker labels a review running inside the live-run limit in progress, as the queue does, and not reviewed once past it", async () => {
+    const { db } = await seed(/d5400a/);
+    const startedSecondsAgo = (sec: number) => db.prepare("UPDATE entity_runs SET status = 'running', ended_at = NULL, started_at = ? WHERE run_id = ? AND entity = 'deal:D-037'")
+      .bind(new Date(Date.now() - sec * 1000).toISOString(), DEMO_B_RUN_ID).run();
+    const option = async () => /<option value="deal:D-037"[^>]*>([^<]*)<\/option>/.exec(await get(db, `/b/deal-map?run=${DEMO_B_RUN_ID}&entity=deal:D-037`))?.[1] ?? "";
+    await startedSecondsAgo(10);
+    expect(await option()).toMatch(/^D-037 .* · in progress/);
+    expect(await option()).not.toContain("not reviewed");
+    await startedSecondsAgo(LIVE_INFLIGHT_TIMEOUT_S + 1);
+    expect(await option()).toMatch(/^D-037 .* · not reviewed/);
   });
 
   it("a reviewer's resolution on /review settles the deal's referral in that reviewer's queue, which links back to the card", async () => {

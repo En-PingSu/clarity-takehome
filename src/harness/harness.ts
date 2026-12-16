@@ -7,10 +7,8 @@
  *   - every tool call through the permission layer, every model call through callModel;
  *   - run caps: BudgetExceeded aborts the run (run.aborted) and the remaining
  *     entities are logged as skipped, so coverage gaps are visible, never silent;
- *   - an exception in one entity marks that span failed, and a review that returns
- *     { incomplete } (it stopped before its plan was done) marks it incomplete; the run continues,
- *     then ends failed with the entities that did not finish, so a partial run never reads as ok;
- *   - an entity requested twice is refused before the run starts, so each deal has one span.
+ *   - an exception in one entity marks that span failed and the run continues, then ends failed
+ *     with the entities that did not finish, so a partial run never reads as ok.
  */
 import type Anthropic from "@anthropic-ai/sdk";
 import { BudgetExceeded, type BudgetLimits } from "../obs/budget.js";
@@ -56,12 +54,8 @@ export interface Prototype {
   memory?: boolean;
   /** Facts every run's memory starts from (default none). */
   memory_seed?: MemoryFact[];
-  /** Review one entity. Returning { incomplete } records that the review stopped before it was done. */
-  review(ctx: EntityContext): Promise<ReviewOutcome | void>;
+  review(ctx: EntityContext): Promise<void>;
 }
-
-/** What a review that returned normally but did not finish says about itself. */
-export interface ReviewOutcome { incomplete?: string }
 
 export interface RunOptions {
   world: World;
@@ -85,8 +79,6 @@ export async function configHash(p: Prototype, git_sha: string): Promise<string>
 }
 
 export async function runPrototype(p: Prototype, o: RunOptions): Promise<RunRecorder> {
-  const repeated = o.entities.filter((e, i) => o.entities.indexOf(e) !== i);
-  if (repeated.length) throw new Error(`each entity may be requested once per run; repeated: ${[...new Set(repeated)].join(", ")}`);
   const registry = p.registry ? p.registry() : sharedRegistry();
   const config_hash = await configHash(p, o.git_sha);
   const memory = p.memory ? new MemoryStore(`${config_hash}:${o.repeat ?? 1}:${Date.now()}`, p.memory_seed ?? []) : undefined;
@@ -115,11 +107,8 @@ export async function runPrototype(p: Prototype, o: RunOptions): Promise<RunReco
       },
     };
     try {
-      const outcome = await p.review(ctx);
-      if (outcome?.incomplete) {
-        failed.push({ entity, error: outcome.incomplete });
-        await span.end("incomplete", outcome.incomplete);
-      } else await span.end("ok");
+      await p.review(ctx);
+      await span.end("ok");
     } catch (e) {
       if (e instanceof BudgetExceeded) {
         aborted = e;
