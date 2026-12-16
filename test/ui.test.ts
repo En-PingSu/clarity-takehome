@@ -180,6 +180,10 @@ describe("visual system", () => {
     // Plain business framing in the hero; the A/B/C comparison stays on the scorecard.
     expect(home).toContain("Flags stalled secondary deals, with the evidence for each flag.");
     expect(home).not.toContain("the clause that proves it");
+    // The opening uses the same conditional wording as the analyst paragraph: every flag quotes evidence, only policy-dependent flags cite a clause.
+    const lede = home.slice(home.indexOf('<p class="hero-lede">'), home.indexOf("</p>", home.indexOf('<p class="hero-lede">')));
+    expect(lede).toContain("each flag quotes its record line, and a flag that depends on the issuer’s policy also cites the clause");
+    expect(lede).not.toMatch(/evidence and (?:the )?clause/);
     expect(home).not.toContain("Every stalled deal");
     expect(`${home}${guide}${scorecard}`).not.toMatch(/we submitted|submitted deal monitor|\(fallback\)/);
     expect(home).toContain("85.2%");
@@ -358,7 +362,21 @@ describe("visual system", () => {
     expect(other).toContain(D037_TOUR_NOTE);
     expect(other).toMatch(/Back to D-037<\/a>/);
     expect(other).not.toContain("On this deal");
-    expect(tour).not.toMatch(/Back to D-037<\/a>/);
+    // A row click swaps only #panes (hx-get), so the caption stays as rendered: every link in it must name D-037
+    // itself. Follow D-005's actual hx-get from step 2, then the caption's links.
+    const caption = tour.slice(tour.indexOf('aria-label="Tour, step 2 of 4"'), tour.indexOf("</aside>", tour.indexOf('aria-label="Tour, step 2 of 4"')));
+    const hxGet = /hx-get="([^"]*entity=deal:D-005[^"]*)"/.exec(tour)?.[1].replace(/&amp;/g, "&");
+    expect(hxGet).toBeDefined();
+    const fragment = await (await handle(new Request(`http://x${hxGet}`, { headers: { "HX-Request": "true" } }), env, noFetch)).text();
+    expect(fragment).toContain("D-005");
+    expect(fragment).not.toContain("Tour, step 2 of 4"); // the swap leaves the caption in place
+    const hrefs = [...caption.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, "&"));
+    const back = hrefs.find((h) => h.includes("tour=2"))!;
+    expect(hrefs.filter((h) => h.startsWith("/b/queue?")).every((h) => h.includes("entity=deal%3AD-037") || h.includes("entity=deal:D-037"))).toBe(true);
+    expect(hrefs.some((h) => h.endsWith("#queue-verdict"))).toBe(true);
+    expect(caption).toMatch(/Back to D-037<\/a>/);
+    const reopened = await (await handle(new Request(`http://x${back.replace(/#.*$/, "")}`), env, noFetch)).text();
+    expect(reopened).toMatch(/aria-current="true"[^>]*hx-get="[^"]*entity=deal:D-037/);
   });
 
   it("backs the tour's D-037 comparison and its one miss with the committed visible-test bundles", () => {

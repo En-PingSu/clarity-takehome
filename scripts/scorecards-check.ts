@@ -5,8 +5,9 @@
  *    scorecards are not regenerated, since scoring needs the holdout keys; `npm run scorecards`
  *    checks each listed file's sha256).
  * 2. eval/scorecards/ is exactly what `npm run scorecards` writes from the committed run bundles:
- *    no tracked file left stale or left over, and no generated file missing from git
- *    (scripts/lib/generated-check.ts).
+ *    no tracked file left stale or left over, and no generated file missing from git, ignored or not
+ *    (scripts/lib/generated-check.ts). The scorecards are generated into a temporary folder, so the
+ *    checkout is never changed, even when the run bundles fail their hash check.
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -26,11 +27,11 @@ console.log(`eval/holdout/MANIFEST.json lists exactly the ${listed.length} track
 
 const problems = checkGeneratedTree({
   repo: REPO_ROOT,
-  dirs: ["eval/scorecards"],
-  generate: () => execFileSync("npx", ["tsx", "scripts/scorecards.ts"], { cwd: REPO_ROOT, stdio: "inherit" }),
+  dir: "eval/scorecards",
+  generate: (outRoot) => execFileSync("npx", ["tsx", "scripts/scorecards.ts", "--out-root", outRoot], { cwd: REPO_ROOT, stdio: "inherit" }),
 });
 if (problems.length) {
-  console.error(`eval/scorecards/ is not what npm run scorecards writes:\n${problems.map((p) => `${p.problem}: ${p.path}`).join("\n")}\nRestore with git checkout -- eval/scorecards, and remove the untracked files listed.`);
+  console.error(`eval/scorecards/ is not what npm run scorecards writes:\n${problems.map((p) => `${p.problem}: ${p.path}`).join("\n")}\nRun npm run scorecards and commit what it writes.`);
   process.exit(1);
 }
 console.log("eval/scorecards/ regenerates byte for byte, with no missing or left-over file");

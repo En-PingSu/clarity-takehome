@@ -24,7 +24,7 @@ A scripted path through the deployed demo (https://clarity-takehome-demo.enpings
 If time is short, cut steps 5, 8 and 9, in that order.
 
 ### 1. Home (`/`)
-- The hero says what it does: it flags stalled secondary deals with the evidence for each flag, cites the issuer's clause when a flag depends on the policy, and a person decides every follow-up.
+- The hero says what it does: it flags stalled secondary deals; each flag quotes its record line, and a flag that depends on the issuer's policy also cites the clause; a person decides every follow-up.
 - Lead with the **second holdout: 95.8% net, 11 of 11 issues found, one false flag, on 9 deals the system never saw**. The visible test's 100% is an upper bound: the agent was tuned on dev, the visible test shares dev's generator, and its key is in the repo.
 - Point at the three steps: checks are planned in code before the model reads anything, every finding is verified, and a person approves.
 - Scroll to **Why it matters**: the cost of a miss, what changes for an analyst, controls and rollout, and why the comparison agent and the compliance reviewer exist. The long form is `docs/business-case.md`.

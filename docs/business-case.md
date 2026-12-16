@@ -4,7 +4,7 @@ A one-page case for Transaction Services. Every number below comes from a file i
 
 ## 1. The problem, in Transaction Services' terms
 
-Between match and close, a direct secondary trade has to clear several gates, each with a deadline the issuer's policy sets in business or calendar days (`data/world/playbook.md`):
+Between match and close, a direct secondary trade has to clear several gates (`data/world/playbook.md`). The ROFR runs for a period the issuer's policy sets, in business or calendar days; the notice, follow-ups and replies run on the firm's own targets in business days:
 
 - the share transfer notice;
 - the issuer's right of first refusal (ROFR), sometimes a company period followed by an investor period;
