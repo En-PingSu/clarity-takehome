@@ -1,0 +1,179 @@
+{
+  "ledger": "the DB binding's local D1 file, table spend_ledger (read-only export)",
+  "rows": [
+    {
+      "id": 1,
+      "ts": "2026-12-14T23:02:12.144Z",
+      "source": "script",
+      "kind": "reserve",
+      "ref": "precedents-off-draw-1-906257bc-e510-4307-930e-1899906c1416",
+      "part": "run",
+      "cost_micro": 600000
+    },
+    {
+      "id": 2,
+      "ts": "2026-12-14T23:02:12.144Z",
+      "source": "script",
+      "kind": "settle",
+      "ref": "precedents-off-draw-1-906257bc-e510-4307-930e-1899906c1416",
+      "part": "run",
+      "cost_micro": -429808
+    },
+    {
+      "id": 3,
+      "ts": "2026-12-14T23:03:11.472Z",
+      "source": "script",
+      "kind": "reserve",
+      "ref": "precedents-on-draw-1-c37184f4-70d2-468a-8a45-1debac63d71d",
+      "part": "run",
+      "cost_micro": 600000
+    },
+    {
+      "id": 4,
+      "ts": "2026-12-14T23:03:11.472Z",
+      "source": "script",
+      "kind": "settle",
+      "ref": "precedents-on-draw-1-c37184f4-70d2-468a-8a45-1debac63d71d",
+      "part": "run",
+      "cost_micro": -400535
+    },
+    {
+      "id": 5,
+      "ts": "2026-12-14T23:04:14.053Z",
+      "source": "script",
+      "kind": "reserve",
+      "ref": "precedents-on-draw-2-6a771904-2c66-4ab4-bdfc-31c2a13ec091",
+      "part": "run",
+      "cost_micro": 600000
+    },
+    {
+      "id": 6,
+      "ts": "2026-12-14T23:04:14.053Z",
+      "source": "script",
+      "kind": "settle",
+      "ref": "precedents-on-draw-2-6a771904-2c66-4ab4-bdfc-31c2a13ec091",
+      "part": "run",
+      "cost_micro": -431395
+    },
+    {
+      "id": 7,
+      "ts": "2026-12-14T23:05:08.638Z",
+      "source": "script",
+      "kind": "reserve",
+      "ref": "precedents-off-draw-2-9121b482-a3d9-4387-b630-496b8e946c2b",
+      "part": "run",
+      "cost_micro": 600000
+    },
+    {
+      "id": 8,
+      "ts": "2026-12-14T23:05:08.638Z",
+      "source": "script",
+      "kind": "settle",
+      "ref": "precedents-off-draw-2-9121b482-a3d9-4387-b630-496b8e946c2b",
+      "part": "run",
+      "cost_micro": -433720
+    },
+    {
+      "id": 9,
+      "ts": "2026-12-14T23:06:05.755Z",
+      "source": "script",
+      "kind": "reserve",
+      "ref": "precedents-off-draw-3-96e81d9c-4de2-4213-b54f-f18566da7efd",
+      "part": "run",
+      "cost_micro": 600000
+    },
+    {
+      "id": 10,
+      "ts": "2026-12-14T23:06:05.755Z",
+      "source": "script",
+      "kind": "settle",
+      "ref": "precedents-off-draw-3-96e81d9c-4de2-4213-b54f-f18566da7efd",
+      "part": "run",
+      "cost_micro": -430853
+    },
+    {
+      "id": 11,
+      "ts": "2026-12-14T23:07:05.990Z",
+      "source": "script",
+      "kind": "reserve",
+      "ref": "precedents-on-draw-3-ab8482c9-cf46-4180-a7bc-5d6ee69c79b7",
+      "part": "run",
+      "cost_micro": 600000
+    },
+    {
+      "id": 12,
+      "ts": "2026-12-14T23:07:05.990Z",
+      "source": "script",
+      "kind": "settle",
+      "ref": "precedents-on-draw-3-ab8482c9-cf46-4180-a7bc-5d6ee69c79b7",
+      "part": "run",
+      "cost_micro": -435125
+    },
+    {
+      "id": 13,
+      "ts": "2026-12-15T00:00:48.458Z",
+      "source": "script",
+      "kind": "reserve",
+      "ref": "precedents-r2-on-draw-1-1adc8483-aae5-481c-bada-dccc94fa4c23",
+      "part": "run",
+      "cost_micro": 600000
+    },
+    {
+      "id": 14,
+      "ts": "2026-12-15T00:00:48.458Z",
+      "source": "script",
+      "kind": "settle",
+      "ref": "precedents-r2-on-draw-1-1adc8483-aae5-481c-bada-dccc94fa4c23",
+      "part": "run",
+      "cost_micro": -420067
+    },
+    {
+      "id": 15,
+      "ts": "2026-12-15T00:01:39.261Z",
+      "source": "script",
+      "kind": "reserve",
+      "ref": "precedents-r2-on-draw-2-a0c193b9-5a71-4c07-bb80-a56239685b81",
+      "part": "run",
+      "cost_micro": 600000
+    },
+    {
+      "id": 16,
+      "ts": "2026-12-15T00:01:39.261Z",
+      "source": "script",
+      "kind": "settle",
+      "ref": "precedents-r2-on-draw-2-a0c193b9-5a71-4c07-bb80-a56239685b81",
+      "part": "run",
+      "cost_micro": -441618
+    },
+    {
+      "id": 17,
+      "ts": "2026-12-15T00:02:28.516Z",
+      "source": "script",
+      "kind": "reserve",
+      "ref": "precedents-r2-on-draw-3-9fb070bf-5e03-4d91-a473-4c4399f97837",
+      "part": "run",
+      "cost_micro": 600000
+    },
+    {
+      "id": 18,
+      "ts": "2026-12-15T00:02:28.516Z",
+      "source": "script",
+      "kind": "settle",
+      "ref": "precedents-r2-on-draw-3-9fb070bf-5e03-4d91-a473-4c4399f97837",
+      "part": "run",
+      "cost_micro": -428312
+    }
+  ],
+  "settled_micro_by_ref": {
+    "precedents-off-draw-1-906257bc-e510-4307-930e-1899906c1416": 170192,
+    "precedents-on-draw-1-c37184f4-70d2-468a-8a45-1debac63d71d": 199465,
+    "precedents-on-draw-2-6a771904-2c66-4ab4-bdfc-31c2a13ec091": 168605,
+    "precedents-off-draw-2-9121b482-a3d9-4387-b630-496b8e946c2b": 166280,
+    "precedents-off-draw-3-96e81d9c-4de2-4213-b54f-f18566da7efd": 169147,
+    "precedents-on-draw-3-ab8482c9-cf46-4180-a7bc-5d6ee69c79b7": 164875,
+    "precedents-r2-on-draw-1-1adc8483-aae5-481c-bada-dccc94fa4c23": 179933,
+    "precedents-r2-on-draw-2-a0c193b9-5a71-4c07-bb80-a56239685b81": 158382,
+    "precedents-r2-on-draw-3-9fb070bf-5e03-4d91-a473-4c4399f97837": 171688
+  },
+  "settled_micro_total": 1548567
+}

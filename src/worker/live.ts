@@ -57,6 +57,7 @@ import { D1Sink, Recorder, type RunRecorder } from "../obs/recorder.js";
 import { runPrototype, type Prototype } from "../harness/harness.js";
 import { PROTO_A, PROTO_A_HAIKU } from "../prototypes/proto-a/agent.js";
 import { bIndexSeeded, liveB } from "./live-b.js";
+import { precedentsOn } from "./precedents.js";
 import { esc } from "../scorer/html.js";
 import { bundledWorld } from "../world/bundled.js";
 import type { World } from "../world/world.js";
@@ -90,6 +91,8 @@ export interface DemoEnv {
   GIT_SHA?: string;
   /** The deal sandbox's own D1 database (docs/deal-sandbox.md). Its live spend counts toward MONTHLY_SPEND_CAP_USD. */
   SANDBOX_DB?: unknown;
+  /** Reviewer precedents (src/worker/precedents.ts): "on" lets the review queue record them and the agent's live runs read them; anything else is off. */
+  PRECEDENTS?: string;
 }
 
 /** What the gate reaches outside the Worker, so tests can count every call. */
@@ -563,7 +566,7 @@ export async function liveRun(req: Request, db: Db, env: DemoEnv, deps: LiveDeps
       if (!make) return refuse(400, "Unknown prototype.");
       if (protoId === LIVE_B_ID && !cfg.b_enabled) return refuse(403, "Live runs of the Deal Monitor agent are switched off on this deployment; its recorded runs still replay.");
       if (make === liveB && !(await bIndexSeeded(db, world))) return refuse(503, "The demo database is not seeded: the agent's clause index (policy_sections) is missing. Run the seed (docs/deploy.md step 2.5).");
-      return { world, entity: `deal:${dealId}`, proto: make(db), clef: cfg.clef_enabled && make === liveB };
+      return { world, entity: `deal:${dealId}`, proto: make === liveB ? liveB(db, { precedents: precedentsOn(env) }) : make(db), clef: cfg.clef_enabled && make === liveB };
     },
     consume: async () => (await tryConsumeDaily(db, LIVE_COUNTER, cfg.daily_limit)) === null ? refuse(429, `Today's ${cfg.daily_limit} live runs are used up. Recorded runs still replay.`) : null,
     sink: db, run_cap_usd: cfg.run_cap_usd,

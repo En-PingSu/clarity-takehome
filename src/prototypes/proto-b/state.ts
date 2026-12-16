@@ -16,16 +16,18 @@
  *   ownership_route    the ownership route's plan step: the records read and the path detector's verdict
  *                      (logged only; the model never sees the verdict)
  *   ownership_check    the cross-check after the loop: the agent's view, the detector's, and any override
+ *   precedents         reviewer precedents handed to each check, expired ones, and ones withheld on this deal (only when precedents are on)
  */
 import { canonicalJson } from "../../obs/canonical.js";
 import { A } from "../../obs/events.js";
 import type { EntityRecorder } from "../../obs/recorder.js";
 import type { DealPlan } from "./plan.js";
+import type { Precedent, WithheldPrecedent } from "./precedents.js";
 
 export const B_KIND = "clarity.b.kind";
 export const B_JSON = "clarity.b.json";
 
-export type BEventKind = "plan" | "memory" | "finding_meta" | "finding_dropped" | "check_disposition" | "draft_rejected" | "needs_human" | "coverage" | "none_check" | "draft_check" | "ownership_route" | "ownership_check";
+export type BEventKind = "plan" | "memory" | "finding_meta" | "finding_dropped" | "check_disposition" | "draft_rejected" | "needs_human" | "coverage" | "none_check" | "draft_check" | "ownership_route" | "ownership_check" | "precedents";
 
 export async function bEvent(span: EntityRecorder, kind: BEventKind, payload: unknown, level: "info" | "warn" = "info"): Promise<void> {
   await span.run.emit("log", span.run.recorder.ids.spanId(), span.span_id, span.entity, {
@@ -38,6 +40,10 @@ export interface Disposition {
   outcome: "finding_recorded" | "no_issue" | "needs_human";
   note: string;
   finding_ids: string[];
+  /** The reviewer precedent the disposition rests on (only when precedents are on). */
+  precedent_id?: string;
+  /** A precedent the agent cited for no_issue that code had withheld or expired on this deal: the check closed needs_human instead. */
+  precedent_refused?: string;
 }
 
 export interface DealState {
@@ -58,6 +64,10 @@ export interface DealState {
    * only after that read succeeds; the verifier accepts registry evidence and a FIRM-KYC 3.1 citation only then.
    */
   registrySources?: Set<string>;
+  /** Reviewer precedents the plan step handed to each check (only when precedents are on). */
+  precedents?: Map<string, Precedent[]>;
+  /** Precedents of a check and clause the plan step did not hand over on this deal (withheld or expired), and why. */
+  precedentsWithheld?: WithheldPrecedent[];
 }
 
 const STATES = new WeakMap<EntityRecorder, DealState>();

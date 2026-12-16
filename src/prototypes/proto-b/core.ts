@@ -31,8 +31,10 @@ import { createHash } from "node:crypto";
 import type Anthropic from "@anthropic-ai/sdk";
 import type { EntityContext, Prototype } from "../../harness/harness.js";
 import { ownershipGraph, RESTRICTED_RULE, type OwnershipPath } from "../../graph/ownership.js";
+import type { Db } from "../../obs/db.js";
 import { checkDealDrafts, DRAFT_CHECK_CONFIG, draftCheckBudget, markUnchecked, type AgentCaps } from "./draft-check.js";
 import { buildPlan, renderPlan } from "./plan.js";
+import { planPrecedents, renderPrecedents, settledOn } from "./precedents.js";
 import { PROMPT_VERSION, systemPrompt, withoutSectionNumbers } from "./prompt.js";
 import { boundaryFor } from "./spotlight.js";
 import { bEvent, setState, type DealState, type Disposition } from "./state.js";
@@ -45,12 +47,13 @@ export const MAX_TURNS = 8;
 export const BUDGET = { max_usd: 2.0, max_model_calls: 300, max_tool_calls: 2_000, max_turns_per_entity: MAX_TURNS + 2 };
 export const LATENCY_BUDGET_MS = 60_000;
 
-function firstMessage(ctx: EntityContext, plan: ReturnType<typeof buildPlan>, pre: Record<string, string>, sectionHints = true): string {
+function firstMessage(ctx: EntityContext, plan: ReturnType<typeof buildPlan>, pre: Record<string, string>, sectionHints = true, precedents = ""): string {
   const d = ctx.world.deal(ctx.entity)!;
   const planText = sectionHints ? renderPlan(plan) : withoutSectionNumbers(renderPlan(plan, { sectionHints: false }));
   return [
     `Review deal ${plan.deal_id} as of ${ctx.as_of_date} 09:00 America/Vancouver (${new Date(`${ctx.as_of_date}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" })}). Issuer ${d.issuer_id}; its Transfer Policy is policy:${d.issuer_id}.`,
     "", "## Plan (written by code before you read anything; close every check with dispose_check)", planText,
+    ...(precedents ? ["", precedents] : []),
     ...(pre.reflections ? ["", `## Retrieved policy reflections (checked question-and-answer summaries of policy:${d.issuer_id}, FTS5 in the plan step; each names its source sections, whose text follows)`, pre.reflections] : []),
     ...(pre.clauses ? ["", `## Retrieved policy clauses (policy:${d.issuer_id}, FTS5 in the plan step; search_issuer_rules for more)`, pre.clauses] : []),
     "", "## Deal record (deal:" + plan.deal_id + ")", pre.deal,
@@ -167,8 +170,10 @@ async function ownershipStopped(ctx: EntityContext, st: DealState, route: Route,
 /**
  * draftCheck: with the advisory draft check on, the agent's own budget (the check's allowance is what the run's caps hold above it); null when off.
  * ownership: the ownership route for the T9 check (off by default).
+ * `precedents`, when given, is the store of reviewer precedents (src/prototypes/proto-b/precedents.ts):
+ * the plan step hands each check the active ones of its issuer, kind and clause. Without it the agent is unchanged.
  */
-export async function reviewDeal(ctx: EntityContext, model = B_MODEL, sectionHints = true, draftCheck: AgentCaps | null = null, ownership = false): Promise<void> {
+export async function reviewDeal(ctx: EntityContext, model = B_MODEL, sectionHints = true, draftCheck: AgentCaps | null = null, ownership = false, precedents?: Db): Promise<void> {
   const id = ctx.entity.replace(/^deal:/, "");
   // 1. plan: pre-fetch through the logged, permissioned tools, then the detectors.
   const plan = buildPlan(ctx.world, ctx.entity, ctx.as_of_date);
@@ -220,12 +225,24 @@ export async function reviewDeal(ctx: EntityContext, model = B_MODEL, sectionHin
     const g = ownershipGraph(ctx.world)!;
     await bEvent(ctx.span, "ownership_route", { deal_id: id, buyer_node: route.path.buyer, units: route.path.units, detector: { kind: route.path.kind, rule: route.path.rule, path: route.path.path }, links: g.edges.length, links_dropped: g.dropped });
   } else if (route) await bEvent(ctx.span, "ownership_route", { deal_id: id, failed: route.failed }, "warn");
+  let precedentText = "";
+  if (precedents) {
+    const found = await planPrecedents(precedents, ctx.world, plan);
+    st.precedents = found.handed;
+    st.precedentsWithheld = [...found.withheld, ...found.expired.map((x) => ({ precedent_id: x.precedent_id, check_id: x.check_id, section: x.section, reasons: ["the issuer's policy text changed since it was settled"] }))];
+    precedentText = renderPrecedents(found, d.issuer_id, st.boundary);
+    await bEvent(ctx.span, "precedents", {
+      handed: [...found.handed.entries()].flatMap(([check_id, ps]) => ps.map((p) => ({ check_id, precedent_id: p.precedent_id, section: p.section, settled_by: p.settled_by, settled_on: settledOn(p), policy_sha256: p.policy_sha256 }))),
+      expired: found.expired,
+      withheld: found.withheld,
+    });
+  }
 
   // 2. loop.
   const system = sectionHints ? systemPrompt(ctx.world.data.playbook) : withoutSectionNumbers(systemPrompt(ctx.world.data.playbook));
   const defs = ctx.registry.definitions(ctx.grant);
   const tools = (sectionHints ? defs : JSON.parse(withoutSectionNumbers(JSON.stringify(defs)))) as Anthropic.Tool[];
-  const messages: Anthropic.MessageParam[] = [{ role: "user", content: firstMessage(ctx, plan, pre, sectionHints) }];
+  const messages: Anthropic.MessageParam[] = [{ role: "user", content: firstMessage(ctx, plan, pre, sectionHints, precedentText) }];
   const needsHuman: string[] = [];
   let turns = 0;
   let nudged = false;
@@ -295,11 +312,14 @@ export interface BIndexes { clauses: SearchProvider; reflections?: ReflectionPro
  * outcome for each draft of a deal whose review stops early before rethrowing the agent's error. It
  * changes nothing when off.
  * ownershipRoute: the ownership route for the T9 check (off by default; see the header and src/graph/ownership.ts).
+ * `precedents` switches reviewer precedents on (off by default): the store the plan step reads them
+ * from (local D1 or the Worker's D1, table check_precedents). It adds the precedent_id argument to
+ * dispose_check, so the prompt hash and the configuration hash differ from the agent's without it.
  */
-export function makeB(opts: { id: string; system: string; model: string; prompt_version?: string; config?: Record<string, unknown>; retrieval?: RetrievalConfig; sectionHints?: boolean; budget?: typeof BUDGET; draftCheck?: boolean; ownershipRoute?: boolean }, indexes: BIndexes): Prototype {
+export function makeB(opts: { id: string; system: string; model: string; prompt_version?: string; config?: Record<string, unknown>; retrieval?: RetrievalConfig; sectionHints?: boolean; budget?: typeof BUDGET; draftCheck?: boolean; ownershipRoute?: boolean; precedents?: Db }, indexes: BIndexes): Prototype {
   const retrieval = opts.retrieval ?? CLAUSE_RETRIEVAL;
   const ownership = opts.ownershipRoute ?? false;
-  const registry = () => bRegistry(indexes.clauses, retrieval, indexes.reflections, ownership);
+  const registry = () => bRegistry(indexes.clauses, retrieval, indexes.reflections, ownership, { precedents: Boolean(opts.precedents) });
   const hints = opts.sectionHints ?? true;
   const draftCheck = opts.draftCheck ?? false;
   const tools = ownership ? [...B_TOOLS, ...OWNERSHIP_TOOLS] : B_TOOLS;
@@ -309,17 +329,17 @@ export function makeB(opts: { id: string; system: string; model: string; prompt_
     id: opts.id, system: opts.system, task: "ts", model: opts.model, prompt_version: opts.prompt_version ?? PROMPT_VERSION,
     prompt_sha256: sha(hints ? text : withoutSectionNumbers(text)),
     tools, memory: true, budget: draftCheck ? draftCheckBudget(budget) : budget, registry,
-    config: { pattern: "react+code-plan+verified-retry", retrieval: "fts5-clause", effort: "medium", max_turns: MAX_TURNS, latency_budget_ms: LATENCY_BUDGET_MS, ...(opts.config ?? {}), ...(draftCheck ? { draft_check: DRAFT_CHECK_CONFIG } : {}) },
+    config: { pattern: "react+code-plan+verified-retry", retrieval: "fts5-clause", effort: "medium", max_turns: MAX_TURNS, latency_budget_ms: LATENCY_BUDGET_MS, ...(opts.precedents ? { precedents: "check_precedents" } : {}), ...(opts.config ?? {}), ...(draftCheck ? { draft_check: DRAFT_CHECK_CONFIG } : {}) },
     review: draftCheck
       ? async (ctx) => {
         try {
-          await reviewDeal(ctx, opts.model, hints, budget, ownership);
+          await reviewDeal(ctx, opts.model, hints, budget, ownership, opts.precedents);
         } catch (e) {
           await markUnchecked(ctx, e);
           throw e;
         }
       }
-      : (ctx) => reviewDeal(ctx, opts.model, hints, null, ownership),
+      : (ctx) => reviewDeal(ctx, opts.model, hints, null, ownership, opts.precedents),
   };
 }
 

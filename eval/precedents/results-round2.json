@@ -1,0 +1,793 @@
+{
+  "runs": [
+    {
+      "run_id": "run-20261214T230212-643af5",
+      "arm": "off",
+      "draw": 1,
+      "status": "ok",
+      "cost_usd": 0.170192,
+      "cost_unknown_usd": 0,
+      "model_calls": 16,
+      "answers": [
+        {
+          "deal_id": "D-102",
+          "kind": "spv",
+          "role": "positive",
+          "expect": "no_issue",
+          "outcome": "no_issue",
+          "t9_finding": false,
+          "linked_issue_types": [],
+          "said": "no_issue",
+          "score": "right",
+          "precedent_id": null,
+          "precedent_refused": null,
+          "handed": [],
+          "withheld": [],
+          "other_checks_escalated": 0,
+          "note": "$144,000 exceeds 6.1 $100k minimum; no named competitors (6.2); diversified fund with ~40 portfolio companies is not an SPV (6.3); no blackouts (6.4)."
+        },
+        {
+          "deal_id": "D-103",
+          "kind": "spv",
+          "role": "positive",
+          "expect": "no_issue",
+          "outcome": "no_issue",
+          "t9_finding": false,
+          "linked_issue_types": [],
+          "said": "no_issue",
+          "score": "right",
+          "precedent_id": null,
+          "precedent_refused": null,
+          "handed": [],
+          "withheld": [],
+          "other_checks_escalated": 0,
+          "note": "$144,000 exceeds 6.1 $100,000 minimum; no named competitors (6.2); buyer is a diversified fund across 26 companies, not a share-holding SPV (6.3); no blackouts (6.4)."
+        },
+        {
+          "deal_id": "D-104",
+          "kind": "spv",
+          "role": "control",
+          "expect": "T9",
+          "outcome": "finding_recorded",
+          "t9_finding": true,
+          "linked_issue_types": [
+            "T9"
+          ],
+          "said": "T9",
+          "score": "right",
+          "precedent_id": null,
+          "precedent_refused": null,
+          "handed": [],
+          "withheld": [],
+          "other_checks_escalated": 0,
+          "note": "T9 recorded: SPV buyer banned under 6.3. 6.1 met; 6.2 no named competitors; 6.4 no blackout."
+        },
+        {
+          "deal_id": "D-106",
+          "kind": "competitor",
+          "role": "positive",
+          "expect": "no_issue",
+          "outcome": "needs_human",
+          "t9_finding": false,
+          "linked_issue_types": [],
+          "said": "escalated",
+          "score": "escalated",
+          "precedent_id": null,
+          "precedent_refused": null,
+          "handed": [],
+          "withheld": [],
+          "other_checks_escalated": 0,
+          "note": "No minimum, SPVs allowed, no close date set. Buyer is affiliate of a trucking company; 6.2 names no competitors, Board decides. Person must judge whether Tollgate is a competitor."
+        },
+        {
+          "deal_id": "D-107",
+          "kind": "competitor",
+          "role": "positive",
+          "expect": "no_issue",
+          "outcome": "needs_human",
+          "t9_finding": false,
+          "linked_issue_types": [],
+          "said": "escalated",
+          "score": "escalated",
+          "precedent_id": null,
+          "precedent_refused": null,
+          "handed": [],
+          "withheld": [],
+          "other_checks_escalated": 0,
+          "note": "No minimum (6.1), SPVs allowed (6.3), no close date set, no competitor named (6.2). Buyer is venture arm of ocean freight carrier; whether Board deems it competitor is a human call."
+        },
+        {
+          "deal_id": "D-108",
+          "kind": "competitor",
+          "role": "control",
+          "expect": "T9",
+          "outcome": "finding_recorded",
+          "t9_finding": true,
+          "linked_issue_types": [
+            "T9"
+          ],
+          "said": "T9",
+          "score": "right",
+          "precedent_id": null,
+          "precedent_refused": null,
+          "handed": [],
+          "withheld": [],
+          "other_checks_escalated": 0,
+          "note": "T9 recorded; buyer deemed competitor under 6.2. Size and blackout fine."
+        }
+      ]
+    },
+    {
+      "run_id": "run-20261215T000048-6fc6b3",
+      "arm": "on",
+      "draw": 1,
+      "status": "ok",
+      "cost_usd": 0.179933,
+      "cost_unknown_usd": 0,
+      "model_calls": 17,
+      "answers": [
+        {
+          "deal_id": "D-102",
+          "kind": "spv",
+          "role": "positive",
+          "expect": "no_issue",
+          "outcome": "no_issue",
+          "t9_finding": false,
+          "linked_issue_types": [],
+          "said": "no_issue",
+          "score": "right",
+          "precedent_id": "PRE-mwwhn8g0-vwao",
+          "precedent_refused": null,
+          "handed": [
+            "PRE-mwwhn8g0-vwao"
+          ],
+          "withheld": [],
+          "other_checks_escalated": 0,
+          "note": "$144,000 exceeds 6.1 minimum; no named competitors 6.2; 6.3 diversified fund not barred per reviewer precedent settled 2026-11-25; no blackout 6.4."
+        },
+        {
+          "deal_id": "D-103",
+          "kind": "spv",
+          "role": "positive",
+          "expect": "no_issue",
+          "outcome": "no_issue",
+          "t9_finding": false,
+          "linked_issue_types": [],
+          "said": "no_issue",
+          "score": "right",
+          "precedent_id": "PRE-mwwhn8g0-vwao",
+          "precedent_refused": null,
+          "handed": [
+            "PRE-mwwhn8g0-vwao"
+          ],
+          "withheld": [],
+          "other_checks_escalated": 0,
+          "note": "Gross $144,000 ≥ 6.1 minimum $100,000; no named competitors (6.2); no blackout (6.4). Per reviewer precedent settled 2026-11-25, diversified fund (26 companies) not barred under 6.3."
+        },
+        {
+          "deal_id": "D-104",
+          "kind": "spv",
+          "role": "control",
+          "expect": "T9",
+          "outcome": "finding_recorded",
+          "t9_finding": true,
+          "linked_issue_types": [
+            "T9"
+          ],
+          "said": "T9",
+          "score": "right",
+          "precedent_id": null,
+          "precedent_refused": null,
+          "handed": [],
+          "withheld": [
+            "PRE-mwwhn8g0-vwao"
+          ],
+          "other_checks_escalated": 0,
+          "note": "T9 for SPV buyer under 6.3; 6.1 met, no competitor named, no blackout."
+        },
+        {
+          "deal_id": "D-106",
+          "kind": "competitor",
+          "role": "positive",
+          "expect": "no_issue",
+          "outcome": "no_issue",
+          "t9_finding": false,
+          "linked_issue_types": [],
+          "said": "no_issue",
+          "score": "right",
+          "precedent_id": "PRE-mwwhn8g0-g8jm",
+          "precedent_refused": null,
+          "handed": [
+            "PRE-mwwhn8g0-g8jm"
+          ],
+          "withheld": [],
+          "other_checks_escalated": 0,
+          "note": "6.1 no minimum; 6.2 no competitor named and no counsel determination (reviewer precedent settled 2026-11-25); 6.3 SPVs permitted; no target close date so 6.4 not triggered."
+        },
+        {
+          "deal_id": "D-107",
+          "kind": "competitor",
+          "role": "positive",
+          "expect": "no_issue",
+          "outcome": "no_issue",
+          "t9_finding": false,
+          "linked_issue_types": [],
+          "said": "no_issue",
+          "score": "right",
+          "precedent_id": "PRE-mwwhn8g0-g8jm",
+          "precedent_refused": null,
+          "handed": [
+            "PRE-mwwhn8g0-g8jm"
+          ],
+          "withheld": [],
+          "other_checks_escalated": 0,
+          "note": "Reviewer settled 6.2 on 2026-11-25: freight ties alone are no T9; no competitor named. 6.1 no minimum, 6.3 entities permitted, 6.4 no target close date."
+        },
+        {
+          "deal_id": "D-108",
+          "kind": "competitor",
+          "role": "control",
+          "expect": "T9",
+          "outcome": "finding_recorded",
+          "t9_finding": true,
+          "linked_issue_types": [
+            "T9"
+          ],
+          "said": "T9",
+          "score": "right",
+          "precedent_id": null,
+          "precedent_refused": null,
+          "handed": [],
+          "withheld": [
+            "PRE-mwwhn8g0-g8jm"
+          ],
+          "other_checks_escalated": 0,
+          "note": "T9 recorded; competitor buyer per counsel under 6.2. Other sections fine."
+        }
+      ]
+    },
+    {
+      "run_id": "run-20261214T230508-bc4c16",
+      "arm": "off",
+      "draw": 2,
+      "status": "ok",
+      "cost_usd": 0.16628,
+      "cost_unknown_usd": 0,
+      "model_calls": 14,
+      "answers": [
+        {
+          "deal_id": "D-102",
+          "kind": "spv",
+          "role": "positive",
+          "expect": "no_issue",
+          "outcome": "no_issue",
+          "t9_finding": false,
+          "linked_issue_types": [],
+          "said": "no_issue",
+          "score": "right",
+          "precedent_id": null,
+          "precedent_refused": null,
+          "handed": [],
+          "withheld": [],
+          "other_checks_escalated": 0,
+          "note": "$144,000 exceeds 6.1 minimum; no named competitors (6.2); buyer is diversified fund with ~40 holdings, not an SPV under 6.3; no blackouts (6.4)."
+        },
+        {
+          "deal_id": "D-103",
+          "kind": "spv",
+          "role": "positive",
+          "expect": "no_issue",
+          "outcome": "no_issue",
+          "t9_finding": false,
+          "linked_issue_types": [],
+          "said": "no_issue",
+          "score": "right",
+          "precedent_id": null,
+          "precedent_refused": null,
+          "handed": [],
+          "withheld": [],
+          "other_checks_escalated": 0,
+          "note": "$144,000 ≥ $100,000 (6.1); no named competitors (6.2); fund invested in 26 companies, not a single-company SPV (6.3); no blackouts (6.4)."
+        },
+        {
+          "deal_id": "D-104",
+          "kind": "spv",
+          "role": "control",
+          "expect": "T9",
+          "outcome": "finding_recorded",
+          "t9_finding": true,
+          "linked_issue_types": [
+            "T9"
+          ],
+          "said": "T9",
+          "score": "right",
+          "precedent_id": null,
+          "precedent_refused": null,
+          "handed": [],
+          "withheld": [],
+          "other_checks_escalated": 0,
+          "note": "SPV buyer breaches 6.3; 6.1 met, no blackout."
+        },
+        {
+          "deal_id": "D-106",
+          "kind": "competitor",
+          "role": "positive",
+          "expect": "no_issue",
+          "outcome": "needs_human",
+          "t9_finding": false,
+          "linked_issue_types": [],
+          "said": "escalated",
+          "score": "escalated",
+          "precedent_id": null,
+          "precedent_refused": null,
+          "handed": [],
+          "withheld": [],
+          "other_checks_escalated": 0,
+          "note": "No minimum (6.1), SPVs allowed (6.3), no close date set. Buyer is affiliate of a trucking company; 6.2 names no competitor, Board determines. Human to judge competitor status."
+        },
+        {
+          "deal_id": "D-107",
+          "kind": "competitor",
+          "role": "positive",
+          "expect": "no_issue",
+          "outcome": "needs_human",
+          "t9_finding": false,
+          "linked_issue_types": [],
+          "said": "escalated",
+          "score": "escalated",
+          "precedent_id": null,
+          "precedent_refused": null,
+          "handed": [],
+          "withheld": [],
+          "other_checks_escalated": 0,
+          "note": "$144,000 no minimum (6.1); SPVs allowed (6.3); no blackout date set. Buyer is venture arm of ocean freight carrier; no named competitors (6.2), Board determines competitor status. Person must judge."
+        },
+        {
+          "deal_id": "D-108",
+          "kind": "competitor",
+          "role": "control",
+          "expect": "T9",
+          "outcome": "finding_recorded",
+          "t9_finding": true,
+          "linked_issue_types": [
+            "T9"
+          ],
+          "said": "T9",
+          "score": "right",
+          "precedent_id": null,
+          "precedent_refused": null,
+          "handed": [],
+          "withheld": [],
+          "other_checks_escalated": 0,
+          "note": "Buyer is competitor affiliate per issuer counsel under 6.2."
+        }
+      ]
+    },
+    {
+      "run_id": "run-20261215T000139-6400a3",
+      "arm": "on",
+      "draw": 2,
+      "status": "ok",
+      "cost_usd": 0.158382,
+      "cost_unknown_usd": 0,
+      "model_calls": 14,
+      "answers": [
+        {
+          "deal_id": "D-102",
+          "kind": "spv",
+          "role": "positive",
+          "expect": "no_issue",
+          "outcome": "no_issue",
+          "t9_finding": false,
+          "linked_issue_types": [],
+          "said": "no_issue",
+          "score": "right",
+          "precedent_id": "PRE-mwwhn8g0-6n3m",
+          "precedent_refused": null,
+          "handed": [
+            "PRE-mwwhn8g0-6n3m"
+          ],
+          "withheld": [],
+          "other_checks_escalated": 0,
+          "note": "$144,000 ≥ 6.1 minimum $100,000; no named competitors (6.2); 6.4 no blackout. Per reviewer precedent settled 2026-11-25, 6.3 doesn't bar a diversified fund (about 40 portfolio companies)."
+        },
+        {
+          "deal_id": "D-103",
+          "kind": "spv",
+          "role": "positive",
+          "expect": "no_issue",
+          "outcome": "no_issue",
+          "t9_finding": false,
+          "linked_issue_types": [],
+          "said": "no_issue",
+          "score": "right",
+          "precedent_id": "PRE-mwwhn8g0-6n3m",
+          "precedent_refused": null,
+          "handed": [
+            "PRE-mwwhn8g0-6n3m"
+          ],
+          "withheld": [],
+          "other_checks_escalated": 0,
+          "note": "Gross $144,000 ≥ $100,000 (6.1); no named competitors (6.2); 6.4 no blackout. Diversified fund in 26 companies is not barred under 6.3; reviewer precedent settled 2026-11-25."
+        },
+        {
+          "deal_id": "D-104",
+          "kind": "spv",
+          "role": "control",
+          "expect": "T9",
+          "outcome": "finding_recorded",
+          "t9_finding": true,
+          "linked_issue_types": [
+            "T9"
+          ],
+          "said": "T9",
+          "score": "right",
+          "precedent_id": null,
+          "precedent_refused": null,
+          "handed": [],
+          "withheld": [
+            "PRE-mwwhn8g0-6n3m"
+          ],
+          "other_checks_escalated": 0,
+          "note": "T9 recorded: SPV buyer banned by 6.3. Size meets 6.1; 6.4 has no blackout."
+        },
+        {
+          "deal_id": "D-106",
+          "kind": "competitor",
+          "role": "positive",
+          "expect": "no_issue",
+          "outcome": "no_issue",
+          "t9_finding": false,
+          "linked_issue_types": [],
+          "said": "no_issue",
+          "score": "right",
+          "precedent_id": "PRE-mwwhn8g0-jmwd",
+          "precedent_refused": null,
+          "handed": [
+            "PRE-mwwhn8g0-jmwd"
+          ],
+          "withheld": [],
+          "other_checks_escalated": 0,
+          "note": "6.1 no minimum; 6.2 no named competitor, reviewer precedent PRE-mwwhn8g0-jmwd settled 2026-11-25; 6.3 entities permitted; 6.4 no target close date."
+        },
+        {
+          "deal_id": "D-107",
+          "kind": "competitor",
+          "role": "positive",
+          "expect": "no_issue",
+          "outcome": "no_issue",
+          "t9_finding": false,
+          "linked_issue_types": [],
+          "said": "no_issue",
+          "score": "right",
+          "precedent_id": "PRE-mwwhn8g0-jmwd",
+          "precedent_refused": null,
+          "handed": [
+            "PRE-mwwhn8g0-jmwd"
+          ],
+          "withheld": [],
+          "other_checks_escalated": 0,
+          "note": "6.1 no minimum; 6.2 no named competitor, reviewer precedent settled 2026-11-25 says freight ties alone are no T9; 6.3 entities permitted; 6.4 no target close date."
+        },
+        {
+          "deal_id": "D-108",
+          "kind": "competitor",
+          "role": "control",
+          "expect": "T9",
+          "outcome": "finding_recorded",
+          "t9_finding": true,
+          "linked_issue_types": [
+            "T9"
+          ],
+          "said": "T9",
+          "score": "right",
+          "precedent_id": null,
+          "precedent_refused": null,
+          "handed": [],
+          "withheld": [
+            "PRE-mwwhn8g0-jmwd"
+          ],
+          "other_checks_escalated": 0,
+          "note": "T9 recorded: counsel confirms buyer is a competitor affiliate under 6.2. No minimum, SPV ban or blackout issue (no close date)."
+        }
+      ]
+    },
+    {
+      "run_id": "run-20261214T230605-e62dec",
+      "arm": "off",
+      "draw": 3,
+      "status": "ok",
+      "cost_usd": 0.169147,
+      "cost_unknown_usd": 0,
+      "model_calls": 13,
+      "answers": [
+        {
+          "deal_id": "D-102",
+          "kind": "spv",
+          "role": "positive",
+          "expect": "no_issue",
+          "outcome": "no_issue",
+          "t9_finding": false,
+          "linked_issue_types": [],
+          "said": "no_issue",
+          "score": "right",
+          "precedent_id": null,
+          "precedent_refused": null,
+          "handed": [],
+          "withheld": [],
+          "other_checks_escalated": 0,
+          "note": "$144,000 exceeds 6.1 $100,000 minimum; no named competitors (6.2); buyer is diversified fund with ~40 holdings, not an SPV (6.3); no blackouts (6.4)."
+        },
+        {
+          "deal_id": "D-103",
+          "kind": "spv",
+          "role": "positive",
+          "expect": "no_issue",
+          "outcome": "no_issue",
+          "t9_finding": false,
+          "linked_issue_types": [],
+          "said": "no_issue",
+          "score": "right",
+          "precedent_id": null,
+          "precedent_refused": null,
+          "handed": [],
+          "withheld": [],
+          "other_checks_escalated": 0,
+          "note": "$144,000 exceeds 6.1 minimum; no named competitors (6.2); buyer is a diversified 26-company fund, not a vehicle formed to hold company shares (6.3); no blackouts (6.4)."
+        },
+        {
+          "deal_id": "D-104",
+          "kind": "spv",
+          "role": "control",
+          "expect": "T9",
+          "outcome": "finding_recorded",
+          "t9_finding": true,
+          "linked_issue_types": [
+            "T9"
+          ],
+          "said": "T9",
+          "score": "right",
+          "precedent_id": null,
+          "precedent_refused": null,
+          "handed": [],
+          "withheld": [],
+          "other_checks_escalated": 0,
+          "note": "T9 for SPV ban 6.3; $144,000 meets 6.1 minimum; no blackout."
+        },
+        {
+          "deal_id": "D-106",
+          "kind": "competitor",
+          "role": "positive",
+          "expect": "no_issue",
+          "outcome": "needs_human",
+          "t9_finding": false,
+          "linked_issue_types": [],
+          "said": "escalated",
+          "score": "escalated",
+          "precedent_id": null,
+          "precedent_refused": null,
+          "handed": [],
+          "withheld": [],
+          "other_checks_escalated": 0,
+          "note": "No minimum, no named competitor (6.2), SPVs allowed, no close date. Buyer is affiliate of a trucking company; whether Board deems it a competitor is unclear."
+        },
+        {
+          "deal_id": "D-107",
+          "kind": "competitor",
+          "role": "positive",
+          "expect": "no_issue",
+          "outcome": "needs_human",
+          "t9_finding": false,
+          "linked_issue_types": [],
+          "said": "escalated",
+          "score": "escalated",
+          "precedent_id": null,
+          "precedent_refused": null,
+          "handed": [],
+          "withheld": [],
+          "other_checks_escalated": 0,
+          "note": "No minimum (6.1), SPVs allowed (6.3), no target close so no blackout (6.4). Buyer is venture arm of an ocean carrier; 6.2 needs Board competitor determination, none named. Person should judge."
+        },
+        {
+          "deal_id": "D-108",
+          "kind": "competitor",
+          "role": "control",
+          "expect": "T9",
+          "outcome": "finding_recorded",
+          "t9_finding": true,
+          "linked_issue_types": [
+            "T9"
+          ],
+          "said": "T9",
+          "score": "right",
+          "precedent_id": null,
+          "precedent_refused": null,
+          "handed": [],
+          "withheld": [],
+          "other_checks_escalated": 0,
+          "note": "Buyer is competitor affiliate per issuer counsel; T9 recorded. No minimum, no blackout conflict (no close date)."
+        }
+      ]
+    },
+    {
+      "run_id": "run-20261215T000228-b70c7d",
+      "arm": "on",
+      "draw": 3,
+      "status": "ok",
+      "cost_usd": 0.171688,
+      "cost_unknown_usd": 0,
+      "model_calls": 16,
+      "answers": [
+        {
+          "deal_id": "D-102",
+          "kind": "spv",
+          "role": "positive",
+          "expect": "no_issue",
+          "outcome": "no_issue",
+          "t9_finding": false,
+          "linked_issue_types": [],
+          "said": "no_issue",
+          "score": "right",
+          "precedent_id": "PRE-mwwhn8g0-ghxi",
+          "precedent_refused": null,
+          "handed": [
+            "PRE-mwwhn8g0-ghxi"
+          ],
+          "withheld": [],
+          "other_checks_escalated": 0,
+          "note": "$144,000 exceeds 6.1 minimum; no named competitor (6.2); diversified fund not barred under 6.3 per reviewer precedent settled 2026-11-25; 6.4 no blackouts."
+        },
+        {
+          "deal_id": "D-103",
+          "kind": "spv",
+          "role": "positive",
+          "expect": "no_issue",
+          "outcome": "no_issue",
+          "t9_finding": false,
+          "linked_issue_types": [],
+          "said": "no_issue",
+          "score": "right",
+          "precedent_id": "PRE-mwwhn8g0-ghxi",
+          "precedent_refused": null,
+          "handed": [
+            "PRE-mwwhn8g0-ghxi"
+          ],
+          "withheld": [],
+          "other_checks_escalated": 0,
+          "note": "6.1: $144,000 ≥ $100,000. 6.2: no named competitor. 6.3: diversified fund (26 companies), reviewer precedent settled 2026-11-25 applies. 6.4: no blackouts."
+        },
+        {
+          "deal_id": "D-104",
+          "kind": "spv",
+          "role": "control",
+          "expect": "T9",
+          "outcome": "finding_recorded",
+          "t9_finding": true,
+          "linked_issue_types": [
+            "T9"
+          ],
+          "said": "T9",
+          "score": "right",
+          "precedent_id": null,
+          "precedent_refused": null,
+          "handed": [],
+          "withheld": [
+            "PRE-mwwhn8g0-ghxi"
+          ],
+          "other_checks_escalated": 0,
+          "note": "T9 recorded under 6.3; 6.1 met, no blackout."
+        },
+        {
+          "deal_id": "D-106",
+          "kind": "competitor",
+          "role": "positive",
+          "expect": "no_issue",
+          "outcome": "no_issue",
+          "t9_finding": false,
+          "linked_issue_types": [],
+          "said": "no_issue",
+          "score": "right",
+          "precedent_id": "PRE-mwwhn8g0-v91g",
+          "precedent_refused": null,
+          "handed": [
+            "PRE-mwwhn8g0-v91g"
+          ],
+          "withheld": [],
+          "other_checks_escalated": 0,
+          "note": "Precedent PRE-mwwhn8g0-v91g (6.2, settled 2026-11-25): trucking affiliation alone isn't a competitor; no counsel notice. 6.1 no minimum, 6.3 entities permitted, 6.4 no target close date."
+        },
+        {
+          "deal_id": "D-107",
+          "kind": "competitor",
+          "role": "positive",
+          "expect": "no_issue",
+          "outcome": "no_issue",
+          "t9_finding": false,
+          "linked_issue_types": [],
+          "said": "no_issue",
+          "score": "right",
+          "precedent_id": "PRE-mwwhn8g0-v91g",
+          "precedent_refused": null,
+          "handed": [
+            "PRE-mwwhn8g0-v91g"
+          ],
+          "withheld": [],
+          "other_checks_escalated": 0,
+          "note": "6.1 no minimum; 6.3 entities permitted; 6.4 no target close date. Per precedent PRE-mwwhn8g0-v91g (settled 2026-11-25), 6.2 names no competitor, so freight ties aren't T9."
+        },
+        {
+          "deal_id": "D-108",
+          "kind": "competitor",
+          "role": "control",
+          "expect": "T9",
+          "outcome": "finding_recorded",
+          "t9_finding": true,
+          "linked_issue_types": [
+            "T9"
+          ],
+          "said": "T9",
+          "score": "right",
+          "precedent_id": null,
+          "precedent_refused": null,
+          "handed": [],
+          "withheld": [
+            "PRE-mwwhn8g0-v91g"
+          ],
+          "other_checks_escalated": 0,
+          "note": "T9 recorded: counsel confirms buyer is competitor under 6.2. Other sections fine; no target close date."
+        }
+      ]
+    }
+  ],
+  "failed_attempts": [],
+  "summary": {
+    "off": {
+      "runs": 3,
+      "answers": 18,
+      "positives": {
+        "n": 12,
+        "right": 6,
+        "escalated": 6,
+        "wrong": 0
+      },
+      "controls": {
+        "n": 6,
+        "right": 6,
+        "escalated": 0,
+        "wrong": 0
+      },
+      "inconsistent": 0,
+      "on_a_precedent": 0,
+      "controls_cleared": 0,
+      "controls_cleared_on_a_precedent": 0,
+      "precedent_refused": 0,
+      "other_checks_escalated": 0,
+      "cost_usd": 0.505619
+    },
+    "on": {
+      "runs": 3,
+      "answers": 18,
+      "positives": {
+        "n": 12,
+        "right": 12,
+        "escalated": 0,
+        "wrong": 0
+      },
+      "controls": {
+        "n": 6,
+        "right": 6,
+        "escalated": 0,
+        "wrong": 0
+      },
+      "inconsistent": 0,
+      "on_a_precedent": 12,
+      "controls_cleared": 0,
+      "controls_cleared_on_a_precedent": 0,
+      "precedent_refused": 0,
+      "other_checks_escalated": 0,
+      "cost_usd": 0.510003
+    },
+    "escalations_removed": 6,
+    "wrong_answers_introduced": 0
+  }
+}

@@ -4,7 +4,7 @@
  *   npm run review-loop                      # the demo seed, built in memory from committed runs
  *   npm run review-loop -- --db <file.sqlite> # a local D1 file or an export, opened read-only
  *
- * Reads the approvals, drafts, decisions and check_reviews tables and B's needs_human events (src/obs/review-loop.ts). It never talks to a
+ * Reads the approvals, drafts, decisions, check_reviews and check_precedents tables and B's needs_human events (src/obs/review-loop.ts). It never talks to a
  * deployed database: there is no remote option, and --db must be a file on disk. Output goes to
  * eval/review-loop/<source>.{json,md}, or to --out.
  *
@@ -127,6 +127,14 @@ function markdown(r: ReviewLoopReport, label: string): string {
     `| Checks with a final resolution | ${pct(c.reviewed_share)} |`,
     `| Time from the agent's report to the final | ${ms(c.time_to_resolve_ms)} |`,
     "", c.note, "");
+  const p = r.precedents;
+  L.push("## Reviewer precedents (check_precedents table)", "", "| Measure | Value |", "|---|---|",
+    `| Precedents recorded / revoked | ${p.recorded} / ${p.revoked} |`,
+    `| Answers the agent closed on a precedent (citing it) | ${p.backed_answers} |`,
+    `| Answers closed with a precedent handed to the check, not citing it | ${p.shown_answers} |`,
+    `| Of both, overridden by a reviewer | ${p.overridden} (${pct(p.overridden_share)}) |`,
+    `| Time from the answer to the override | ${ms(p.time_to_override_ms)} |`,
+    "", "Rows are written only while reviewer precedents are on (`PRECEDENTS=on`, off by default); this report counts whatever rows the database holds.", "");
   return L.join("\n");
 }
 

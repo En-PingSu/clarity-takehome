@@ -211,7 +211,7 @@ async function main() {
   if (!mock) {
     try {
       const file = ledgerFile();
-      shared = await reserveSharedLocal(`ownership-route:${phase}`, ROUND_GUARD_USD - start, file);
+      shared = await reserveSharedLocal(`ownership-route:${phase}`, ROUND_GUARD_USD - start);
       receipt({ kind: "reserve", file: basename(file), ref: shared.reservation.ref, usd: shared.reservation.parts.run, round_logged_usd: start });
     } catch (e) { release(); throw e; }
   }

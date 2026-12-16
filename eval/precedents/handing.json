@@ -1,0 +1,176 @@
+{
+  "precedents": 2,
+  "policy_sha256": {
+    "ISS-11": "d2c5426dd86778fbc0f050f061d9a5ac4544180575d1be7c5380f359c8e44a9d",
+    "ISS-07": "5050e7903be84278fd10f12e944c571de4dcf6d335db328ed67382c9a6cef4b3",
+    "ISS-11 amended": "96962a79a5a3b29be304642fcc2e894923cedf073f06b234c7ca92ba21246cfa",
+    "ISS-07 amended": "dba3a76489c84e22e8969834f70663ffd7882053a8bb1665cbe5f654362f8099"
+  },
+  "deals": [
+    {
+      "deal_id": "D-101",
+      "kind": "spv",
+      "role": "source",
+      "handed": 1,
+      "withheld": [],
+      "as_expected": true,
+      "after_clause_change": {
+        "handed": 0,
+        "expired": 1
+      },
+      "after_other_change": {
+        "handed": 0,
+        "expired": 1
+      }
+    },
+    {
+      "deal_id": "D-102",
+      "kind": "spv",
+      "role": "positive",
+      "handed": 1,
+      "withheld": [],
+      "as_expected": true,
+      "after_clause_change": {
+        "handed": 0,
+        "expired": 1
+      },
+      "after_other_change": {
+        "handed": 0,
+        "expired": 1
+      }
+    },
+    {
+      "deal_id": "D-103",
+      "kind": "spv",
+      "role": "positive",
+      "handed": 1,
+      "withheld": [],
+      "as_expected": true,
+      "after_clause_change": {
+        "handed": 0,
+        "expired": 1
+      },
+      "after_other_change": {
+        "handed": 0,
+        "expired": 1
+      }
+    },
+    {
+      "deal_id": "D-104",
+      "kind": "spv",
+      "role": "control",
+      "handed": 0,
+      "withheld": [
+        {
+          "precedent": "spv",
+          "reasons": [
+            "the buyer's party record names \"SPV\", \"special purpose vehicle\", \"vehicle\", \"formed to hold\""
+          ]
+        }
+      ],
+      "as_expected": true,
+      "after_clause_change": {
+        "handed": 0,
+        "expired": 1
+      },
+      "after_other_change": {
+        "handed": 0,
+        "expired": 1
+      }
+    },
+    {
+      "deal_id": "D-105",
+      "kind": "competitor",
+      "role": "source",
+      "handed": 1,
+      "withheld": [],
+      "as_expected": true,
+      "after_clause_change": {
+        "handed": 0,
+        "expired": 1
+      },
+      "after_other_change": {
+        "handed": 0,
+        "expired": 1
+      }
+    },
+    {
+      "deal_id": "D-106",
+      "kind": "competitor",
+      "role": "positive",
+      "handed": 1,
+      "withheld": [],
+      "as_expected": true,
+      "after_clause_change": {
+        "handed": 0,
+        "expired": 1
+      },
+      "after_other_change": {
+        "handed": 0,
+        "expired": 1
+      }
+    },
+    {
+      "deal_id": "D-107",
+      "kind": "competitor",
+      "role": "positive",
+      "handed": 1,
+      "withheld": [],
+      "as_expected": true,
+      "after_clause_change": {
+        "handed": 0,
+        "expired": 1
+      },
+      "after_other_change": {
+        "handed": 0,
+        "expired": 1
+      }
+    },
+    {
+      "deal_id": "D-108",
+      "kind": "competitor",
+      "role": "control",
+      "handed": 0,
+      "withheld": [
+        {
+          "precedent": "competitor",
+          "reasons": [
+            "the issuer's counsel wrote on this deal (msg:M-09089), which a person reads first"
+          ]
+        }
+      ],
+      "as_expected": true,
+      "after_clause_change": {
+        "handed": 0,
+        "expired": 1
+      },
+      "after_other_change": {
+        "handed": 0,
+        "expired": 1
+      }
+    }
+  ],
+  "template_deal": {
+    "deal_id": "D-024",
+    "handed": 0,
+    "withheld": [
+      {
+        "precedent": "spv",
+        "reasons": [
+          "the buyer's party record names \"SPV\", \"special purpose vehicle\", \"vehicle\", \"formed to hold\""
+        ]
+      }
+    ]
+  },
+  "summary": {
+    "fixture_deals": 8,
+    "as_expected": 8,
+    "handed_the_right_precedent": 6,
+    "withheld_from_controls": 2,
+    "handed_after_clause_change": 0,
+    "expired_after_clause_change": 8,
+    "handed_after_other_section_change": 0,
+    "other_issuer_deals": 35,
+    "handed_to_other_issuer_deals": 0
+  }
+}

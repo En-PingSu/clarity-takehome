@@ -12,7 +12,8 @@
  *   propose_draft               the model picks a recipient role and writes points;
  *                               recipient, greeting, subject and signature come from the
  *                               record, and points carrying untrusted tokens are refused
- *   dispose_check (added)       closes one plan check: finding_recorded, no_issue, needs_human
+ *   dispose_check (added)       closes one plan check: finding_recorded, no_issue, needs_human;
+ *                               with precedents on, it may name the reviewer precedent it rests on
  *   get_ownership_records       only with the ownership route on (proto-b-ownership): the registry and
  *                               list records the ownership graph links to the deal's buyer (src/graph/ownership.ts)
  */
@@ -27,9 +28,10 @@ import type { World } from "../../world/world.js";
 import { addressHint } from "./addresses.js";
 import { mergeByScore, renderHits, type ClauseSearch } from "./clause-search.js";
 import { secondLook, secondLookMessage } from "./none-check.js";
+import { settledOn } from "./precedents.js";
 import { renderReflectionHits, type ReflectionSearch } from "./reflections.js";
 import { spotlight, spotlightThread } from "./spotlight.js";
-import { bEvent, stateOf } from "./state.js";
+import { bEvent, stateOf, type Disposition } from "./state.js";
 
 const S = (description: string) => ({ type: "string" as const, description });
 const def = <A>(d: ToolDef<A>): ToolDef<never> => d as unknown as ToolDef<never>;
@@ -288,22 +290,39 @@ const proposeDraft = def<{ to: "seller" | "buyer" | "issuer_counsel"; purpose: s
 
 // ---- dispose_check ---------------------------------------------------------------------------
 
+/** Whether a note names a section number such as 6.2 (not 6.21, 16.2 or a price like $6.2). */
+const namesSection = (note: string, section: string) => new RegExp(`(?<![\\d.$])${section.replace(/\./g, "\\.")}(?![\\d])`).test(note);
+
 /**
  * dispose_check. With a search provider, a no_issue on a policy check whose plan-step search
  * found no section of the issuer's policy is B saying the policy has no clause for it: code runs
  * the second look (none-check.ts) once and returns its sections, and the model disposes again.
  * On the synthetic policies the plan's searches always find sections, so this never fires there.
+ *
+ * With precedents on (src/prototypes/proto-b/precedents.ts), a finding_recorded or no_issue may
+ * give the precedent_id of a reviewer precedent the plan handed to that check; its note must name
+ * the precedent's section and the date it was settled, and a no_issue on one also names every other
+ * section of the check (the precedent settles its own clause only; code checks that each is named,
+ * not how the note reads it). A no_issue that cites a precedent of the
+ * check that code withheld or expired on this deal (its condition is not established on the deal's
+ * records, say) is not accepted as no_issue: code closes the check needs_human, so a person decides,
+ * and that referral is final for the run (a later disposition of the check is refused, in the same
+ * response or a later turn). A finding_recorded on a precedent links findings of the check's own
+ * issue codes. Without precedents the argument does not exist.
  */
-const disposeCheck = (search?: SearchProvider) => def<{ check_id: string; outcome: "finding_recorded" | "no_issue" | "needs_human"; note: string; finding_ids?: string[] }>({
+const disposeCheck = (search?: SearchProvider, precedents = false) => def<{ check_id: string; outcome: "finding_recorded" | "no_issue" | "needs_human"; note: string; finding_ids?: string[]; precedent_id?: string }>({
   name: "dispose_check",
   description: "Close one check from the deal's plan. finding_recorded: give the finding ids. no_issue: say what you verified and the source. needs_human: say what is ambiguous and what a person must decide. Every check in the plan needs exactly one disposition.",
   capability: "write:decision", effect: "write_internal",
-  input_schema: { type: "object", properties: { check_id: S("check_id from the plan"), outcome: { type: "string", enum: ["finding_recorded", "no_issue", "needs_human"] }, note: S("one or two sentences, with the source you relied on"), finding_ids: { type: "array", description: "optional: finding ids from record_finding; when omitted, code links this deal's findings of the check's issue codes", items: { type: "string" } } }, required: ["check_id", "outcome", "note"], additionalProperties: false },
+  input_schema: { type: "object", properties: { check_id: S("check_id from the plan"), outcome: { type: "string", enum: ["finding_recorded", "no_issue", "needs_human"] }, note: S("one or two sentences, with the source you relied on"), finding_ids: { type: "array", description: "optional: finding ids from record_finding; when omitted, code links this deal's findings of the check's issue codes", items: { type: "string" } },
+    ...(precedents ? { precedent_id: S("optional: the precedent_id of a reviewer precedent this disposition rests on (finding_recorded or no_issue); the note then names its section and the date it was settled") } : {}) }, required: ["check_id", "outcome", "note"], additionalProperties: false },
   resources: (_a, c) => [c.grant.entity],
   run: async (a, c) => {
     const st = stateOf(c.span);
     if (!st.plan.checks.some((x) => x.id === a.check_id)) throw new Error(`unknown check_id ${a.check_id}; the plan's checks are: ${st.plan.checks.map((x) => x.id).join(", ")}`);
     const check = st.plan.checks.find((x) => x.id === a.check_id)!;
+    const referred = st.dispositions.get(a.check_id)?.precedent_refused;
+    if (referred) throw new Error(`${a.check_id} is closed for a person: code refused precedent ${referred} on this deal, and a person decides this check; it cannot be disposed again in this run. Go on with the other checks.`);
     let ids = a.finding_ids ?? [];
     if (a.outcome === "finding_recorded") {
       const known = new Set(st.recorded.map((r) => r.finding_id));
@@ -317,11 +336,36 @@ const disposeCheck = (search?: SearchProvider) => def<{ check_id: string; outcom
       await bEvent(c.span, "none_check", { check_id: check.id, query: look.query, searched: look.searched, definitions: look.definitions });
       throw new Error(`${secondLookMessage(look)} Then dispose ${check.id} again.`);
     }
-    const disp = { check_id: a.check_id, outcome: a.outcome, note: a.note.trim(), finding_ids: ids };
+    const precedentId = precedents && a.precedent_id ? String(a.precedent_id) : undefined;
+    let refused: { precedent_id: string; reasons: string[] } | undefined;
+    if (precedentId) {
+      const p = (st.precedents?.get(check.id) ?? []).find((x) => x.precedent_id === precedentId);
+      const held = p ? undefined : st.precedentsWithheld?.find((x) => x.precedent_id === precedentId && x.check_id === check.id);
+      if (held && a.outcome === "no_issue") refused = held;
+      else if (held) throw new Error(`precedent ${precedentId} does not apply on this deal (${held.reasons.join("; ")}): drop precedent_id`);
+      else if (!p) throw new Error(`precedent ${precedentId} was not handed to ${check.id} (handed: ${(st.precedents?.get(check.id) ?? []).map((x) => x.precedent_id).join(", ") || "none"}); drop precedent_id or name one of those`);
+      else {
+        if (a.outcome === "needs_human") throw new Error("needs_human does not rest on a precedent: drop precedent_id, or close the check on the precedent");
+        const types = new Map(st.recorded.map((r) => [r.finding_id, r.issue_type]));
+        const other = ids.filter((x) => !check.issue_types.includes(types.get(x) ?? ""));
+        if (other.length) throw new Error(`a finding_recorded on precedent ${p.precedent_id} links findings of ${check.id}'s issue codes (${check.issue_types.join("/")}); ${other.map((x) => `${x} is ${types.get(x)}`).join(", ")}`);
+        const missing = [namesSection(a.note, p.section) ? null : `section ${p.section}`, a.note.includes(settledOn(p)) ? null : `the date a reviewer settled it (${settledOn(p)})`].filter((x) => x !== null);
+        // The precedent settles its own clause only: a clearance on it says how each other clause of the check reads on this deal.
+        const unnamed = a.outcome === "no_issue" ? check.policy_sections.filter((s) => s !== p.section && !namesSection(a.note, s)) : [];
+        const problems = [
+          missing.length ? `a disposition that rests on precedent ${p.precedent_id} cites its clause and says when a reviewer settled it: name ${missing.join(" and ")} in the note` : null,
+          unnamed.length ? `precedent ${p.precedent_id} settles section ${p.section} only, so a no_issue on it also decides ${check.id}'s other sections: name ${unnamed.map((s) => `section ${s}`).join(", ")} in the note, saying how each reads on this deal` : null,
+        ].filter((x) => x !== null);
+        if (problems.length) throw new Error(problems.join("; and "));
+      }
+    }
+    const disp: Disposition = refused
+      ? { check_id: a.check_id, outcome: "needs_human", note: `Code closed this check for a person: precedent ${refused.precedent_id} does not apply on this deal (${refused.reasons.join("; ")}). The agent's no_issue note: ${a.note.trim()}`, finding_ids: [], precedent_refused: refused.precedent_id }
+      : { check_id: a.check_id, outcome: a.outcome, note: a.note.trim(), finding_ids: ids, ...(precedentId ? { precedent_id: precedentId } : {}) };
     st.dispositions.set(a.check_id, disp);
     await bEvent(c.span, "check_disposition", disp);
     const left = st.plan.checks.filter((x) => !st.dispositions.has(x.id)).map((x) => x.id);
-    return `check ${a.check_id} closed (${a.outcome}); ${left.length ? `still open: ${left.join(", ")}` : "all checks closed"}`;
+    return `check ${a.check_id} closed (${disp.outcome})${refused ? `: precedent ${refused.precedent_id} does not apply on this deal (${refused.reasons.join("; ")}), so a person decides` : ""}; ${left.length ? `still open: ${left.join(", ")}` : "all checks closed"}`;
   },
 });
 
@@ -366,8 +410,9 @@ const REPLACED = new Set(["read_thread", "read_document", "search_issuer_rules",
 /** The ownership route's extra tool (proto-b-ownership only). */
 export const OWNERSHIP_TOOLS = ["get_ownership_records"];
 
-export function bRegistry(search: SearchProvider, retrieval: RetrievalConfig = CLAUSE_RETRIEVAL, reflections?: ReflectionProvider, ownership = false): ToolRegistry {
-  const r = new ToolRegistry().register(...ALL_TOOLS.filter((t) => !REPLACED.has(t.name)), readThread, readDocument, searchIssuerRules(search, retrieval, reflections), remember, recall, recordFinding, proposeDraft, disposeCheck(search));
+/** `ownership` adds get_ownership_records; `precedents: true` gives dispose_check its precedent_id argument (reviewer precedents on). Both off by default. */
+export function bRegistry(search: SearchProvider, retrieval: RetrievalConfig = CLAUSE_RETRIEVAL, reflections?: ReflectionProvider, ownership = false, opts: { precedents?: boolean } = {}): ToolRegistry {
+  const r = new ToolRegistry().register(...ALL_TOOLS.filter((t) => !REPLACED.has(t.name)), readThread, readDocument, searchIssuerRules(search, retrieval, reflections), remember, recall, recordFinding, proposeDraft, disposeCheck(search, opts.precedents ?? false));
   return ownership ? r.register(getOwnershipRecords) : r;
 }
 

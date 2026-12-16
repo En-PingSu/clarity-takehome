@@ -15,13 +15,14 @@
  * (review.ts). Rows are ordered by their insertion sequence, and the table's indexes and triggers
  * let each row be superseded once per reviewer scope, so two racing submissions cannot fork it.
  */
-import { appendAudit } from "../obs/audit.js";
-import type { Db } from "../obs/db.js";
+import { appendAudit, type AuditEntry } from "../obs/audit.js";
+import type { Db, DbStatement } from "../obs/db.js";
 import { REVIEWABLE_B_RUN_SQL, reviewableBLogs, reviewableBRun } from "../obs/review-loop.js";
 import { esc } from "../scorer/html.js";
 import { issueLabel } from "../issue-labels.js";
 import { bundledWorld } from "../world/bundled.js";
 import { needsPersonChecks, planCheckLabel, type BLogEntry } from "../prototypes/proto-b/check-labels.js";
+import { policySha256 } from "../prototypes/proto-b/precedents.js";
 import { alert, pill, type ReviewerUi } from "./ui.js";
 import { runIdentities, runName, type RunIdentity } from "./run-labels.js";
 import { formatDealId, formatEvidenceSource, formatTimestamp } from "./queue-format.js";
@@ -120,8 +121,10 @@ const RACE = /already superseded|check_reviews_one_(successor|first)/;
  * supersedes the latest row of that check in the reviewer's chain (the shared rows, plus a demo
  * visitor's own rows, including those before a reset, which the visitor's view hides), or none
  * for the first. If another submission superseded that row first, nothing is recorded.
+ * `also` adds rows written in the same batch as the resolution, with their audit entries (a reviewer
+ * precedent, src/worker/precedents.ts): all of them are recorded, or none.
  */
-export async function resolveCheck(db: Db, item: { run_id: string; entity: string; check_id: string }, reviewer: string, resolution: string, note: string, now = new Date(), opts: { ownerEmail?: string } = {}): Promise<string> {
+export async function resolveCheck(db: Db, item: { run_id: string; entity: string; check_id: string }, reviewer: string, resolution: string, note: string, now = new Date(), opts: { ownerEmail?: string; also?: (review_id: string) => { statements: DbStatement[]; audit: AuditEntry[] } } = {}): Promise<string> {
   if (!reviewer.trim()) throw new Error("reviewer name is required");
   if (!(CHECK_RESOLUTIONS as readonly string[]).includes(resolution)) throw new Error(`resolution must be one of ${CHECK_RESOLUTIONS.join(", ")}`);
   if (resolution === "resolved" && !note.trim()) throw new Error("a note is required to resolve a check");
@@ -135,11 +138,12 @@ export async function resolveCheck(db: Db, item: { run_id: string; entity: strin
   const ts = now.toISOString();
   const insert = db.prepare(`INSERT INTO check_reviews (review_id, run_id, entity, check_id, reviewed_at, reviewer, resolution, note, supersedes, owner_email) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
     .bind(id, item.run_id, item.entity, item.check_id, ts, reviewer.trim(), resolution, note.trim(), prior?.review_id ?? null, opts.ownerEmail ?? null);
+  const also = opts.also?.(id);
   try {
     await appendAudit(db, [{
       ts, actor_type: "human", actor_id: reviewer.trim(), action: `check_review.${resolution}`, object_type: "check_review", object_id: id, run_id: item.run_id,
       payload: { review_id: id, supersedes: prior?.review_id ?? null, entity: item.entity, check_id: item.check_id, from: prior?.resolution ?? "needs_human", to: resolution, note: note.trim() },
-    }], [insert]);
+    }, ...(also?.audit ?? [])], [insert, ...(also?.statements ?? [])]);
   } catch (e) {
     if (RACE.test(String((e as Error).message ?? e))) throw new Error("another resolution of this check was recorded first; reload the queue and try again");
     throw e;
@@ -167,7 +171,14 @@ function clause(policyDoc: string, section: string): string {
   return `<blockquote class="clause"><span class="src" title="${esc(policyDoc)}">${esc(formatEvidenceSource(policyDoc))} · §${esc(section)}</span>${text === null ? `<span class="bad">section not found</span>` : esc(text)}</blockquote>`;
 }
 
-export function needsPersonCard(item: NeedsPersonItem, opts: { run?: RunIdentity; siblings?: RunIdentity[]; latest?: CheckReviewRow; findings?: { finding_id: string; issue_type: string; evidence_json: string }[]; message?: string; identity?: ReviewerUi } = {}): string {
+/**
+ * `precedents` (reviewer precedents on and writable here, src/worker/precedents.ts) adds a choice to
+ * the form: record the resolution as a precedent for one clause the check is read against, with the
+ * condition under which it applies (a buyer type, words the buyer's record must not name), and the
+ * hash of the policy text this card shows, so a precedent is never recorded against text the reviewer
+ * did not see. Only in the shared view, and only for a check with clauses; without it the card is unchanged.
+ */
+export function needsPersonCard(item: NeedsPersonItem, opts: { run?: RunIdentity; siblings?: RunIdentity[]; latest?: CheckReviewRow; findings?: { finding_id: string; issue_type: string; evidence_json: string }[]; message?: string; identity?: ReviewerUi; precedents?: boolean } = {}): string {
   const w = bundledWorld();
   const deal = w.deal(item.entity);
   const issuer = deal ? w.issuer(deal.issuer_id) : undefined;
@@ -201,7 +212,11 @@ ${identity?.disabledNote ? `<p class="small muted">${esc(identity.disabledNote)}
 ${identity ? "" : `<label style="flex:1 1 200px"><span class="sr-only">Reviewer</span><input name="reviewer" placeholder="Reviewer (registered principal)" required style="width:100%"></label>
 `}<label><span class="sr-only">Resolution</span><select name="resolution">${CHECK_RESOLUTIONS.map((r) => `<option${latest?.resolution === r ? " selected" : ""}>${r}</option>`).join("")}</select></label>
 <label style="flex:2 1 240px"><span class="sr-only">Note</span><input name="note" placeholder="What you decided, and why (required to resolve)" style="width:100%"></label>
-<button class="btn teal"${identity && !identity.email ? " disabled" : ""}><span>Record resolution</span><i aria-hidden="true">→</i></button>
+${opts.precedents && !identity && item.kind !== "deal" && item.plan_sections.length && deal ? `<label><span class="sr-only">Precedent</span><select name="precedent_section"><option value="">No precedent</option>${item.plan_sections.map((s) => `<option value="${esc(s)}">Resolve and record as a precedent for §${esc(s)}</option>`).join("")}</select></label>
+<label><span class="sr-only">Applies to buyers of type</span><select name="precedent_buyer_type"><option value="">for any buyer type</option>${[["individual", "an"], ["entity", "an"], ["fund", "a"]].map(([t, a]) => `<option value="${t}">only for ${a} ${t} buyer</option>`).join("")}</select></label>
+<label style="flex:1 1 220px"><span class="sr-only">Not when the buyer's record names</span><input name="precedent_not_named" placeholder="and not when the buyer's record names (comma-separated)" maxlength="400" style="width:100%"></label>
+<input type="hidden" name="policy_sha256" value="${esc(policySha256(w, deal.issuer_id) ?? "")}">
+` : ""}<button class="btn teal"${identity && !identity.email ? " disabled" : ""}><span>Record resolution</span><i aria-hidden="true">→</i></button>
 </form></div></article>`;
 }
 
@@ -254,11 +269,11 @@ export function needsPersonStat(open: number, oob = false): string {
  * `messages` puts a status line on the named cards (the one just submitted), and opens the
  * decided list when one of them is there, so a card that moved is still in view.
  */
-export async function needsPersonSection(db: Db, view: NeedsPersonView, siblings: RunIdentity[], identity?: ReviewerUi, messages: Map<string, string> = new Map()): Promise<string> {
+export async function needsPersonSection(db: Db, view: NeedsPersonView, siblings: RunIdentity[], identity?: ReviewerUi, messages: Map<string, string> = new Map(), precedents = false): Promise<string> {
   if (!view.runs.length) return "";
   const runs = new Map(view.runs.map((r) => [r.run_id, r]));
   const found = await linkedFindings(db, view.items);
-  const card = (x: NeedsPersonItem) => needsPersonCard(x, { run: runs.get(x.run_id), siblings, latest: view.latest.get(itemKey(x)), findings: findingsOf(x, found), identity, message: messages.get(itemKey(x)) });
+  const card = (x: NeedsPersonItem) => needsPersonCard(x, { run: runs.get(x.run_id), siblings, latest: view.latest.get(itemKey(x)), findings: findingsOf(x, found), identity, message: messages.get(itemKey(x)), precedents });
   const open = view.open.map(card).join("");
   const closed = view.closed.map(card).join("");
   const showClosed = !open || view.closed.some((x) => messages.has(itemKey(x)));
@@ -269,20 +284,20 @@ ${view.items.length ? `${open || alert("ok", "Every check the agent handed to a 
 }
 
 /** The card of one item with a status line, for a refused submission; null when the queue does not list that item. */
-export async function needsPersonCardAfter(db: Db, item: { run_id: string; entity: string; check_id: string }, message: string, ownerEmail?: string, identity?: ReviewerUi): Promise<string | null> {
+export async function needsPersonCardAfter(db: Db, item: { run_id: string; entity: string; check_id: string }, message: string, ownerEmail?: string, identity?: ReviewerUi, precedents = false): Promise<string | null> {
   const found = (await needsPersonItems(db, item.run_id)).find((x) => itemKey(x) === itemKey(item));
   if (!found) return null;
   const run = await db.prepare("SELECT run_id, system, split, mode, started_at FROM runs WHERE run_id = ?").bind(item.run_id).first<RunIdentity & { run_id: string }>() ?? undefined;
   const latest = latestByItem(await checkReviews(db, item.run_id, ownerEmail)).get(itemKey(item));
-  return needsPersonCard(found, { run, siblings: await runIdentities(db), latest, findings: findingsOf(found, await linkedFindings(db, [found])), message, identity });
+  return needsPersonCard(found, { run, siblings: await runIdentities(db), latest, findings: findingsOf(found, await linkedFindings(db, [found])), message, identity, precedents });
 }
 
 /**
  * After a recorded resolution: the whole section re-rendered (the card has moved to the decided
  * list) and the stat as an out-of-band swap, so the page is current without a reload.
  */
-export async function needsPersonSectionAfter(db: Db, item: { run_id: string; entity: string; check_id: string }, message: string, ownerEmail?: string, identity?: ReviewerUi): Promise<string> {
+export async function needsPersonSectionAfter(db: Db, item: { run_id: string; entity: string; check_id: string }, message: string, ownerEmail?: string, identity?: ReviewerUi, precedents = false): Promise<string> {
   const view = await needsPersonView(db, ownerEmail);
-  const section = await needsPersonSection(db, view, await runIdentities(db), identity, new Map([[itemKey(item), message]]));
+  const section = await needsPersonSection(db, view, await runIdentities(db), identity, new Map([[itemKey(item), message]]), precedents);
   return `${section}${needsPersonStat(view.open.length, true)}`;
 }
