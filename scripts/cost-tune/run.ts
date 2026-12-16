@@ -19,7 +19,7 @@
  * its full amount, for a person to settle. Receipts go to <data>/ledger-receipts.jsonl; a receipt that cannot be
  * written is reported apart from a settlement that failed. One invocation at a time (<data>/round.lock).
  */
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { join, resolve, sep } from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
 import { configHash, runPrototype } from "../../src/harness/harness.js";
@@ -78,7 +78,11 @@ async function main() {
   const phase = String(flags.phase ?? "");
   if (!(PHASES as readonly string[]).includes(phase)) throw new Error(`--phase ${PHASES.join("|")} is required`);
   if (!phaseFits(name, split, phase)) throw new Error(`--phase ${phase} does not fit cell ${name} on ${split}`);
-  const data = resolve(flags.data);
+  mkdirSync(resolve(flags.data), { recursive: true });
+  // Checked again on real paths, so a symlink into the repo does not pass as outside it.
+  const data = realpathSync(resolve(flags.data));
+  const repo = realpathSync(REPO_ROOT);
+  if (data === repo || data.startsWith(repo + sep)) throw new Error("--data resolves inside the repo");
   const mock = Boolean(flags.mock);
   const runsDir = join(data, mock ? "runs-mock" : "runs");
   mkdirSync(runsDir, { recursive: true });
