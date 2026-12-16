@@ -10,7 +10,8 @@
  * a run made before phases were recorded takes the phase of the reservation it ran under (phaseOf). Runs are grouped by
  * cell, split and phase, and each group is reconciled against the receipts (reconcile): an attempt a receipt names
  * that did not load, a receipt that disagrees with its bundle or reservation, a reservation never settled, and any
- * unreadable run folder are problems, and a group with problems passes neither parity nor the cost gate.
+ * unreadable run folder are problems. Only a group whose every run a receipt names is gated, and a gated group with
+ * problems passes neither parity nor the cost gate; historical, baseline and mock groups are never gated (cells).
  *
  * Per run it records the parity bar's counts (matched, false flags with the injection subset, S1, S2, p95, distinct
  * deals reviewed and any failed, skipped, budget-stopped or aborted review), cost per deal and per caught issue,
