@@ -118,11 +118,14 @@ describe("cost tuning: the early-stop loop round", () => {
     expect(PROTO_B.config).not.toHaveProperty("early_stop");
     const base = await run(PROTO_B, dev);
     const early = await run(p, dev);
-    expect(early.requests.length).toBeLessThan(base.requests.length);
     const stops = bEvents(early.events, "coverage").map((c) => c.stop_reason);
     expect(stops).toHaveLength(dev.length);
-    expect(stops).toContain("all_checks_closed");
-    for (const c of bEvents(base.events, "coverage")) expect(c.stop_reason).not.toBe("all_checks_closed");
+    const earlyStops = stops.filter((s) => s === "all_checks_closed").length;
+    expect(earlyStops).toBe(10);
+    expect(early.requests.length).toBe(base.requests.length - earlyStops);
+    const baseCoverage = bEvents(base.events, "coverage");
+    expect(baseCoverage).toHaveLength(dev.length);
+    for (const c of baseCoverage) expect(c.stop_reason).not.toBe("all_checks_closed");
     const left = (ev: Events) => ({
       findings: ev.filter((e) => e.event === "finding").map((e) => [e.entity, e.attributes[A.issueType] ?? null]),
       drafts: ev.filter((e) => e.event === "draft").map((e) => e.entity),
