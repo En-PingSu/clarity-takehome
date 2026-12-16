@@ -4,8 +4,9 @@
  * the generator writes no file that is not tracked (an ignored one included).
  *
  * How: the generator writes into a fresh temporary folder, never into the checkout. The check then
- * compares that folder's full set of paths and their bytes with the files git tracks under the same
- * folder. A generator that fails leaves the checkout untouched.
+ * compares that folder's full set of paths and their bytes with the committed tree (HEAD) under the
+ * same folder, so a local edit, staged or not, cannot hide a stale committed file. A generator that
+ * fails leaves the checkout untouched.
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
@@ -25,21 +26,21 @@ function filesUnder(root: string, dir: string): string[] {
 
 /**
  * Run `generate(outRoot)`, which must write `dir`'s files under `outRoot` at the same relative paths,
- * and compare them with what git tracks under `dir` in `repo`. Throws whatever the generator throws.
+ * and compare them with what HEAD holds under `dir` in `repo`. Throws whatever the generator throws.
  */
 export function checkGeneratedTree(opts: { repo: string; dir: string; generate: (outRoot: string) => void }): GeneratedProblem[] {
   const outRoot = mkdtempSync(join(tmpdir(), "generated-check-"));
   try {
     opts.generate(outRoot);
-    const tracked = new Set(execFileSync("git", ["-C", opts.repo, "ls-files", "-z", "--", opts.dir], { encoding: "utf8" }).split("\0").filter(Boolean));
+    const tracked = new Set(execFileSync("git", ["-C", opts.repo, "ls-tree", "-r", "-z", "--name-only", "HEAD", "--", opts.dir], { encoding: "utf8" }).split("\0").filter(Boolean));
+    const committed = (p: string) => execFileSync("git", ["-C", opts.repo, "cat-file", "blob", `HEAD:${p}`], { maxBuffer: 1 << 28 });
     const generated = new Set(filesUnder(outRoot, opts.dir));
     const problems: GeneratedProblem[] = [];
     for (const p of [...new Set([...tracked, ...generated])].sort()) {
       if (!generated.has(p)) problems.push({ path: p, problem: "not regenerated" });
       else if (!tracked.has(p)) problems.push({ path: p, problem: "generated but not committed" });
       else {
-        const committed = join(opts.repo, p);
-        if (!existsSync(committed) || !readFileSync(committed).equals(readFileSync(join(outRoot, p)))) problems.push({ path: p, problem: "regenerates differently" });
+        if (!committed(p).equals(readFileSync(join(outRoot, p)))) problems.push({ path: p, problem: "regenerates differently" });
       }
     }
     return problems;

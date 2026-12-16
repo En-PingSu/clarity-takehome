@@ -52,6 +52,14 @@ describe("checkGeneratedTree", () => {
     expect(readFileSync(join(repo, "out/a.html"), "utf8")).toBe("old\n");
   });
 
+  it("fails on a stale committed file even when an unstaged or staged edit makes the working copy right", () => {
+    const { repo, generate } = repoWith({ "out/a.html": "old\n" }, { "out/a.html": "new\n" });
+    writeFileSync(join(repo, "out/a.html"), "new\n");
+    expect(checkGeneratedTree({ repo, dir: "out", generate })).toEqual([{ path: "out/a.html", problem: "regenerates differently" }]);
+    git(repo, "add", "out/a.html");
+    expect(checkGeneratedTree({ repo, dir: "out", generate })).toEqual([{ path: "out/a.html", problem: "regenerates differently" }]);
+  });
+
   it("fails on a generated file that was never committed", () => {
     const { repo, generate } = repoWith({ "out/a.html": "A\n" }, { "out/a.html": "A\n", "out/b.html": "B\n" });
     expect(checkGeneratedTree({ repo, dir: "out", generate })).toEqual([{ path: "out/b.html", problem: "generated but not committed" }]);
