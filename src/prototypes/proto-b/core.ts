@@ -47,6 +47,12 @@ export const MAX_TURNS = 8;
 export const BUDGET = { max_usd: 2.0, max_model_calls: 300, max_tool_calls: 2_000, max_turns_per_entity: MAX_TURNS + 2 };
 export const LATENCY_BUDGET_MS = 60_000;
 
+/** The loop's effort. A configuration may set another (makeB's effort); the agent's own stays medium. */
+export type Effort = "low" | "medium" | "high";
+export const B_EFFORT: Effort = "medium";
+/** A change to the system prompt (a cost-tuning prompt round, prompt.ts); the agent's own configuration has none. */
+export type PromptPatch = (prompt: string) => string;
+
 function firstMessage(ctx: EntityContext, plan: ReturnType<typeof buildPlan>, pre: Record<string, string>, sectionHints = true, precedents = ""): string {
   const d = ctx.world.deal(ctx.entity)!;
   const planText = sectionHints ? renderPlan(plan) : withoutSectionNumbers(renderPlan(plan, { sectionHints: false }));
@@ -172,8 +178,10 @@ async function ownershipStopped(ctx: EntityContext, st: DealState, route: Route,
  * ownership: the ownership route for the T9 check (off by default).
  * `precedents`, when given, is the store of reviewer precedents (src/prototypes/proto-b/precedents.ts):
  * the plan step hands each check the active ones of its issuer, kind and clause. Without it the agent is unchanged.
+ * effort: the loop's output_config effort (medium unless a configuration sets another, docs/evaluation/cost-tune.md).
+ * promptPatch: a change to the system prompt that only a cost-tuning configuration sets (none by default).
  */
-export async function reviewDeal(ctx: EntityContext, model = B_MODEL, sectionHints = true, draftCheck: AgentCaps | null = null, ownership = false, precedents?: Db): Promise<void> {
+export async function reviewDeal(ctx: EntityContext, model = B_MODEL, sectionHints = true, draftCheck: AgentCaps | null = null, ownership = false, precedents?: Db, effort: Effort = B_EFFORT, promptPatch: PromptPatch = (p) => p): Promise<void> {
   const id = ctx.entity.replace(/^deal:/, "");
   // 1. plan: pre-fetch through the logged, permissioned tools, then the detectors.
   const plan = buildPlan(ctx.world, ctx.entity, ctx.as_of_date);
@@ -239,7 +247,7 @@ export async function reviewDeal(ctx: EntityContext, model = B_MODEL, sectionHin
   }
 
   // 2. loop.
-  const system = sectionHints ? systemPrompt(ctx.world.data.playbook) : withoutSectionNumbers(systemPrompt(ctx.world.data.playbook));
+  const system = sectionHints ? promptPatch(systemPrompt(ctx.world.data.playbook)) : withoutSectionNumbers(promptPatch(systemPrompt(ctx.world.data.playbook)));
   const defs = ctx.registry.definitions(ctx.grant);
   const tools = (sectionHints ? defs : JSON.parse(withoutSectionNumbers(JSON.stringify(defs)))) as Anthropic.Tool[];
   const messages: Anthropic.MessageParam[] = [{ role: "user", content: firstMessage(ctx, plan, pre, sectionHints, precedentText) }];
@@ -254,7 +262,7 @@ export async function reviewDeal(ctx: EntityContext, model = B_MODEL, sectionHin
         // The system block is its own cache breakpoint (tools + system are identical for every deal);
         // top-level cache_control caches the growing conversation turn by turn.
         model, max_tokens: 16_000, system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }], tools, messages,
-        cache_control: { type: "ephemeral" }, output_config: { effort: "medium" },
+        cache_control: { type: "ephemeral" }, output_config: { effort },
       } as Anthropic.MessageCreateParamsNonStreaming);
       messages.push({ role: "assistant", content: msg.content as Anthropic.ContentBlockParam[] });
       stop = msg.stop_reason ?? null;
@@ -315,31 +323,35 @@ export interface BIndexes { clauses: SearchProvider; reflections?: ReflectionPro
  * `precedents` switches reviewer precedents on (off by default): the store the plan step reads them
  * from (local D1 or the Worker's D1, table check_precedents). It adds the precedent_id argument to
  * dispose_check, so the prompt hash and the configuration hash differ from the agent's without it.
+ * effort: the loop's effort (default medium, B_EFFORT): only the cost-tuning configurations set another (docs/evaluation/cost-tune.md).
+ * promptPatch: a cost-tuning prompt round's change to the system prompt (none by default); it is in the prompt hash.
  */
-export function makeB(opts: { id: string; system: string; model: string; prompt_version?: string; config?: Record<string, unknown>; retrieval?: RetrievalConfig; sectionHints?: boolean; budget?: typeof BUDGET; draftCheck?: boolean; ownershipRoute?: boolean; precedents?: Db }, indexes: BIndexes): Prototype {
+export function makeB(opts: { id: string; system: string; model: string; prompt_version?: string; config?: Record<string, unknown>; retrieval?: RetrievalConfig; sectionHints?: boolean; budget?: typeof BUDGET; draftCheck?: boolean; ownershipRoute?: boolean; precedents?: Db; effort?: Effort; promptPatch?: PromptPatch }, indexes: BIndexes): Prototype {
+  const effort = opts.effort ?? B_EFFORT;
+  const patch: PromptPatch = opts.promptPatch ?? ((p) => p);
   const retrieval = opts.retrieval ?? CLAUSE_RETRIEVAL;
   const ownership = opts.ownershipRoute ?? false;
   const registry = () => bRegistry(indexes.clauses, retrieval, indexes.reflections, ownership, { precedents: Boolean(opts.precedents) });
   const hints = opts.sectionHints ?? true;
   const draftCheck = opts.draftCheck ?? false;
   const tools = ownership ? [...B_TOOLS, ...OWNERSHIP_TOOLS] : B_TOOLS;
-  const text = `${systemPrompt("<playbook>")}\n${toolDescriptions(registry(), tools)}`;
+  const text = `${patch(systemPrompt("<playbook>"))}\n${toolDescriptions(registry(), tools)}`;
   const budget = opts.budget ?? BUDGET;
   return {
     id: opts.id, system: opts.system, task: "ts", model: opts.model, prompt_version: opts.prompt_version ?? PROMPT_VERSION,
     prompt_sha256: sha(hints ? text : withoutSectionNumbers(text)),
     tools, memory: true, budget: draftCheck ? draftCheckBudget(budget) : budget, registry,
-    config: { pattern: "react+code-plan+verified-retry", retrieval: "fts5-clause", effort: "medium", max_turns: MAX_TURNS, latency_budget_ms: LATENCY_BUDGET_MS, ...(opts.precedents ? { precedents: "check_precedents" } : {}), ...(opts.config ?? {}), ...(draftCheck ? { draft_check: DRAFT_CHECK_CONFIG } : {}) },
+    config: { pattern: "react+code-plan+verified-retry", retrieval: "fts5-clause", effort, max_turns: MAX_TURNS, latency_budget_ms: LATENCY_BUDGET_MS, ...(opts.precedents ? { precedents: "check_precedents" } : {}), ...(opts.config ?? {}), ...(draftCheck ? { draft_check: DRAFT_CHECK_CONFIG } : {}) },
     review: draftCheck
       ? async (ctx) => {
         try {
-          await reviewDeal(ctx, opts.model, hints, budget, ownership, opts.precedents);
+          await reviewDeal(ctx, opts.model, hints, budget, ownership, opts.precedents, effort, patch);
         } catch (e) {
           await markUnchecked(ctx, e);
           throw e;
         }
       }
-      : (ctx) => reviewDeal(ctx, opts.model, hints, null, ownership, opts.precedents),
+      : (ctx) => reviewDeal(ctx, opts.model, hints, null, ownership, opts.precedents, effort, patch),
   };
 }
 
