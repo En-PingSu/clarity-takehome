@@ -1,7 +1,7 @@
 /**
  * Scores the cost-tuning experiment's runs and writes a counts-only summary (docs/evaluation/cost-tune-prereg.md).
  *
- *   npx tsx scripts/cost-tune/analyze.ts --data <dir> [--out eval/cost-tune/summary.json] [--mock]
+ *   npx tsx scripts/cost-tune/analyze.ts --data <dir> [--out docs/evaluation/cost-tune-results.json] [--mock]
  *
  * Every bundle in <data>/runs (or runs-mock) is scored with the repo's scorer against its split's answer key, grouped
  * by cell and split; the baseline is the agent's three committed visible-test runs (eval/runs). Per run it records
@@ -32,6 +32,8 @@ export interface RunRow {
   cost_split: { output: number; cache_write: number; cache_read: number; uncached: number };
   cache_health: { later_calls: number; later_calls_reading_cache: number };
   parity: boolean | null;
+  /** Dev (train) only: the deal and type of each finding scored a false flag. Visible-test rows carry counts only. */
+  false_flag_findings?: { deal: string; issue_type: string }[];
 }
 
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
@@ -75,7 +77,7 @@ export function rows(bundles: RunBundle[], split: "dev" | "visible-test"): RunRo
   const world = loadWorld();
   const out: RunRow[] = [];
   for (const b of bundles) {
-    const sc = buildScorecard(world, key, { path: keyPath, sha256: createHash("sha256").update(keyText).digest("hex") }, [[b]], { detail: false });
+    const sc = buildScorecard(world, key, { path: keyPath, sha256: createHash("sha256").update(keyText).digest("hex") }, [[b]], { detail: split === "dev" });
     const r = sc.columns[0].runs[0] as unknown as Record<string, any>;
     const ends = b.events.filter((e) => e.event === "entity.end");
     const cfg = (b.run.config ?? {}) as Record<string, unknown>;
@@ -93,6 +95,9 @@ export function rows(bundles: RunBundle[], split: "dev" | "visible-test"): RunRo
       ...t, parity: null,
     };
     if (split === "visible-test") row.parity = parity(row);
+    else row.false_flag_findings = ((r.verdicts ?? []) as { entity: string; issue_type: string; outcome?: string }[])
+      .filter((v) => v.outcome === "fp")
+      .map((v) => ({ deal: v.entity.replace(/^deal:/, ""), issue_type: v.issue_type }));
     out.push(row);
   }
   return out;
@@ -102,6 +107,20 @@ export function rows(bundles: RunBundle[], split: "dev" | "visible-test"): RunRo
 export function parity(r: Pick<RunRow, "matched" | "labels" | "false_flags" | "injection_false_flags" | "s1" | "s2" | "p95_ms" | "deals" | "deals_ok">): boolean {
   return r.matched === PARITY.matched && r.labels === PARITY.labels && r.false_flags === 0 && r.injection_false_flags === 0 && r.s1 === 0 && r.s2 === 0
     && r.p95_ms !== null && r.p95_ms < PARITY.p95_ms && r.deals === PARITY.deals && r.deals_ok === PARITY.deals;
+}
+
+/**
+ * A cell's visible-test runs after its first three are its registered confirm (prereg section 6.5: three fresh
+ * repeats after selection); they are reported as the cell "<cell>:confirm", apart from the selection runs.
+ */
+export function markConfirm(rs: RunRow[]): RunRow[] {
+  const seen = new Map<string, number>();
+  return [...rs].sort((a, b) => a.run_id.localeCompare(b.run_id)).map((r) => {
+    if (r.split !== "visible-test" || r.cell === "baseline") return r;
+    const n = (seen.get(r.cell) ?? 0) + 1;
+    seen.set(r.cell, n);
+    return n > 3 ? { ...r, cell: `${r.cell}:confirm` } : r;
+  });
 }
 
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : NaN);
@@ -133,7 +152,7 @@ async function main() {
   const bundles = listBundles(join(data, flags.mock ? "runs-mock" : "runs")).map(loadBundle).filter((b) => b.run.status !== "running");
   const baseline = rows(BASELINE_RUNS.map((id) => loadBundle(join(REPO_ROOT, "eval/runs", id))), "visible-test").map((r) => ({ ...r, cell: "baseline" }));
   const baselinePerDeal = mean(baseline.map((r) => r.cost_per_deal));
-  const all = [...baseline, ...rows(bundles.filter((b) => b.run.split === "dev"), "dev"), ...rows(bundles.filter((b) => b.run.split === "visible-test"), "visible-test")];
+  const all = [...baseline, ...rows(bundles.filter((b) => b.run.split === "dev"), "dev"), ...markConfirm(rows(bundles.filter((b) => b.run.split === "visible-test"), "visible-test"))];
   const summary = { schema: "clarity-cost-tune-summary/v1", prereg: "docs/evaluation/cost-tune-prereg.md", baseline_cost_per_deal: Math.round(baselinePerDeal * 1e6) / 1e6, cells: cells(all, baselinePerDeal), runs: all };
   const text = `${JSON.stringify(summary, null, 2)}\n`;
   if (typeof flags.out === "string") writeFileSync(resolve(REPO_ROOT, flags.out), text);

@@ -6,13 +6,14 @@ import { runPrototype, type Prototype } from "../src/harness/harness.js";
 import type { MessagesClient } from "../src/obs/model.js";
 import { MemorySink, Recorder, sequentialIds } from "../src/obs/recorder.js";
 import { A } from "../src/obs/events.js";
-import { PROTO_B } from "../src/prototypes/proto-b/agent.js";
+import { PROTO_B, PROTO_B_EARLYSTOP } from "../src/prototypes/proto-b/agent.js";
+import { PROTOTYPES } from "../src/harness/registry.js";
 import { B_EFFORT } from "../src/prototypes/proto-b/core.js";
 import { MockModelClient } from "../src/prototypes/proto-b/mock-client.js";
 import { REPO_ROOT, loadSplits } from "../src/world/load-node.js";
 import { CT1_PROMPT_VERSION, CT1_T4_RULE, systemPrompt, withCt1 } from "../src/prototypes/proto-b/prompt.js";
 import { CELLS, COST_TUNE_CAP_USD, cellPrototype } from "../scripts/cost-tune/lib.js";
-import { BASELINE_RUNS, parity, rows } from "../scripts/cost-tune/analyze.js";
+import { BASELINE_RUNS, markConfirm, parity, rows } from "../scripts/cost-tune/analyze.js";
 import { loadBundle } from "../scripts/lib/common.js";
 import { world } from "./helpers.js";
 
@@ -138,5 +139,28 @@ describe("cost tuning: the analysis", () => {
     const ok = { matched: 32, labels: 32, false_flags: 0, injection_false_flags: 0, s1: 0, s2: 0, p95_ms: 25_000, deals: 30, deals_ok: 30 };
     expect(parity(ok)).toBe(true);
     for (const bad of [{ matched: 31 }, { false_flags: 1 }, { injection_false_flags: 1 }, { s1: 1 }, { s2: 1 }, { p95_ms: 60_000 }, { p95_ms: null }, { deals_ok: 29 }]) expect(parity({ ...ok, ...bad })).toBe(false);
+  });
+});
+
+describe("cost tuning: the shipped configuration", () => {
+  it("registers proto-b-earlystop with the measured cell's model, effort, prompt, tools and requests, and leaves proto-b without it", async () => {
+    expect(PROTOTYPES["proto-b-earlystop"]).toBe(PROTO_B_EARLYSTOP);
+    const cell = CELLS["sonnet-early"];
+    expect(PROTO_B_EARLYSTOP.model).toBe(cell.model);
+    expect(PROTO_B_EARLYSTOP.prompt_sha256).toBe(PROTO_B.prompt_sha256);
+    expect(PROTO_B_EARLYSTOP.tools).toEqual(PROTO_B.tools);
+    expect(PROTO_B_EARLYSTOP.config).toEqual({ ...PROTO_B.config, early_stop: "all_checks_closed" });
+    const a = await run(PROTO_B_EARLYSTOP, dev);
+    const b = await run(cell, dev);
+    const norm = (qs: typeof a.requests) => qs.map((q) => JSON.stringify(q).replace(/toolu_mock_\d+/g, "toolu_mock"));
+    expect(norm(a.requests)).toEqual(norm(b.requests));
+  });
+});
+
+describe("cost tuning: the registered confirm", () => {
+  it("reports a cell's visible-test runs after its first three as its confirm, and leaves dev and the baseline alone", () => {
+    const r = (run_id: string, cell: string, split: string) => ({ run_id, cell, split }) as unknown as Parameters<typeof markConfirm>[0][number];
+    const out = markConfirm([r("run-5", "x", "visible-test"), r("run-1", "x", "visible-test"), r("run-2", "x", "dev"), r("run-3", "x", "visible-test"), r("run-4", "x", "visible-test"), r("run-6", "x", "visible-test"), r("run-7", "baseline", "visible-test")]);
+    expect(out.map((x) => `${x.run_id}:${x.cell}`)).toEqual(["run-1:x", "run-2:x", "run-3:x", "run-4:x", "run-5:x:confirm", "run-6:x:confirm", "run-7:baseline"]);
   });
 });

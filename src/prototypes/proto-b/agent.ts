@@ -67,6 +67,13 @@ export const PROTO_B_OWNERSHIP = makeB({
 }, NODE_INDEXES);
 
 /**
+ * The cost-tuned Deal Monitor agent (docs/evaluation/cost-tune.md): proto-b with makeB's earlyStop on, so a deal's
+ * loop ends in code after the tool turn that closes its last planned check, without the closing reply nothing stores.
+ * Same model, effort, prompt and tools as proto-b. Off by default: proto-b and the live agent do not use it.
+ */
+export const PROTO_B_EARLYSTOP = makeB({ id: "proto-b-earlystop", system: "B-earlystop", model: B_MODEL, earlyStop: true }, NODE_INDEXES);
+
+/**
  * B's pipeline with a scripted stand-in for the model (mock-client.ts): used to build
  * and test the loop, verifier, drafts, pages and scorecard without an API key. Its
  * numbers measure the plumbing, never B's quality; it is its own scorecard column.
