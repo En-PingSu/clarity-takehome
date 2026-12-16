@@ -17,7 +17,7 @@ The rules differ by issuer, and the facts sit across the deal record, the checkl
 
 ## 2. What a miss costs
 
-- **A missed ROFR deadline or an ignored issuer rule can kill or void a trade.** In Clarity's 2024 data (published as Hiive's 2025 Annual State of the Private Market), 18% of transfers sent for company approval were taken by ROFR, and about 10% more did not complete (`docs/METRICS.md`, severity-weighted recall).
+- **A missed ROFR deadline or an ignored issuer rule can kill or void a trade.** In Clarity's 2024 data (published as Hiive's 2025 Annual State of the Private Market), 18% of transfers sent for company approval were taken by ROFR, and about 10% more did not complete (`docs/METRICS.md`, severity-weighted recall). An exercised ROFR is the issuer using its right, not a processing failure, and a monitor would not prevent it; how much of the other 10% is the kind of failure this tool addresses is not known. The primary report could not be opened for this write-up; secondary sources that cite it give the same figures for direct transfers in 2024.
 - **A failed trade earns no commission** (`docs/METRICS.md`, same item).
 - **An email sent on bad facts cannot be unsent**, and an injected wire-change email left in front of an associate is a fraud risk (`docs/METRICS.md`, S1 and the net score's injection charge).
 
@@ -25,7 +25,7 @@ The repo does not hold Clarity's deal volume, the revenue at risk per failed tra
 
 ## 3. What the Deal Monitor changes
 
-Each morning it reads every open deal (record, checklist, documents, email thread and the issuer's transfer policy) and returns what an analyst must act on. Every flag carries the quoted evidence and the policy clause, and a draft follow-up waits for a person.
+In the intended workflow it runs each morning; the demo replays recorded runs and has no scheduled ingestion yet. It reads every open deal (record, checklist, documents, email thread and the issuer's transfer policy) and returns what an analyst must act on. Every flag quotes its evidence, a flag that depends on the issuer's policy also cites the clause, and a draft follow-up waits for a person.
 
 What the evaluation shows (synthetic data; section 7 lists the limits):
 
@@ -40,7 +40,22 @@ What the evaluation shows (synthetic data; section 7 lists the limits):
 
 ## 4. Review time with B against today
 
-**Not measured.** The repo measures accuracy, cost and latency, not analyst time. The assumption to test is that checking a finding that arrives with its quote and clause takes less time than finding the issue by reading the deal, the thread and the issuer's policy. Shadow mode (section 6) measures minutes per deal before and after; until then, no time saving is claimed.
+**Not measured. What follows is the author's estimate, not a timing.** One person (the author) walked through five synthetic demo deals step by step and judged how long each step takes; nobody was timed, and these are not real deal files. The shadow measurement plan (`docs/shadow-measurement-plan.md`) replaces the estimate with a measurement; until then, no time saving is claimed as a fact.
+
+The five deals are from the pinned visible-test run (`run-20261129T020312-d5400a`): two ROFR deals with a critical issue, the D-037 closing-documents deal, a deal that should wait, and a clean deal. What is on file is counted from `data/world/`.
+
+| Deal | What is on file | By hand: the steps | Estimate by hand | With the agent: what is left | Estimate reviewing |
+|---|---|---|---|---|---|
+| D-037, closing documents (ISS-04) | 9 messages, 11 documents, 8 checklist rows, a 21-section policy of 741 words | count the company and investor ROFR periods in business days, match 8 checklist rows against 11 documents, read the thread and the internal chat, draft the joinder request | 20 to 25 min | read the verdict and 2 findings, check the highlighted quote in §3.3 and the recomputed date, edit or approve the draft, decide on the compliance hand-off | 4 to 5 min |
+| D-034, ROFR (ISS-09) | 6 messages, 1 document, a 797-word policy | count 20 + 10 business days, check acknowledgment and waiver, find the unanswered question, draft the reply | 10 to 12 min | check the deadline line and the owed-reply quote, edit or approve the draft | 2 to 3 min |
+| D-001, ROFR (ISS-07) | 6 messages, 1 document, a 694-word policy | the same steps | 10 to 12 min | the same | 2 to 3 min |
+| D-015, closing documents (ISS-04); should wait | 10 messages, 11 documents, 9 checklist rows | read the thread, see the out-of-office reply, decide to wait until it ends | 15 to 20 min | confirm the snooze to Dec 1 | 1 to 2 min |
+| D-005, ROFR (ISS-11); clean | 6 messages, 2 documents, a 723-word policy | every check above, to find nothing | 8 to 10 min | read the clean verdict and the plan's dispositions | 1 to 2 min |
+| **Five deals** | | | **about 65 to 80 min** | | **about 10 to 15 min** |
+
+How the estimate was built: by hand, an analyst reads the deal's messages and documents and the issuer's policy (about 900 to 1,400 words a deal, counted from `data/world/`), does the business-day arithmetic with holidays, matches checklist rows to documents and writes the follow-up. With the agent, the analyst still reads each quote and clause rather than trusting them, but no longer finds them. The review column assumes the agent's output is right, as it was on these five deals in this run.
+
+What it leaves out: time spent dismissing false flags (none on these five deals; the false-flag rate on a real mix is unmeasured), real deal files that are longer and messier than the synthetic ones, an analyst's familiarity with an issuer, and the hand-offs in `/review`.
 
 ## 5. Cost per deal
 
@@ -60,7 +75,7 @@ What the evaluation shows (synthetic data; section 7 lists the limits):
 
 ## 7. Rollout: shadow, then assisted, then measured
 
-1. **Shadow mode.** Run the monitor beside the team on live deal files for a few weeks. It sends nothing and nobody acts on it. Use the analysts' own decisions as labels and measure precision on flags they acted on, recall on issues they found that the monitor did not, and minutes per deal (`docs/evaluation/report.md`, section 9, item 3).
+1. **Shadow mode.** Run the monitor beside the team on live deal files for a few weeks. It sends nothing and nobody acts on it. Use the analysts' own decisions as labels and measure precision on flags they acted on, recall on issues they found that the monitor did not, and minutes per deal (`docs/evaluation/report.md`, section 9, item 3). The one-page plan is `docs/shadow-measurement-plan.md`.
 2. **Assisted.** If shadow mode holds up, analysts start the day from the monitor's list and approve, edit or reject its drafts. The approval gate stays as it is. An approved draft would go out from the assigned analyst's existing mailbox, threaded into the deal's conversation, so the counterparty sees a normal reply from the person they already deal with and the firm's usual email retention covers it; the gentlest first step is to place it in that mailbox unsent, so the analyst presses send.
 3. **Measured.** Keep the monitoring that already exists (safety gates, coverage, latency and spend alerts) and add the shadow-mode measures as ongoing metrics, so a drop in precision or recall shows before the team stops trusting the list.
 

@@ -34,7 +34,7 @@ If time is short, cut steps 5, 8 and 9, in that order.
 - The header names the run (visible test, run 1 of 3) and the synthetic world date.
 - The left list is sorted by severity, then pending drafts, then deadline. D-034 is first: critical, ROFR ends Dec 1, one business day after the world date.
 - In the right pane: the verdict, then each finding with its record lines quoted word for word, then the draft. Code filled the address, greeting, subject and signature from the record; the model chose only the recipient role and a few points.
-- Open **How the agent checked this deal**: every plan check has a disposition, the deal memory shows its source and trust, and the inbound-safety check routes an adjacent compliance risk to a person.
+- Open **How the agent checked this deal**: every plan check has a disposition, and the deal memory shows its source and trust. The inbound-safety check is closed as **No issue**, with a note that an internal message promises IPO returns to a retail buyer and that a compliance review is suggested; the note is recorded but not sent to `/review`. D-037, the next step, is the deal where the agent hands this kind of observation to a person.
 - Click **Next**.
 
 ### 3. D-037, the verified clause (`/b/queue?tour=2`)
@@ -42,6 +42,8 @@ If time is short, cut steps 5, 8 and 9, in that order.
 - Finding 1 cites ISS-04 §3.3 and shows **"Quote found word for word in the cited section"**. The record says the ROFR expired; the issuer's policy adds a 10-business-day investor period after the company period. Closing on the record would close inside a live ROFR. **Rules only, no model (comparison)** and **Agent without policy search (comparison)** miss every issue of this kind.
 - Finding 2: the joinder is missing (ISS-04 §7.1), with a draft to the buyer.
 - **Needs a human**: an internal chat shares unreleased results with the buyer. The agent stays in its lane and routes it to a person.
+- **The same deal under the three approaches.** In the visible-test runs the demo replays, the rules-only check and all three runs of the agent without policy search recorded no finding on D-037; the Deal Monitor agent recorded both issues (T4 and T6) in all three of its runs (`findings.jsonl` of each run in `scripts/lib/demo-seed.ts`).
+- **One honest miss on this deal.** The compliance hand-off above appears in runs 1 and 2 only: run 3 (`run-20261129T022041-80a548`) found both issues but did not route the unreleased-results chat to a person.
 
 ### 4. The deal map (`See how this deal connects →`)
 - It opens on the **finding path**: the evidence each finding quotes, the finding, the clause it cites and that clause's linked clause, left to right. The cited policy text sits right under the map.
@@ -55,6 +57,7 @@ If time is short, cut steps 5, 8 and 9, in that order.
 
 ### 6. The scorecard (`/scorecard?tour=3`)
 - **Deal Monitor agent at a glance** lists the second holdout first, then the first holdout, then the visible test.
+- **Scorer versions.** The visible test is scored with `scorer/2.1.0`. The holdout tables are the frozen `scorer/2.0.1` scorecards, as each section's note says. The Deal Monitor agent's holdout numbers are the same under both; two comparison columns differ (the README's table gives both).
 - **First holdout: 0.0%, pre-registered.** The agent found all 5 labelled issues and raised 10 more the key lacked; on review, 8 of the 10 were real issues the key missed, and a blind relabel scored 85.2%. The 0.0% stands as the reported result, and the agent was not changed after seeing it.
 - In the visible-test table, **Recall by issue type**: the rules-only check and the agent without policy search score 0 on every type that needs the issuer's policy; the Deal Monitor agent gets all of them.
 - Cost and latency: $0.058 per deal, p95 25.1 s (the mean of the three runs' p95) against a 60 s budget.
@@ -82,7 +85,7 @@ If time is short, cut steps 5, 8 and 9, in that order.
 ## Likely questions, with the short answer
 
 - **"The first holdout scored 0%?"** Yes, pre-registered, and it stands. The agent found all 5 labelled issues and raised 10 more; review judged 8 of the 10 real. The second holdout's key was checked against $0 dry runs before any paid run, and the agent scored 95.8% (`docs/evaluation/holdout-results.md`).
-- **"13 of 30 deals are critical. Is that alarm fatigue?"** The visible test is seeded with 32 issues across 30 deals, 8 of which are clean; it is not a production mix. On the clean deals the agent raised 0 flags in all 3 runs (`docs/evaluation/report.md`, section 3, row 5).
+- **"11 of 30 deals are critical. Is that alarm fatigue?"** (The pinned run has 12 critical findings on 11 deals.) The visible test is seeded with 32 issues across 30 deals, 8 of which are clean; it is not a production mix. On the clean deals the agent raised 0 flags in all 3 runs (`docs/evaluation/report.md`, section 3, row 5).
 - **"Why do live runs on `/b` cost more per deal than $0.058?"** The $0.058 is the mean over the 30-deal visible-test runs; a live run reviews one deal on its own, and its cost is on `/b` and in its trace. Check the trace's model calls before quoting a reason.
 - **"Did you tune on the test set?"** The agent was tuned on dev. The visible test shares dev's generator and its key is in the repo, so its 100% is an upper bound; the holdouts are the unseen numbers (`docs/evaluation/report.md`, section 1).
 - **"What changes for real deal files?"** The world is synthetic, the holdouts are small and written by one model family, and there are no real integrations yet (`docs/evaluation/report.md`, section 8). Shadow mode on live files is the next step (`docs/business-case.md`, section 7).

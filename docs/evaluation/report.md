@@ -256,6 +256,8 @@ Each entry gives what changed, the result and what it taught. The linked logs ha
 
 ## 9. What I would do next
 
+This list predates the later experiments and is kept as written. Two items have since been measured, and neither changed the submitted configuration: item 4's semantic detector was tried as an advisory draft check, off by default ([`draft-check.md`](draft-check.md)), and item 6, the Deal Monitor agent on Haiku, was tried in the cost-tuning experiment and rejected ([`cost-tune.md`](cost-tune.md)). Item 3 now has a one-page plan ([`../shadow-measurement-plan.md`](../shadow-measurement-plan.md)).
+
 1. **Labels from a second, different source**: a Transaction Services analyst, or a model from a third family, labelling each holdout independently, with disagreements settled before any paid run. The first holdout shows what an incomplete key does to a net score.
 2. **Repeats on the holdout**, pre-registered as 3 runs per configuration, so each holdout number has a spread and pass^3.
 3. **Shadow mode on real deals.** Run B beside the team on live files, with analysts' decisions as the labels. Track precision on flags they acted on, and recall on issues they found that B did not.
