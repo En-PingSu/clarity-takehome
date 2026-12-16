@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -158,7 +158,7 @@ describe("cost tuning: the analysis", () => {
   });
 
   // Oracle: the first committed baseline's findings.jsonl has 35 lines and its run.json says 35; the scorer scores 34
-  // and counts one as neutral (a trusted resolution), which the scorer's counts.findings leaves out.
+  // and counts one as neutral, which its counts.findings leaves out.
   it("keeps recorded, scored and neutral findings apart: 35 recorded, 34 scored, 1 neutral on the first baseline", () => {
     const dir = join(REPO_ROOT, "eval/runs", BASELINE_RUNS[0]);
     expect(readFileSync(join(dir, "findings.jsonl"), "utf8").split("\n").filter(Boolean)).toHaveLength(35);
@@ -176,7 +176,13 @@ describe("cost tuning: a bundle that does not add up fails parity", () => {
       ["a 31st successful end", (b) => { const e = b.events.filter((x) => x.event === "entity.end").at(-1)!; b.events.push({ ...e, seq: 1e9 }); }, /entity\.end: 30 of 30 deals, 1 more than once/],
       ["no run.end", (b) => { b.events = b.events.filter((x) => x.event !== "run.end"); }, /0 run\.end events/],
       ["a malformed finding line", (b) => { b.finding_errors = [{ line: 1, error: "bad" } as never]; }, /1 malformed finding lines/],
-      ["no model_call events", (b) => { b.events = b.events.filter((x) => x.event !== "model_call"); }, /0 model_call events, totals say 107/],
+      ["no model_call events", (b) => { b.events = b.events.filter((x) => x.event !== "model_call"); }, /no model calls.*model_calls: 0 events, totals differ/],
+      ["no model calls, and run.json zeroed to match, while run.end still says 107", (b) => { b.events = b.events.filter((x) => x.event !== "model_call"); b.run = { ...b.run, totals: { ...(b.run.totals as object), model_calls: 0, cost_usd: 0 } }; }, /30 completed deals without a model call.*run\.end cost differs.*model_calls: 0 events, run\.end differs/],
+      ["no draft events", (b) => { b.events = b.events.filter((x) => x.event !== "draft"); }, /drafts: 0 events, totals differ/],
+      ["no tool calls", (b) => { b.events = b.events.filter((x) => x.event !== "tool_call"); }, /tool_calls: 0 events, totals differ/],
+      ["no coverage records", (b) => { b.events = b.events.filter((x) => !(x.event === "log" && x.attributes["clarity.b.kind"] === "coverage")); }, /30 completed deals without a coverage record/],
+      ["events relabelled to another run", (b) => { b.events = b.events.map((x) => ({ ...x, run_id: "run-other" })); }, /events from another run/],
+      ["every deal latency null", (b) => { b.events = b.events.map((x) => (x.event === "entity.end" ? { ...x, attributes: { ...x.attributes, "clarity.latency_ms": null } } : x)); }, /30 completed deals without a valid latency/],
       ["another data version", (b) => { b.run = { ...b.run, data_version: "w0-000000000000" }; }, /data version differs/],
       ["no configuration hash", (b) => { b.run = { ...b.run, config_hash: null }; }, /no configuration hash/],
     ];
@@ -185,19 +191,45 @@ describe("cost tuning: a bundle that does not add up fails parity", () => {
       f(b);
       const r = one(b);
       expect(r.integrity.join("; "), what).toMatch(want);
+      expect(r.complete, what).toBe(false);
       expect(r.parity, what).toBe(false);
     }
+  });
+
+  it("publishes codes for invalid values, never the values themselves", () => {
+    const marker = "SYNTHETIC-PRIVATE-FRAGMENT";
+    const b = b0();
+    b.run = { ...b.run, totals: { ...(b.run.totals as object), cost_usd: marker }, status: marker, model: `${marker} text` };
+    const r = one(b);
+    expect(r.integrity).toContain("invalid_cost_usd in totals");
+    expect(r.status).toBe("invalid");
+    expect(r.model).toBe("invalid");
+    expect(JSON.stringify(r)).not.toContain("SYNTHETIC");
   });
 });
 
 describe("cost tuning: phases and the groups the gates read", () => {
   const row = (over: Partial<RunRow>): RunRow => ({ ...rows([loadBundle(join(REPO_ROOT, "eval/runs", BASELINE_RUNS[0]))], "visible-test")[0], cell: "x", phase: "confirm", ...over });
   const base = row({});
+  /** A reservation, a launch receipt per run and one successful settlement at the runs' spend: what a named confirm records. */
+  const named = (rs: RunRow[], over: Partial<Receipt> = {}): Receipt[] => [
+    { ts: "2026-12-16T05:00:00Z", cell: "x", split: "visible-test", kind: "reserve", ref: "r", phase: "confirm" },
+    ...rs.map((r) => ({ ts: "2026-12-16T05:10:00Z", cell: "x", split: "visible-test", kind: "launch", ref: "r", phase: "confirm", run_id: r.run_id, config_hash: r.config_hash, ...over })),
+    { ts: "2026-12-16T05:30:00Z", cell: "x", split: "visible-test", kind: "settle", ref: "r", usd: [...new Map(rs.map((r) => [r.run_id, r])).values()].reduce((a, r) => a + r.cost_usd + r.cost_unknown_usd, 0) },
+  ];
+  const startedAt = (rs: RunRow[]) => new Map(rs.map((r) => [r.run_id, "2026-12-16T05:10:00Z"]));
 
-  it("passes a confirm of exactly three distinct complete runs of one configuration", () => {
-    const [g] = cells([row({ run_id: "a" }), row({ run_id: "b" }), row({ run_id: "c" })], 0.0582);
+  it("passes a named confirm of exactly three distinct complete runs of one configuration, settled once at their spend", () => {
+    const rs = [row({ run_id: "a" }), row({ run_id: "b" }), row({ run_id: "c" })];
+    const [g] = cells(rs, 0.0582, { receipts: named(rs), started: startedAt(rs) });
     expect(g.problems).toEqual([]);
-    expect(g.parity).toBe(true);
+    expect(g).toMatchObject({ evidence: "named", gated: true, parity: true });
+  });
+
+  it("leaves a group that only reservation windows place ungated, as historical, whatever its numbers", () => {
+    const rs = [row({ run_id: "a" }), row({ run_id: "b" }), row({ run_id: "c" })];
+    const [g] = cells(rs, 0.0582, { receipts: [] });
+    expect(g).toMatchObject({ evidence: "historical", gated: false, runs_at_parity: true, parity: null, cost_gate: null });
   });
 
   it("refuses a duplicated run, a fourth run, a mixed configuration, an incomplete run and an unphased run", () => {
@@ -210,7 +242,7 @@ describe("cost tuning: phases and the groups the gates read", () => {
       [row({ run_id: "a" }), row({ run_id: "b" }), row({ run_id: "c", status: "aborted", complete: false, parity: false })],
     ];
     for (const rs of cases) {
-      const [g] = cells(rs, 0.0582);
+      const [g] = cells(rs, 0.0582, { receipts: named(rs), started: startedAt(rs) });
       expect(g.parity).toBe(false);
       expect(g.problems.length).toBeGreaterThan(0);
     }
@@ -238,19 +270,21 @@ describe("cost tuning: phases and the groups the gates read", () => {
   it("reconciles a group against its receipts: an attempt not loaded, a receipt for another cell, an unsettled or missing reservation, an unreadable folder", () => {
     const g = { cell: "x", split: "visible-test", phase: "confirm" };
     const rs = [row({ run_id: "a" }), row({ run_id: "b" }), row({ run_id: "c" })];
-    const started = new Map(rs.map((r) => [r.run_id, "2026-12-16T05:10:00Z"]));
-    const good: Receipt[] = [
-      { ts: "2026-12-16T05:00:00Z", cell: "x", split: "visible-test", kind: "reserve", ref: "r", phase: "confirm" },
-      ...rs.map((r) => ({ ts: "2026-12-16T05:10:00Z", cell: "x", split: "visible-test", kind: "launch", ref: "r", phase: "confirm", run_id: r.run_id, config_hash: r.config_hash })),
-      { ts: "2026-12-16T05:30:00Z", cell: "x", split: "visible-test", kind: "settle", ref: "r" },
-    ];
+    const started = startedAt(rs);
+    const good = named(rs);
     expect(reconcile(g, rs, good, [], started)).toEqual([]);
     const fourth = [...good, { ts: "2026-12-16T05:20:00Z", cell: "x", split: "visible-test", kind: "launch", ref: "r", phase: "confirm", run_id: "d" }];
     expect(reconcile(g, rs, fourth, [], started)).toEqual(["d recorded as an attempt but not loaded (absent or unreadable)"]);
     const wrongCell = good.map((x) => (x.run_id === "a" ? { ...x, cell: "y" } : x));
     expect(reconcile(g, rs, wrongCell, [], started)).toContain("a receipt names another cell or split");
-    expect(reconcile(g, rs, good.filter((x) => x.kind !== "settle"), [], started)).toContain("a reservation never settled");
-    expect(reconcile(g, rs, good.filter((x) => x.kind !== "reserve"), [], started)).toContain("a has no matching reservation");
+    expect(reconcile(g, rs, good.filter((x) => x.kind !== "settle"), [], started)).toContain("a reservation not settled exactly once");
+    expect(reconcile(g, rs, good.filter((x) => x.kind !== "reserve"), [], started)).toContain("a has no single matching reservation");
+    expect(reconcile(g, rs, good.map((x) => (x.kind === "settle" ? { ...x, kind: "settle_failed" } : x)), [], started)).toContain("a reservation has a failed or deferred settlement");
+    expect(reconcile(g, rs, good.map((x) => (x.kind === "settle" ? { ...x, usd: 0 } : x)), [], started)).toContain("reservation r settled an amount other than its runs' spend");
+    expect(reconcile(g, rs, named(rs, { config_hash: "" }), [], started)).toContain("a receipt without its configuration hash");
+    expect(reconcile(g, rs, named(rs, { ts: "1900-01-01T00:00:00Z" }), [], started)).toContain("a receipt outside its reservation");
+    expect(reconcile(g, rs, [...good, { ts: "2026-12-16T06:00:00Z", cell: "x", split: "visible-test", kind: "reserve", ref: "r2", phase: "confirm" }], [], started)).toContain("reservation r2 names no run");
+    expect(reconcile(g, rs, named(rs, { ref: "mock" }), [], started, "paid")).toContain("a has a mock receipt in a paid analysis");
     expect(reconcile(g, rs, good, [{ dir: "run-z", file: "run.json", reason: "invalid_json" }], started)).toEqual(["1 unreadable run folders, which may be attempts of this group"]);
     const [grp] = cells(rs, 0.0582, { receipts: fourth, started });
     expect(grp.parity).toBe(false);
@@ -266,11 +300,32 @@ describe("cost tuning: phases and the groups the gates read", () => {
     writeFileSync(join(dir, "events.jsonl"), `{"event":"run.start"}\n{"event":"log","note":"${marker} ${marker}\n`);
     writeFileSync(join(dir, "findings.jsonl"), "");
     expect(loadRuns(join(data, "runs-mock")).unreadable).toEqual([{ dir: "run-20261216T000000-bad000", file: "events.jsonl", reason: "invalid_json_line", line: 2 }]);
+    // Three loadable bundles carrying the marker: as a total, as an abort detail, and inside a malformed B log record.
+    const src = join(REPO_ROOT, "eval/runs", BASELINE_RUNS[0]);
+    const copy = (id: string, edit: (run: Record<string, any>, events: string) => [Record<string, any>, string]) => {
+      const d = join(data, "runs-mock", id);
+      mkdirSync(d, { recursive: true });
+      const [run, events] = edit(JSON.parse(readFileSync(join(src, "run.json"), "utf8")), readFileSync(join(src, "events.jsonl"), "utf8"));
+      writeFileSync(join(d, "run.json"), JSON.stringify({ ...run, run_id: id, system: "B-ct-x-mock" }));
+      writeFileSync(join(d, "events.jsonl"), events);
+      cpSync(join(src, "findings.jsonl"), join(d, "findings.jsonl"));
+    };
+    copy("run-20261216T000001-cost00", (run, ev) => [{ ...run, totals: { ...run.totals, cost_usd: marker } }, ev]);
+    copy("run-20261216T000002-abort0", (run, ev) => [{ ...run, aborted: { reason: marker, cap: marker } }, ev.replace('"event":"run.end"', `"event":"run.aborted","attributes":{"clarity.detail":"${marker}"}},\n{"schema":"clarity-event/v1","seq":0,"ts":"2026-11-29T02:03:12.610Z","event":"run.end"`).split("\n").filter((l) => { try { JSON.parse(l); return true; } catch { return false; } }).join("\n")]);
+    copy("run-20261216T000003-blog00", (run, ev) => [run, ev.split("\n").map((l) => {
+      if (!l.includes('"clarity.b.kind":"coverage"')) return l;
+      const e = JSON.parse(l);
+      return JSON.stringify({ ...e, attributes: { ...e.attributes, "clarity.b.json": `{${marker}` } });
+    }).join("\n")]);
     const out = join(data, "summary.json");
-    const stdout = execFileSync(process.execPath, ["--import", "tsx", join(REPO_ROOT, "scripts/cost-tune/analyze.ts"), "--data", data, "--mock", "--out", out], { cwd: REPO_ROOT, encoding: "utf8" });
+    const res = spawnSync(process.execPath, ["--import", "tsx", join(REPO_ROOT, "scripts/cost-tune/analyze.ts"), "--data", data, "--mock", "--out", out], { cwd: REPO_ROOT, encoding: "utf8" });
+    expect(res.status, res.stderr.slice(0, 200).replace(/SYNTHETIC[^\s]*/g, "<marker>")).toBe(0);
+    const stdout = res.stdout;
     const json = readFileSync(out, "utf8");
     expect(stdout).toContain("UNREADABLE run-20261216T000000-bad000: events.jsonl invalid_json_line line 2");
-    for (const text of [stdout, json]) expect(text).not.toContain("SYNTHETIC");
+    for (const text of [stdout, res.stderr, json]) expect(text).not.toContain("SYNTHETIC");
+    expect(JSON.parse(json).runs.find((r: RunRow) => r.run_id.endsWith("cost00")).integrity).toContain("invalid_cost_usd in totals");
+    expect(JSON.parse(json).runs.find((r: RunRow) => r.run_id.endsWith("blog00")).integrity.join(";")).toMatch(/malformed B log records/);
     expect(JSON.parse(json).unreadable_runs).toHaveLength(1);
   }, 60_000);
 
@@ -283,8 +338,51 @@ describe("cost tuning: phases and the groups the gates read", () => {
     const out = join(data, "summary.json");
     execFileSync(process.execPath, ["--import", "tsx", join(REPO_ROOT, "scripts/cost-tune/analyze.ts"), "--data", data, "--mock", "--out", out], { cwd: REPO_ROOT, encoding: "utf8" });
     const group = (JSON.parse(readFileSync(out, "utf8")).cells as { cell: string; split: string; phase: string; runs: number; problems: string[] }[]).find((c) => c.cell === "sonnet-low");
-    expect(group).toMatchObject({ split: "dev", phase: "screen", runs: 1, problems: [] });
+    const summary = JSON.parse(readFileSync(out, "utf8"));
+    expect(group).toMatchObject({ split: "dev", phase: "screen", runs: 1, problems: [], evidence: "mock", parity: null, cost_gate: null });
+    expect(summary.mode).toBe("mock");
+    expect(summary.runs.find((r: RunRow) => r.cell === "sonnet-low").mock).toBe(true);
   }, 120_000);
+
+  it("labels a mock visible-test triple as mock, on stdout and in the JSON, and never gates it", () => {
+    const data = mkdtempSync(join(tmpdir(), "ct-mockvt-"));
+    execFileSync(process.execPath, ["--import", "tsx", join(REPO_ROOT, "scripts/cost-tune/run.ts"), "--cell", "haiku-low", "--split", "visible-test", "--phase", "selection", "--repeat", "3", "--data", data, "--mock"], { cwd: REPO_ROOT, encoding: "utf8" });
+    const out = join(data, "summary.json");
+    const stdout = execFileSync(process.execPath, ["--import", "tsx", join(REPO_ROOT, "scripts/cost-tune/analyze.ts"), "--data", data, "--mock", "--out", out], { cwd: REPO_ROOT, encoding: "utf8" });
+    expect(stdout).toContain("MOCK ANALYSIS");
+    expect(stdout).toMatch(/MOCK haiku-low selection/);
+    const g = JSON.parse(readFileSync(out, "utf8")).cells.find((c: { cell: string }) => c.cell === "haiku-low");
+    expect(g).toMatchObject({ evidence: "mock", gated: false, parity: null, cost_gate: null });
+    // The same mock runs in a paid analysis are refused.
+    const paid = cells(JSON.parse(readFileSync(out, "utf8")).runs.filter((r: RunRow) => r.mock), 0.0582, { mode: "paid" })[0];
+    expect(paid.problems).toContain("mock runs in a paid analysis");
+  }, 240_000);
+
+  it("on the committed archive, gates only the named v2 confirm, and fails it when its settlement is dropped, failed or for another cell", () => {
+    const results = JSON.parse(readFileSync(join(REPO_ROOT, "docs/evaluation/cost-tune-results.json"), "utf8")) as { runs: RunRow[] };
+    const receipts = readFileSync(join(REPO_ROOT, "docs/evaluation/cost-tune-spend.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as Receipt);
+    const group = (cell: string, phase: string, rs: Receipt[]) => {
+      const runs = results.runs.filter((r) => r.cell === cell && r.phase === phase);
+      return cells(runs, 0.0582, { receipts: rs, started: new Map(runs.map((r) => [r.run_id, r.started_at])) })[0];
+    };
+    expect(group("sonnet-early-v2", "confirm", receipts)).toMatchObject({ evidence: "named", gated: true, parity: true, cost_gate: true, problems: [] });
+    // v1's confirm has no launch or run receipts: reported, not gated, with or without its settlement (line 26).
+    const v1Settle = receipts.find((x) => x.kind === "settle" && x.cell === "sonnet-early" && x.split === "visible-test" && x.ts > "2026-12-16T03:20")!;
+    for (const rs of [receipts, receipts.filter((x) => x !== v1Settle), receipts.map((x) => (x === v1Settle ? { ...x, kind: "settle_failed" } : x))]) {
+      expect(group("sonnet-early-v1", "confirm", rs)).toMatchObject({ evidence: "historical", gated: false, parity: null, cost_gate: null });
+    }
+    const v2Settle = receipts.find((x) => x.kind === "settle" && x.cell === "sonnet-early-v2")!;
+    const variants: Receipt[][] = [
+      receipts.filter((x) => x !== v2Settle),
+      receipts.map((x) => (x === v2Settle ? { ...x, kind: "settle_failed" } : x)),
+      receipts.map((x) => (x === v2Settle ? { ...x, cell: "sonnet-low", split: "dev", phase: "screen", usd: 0 } : x)),
+      receipts.map((x) => (x.cell === "sonnet-early-v2" && x.kind === "run" ? { ...x, config_hash: "" } : x)),
+      receipts.map((x, i, all) => (x === all.filter((y) => y.cell === "sonnet-early-v2" && y.kind === "run")[0] ? { ...x, ts: "1900-01-01T00:00:00.000Z" } : x)),
+    ];
+    for (const rs of variants) expect(group("sonnet-early-v2", "confirm", rs)).toMatchObject({ gated: true, parity: false, cost_gate: false });
+    // Without its named receipts, v2 is historical: never a silent pass.
+    expect(group("sonnet-early-v2", "confirm", receipts.filter((x) => !(x.cell === "sonnet-early-v2" && x.kind === "run")))).toMatchObject({ gated: false, parity: null });
+  });
 
   it("places every committed run of the experiment in the phase cost-tune.md section 2 gives it", () => {
     // Run-id suffixes and phases from the per-run and per-configuration tables in docs/evaluation/cost-tune.md section 2.

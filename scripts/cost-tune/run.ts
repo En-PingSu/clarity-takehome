@@ -54,10 +54,11 @@ export type Snapshot = { ok: true; runs: Map<string, RunSpend>; total: number } 
 const amount = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : null);
 
 /**
- * Every run folder under runsDir, each run.json read once (through `read`) and validated: a run id; with totals, a
- * finite nonnegative cost_usd and cost_unknown_usd; without totals, a finite nonnegative budget_usd, which it counts at
- * (its calls may be billed). Any folder that fails makes the whole snapshot fail, with a reason naming the folder and a
- * reason code only.
+ * Every run folder under runsDir, each run.json read once (through `read`) and validated: its embedded run id is the
+ * folder's name (the writer names each folder after its run); with totals, a terminal record (a status other than
+ * "running" and an end time) with finite nonnegative cost_usd and cost_unknown_usd; without totals, a finite
+ * nonnegative budget_usd, which it counts at (its calls may be billed). Any folder that fails makes the whole snapshot
+ * fail, with a reason naming the folder and a reason code only.
  */
 export function spendSnapshot(runsDir: string, read: (path: string) => string = (p) => readFileSync(p, "utf8")): Snapshot {
   const runs = new Map<string, RunSpend>();
@@ -66,11 +67,12 @@ export function spendSnapshot(runsDir: string, read: (path: string) => string = 
   for (const name of readdirSync(runsDir).filter((n) => n.startsWith("run-")).sort()) {
     let run: Record<string, unknown>;
     try { run = JSON.parse(read(join(runsDir, name, "run.json"))); } catch { bad.push(`${name} (unreadable)`); continue; }
-    if (!run || typeof run !== "object" || typeof run.run_id !== "string" || !run.run_id) { bad.push(`${name} (no run id)`); continue; }
+    if (!run || typeof run !== "object" || run.run_id !== name) { bad.push(`${name} (run id is not the folder name)`); continue; }
     const totals = run.totals as Record<string, unknown> | null | undefined;
     if (totals) {
       const known = amount(totals.cost_usd), unknown = amount(totals.cost_unknown_usd);
       if (known === null || unknown === null) { bad.push(`${name} (invalid totals)`); continue; }
+      if (run.status === "running" || typeof run.ended_at !== "string") { bad.push(`${name} (totals on a record that has not ended)`); continue; }
       runs.set(name, { run_id: run.run_id, usd: known + unknown, final: true });
     } else {
       const budget = amount(run.budget_usd);
@@ -86,14 +88,16 @@ export type Settlement = { ok: true; added: number } | { ok: false; reason: stri
 
 /**
  * What an invocation may settle: the summed totals of the runs it launched (their ids, taken at each run's start), from
- * one strict snapshot. It defers when the snapshot fails, when a launched run has no folder or no final record, when a
- * run folder appeared that it did not launch, or when a run present at launch (`before`, from the launch snapshot)
- * vanished or changed its spend.
+ * one strict snapshot. It settles only when each launched id is unique and has exactly one folder of that name with a
+ * terminal record and valid totals, no other run folder appeared, and every run present at launch (`before`) is
+ * unchanged. In every other case it defers, and the reservation stays counted at its full amount: never settle below
+ * the reservation on doubt.
  */
 export function settlement(runsDir: string, before: ReadonlyMap<string, RunSpend>, launched: readonly string[], read?: (path: string) => string): Settlement {
   const snap = spendSnapshot(runsDir, read);
   if (!snap.ok) return snap;
-  const byId = new Map([...snap.runs.values()].map((r) => [r.run_id, r]));
+  if (new Set(launched).size !== launched.length) return { ok: false, reason: "a run id was launched twice" };
+  const byId = snap.runs;
   const missing = launched.filter((id) => !byId.has(id));
   if (missing.length) return { ok: false, reason: `launched runs without a run folder: ${missing.join(", ")}` };
   const open = launched.filter((id) => !byId.get(id)!.final);
@@ -101,9 +105,35 @@ export function settlement(runsDir: string, before: ReadonlyMap<string, RunSpend
   const changed = [...before.entries()].filter(([name, r]) => { const now = snap.runs.get(name); return !now || now.run_id !== r.run_id || Math.abs(now.usd - r.usd) > 1e-9; }).map(([name]) => name);
   if (changed.length) return { ok: false, reason: `earlier runs vanished or changed: ${changed.join(", ")}` };
   const ids = new Set(launched);
-  const stray = [...snap.runs.entries()].filter(([name, r]) => !before.has(name) && !ids.has(r.run_id)).map(([name]) => name);
+  const stray = [...snap.runs.keys()].filter((name) => !before.has(name) && !ids.has(name));
   if (stray.length) return { ok: false, reason: `run folders this invocation did not launch: ${stray.join(", ")}` };
   return { ok: true, added: launched.reduce((a, id) => a + byId.get(id)!.usd, 0) };
+}
+
+/** What the driver writes and settles on the shared ledger: the parts of reserveSharedLocal's result it uses. */
+export interface Reserved { reservation: { ref: string }; settle(usd: number): Promise<void> }
+
+/**
+ * Closes an invocation's reservation and returns its exit code (0 when settled and recorded). A settlement that is not
+ * ok leaves the reservation open (4). A ledger that refuses the settlement leaves it open too (4), reported apart from
+ * a receipt that could not be written after the ledger did settle (5). Error output carries error names, never text.
+ */
+export async function closeReservation(shared: Reserved, s: Settlement, receipt: (o: Record<string, unknown>) => void, log: (line: string) => void = console.error): Promise<number> {
+  const ref = shared.reservation.ref;
+  if (!s.ok) {
+    log(`SETTLEMENT DEFERRED; the reservation ${ref} stays counted at its full amount: ${s.reason}`);
+    try { receipt({ kind: "settle_deferred", ref, reason: s.reason }); } catch (e) { log(`RECEIPT NOT WRITTEN (settle_deferred): ${(e as Error).name}`); }
+    return 4;
+  }
+  const usd = Math.round(s.added * 1e6) / 1e6;
+  try { await shared.settle(s.added); }
+  catch (e) {
+    log(`SHARED LEDGER SETTLEMENT FAILED; the reservation ${ref} stays counted at its full amount: ${(e as Error).name}`);
+    try { receipt({ kind: "settle_failed", ref, usd, error: (e as Error).name }); } catch (w) { log(`RECEIPT NOT WRITTEN (settle_failed): ${(w as Error).name}`); }
+    return 4;
+  }
+  try { receipt({ kind: "settle", ref, usd }); return 0; }
+  catch (e) { log(`RECEIPT NOT WRITTEN; the ledger did settle ${usd} for ${ref}: ${(e as Error).name}`); return 5; }
 }
 
 /** A sink that hands each run's id and configuration hash to `onStart` at run.start, before any model call. */
@@ -172,15 +202,18 @@ async function main() {
   let shared: Awaited<ReturnType<typeof reserveSharedLocal>> | null = null;
   const receipt = (o: Record<string, unknown>) => appendFileSync(join(data, mock ? "mock-receipts.jsonl" : "ledger-receipts.jsonl"), `${JSON.stringify({ ts: new Date().toISOString(), cell: name, split, phase, ...o })}\n`);
   if (!mock) {
-    try {
-      shared = await reserveSharedLocal(`cost-tune:${name}:${split}`, Math.max(0, COST_TUNE_CAP_USD - start));
-      receipt({ kind: "reserve", ref: shared.reservation.ref, usd: shared.reservation.parts.run, experiment_logged_usd: start });
-    } catch (e) { release(); throw e; }
+    try { shared = await reserveSharedLocal(`cost-tune:${name}:${split}`, Math.max(0, COST_TUNE_CAP_USD - start)); }
+    catch (e) { release(); throw e; }
   }
   const ref = shared?.reservation.ref ?? "mock";
   const sha = gitSha();
   let stopped: string | null = null;
+  // From here every exit goes through the settlement below: a failure before any launch settles the unused reservation at zero.
   try {
+    if (shared) {
+      try { receipt({ kind: "reserve", ref, usd: shared.reservation.parts.run, experiment_logged_usd: start }); }
+      catch (e) { console.error(`RECEIPT NOT WRITTEN (reserve ${ref}): ${(e as Error).name}`); throw e; }
+    }
     for (let i = 0; i < repeat; i++) {
       let spent = 0;
       if (!mock) { try { spent = snapshot().total; } catch (e) { stopped = (e as Error).message; break; } }
@@ -201,24 +234,7 @@ async function main() {
     }
   } finally {
     const s = mock ? null : settlement(paidRuns, before, launched);
-    if (shared && s && !s.ok) {
-      console.error(`SETTLEMENT DEFERRED; the reservation ${shared.reservation.ref} stays counted at its full amount: ${s.reason}`);
-      try { receipt({ kind: "settle_deferred", ref: shared.reservation.ref, reason: s.reason }); } catch (e) { console.error(`RECEIPT NOT WRITTEN (settle_deferred): ${(e as Error).name}`); }
-      process.exitCode = 4;
-    } else if (shared && s && s.ok) {
-      const usd = Math.round(s.added * 1e6) / 1e6;
-      let settled = false;
-      try { await shared.settle(s.added); settled = true; }
-      catch (e) {
-        console.error(`SHARED LEDGER SETTLEMENT FAILED; the reservation stays counted at its full amount: ${(e as Error).message}`);
-        process.exitCode = 4;
-        try { receipt({ kind: "settle_failed", ref: shared.reservation.ref, usd, error: (e as Error).name }); } catch (w) { console.error(`RECEIPT NOT WRITTEN (settle_failed): ${(w as Error).name}`); }
-      }
-      if (settled) {
-        try { receipt({ kind: "settle", ref: shared.reservation.ref, usd }); }
-        catch (e) { console.error(`RECEIPT NOT WRITTEN; the ledger did settle ${usd} for ${shared.reservation.ref}: ${(e as Error).name}`); process.exitCode = 5; }
-      }
-    }
+    if (shared && s) process.exitCode = (await closeReservation(shared, s, receipt)) || process.exitCode;
     release();
     console.log(`${name} ${split} ${phase}: ${!s ? "mock, nothing settled" : s.ok ? `added $${s.added.toFixed(4)}` : `not settled (${s.reason})`}${stopped ? `; stopped: ${stopped}` : ""}`);
   }

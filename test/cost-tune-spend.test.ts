@@ -15,11 +15,11 @@ import { Recorder, type Sink } from "../src/obs/recorder.js";
 import { PROTO_B_MOCK } from "../src/prototypes/proto-b/agent.js";
 import { MockModelClient } from "../src/prototypes/proto-b/mock-client.js";
 import { loadSplits } from "../src/world/load-node.js";
-import { launchSink, linkedPaths, phaseFits, settlement, spendSnapshot, type RunSpend } from "../scripts/cost-tune/run.js";
+import { closeReservation, launchSink, linkedPaths, phaseFits, settlement, spendSnapshot, type RunSpend } from "../scripts/cost-tune/run.js";
 import { world } from "./helpers.js";
 
 const runJson = (dir: string, name: string, body: string) => { mkdirSync(join(dir, name), { recursive: true }); writeFileSync(join(dir, name, "run.json"), body); };
-const done = (id: string, usd: number, unknown = 0) => JSON.stringify({ run_id: id, status: "ok", budget_usd: 2, totals: { cost_usd: usd, cost_unknown_usd: unknown } });
+const done = (id: string, usd: number, unknown = 0) => JSON.stringify({ run_id: id, status: "ok", ended_at: "2026-12-16T00:00:00Z", budget_usd: 2, totals: { cost_usd: usd, cost_unknown_usd: unknown } });
 const beforeOf = (dir: string): Map<string, RunSpend> => { const s = spendSnapshot(dir); if (!s.ok) throw new Error(s.reason); return new Map(s.runs); };
 
 describe("cost tuning: settlement from one strict snapshot", () => {
@@ -46,10 +46,32 @@ describe("cost tuning: settlement from one strict snapshot", () => {
     for (const totals of [{}, { cost_usd: "1.7", cost_unknown_usd: 0 }, { cost_usd: -1, cost_unknown_usd: 0 }, { cost_usd: 1, cost_unknown_usd: null }]) {
       const dir = mkdtempSync(join(tmpdir(), "ct-settle-"));
       const before = beforeOf(dir);
-      runJson(dir, "run-b", JSON.stringify({ run_id: "run-b", status: "ok", budget_usd: 2, totals }));
+      runJson(dir, "run-b", JSON.stringify({ run_id: "run-b", status: "ok", ended_at: "2026-12-16T00:00:00Z", budget_usd: 2, totals }));
       const s = settlement(dir, before, ["run-b"]);
       expect(s, JSON.stringify(totals)).toEqual({ ok: false, reason: "run metadata unreadable or invalid: run-b (invalid totals)" });
     }
+  });
+
+  // The third review's cases: each would otherwise release a billed run's whole reservation at $0.
+  it("defers when a second folder carries a launched run's id, or the launched folder carries another id", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ct-settle-"));
+    const before = beforeOf(dir);
+    runJson(dir, "run-b", done("run-b", 1.727227));
+    runJson(dir, "run-zzz-copy", done("run-b", 0));
+    expect(settlement(dir, before, ["run-b"])).toEqual({ ok: false, reason: "run metadata unreadable or invalid: run-zzz-copy (run id is not the folder name)" });
+    const only = mkdtempSync(join(tmpdir(), "ct-settle-"));
+    runJson(only, "run-zzz-copy", done("run-b", 0));
+    expect(settlement(only, new Map(), ["run-b"]).ok).toBe(false);
+  });
+
+  it("defers on a record still running that carries zero totals, and on a run id launched twice", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ct-settle-"));
+    const before = beforeOf(dir);
+    runJson(dir, "run-b", JSON.stringify({ run_id: "run-b", status: "running", budget_usd: 2, totals: { cost_usd: 0, cost_unknown_usd: 0 } }));
+    expect(settlement(dir, before, ["run-b"])).toEqual({ ok: false, reason: "run metadata unreadable or invalid: run-b (totals on a record that has not ended)" });
+    runJson(dir, "run-b", done("run-b", 1));
+    expect(settlement(dir, before, ["run-b", "run-b"])).toEqual({ ok: false, reason: "a run id was launched twice" });
+    expect(settlement(dir, before, ["run-b"])).toEqual({ ok: true, added: 1 });
   });
 
   it("defers when a launched run's folder disappeared, or it has no final record", () => {
@@ -95,6 +117,33 @@ describe("cost tuning: settlement from one strict snapshot", () => {
     expect(existsSync(join(root, launched[0], "run.json.tmp"))).toBe(false);
     const s = settlement(root, new Map(), launched);
     expect(s.ok).toBe(true);
+  });
+});
+
+describe("cost tuning: closing a reservation", () => {
+  const ledger = (fail = false) => { const settled: number[] = []; return { settled, shared: { reservation: { ref: "r1" }, settle: async (usd: number) => { if (fail) throw new Error("ledger said no: private detail"); settled.push(usd); } } }; };
+
+  it("a failure before any launch settles the unused reservation at zero", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "ct-close-"));
+    const { settled, shared } = ledger();
+    const receipts: unknown[] = [];
+    const s = settlement(dir, beforeOf(dir), []);
+    expect(s).toEqual({ ok: true, added: 0 });
+    expect(await closeReservation(shared, s, (o) => receipts.push(o), () => {})).toBe(0);
+    expect(settled).toEqual([0]);
+    expect(receipts).toEqual([{ kind: "settle", ref: "r1", usd: 0 }]);
+  });
+
+  it("reports a receipt that cannot be written apart from a ledger that refused, by error name only", async () => {
+    const lines: string[] = [];
+    const broken = () => { throw new Error("EISDIR private path"); };
+    const ok = ledger();
+    expect(await closeReservation(ok.shared, { ok: true, added: 0 }, broken, (l) => lines.push(l))).toBe(5);
+    expect(ok.settled).toEqual([0]);
+    const refused = ledger(true);
+    expect(await closeReservation(refused.shared, { ok: true, added: 1 }, broken, (l) => lines.push(l))).toBe(4);
+    expect(await closeReservation(ok.shared, { ok: false, reason: "launched runs without durable totals: run-b" }, () => {}, (l) => lines.push(l))).toBe(4);
+    expect(lines.join("\n")).not.toMatch(/private/);
   });
 });
 

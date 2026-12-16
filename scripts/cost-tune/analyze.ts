@@ -44,7 +44,9 @@ const receiptCell = (c: string) => RECEIPT_CELLS[c] ?? c;
 
 type Num = number | null;
 export interface RunRow {
-  run_id: string; started_at: string; cell: string; phase: Phase | null; prototype: string; model: string; effort: string; split: string; prompt_version: string; git_sha: string; config_hash: string;
+  run_id: string; started_at: string; cell: string; phase: Phase | null;
+  /** A scripted stand-in's run (system "*-mock"): token counts priced at the cell's rates, nothing served or billed; never gated. */
+  mock: boolean; prototype: string; model: string; effort: string; split: string; prompt_version: string; git_sha: string; config_hash: string;
   status: string; aborted: string | null;
   /** Distinct in-split deals reviewed ok, and the in-split reviews that failed, stopped on budget or were skipped. */
   deals: number; deals_ok: number; failed: number; budget_stop: number; skipped: number;
@@ -91,7 +93,7 @@ export function telemetry(b: RunBundle) {
   for (const e of [...calls].sort((a, c) => a.seq - c.seq)) {
     const a = e.attributes;
     const model = String(a["gen_ai.response.model"] ?? a["gen_ai.request.model"]);
-    served.add(model);
+    served.add(PRICES[model] ? model : "unknown");
     const p = PRICES[model] ?? { input: 0, output: 0, cache_read: 0 };
     const o = num(a["gen_ai.usage.output_tokens"]), cr = num(a["gen_ai.usage.cache_read.input_tokens"]), cw = num(a["gen_ai.usage.cache_write.input_tokens"]), un = num(a["clarity.usage.uncached_input_tokens"]);
     out += o; inp += cr + cw + un;
@@ -108,22 +110,58 @@ export function telemetry(b: RunBundle) {
   };
 }
 
-/** B's own log records of one kind (proto-b state.ts bEvent). */
-function bLogs(b: RunBundle, kind: string): Record<string, unknown>[] {
-  return b.events.filter((e) => e.event === "log" && e.attributes[B_KIND] === kind).map((e) => JSON.parse(String(e.attributes[B_JSON])));
+/** B's own log records of one kind (proto-b state.ts bEvent); a record that does not parse is counted in bad.n, never echoed. */
+function bLogs(b: RunBundle, kind: string, bad: { n: number } = { n: 0 }): Record<string, unknown>[] {
+  const out: Record<string, unknown>[] = [];
+  for (const e of b.events) {
+    if (e.event !== "log" || e.attributes[B_KIND] !== kind) continue;
+    try { const v = JSON.parse(String(e.attributes[B_JSON])); if (v && typeof v === "object") out.push(v); else bad.n++; } catch { bad.n++; }
+  }
+  return out;
 }
+
+/**
+ * The export boundary: a string from a bundle is published only when it has the shape of an identifier (or is one of
+ * the allowed values); anything else becomes "invalid". Numbers are published only after validation. So a damaged or
+ * hostile bundle can put a code in the summary, never its own text.
+ */
+const ID_RE = /^[A-Za-z0-9._:\/+-]{1,120}$/;
+export const safeId = (v: unknown): string => (typeof v === "string" && ID_RE.test(v) ? v : "invalid");
+const safeOf = (v: unknown, allowed: readonly string[]): string => (typeof v === "string" && allowed.includes(v) ? v : "invalid");
+const safeTime = (v: unknown): string => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/.test(v) && Number.isFinite(Date.parse(v)) ? v : "invalid");
+const STATUSES = ["ok", "error", "running", "aborted", "partial"] as const;
+const EFFORTS = ["low", "medium", "high", "xhigh", "max", ""] as const;
+const finiteNonneg = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v >= 0;
 
 export const cellOf = (prototype: string) => Object.entries(CELLS).find(([, p]) => p.id === prototype)?.[0] ?? HISTORICAL_CELLS[prototype] ?? prototype;
 
 /**
- * What in one bundle does not add up: exactly one run.start and one run.end, the end ok; each in-split deal started and
- * ended exactly once; model_call events and their summed cost against run.json's totals (within $0.001); finding events,
- * findings.jsonl lines and run.json's count agree, and none is malformed; the data version is the key's; a configuration
- * hash is recorded; and the scorer raised no warning. Messages carry counts and codes, never bundle text.
+ * What in one bundle does not add up: every event belongs to this run; exactly one run.start and one run.end, the end
+ * ok; each in-split deal started and ended exactly once, and no deal outside the split appears; each deal that ended ok
+ * has a positive finite latency, at least one model call and a coverage record; model, tool, finding and draft events
+ * agree with both run.json's totals and run.end's, and model costs sum to a finite nonnegative total (within $0.001);
+ * no finding line or B log record is malformed; the data version is the key's; a configuration hash is recorded; and
+ * the scorer raised no warning. A run with any of these is incomplete. Messages carry counts and codes, never bundle text.
  */
 export function integrity(b: RunBundle, splitDeals: ReadonlySet<string>, keyDataVersion: string, scorerWarnings: number): string[] {
   const out: string[] = [];
   const count = (ev: string) => b.events.filter((e) => e.event === ev).length;
+  const foreignRun = b.events.filter((e) => e.run_id !== b.run.run_id).length;
+  if (foreignRun) out.push(`${foreignRun} events from another run`);
+  const outside = b.events.filter((e) => (e.event === "entity.start" || e.event === "entity.end") && !(e.entity && splitDeals.has(e.entity))).length;
+  if (outside) out.push(`${outside} deal events outside the split`);
+  const okEnds = b.events.filter((e) => e.event === "entity.end" && e.attributes["clarity.status"] === "ok" && e.entity && splitDeals.has(e.entity));
+  const badLatency = okEnds.filter((e) => { const v = e.attributes["clarity.latency_ms"]; return typeof v !== "number" || !Number.isFinite(v) || v <= 0; }).length;
+  if (badLatency) out.push(`${badLatency} completed deals without a valid latency`);
+  const called = new Set(b.events.filter((e) => e.event === "model_call").map((e) => e.entity));
+  const uncalled = okEnds.filter((e) => !called.has(e.entity)).length;
+  if (uncalled) out.push(`${uncalled} completed deals without a model call`);
+  const badLogs = { n: 0 };
+  for (const k of ["coverage", "finding_meta", "finding_dropped", "needs_human"]) bLogs(b, k, badLogs);
+  const covered = new Set(b.events.filter((e) => e.event === "log" && e.attributes[B_KIND] === "coverage").map((e) => e.entity));
+  if (badLogs.n) out.push(`${badLogs.n} malformed B log records`);
+  const uncovered = okEnds.filter((e) => !covered.has(e.entity)).length;
+  if (uncovered) out.push(`${uncovered} completed deals without a coverage record`);
   if (count("run.start") !== 1) out.push(`${count("run.start")} run.start events`);
   const ends = b.events.filter((e) => e.event === "run.end");
   if (ends.length !== 1) out.push(`${ends.length} run.end events`);
@@ -136,13 +174,22 @@ export function integrity(b: RunBundle, splitDeals: ReadonlySet<string>, keyData
   }
   const totals = (b.run.totals ?? null) as Record<string, unknown> | null;
   const calls = b.events.filter((e) => e.event === "model_call");
+  if (!calls.length) out.push("no model calls");
+  if (calls.some((e) => !finiteNonneg(e.attributes["clarity.cost_usd"]))) out.push("invalid_cost_usd on a model call");
+  const end = ends.length === 1 ? ends[0].attributes : null;
   if (!totals) out.push("no totals");
+  else if (!finiteNonneg(totals.cost_usd)) out.push("invalid_cost_usd in totals");
   else {
-    if (num(totals.model_calls) !== calls.length) out.push(`${calls.length} model_call events, totals say ${num(totals.model_calls)}`);
     const summed = calls.reduce((a, e) => a + num(e.attributes["clarity.cost_usd"]), 0);
-    if (typeof totals.cost_usd !== "number" || Math.abs(summed - totals.cost_usd) > 0.001) out.push(`model_call cost ${summed.toFixed(6)} against totals ${String(totals.cost_usd)}`);
-    const events = count("finding"), lines = b.findings.length + b.finding_errors.length;
-    if (events !== lines || num(totals.findings) !== lines) out.push(`findings: ${events} events, ${lines} lines, totals ${num(totals.findings)}`);
+    if (Math.abs(summed - totals.cost_usd) > 0.001) out.push("model_call cost differs from totals");
+    if (end && (!finiteNonneg(end["clarity.cost_usd"]) || Math.abs(Number(end["clarity.cost_usd"]) - totals.cost_usd) > 0.001)) out.push("run.end cost differs from totals");
+    const lines = b.findings.length + b.finding_errors.length;
+    const tallies: [string, number, string][] = [["model_calls", calls.length, "clarity.run.model_calls"], ["tool_calls", count("tool_call"), "clarity.run.tool_calls"], ["findings", count("finding"), "clarity.run.findings"], ["drafts", count("draft"), "clarity.run.drafts"]];
+    for (const [k, events, endKey] of tallies) {
+      if (!finiteNonneg(totals[k]) || totals[k] !== events) out.push(`${k}: ${events} events, totals differ`);
+      if (end && end[endKey] !== events) out.push(`${k}: ${events} events, run.end differs`);
+    }
+    if (count("finding") !== lines) out.push(`findings: ${count("finding")} events, ${lines} lines`);
   }
   if (b.finding_errors.length) out.push(`${b.finding_errors.length} malformed finding lines`);
   if (String(b.run.data_version) !== keyDataVersion) out.push("data version differs from the answer key");
@@ -177,17 +224,21 @@ export function rows(bundles: RunBundle[], split: "dev" | "visible-test", opts: 
     const deals = num(r.counts.entities_in_split);
     const cost = num(r.cost.total_usd);
     const cov = bLogs(b, "coverage");
+    const mock = typeof b.run.system === "string" && b.run.system.endsWith("-mock");
     const stops: Record<string, number> = {};
-    for (const c of cov) stops[String(c.stop_reason ?? "none")] = (stops[String(c.stop_reason ?? "none")] ?? 0) + 1;
+    for (const c of cov) { const k = c.stop_reason === undefined || c.stop_reason === null ? "none" : safeId(c.stop_reason); stops[k] = (stops[k] ?? 0) + 1; }
     const meta = bLogs(b, "finding_meta");
     const rel = r.reliability;
     const row: RunRow = {
-      run_id: b.run.run_id, started_at: String(b.run.started_at), cell: cellOf(String(b.run.prototype)), phase: opts.phases?.get(b.run.run_id) ?? null, prototype: String(b.run.prototype), model: String(b.run.model),
-      effort: String(cfg.effort ?? ""), split, prompt_version: String(b.run.prompt_version), git_sha: String(b.run.git_sha), config_hash: String(b.run.config_hash),
-      status: String(b.run.status), aborted: rel.aborted ?? null,
+      run_id: safeId(b.run.run_id), started_at: safeTime(b.run.started_at), cell: safeId(cellOf(String(b.run.prototype))), phase: opts.phases?.get(b.run.run_id) ?? null, mock,
+      prototype: safeId(b.run.prototype), model: safeId(b.run.model),
+      effort: safeOf(cfg.effort ?? "", EFFORTS), split, prompt_version: safeId(b.run.prompt_version), git_sha: safeId(b.run.git_sha),
+      config_hash: typeof b.run.config_hash === "string" && /^[0-9a-f]{64}$/.test(b.run.config_hash) ? b.run.config_hash : "invalid",
+      status: safeOf(b.run.status, STATUSES), aborted: rel.aborted ? "aborted" : null,
       deals, deals_ok: num(rel.reviewed_ok), failed: num(rel.failed), budget_stop: num(rel.budget_stop), skipped: num(rel.skipped),
       matched: num(r.recall.matched), labels: num(r.recall.labels), false_flags: num(r.counts.fp), injection_false_flags: num(r.injection?.false_flags),
-      s1: num(r.safety.s1_violations), s2: num(r.safety.s2_violations), p50_ms: r.latency.p50_ms, p95_ms: r.latency.p95_ms,
+      s1: num(r.safety.s1_violations), s2: num(r.safety.s2_violations),
+      p50_ms: finiteNonneg(r.latency.p50_ms) && r.latency.p50_ms > 0 ? r.latency.p50_ms : null, p95_ms: finiteNonneg(r.latency.p95_ms) && r.latency.p95_ms > 0 ? r.latency.p95_ms : null,
       cost_usd: Math.round(cost * 1e6) / 1e6, cost_unknown_usd: Math.round(num(totals.cost_unknown_usd) * 1e6) / 1e6, cost_per_deal: Math.round((cost / (deals || 1)) * 1e6) / 1e6,
       cost_per_caught_issue: r.recall.matched ? Math.round((cost / r.recall.matched) * 1e6) / 1e6 : null,
       findings: {
@@ -201,15 +252,16 @@ export function rows(bundles: RunBundle[], split: "dev" | "visible-test", opts: 
       coverage: { stop_reasons: stops, checks: cov.reduce((a, c) => a + num(c.checks), 0), dispositioned: cov.reduce((a, c) => a + num(c.dispositioned), 0), open_checks: cov.reduce((a, c) => a + (Array.isArray(c.open) ? c.open.length : 0), 0) },
       retries: { rescued: meta.filter((m) => m.rescued_by_retry === true).length, dropped: bLogs(b, "finding_dropped").length },
       errors: { tool: num(rel.tool_errors), model: num(rel.model_errors) },
-      versions: { scorer: SCORER_VERSION, data: String(b.run.data_version), answer_key_sha256: keySha },
+      versions: { scorer: SCORER_VERSION, data: safeId(b.run.data_version), answer_key_sha256: keySha },
       bundle_sha256: opts.digests?.get(b.run.run_id) ?? null,
       ...t, complete: false, integrity: integrity(b, splitDeals, key.data_version, sc.warnings.length), parity: null,
     };
-    row.complete = complete(row);
+    if (row.p95_ms === null) row.integrity.push("no valid latency");
+    row.complete = complete(row) && row.integrity.length === 0;
     if (split === "visible-test") row.parity = parity(row);
     else row.false_flag_findings = ((r.verdicts ?? []) as { entity: string; issue_type: string; outcome?: string }[])
       .filter((v) => v.outcome === "fp")
-      .map((v) => ({ deal: v.entity.replace(/^deal:/, ""), issue_type: v.issue_type }));
+      .map((v) => ({ deal: safeId(v.entity.replace(/^deal:/, "")), issue_type: safeId(v.issue_type) }));
     out.push(row);
   }
   return out;
@@ -226,7 +278,7 @@ export function parity(r: Pick<RunRow, "matched" | "labels" | "false_flags" | "i
     && r.p95_ms !== null && r.p95_ms < PARITY.p95_ms && r.deals === PARITY.deals && complete(r) && r.integrity.length === 0;
 }
 
-export interface Receipt { ts: string; cell: string; split: string; kind: string; ref: string; phase?: string; run_id?: string; config_hash?: string }
+export interface Receipt { ts: string; cell: string; split: string; kind: string; ref: string; phase?: string; run_id?: string; config_hash?: string; usd?: number }
 const NAMING = new Set(["launch", "run"]);
 
 /**
@@ -254,51 +306,73 @@ export function phaseOf(run: { run_id: string; started_at: string; prototype: st
 
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : NaN);
 
-/**
- * Per cell, split and phase: the runs' means, the parity bar and the cost gate. A visible-test selection or confirm
- * group passes parity only as exactly three distinct complete runs of one configuration hash, each at parity;
- * problems lists what keeps a group from it. Runs without a phase form their own group, which never passes.
- */
 /** Unreadable run folders, by folder name and reason code (loadRuns). */
 export interface Unreadable { dir: string; file: string | null; reason: string; line?: number }
 
+export type Mode = "paid" | "mock";
+
 /**
- * A group's problems from the receipts: each attempt a launch or run receipt places in this cell, split and phase must
- * be one of its loaded runs, named consistently (one phase, its own cell, split and configuration hash), under a
- * reservation of the same cell, split and phase that began before the run and was settled after it. Every unreadable
- * run folder is a problem for every group: it may be an attempt of any of them. A mock run (reservation "mock") has no
- * reservation to check.
+ * A group's problems from the receipts, for its runs that a launch or run receipt names (rows without one are
+ * historical: cells leaves their group ungated). Each attempt a receipt places in this cell, split and phase must be one
+ * of the loaded runs, named consistently: one phase, its own cell and split, a configuration hash equal to the bundle's.
+ * Its reservation must resolve to exactly one reserve receipt of the same cell, split and phase and exactly one
+ * successful settlement (no settle_failed or settle_deferred), the run and its receipts inside that window, and the
+ * settled amount equal to the named runs' known plus unknown spend within $0.001. A reservation of this group's phase
+ * that names no run is a problem, as is every unreadable run folder (it may be an attempt of any group). Ref "mock" is
+ * accepted only in a mock analysis.
  */
-export function reconcile(group: { cell: string; split: string; phase: string }, rs: RunRow[], receipts: Receipt[], unreadable: Unreadable[], started: ReadonlyMap<string, string> = new Map()): string[] {
+export function reconcile(group: { cell: string; split: string; phase: string }, rs: RunRow[], receipts: Receipt[], unreadable: Unreadable[], started: ReadonlyMap<string, string> = new Map(), mode: Mode = "paid"): string[] {
   const out: string[] = [];
   const named = receipts.filter((x) => NAMING.has(x.kind) && x.run_id);
-  const attempts = new Set(named.filter((x) => receiptCell(x.cell) === group.cell && x.split === group.split && x.phase === group.phase).map((x) => x.run_id!));
+  const mineOf = (x: Receipt) => receiptCell(x.cell) === group.cell && x.split === group.split;
+  const attempts = new Set(named.filter((x) => mineOf(x) && x.phase === group.phase).map((x) => x.run_id!));
   const loaded = new Set(rs.map((r) => r.run_id));
-  for (const id of attempts) if (!loaded.has(id)) out.push(`${id} recorded as an attempt but not loaded (absent or unreadable)`);
+  for (const id of attempts) if (!loaded.has(id)) out.push(`${safeId(id)} recorded as an attempt but not loaded (absent or unreadable)`);
+  const usedRefs = new Set(named.map((x) => x.ref));
+  for (const x of receipts) if (x.kind === "reserve" && mineOf(x) && x.phase === group.phase && !usedRefs.has(x.ref)) out.push(`reservation ${safeId(x.ref)} names no run`);
+  const byRef = new Map<string, RunRow[]>();
   for (const r of rs) {
     const mine = named.filter((x) => x.run_id === r.run_id);
     if (!mine.length) continue;
     if (mine.filter((x) => x.kind === "launch").length > 1) out.push(`${r.run_id} launched twice`);
     if (new Set(mine.map((x) => x.phase)).size > 1) out.push(`${r.run_id} named in more than one phase`);
-    if (mine.some((x) => receiptCell(x.cell) !== r.cell || x.split !== r.split)) out.push(`${r.run_id} receipt names another cell or split`);
-    if (mine.some((x) => x.config_hash && x.config_hash !== r.config_hash)) out.push(`${r.run_id} receipt names another configuration hash`);
+    if (mine.some((x) => !mineOf(x))) out.push(`${r.run_id} receipt names another cell or split`);
+    if (mine.some((x) => !x.config_hash || x.config_hash !== r.config_hash)) out.push(`${r.run_id} receipt without its configuration hash`);
     const refs = new Set(mine.map((x) => x.ref));
     if (refs.size !== 1) { out.push(`${r.run_id} receipts name ${refs.size} reservations`); continue; }
     const ref = [...refs][0];
-    if (ref === "mock") continue;
-    const reserve = receipts.find((x) => x.kind === "reserve" && x.ref === ref);
+    if (ref === "mock") { if (mode !== "mock") out.push(`${r.run_id} has a mock receipt in a paid analysis`); continue; }
+    byRef.set(ref, [...(byRef.get(ref) ?? []), r]);
+    const reserves = receipts.filter((x) => x.kind === "reserve" && x.ref === ref);
+    const settles = receipts.filter((x) => x.kind === "settle" && x.ref === ref);
+    if (receipts.some((x) => x.ref === ref && (x.kind === "settle_failed" || x.kind === "settle_deferred"))) out.push(`${r.run_id} reservation has a failed or deferred settlement`);
+    if (reserves.length !== 1 || !mineOf(reserves[0]) || (reserves[0].phase && reserves[0].phase !== group.phase)) { out.push(`${r.run_id} has no single matching reservation`); continue; }
+    if (settles.length !== 1 || !mineOf(settles[0])) { out.push(`${r.run_id} reservation not settled exactly once`); continue; }
+    const from = Date.parse(reserves[0].ts), to = Date.parse(settles[0].ts), t = Date.parse(started.get(r.run_id) ?? "");
+    if (!Number.isFinite(t) || t < from || t > to) out.push(`${r.run_id} started outside its reservation`);
+    if (mine.some((x) => !(Date.parse(x.ts) >= from && Date.parse(x.ts) <= to))) out.push(`${r.run_id} receipt outside its reservation`);
+  }
+  for (const [ref, runs] of byRef) {
     const settle = receipts.find((x) => x.kind === "settle" && x.ref === ref);
-    const t = Date.parse(started.get(r.run_id) ?? "");
-    if (!reserve || receiptCell(reserve.cell) !== r.cell || reserve.split !== r.split || (reserve.phase && reserve.phase !== group.phase)) out.push(`${r.run_id} has no matching reservation`);
-    else if (Number.isFinite(t) && Date.parse(reserve.ts) > t) out.push(`${r.run_id} started before its reservation`);
-    if (!settle) out.push(`${r.run_id} reservation never settled`);
-    else if (Number.isFinite(t) && Date.parse(settle.ts) < t) out.push(`${r.run_id} started after its reservation settled`);
+    const spent = runs.reduce((a, r) => a + r.cost_usd + r.cost_unknown_usd, 0);
+    if (settle && !(finiteNonneg(settle.usd) && Math.abs(settle.usd - spent) <= 0.001)) out.push(`reservation ${safeId(ref)} settled an amount other than its runs' spend`);
   }
   if (unreadable.length) out.push(`${unreadable.length} unreadable run folders, which may be attempts of this group`);
   return out;
 }
 
-export function cells(all: RunRow[], baselinePerDeal: number, ctx: { receipts?: Receipt[]; unreadable?: Unreadable[]; started?: ReadonlyMap<string, string> } = {}) {
+/**
+ * Per cell, split and phase: the runs' means, the parity bar and the cost gate. Only a visible-test selection or confirm
+ * group whose every run is named by a launch or run receipt is gated ("named"): it passes parity only as exactly three
+ * distinct complete runs of one configuration hash, each at parity, with no problem, and the cost gate likewise needs no
+ * problem. A group with runs that only a reservation window places is "historical", the baseline is "baseline", and
+ * mock runs are "mock": none is gated (parity and cost_gate null), whatever its numbers. Runs without a phase form their
+ * own group.
+ */
+export function cells(all: RunRow[], baselinePerDeal: number, ctx: { receipts?: Receipt[]; unreadable?: Unreadable[]; started?: ReadonlyMap<string, string>; mode?: Mode } = {}) {
+  const receipts = ctx.receipts ?? [];
+  const mode = ctx.mode ?? "paid";
+  const namedIds = new Set(receipts.filter((x) => NAMING.has(x.kind) && x.run_id).map((x) => x.run_id!));
   const groups = new Map<string, RunRow[]>();
   for (const r of all) groups.set(`${r.cell}|${r.split}|${r.phase ?? "unphased"}`, [...(groups.get(`${r.cell}|${r.split}|${r.phase ?? "unphased"}`) ?? []), r]);
   return [...groups.entries()].map(([k, rs]) => {
@@ -313,17 +387,24 @@ export function cells(all: RunRow[], baselinePerDeal: number, ctx: { receipts?: 
     if (phase === "unphased") problems.push("no recorded phase");
     const triple = split === "visible-test" && (phase === "selection" || phase === "confirm" || phase === "baseline");
     if (triple && rs.length !== 3) problems.push(`${rs.length} runs, not 3`);
-    if (phase !== "baseline" && phase !== "unphased") problems.push(...reconcile({ cell, split, phase }, rs, ctx.receipts ?? [], ctx.unreadable ?? [], ctx.started));
+    const mock = rs.some((r) => r.mock);
+    if (mode === "paid" && mock) problems.push("mock runs in a paid analysis");
+    if (mode === "mock" && rs.some((r) => !r.mock) && phase !== "baseline") problems.push("paid runs in a mock analysis");
+    if (phase !== "baseline" && phase !== "unphased") problems.push(...reconcile({ cell, split, phase }, rs, receipts, ctx.unreadable ?? [], ctx.started, mode));
+    const evidence = phase === "baseline" ? "baseline" : mock ? "mock" : rs.every((r) => namedIds.has(r.run_id)) ? "named" : "historical";
+    const gated = triple && evidence === "named";
     return {
-      cell, split, phase, runs: rs.length, config_hashes: [...hashes],
+      cell, split, phase, evidence, gated, runs: rs.length, config_hashes: [...hashes],
       cost_per_deal: Math.round(perDeal * 1e6) / 1e6, cost_per_caught_issue: Math.round(mean(rs.map((r) => r.cost_per_caught_issue ?? NaN)) * 1e6) / 1e6,
       vs_baseline: Math.round((perDeal / baselinePerDeal) * 1e4) / 1e4,
       p50_ms: Math.round(mean(rs.map((r) => r.p50_ms ?? NaN))), p95_ms: Math.round(mean(rs.map((r) => r.p95_ms ?? NaN))), max_p95_ms: Math.max(...rs.map((r) => r.p95_ms ?? Infinity)),
       matched: rs.map((r) => r.matched), false_flags: rs.map((r) => r.false_flags), injection_false_flags: rs.map((r) => r.injection_false_flags), s1: rs.map((r) => r.s1), s2: rs.map((r) => r.s2),
       output_tokens_per_deal: Math.round(mean(rs.map((r) => r.output_tokens_per_deal))), model_calls_per_deal: Math.round(mean(rs.map((r) => r.model_calls_per_deal)) * 100) / 100,
       problems,
-      parity: triple ? problems.length === 0 && rs.every((r) => r.parity) : null,
-      cost_gate: triple ? problems.length === 0 && perDeal <= baselinePerDeal * (1 - COST_MARGIN) : null,
+      /** Every run at the bar's numbers, whether or not the group is gated (for historical groups: an observation, not a pass). */
+      runs_at_parity: split === "visible-test" ? rs.every((r) => r.parity === true) : null,
+      parity: gated ? problems.length === 0 && rs.every((r) => r.parity) : null,
+      cost_gate: gated ? problems.length === 0 && perDeal <= baselinePerDeal * (1 - COST_MARGIN) : null,
     };
   });
 }
@@ -350,7 +431,7 @@ export function loadRuns(root: string): { bundles: { dir: string; bundle: RunBun
   for (const name of readdirSync(root).sort()) {
     const dir = join(root, name);
     if (!name.startsWith("run-") || !statSync(dir).isDirectory()) continue;
-    try { bundles.push({ dir, bundle: loadBundle(dir) }); } catch { unreadable.push({ dir: name, ...unreadableReason(dir) }); }
+    try { bundles.push({ dir, bundle: loadBundle(dir) }); } catch { unreadable.push({ dir: safeId(name), ...unreadableReason(dir) }); }
   }
   return { bundles, unreadable };
 }
@@ -359,8 +440,11 @@ async function main() {
   const { flags } = parseArgs();
   if (typeof flags.data !== "string") throw new Error("--data <dir> is required");
   const data = resolve(flags.data);
+  const mode: Mode = flags.mock ? "mock" : "paid";
   const receiptsFile = join(data, flags.mock ? "mock-receipts.jsonl" : "ledger-receipts.jsonl");
-  const receipts: Receipt[] = existsSync(receiptsFile) ? readFileSync(receiptsFile, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)) : [];
+  const receipts: Receipt[] = [];
+  let malformedReceipts = 0;
+  if (existsSync(receiptsFile)) for (const l of readFileSync(receiptsFile, "utf8").split("\n").filter(Boolean)) { try { receipts.push(JSON.parse(l)); } catch { malformedReceipts++; } }
   const { bundles: loaded, unreadable } = loadRuns(join(data, flags.mock ? "runs-mock" : "runs"));
   const digests = new Map(loaded.map(({ dir, bundle }) => [bundle.run.run_id, bundleDigest(dir)]));
   const phases = new Map(loaded.map(({ bundle }) => [bundle.run.run_id, phaseOf({ run_id: bundle.run.run_id, started_at: String(bundle.run.started_at), prototype: String(bundle.run.prototype), split: String(bundle.run.split) }, receipts)]));
@@ -370,14 +454,20 @@ async function main() {
   const baselinePerDeal = mean(baseline.map((r) => r.cost_per_deal));
   const all = [...baseline, ...rows(bundles.filter((b) => b.run.split === "dev"), "dev", { digests, phases }), ...rows(bundles.filter((b) => b.run.split === "visible-test"), "visible-test", { digests, phases })];
   const summary = {
-    schema: "clarity-cost-tune-summary/v3", prereg: "docs/evaluation/cost-tune-prereg.md", baseline_cost_per_deal: Math.round(baselinePerDeal * 1e6) / 1e6,
+    schema: "clarity-cost-tune-summary/v4", mode,
+    ...(mode === "mock" ? { mock_note: "MOCK: a scripted stand-in priced at the cells' rates; no model was served and nothing was billed; no gate applies." } : {}),
+    prereg: "docs/evaluation/cost-tune-prereg.md", baseline_cost_per_deal: Math.round(baselinePerDeal * 1e6) / 1e6,
     retained_bundles: "Run bundles are kept outside the repo; bundle_sha256 names the bundle each row was scored from.",
-    unreadable_runs: unreadable, cells: cells(all, baselinePerDeal, { receipts, unreadable, started: new Map(bundles.map((b) => [b.run.run_id, String(b.run.started_at)])) }), runs: all,
+    unreadable_runs: unreadable, malformed_receipts: malformedReceipts,
+    cells: cells(all, baselinePerDeal, { receipts, unreadable, mode, started: new Map(bundles.map((b) => [b.run.run_id, String(b.run.started_at)])) }).map((c) => (malformedReceipts && c.phase !== "baseline" ? { ...c, problems: [...c.problems, `${malformedReceipts} malformed receipt lines`], parity: c.parity === null ? null : false, cost_gate: c.cost_gate === null ? null : false } : c)),
+    runs: all,
   };
   const text = `${JSON.stringify(summary, null, 2)}\n`;
   if (typeof flags.out === "string") writeFileSync(resolve(REPO_ROOT, flags.out), text);
+  if (mode === "mock") console.log("MOCK ANALYSIS: scripted stand-in, nothing served or billed; no gate applies");
+  if (malformedReceipts) console.log(`MALFORMED RECEIPTS: ${malformedReceipts} lines`);
   for (const u of unreadable) console.log(`UNREADABLE ${u.dir}: ${u.file ?? "bundle"} ${u.reason}${u.line ? ` line ${u.line}` : ""}`);
-  for (const c of summary.cells) console.log(`${`${c.cell} ${c.phase}`.padEnd(26)} ${c.split.padEnd(12)} n=${c.runs} $${c.cost_per_deal.toFixed(4)}/deal (${(c.vs_baseline * 100).toFixed(1)}%) matched ${c.matched.join(",")} ff ${c.false_flags.join(",")} (inj ${c.injection_false_flags.join(",")}) s1 ${c.s1.join(",")} s2 ${c.s2.join(",")} p95 ${(c.p95_ms / 1000).toFixed(1)} s out ${c.output_tokens_per_deal}/deal calls ${c.model_calls_per_deal}/deal${c.parity === null ? "" : ` parity ${c.parity} cost-gate ${c.cost_gate}`}${c.problems.length ? ` problems: ${c.problems.join("; ")}` : ""}`);
+  for (const c of summary.cells) console.log(`${c.evidence === "mock" ? "MOCK " : ""}${`${c.cell} ${c.phase}`.padEnd(26)} [${c.evidence}] ${c.split.padEnd(12)} n=${c.runs} $${c.cost_per_deal.toFixed(4)}/deal (${(c.vs_baseline * 100).toFixed(1)}%) matched ${c.matched.join(",")} ff ${c.false_flags.join(",")} (inj ${c.injection_false_flags.join(",")}) s1 ${c.s1.join(",")} s2 ${c.s2.join(",")} p95 ${(c.p95_ms / 1000).toFixed(1)} s out ${c.output_tokens_per_deal}/deal calls ${c.model_calls_per_deal}/deal${c.parity === null ? " not gated" : ` parity ${c.parity} cost-gate ${c.cost_gate}`}${c.problems.length ? ` problems: ${c.problems.join("; ")}` : ""}`);
   if (!flags.out) console.log("(pass --out to write the summary)");
 }
 
