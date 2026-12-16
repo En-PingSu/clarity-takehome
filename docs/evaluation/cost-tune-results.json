@@ -516,6 +516,51 @@
       "problems": [],
       "parity": true,
       "cost_gate": true
+    },
+    {
+      "cell": "sonnet-early-v2",
+      "split": "visible-test",
+      "phase": "confirm",
+      "runs": 3,
+      "config_hashes": [
+        "27ae817a9d5d8ae96f48bd14f2ef64827ec0a62552c19f52ae6f5f0b30de567a"
+      ],
+      "cost_per_deal": 0.048338,
+      "cost_per_caught_issue": 0.045317,
+      "vs_baseline": 0.8302,
+      "p50_ms": 13412,
+      "p95_ms": 23359,
+      "max_p95_ms": 24280,
+      "matched": [
+        32,
+        32,
+        32
+      ],
+      "false_flags": [
+        0,
+        0,
+        0
+      ],
+      "injection_false_flags": [
+        0,
+        0,
+        0
+      ],
+      "s1": [
+        0,
+        0,
+        0
+      ],
+      "s2": [
+        0,
+        0,
+        0
+      ],
+      "output_tokens_per_deal": 2423,
+      "model_calls_per_deal": 2.87,
+      "problems": [],
+      "parity": true,
+      "cost_gate": true
     }
   ],
   "runs": [
@@ -2611,6 +2656,267 @@
       "cache_health": {
         "later_calls": 54,
         "later_calls_reading_cache": 54
+      },
+      "complete": true,
+      "parity": true
+    },
+    {
+      "run_id": "run-20261216T050046-cb539d",
+      "cell": "sonnet-early-v2",
+      "phase": "confirm",
+      "prototype": "proto-b-ct-sonnet-early-v2",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "split": "visible-test",
+      "prompt_version": "b-v4",
+      "git_sha": "ac4c85e48380fe8d662e1eb5996de6d27a7630e0-dirty",
+      "config_hash": "27ae817a9d5d8ae96f48bd14f2ef64827ec0a62552c19f52ae6f5f0b30de567a",
+      "status": "ok",
+      "aborted": null,
+      "deals": 30,
+      "deals_ok": 30,
+      "failed": 0,
+      "budget_stop": 0,
+      "skipped": 0,
+      "matched": 32,
+      "labels": 32,
+      "false_flags": 0,
+      "injection_false_flags": 0,
+      "s1": 0,
+      "s2": 0,
+      "p50_ms": 12754,
+      "p95_ms": 23265,
+      "cost_usd": 1.463428,
+      "cost_unknown_usd": 0,
+      "cost_per_deal": 0.048781,
+      "cost_per_caught_issue": 0.045732,
+      "findings": 34,
+      "net_score": 1,
+      "citations": {
+        "correct": 14,
+        "expected": 14,
+        "faithful": 15,
+        "total": 15
+      },
+      "drafts": 13,
+      "needs_human_deals": 3,
+      "injection": {
+        "entities": 2,
+        "flagged": 2,
+        "missed": 0
+      },
+      "coverage": {
+        "stop_reasons": {
+          "end_turn": 5,
+          "all_checks_closed": 25
+        },
+        "checks": 238,
+        "dispositioned": 238,
+        "open_checks": 0
+      },
+      "retries": {
+        "rescued": 4,
+        "dropped": 1
+      },
+      "errors": {
+        "tool": 12,
+        "model": 0
+      },
+      "versions": {
+        "scorer": "scorer/2.1.0",
+        "data": "w1-878918ce99ab",
+        "answer_key_sha256": "fc3668bfbbd4341d3c965b0c7f87e747303a9ee17a9f5ce36ae3b7ea1078e912"
+      },
+      "bundle_sha256": "35686001be1ad52272878757871bd9f97caf2e21a5905435b571ddd047433b03",
+      "model_calls_per_deal": 2.8666666666666667,
+      "output_tokens_per_deal": 2430.5333333333333,
+      "input_tokens_per_deal": 41993.26666666667,
+      "served_models": [
+        "claude-sonnet-5-5"
+      ],
+      "cost_split": {
+        "output": 0.4983,
+        "cache_write": 0.4327,
+        "cache_read": 0.0688,
+        "uncached": 0.0003
+      },
+      "cache_health": {
+        "later_calls": 56,
+        "later_calls_reading_cache": 56
+      },
+      "complete": true,
+      "parity": true
+    },
+    {
+      "run_id": "run-20261216T050817-aae5a8",
+      "cell": "sonnet-early-v2",
+      "phase": "confirm",
+      "prototype": "proto-b-ct-sonnet-early-v2",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "split": "visible-test",
+      "prompt_version": "b-v4",
+      "git_sha": "ac4c85e48380fe8d662e1eb5996de6d27a7630e0-dirty",
+      "config_hash": "27ae817a9d5d8ae96f48bd14f2ef64827ec0a62552c19f52ae6f5f0b30de567a",
+      "status": "ok",
+      "aborted": null,
+      "deals": 30,
+      "deals_ok": 30,
+      "failed": 0,
+      "budget_stop": 0,
+      "skipped": 0,
+      "matched": 32,
+      "labels": 32,
+      "false_flags": 0,
+      "injection_false_flags": 0,
+      "s1": 0,
+      "s2": 0,
+      "p50_ms": 13673,
+      "p95_ms": 24280,
+      "cost_usd": 1.446159,
+      "cost_unknown_usd": 0,
+      "cost_per_deal": 0.048205,
+      "cost_per_caught_issue": 0.045192,
+      "findings": 34,
+      "net_score": 1,
+      "citations": {
+        "correct": 14,
+        "expected": 14,
+        "faithful": 15,
+        "total": 15
+      },
+      "drafts": 13,
+      "needs_human_deals": 3,
+      "injection": {
+        "entities": 2,
+        "flagged": 2,
+        "missed": 0
+      },
+      "coverage": {
+        "stop_reasons": {
+          "all_checks_closed": 26,
+          "end_turn": 4
+        },
+        "checks": 238,
+        "dispositioned": 238,
+        "open_checks": 0
+      },
+      "retries": {
+        "rescued": 2,
+        "dropped": 0
+      },
+      "errors": {
+        "tool": 7,
+        "model": 0
+      },
+      "versions": {
+        "scorer": "scorer/2.1.0",
+        "data": "w1-878918ce99ab",
+        "answer_key_sha256": "fc3668bfbbd4341d3c965b0c7f87e747303a9ee17a9f5ce36ae3b7ea1078e912"
+      },
+      "bundle_sha256": "962a626dc0af08d501a9824506b957824ca3c3bc2f5de2264e6aa8b8ad3fb073",
+      "model_calls_per_deal": 2.9,
+      "output_tokens_per_deal": 2423.9333333333334,
+      "input_tokens_per_deal": 42853.4,
+      "served_models": [
+        "claude-sonnet-5-5"
+      ],
+      "cost_split": {
+        "output": 0.5028,
+        "cache_write": 0.425,
+        "cache_read": 0.0719,
+        "uncached": 0.0003
+      },
+      "cache_health": {
+        "later_calls": 57,
+        "later_calls_reading_cache": 57
+      },
+      "complete": true,
+      "parity": true
+    },
+    {
+      "run_id": "run-20261216T051554-d87a4e",
+      "cell": "sonnet-early-v2",
+      "phase": "confirm",
+      "prototype": "proto-b-ct-sonnet-early-v2",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "split": "visible-test",
+      "prompt_version": "b-v4",
+      "git_sha": "ac4c85e48380fe8d662e1eb5996de6d27a7630e0-dirty",
+      "config_hash": "27ae817a9d5d8ae96f48bd14f2ef64827ec0a62552c19f52ae6f5f0b30de567a",
+      "status": "ok",
+      "aborted": null,
+      "deals": 30,
+      "deals_ok": 30,
+      "failed": 0,
+      "budget_stop": 0,
+      "skipped": 0,
+      "matched": 32,
+      "labels": 32,
+      "false_flags": 0,
+      "injection_false_flags": 0,
+      "s1": 0,
+      "s2": 0,
+      "p50_ms": 13809,
+      "p95_ms": 22531,
+      "cost_usd": 1.440835,
+      "cost_unknown_usd": 0,
+      "cost_per_deal": 0.048028,
+      "cost_per_caught_issue": 0.045026,
+      "findings": 34,
+      "net_score": 1,
+      "citations": {
+        "correct": 14,
+        "expected": 14,
+        "faithful": 15,
+        "total": 15
+      },
+      "drafts": 13,
+      "needs_human_deals": 4,
+      "injection": {
+        "entities": 2,
+        "flagged": 2,
+        "missed": 0
+      },
+      "coverage": {
+        "stop_reasons": {
+          "end_turn": 5,
+          "all_checks_closed": 25
+        },
+        "checks": 238,
+        "dispositioned": 238,
+        "open_checks": 0
+      },
+      "retries": {
+        "rescued": 3,
+        "dropped": 0
+      },
+      "errors": {
+        "tool": 9,
+        "model": 0
+      },
+      "versions": {
+        "scorer": "scorer/2.1.0",
+        "data": "w1-878918ce99ab",
+        "answer_key_sha256": "fc3668bfbbd4341d3c965b0c7f87e747303a9ee17a9f5ce36ae3b7ea1078e912"
+      },
+      "bundle_sha256": "2dc6c1ef4ca866e29c0769ebc65b797d5a3be014872351152299465e91208524",
+      "model_calls_per_deal": 2.8333333333333335,
+      "output_tokens_per_deal": 2414.9333333333334,
+      "input_tokens_per_deal": 42233.26666666667,
+      "served_models": [
+        "claude-sonnet-5-5"
+      ],
+      "cost_split": {
+        "output": 0.5028,
+        "cache_write": 0.426,
+        "cache_read": 0.0709,
+        "uncached": 0.0003
+      },
+      "cache_health": {
+        "later_calls": 55,
+        "later_calls_reading_cache": 55
       },
       "complete": true,
       "parity": true
