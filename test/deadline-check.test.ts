@@ -195,6 +195,16 @@ describe("the deal's clock", () => {
     expect(deadlineCountdown(c.shown!, "2026-11-30", false)).toBe("Waiver on file: confirm its effect");
   });
 
+  it("words a conflicting row by where the date came from: the record or the agent", () => {
+    // D-037 records Nov 24; the code recomputes Dec 9. With an open T4 and no usable proposal, the record's date shows.
+    const recorded = clockOf("D-037", [{ issue_type: "T4", rationale: null }]);
+    expect(recorded.shown).toMatchObject({ kind: "rofr", date: "2026-11-24", conflict: "2026-12-09" });
+    expect(recorded.sort_date).toBe("2026-12-09");
+    expect(deadlineCountdown(recorded.shown!, "2026-11-30", true)).toBe("Recorded date conflicts: confirm");
+    const proposed = clockOf("D-037", [{ issue_type: "T4", rationale: null }], [{ key: "rofr_true_deadline", value: "2026-12-14", verified: true }]);
+    expect(deadlineCountdown(proposed.shown!, "2026-11-30", true)).toBe("Proposed date conflicts: confirm");
+  });
+
   it("holds the countdown while terms changed after the notice are open, whichever finding ranks first (D-031)", () => {
     const top = { issue_type: "T9", rationale: "Issuer rule breach." };
     for (const findings of [[{ issue_type: "T11", rationale: null }], [top, { issue_type: "T11", rationale: null }]]) {

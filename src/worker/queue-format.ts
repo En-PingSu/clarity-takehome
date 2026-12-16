@@ -192,7 +192,7 @@ export function deadlineCountdown(deadline: DealDeadline, asOf: IsoDate, open: b
   if (deadline.kind === "closed" || !deadline.date) return "Closed";
   const head = `${prefixOf(deadline)} ${formatDate(deadline.date)}`;
   if (deadline.hold) return `${deadline.hold.charAt(0).toUpperCase()}${deadline.hold.slice(1)}`;
-  if (deadline.conflict) return `Proposed date conflicts: confirm`;
+  if (deadline.conflict) return deadline.kind === "rofr" ? "Recorded date conflicts: confirm" : "Proposed date conflicts: confirm";
   if (!open) return head;
   const mark = isProposed(deadline) ? " · proposed" : "";
   if (deadline.date < asOf) return deadline.kind === "target_close" ? `${head} · overdue` : `Overdue${mark}`;
