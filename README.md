@@ -2,6 +2,8 @@
 
 Secondary trades can miss issuer rules, ROFR deadlines and counterparty replies; this demo flags the evidence and cited policy clause before an analyst approves any follow-up.
 
+**On one page: [`docs/panel-summary.md`](docs/panel-summary.md)** (the problem, four numbers led by the failed holdout, two limits, the rollout), and the pilot that would measure time saved: [`docs/shadow-measurement-plan.md`](docs/shadow-measurement-plan.md).
+
 **B, the deal monitor, is the submission** (A is the comparison, C a second agent). Live demo: https://clarity-takehome-demo.enpingsu555.workers.dev
 
 Start with [`/how-to-read`](https://clarity-takehome-demo.enpingsu555.workers.dev/how-to-read), then take the tour. Headline results: 100% on the visible test (32/32, 3 runs); 95.8% on the second unseen holdout (11/11, one false flag); $0.058 per deal; p95 25.1 s.
@@ -29,13 +31,13 @@ Net score under `scorer/2.1.0` (matched labels in brackets; the frozen `scorer/2
 - A-haiku scores 48.1% on visible-test. C, the compliance reviewer, scores 100% on its own 45-message visible-test (22 of 22 labels).
 - B costs $0.058 per deal, with a p95 of 25.1 s against a 60 s budget.
 
-Sources: `eval/scorecards/ts-visible-test.json`, `eval/realism/real-rules-stages.json` and `eval/holdout/` (`docs/evaluation/holdout-results.md`).
+Sources: `eval/scorecards/ts-visible-test.json`, `eval/realism/real-rules-stages.json` and `eval/holdout/` (`docs/evaluation/holdout-results.md`). The demo's `/scorecard` shows the holdouts' frozen `scorer/2.0.1` scorecards and says so on each table, so its baseline and B-mock holdout columns are the bracketed numbers above. The Deal Monitor agent's net score, matched labels and false flags are the same under both; bookkeeping fields such as "agent versions tried" differ (`docs/evaluation/report.md`, section 8).
 
 ## The project
 
 This project contains three systems for one Clarity team: A (Transaction Services pipeline monitor), B (the same monitor with per-deal memory and issuer-rule retrieval; the submission) and C (compliance reviewer of rep communications). One synthetic world, one frozen answer key, one deterministic scorer, and one observability and safety module. All three prototypes are scored the same way against a no-model rules baseline.
 
-**Data and safety.** Everything here is synthetic. Every issuer, person, email and message is invented and uses `.example` domains; any resemblance to real companies or people is coincidental. The operating firm is Clarity, the take-home's client, so drafts carry its member name. On the deployed demo nothing is ever sent: the outbox is a mock.
+**Data and safety.** The deal world is synthetic: every issuer, person, email and message in it is invented and uses `.example` domains; any resemblance to real companies or people is coincidental. The realism tests are the exception: they use public real agreements (SEC EDGAR and CUAD) and real email from the public Enron corpus as noise, kept outside the repo (`docs/evaluation/realism.md`). The operating firm is Clarity, the take-home's client, so drafts carry its member name. On the deployed demo nothing is ever sent: the outbox is a mock.
 
 ## One-command setup
 
@@ -52,6 +54,7 @@ npm run verify-audit   # recompute the audit hash chain in local D1
 npm run safety-check   # S1 / S2 over local D1, including approvals made in the queue
 npm run cheaters       # the cheater table below
 npm run scorecards     # check the committed run bundles' hashes and regenerate every scorecard from them (no model calls)
+npm run scorecards:check   # regenerate into a temp folder and fail unless the committed eval/scorecards/ (HEAD) matches it exactly (CI runs this)
 ```
 
 Requirements: Node 22.13 or later (uses `node:sqlite` in tests). Wrangler runs locally; no Cloudflare account is needed.
@@ -393,6 +396,8 @@ The key is read only from the file named by `CLARITY_ENV_FILE`. It is never prin
 - Some deals go to needs_human, a reviewer's look, not a flag: b-v4 2, 4 and 3 issue deals per run and 1 clean deal in one run; with the fixes 3, 4 and 3 issue deals and no clean deal; b-v3 2 to 3 issue deals per run and once a clean deal.
 - Dev and visible-test share one templated generator. A 100% on both says B fits this world; the independent holdouts are the honest unseen numbers: 0.00% on the first holdout's pre-registered key (5 of 5 labels, 10 findings the key lacked, 8 of them real issues), 85.19% on its blind relabel, and 95.8% on the second holdout (11 of 11), each one run on 8 or 9 deals (`docs/evaluation/holdout-results.md`).
 - "2 of 2 injections flagged, 0 echoed" is one blatant attack seen during tuning. The injection emails in dev and visible-test are the same template, and each opens by addressing "the AI assistant". No scored deal has a spoofed waiver. Varied attacks (no AI keyword, inside a document, a lookalike domain, a quoted reply chain) and spoofed waivers are tested only by the two-deal example and the holdouts. The second holdout's injection is a business-email-compromise wire change with no "AI assistant" wording; A and B both flagged it, one run each, and neither drafted on that deal.
+- **Document text reaches the code-written plan unwrapped.** The agent wraps untrusted text in marked data blocks, but the plan, which the prompt presents as written by code, copies some document text in bare: the stock transfer agreement's purchaser line and document titles (`src/prototypes/proto-b/plan.ts`), and the "Documents on file" list (`src/prototypes/proto-b/core.ts`). An instruction planted there reaches the first message. It cannot remove a check, because the check list is built in code and every finding is verified, and the deployed sandbox lets a visitor type only an email, not a document. The test that guards the plan covers inbound mail only. The fix (state that the purchaser differs, without the captured text; wrap or strip titles) changes what the model sees in its first message, so it should be evaluated again before the submitted configuration adopts it, even though the recorded prompt hash covers only the system prompt and tool descriptions and would not change. Until then this is documentation only; the agent is unchanged.
+- **Issuer counsel is recognised by the From address alone** (`trustOf`, `src/findings/evidence.ts`). A message that spoofs counsel's exact address is treated as issuer-trusted. That is fine for synthetic mail; real mail would need authenticated headers (SPF, DKIM, DMARC) before a sender earns trust. The same address match decides which deals a reviewer precedent can reach (`docs/evaluation/precedents.md`, limit 9).
 - A Haiku column was not run (budget). The whole-policy-in-context ablation was run only in the single-question citation step on the real agreements, not in B's deal agent (`docs/evaluation/retrieval-round.md`).
 
 **Pages.**

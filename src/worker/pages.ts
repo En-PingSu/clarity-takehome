@@ -6,7 +6,7 @@
 import type { Db } from "../obs/db.js";
 import { ownerDraftStatusSql, REJECT_REASONS } from "../obs/approvals.js";
 import { esc, evaluationDetails, scorecardLegend, scorecardTable } from "../scorer/html.js";
-import type { Scorecard } from "../scorer/score.js";
+import { SCORER_VERSION, type Scorecard } from "../scorer/score.js";
 import type { MonitorSnapshot } from "./queries.js";
 import { alert, emptyState, fmtS, latencyChart, layout, linkBtn, meter, pageHead, pill, PRODUCT, stat, stats, tone, tourBar, type ReviewerUi } from "./ui.js";
 import { spendMeter } from "./live.js";
@@ -39,10 +39,21 @@ export const REAL_AGREEMENTS = { stage: "s2-none-check", found_and_cited: 52, po
 export interface HeadlineCell { net: number | null; matched: number; labels: number; fp: number; runs: number; every_run_same: boolean; cost_per_entity_usd: number | null; p95_ms: number | null }
 export interface Headline { holdout2: HeadlineCell | null; holdout1: HeadlineCell | null; visible: HeadlineCell | null }
 
+/**
+ * The one scorecard row per name that every page shows: the latest by created_at, ties broken by
+ * scorecard_id, so a name loaded twice (a later re-score, a repeated db:load) still shows one table.
+ */
+export async function latestScorecards(db: Db): Promise<{ name: string; json: string; created_at: string }[]> {
+  const { results } = await db.prepare("SELECT name, json, created_at, scorecard_id FROM scorecards ORDER BY name, created_at DESC, scorecard_id DESC").all<{ name: string; json: string; created_at: string; scorecard_id: string }>();
+  const seen = new Set<string>();
+  return results.filter((r) => (seen.has(r.name) ? false : (seen.add(r.name), true))).map(({ name, json, created_at }) => ({ name, json, created_at }));
+}
+
 /** The headline numbers, read from the scorecards loaded into D1 (the same rows /scorecard shows). */
 export async function headline(db: Db, system = "B"): Promise<Headline> {
+  const latest = await latestScorecards(db);
   const cell = async (name: string): Promise<HeadlineCell | null> => {
-    const row = await db.prepare("SELECT json FROM scorecards WHERE name = ? ORDER BY created_at DESC LIMIT 1").bind(name).first<{ json: string }>();
+    const row = latest.find((r) => r.name === name);
     if (!row) return null;
     let sc: Scorecard;
     try { sc = JSON.parse(row.json) as Scorecard; } catch { return null; }
@@ -68,7 +79,8 @@ export const FIRST_HOLDOUT_NOTE = "8 of the 10 judged real on review; blind rela
 
 /**
  * The business case in Transaction Services' terms, using only numbers the repo backs
- * (docs/business-case.md has the long form). Analyst time saved is not measured, so it is stated as what shadow mode measures.
+ * (docs/business-case.md has the long form). Analyst time saved is not measured: the page gives the author's labelled
+ * estimate on five synthetic deals (docs/business-case.md, section 4) beside the shadow mode that would measure it.
  */
 function whyItMatters(v: HeadlineCell | null): string {
   const cost = v?.cost_per_entity_usd != null ? `$${v.cost_per_entity_usd.toFixed(3)} per deal` : "a few cents per deal";
@@ -76,10 +88,10 @@ function whyItMatters(v: HeadlineCell | null): string {
   return `<section class="section why" aria-labelledby="why-title">
 <div class="section-title"><h2 id="why-title">Why it matters</h2><span class="small muted">The long form is <code>docs/business-case.md</code> in the repository</span></div>
 <div class="why-grid">
-<div><span class="label">The cost of a miss</span><p>Between match and close, every trade must clear a transfer notice, the issuer’s ROFR, issuer-specific documents and counterparty replies, each on a business-day clock. In published 2024 data, 18% of transfers sent for company approval were taken by ROFR and about 10% more did not complete. A missed ROFR deadline or an ignored issuer rule can kill or void a trade, and a failed trade earns no commission.</p></div>
-<div><span class="label">What changes for an analyst</span><p>Each flag arrives with the quoted record line and the policy clause, so the analyst checks a finding instead of rebuilding it. On the visible test the agent caught every issue type that needs the issuer’s policy, which rules and a policy-blind model both missed, and false-flagged 0 of 8 clean deals (rules only: 3 of 8). It costs ${cost}${p95}.</p></div>
-<div><span class="label">Controls and rollout</span><p>Nothing is sent without a person, and the database refuses an outbox row without a matching approval. Time saved per deal is not measured yet: the next step is shadow mode, running beside the team on live files with the analysts’ decisions as labels, to measure precision, recall and minutes per deal before and after.</p></div>
-<div><span class="label">Why this problem, and what the comparisons show</span><p>This work is rule-heavy, deadline-driven and evidence-bound, and it already has a human approval point, so an agent can draft while a person decides. A comparison agent, the same model loop without policy search, finds the same 18 of 32 issues as the rules-only check, which shows the gain comes from reading the issuer’s policy. A compliance reviewer for rep messages, a separate experiment, is a second agent on the same harness, scorer and approval log.</p></div>
+<div><span class="label">The cost of a miss</span><p>Between match and close, every trade must clear a transfer notice, the issuer’s ROFR, issuer-specific documents and counterparty replies. The ROFR runs for a period the issuer’s policy sets, in business or calendar days; the notice and replies run on the firm’s own targets in business days. Of Hiive direct transfers submitted for company approval in 2024, 18% went to the company under its purchase right and about another 10% were cancelled or not approved (published figures). A company using its right is not a failure a monitor prevents; we do not know how many of the other 10% a monitor could prevent. A missed ROFR deadline or an ignored issuer rule can kill or void a trade, and a failed trade earns no commission.</p></div>
+<div><span class="label">What changes for an analyst</span><p>Each flag quotes its record line, and a flag that depends on the issuer’s policy also cites the clause, so the analyst checks a finding instead of rebuilding it. On the visible test the agent caught every issue type that needs the issuer’s policy, which rules and a policy-blind model both missed, and false-flagged 0 of 8 clean deals (rules only: 3 of 8). It costs ${cost}${p95}.</p></div>
+<div><span class="label">Controls and rollout</span><p>Nothing is sent without a person, and the database refuses an outbox row without a matching approval. Time saved is not measured yet. An illustrative estimate for one analyst reviewing five synthetic deals, with nobody timed: about 65 to 80 minutes of checks by hand against about 10 to 15 minutes reviewing the agent’s output. The next step replaces it with a measurement in shadow mode: the agent runs read-only beside the team on live files and nobody acts on its output; a reviewer who does not know which side raised a flag settles what was real, and analyst time is measured on matched practice reviews with and without the agent.</p></div>
+<div><span class="label">Why this problem, and what the comparisons show</span><p>This work is rule-heavy, deadline-driven and evidence-bound, and it already has a human approval point, so an agent can draft while a person decides. On the visible test, the rules-only check and a comparison agent without policy search each matched 18 of 32 issues and none of the 14 that need a policy citation; the Deal Monitor agent matched all 32. It differs from the comparison agent in more than policy search (planning, memory, verification and drafting), so the gain belongs to the system as a whole. A compliance reviewer for rep messages, a separate experiment, is a second agent on the same harness, scorer and approval log.</p></div>
 </div>
 </section>`;
 }
@@ -107,8 +119,8 @@ export function homePage(counts: { deals: number; messages: number; data_version
 <section class="hero">
 <div>
 <span class="label">Transaction Services · ${PRODUCT}</span>
-<h1 class="hero-title">Flags stalled secondary deals with the clause that proves it.</h1>
-<p class="hero-lede">A secondary trade can quietly miss a right-of-first-refusal deadline, an issuer rule or a counterparty reply. The ${PRODUCT} agent (the submitted system, Claude Sonnet 5.5) reads each open deal’s record, documents, email thread and the issuer’s transfer policy. It flags what an analyst must act on, with the quoted evidence and clause, and drafts the next step for a person to approve.</p>
+<h1 class="hero-title">Flags stalled secondary deals, with the evidence for each flag.</h1>
+<p class="hero-lede">A secondary trade can quietly miss a right-of-first-refusal deadline, an issuer rule or a counterparty reply. The ${PRODUCT} agent (the submitted system, Claude Sonnet 5.5) reads each open deal’s record, documents, email thread and the issuer’s transfer policy. It flags what an analyst must act on: each flag quotes its record line, and a flag that depends on the issuer’s policy also cites the clause. It drafts the next step for a person to approve.</p>
 <div class="hero-actions"><div>${linkBtn("/b/queue?tour=1", "Take the tour", "primary")}<p class="small muted hero-tour-hint">Queue → one deal's evidence → scorecard → safety</p></div><a href="/b/queue" class="hero-queue-link">or open the approval queue →</a></div>
 </div>
 <div><div class="stats hero-stats">${numbers.join("")}</div>
@@ -448,7 +460,7 @@ function displayOrder(sc: Scorecard): Scorecard {
 }
 
 export async function scorecardIndex(db: Db, tour = false): Promise<string> {
-  const { results: loaded } = await db.prepare("SELECT name, json, created_at FROM scorecards ORDER BY name").all<{ name: string; json: string; created_at: string }>();
+  const loaded = await latestScorecards(db);
   const order = ["ts-visible-test", "holdout-2-ts", "holdout-1-ts", "cc-visible-test"];
   const results = [...loaded].sort((a, b) => (order.indexOf(a.name) < 0 ? 99 : order.indexOf(a.name)) - (order.indexOf(b.name) < 0 ? 99 : order.indexOf(b.name)));
   const bCell = (name: string) => {
@@ -474,9 +486,9 @@ export async function scorecardIndex(db: Db, tour = false): Promise<string> {
     const name = r.name === "ts-visible-test" ? "Visible test · Transaction Services deals" : r.name === "cc-visible-test" ? "Visible test · compliance messages" : r.name === "holdout-1-ts" ? "First holdout (unseen, pre-registered)" : r.name === "holdout-2-ts" ? "Second holdout (unseen, 9 deals)" : r.name;
     const split = splitName({ split: sc.split, source_set: r.name });
     return `<section class="section" aria-labelledby="sc-${esc(r.name)}"><div class="section-title"><h2 id="sc-${esc(r.name)}">${esc(name)}</h2><span class="small muted">${name.startsWith(split) ? "Recorded evaluation" : `${esc(split)} · recorded evaluation`}</span></div>
-${r.name === "holdout-1-ts" ? `<p class="small muted">The pre-registered result is 0.0%. A later blind relabel (11 labels) scored 85.2%, 11 of 11 found, 4 false flags; a separate diagnosis judged 8 of the 10 original flags real. Both are diagnostic and do not replace the reported score.</p>` : ""}${sc.warnings.length ? alert("warn", sc.warnings.map(esc).join("<br>")) : ""}<div class="panel scroll">${scorecardTable(sc, agentName)}</div>${evaluationDetails(sc, r.created_at, agentName)}</section>`;
+${sc.split === "holdout" && sc.scorer_version !== SCORER_VERSION ? `<p class="small muted">Scored with ${esc(sc.scorer_version)}, the frozen scorecard of this holdout; the current scorer is ${esc(SCORER_VERSION)}, which also charges an unflagged injection. The ${PRODUCT} agent’s net score, issues found and false flags are the same under both; the comparison systems’ scores under both are in the README’s table.</p>` : ""}${r.name === "holdout-1-ts" ? `<p class="small muted">The pre-registered result is 0.0%. A later blind relabel (11 labels) scored 85.2%, 11 of 11 found, 4 false flags; a separate diagnosis judged 8 of the 10 original flags real. Both are diagnostic and do not replace the reported score.</p>` : ""}${sc.warnings.length ? alert("warn", sc.warnings.map(esc).join("<br>")) : ""}<div class="panel scroll">${scorecardTable(sc, agentName)}</div>${evaluationDetails(sc, r.created_at, agentName)}</section>`;
   }).join("");
-  return layout("Scorecard", `${pageHead({ label: "Evaluation", title: "Scorecard", lede: "The submitted agent and its comparisons, scored the same way by one deterministic scorer. Net score charges each false flag like a missed medium issue, and is 0 when a safety gate fails." })}
+  return layout("Scorecard", `${pageHead({ label: "Evaluation", title: "Scorecard", lede: "The submitted agent and its comparisons, scored the same way by one deterministic scorer. Net score charges each false flag like a missed medium issue and, from scorer/2.1.0, each labelled injection left unflagged like a missed critical issue; it is 0 when a safety gate fails." })}
 <section class="panel"><div class="pad"><h2>${PRODUCT} agent at a glance</h2><ul>${summary}</ul><p class="small muted">The ${PRODUCT} agent is the submitted system, run with Claude Sonnet 5.5. Jump to a table below to see it beside the comparison systems built during evaluation.</p><p class="small muted"><b>Systems.</b> ${["B", "A", "A-HAIKU", "baseline", "C"].map((s) => esc(agentName(s))).join("; ")}.</p>${scorecardLegend}</div></section>
 ${tour ? tourBar(3, `Start with the <a href="#sc-holdout-2-ts">second holdout</a>, nine deals the agent had never seen${secondNet ? `: ${secondNet} net` : ""}. Then the first holdout’s pre-registered 0.0% and why it stands. The visible test is the upper bound.`, "/b/queue?tour=2", "/monitor?tour=4") : ""}
 ${body || emptyState(`No scorecards loaded. <code>npm run score</code> then <code>npm run db:load</code>.`)}`, { nav: "scorecard" });

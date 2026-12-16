@@ -1,4 +1,5 @@
-# CI: the project's check script (npm run check) as separate steps.
+# CI: the project's check script (npm run check) as separate steps, then a check that the
+# committed scorecards regenerate from the committed run bundles.
 # No secrets, no model calls (tests use scripted clients), no deploy.
 name: ci
 
@@ -29,3 +30,5 @@ jobs:
         run: npm run seed:check
       - name: No answer-key canary outside the keys
         run: npm run canary-check
+      - name: Committed scorecards match the run bundles
+        run: npm run scorecards:check

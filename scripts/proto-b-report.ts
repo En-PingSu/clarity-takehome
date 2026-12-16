@@ -15,8 +15,8 @@
  * Only runs over the whole split count. Writes eval/scorecards/ts-<split>-b.json and .md.
  */
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { A } from "../src/obs/events.js";
 import { buildScorecard, scoreRun } from "../src/scorer/score.js";
 import { ANSWER_KEY_DIR, REPO_ROOT, loadAnswerKey, loadWorld } from "../src/world/load-node.js";
@@ -77,7 +77,8 @@ const runs = bundles.map((b) => {
 const card = buildScorecard(world, key, { path: keyPath, sha256: createHash("sha256").update(readFileSync(keyPath)).digest("hex") }, [bundles]);
 const col = card.columns[0];
 const out = { schema: "clarity-proto-b-report/v1", split, system, runs, per_type: col.runs.map((r) => r.per_type), pass_k_critical: col.pass_k_critical, latency_budget_ms: LATENCY_BUDGET_MS };
-const prefix = typeof flags.out === "string" ? join(REPO_ROOT, flags.out) : join(REPO_ROOT, "eval/scorecards", `ts-${split}-b`);
+const prefix = typeof flags.out === "string" ? resolve(REPO_ROOT, flags.out) : join(REPO_ROOT, "eval/scorecards", `ts-${split}-b`);
+mkdirSync(dirname(prefix), { recursive: true });
 writeFileSync(`${prefix}.json`, `${JSON.stringify(out, null, 2)}\n`);
 
 const pc = (x: number | null) => (x === null ? "n/a" : `${(x * 100).toFixed(1)}%`);
