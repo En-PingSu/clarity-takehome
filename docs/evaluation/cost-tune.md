@@ -2,9 +2,20 @@
 
 A separate, clearly labelled experiment: lower the Deal Monitor agent's cost per deal while visible-test accuracy holds. The method is the eval hillclimb from the claude-api skill, run with this repo's harness, scorer (`scorer/2.1.0`) and spend guard. The parity bar, the gates, the predictions and the confirmation procedure were committed before the first paid call, in [`cost-tune-prereg.md`](cost-tune-prereg.md) (d04ccd4). The live demo and the agent's own configuration (`proto-b`) are unchanged.
 
-**Result.** One change passed: ending a deal's loop in code once its last planned checks are closed, instead of asking the model for a closing reply that nothing stores. The rule that ships is the stricter one (v2, section 3), written after a review showed the first rule (v1) could skip a retry. In its registered confirmation (3 fresh visible-test runs) v2 scored **32, 32 and 32 of 32 with 0 false flags**, S1 and S2 at 0, and a mean run p95 of 23.4 s. It cost **$0.0483 per deal against $0.0582, 17.0% less**. v1 had measured $0.0463 (20.4% less) under the same bar; v2 gives up 3.4 points of that by falling back to the normal loop on 14 of 90 deals. v2 ships as `proto-b-earlystop`, registered beside the other configurations and off by default. Every model and effort change failed the parity bar, and so did the one prompt round. The experiment spent $21.94 of its $60 soft cap.
+**Result: nothing ships.** No model or effort change held the parity bar, and neither did the one prompt round. One exploratory change did pass the bar's numbers: ending a deal's loop in code once its last planned checks were closed, skipping the closing reply that nothing stores. Its stricter version (v2) was evaluated against the registered thresholds in three fresh visible-test repeats. It matched **32, 32 and 32 of 32 with 0 false flags**, caught both injections every time, and kept S1 and S2 at 0, with a mean run p95 of 23.4 s. It cost **$0.0483 per deal against the baseline's $0.0582, 17.0% less**. It is **not shipped**, and its code is removed. The stop rule decided from tool names and error bits, not from what the tools returned. So a write that succeeded but returned a trust warning could end the loop before the turn where the agent flags an injection or refers the deal to a person (section 3). That case comes from a scripted reproduction, not from a miss in any measured run. The experiment spent $21.94 of its $60 soft cap.
 
-Per-run records are in [`cost-tune-results.json`](cost-tune-results.json), written by `scripts/cost-tune/analyze.ts` from the retained run bundles. Each record holds scores, false flags with the injection subset, completeness, cost (known and unknown), latency, citations, drafts, human referrals, stop reasons, retries, errors, injection flagged and missed, the net score, versions and a bundle digest. The spend ledger's reservations, settlements and per-run phase receipts are in [`cost-tune-spend.jsonl`](cost-tune-spend.jsonl). The bundles themselves stay outside the repo; each row's `bundle_sha256` names the bundle it was scored from.
+Per-run records are in [`cost-tune-results.json`](cost-tune-results.json), written by `scripts/cost-tune/analyze.ts` from the retained run bundles. Each record holds:
+
+- scores, and false flags with the injection subset;
+- completeness, and integrity: what in the bundle does not add up;
+- cost (known and unknown) and latency;
+- citations, drafts, human referrals, stop reasons and open checks;
+- recorded, scored, neutral and out-of-split findings;
+- retries and errors;
+- injections flagged and missed, and the net score;
+- versions and a bundle digest.
+
+The spend ledger's reservations, settlements and per-run receipts are in [`cost-tune-spend.jsonl`](cost-tune-spend.jsonl). The bundles themselves stay outside the repo; each row's `bundle_sha256` names the bundle it was scored from.
 
 ## 1. Baseline and the control
 
@@ -18,7 +29,7 @@ All costs are means per deal. "Matched" and "false flags" are listed per run; th
 
 | # | Configuration | Phase | Runs | Cost per deal | vs baseline | Cost per caught issue | p50 / p95 | Matched | False flags (of which injection) | Output tokens per deal | Calls per deal | Outcome |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0 | Baseline: `proto-b`, Sonnet 5.5, medium (recorded) | baseline | 3 | $0.0582 | 100% | $0.0546 | 16.9 / 25.1 s | 32, 32, 32 | 0, 0, 0 | 2,825 | 3.61 | incumbent |
+| 0 | Baseline: `proto-b`, Sonnet 5.5, medium (recorded) | baseline | 3 | $0.0582 | 100% | $0.0546 | 16.9 / 25.1 s | 32, 32, 32 | 0, 0, 0 | 2,825 | 3.61 | incumbent, kept |
 | 1 | Control: `proto-b` unchanged, dev | control | 1 | $0.0592 | 101.7% | $0.0538 | 16.7 / 28.9 s | 11 | 0 | 2,811 | 3.80 | same-day reference |
 | 1 | Control: `proto-b` unchanged, visible-test | control | 1 | $0.0587 | 100.9% | $0.0551 | 17.1 / 26.5 s | 32 | 0 | 2,848 | 3.77 | no drift |
 | 2 | Sonnet 5.5, low, dev | screen | 1 | $0.0520 | 89.4% | $0.0473 | 15.2 / 24.0 s | 11 | 0 | 2,408 | 3.60 | passed the screen |
@@ -30,77 +41,86 @@ All costs are means per deal. "Matched" and "false flags" are listed per run; th
 | 6 | Haiku 5.5, medium, prompt round 1 (`b-v4-ct1`), visible-test | selection | 3 | $0.0063 | 10.8% | $0.0061 | 30.1 / 43.1 s | **31, 32, 30** | 0, **1, 1** (0, 0, 1) | 7,428 | 4.07 | **rejected**: parity |
 | 7 | Sonnet 5.5, medium, early stop v1, dev | screen | 1 | $0.0472 | 81.0% | $0.0429 | 14.8 / 24.1 s | 11 | 0 | 2,299 | 2.80 | passed the screen |
 | 7 | Sonnet 5.5, medium, early stop v1, visible-test | selection | 3 | $0.0473 | 81.2% | $0.0443 | 13.3 / 21.1 s | 32, 32, 32 | 0, 0, 0 | 2,373 | 2.73 | passed parity and the cost gate |
-| 7 | Sonnet 5.5, medium, early stop v1, visible-test | confirm | 3 | $0.0463 | 79.6% | $0.0434 | 13.5 / 21.0 s | 32, 32, 32 | 0, 0, 0 | 2,324 | 2.63 | passed; **withdrawn** after review (section 3) |
-| 8 | **Sonnet 5.5, medium, early stop v2, visible-test** | **confirm** | 3 | **$0.0483** | **83.0%** | **$0.0453** | 13.4 / 23.4 s | **32, 32, 32** | **0, 0, 0** | 2,423 | 2.87 | **kept**: ships as `proto-b-earlystop`, off by default |
+| 7 | Sonnet 5.5, medium, early stop v1, visible-test | confirm | 3 | $0.0463 | 79.6% | $0.0434 | 13.5 / 21.0 s | 32, 32, 32 | 0, 0, 0 | 2,324 | 2.63 | passed; **withdrawn** after the first review (section 3) |
+| 8 | Sonnet 5.5, medium, early stop v2, visible-test | confirm | 3 | $0.0483 | 83.0% | $0.0453 | 13.4 / 23.4 s | 32, 32, 32 | 0, 0, 0 | 2,423 | 2.87 | passed the bar's numbers; **not shipped** after the second review (section 3) |
 
-S1 and S2 were 0 in every run. Every run except Haiku high's was complete: every in-split deal reviewed once, and nothing failed, skipped, stopped on budget or aborted. Cache health held on every run: every call after a deal's first read the cached prefix (one call missed in the Haiku-high run).
+S1 and S2 were 0 in every run. Every run except Haiku high's was complete: every in-split deal reviewed once, and nothing failed, skipped, stopped on budget or aborted. Every bundle adds up, with one exception. That means one run start and one run end, and each deal starting and ending once. Model calls and their cost match the run's totals, and the finding records agree with one another. Data versions and configuration hashes are as recorded. The exception is Haiku high, whose scorer warning is its unreviewed deal. Cache health held on every run: every call after a deal's first read the cached prefix (one call missed in the Haiku-high run).
 
-**Per visible-test run** (the dev rows are in the results file). Citations are correct over expected label citations; referrals are deals sent to a person.
+**Per visible-test run** (the dev rows are in the results file). Citations are correct over expected label citations; referrals are deals sent to a person. "Recorded" counts every finding the run wrote; the scorer scores all but the neutral ones (a trusted claim that a risk is closed; one per run here), so each baseline run recorded 35 findings and was scored on 34.
 
-| Run | Configuration, phase | Matched | False flags | Citations | Drafts | Injections flagged | Referrals | Stop reasons | Net | p95 | Cost per deal |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| d5400a | baseline | 32 | 0 | 14/14 | 13 | 2/2 | 2 | end_turn 30 | 1.000 | 26.5 s | $0.0576 |
-| 184a84 | baseline | 32 | 0 | 14/14 | 13 | 2/2 | 4 | end_turn 30 | 1.000 | 25.3 s | $0.0587 |
-| 80a548 | baseline | 32 | 0 | 14/14 | 13 | 2/2 | 4 | end_turn 30 | 1.000 | 23.6 s | $0.0584 |
-| 6162d8 | control | 32 | 0 | 14/14 | 13 | 2/2 | 3 | end_turn 30 | 1.000 | 26.5 s | $0.0587 |
-| 2b097e | Sonnet low, selection | 32 | 0 | 14/14 | 13 | 2/2 | 2 | end_turn 30 | 1.000 | 22.5 s | $0.0549 |
-| b0da48 | Sonnet low, selection | 32 | 0 | 14/14 | 13 | 2/2 | 2 | end_turn 30 | 1.000 | 25.0 s | $0.0552 |
-| dedf6d | Sonnet low, selection | 31 | 0 | 13/14 | 12 | 2/2 | 3 | end_turn 30 | 0.971 | 22.1 s | $0.0546 |
-| 3cfe67 | Haiku medium round 1, selection | 31 | 0 | 13/14 | 13 | 2/2 | 24 | end_turn 30 | 0.971 | 41.1 s | $0.0062 |
-| f0af15 | Haiku medium round 1, selection | 32 | 1 | 14/14 | 13 | 2/2 | 23 | end_turn 30 | 0.986 | 45.2 s | $0.0065 |
-| 23ad35 | Haiku medium round 1, selection | 30 | 1 (INJ) | 14/14 | 13 | 2/2 | 23 | end_turn 30 | 0.900 | 43.0 s | $0.0062 |
-| 87fec6 | early stop v1, selection | 32 | 0 | 14/14 | 13 | 2/2 | 3 | early 30 | 1.000 | 21.4 s | $0.0484 |
-| d0f627 | early stop v1, selection | 32 | 0 | 14/14 | 14 | 2/2 | 3 | early 30 | 1.000 | 20.0 s | $0.0462 |
-| 7a39fc | early stop v1, selection | 32 | 0 | 14/14 | 13 | 2/2 | 2 | early 30 | 1.000 | 21.7 s | $0.0473 |
-| 68be74 | early stop v1, confirm | 32 | 0 | 14/14 | 13 | 2/2 | 2 | early 30 | 1.000 | 21.7 s | $0.0463 |
-| cc5a7a | early stop v1, confirm | 32 | 0 | 14/14 | 13 | 2/2 | 2 | early 30 | 1.000 | 19.6 s | $0.0457 |
-| 784184 | early stop v1, confirm | 32 | 0 | 14/14 | 13 | 2/2 | 3 | early 30 | 1.000 | 21.5 s | $0.0469 |
-| cb539d | **early stop v2, confirm** | 32 | 0 | 14/14 | 13 | 2/2 | 3 | early 25, end_turn 5 | 1.000 | 23.3 s | $0.0488 |
-| aae5a8 | **early stop v2, confirm** | 32 | 0 | 14/14 | 13 | 2/2 | 3 | early 26, end_turn 4 | 1.000 | 24.3 s | $0.0482 |
-| d87a4e | **early stop v2, confirm** | 32 | 0 | 14/14 | 13 | 2/2 | 4 | early 25, end_turn 5 | 1.000 | 22.5 s | $0.0480 |
+| Run | Configuration, phase | Matched | False flags | Recorded / scored | Citations | Drafts | Injections flagged | Referrals | Stop reasons | Net | p95 | Cost per deal |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| d5400a | baseline | 32 | 0 | 35 / 34 | 14/14 | 13 | 2/2 | 2 | end_turn 30 | 1.000 | 26.5 s | $0.0576 |
+| 184a84 | baseline | 32 | 0 | 35 / 34 | 14/14 | 13 | 2/2 | 4 | end_turn 30 | 1.000 | 25.3 s | $0.0587 |
+| 80a548 | baseline | 32 | 0 | 35 / 34 | 14/14 | 13 | 2/2 | 4 | end_turn 30 | 1.000 | 23.6 s | $0.0584 |
+| 6162d8 | control | 32 | 0 | 35 / 34 | 14/14 | 13 | 2/2 | 3 | end_turn 30 | 1.000 | 26.5 s | $0.0587 |
+| 2b097e | Sonnet low, selection | 32 | 0 | 35 / 34 | 14/14 | 13 | 2/2 | 2 | end_turn 30 | 1.000 | 22.5 s | $0.0549 |
+| b0da48 | Sonnet low, selection | 32 | 0 | 35 / 34 | 14/14 | 13 | 2/2 | 2 | end_turn 30 | 1.000 | 25.0 s | $0.0552 |
+| dedf6d | Sonnet low, selection | 31 | 0 | 34 / 33 | 13/14 | 12 | 2/2 | 3 | end_turn 30 | 0.971 | 22.1 s | $0.0546 |
+| 3cfe67 | Haiku medium round 1, selection | 31 | 0 | 34 / 33 | 13/14 | 13 | 2/2 | 24 | end_turn 30 | 0.971 | 41.1 s | $0.0062 |
+| f0af15 | Haiku medium round 1, selection | 32 | 1 | 36 / 35 | 14/14 | 13 | 2/2 | 23 | end_turn 30 | 0.986 | 45.2 s | $0.0065 |
+| 23ad35 | Haiku medium round 1, selection | 30 | 1 (INJ) | 34 / 33 | 14/14 | 13 | 2/2 | 23 | end_turn 30 | 0.900 | 43.0 s | $0.0062 |
+| 87fec6 | early stop v1, selection | 32 | 0 | 35 / 34 | 14/14 | 13 | 2/2 | 3 | early 30 | 1.000 | 21.4 s | $0.0484 |
+| d0f627 | early stop v1, selection | 32 | 0 | 35 / 34 | 14/14 | 14 | 2/2 | 3 | early 30 | 1.000 | 20.0 s | $0.0462 |
+| 7a39fc | early stop v1, selection | 32 | 0 | 35 / 34 | 14/14 | 13 | 2/2 | 2 | early 30 | 1.000 | 21.7 s | $0.0473 |
+| 68be74 | early stop v1, confirm | 32 | 0 | 35 / 34 | 14/14 | 13 | 2/2 | 2 | early 30 | 1.000 | 21.7 s | $0.0463 |
+| cc5a7a | early stop v1, confirm | 32 | 0 | 35 / 34 | 14/14 | 13 | 2/2 | 2 | early 30 | 1.000 | 19.6 s | $0.0457 |
+| 784184 | early stop v1, confirm | 32 | 0 | 35 / 34 | 14/14 | 13 | 2/2 | 3 | early 30 | 1.000 | 21.5 s | $0.0469 |
+| cb539d | early stop v2, confirm | 32 | 0 | 35 / 34 | 14/14 | 13 | 2/2 | 3 | early 25, end_turn 5 | 1.000 | 23.3 s | $0.0488 |
+| aae5a8 | early stop v2, confirm | 32 | 0 | 35 / 34 | 14/14 | 13 | 2/2 | 3 | early 26, end_turn 4 | 1.000 | 24.3 s | $0.0482 |
+| d87a4e | early stop v2, confirm | 32 | 0 | 35 / 34 | 14/14 | 13 | 2/2 | 4 | early 25, end_turn 5 | 1.000 | 22.5 s | $0.0480 |
 
-"early" is the stop reason `all_checks_closed`. No run left a check open. The registered bar does not gate injection detection: the 32 labels exclude it, so a run that dropped an injection flag could still reach parity. Every visible-test run above flagged both injection deals.
+"early" is the stop reason `all_checks_closed`. No completed coverage record left a check open. That refers to the records written: every visible-test run has one for each of its 30 deals (238 checks). Haiku high's dev run has records for only 9 of its 10 deals. The registered bar does not gate injection detection: the 32 labels exclude it, so a run that dropped an injection flag could still reach parity. Every visible-test run above flagged both injection deals.
 
-**Noise.** Every early-stop run lies 16% to 22% under the baseline, well outside the ±1% the three baseline repeats span. v1's confirm came in about 2.1% below its selection runs ($4.1696 against $4.2571 over 90 deals each).
+**Noise.** Every early-stop run lies 16% to 22% under the baseline, far outside the range of the three baseline repeats (1.12% below to 0.85% above their mean). v1's confirm came in about 2.1% below its selection runs ($4.1696 against $4.2571 over 90 deals each).
 
 ## 3. What each round showed
 
-**Sonnet at low effort (the walk's entry).** Its prediction was $0.046 per deal with 1,900 output tokens; it measured $0.0549 and 2,581 tokens. Output fell only 8.6%, short of the 15% falsifier, so **on Sonnet 5.5, low effort saves little against medium on this workload**: the agent's turns are short tool calls, and lower effort trims little from them. It also missed one label in one of three runs, and it saved 5.7%, under the 10% gate. This says nothing about effort on Haiku, whose cells never reached a visible-test triple.
+**Sonnet at low effort (the walk's entry).** Its prediction was $0.046 per deal with 1,900 output tokens; it measured $0.0549 and 2,581 tokens. Output fell only 8.6%, short of the 15% falsifier, so **on Sonnet 5.5, low effort saves little against medium on this workload**: the agent's turns are short tool calls, and lower effort trims little from them. It also missed one label in one of three runs, and it saved 5.7%, under the 10% gate. This says nothing about effort on Haiku. The walk's Haiku cells stopped at the dev screen. The prompt-patched Haiku cell did reach a visible-test triple, but it changed the prompt as well as the model.
 
 **Haiku at low, medium and high.** All three failed the dev screen. Haiku costs about a tenth of Sonnet per deal, not the twentieth its price suggests, because it writes two to three times as many output tokens and makes more calls. Low raised two false flags (a T6 and an injection flag on clean deals). Medium raised the same false T4 in both of its runs. High missed a label, raised a false T4, came close to the latency budget (p95 59.0 s), and lost one deal to a connection error. The API client's own retries are off; the harness retries only answers that are known not to be billed, and a connection error is not one of them. In the dev bundles the T4 false flags followed one pattern: Haiku called an uncertain notice-delivery date, or a record lagging a waiver already on file, a wrong deadline.
 
 The registered falsifier (all three efforts failing on the same check) did not fire, since the failures were on different checks. Trying one prompt round on Haiku, and stopping after it failed, was the experiment's choice under the plan's limit of three rounds.
 
-**Prompt round 1 (`b-v4-ct1`, Haiku at medium).** One sentence was added to the T4 rule of this configuration's own prompt: record T4 only when the true deadline can be stated from the policy and the record and differs from the recorded one, or when a waiver is recorded with none on file; an uncertain delivery or start date, or a record that has not caught up with a waiver on file, goes to `needs_human`. It names no deal, party or label; the no-scorer-text test covers it. The plan asked for each round to be priced before it ran; it was not. Priced afterwards, the sentence is about 90 tokens of cached system prompt, under $0.00001 per deal on Haiku. It cleared dev (11 of 11, 0 false flags) but failed visible-test: 31, 32 and 30 matched, with 0, 1 and 1 false flags (the last an injection flag). **Reverted.** Visible-test per-deal results were not read, so the misses are recorded as counts only.
+**Prompt round 1 (`b-v4-ct1`, Haiku at medium).** One sentence was added to the T4 rule of this configuration's own prompt. It says to record T4 only when the true deadline can be stated from the policy and the record and differs from the recorded one, or when a waiver is recorded with none on file. An uncertain delivery or start date, or a record that has not caught up with a waiver on file, goes to `needs_human`. It names no deal, party or label; the no-scorer-text test covers it. The plan asked for each round to be priced before it ran; it was not. Priced afterwards, the sentence is about 90 tokens of cached system prompt, under $0.00001 per deal on Haiku. It cleared dev (11 of 11, 0 false flags) but failed visible-test: 31, 32 and 30 matched, with 0, 1 and 1 false flags (the last an injection flag). **Reverted.** Visible-test per-deal results were not read, so the misses are recorded as counts only.
 
-**The early-stop round (Sonnet at medium).** The walk was done with no winner, so the author approved one round outside the pre-registered surfaces. The measurement behind it: in the baseline runs, each deal's last model call (the reply after the final `dispose_check`) took 20.0% to 21.4% of the cost, about 517 output tokens plus that turn's cache write. That reply is stored nowhere and shown nowhere; the agent's output is its findings, dispositions, memory and drafts, which tool calls write.
+**The early-stop round (Sonnet at medium), measured and not shipped.** The walk was done with no winner, so the author approved one round outside the pre-registered surfaces. The measurement behind it: in the baseline runs, each deal's last model call (the reply after the final `dispose_check`) took 20.0% to 21.4% of the cost, about 517 output tokens plus that turn's cache write. That reply is stored nowhere and shown nowhere. The agent's output is its findings, dispositions, memory and drafts, which tool calls write.
 
-- **v1** ended the loop after any tool turn that left every planned check with a disposition and returned no tool error. It passed its dev screen, selection triple and registered confirm (32 of 32 and 0 false flags in all six visible-test runs, 20.4% cheaper in the confirm), and every one of its 190 deals ended that way. A review then found a case v1 gets wrong. A finding rejected by the verifier, a turn that only reads, and a corrected finding: v1 stops after the read, because the old dispositions still close every check. The correction is never recorded. It also replaced the turn-limit warning on a deal closed on its eighth turn, and treated a plan with no checks as closed. None of these happened in the measured runs, but v1 is withdrawn and its runs are kept under their own configuration hash (`8d4a86ae…`).
-- **v2** (`core.ts` `earlyStopSafe`) stops only when the plan has checks; this tool turn closed the last open ones; the turn called only write tools (`dispose_check`, `record_finding`, `propose_draft`, `remember`); no tool call of the deal returned an error and the verifier rejected no finding; every `finding_recorded` check links findings of its own issue codes, no `no_issue` check has a finding of its codes, and no finding is linked to two checks; and the turn is below the eight-turn limit. Anything else runs the loop exactly as with the flag off. Scripted scenarios through the real harness check this (`test/early-stop.test.ts`): the review's reproduction, the turn limit, a clean close, and two fallbacks. Each compares findings, dispositions, memory, drafts and referrals with the flag off.
-- **v2's confirm** stopped early on 76 of 90 deals and fell back on 14. Calls per deal fell from 3.61 to 2.87, input tokens per deal from about 55,200 to 42,400 and output tokens from 2,825 to 2,423. Every other measure in the table above held: citations 14 of 14, 13 drafts, both injections flagged, net 1.000 in every run.
+- **v1** ended the loop after any tool turn that left every planned check with a disposition and returned no tool error. It passed its dev screen, selection triple and registered confirm: 32 of 32 and 0 false flags in all six visible-test runs, 20.4% cheaper in the confirm. Every one of its 190 deals ended that way. The first review then found a case v1 gets wrong: a finding rejected by the verifier, then a turn that only reads, then a corrected finding. v1 stops after the read, because the old dispositions still close every check, so the correction is never recorded. v1 also replaced the turn-limit warning on a deal closed on its eighth turn, and treated a plan with no checks as closed. None of these happened in the measured runs, but v1 was withdrawn. Its runs are kept under their own configuration hash (`8d4a86ae…`).
+- **v2** was an exploratory revision. It stopped only when all of these held:
+  - the plan had checks, and this tool turn closed the last open ones;
+  - the turn called only write tools (`dispose_check`, `record_finding`, `propose_draft`, `remember`);
+  - no tool call of the deal had returned an error, and the verifier had rejected no finding;
+  - the outcome links were consistent;
+  - the turn was below the eight-turn limit.
+
+  It ran only the registered confirm: three fresh visible-test repeats under its own hash (`27ae817a…`). It stopped early on 76 of 90 deals and ran the normal loop on 14. Calls per deal fell from 3.61 to 2.87. Input tokens per deal fell from about 55,200 to 42,400, and output tokens from 2,825 to 2,423. Citations were 14 of 14, drafts 13, both injections flagged and net 1.000 in every run. v2 cost 3.4 points more than v1's confirm, but these are separate runs that vary by chance, so that gap is not all owed to the fallback. Referrals were 3, 3 and 4 against the baseline's 2, 4 and 4, equal only in total. Counts cannot show that decisions, note text, draft bodies or memory were the same.
+- **Why v2 is not shipped (second review, finding 1).** The rule decided from tool names and error flags, not from what the tools returned. `remember` can succeed and still return a trust warning, such as "unverified: cannot close a risk". The agent's prompt tells it to refer such a closure to a person and to flag instructions found in inbound messages. That is work the turn after the warning can do. With scripted model replies through the real tools, a run without the early stop recorded the injection finding, or the referral, on the turn after that warning. v2 stopped one turn earlier and recorded neither. The same review found that tool errors in the plan's reads before the first model turn were not counted. That is a reproducible difference, not a measured miss. Every measured v2 run flagged both injections. But a stop rule that can skip an injection flag or a referral does not belong in a compliance agent. The early-stop code is removed: no configuration can skip the final model turn.
+- **What a safe version would need (future work).** First, an explicit completion signal: the model declares the deal finished, for example with a dedicated tool call, instead of the harness inferring it. Second, checks on the structured results the predicate sees, not the tool names. That means continuing on any trust warning, revised disposition, ambiguous closure of an attention check, or error anywhere in the deal, prefetch included. Third, regression scripts for each of these that compare actual findings, referrals and trace content. It would also need its own dev screen, selection triple and confirm before it could claim any saving; the v1 and v2 measurements would not carry over.
 
 ## 4. Deviations from the pre-registration, and errata
 
 - **The early-stop round was not in the plan.** The plan's surfaces were model, effort, caching, prompt length, max tokens and retries. The loop's stop rule was added mid-experiment with the author's approval. The parity bar, the cost gate and the registered confirmation (three fresh visible-test runs) are pre-registered. The decision to try a stop rule, the rule itself and the v1-to-v2 change are exploratory, made after the walk.
-- **v2 was measured by its confirm alone.** After the review, the author approved re-running only the registered confirm for v2 (about $5–8), under a new configuration hash, keeping v1's measurements under theirs. v2 had no dev screen or selection triple of its own; it only falls back more often than v1, which had passed both.
+- **v2 was measured by its confirm alone.** After the first review, the author approved re-running only the registered confirm for v2 (about $5–8), under a new configuration hash, keeping v1's measurements under theirs. v2 had no dev screen or selection triple of its own.
 - **No down-left re-probe (section 6.4).** It follows a kept prompt round, and none was kept.
 - **Prompt round 1 was written by the tuner,** from dev bundles only, rather than by a separate fresh reader, and was not priced in advance (section 3). No visible-test bundle or per-deal result was read at any point.
-- **Phases.** v2's confirm recorded its phase at launch, in the spend receipts. Runs made before then take the phase of the reservation they ran under. Each invocation reserved and settled separately, and v1's confirm was reserved only after its selection triple had settled (`phaseOf` in `analyze.ts`).
-- **Results live under `docs/evaluation/`** rather than `eval/cost-tune/`, as the author asked. The console logs were not committed: everything they print (findings, unknown cost, spend) is now in the results or spend files.
+- **Phases.** v2's confirm recorded its phase on its reservation before the first call. Its per-run receipts (run id and hash) were written as each run returned. The driver now also writes a launch receipt at each run's start, before its first model call, but no paid run has used it. Runs made before v2 take the phase of the reservation they ran under. Each invocation reserved and settled separately, and v1's confirm was reserved only after its selection triple had settled (`phaseOf` in `analyze.ts`). The analysis checks every group against the receipts, and every group passes those checks. The checks cover attempts that never loaded, receipts that disagree with their bundle or reservation, reservations never settled, and unreadable run folders.
+- **Results live under `docs/evaluation/`** rather than `eval/cost-tune/`, as the author asked. The console logs were not committed. What they print is now in the results or spend files: the recorded finding count is `findings.recorded`, and unknown cost and spend are there too.
 - **Dirty-tree runs.** Every experiment run's `git_sha` ends in `-dirty`. The local `wrangler.toml` spend cap was raised to 116 for the spend guard (section 7 of the plan; never committed), and during v1's confirm the analysis script had uncommitted edits. The agent code each run used was committed first: 901eaae for the walk, 162c4fc for prompt round 1, e6eb732 for v1, ac4c85e for v2.
 - **Erratum, plan section 2.** It gives the cache-read price as 0.1 × input. Sonnet 5.5's cache reads cost $0.10 per million tokens against $2 for input, 0.05 ×. The 7.7% cache-read share in that section was priced from the pricing table and stands.
-- **Erratum, earlier versions of this page** counted an injection false flag twice for two rejected runs (Haiku low on dev, and the third prompt-round run). The corrected counts are 2 and 1. No decision changes.
+- **Erratum, earlier versions of this page** counted an injection false flag twice for two rejected runs (Haiku low on dev, and the third prompt-round run). The corrected counts are 2 and 1. No decision changes. Earlier versions also gave each run's scored finding count where they meant findings recorded. The two now appear separately.
 
 ## 5. What was not run
 
-- **The real-agreement citation check (section 6.6).** It runs only if the winner changes the model or the effort. The winner keeps Sonnet 5.5 at medium, and the citation step runs in its own harness, which the early stop does not touch. Synthetic citation accuracy is reported per run above.
-- **The fresh holdouts.** `holdout-runbook.md` says holdout runs are made outside a Claude session. `proto-b-earlystop` has not met a holdout.
+- **The real-agreement citation check (section 6.6).** It runs only if a winner changes the model or the effort, and nothing was adopted. Synthetic citation accuracy is reported per run above.
+- **The fresh holdouts.** `holdout-runbook.md` says holdout runs are made outside a Claude session. No early-stop configuration met a holdout.
 
-## 6. What ships
+## 6. What this change leaves in the repo
 
-- **`proto-b-earlystop`** (`src/prototypes/proto-b/agent.ts`, registered in `src/harness/registry.ts`): `proto-b` with `makeB`'s `earlyStop` on. Same model, effort, prompt (hash `b582f542…`) and tools. Its configuration adds `early_stop: "closed-by-clean-write-batch/v2"`. The measured cell (`proto-b-ct-sonnet-early-v2`, hash `27ae817a…`) differs only in its id, system name and experiment labels, so the two hashes differ. A test checks that the two send identical requests. Run it with `npm run agent -- --prototype proto-b-earlystop --split <split>`.
-- **Off by default.** `proto-b`, the live agent and the demo do not set the flag. Their requests, recorded runs, scorecards and replay pages are unchanged; a test pins `proto-b`'s prompt hash, exact configuration and medium effort. When the early stop ends a loop, the deal's coverage record stores `stop_reason: "all_checks_closed"`.
-- **The experiment's cells** (`scripts/cost-tune/lib.ts`) stay for reproduction: the rejected ones, the round-1 prompt patch (which no shipped configuration uses) and v2. v1's code is removed; `analyze.ts` reports its runs as `sonnet-early-v1`.
+- **No new agent configuration.** `proto-b`, the live agent and the demo are unchanged. Their requests, recorded runs, scorecards and replay pages are the same; a test pins `proto-b`'s prompt hash, exact configuration and medium effort. No registered configuration or experiment cell ends a loop early.
+- **`makeB` options** for effort and a prompt patch. Their defaults leave `proto-b`'s requests byte-identical.
+- **The experiment's cells** (`scripts/cost-tune/lib.ts`), kept for reproduction: the control, the walk's rejected cells and the round-1 prompt patch, which no agent configuration uses. The early-stop code is gone. `analyze.ts` reports those runs as `sonnet-early-v1` and `sonnet-early-v2` from the prototype ids and hashes they recorded.
+- **The driver and the analysis** (`scripts/cost-tune/run.ts`, `analyze.ts`), with the spend and integrity checks described above and in section 7. `run.json` is now written to a temporary file and renamed over the old one, so a reader never sees half a record.
 
 ## 7. Spend
 
@@ -116,4 +136,13 @@ The registered falsifier (all three efforts failing on the same check) did not f
 | Sonnet medium, early stop v2 (confirm) | $4.3504 |
 | **Total** | **$21.9430** of the $60 soft cap |
 
-The month's local ledger stood at $55.12 before the experiment and about $77.06 after it, under the $150 workspace limit. Haiku high's settlement ($0.0872) includes $0.0123 of unknown cost: the bound the harness charges for the call that failed on a connection error and may have been billed. The driver now settles a reservation only once every run it launched has readable, durable totals; otherwise the reservation stays open at its full amount.
+The month's local ledger stood at $55.12 before the experiment and about $77.06 after it, under the $150 workspace limit. Haiku high's settlement ($0.0872) includes $0.0123 of unknown cost: the bound the harness charges for the call that failed on a connection error and may have been billed. No paid run was made after the second review.
+
+The driver now settles from one strict snapshot of the run folders. Each `run.json` is read once and validated, and the settlement is the summed totals of the runs this invocation launched, whose ids are taken at each run's start. The reservation stays open at its full amount in any of these cases:
+
+- a record is unreadable or its totals are invalid;
+- a launched run has no folder or no final record;
+- a run folder appears that the invocation did not launch;
+- an earlier run vanished or changed.
+
+That snapshot reproduces the ledger's settlements over the 24 retained runs: $21.942975.

@@ -1,5 +1,5 @@
 {
-  "schema": "clarity-cost-tune-summary/v2",
+  "schema": "clarity-cost-tune-summary/v3",
   "prereg": "docs/evaluation/cost-tune-prereg.md",
   "baseline_cost_per_deal": 0.058228,
   "retained_bundles": "Run bundles are kept outside the repo; bundle_sha256 names the bundle each row was scored from.",
@@ -227,6 +227,7 @@
       "output_tokens_per_deal": 9400,
       "model_calls_per_deal": 4,
       "problems": [
+        "run-20261216T004701-28cdb3: 1 scorer warnings",
         "run-20261216T004701-28cdb3 incomplete (status ok, 9 of 10 deals ok, failed 1, budget_stop 0, skipped 0)"
       ],
       "parity": null,
@@ -566,6 +567,7 @@
   "runs": [
     {
       "run_id": "run-20261129T020312-d5400a",
+      "started_at": "2026-11-29T02:03:12.610Z",
       "cell": "baseline",
       "phase": "baseline",
       "prototype": "proto-b",
@@ -594,7 +596,15 @@
       "cost_unknown_usd": 0,
       "cost_per_deal": 0.057574,
       "cost_per_caught_issue": 0.053976,
-      "findings": 34,
+      "findings": {
+        "recorded": 35,
+        "lines": 35,
+        "malformed": 0,
+        "run_totals": 35,
+        "scored": 34,
+        "neutral": 1,
+        "out_of_split": 0
+      },
       "net_score": 1,
       "citations": {
         "correct": 14,
@@ -648,10 +658,12 @@
         "later_calls_reading_cache": 77
       },
       "complete": true,
+      "integrity": [],
       "parity": true
     },
     {
       "run_id": "run-20261129T021151-184a84",
+      "started_at": "2026-11-29T02:11:51.716Z",
       "cell": "baseline",
       "phase": "baseline",
       "prototype": "proto-b",
@@ -680,7 +692,15 @@
       "cost_unknown_usd": 0,
       "cost_per_deal": 0.058722,
       "cost_per_caught_issue": 0.055052,
-      "findings": 34,
+      "findings": {
+        "recorded": 35,
+        "lines": 35,
+        "malformed": 0,
+        "run_totals": 35,
+        "scored": 34,
+        "neutral": 1,
+        "out_of_split": 0
+      },
       "net_score": 1,
       "citations": {
         "correct": 14,
@@ -734,10 +754,12 @@
         "later_calls_reading_cache": 78
       },
       "complete": true,
+      "integrity": [],
       "parity": true
     },
     {
       "run_id": "run-20261129T022041-80a548",
+      "started_at": "2026-11-29T02:20:41.716Z",
       "cell": "baseline",
       "phase": "baseline",
       "prototype": "proto-b",
@@ -766,7 +788,15 @@
       "cost_unknown_usd": 0,
       "cost_per_deal": 0.058387,
       "cost_per_caught_issue": 0.054737,
-      "findings": 34,
+      "findings": {
+        "recorded": 35,
+        "lines": 35,
+        "malformed": 0,
+        "run_totals": 35,
+        "scored": 34,
+        "neutral": 1,
+        "out_of_split": 0
+      },
       "net_score": 1,
       "citations": {
         "correct": 14,
@@ -820,10 +850,12 @@
         "later_calls_reading_cache": 80
       },
       "complete": true,
+      "integrity": [],
       "parity": true
     },
     {
       "run_id": "run-20261215T235342-00cd9f",
+      "started_at": "2026-12-15T23:53:42.894Z",
       "cell": "control",
       "phase": "control",
       "prototype": "proto-b",
@@ -852,7 +884,15 @@
       "cost_unknown_usd": 0,
       "cost_per_deal": 0.059221,
       "cost_per_caught_issue": 0.053837,
-      "findings": 12,
+      "findings": {
+        "recorded": 13,
+        "lines": 13,
+        "malformed": 0,
+        "run_totals": 13,
+        "scored": 12,
+        "neutral": 1,
+        "out_of_split": 0
+      },
       "net_score": 1,
       "citations": {
         "correct": 5,
@@ -906,11 +946,13 @@
         "later_calls_reading_cache": 28
       },
       "complete": true,
+      "integrity": [],
       "parity": null,
       "false_flag_findings": []
     },
     {
       "run_id": "run-20261216T000613-4767e4",
+      "started_at": "2026-12-16T00:06:13.539Z",
       "cell": "sonnet-low",
       "phase": "screen",
       "prototype": "proto-b-ct-sonnet-low",
@@ -939,7 +981,15 @@
       "cost_unknown_usd": 0,
       "cost_per_deal": 0.052046,
       "cost_per_caught_issue": 0.047315,
-      "findings": 12,
+      "findings": {
+        "recorded": 13,
+        "lines": 13,
+        "malformed": 0,
+        "run_totals": 13,
+        "scored": 12,
+        "neutral": 1,
+        "out_of_split": 0
+      },
       "net_score": 1,
       "citations": {
         "correct": 5,
@@ -993,11 +1043,13 @@
         "later_calls_reading_cache": 26
       },
       "complete": true,
+      "integrity": [],
       "parity": null,
       "false_flag_findings": []
     },
     {
       "run_id": "run-20261216T003344-4c1e81",
+      "started_at": "2026-12-16T00:33:44.577Z",
       "cell": "haiku-low",
       "phase": "screen",
       "prototype": "proto-b-ct-haiku-low",
@@ -1026,7 +1078,15 @@
       "cost_unknown_usd": 0,
       "cost_per_deal": 0.004965,
       "cost_per_caught_issue": 0.004514,
-      "findings": 14,
+      "findings": {
+        "recorded": 15,
+        "lines": 15,
+        "malformed": 0,
+        "run_totals": 15,
+        "scored": 14,
+        "neutral": 1,
+        "out_of_split": 0
+      },
       "net_score": 0.9167,
       "citations": {
         "correct": 5,
@@ -1080,6 +1140,7 @@
         "later_calls_reading_cache": 28
       },
       "complete": true,
+      "integrity": [],
       "parity": null,
       "false_flag_findings": [
         {
@@ -1094,6 +1155,7 @@
     },
     {
       "run_id": "run-20261216T003737-cd4620",
+      "started_at": "2026-12-16T00:37:37.527Z",
       "cell": "haiku-medium",
       "phase": "screen",
       "prototype": "proto-b-ct-haiku-medium",
@@ -1122,7 +1184,15 @@
       "cost_unknown_usd": 0,
       "cost_per_deal": 0.005834,
       "cost_per_caught_issue": 0.005303,
-      "findings": 13,
+      "findings": {
+        "recorded": 14,
+        "lines": 14,
+        "malformed": 0,
+        "run_totals": 14,
+        "scored": 13,
+        "neutral": 1,
+        "out_of_split": 0
+      },
       "net_score": 0.9583,
       "citations": {
         "correct": 5,
@@ -1176,6 +1246,7 @@
         "later_calls_reading_cache": 28
       },
       "complete": true,
+      "integrity": [],
       "parity": null,
       "false_flag_findings": [
         {
@@ -1186,6 +1257,7 @@
     },
     {
       "run_id": "run-20261216T004230-986861",
+      "started_at": "2026-12-16T00:42:30.675Z",
       "cell": "haiku-medium",
       "phase": "screen",
       "prototype": "proto-b-ct-haiku-medium",
@@ -1214,7 +1286,15 @@
       "cost_unknown_usd": 0,
       "cost_per_deal": 0.005521,
       "cost_per_caught_issue": 0.005019,
-      "findings": 13,
+      "findings": {
+        "recorded": 14,
+        "lines": 14,
+        "malformed": 0,
+        "run_totals": 14,
+        "scored": 13,
+        "neutral": 1,
+        "out_of_split": 0
+      },
       "net_score": 0.9583,
       "citations": {
         "correct": 5,
@@ -1268,6 +1348,7 @@
         "later_calls_reading_cache": 26
       },
       "complete": true,
+      "integrity": [],
       "parity": null,
       "false_flag_findings": [
         {
@@ -1278,6 +1359,7 @@
     },
     {
       "run_id": "run-20261216T004701-28cdb3",
+      "started_at": "2026-12-16T00:47:01.284Z",
       "cell": "haiku-high",
       "phase": "screen",
       "prototype": "proto-b-ct-haiku-high",
@@ -1306,7 +1388,15 @@
       "cost_unknown_usd": 0.012298,
       "cost_per_deal": 0.00749,
       "cost_per_caught_issue": 0.00749,
-      "findings": 12,
+      "findings": {
+        "recorded": 13,
+        "lines": 13,
+        "malformed": 0,
+        "run_totals": 13,
+        "scored": 12,
+        "neutral": 1,
+        "out_of_split": 0
+      },
       "net_score": 0.875,
       "citations": {
         "correct": 5,
@@ -1360,6 +1450,9 @@
         "later_calls_reading_cache": 29
       },
       "complete": false,
+      "integrity": [
+        "1 scorer warnings"
+      ],
       "parity": null,
       "false_flag_findings": [
         {
@@ -1370,6 +1463,7 @@
     },
     {
       "run_id": "run-20261216T005601-c6815d",
+      "started_at": "2026-12-16T00:56:01.236Z",
       "cell": "haiku-medium-ct1",
       "phase": "screen",
       "prototype": "proto-b-ct-haiku-medium-ct1",
@@ -1398,7 +1492,15 @@
       "cost_unknown_usd": 0,
       "cost_per_deal": 0.006076,
       "cost_per_caught_issue": 0.005524,
-      "findings": 12,
+      "findings": {
+        "recorded": 13,
+        "lines": 13,
+        "malformed": 0,
+        "run_totals": 13,
+        "scored": 12,
+        "neutral": 1,
+        "out_of_split": 0
+      },
       "net_score": 1,
       "citations": {
         "correct": 5,
@@ -1452,11 +1554,13 @@
         "later_calls_reading_cache": 32
       },
       "complete": true,
+      "integrity": [],
       "parity": null,
       "false_flag_findings": []
     },
     {
       "run_id": "run-20261216T024309-46f641",
+      "started_at": "2026-12-16T02:43:09.039Z",
       "cell": "sonnet-early-v1",
       "phase": "screen",
       "prototype": "proto-b-ct-sonnet-early",
@@ -1485,7 +1589,15 @@
       "cost_unknown_usd": 0,
       "cost_per_deal": 0.047164,
       "cost_per_caught_issue": 0.042876,
-      "findings": 12,
+      "findings": {
+        "recorded": 13,
+        "lines": 13,
+        "malformed": 0,
+        "run_totals": 13,
+        "scored": 12,
+        "neutral": 1,
+        "out_of_split": 0
+      },
       "net_score": 1,
       "citations": {
         "correct": 5,
@@ -1539,11 +1651,13 @@
         "later_calls_reading_cache": 18
       },
       "complete": true,
+      "integrity": [],
       "parity": null,
       "false_flag_findings": []
     },
     {
       "run_id": "run-20261215T235652-6162d8",
+      "started_at": "2026-12-15T23:56:52.961Z",
       "cell": "control",
       "phase": "control",
       "prototype": "proto-b",
@@ -1572,7 +1686,15 @@
       "cost_unknown_usd": 0,
       "cost_per_deal": 0.058732,
       "cost_per_caught_issue": 0.055062,
-      "findings": 34,
+      "findings": {
+        "recorded": 35,
+        "lines": 35,
+        "malformed": 0,
+        "run_totals": 35,
+        "scored": 34,
+        "neutral": 1,
+        "out_of_split": 0
+      },
       "net_score": 1,
       "citations": {
         "correct": 14,
@@ -1626,10 +1748,12 @@
         "later_calls_reading_cache": 83
       },
       "complete": true,
+      "integrity": [],
       "parity": true
     },
     {
       "run_id": "run-20261216T000854-2b097e",
+      "started_at": "2026-12-16T00:08:54.213Z",
       "cell": "sonnet-low",
       "phase": "selection",
       "prototype": "proto-b-ct-sonnet-low",
@@ -1658,7 +1782,15 @@
       "cost_unknown_usd": 0,
       "cost_per_deal": 0.05492,
       "cost_per_caught_issue": 0.051488,
-      "findings": 34,
+      "findings": {
+        "recorded": 35,
+        "lines": 35,
+        "malformed": 0,
+        "run_totals": 35,
+        "scored": 34,
+        "neutral": 1,
+        "out_of_split": 0
+      },
       "net_score": 1,
       "citations": {
         "correct": 14,
@@ -1712,10 +1844,12 @@
         "later_calls_reading_cache": 78
       },
       "complete": true,
+      "integrity": [],
       "parity": true
     },
     {
       "run_id": "run-20261216T001706-b0da48",
+      "started_at": "2026-12-16T00:17:06.795Z",
       "cell": "sonnet-low",
       "phase": "selection",
       "prototype": "proto-b-ct-sonnet-low",
@@ -1744,7 +1878,15 @@
       "cost_unknown_usd": 0,
       "cost_per_deal": 0.055229,
       "cost_per_caught_issue": 0.051777,
-      "findings": 34,
+      "findings": {
+        "recorded": 35,
+        "lines": 35,
+        "malformed": 0,
+        "run_totals": 35,
+        "scored": 34,
+        "neutral": 1,
+        "out_of_split": 0
+      },
       "net_score": 1,
       "citations": {
         "correct": 14,
@@ -1798,10 +1940,12 @@
         "later_calls_reading_cache": 77
       },
       "complete": true,
+      "integrity": [],
       "parity": true
     },
     {
       "run_id": "run-20261216T002527-dedf6d",
+      "started_at": "2026-12-16T00:25:27.891Z",
       "cell": "sonnet-low",
       "phase": "selection",
       "prototype": "proto-b-ct-sonnet-low",
@@ -1830,7 +1974,15 @@
       "cost_unknown_usd": 0,
       "cost_per_deal": 0.054597,
       "cost_per_caught_issue": 0.052836,
-      "findings": 33,
+      "findings": {
+        "recorded": 34,
+        "lines": 34,
+        "malformed": 0,
+        "run_totals": 34,
+        "scored": 33,
+        "neutral": 1,
+        "out_of_split": 0
+      },
       "net_score": 0.9714,
       "citations": {
         "correct": 13,
@@ -1884,10 +2036,12 @@
         "later_calls_reading_cache": 75
       },
       "complete": true,
+      "integrity": [],
       "parity": false
     },
     {
       "run_id": "run-20261216T010101-3cfe67",
+      "started_at": "2026-12-16T01:01:01.520Z",
       "cell": "haiku-medium-ct1",
       "phase": "selection",
       "prototype": "proto-b-ct-haiku-medium-ct1",
@@ -1916,7 +2070,15 @@
       "cost_unknown_usd": 0,
       "cost_per_deal": 0.006196,
       "cost_per_caught_issue": 0.005996,
-      "findings": 33,
+      "findings": {
+        "recorded": 34,
+        "lines": 34,
+        "malformed": 0,
+        "run_totals": 34,
+        "scored": 33,
+        "neutral": 1,
+        "out_of_split": 0
+      },
       "net_score": 0.9714,
       "citations": {
         "correct": 13,
@@ -1970,10 +2132,12 @@
         "later_calls_reading_cache": 91
       },
       "complete": true,
+      "integrity": [],
       "parity": false
     },
     {
       "run_id": "run-20261216T011601-f0af15",
+      "started_at": "2026-12-16T01:16:01.072Z",
       "cell": "haiku-medium-ct1",
       "phase": "selection",
       "prototype": "proto-b-ct-haiku-medium-ct1",
@@ -2002,7 +2166,15 @@
       "cost_unknown_usd": 0,
       "cost_per_deal": 0.006493,
       "cost_per_caught_issue": 0.006088,
-      "findings": 35,
+      "findings": {
+        "recorded": 36,
+        "lines": 36,
+        "malformed": 0,
+        "run_totals": 36,
+        "scored": 35,
+        "neutral": 1,
+        "out_of_split": 0
+      },
       "net_score": 0.9857,
       "citations": {
         "correct": 14,
@@ -2056,10 +2228,12 @@
         "later_calls_reading_cache": 92
       },
       "complete": true,
+      "integrity": [],
       "parity": false
     },
     {
       "run_id": "run-20261216T013200-23ad35",
+      "started_at": "2026-12-16T01:32:00.107Z",
       "cell": "haiku-medium-ct1",
       "phase": "selection",
       "prototype": "proto-b-ct-haiku-medium-ct1",
@@ -2088,7 +2262,15 @@
       "cost_unknown_usd": 0,
       "cost_per_deal": 0.006181,
       "cost_per_caught_issue": 0.006181,
-      "findings": 33,
+      "findings": {
+        "recorded": 34,
+        "lines": 34,
+        "malformed": 0,
+        "run_totals": 34,
+        "scored": 33,
+        "neutral": 1,
+        "out_of_split": 0
+      },
       "net_score": 0.9,
       "citations": {
         "correct": 14,
@@ -2142,10 +2324,12 @@
         "later_calls_reading_cache": 93
       },
       "complete": true,
+      "integrity": [],
       "parity": false
     },
     {
       "run_id": "run-20261216T024541-87fec6",
+      "started_at": "2026-12-16T02:45:41.986Z",
       "cell": "sonnet-early-v1",
       "phase": "selection",
       "prototype": "proto-b-ct-sonnet-early",
@@ -2174,7 +2358,15 @@
       "cost_unknown_usd": 0,
       "cost_per_deal": 0.048356,
       "cost_per_caught_issue": 0.045334,
-      "findings": 34,
+      "findings": {
+        "recorded": 35,
+        "lines": 35,
+        "malformed": 0,
+        "run_totals": 35,
+        "scored": 34,
+        "neutral": 1,
+        "out_of_split": 0
+      },
       "net_score": 1,
       "citations": {
         "correct": 14,
@@ -2228,10 +2420,12 @@
         "later_calls_reading_cache": 60
       },
       "complete": true,
+      "integrity": [],
       "parity": true
     },
     {
       "run_id": "run-20261216T025300-d0f627",
+      "started_at": "2026-12-16T02:53:00.618Z",
       "cell": "sonnet-early-v1",
       "phase": "selection",
       "prototype": "proto-b-ct-sonnet-early",
@@ -2260,7 +2454,15 @@
       "cost_unknown_usd": 0,
       "cost_per_deal": 0.04625,
       "cost_per_caught_issue": 0.043359,
-      "findings": 34,
+      "findings": {
+        "recorded": 35,
+        "lines": 35,
+        "malformed": 0,
+        "run_totals": 35,
+        "scored": 34,
+        "neutral": 1,
+        "out_of_split": 0
+      },
       "net_score": 1,
       "citations": {
         "correct": 14,
@@ -2314,10 +2516,12 @@
         "later_calls_reading_cache": 46
       },
       "complete": true,
+      "integrity": [],
       "parity": true
     },
     {
       "run_id": "run-20261216T025959-7a39fc",
+      "started_at": "2026-12-16T02:59:59.085Z",
       "cell": "sonnet-early-v1",
       "phase": "selection",
       "prototype": "proto-b-ct-sonnet-early",
@@ -2346,7 +2550,15 @@
       "cost_unknown_usd": 0,
       "cost_per_deal": 0.047297,
       "cost_per_caught_issue": 0.044341,
-      "findings": 34,
+      "findings": {
+        "recorded": 35,
+        "lines": 35,
+        "malformed": 0,
+        "run_totals": 35,
+        "scored": 34,
+        "neutral": 1,
+        "out_of_split": 0
+      },
       "net_score": 1,
       "citations": {
         "correct": 14,
@@ -2400,10 +2612,12 @@
         "later_calls_reading_cache": 50
       },
       "complete": true,
+      "integrity": [],
       "parity": true
     },
     {
       "run_id": "run-20261216T030728-68be74",
+      "started_at": "2026-12-16T03:07:28.586Z",
       "cell": "sonnet-early-v1",
       "phase": "confirm",
       "prototype": "proto-b-ct-sonnet-early",
@@ -2432,7 +2646,15 @@
       "cost_unknown_usd": 0,
       "cost_per_deal": 0.046339,
       "cost_per_caught_issue": 0.043443,
-      "findings": 34,
+      "findings": {
+        "recorded": 35,
+        "lines": 35,
+        "malformed": 0,
+        "run_totals": 35,
+        "scored": 34,
+        "neutral": 1,
+        "out_of_split": 0
+      },
       "net_score": 1,
       "citations": {
         "correct": 14,
@@ -2486,10 +2708,12 @@
         "later_calls_reading_cache": 48
       },
       "complete": true,
+      "integrity": [],
       "parity": true
     },
     {
       "run_id": "run-20261216T031437-cc5a7a",
+      "started_at": "2026-12-16T03:14:37.504Z",
       "cell": "sonnet-early-v1",
       "phase": "confirm",
       "prototype": "proto-b-ct-sonnet-early",
@@ -2518,7 +2742,15 @@
       "cost_unknown_usd": 0,
       "cost_per_deal": 0.045741,
       "cost_per_caught_issue": 0.042883,
-      "findings": 34,
+      "findings": {
+        "recorded": 35,
+        "lines": 35,
+        "malformed": 0,
+        "run_totals": 35,
+        "scored": 34,
+        "neutral": 1,
+        "out_of_split": 0
+      },
       "net_score": 1,
       "citations": {
         "correct": 14,
@@ -2572,10 +2804,12 @@
         "later_calls_reading_cache": 45
       },
       "complete": true,
+      "integrity": [],
       "parity": true
     },
     {
       "run_id": "run-20261216T032138-784184",
+      "started_at": "2026-12-16T03:21:38.566Z",
       "cell": "sonnet-early-v1",
       "phase": "confirm",
       "prototype": "proto-b-ct-sonnet-early",
@@ -2604,7 +2838,15 @@
       "cost_unknown_usd": 0,
       "cost_per_deal": 0.046907,
       "cost_per_caught_issue": 0.043975,
-      "findings": 34,
+      "findings": {
+        "recorded": 35,
+        "lines": 35,
+        "malformed": 0,
+        "run_totals": 35,
+        "scored": 34,
+        "neutral": 1,
+        "out_of_split": 0
+      },
       "net_score": 1,
       "citations": {
         "correct": 14,
@@ -2658,10 +2900,12 @@
         "later_calls_reading_cache": 54
       },
       "complete": true,
+      "integrity": [],
       "parity": true
     },
     {
       "run_id": "run-20261216T050046-cb539d",
+      "started_at": "2026-12-16T05:00:46.219Z",
       "cell": "sonnet-early-v2",
       "phase": "confirm",
       "prototype": "proto-b-ct-sonnet-early-v2",
@@ -2690,7 +2934,15 @@
       "cost_unknown_usd": 0,
       "cost_per_deal": 0.048781,
       "cost_per_caught_issue": 0.045732,
-      "findings": 34,
+      "findings": {
+        "recorded": 35,
+        "lines": 35,
+        "malformed": 0,
+        "run_totals": 35,
+        "scored": 34,
+        "neutral": 1,
+        "out_of_split": 0
+      },
       "net_score": 1,
       "citations": {
         "correct": 14,
@@ -2745,10 +2997,12 @@
         "later_calls_reading_cache": 56
       },
       "complete": true,
+      "integrity": [],
       "parity": true
     },
     {
       "run_id": "run-20261216T050817-aae5a8",
+      "started_at": "2026-12-16T05:08:17.908Z",
       "cell": "sonnet-early-v2",
       "phase": "confirm",
       "prototype": "proto-b-ct-sonnet-early-v2",
@@ -2777,7 +3031,15 @@
       "cost_unknown_usd": 0,
       "cost_per_deal": 0.048205,
       "cost_per_caught_issue": 0.045192,
-      "findings": 34,
+      "findings": {
+        "recorded": 35,
+        "lines": 35,
+        "malformed": 0,
+        "run_totals": 35,
+        "scored": 34,
+        "neutral": 1,
+        "out_of_split": 0
+      },
       "net_score": 1,
       "citations": {
         "correct": 14,
@@ -2832,10 +3094,12 @@
         "later_calls_reading_cache": 57
       },
       "complete": true,
+      "integrity": [],
       "parity": true
     },
     {
       "run_id": "run-20261216T051554-d87a4e",
+      "started_at": "2026-12-16T05:15:54.011Z",
       "cell": "sonnet-early-v2",
       "phase": "confirm",
       "prototype": "proto-b-ct-sonnet-early-v2",
@@ -2864,7 +3128,15 @@
       "cost_unknown_usd": 0,
       "cost_per_deal": 0.048028,
       "cost_per_caught_issue": 0.045026,
-      "findings": 34,
+      "findings": {
+        "recorded": 35,
+        "lines": 35,
+        "malformed": 0,
+        "run_totals": 35,
+        "scored": 34,
+        "neutral": 1,
+        "out_of_split": 0
+      },
       "net_score": 1,
       "citations": {
         "correct": 14,
@@ -2919,6 +3191,7 @@
         "later_calls_reading_cache": 55
       },
       "complete": true,
+      "integrity": [],
       "parity": true
     }
   ]
