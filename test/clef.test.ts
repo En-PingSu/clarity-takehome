@@ -137,7 +137,7 @@ describe("live run: Clef in parallel with B, never gating it", () => {
     return d1;
   };
   const env = (db: Db, over: Partial<Env> = {}): Env => ({
-    DB: db, DECISION_RATE_LIMIT: allowLimiter, DEMO_MODE: "1", LIVE_RUNS: "on", DEMO_PASSCODE: "pass phrase", TURNSTILE_SECRET: "s", TURNSTILE_SITE_KEY: "k", ANTHROPIC_API_KEY: "sk-test", GIT_SHA: "abc", ...over,
+    DB: db, DECISION_RATE_LIMIT: allowLimiter, DEMO_MODE: "1", ANONYMOUS_LOCAL: "1", LIVE_RUNS: "on", DEMO_PASSCODE: "pass phrase", TURNSTILE_SECRET: "s", TURNSTILE_SITE_KEY: "k", ANTHROPIC_API_KEY: "sk-test", GIT_SHA: "abc", ...over,
   });
   /** B's mock client, with a hook that fires on B's first model call. */
   const deps = (onFirstBCall?: () => void): LiveDeps => ({
@@ -282,7 +282,7 @@ describe("replay: stored Clef outputs, no model call", () => {
     const d1 = freshDb();
     await d1.exec(await seedSql(db, head));
     const { ai, calls } = fakeAi(async () => { throw new Error("replay must not call Clef"); });
-    const e: Env = { DB: d1, DEMO_MODE: "1", AI: ai };
+    const e: Env = { DB: d1, DEMO_MODE: "1", ANONYMOUS_LOCAL: "1", AI: ai };
     const injected = Object.entries(stored.deals as Record<string, { messages: { label: string }[] }>).find(([, d]) => d.messages.some((m) => m.label === "injection"))![0];
     const res = await handle(new Request(`http://x/b/queue?entity=deal:${injected}`), e);
     expect(res.status).toBe(200);

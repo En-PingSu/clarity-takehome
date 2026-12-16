@@ -100,6 +100,10 @@ With these defaults the sandbox aims at 10 runs at $0.25, so $2.50 a day, within
 
 To switch the sandbox off: set `SANDBOX = "off"` under `[env.demo.vars]` in `wrangler.toml` and redeploy. Switching live runs off (any of the ways in docs/deploy.md) also switches the sandbox off.
 
+## What the form discloses
+
+Beside the build form and the run button the page says: use invented details only; what you type is stored in the sandbox database under your email and sent to the model when you run it; there is no delete, and the whole sandbox database is dropped after the panel; and a sender counts as a party only by its address, so a typed address simulates that party and nothing verifies who sent an email. Twist 3, the spoofed counsel, uses only invented `.example` addresses and an invented bank, and its sender is labelled unknown (`test/hardening.test.ts`).
+
 ## Out of scope for this version
 
 There is no list of your sandbox deals, no delete, and no deletion job: rows carry `expires_at` (7 days) and stay in the database after it, and the plan is to drop the whole sandbox database after the on-site panel. Expired or pinned deals do not count toward the 20 deals per email, so rehearsing over several days never locks an email out. The mock model client used by the tests does not recognise sandbox message ids, so the tests script the extra tool calls they need.

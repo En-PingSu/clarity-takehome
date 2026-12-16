@@ -40,7 +40,7 @@ import { freshDb, world } from "./helpers.js";
 const fx = fixtureWorld(world);
 const AS_OF = world.manifest.as_of_date;
 const noFetch = { fetch: (async () => new Response(null, { status: 500 })) as typeof fetch, modelClient: () => { throw new Error("no model client on a page view"); } };
-const env = (db: Db, on: boolean): Env => ({ DB: db, DEMO_MODE: "1", LIVE_RUNS: "off", ...(on ? { PRECEDENTS: "on" } : {}) });
+const env = (db: Db, on: boolean): Env => ({ DB: db, DEMO_MODE: "1", ANONYMOUS_LOCAL: "1", LIVE_RUNS: "off", ...(on ? { PRECEDENTS: "on" } : {}) });
 /** Precedents are written only from a Worker served on this machine: the queue's requests go to localhost unless a test says otherwise. */
 const LOCAL = "http://localhost";
 const get = async (db: Db, on: boolean, host = LOCAL) => (await handle(new Request(`${host}/review`), env(db, on), noFetch)).text();

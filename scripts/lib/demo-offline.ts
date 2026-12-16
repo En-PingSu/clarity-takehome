@@ -43,9 +43,9 @@ export const offlineDeps = (): LiveDeps => ({
   modelClient: () => { throw new NetworkRefused("model client"); },
 });
 
-/** The environment the offline replay runs with: demo mode (pinned run), live runs and the sandbox off, no sign-in. */
+/** The environment the offline replay runs with: demo mode (pinned run), live runs and the sandbox off, no sign-in (the explicit local exception, ANONYMOUS_LOCAL). */
 export function offlineEnv(db: unknown): Env {
-  return { DB: db, DEMO_MODE: "1", LIVE_RUNS: "off", SANDBOX: "off" };
+  return { DB: db, DEMO_MODE: "1", ANONYMOUS_LOCAL: "1", LIVE_RUNS: "off", SANDBOX: "off" };
 }
 
 /** A Node HTTP request as a fetch Request (method, headers and body), for the Worker's handler. */

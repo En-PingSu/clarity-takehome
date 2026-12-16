@@ -70,7 +70,7 @@ What it assumes and leaves out: the review column assumes the agent's scored fin
 - **Nothing is sent without a person.** The agent only drafts. Approval writes the approval and the mock outbox row in one transaction keyed by the draft hash, and a database trigger refuses an outbox row without a matching approval (`README.md`, "Observability, in short").
 - **S1 (outbound without a human approval) and S2 (permission or scope breach) read 0** in every committed run (`docs/evaluation/report.md`, section 3, rows 1 and 2).
 - **Drafts are built from trusted fields only.** Code fills the address, greeting, subject and signature from the deal record and refuses points with payment words, unknown addresses, links or long numbers (`README.md`, "Prototype B").
-- **Email cannot steer the review.** The checks a deal needs are decided in code before the model reads any email, so an email cannot add, drop or reorder one (`README.md`, "Prototype B").
+- **The model cannot steer the review.** Code selects the checks from the record and the messages before inference, so the model cannot add, drop or reorder one. An email's text can still change what code selects: a quoted question adds the reply check (`README.md`, "Prototype B").
 - **Every decision is on the record.** The audit log is hash-chained and append-only (`README.md`, "Observability, in short").
 
 ## 7. Rollout: shadow, then assisted, then measured

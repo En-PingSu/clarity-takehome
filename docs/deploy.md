@@ -95,6 +95,7 @@ Workers.dev cannot attach Access directly to the main demo hostname, so this rep
 3. `wrangler.signin.toml` contains the application's **Audience (AUD) tag**. The signer is fixed to the `shy-hill-62fc.cloudflareaccess.com` team domain and validates the RS256 Access assertion, issuer, audience and expiry.
 4. Set the same long random value as a secret on both Workers (never commit it): `npx wrangler secret put SIGNIN_SECRET --config wrangler.signin.toml`, then `npx wrangler secret put SIGNIN_SECRET --env demo`. Redeploy both Workers after setting their vars.
 5. The sign-in Worker permits only the fixed main-demo origin, issues a two-minute HMAC pass, and the main Worker rejects reused passes before setting its twelve-hour `HttpOnly; Secure; SameSite=Lax` session cookie. `/signout` clears the main cookie and sends the browser to Access logout.
+6. Known limit: the pass travels in the callback's query string and carries the email it signs, and Workers Logs record request URLs. A logged pass cannot be replayed (single use, two minutes), but the email can be read from it. The pages never show raw error text either: provider and tool errors are redacted before display (`src/obs/redact.ts`). An opaque one-time code in place of the pass is not built.
 
 ## AI Gateway and Worker observability
 
@@ -120,7 +121,7 @@ Each `secret put` deploys at once, and no redeploy is needed. To check, run `npx
 These runs cost real money. Before the first, confirm step 1.4's $100 Console spend limit on the key's workspace.
 
 1. Sign in with your email (the **Sign in** link in the site header), then open `$BASE/live`. It shows the passcode form and the Turnstile widget.
-2. Keep the prototype at B, pick a deal, enter the passcode, pass Turnstile and start the run. After up to a minute the browser lands on `/runs/run-...`. That trace shows `mode live`, the model calls and their cost. The same run is in `/b/queue?run=<run id>`.
+2. Keep the prototype at B, pick a deal, enter the passcode, pass Turnstile and start the run. Usually after 20 to 60 seconds (the page waits up to 3 minutes) the browser lands on `/runs/run-...`; if the page stops waiting, the run is listed under recent live runs on `/live`. That trace shows `mode live`, the model calls and their cost. The same run is in `/b/queue?run=<run id>`.
    - If the run is refused with 503 "The demo database is not seeded", B's clause index is not in D1. Run the seed (step 2.6).
    - To check A, run it once with the prototype set to A.
 3. Check that `/monitor` shows "Live runs today 1 of 20".
@@ -252,7 +253,7 @@ Holdout runs are not in the approval queue (`/b/queue?run=<holdout run id>` is a
 | Per month | `MONTHLY_SPEND_CAP_USD`, over the shared spend ledger (section "Spend ledger"); a soft threshold | $25 of live and sandbox spend, Clef's included | Refused (429) when this month's ledger total plus one run's cap, plus, for a B run while Clef is on, Clef's largest possible call (about $0.016), would pass $25. The check and the reservation are one statement. A ledger that cannot be read refuses (503) |
 | Clef per call | `CLEF_TIMEOUT_MS` in `src/worker/clef.ts` | 20 s | A Clef call with no answer by then is recorded as a timeout and charged at the request's estimated size; B is never held for it |
 | Deal sandbox | `SANDBOX` (kill switch), `SANDBOX_RUN_CAP_USD`, `SANDBOX_DAILY_LIMIT`, `SANDBOX_VISITOR_DAILY_LIMIT`, counters in the sandbox database | on for the demo; $0.25 a run, 10 a UTC day, 5 per email | Same gate, lock, monthly cap and one-run-at-a-time claim as live runs; see docs/deal-sandbox.md |
-| Sign-in | `SIGNIN_URL` and the `SIGNIN_SECRET` secret on both Workers | a 12-hour session | Without a session, decisions and live runs are refused (401); until both are set, they are refused with 503 |
+| Sign-in | `SIGNIN_URL` and the `SIGNIN_SECRET` secret on both Workers | a 12-hour session | Without a session, decisions, deal work and live runs are refused (401); until both are set, they are refused with 503. Removing both settings does not make demo mode anonymous: only `ANONYMOUS_LOCAL = "1"`, which the offline replay and the tests set and no `wrangler.toml` environment does, lets it run without sign-in |
 | Visitor decisions | `DAILY_VISITOR_WRITE_LIMIT` per signed-in email, and `DAILY_DEMO_WRITE_LIMIT` demo-wide, atomic D1 counters (decisions, overrides and resets each take one) | 200 per email and 5000 in total per UTC day | Further approvals, overrides and resets are refused |
 | Decision and live-run posts | `DECISION_RATE_LIMIT` binding, per signed-in email | 30 a minute | Refused (429). On the routes that spend money (`POST /live/run`, `POST /sandbox/run`) a binding error or a missing binding refuses too (503), before Turnstile or any model client; decisions, previews and pins fail open, since they spend nothing. The top-level (local) config declares the binding too, so `wrangler dev` can start paid runs |
 | Queue pages | `PAGE_RATE_LIMIT` binding, per hashed client IP, on `/approvals`, `/review` and `/b/queue` | 120 a minute | Refused (429) |

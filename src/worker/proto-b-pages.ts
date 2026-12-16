@@ -9,7 +9,8 @@
  *   /b/queue           approval queue: deals on the left; for the selected deal a verdict,
  *                      then findings with evidence and cited clauses (each with its one-hop
  *                      link from the policy_links table), then drafts (approve, edit, reject,
- *                      snooze), then a collapsed section with the plan's check dispositions,
+ *                      snooze), then the person's own work on the deal (deal-work.ts), then a
+ *                      collapsed section with the plan's check dispositions,
  *                      per-deal memory and an alert preview. Beside the findings, Clef's
  *                      shadow second opinion (clef.ts): its review priority and message
  *                      labels, stored for recorded visible-test runs and live for live runs
@@ -19,6 +20,7 @@
  * and the mock outbox row are written in one transaction keyed by the draft hash.
  */
 import type { Db } from "../obs/db.js";
+import { redactError } from "../obs/redact.js";
 import { ownerDraftBinds, ownerDraftColumnsSql, ownerDraftStatusSql } from "../obs/approvals.js";
 import { type DealReview, isUnfinished, notReviewedReason, runReviewStates } from "../obs/review-state.js";
 import { esc } from "../scorer/html.js";
@@ -36,6 +38,8 @@ import { type CheckReviewRow, domId, type NeedsPersonItem, openReferralDeals, ru
 import { localDate } from "../calendar/business-days.js";
 import { deadlineCountdown, deadlinePhrase, type DealDeadline, formatDate, formatDealId, formatEvidenceSource, formatFindingLabel, formatStage, notedForPerson, rejectedRofrReason, worldDateNote } from "./queue-format.js";
 import { dealClock, NOTICE_LAPSED_HOLD, type DealClock, type RofrPeriod } from "./deadline-check.js";
+import { type DealWork, dealWorkFor, dealWorkPanel, workState, workSummary } from "./deal-work.js";
+import { utcToday } from "../obs/approvals.js";
 
 /**
  * The tour's comparison and one honest miss on D-037, counted from the committed visible-test bundles the demo
@@ -165,7 +169,10 @@ export async function bMonitorPage(db: Db, runId?: string | null, monthlyCapUsd 
   const stats0 = latest ? await bRunStats(db, String(latest.run_id)) : null;
   // The shared spend ledger: the same count the paid gate checks (null when it cannot be read).
   const liveSpend = await monthlyLiveSpendOrNull(db);
-  const recordedSpend = live.filter((r) => r.mode !== "live").reduce((s, r) => s + Number(r.cost), 0);
+  // Both totals are queried on their own, not read from the 20 newest runs the table and charts show: newer
+  // runs must never push the run shown, or older recorded runs, out of the sums.
+  const runCost = latest ? Number((await db.prepare("SELECT COALESCE(SUM(cost_usd), 0) AS usd FROM model_calls WHERE run_id = ?").bind(latest.run_id).first<{ usd: number }>())?.usd ?? 0) : 0;
+  const recordedSpend = Number((await db.prepare("SELECT COALESCE(SUM(m.cost_usd), 0) AS usd FROM model_calls m JOIN runs r ON r.run_id = m.run_id WHERE r.system = 'B' AND r.mode <> 'live'").first<{ usd: number }>())?.usd ?? 0);
   const over = Boolean(stats0 && stats0.deal_p95_ms !== null && stats0.deal_p95_ms > LATENCY_BUDGET_MS);
   const rows = await Promise.all(live.map(async (r) => ({ r, s: await bRunStats(db, String(r.run_id)), lat: await dealLatencies(db, String(r.run_id)) })));
   const shown = !latest ? "" : latest.mode === "live" ? "the latest live run" : requested ? "the recorded evaluation run" : "the latest recorded run";
@@ -197,7 +204,7 @@ ${stats([
 <section class="panel" aria-labelledby="latc"><div class="panel-head"><h2 id="latc">Latency per deal, by run</h2><code class="small">slowest 5% per call ${fmtS(stats0.call_p95_ms)}</code></div>
 <div class="pad">${latencyChart(chartRuns.map(({ r, s }) => ({ label: shortRunName(r, live), p50: s.deal_p50_ms, p95: s.deal_p95_ms })), LATENCY_BUDGET_MS, "The agent's latency per deal by run, oldest to newest")}
 <p class="small muted" style="margin-top:8px">The agent's last ${chartRuns.length} runs, oldest to newest. The chart uses readable split and run numbers; hover a bar for its values. Any run over the line raises the latency alert.</p></div></section>
-<section class="panel" aria-labelledby="spendc"><div class="panel-head"><h2 id="spendc">Spend and the one retry</h2><code class="small">this run $${Number(rows.find((x) => x.r.run_id === latest?.run_id)?.r.cost ?? 0).toFixed(4)}</code></div>
+<section class="panel" aria-labelledby="spendc"><div class="panel-head"><h2 id="spendc">Spend and the one retry</h2><code class="small">this run $${runCost.toFixed(4)}</code></div>
 <div class="pad stack">
 ${spendMeter("Spend this month (ledger)", liveSpend, monthlyCapUsd)}
 ${meter("Plan checks dispositioned, this run", `${stats0.dispositioned} of ${stats0.checks}`, stats0.dispositioned, Math.max(1, stats0.checks), { progress: true })}
@@ -369,7 +376,7 @@ async function clefSection(db: Db, runId: string, entity: string, v: ClefView | 
   const timing = v.source === "live"
     ? `Live call in parallel with the agent: ${fmtS(v.latency_ms)}${cost}.${bNote}`
     : `Stored output from the latency measurement (${fmtS(v.latency_ms)}${cost} when it ran); this page makes no model call.${bNote}`;
-  if (!v.label) return wrap(`${alert("warn", `<b>Clef did not answer</b> (${esc(v.status)}${v.error ? `: ${esc(v.error)}` : ""}). The agent's review is unaffected.`)}<p class="small muted" style="margin:0">${esc(timing)}</p>`);
+  if (!v.label) return wrap(`${alert("warn", `<b>Clef did not answer</b> (${esc(v.status)}${v.error ? `: ${esc(redactError(v.error))}` : ""}). The agent's review is unaffected.`)}<p class="small muted" style="margin:0">${esc(timing)}</p>`);
   const low = v.label.review_p < CLEF_REVIEW_THRESHOLD;
   const messages = v.label.messages.map((m) => {
     const msg = w.message(m.msg_id);
@@ -497,6 +504,7 @@ ${referralAlert}
 <div class="stack"><h3 class="pane-title">Findings</h3>${findingCards || `<p class="small muted">No findings.</p>`}</div>
 ${clefPanel}
 <div><h3 class="pane-title">Action</h3>${drafts.map((d) => draftCard(d, "", identity, checked ? draftCheckRecordOf(d.draft_id, draftChecks, flaggedReasons) : undefined)).join("") || (crit ? `<p class="small muted">Escalated, no email drafted.</p>` : `<p class="small muted">No drafts await a decision.</p>`)}</div>
+${dealWorkPanel(runId, entity, (await dealWorkFor(db, runId, identity?.email)).get(entity), identity)}
 <details class="panel agent-checks"><summary><b>How the agent checked this deal</b><span class="small muted"> Plan checks, deal memory and alert preview</span></summary><div class="pad stack">
 <section><div class="panel-head"><h3>Plan checks</h3><span class="small muted">${dispositioned} of ${planChecks.length} dispositioned</span></div>${checks ? `<ul class="plain">${checks}</ul>` : `<p class="small muted" style="margin:0">No plan recorded.</p>`}</section>
 <section><div class="panel-head"><h3>Deal memory</h3></div>${memoryView}</section>
@@ -511,7 +519,11 @@ ${clefPanel}
  * ok means the deal was not reviewed, whatever its findings say; `fresh` marks a review still in progress. `finding_types` is every finding's
  * severity and issue, which the filters match; top_severity and top_issue only order and label it.
  */
-export interface QueueItem { entity: string; status: string; fresh?: boolean; draft_statuses: string[]; pending: number; findings: number; critical: number; top_severity: string | null; top_issue: string | null; finding_types: { severity: string; issue: string }[]; deal: string; deadline: string | null; deadline_label?: string | null; issuer: string; needs_human: boolean }
+export interface QueueItem { entity: string; status: string; fresh?: boolean; draft_statuses: string[]; pending: number; findings: number; critical: number; top_severity: string | null; top_issue: string | null; finding_types: { severity: string; issue: string }[]; deal: string; deadline: string | null; deadline_label?: string | null; issuer: string; needs_human: boolean;
+  /** The date the agent snoozed this deal until, when its only findings are snoozes still running at the run's date; else null. */
+  agent_snooze?: string | null;
+  /** The viewer's own work on the deal (deal-work.ts), kept apart from the agent's output. */
+  work?: DealWork }
 
 /** A deal is reviewed only with positive proof of a finished review (src/obs/review-state.ts). */
 export const reviewed = (e: Pick<QueueItem, "status">) => e.status === "ok";
@@ -552,6 +564,7 @@ export async function queueItems(db: Db, runId: string, runAsOf: string, email: 
       SELECT run_id, entity,
         COUNT(*) AS findings,
         SUM(severity = 'critical') AS critical,
+        SUM(action <> 'snooze') AS acted,
         group_concat(severity || ':' || issue_type, ',') AS finding_types,
         group_concat(DISTINCT issue_type) AS issue_types
       FROM findings WHERE run_id = ? GROUP BY run_id, entity
@@ -566,7 +579,7 @@ export async function queueItems(db: Db, runId: string, runAsOf: string, email: 
       FROM (SELECT d.entity, ${ownerDraftStatusSql("d")} AS view_status FROM drafts d WHERE d.run_id = ?) GROUP BY entity
     )
     , ents AS (SELECT DISTINCT value AS entity FROM json_each(?))
-    SELECT e.entity, COALESCE(ds.pending, 0) AS pending, COALESCE(fs.findings, 0) AS findings,
+    SELECT e.entity, COALESCE(ds.pending, 0) AS pending, COALESCE(fs.findings, 0) AS findings, COALESCE(fs.acted, 0) AS acted,
       COALESCE(fs.critical, 0) AS critical, fs.finding_types, ds.draft_statuses, tf.top_severity, tf.top_issue, tf.top_rationale, fs.issue_types
     FROM ents e
     LEFT JOIN finding_stats fs ON fs.entity = e.entity
@@ -575,6 +588,9 @@ export async function queueItems(db: Db, runId: string, runAsOf: string, email: 
     ORDER BY critical DESC, pending DESC, findings DESC, e.entity`).bind(runId, runId, email ?? "", email ?? "", runId, JSON.stringify([...states.keys()])).all<Row>();
   const asOf = localDate(runAsOf);
   const w = bundledWorld();
+  // The agent's own snoozes (a finding whose action is snooze), by deal: the latest date it named.
+  const { results: snoozes } = await db.prepare(`SELECT entity, MAX(json_extract(json, '$.attributes."clarity.finding.snooze_until"')) AS until FROM events WHERE run_id = ? AND event = 'finding' AND json_extract(json, '$.attributes."clarity.finding.action"') = 'snooze' GROUP BY entity`).bind(runId).all<{ entity: string; until: string | null }>();
+  const agentSnooze = new Map(snoozes.filter((s) => s.until).map((s) => [String(s.entity), String(s.until)]));
   return ents.map((e) => {
     const id = String(e.entity).replace("deal:", "");
     const deal = w.deal(String(e.entity));
@@ -588,7 +604,9 @@ export async function queueItems(db: Db, runId: string, runAsOf: string, email: 
     });
     const deadline = clock.shown;
     const review = states.get(String(e.entity));
-    return { entity: String(e.entity), status: review?.state ?? "missing", fresh: review?.fresh ?? false, draft_statuses: e.draft_statuses ? String(e.draft_statuses).split(",") : [], pending: Number(e.pending), findings: Number(e.findings), critical: Number(e.critical), top_severity: e.top_severity ? String(e.top_severity) : null, top_issue: e.top_issue ? String(e.top_issue) : null, finding_types: e.finding_types ? String(e.finding_types).split(",").map((x) => { const [severity, issue] = x.split(":"); return { severity, issue: issue ?? "" }; }) : [], deal: id, issuer, deadline: clock.sort_date, deadline_label: deadline ? deadlineCountdown(deadline, asOf, Number(e.findings) > 0) : null, needs_human: openReferrals.has(String(e.entity)) };
+    return { entity: String(e.entity), status: review?.state ?? "missing", fresh: review?.fresh ?? false, draft_statuses: e.draft_statuses ? String(e.draft_statuses).split(",") : [], pending: Number(e.pending), findings: Number(e.findings), critical: Number(e.critical), top_severity: e.top_severity ? String(e.top_severity) : null, top_issue: e.top_issue ? String(e.top_issue) : null, finding_types: e.finding_types ? String(e.finding_types).split(",").map((x) => { const [severity, issue] = x.split(":"); return { severity, issue: issue ?? "" }; }) : [], deal: id, issuer, deadline: clock.sort_date, deadline_label: deadline ? deadlineCountdown(deadline, asOf, Number(e.findings) > 0) : null, needs_human: openReferrals.has(String(e.entity)),
+      // Waiting on the agent's snooze: every finding is a snooze whose date is after the run's date (the simulated today).
+      agent_snooze: Number(e.findings) > 0 && Number(e.acted) === 0 && (agentSnooze.get(String(e.entity)) ?? "") > asOf ? agentSnooze.get(String(e.entity))! : null };
   });
 }
 
@@ -617,7 +635,9 @@ export async function bQueuePage(db: Db, opts: { run?: string | null; defaultRun
   // A deal needs a person while one of its referred checks is open for this viewer, as on /review.
   const referrals = await runReferrals(db, runId, identity?.email, logs);
   const reviewStates = await runReviewStates(db, runId, LIVE_INFLIGHT_TIMEOUT_S * 1000);
-  const all = await queueItems(db, runId, String(run.as_of), identity?.email, logs, openReferralDeals(referrals), reviewStates);
+  const work = await dealWorkFor(db, runId, identity?.email);
+  const all = (await queueItems(db, runId, String(run.as_of), identity?.email, logs, openReferralDeals(referrals), reviewStates)).map((e) => ({ ...e, work: work.get(e.entity) }));
+  const today = utcToday();
   const clef = await clefForRun(db, { run_id: runId, mode: run.mode == null ? null : String(run.mode), split: run.split == null ? null : String(run.split) }, all.map((e) => e.deal));
   if (opts.entity && !all.some((e) => e.entity === opts.entity) && !bundledWorld().deals().some((d) => `deal:${d.deal_id}` === opts.entity)) return null;
   const shown = filterQueueItems(all, opts);
@@ -662,16 +682,25 @@ export async function bQueuePage(db: Db, opts: { run?: string | null; defaultRun
     const top = !reviewed(e) ? (e.fresh ? pill("in progress", "", e.status) : pill("not reviewed", "crit", e.status)) : e.top_severity ? pill(e.top_severity) : e.needs_human ? pill("needs a person", "warn", "needs_human") : pill("clear", "ok");
     const deadline = e.deadline_label ? `<span title="${esc(e.deadline ?? "")}">${esc(e.deadline_label)}</span>` : "";
     const issue = !reviewed(e) ? esc(notReviewedReason(e.status, null, e.fresh)) : e.top_issue ? `<span title="${esc(e.top_issue)}">${esc(issueLabel(e.top_issue))}</span>` : e.needs_human ? "Needs a person to review" : "No issues found";
+    const waiting = e.agent_snooze && !needsAction(e) ? ` · the agent snoozed it until ${esc(e.agent_snooze)} (run date ${esc(localDate(String(run.as_of)))})` : "";
+    const mine = workSummary(e.work, today);
     const href = query({ entity: String(e.entity) });
     const second = clefChip(clef.get(e.deal));
     return `<li><a href="${esc(href)}"${e.entity === sel ? ` aria-current="true"` : ""} hx-get="/b/queue/deal?run=${esc(runId)}&entity=${esc(e.entity)}" hx-target="#panes" hx-push-url="${esc(href)}">
-<span class="queue-item-title"><b>${esc(id)}${e.issuer ? ` <span class="iss">${esc(e.issuer)}</span>` : ""}</b>${top}</span><span class="queue-item-detail">${issue}${deadline ? ` · ${deadline}` : ""}</span>${second}</a></li>`;
+<span class="queue-item-title"><b>${esc(id)}${e.issuer ? ` <span class="iss">${esc(e.issuer)}</span>` : ""}</b>${top}</span><span class="queue-item-detail">${issue}${deadline ? ` · ${deadline}` : ""}${waiting}</span>${mine ? `<span class="queue-item-detail queue-item-work">Yours: ${esc(mine)}</span>` : ""}${second}</a></li>`;
   };
-  const needsAction = (e: QueueItem) => !reviewed(e) || Number(e.pending) > 0 || Number(e.findings) > 0 || e.needs_human;
-  const action = all.filter(needsAction).length;
-  const actionItems = shown.filter(needsAction);
-  const clearItems = shown.filter((e) => !needsAction(e));
-  const list = `${actionItems.map(listItem).join("")}${clearItems.length ? `<li class="queue-clear"><details${clearItems.some((e) => e.entity === sel) ? " open" : ""}><summary>${plural(clearItems.length, "clear deal")}</summary><ul>${clearItems.map(listItem).join("")}</ul></details></li>` : ""}`;
+  // A deal is work unless it is reviewed and clear, or the agent's own snooze still holds at the run's date (agent_snooze).
+  // A person's snooze takes a reviewed deal off the list until its date (UTC); a deal nobody reviewed always stays.
+  function needsAction(e: QueueItem): boolean {
+    return !reviewed(e) || Number(e.pending) > 0 || (Number(e.findings) > 0 && !e.agent_snooze) || e.needs_human;
+  }
+  const snoozedByYou = (e: QueueItem) => reviewed(e) && workState(e.work, today).kind === "snoozed";
+  const action = all.filter((e) => needsAction(e) && !snoozedByYou(e)).length;
+  const actionItems = shown.filter((e) => needsAction(e) && !snoozedByYou(e));
+  const waitingItems = shown.filter((e) => snoozedByYou(e) || (!needsAction(e) && e.agent_snooze));
+  const clearItems = shown.filter((e) => !needsAction(e) && !e.agent_snooze && !snoozedByYou(e));
+  const group = (items: QueueItem[], cls: string, label: string) => items.length ? `<li class="${cls}"><details${items.some((e) => e.entity === sel) ? " open" : ""}><summary>${label}</summary><ul>${items.map(listItem).join("")}</ul></details></li>` : "";
+  const list = `${actionItems.map(listItem).join("")}${group(waitingItems, "queue-clear queue-waiting", `${plural(waitingItems.length, "snoozed deal")}, back on ${waitingItems.length === 1 ? "its date" : "their dates"}`)}${group(clearItems, "queue-clear", plural(clearItems.length, "clear deal"))}`;
   return layout("Approval queue", `${pageHead({ label: agentName("B"), title: "Approval queue", lede: `<a href="/runs/${esc(runId)}" title="${esc(runId)}">${esc(runName(run, identities))}</a> · ${esc(agentName(String(run.system)))}. Nothing is sent without a person: approve, edit, reject or snooze each draft.${liveHeader}<br><span class="small world-date">${esc(worldDateNote(localDate(String(run.as_of))))}${run.mode === "live" ? "" : ` The run itself was recorded ${esc(runTimestamp(String(run.started_at)))}.`}</span>`, aside: `${switcher}${linkBtn(`/b?run=${encodeURIComponent(runId)}`, "Agent monitor")}` })}
 ${identity ? `<p class="small muted">This is a working demo: sign in to approve, edit, reject or snooze. Your decisions are recorded under your email for you only, and nothing is ever emailed.${!identity.email && identity.signIn ? ` <a href="${esc(identity.signIn)}">Sign in with your email</a>.` : ""}</p>` : ""}${liveNotice}${opts.tour === "1" ? tourBar(1, "Start in the approval queue: urgent deal issues come first, and every draft waits for a human decision.", "/", query({ tour: "2", entity: String(tourDeal ?? "") })) : tourShown ? tourBar(2, `Inspect ${esc(String(tourDeal ?? "").replace("deal:", ""))}: start with the <a href="${esc(query({ tour: "2", entity: String(tourDeal ?? "") }))}#queue-verdict">verdict</a>, then read the verified cited policy clause and open the <a href="/b/deal-map?run=${esc(runId)}&entity=${esc(encodeURIComponent(String(tourDeal ?? "")))}">deal map</a> before deciding on its draft.${runId === DEMO_B_RUN_ID && tourDeal === "deal:D-037" ? ` ${D037_TOUR_NOTE} <a href="${esc(query({ tour: "2", entity: tourDeal }))}#queue-verdict">Back to D-037</a>.` : ""}`, query({ tour: "1", entity: null }), "/scorecard?tour=3") : ""}
 <form class="panel pad" method="get" action="/b/queue" style="margin-bottom:18px"><input type="hidden" name="run" value="${esc(runId)}"><div class="row" style="align-items:end"><label class="field" style="flex:1 1 180px"><span>Find a deal</span><input name="deal" value="${esc(opts.deal ?? "")}" placeholder="Deal ID or issuer"></label><label class="field"><span>Severity</span><select name="severity"><option value="">All severities</option>${severities.map((x) => `<option${opts.severity === x ? " selected" : ""}>${esc(x)}</option>`).join("")}</select></label><label class="field"><span>Issue type</span><select name="issue"><option value="">All issue types</option>${issues.map((x) => `<option${opts.issue === x ? " selected" : ""} value="${esc(x)}">${esc(issueLabel(x))}</option>`).join("")}</select></label><label class="field"><span>Draft status</span><select name="status"><option value="">All statuses</option>${DRAFT_STATUSES.map(([x, label]) => `<option${opts.status === x ? " selected" : ""} value="${x}">${label}</option>`).join("")}</select></label><label class="field"><span>Sort</span><select name="sort"><option value="urgency"${!opts.sort || opts.sort === "urgency" ? " selected" : ""}>Urgency / severity</option><option value="deadline"${opts.sort === "deadline" ? " selected" : ""}>Deadline soonest</option><option value="deal"${opts.sort === "deal" ? " selected" : ""}>Deal</option></select></label><button class="btn teal"><span>Apply</span><i aria-hidden="true">→</i></button>${active ? `<a class="btn" href="/b/queue?run=${esc(runId)}"><span>Clear filters</span></a>` : ""}</div></form>

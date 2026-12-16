@@ -37,7 +37,7 @@ const noFetch = { fetch: (async () => new Response(null, { status: 500 })) as ty
 const secret = "a-long-test-secret-that-is-not-a-real-production-secret";
 const RUN3 = "run-20261129T022041-80a548";
 const seed = (pattern: RegExp) => buildSeedDb({ runs: DEMO_RUNS.filter((r) => pattern.test(r.path)) });
-const env = (db: Db, extra: Partial<Env> = {}) => ({ DB: db, DEMO_MODE: "1", LIVE_RUNS: "off", ...extra }) as Env;
+const env = (db: Db, extra: Partial<Env> = {}) => ({ DB: db, DEMO_MODE: "1", ANONYMOUS_LOCAL: "1", LIVE_RUNS: "off", ...extra }) as Env;
 const get = async (db: Db, path: string) => (await handle(new Request(`http://x${path}`), env(db), noFetch)).text();
 const getStatus = async (db: Db, path: string) => (await handle(new Request(`http://x${path}`), env(db), noFetch)).status;
 const post = async (db: Db, path: string, body: Record<string, string>) => (await handle(new Request(`http://x${path}`, { method: "POST", headers: { origin: "http://x" }, body: new URLSearchParams(body) }), env(db), noFetch)).text();

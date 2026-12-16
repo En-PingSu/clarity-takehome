@@ -12,6 +12,7 @@ import { bundledWorld } from "../world/bundled.js";
 import { monitorSnapshot } from "./queries.js";
 import { bDealPanes, bMonitorPage, bQueuePage, queueRunExists } from "./proto-b-pages.js";
 import { dealMapPage } from "./deal-map.js";
+import { saveDealWork } from "./deal-work.js";
 import { overrideDecision, reviewCardAfterOverride, reviewPage } from "./review.js";
 import { needsPersonCardAfter, needsPersonSectionAfter, resolveCheck } from "./check-review.js";
 import { WRITES_LOCAL_ONLY, backingPrecedents, overridePrecedentAnswer, precedentWriter, precedentsOn, precedentsSection, precedentsView, resolveWithPrecedent, revokePrecedent } from "./precedents.js";
@@ -34,6 +35,8 @@ export interface Env extends SandboxEnv {
   LATENCY_P95_BUDGET_MS?: string;
   SIGNIN_URL?: string;
   SIGNIN_SECRET?: string;
+  /** "1" lets demo mode run without sign-in, for the offline replay and the tests only; never set in wrangler.toml. */
+  ANONYMOUS_LOCAL?: string;
   DECISION_RATE_LIMIT?: { limit(input: { key: string }): Promise<{ success: boolean }> };
   PAGE_RATE_LIMIT?: { limit(input: { key: string }): Promise<{ success: boolean }> };
 }
@@ -118,8 +121,12 @@ function formTooLarge(form: FormData): boolean {
   return [...form.values()].some((value) => typeof value === "string" && value.length > 20_000);
 }
 
-/** Local/test fixtures can omit sign-in; deployed demo declares both values and fails closed until set. */
-const signInDeclared = (env: Env) => isDemo(env) && (env.SIGNIN_URL !== undefined || env.SIGNIN_SECRET !== undefined);
+/**
+ * Demo mode requires sign-in: it fails closed (decisions, live runs and the sandbox refuse) until both values
+ * are set, and removing them does not make it anonymous. The one exception is explicit and local only:
+ * ANONYMOUS_LOCAL = "1", which the offline replay and the tests set and no wrangler.toml environment does.
+ */
+const signInDeclared = (env: Env) => isDemo(env) && (env.ANONYMOUS_LOCAL !== "1" || env.SIGNIN_URL !== undefined || env.SIGNIN_SECRET !== undefined);
 const signInConfigured = (env: Env) => signInDeclared(env) && Boolean(env.SIGNIN_URL?.startsWith("https://")) && configuredSecret(env.SIGNIN_SECRET);
 const session = async (req: Request, env: Env) => signInConfigured(env) ? await verifyIdentity(cookieValue(req, "clarity_session") ?? "", env.SIGNIN_SECRET!, "session") : null;
 /** The page to come back to after sign-in: the HTMX page for fragments, else this request. */
@@ -220,7 +227,7 @@ async function route(req: Request, env: Env, deps: LiveDeps, ctx?: WaitUntil): P
     const ui = (value: Awaited<ReturnType<typeof session>> | null) => signInDeclared(env) ? sessionUi(value, signInConfigured(env), currentPath(req, url)) : undefined;
     const protectedPage = ["/approvals", "/review", "/b/queue"].includes(path);
     const sandboxPath = path === "/sandbox" || path.startsWith("/sandbox/");
-    const signedIn = signInDeclared(env) && (protectedPage || sandboxPath || (req.method === "POST" && (/^\/(approvals|review)\//.test(path) || path === "/live/run")) || (req.method === "GET" && path === "/live")) ? await session(req, env) : null;
+    const signedIn = signInDeclared(env) && (protectedPage || sandboxPath || (req.method === "POST" && (/^\/(approvals|review)\//.test(path) || path === "/live/run" || path === "/b/queue/work")) || (req.method === "GET" && path === "/live")) ? await session(req, env) : null;
     if (protectedPage && !(await rateLimit(req, env.PAGE_RATE_LIMIT, await requestKey(req)))) return limited();
     if (req.method === "GET" && path === "/") return html(homePage({ deals: w.deals().length, messages: w.repComms().length, data_version: w.manifest.data_version }, isDemo(env) ? demoPrelude(env) : "", await headline(db)));
     if (req.method === "GET" && path === "/how-to-read") return html(howToReadPage());
@@ -266,6 +273,25 @@ async function route(req: Request, env: Env, deps: LiveDeps, ctx?: WaitUntil): P
       const page = await bQueuePage(db, { run, defaultRunId: isDemo(env) ? DEMO_B_RUN_ID : null, entity: url.searchParams.get("entity"), tour: url.searchParams.get("tour"), sort: url.searchParams.get("sort"), severity: url.searchParams.get("severity"), issue: url.searchParams.get("issue"), status: url.searchParams.get("status"), deal: url.searchParams.get("deal") }, ui(signedIn));
       return page === null ? html(notFound("No such deal"), 404) : html(page);
     }
+    if (req.method === "POST" && path === "/b/queue/work") {
+      // A person's work on one deal (deal-work.ts): the same sign-in, origin, rate and daily-write checks as a draft decision.
+      if (signInDeclared(env) && !signedIn) return signInRefused(signInConfigured(env));
+      if (!validOrigin(req)) return html("<p class=\"bad\">Invalid request origin.</p>", 403);
+      if (!(await rateLimit(req, env.DECISION_RATE_LIMIT, signedIn?.email ?? await requestKey(req)))) return limited();
+      if (!(await demoWriteAllowed(db, env, signedIn?.email))) return demoWriteRefused();
+      const form = await req.formData();
+      if (formTooLarge(form)) return html(`<p class="bad">Not recorded: submitted text is too long.</p>`, 400);
+      const item = { run_id: String(form.get("run") ?? ""), entity: String(form.get("entity") ?? "") };
+      const back = `/b/queue?${new URLSearchParams({ run: item.run_id, entity: item.entity })}`;
+      try {
+        await saveDealWork(db, item, { assignee: String(form.get("assignee") ?? ""), next_action: String(form.get("next_action") ?? ""), due_date: String(form.get("due_date") ?? ""), snooze_until: String(form.get("snooze_until") ?? "") },
+          signedIn?.email ?? String(form.get("reviewer") ?? ""), new Date(), signedIn ? { ownerEmail: signedIn.email } : {});
+      } catch (e) {
+        return html(layout("Not recorded", `${pageHead({ label: "Your work on this deal", title: "Not recorded" })}<p class="bad">${esc((e as Error).message)}</p><p>${linkBtn(`${back}#work`, "Back to the deal")}</p>`, { nav: "queue" }), 400);
+      }
+      // Back to the deal with the list redrawn, so a snoozed deal leaves the work list at once.
+      return new Response(null, { status: 303, headers: { location: `${back}#work`, "cache-control": "no-store" } });
+    }
     if (req.method === "GET" && path === "/b/queue/deal") { const run = url.searchParams.get("run") ?? ""; if (!(await queueRunExists(db, run))) return html(notFound("No such run"), 404); const panes = await bDealPanes(db, run, url.searchParams.get("entity") ?? "", ui(await session(req, env))); return panes === null ? html(notFound("No such deal in this run"), 404) : html(panes); }
     if (req.method === "GET" && path === "/b/deal-map") { const page = await dealMapPage(db, { run: url.searchParams.get("run") || (isDemo(env) ? DEMO_B_RUN_ID : null), entity: url.searchParams.get("entity"), email: (await session(req, env))?.email, view: url.searchParams.get("view") }); return page === null ? html(notFound("No such deal"), 404) : html(page); }
     let m = /^\/runs\/([\w-]+)$/.exec(path);
@@ -279,6 +305,7 @@ async function route(req: Request, env: Env, deps: LiveDeps, ctx?: WaitUntil): P
       if (signedIn) await db.batch([
         db.prepare("DELETE FROM outbox WHERE owner_email = ?").bind(signedIn.email),
         db.prepare("DELETE FROM approvals WHERE owner_email = ?").bind(signedIn.email),
+        db.prepare("DELETE FROM deal_work WHERE owner_email = ?").bind(signedIn.email),
         db.prepare("INSERT INTO demo_resets (owner_email, reset_at) VALUES (?, ?) ON CONFLICT(owner_email) DO UPDATE SET reset_at = excluded.reset_at").bind(signedIn.email, new Date().toISOString()),
       ]);
       return html(await approvalsPage(db, ui(signedIn)));

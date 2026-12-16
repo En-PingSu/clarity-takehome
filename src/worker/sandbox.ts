@@ -21,6 +21,7 @@
 import { tryConsumeDaily, dailyCount, utcDay } from "../obs/budget.js";
 import { sha256Hex } from "../obs/canonical.js";
 import { asDb, type Db } from "../obs/db.js";
+import { redactError } from "../obs/redact.js";
 import { normalizeText, type World } from "../world/world.js";
 import { bundledWorld } from "../world/bundled.js";
 import { esc } from "../scorer/html.js";
@@ -236,17 +237,24 @@ ${spendMeter("Live spend this month (live and sandbox runs)", spend, cfg.monthly
 </div>` };
 }
 
+/**
+ * Shown beside the build form and the run button: what happens to what a visitor types (docs/deal-sandbox.md, "Isolation" and
+ * "Out of scope for this version"), and that a sender's identity is simulated from the address, never verified.
+ */
+export const SANDBOX_DISCLOSURE = `<p class="small sandbox-disclosure" role="note" style="margin:0"><b>Use invented details only.</b> What you type is stored in the sandbox database under your email and sent to the model when you run it. There is no delete; the whole sandbox database is dropped after the panel. A sender counts as a party only by its address, so a typed address simulates that party: nothing here verifies who sent an email.</p>`;
+
 /** The passcode, Turnstile and run button: a form of its own, posting the checked deal's fields. */
 function runForm(env: SandboxEnv, cfg: SandboxConfig, carried: Record<string, string>, limits: { html: string; spend_readable: boolean }): string {
   const off = limits.spend_readable ? "" : " disabled";
   return `<form method="post" action="/sandbox/run" class="stack" id="live-form" style="gap:14px">
 ${hidden(carried)}
 ${limits.spend_readable ? "" : SPEND_UNAVAILABLE}
+${SANDBOX_DISCLOSURE}
 <label class="field"><span>Demo passcode</span><input type="password" name="passcode" autocomplete="off" required${off}></label>
 <div class="cf-turnstile" data-sitekey="${esc(env.TURNSTILE_SITE_KEY)}" data-action="${TURNSTILE_ACTION}"></div>
 <button type="submit" class="btn teal" style="align-self:flex-start"${off}><span>Run the agent on this deal</span><i aria-hidden="true">→</i></button>
 <p class="small muted" style="margin:0">Real model calls, stopped at about $${cfg.run_cap_usd.toFixed(2)} for this run (the app's spend threshold; the last call can pass it slightly). A wrong passcode counts toward the same daily lock as live runs.</p>
-${liveStatus("this deal's result page", "Drafts kept in the sandbox (never queued)")}
+${liveStatus("this deal's result page", "Drafts kept in the sandbox (never queued)", `The run keeps going on the server even if this page stops waiting, and its result page is kept under your email; there is no list of sandbox deals yet. In front of an audience, open the pinned rehearsal of the same twist, or the recorded results in the <a href="/b/queue">approval queue</a>.`)}
 ${limits.html}
 </form>`;
 }
@@ -284,6 +292,7 @@ ${pageHead({ label: "Deal sandbox", title: "Try a twist on a real test deal", le
 <form method="post" action="/sandbox/preview" class="panel" aria-labelledby="build"><div class="panel-head"><h2 id="build">1 · Template</h2></div>
 <div class="pad stack" style="gap:12px">
 <p class="small muted" style="margin:0">${recorded}</p>
+${SANDBOX_DISCLOSURE}
 ${twistForm(world, current)}
 <div class="row"><button type="submit" class="btn teal"><span>Check (free)</span><i aria-hidden="true">→</i></button></div>
 </div></form>
@@ -325,7 +334,7 @@ export async function sandboxRun(req: Request, ctx: SandboxCtx, deps: LiveDeps):
       if (!c.built) return invalid(c.errors);
       if ((await ownedCount(sdb!, owner)) >= MAX_DEALS_PER_OWNER) return sandboxRefuse(429, `You have ${MAX_DEALS_PER_OWNER} sandbox deals from the last ${TTL_DAYS} days that are not pinned, the most one email can keep.`);
       const built = c.built;
-      if (!(await bIndexSeeded(db, base))) return sandboxRefuse(503, "The demo database is not seeded: the agent's clause index (policy_sections) is missing. Run the seed (docs/deploy.md step 2.5).");
+      if (!(await bIndexSeeded(db, base))) return sandboxRefuse(503, "The demo database is not seeded with this build's clauses: the agent's clause index (policy_sections) is missing, stale or not searchable. Run the seed (docs/deploy.md step 2.5).");
       return { world: sandboxWorld(base, built.fragment), entity: `deal:${built.deal_id}`, proto: liveB(db), built, input };
     },
     consume: async () => {
@@ -414,7 +423,7 @@ ${ev.length ? `<h3 style="margin:4px 0 0;font-size:14px">Evidence</h3>${ev.map((
     lede: `The Deal Monitor agent (the submitted configuration: proto-b, ${esc(run?.model ?? B_MODEL)}, prompt ${esc(run?.prompt_version ?? PROMPT_VERSION)}) reviewed this deal as of ${esc(base.manifest.as_of_date)}.`,
     aside: `<div class="row">${linkBtn(`/sandbox/d/${row.id}/trace`, "Open the full trace")}<form method="post" action="/sandbox/preview">${hidden(inputToFields(JSON.parse(row.input_json) as TwistInput))}<button class="btn primary" type="submit"><span>Edit and run again</span></button></form></div>`,
   })}
-${failed ? alert("crit", `<b>The run did not finish cleanly</b> (${esc(span?.status ?? run?.status ?? "failed")}): ${esc(span?.error ?? run?.error ?? "no detail recorded")}. If this happens in front of the panel, open the pinned rehearsal of the same twist.`, "alert") : ""}
+${failed ? alert("crit", `<b>The run did not finish cleanly</b> (${esc(span?.status ?? run?.status ?? "failed")}): ${esc(redactError(span?.error ?? run?.error ?? "no detail recorded"))}. If this happens in front of the panel, open the pinned rehearsal of the same twist.`, "alert") : ""}
 <div class="grid-2" style="align-items:start">
 <section class="panel"><div class="panel-head"><h2>Verdict</h2><span class="small muted">${findings.length} finding${findings.length === 1 ? "" : "s"}</span></div><div class="pad stack" style="gap:12px">${verdict}
 <h3 style="margin:8px 0 0;font-size:15px">Compared with the recorded run</h3><p class="small" style="margin:0">${recordedLine(recorded, row.template_deal_id)} This twist: ${findings.length ? findings.map((f) => `${esc(f.issue_type)} ${esc(f.severity)}`).join(", ") : "no findings"}.</p>
