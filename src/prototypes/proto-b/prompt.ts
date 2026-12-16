@@ -69,3 +69,16 @@ Work in as few turns as you can, calling independent tools together: usually (1)
 Operations playbook
 ${playbook}`;
 }
+
+/**
+ * Cost tuning, prompt round 1 (docs/evaluation/cost-tune.md; b-v4-ct1): only the cost-tuning configurations apply it,
+ * never the agent's own prompt. It narrows the T4 definition for a model that recorded T4 when the record could not be
+ * checked or when the record lagged a waiver, without naming any deal: one sentence appended to the T4 line.
+ */
+export const CT1_PROMPT_VERSION = "b-v4-ct1";
+export const CT1_T4_RULE = " Record T4 only when you can state the true final deadline from the policy and the record's own facts and it differs from rofr_deadline_recorded, or when rofr_status says waived and no written waiver is on file. When delivery or the start date cannot be established, or the record has not yet caught up with a waiver that is on file, that is not T4: close the check needs_human and say what a person must confirm.";
+const T4_LINE = "or rofr_status is waived with no written waiver on file.";
+export function withCt1(prompt: string): string {
+  if (prompt.split(T4_LINE).length !== 2) throw new Error("the T4 line is not in the prompt exactly once");
+  return prompt.replace(T4_LINE, T4_LINE + CT1_T4_RULE);
+}

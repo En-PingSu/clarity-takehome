@@ -5,6 +5,7 @@
  */
 import { NODE_INDEXES, PROTO_B } from "../../src/prototypes/proto-b/agent.js";
 import { BUDGET, makeB, type Effort } from "../../src/prototypes/proto-b/core.js";
+import { CT1_PROMPT_VERSION, withCt1 } from "../../src/prototypes/proto-b/prompt.js";
 import type { Prototype } from "../../src/harness/harness.js";
 
 /** The experiment's soft cap: logged spend of every bundle in its runs folder plus a run's cap must stay within it. */
@@ -23,6 +24,8 @@ export const CELLS: Readonly<Record<string, Prototype>> = {
   "haiku-low": cell("haiku-low", "claude-haiku-5-5", "low"),
   "haiku-medium": cell("haiku-medium", "claude-haiku-5-5", "medium"),
   "haiku-high": cell("haiku-high", "claude-haiku-5-5", "high"),
+  /** Prompt round 1 (prereg section 6.3) on the walk's best Haiku cell: the T4 rule of prompt.ts's withCt1. */
+  "haiku-medium-ct1": makeB({ id: "proto-b-ct-haiku-medium-ct1", system: "B-ct-haiku-medium-ct1", model: "claude-haiku-5-5", effort: "medium", prompt_version: CT1_PROMPT_VERSION, promptPatch: withCt1, config: { experiment: "cost-tune", prompt_round: 1 } }, NODE_INDEXES),
 };
 
 /**

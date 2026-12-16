@@ -10,6 +10,7 @@ import { PROTO_B } from "../src/prototypes/proto-b/agent.js";
 import { B_EFFORT } from "../src/prototypes/proto-b/core.js";
 import { MockModelClient } from "../src/prototypes/proto-b/mock-client.js";
 import { REPO_ROOT, loadSplits } from "../src/world/load-node.js";
+import { CT1_PROMPT_VERSION, CT1_T4_RULE, systemPrompt, withCt1 } from "../src/prototypes/proto-b/prompt.js";
 import { CELLS, COST_TUNE_CAP_USD, cellPrototype } from "../scripts/cost-tune/lib.js";
 import { BASELINE_RUNS, parity, rows } from "../scripts/cost-tune/analyze.js";
 import { loadBundle } from "../scripts/lib/common.js";
@@ -84,6 +85,22 @@ describe("cost tuning: the walk's cells", () => {
     expect(cellPrototype("haiku-low", 2, false).system).toBe("B-ct-haiku-low");
     expect(COST_TUNE_CAP_USD).toBe(60);
     expect(() => cellPrototype("opus-low", 2, false)).toThrow(/unknown cell/);
+  });
+});
+
+describe("cost tuning: prompt round 1", () => {
+  it("adds only the T4 sentence to the system prompt, under its own prompt version and hash", async () => {
+    const p = CELLS["haiku-medium-ct1"];
+    expect(p.prompt_version).toBe(CT1_PROMPT_VERSION);
+    expect(p.prompt_sha256).not.toBe(PROTO_B.prompt_sha256);
+    const base = systemPrompt(world.data.playbook);
+    const ct1 = withCt1(base);
+    expect(ct1.replace(CT1_T4_RULE, "")).toBe(base);
+    expect(CT1_T4_RULE).not.toMatch(/\b(D|P|M|DOC|ISS)-\d{2,4}\b/);
+    const { requests } = await run(p, dev.slice(0, 1));
+    expect(JSON.stringify(requests[0].system)).toContain(CT1_T4_RULE.trim().slice(0, 60));
+    const b = await run(PROTO_B, dev.slice(0, 1));
+    expect(JSON.stringify(b.requests[0].system)).not.toContain(CT1_T4_RULE.trim().slice(0, 60));
   });
 });
 
