@@ -236,6 +236,8 @@ describe("6. the queue's badges, filters and referrals say the same thing as the
     expect(listItem(page, "D-005")).not.toMatch(/\bclear\b|No issues found/);
     expect(page).toContain("<b>Needs a human</b>");
     expect(page).toMatch(/<h3 id="verdict-title">[^<]*needs a person to review/i);
+    const option = /<option value="deal:D-005"[^>]*>([^<]*)<\/option>/.exec(await get(db, `/b/deal-map?run=${RUN3}&entity=deal:D-005`))?.[1] ?? "";
+    expect(option).toMatch(/^D-005 .* · needs a person$/);
   });
 
   it("a reviewer's resolution on /review settles the deal's referral in that reviewer's queue, which links back to the card", async () => {
