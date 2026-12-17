@@ -12,6 +12,7 @@
  *   repeated                      the run holds more than one span for the deal, so no one attempt speaks for it.
  */
 import type { Db } from "./db.js";
+import { redactError } from "./redact.js";
 
 export interface DealReview {
   entity: string;
@@ -36,7 +37,7 @@ export function notReviewedReason(state: string, error?: string | null, fresh = 
     : state === "missing" ? "no review of this deal is recorded in the run"
     : state === "repeated" ? "the run recorded more than one review of this deal"
     : "the review failed";
-  return `Review did not finish: ${why}${error ? ` (${error})` : ""}`;
+  return `Review did not finish: ${why}${error ? ` (${redactError(error)})` : ""}`;
 }
 
 /**

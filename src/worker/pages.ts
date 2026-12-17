@@ -4,7 +4,8 @@
  * what an agent did or how it was scored.
  */
 import type { Db } from "../obs/db.js";
-import { ownerDraftBinds, ownerDraftColumnsSql, REJECT_REASONS, reviewStateText, reviewUnfinished } from "../obs/approvals.js";
+import { redactError } from "../obs/redact.js";
+import { nextUtcDay, ownerDraftBinds, ownerDraftColumnsSql, REJECT_REASONS, reviewStateText, reviewUnfinished } from "../obs/approvals.js";
 import { esc, evaluationDetails, scorecardLegend, scorecardTable } from "../scorer/html.js";
 import { SCORER_VERSION, type Scorecard } from "../scorer/score.js";
 import type { MonitorSnapshot } from "./queries.js";
@@ -128,7 +129,7 @@ export function homePage(counts: { deals: number; messages: number; data_version
 </section>
 <div class="vlines" aria-hidden="true"></div>
 <section class="steps">
-<div><span class="label">1 · Plan in code</span><p>Checks are decided before the model reads a word, so an email can never add or drop one.</p></div>
+<div><span class="label">1 · Plan in code</span><p>Code selects the checks from the record and the messages before the model reads a word, so the model cannot add or drop one.</p></div>
 <div><span class="label">2 · Verify every finding</span><p>Quotes must match their source word for word, and the elapsed business days behind an undelivered notice, an overdue follow-up and an unanswered question are recounted in code; one retry, then the finding is dropped. ROFR dates get a separate check in the queue.</p></div>
 <div><span class="label">3 · A person approves</span><p>Drafts wait in the queue. The database refuses an outbox row without a matching human approval.</p></div>
 </section>
@@ -266,7 +267,7 @@ function eventLine(e: EvRow, notReviewed?: Map<string, string>): string {
     case "draft": text = `${g("clarity.draft.id")} to ${g("clarity.draft.recipient")}: ${g("clarity.draft.subject")}`; break;
     case "verifier_check": text = `${g("clarity.verifier.check")} ${g("clarity.verifier.passed") ? "pass" : "FAIL"} ${g("clarity.detail") ?? ""}`; break;
     case "entity.start": text = `capabilities ${JSON.stringify(g("clarity.capabilities"))}`; break;
-    case "entity.end": case "run.end": text = `${g("clarity.status")} ${g("clarity.error") ?? ""} ${g("clarity.latency_ms") !== undefined ? `${g("clarity.latency_ms")} ms` : ""}`; break;
+    case "entity.end": case "run.end": text = `${g("clarity.status")} ${g("clarity.error") == null ? "" : redactError(g("clarity.error"))} ${g("clarity.latency_ms") !== undefined ? `${g("clarity.latency_ms")} ms` : ""}`; break;
     case "run.aborted": case "budget_stop": text = String(g("clarity.detail")); break;
     case "approval": text = `${g("clarity.approval.decision")} by ${g("clarity.approval.reviewer")} on ${g("clarity.draft.id")}`; break;
     case "outbox_send": text = `mock send to ${g("clarity.draft.recipient")} (approval ${g("clarity.approval.id")})`; break;
@@ -303,7 +304,7 @@ export async function tracePage(db: Db, runId: string, opts: { sandbox?: { back:
   const sbx = opts.sandbox;
   const aside = sbx ? `<div class="row">${linkBtn(sbx.back, "Back to the sandbox result")}</div>` : `<div class="row">${linkBtn(`/replay/${runId}`, "Replay saved results")}${queueableB ? linkBtn(`/b/queue?run=${runId}`, "Open in the queue") : ""}</div>`;
   return layout(`Trace ${name}`, `${sbx ? sbx.banner : ""}${pageHead({ label: `${sbx ? "Sandbox run" : "Recorded run"} · ${esc(agentName(run.system))} · ${esc(run.mode)}`, title: esc(name), lede: `<span class="small muted">Run id: <code>${esc(runId)}</code></span>`, aside })}
-${run.error ? alert("crit", `<b>${esc(run.status)}</b> ${esc(run.error)}`) : ""}
+${run.error ? alert("crit", `<b>${esc(run.status)}</b> ${esc(redactError(run.error))}`) : ""}
 ${stats([
     stat(esc(run.status), "Status", run.status === "ok" ? "good" : run.status === "running" ? "" : "crit"),
     stat(`${ok}<span class="muted" style="font-size:.5em"> / ${spans.length}</span>`, "Entities reviewed"),
@@ -322,7 +323,7 @@ ${stats([
 </dl>
 <section class="section" aria-labelledby="evs"><h2 id="evs">Events</h2><p class="small muted">Run-level events first, then one panel per deal or message. Open a panel for its model calls, tool calls, findings and drafts.</p>
 <div style="margin-bottom:12px">${(bySpan.get(evs.find((e) => e.event === "run.start")?.span_id ?? "") ?? []).filter((e) => !spans.some((s) => s.span_id === e.span_id)).map(line).join("")}</div>
-${spans.map((s) => `<details class="span"><summary><code><b>${esc(s.entity)}</b></code> ${pill(s.status)}${s.review_state !== "ok" ? ` ${pill("Not reviewed", "crit", String(s.review_state))}` : ""} <code class="muted">${s.latency_ms !== null && s.latency_ms !== undefined ? fmtS(Number(s.latency_ms)) : ""}</code> ${s.error ? `<span class="bad">${esc(s.error)}</span>` : ""}</summary>
+${spans.map((s) => `<details class="span"><summary><code><b>${esc(s.entity)}</b></code> ${pill(s.status)}${s.review_state !== "ok" ? ` ${pill("Not reviewed", "crit", String(s.review_state))}` : ""} <code class="muted">${s.latency_ms !== null && s.latency_ms !== undefined ? fmtS(Number(s.latency_ms)) : ""}</code> ${s.error ? `<span class="bad">${esc(redactError(s.error))}</span>` : ""}</summary>
 <div>${(bySpan.get(String(s.span_id)) ?? []).map(line).join("")}</div></details>`).join("")}</section>`, sbx ? {} : { nav: "runs" });
 }
 
@@ -395,7 +396,7 @@ export function draftCheckNote(c: DraftCheckRecord | undefined): string {
   if ((c.status === "ok" && c.flagged === false) || (c.status === "skipped" && c.error === DRAFT_CHECK_NO_MAIL)) return "";
   if (c.status === "missing") return unavailable("The advisory draft check left no record for this draft.");
   if (c.status === "unreadable") return unavailable("The advisory draft check's record for this draft could not be read.");
-  return unavailable(`The advisory draft check gave no answer on this draft (${String(c.status)}${c.error ? `: ${String(c.error)}` : ""}).`);
+  return unavailable(`The advisory draft check gave no answer on this draft (${String(c.status)}${c.error ? `: ${redactError(c.error)}` : ""}).`);
 }
 
 /**
@@ -419,6 +420,7 @@ export function draftCard(d: Record<string, string>, message = "", identity?: Re
 <div class="panel-head"><div class="row"><b title="${esc(d.entity)}">${esc(formatDealId(d.entity))}</b>${pill(approvalStatus(d.status), tone(d.status), d.status)}<span class="muted small" title="${id}">${esc(formatDraftLabel(d.body ?? ""))}</span></div><div class="row small"><span class="muted" title="${esc(d.ts)}">${esc(formatTimestamp(d.ts))}</span><a href="/runs/${esc(d.run_id)}">trace</a></div></div>
 <div class="pad stack" style="gap:10px">
 <div><span class="muted small">To</span> <code>${esc(d.recipient)}</code><br><b>${esc(d.subject)}</b></div>
+${d.status === "snoozed" && d.snoozed_until ? `<p class="small muted draft-snoozed" style="margin:0">Snoozed until ${esc(d.snoozed_until)} (UTC): on that day it is back awaiting approval.</p>` : ""}
 ${draftCheckNote(check)}${message ? `<p class="${ok}" role="status" style="margin:0">${esc(message)}</p>` : ""}
 ${identity?.disabledNote ? `<p class="small muted">${esc(identity.disabledNote)}${identity.signIn ? ` <a href="${esc(identity.signIn)}">Sign in with your email</a>.` : ""}</p>` : ""}
 ${unreviewed ? `<p class="bad small draft-unreviewed" style="margin:0"><b>Not reviewed.</b> The agent's review of this deal did not finish (${esc(reviewStateText(d.review_status))}), so ${pending ? "this draft cannot be approved until the deal is reviewed" : "the deal still needs a manual review"}.</p>` : ""}
@@ -429,7 +431,7 @@ ${pending ? `<form hx-post="/approvals/${id}" hx-target="#draft-${id}" hx-swap="
 <button class="btn" name="decision" value="edit_approve"${approveOff}><span>Approve with edits</span></button></div>
 <div class="row"><label><span class="sr-only">Reject reason</span><select name="reason_code">${REJECT_REASONS.map((r) => `<option value="${r}" title="${r}">${formatRejectReason(r)}</option>`).join("")}</select></label>
 <button class="btn danger" name="decision" value="reject"${off}><span>Reject</span></button>
-<label><span class="sr-only">Snooze until</span><input type="date" name="snooze_until"></label><button class="btn" name="decision" value="snooze"${off}><span>Snooze</span></button></div>
+<label><span class="sr-only">Snooze until (a date after today, UTC)</span><input type="date" name="snooze_until" min="${esc(nextUtcDay())}"></label><button class="btn" name="decision" value="snooze"${off}><span>Snooze</span></button></div>
 </form>` : decided}
 </div></article>`;
 }

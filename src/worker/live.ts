@@ -65,7 +65,7 @@ import { requestKey } from "./access.js";
 import { CLEF_MAX_CALL_USD, clefEnabled, clefSpendSince, recordClef, runClef, type ClefAi, type ClefOutcome } from "./clef.js";
 import { randomIds } from "../obs/recorder.js";
 import { alert, layout, linkBtn, meter, pageHead, pill } from "./ui.js";
-import { agentName } from "./run-labels.js";
+import { agentName, runTimestamp } from "./run-labels.js";
 
 export interface DemoEnv {
   DEMO_MODE?: string;
@@ -226,6 +226,19 @@ const refuse = (status: number, message: string) =>
 <p>Recorded runs replay with no model calls: the <a href="/b/queue">approval queue</a> and every <a href="/runs">run</a>.</p>
 <div class="row">${linkBtn("/live", "Back to live run")}${linkBtn("/b/queue", "Open the approval queue", "primary")}</div></div>`, status);
 
+/**
+ * The newest live runs (any visitor's: the runs list shows them too), with status and trace, so a run the
+ * page stopped waiting for can be found again. A run still running past the live-run time limit is closed
+ * as failed before the next live run starts (reconcileAbandoned).
+ */
+export async function recentLiveRuns(db: Db, limit = 5): Promise<string> {
+  const { results } = await db.prepare(`SELECT r.run_id, r.system, r.status, r.started_at, (SELECT e.entity FROM entity_runs e WHERE e.run_id = r.run_id ORDER BY e.started_at LIMIT 1) AS entity
+    FROM runs r WHERE r.mode = 'live' ORDER BY r.started_at DESC LIMIT ?`).bind(limit).all<{ run_id: string; system: string; status: string; started_at: string; entity: string | null }>();
+  const rows = results.map((r) => `<li>${pill(r.status)} <a href="/runs/${esc(r.run_id)}" title="${esc(r.run_id)}">${esc(runTimestamp(r.started_at))}</a> · ${esc(agentName(r.system))}${r.entity ? ` · ${esc(r.entity.replace(/^deal:/, ""))}` : ""}${r.system === "B" ? ` · <a href="/b/queue?run=${esc(encodeURIComponent(r.run_id))}">queue</a>` : ""}</li>`).join("");
+  return `<section class="panel" id="recent" aria-labelledby="recent-title"><div class="panel-head"><h2 id="recent-title">Recent live runs</h2><span class="small muted">newest first, any visitor</span></div>
+<div class="pad">${rows ? `<ul class="plain small">${rows}</ul>` : `<p class="small muted" style="margin:0">No live runs yet.</p>`}</div></section>`;
+}
+
 /** `sandbox`: the deal sandbox is on, so the form links to it (its only link on the site). */
 export async function livePage(db: Db, env: DemoEnv, signInHref?: string, sandbox = false): Promise<Response> {
   const cfg = liveConfig(env);
@@ -235,7 +248,7 @@ export async function livePage(db: Db, env: DemoEnv, signInHref?: string, sandbo
   const deals = bundledWorld().deals().map((d) => d.deal_id);
   const facts = `<ul class="facts">
 <li><span class="label">Cost</span><span>Each run stops at about $${cfg.run_cap_usd.toFixed(2)}: the app's own spend threshold, which the last call can pass slightly. At most ${cfg.daily_limit} live runs a day (UTC) and about $${cfg.monthly_cap_usd} a month; then live runs stop and replay carries on.</span></li>
-<li><span class="label">Time</span><span>Up to a minute for one deal. The trace opens when the run ends.</span></li>
+<li><span class="label">Time</span><span>Usually 20 to 60 seconds for one deal, not a promise. The trace opens when the run ends; the page waits up to 3 minutes, and after 30 seconds it says where to find the run if you stop waiting.</span></li>
 <li><span class="label">Safe</span><span>Synthetic data. Drafts go to the approval queue; nothing is ever sent (the outbox is a mock).</span></li>
 </ul>`;
   const limits = `<div class="stack" style="gap:14px">
@@ -290,29 +303,38 @@ ${liveStatus()}
 ${limits}
 <p class="small muted" style="margin:0">Recorded runs need no passcode: <a href="/b/queue">open the approval queue</a>.</p>
 ${sandbox ? `<p class="small" style="margin:0"><a href="/sandbox">Try a twist on a test deal</a>: change one thing on a visible-test deal and run the agent on it (deal sandbox, not part of the evaluation).</p>\n` : ""}</div></form>
+${await recentLiveRuns(db)}
 </div>${LIVE_SCRIPT}`, 200);
 }
+
+/** Where a live run can be found again when the page stops waiting for it (liveStatus's `recovery`). */
+export const LIVE_RECOVERY = `The run keeps going on the server even if this page stops waiting. Once it has started it is listed, with its status and trace, under <a href="/live#recent">recent live runs</a> (reload this page) and in <a href="/runs">all runs</a>. The recorded results need no wait: <a href="/b/queue">open the approval queue</a>.`;
 
 /**
  * Shown once the form is submitted. A live run is one synchronous request that ends in a
  * redirect to its trace, so the page cannot know which stage is running: the panel says
  * the run is going, counts the time, and lists the stages without marking one as live.
  * Streamed progress would need the run moved off the request (Cloudflare Queues or Workflows).
+ * `recovery` (HTML) says where the run can be found again; it shows after 30 seconds, and stays
+ * when the request fails or times out.
  */
-export const liveStatus = (landing = "the run's trace", draftsStage = "Drafts to your queue") => `<div class="live-status" id="live-status" role="status" aria-live="polite" hidden>
+export const liveStatus = (landing = "the run's trace", draftsStage = "Drafts to your queue", recovery = LIVE_RECOVERY) => `<div class="live-status" id="live-status" role="status" aria-live="polite" hidden>
 <div class="live-bar" aria-hidden="true"><span></span></div>
 <p style="margin:0"><b id="live-status-text">Running the live run with real model calls…</b> <span class="mono" id="live-elapsed">0:00</span></p>
 <p class="small muted" style="margin:0">Usually 20 to 60 seconds. You'll land on ${landing} when it finishes.</p>
 <div><span class="label">What it does</span>
 <ul class="live-stages"><li>Plan in code</li><li>Model works the checks</li><li>Verifier</li><li>${draftsStage}</li></ul></div>
 </div>
-<p class="small bad" id="live-error" role="alert" style="margin:0" hidden></p>`;
+<p class="small bad" id="live-error" role="alert" style="margin:0" hidden></p>
+<p class="small" id="live-slow" style="margin:0" hidden><b>Taking longer than usual.</b> ${recovery}</p>`;
 
 /**
  * Progressive enhancement: without JavaScript the form posts as usual. With it, the form
  * posts by fetch so every control stays disabled (no second run) while the status panel
- * shows; the trace opens when the run ends, a refusal page is shown as it is, and a
- * failed request re-enables the form with a message.
+ * shows; the trace opens when the run ends and a refusal page is shown as it is. After 30 seconds
+ * the page says where the run can be found again (liveStatus's recovery). A request that fails or
+ * times out may still have started a run, so the form stays locked until the page is reloaded:
+ * no second run from the same page.
  */
 export const LIVE_SCRIPT = `<script>{const form=document.getElementById('live-form');const status=document.getElementById('live-status');const err=document.getElementById('live-error');
 if(form&&status&&err&&window.fetch&&window.FormData){form.addEventListener('submit',(e)=>{e.preventDefault();if(form.dataset.busy)return;
@@ -321,10 +343,11 @@ const proto=form.querySelector('select[name=prototype]');const opt=proto&&proto.
 document.getElementById('live-status-text').textContent='Running '+((opt&&opt.textContent.split(' (')[0])||'the prototype')+' on '+((deal&&deal.value)||'the deal')+' with real model calls…';
 form.dataset.busy='1';controls.forEach((c)=>{c.dataset.wasDisabled=c.disabled?'1':'';c.disabled=true});form.setAttribute('aria-busy','true');err.hidden=true;status.hidden=false;
 const elapsed=document.getElementById('live-elapsed');const t0=Date.now();const tick=()=>{const s=Math.floor((Date.now()-t0)/1000);elapsed.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};tick();const timer=setInterval(tick,1000);
-const reset=(msg)=>{clearInterval(timer);delete form.dataset.busy;form.removeAttribute('aria-busy');controls.forEach((c)=>{c.disabled=c.dataset.wasDisabled==='1'});status.hidden=true;err.textContent=msg;err.hidden=false;if(window.turnstile)try{window.turnstile.reset()}catch(_){}};
+const slow=document.getElementById('live-slow');const slowTimer=setTimeout(()=>{if(slow)slow.hidden=false},30000);
+const reset=(msg)=>{clearInterval(timer);clearTimeout(slowTimer);form.removeAttribute('aria-busy');status.hidden=true;err.textContent=msg;err.hidden=false;if(slow)slow.hidden=false};
 fetch(form.action,{method:'POST',body:data,credentials:'same-origin',signal:AbortSignal.timeout?AbortSignal.timeout(180000):undefined}).then(async(r)=>{
 if(r.redirected&&r.ok){location.assign(r.url);return}const html=await r.text();clearInterval(timer);document.open();document.write(html);document.close()}).catch((x)=>{
-reset((x&&x.name==='TimeoutError'?'No answer after 3 minutes.':'The request did not reach the server or was cut off.')+' The run may still have started: check the runs list before starting another.')})})}}</script>`;
+reset((x&&x.name==='TimeoutError'?'No answer after 3 minutes.':'The request did not reach the server or was cut off.')+' The run may still be going, so this form stays locked: find the run below, and reload the page before starting another.')})})}}</script>`;
 
 /** What a gated run runs: one entity of one world with one prototype. */
 export interface GateTarget {
@@ -567,7 +590,7 @@ export async function liveRun(req: Request, db: Db, env: DemoEnv, deps: LiveDeps
       const make = Object.hasOwn(LIVE_PROTOTYPES, protoId) ? LIVE_PROTOTYPES[protoId] : null;
       if (!make) return refuse(400, "Unknown prototype.");
       if (protoId === LIVE_B_ID && !cfg.b_enabled) return refuse(403, "Live runs of the Deal Monitor agent are switched off on this deployment; its recorded runs still replay.");
-      if (make === liveB && !(await bIndexSeeded(db, world))) return refuse(503, "The demo database is not seeded: the agent's clause index (policy_sections) is missing. Run the seed (docs/deploy.md step 2.5).");
+      if (make === liveB && !(await bIndexSeeded(db, world))) return refuse(503, "The demo database is not seeded with this build's clauses: the agent's clause index (policy_sections) is missing, stale or not searchable. Run the seed (docs/deploy.md step 2.5).");
       return { world, entity: `deal:${dealId}`, proto: make === liveB ? liveB(db, { precedents: precedentsOn(env) }) : make(db), clef: cfg.clef_enabled && make === liveB };
     },
     consume: async () => (await tryConsumeDaily(db, LIVE_COUNTER, cfg.daily_limit)) === null ? refuse(429, `Today's ${cfg.daily_limit} live runs are used up. Recorded runs still replay.`) : null,

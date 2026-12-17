@@ -11,6 +11,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { runPrototype, type Prototype } from "../src/harness/harness.js";
 import type { Db, DbStatement } from "../src/obs/db.js";
+import { nextUtcDay } from "../src/obs/approvals.js";
 import type { MessagesClient } from "../src/obs/model.js";
 import { D1Sink, Recorder, sequentialIds } from "../src/obs/recorder.js";
 import { REVIEWABLE_B_SYSTEMS, reviewableBRun } from "../src/obs/review-loop.js";
@@ -123,7 +124,7 @@ describe("the advisory draft check's warning where a person decides", () => {
     expect(card(deal, d1.draft_id)).toContain(WARNING);
     expect(card(deal, d2.draft_id)).toContain(WARNING);
     expect(card(deal, d3.draft_id)).not.toContain(WARNING);
-    const snoozed = await post(db, `/approvals/${d1.draft_id}`, { reviewer: "Pat Principal", decision: "snooze", snooze_until: "2026-12-31" });
+    const snoozed = await post(db, `/approvals/${d1.draft_id}`, { reviewer: "Pat Principal", decision: "snooze", snooze_until: nextUtcDay() });
     expect(snoozed).toContain("snooze recorded");
     expect(snoozed).toContain(`${WARNING} ${d1.draft_id} may carry out`);
     // The snooze is the only decision: nothing approved, nothing in the outbox, every draft's text as the agent wrote it.
@@ -177,7 +178,7 @@ describe("the advisory draft check where its record is missing or cannot be read
     const html = await approvals.text();
     for (const d of run.drafts) expect(card(html, d.draft_id)).toContain(UNREADABLE);
     expect(card(html, d1.draft_id)).toContain(`hx-post="/approvals/${d1.draft_id}"`);
-    const snoozed = await post(broken, `/approvals/${d1.draft_id}`, { reviewer: "Pat Principal", decision: "snooze", snooze_until: "2026-12-31" });
+    const snoozed = await post(broken, `/approvals/${d1.draft_id}`, { reviewer: "Pat Principal", decision: "snooze", snooze_until: nextUtcDay() });
     expect(snoozed).toContain("snooze recorded");
     expect(snoozed).toContain(UNREADABLE);
     const refused = await post(broken, `/approvals/${d2.draft_id}`, { reviewer: "", decision: "approve" });

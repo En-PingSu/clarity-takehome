@@ -61,7 +61,7 @@ describe("B over D1 (deployment adapter)", () => {
 
 describe("live gate runs B", () => {
   const env = (db: Db, over: Partial<Env> = {}): Env => ({
-    DB: db, DECISION_RATE_LIMIT: allowLimiter, DEMO_MODE: "1", LIVE_RUNS: "on", DEMO_PASSCODE: "pass phrase", TURNSTILE_SECRET: "s", TURNSTILE_SITE_KEY: "k", ANTHROPIC_API_KEY: "sk-test", GIT_SHA: "abc", ...over,
+    DB: db, DECISION_RATE_LIMIT: allowLimiter, DEMO_MODE: "1", ANONYMOUS_LOCAL: "1", LIVE_RUNS: "on", DEMO_PASSCODE: "pass phrase", TURNSTILE_SECRET: "s", TURNSTILE_SITE_KEY: "k", ANTHROPIC_API_KEY: "sk-test", GIT_SHA: "abc", ...over,
   });
   const deps = (): { deps: LiveDeps; keys: string[] } => {
     const keys: string[] = [];

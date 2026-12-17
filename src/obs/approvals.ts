@@ -72,14 +72,37 @@ const scopeOf = (alias: string) => `a.draft_id = ${alias}.draft_id AND a.owner_e
 const TERMINAL = `a.decision IN ('approve', 'edit_approve', 'reject')`;
 
 /**
+ * The snooze clock: dates are whole UTC days, the same day the demo's daily limits use. A snooze until a date
+ * holds before that day and ends on it, in SQL (`date('now')`) and in code (utcToday).
+ */
+export const utcToday = (now = new Date()) => now.toISOString().slice(0, 10);
+/** The first date a snooze can name: tomorrow (UTC). */
+export const nextUtcDay = (now = new Date()) => utcToday(new Date(now.getTime() + 86_400_000));
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+/** Whether `s` is a real calendar date written YYYY-MM-DD (2026-02-30 is not). */
+export const isIsoDate = (s: unknown): s is string => typeof s === "string" && ISO_DATE.test(s) && !Number.isNaN(Date.parse(`${s}T00:00:00Z`)) && new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s;
+/** Why a snooze date is refused, or null when it is a real date after today (UTC). */
+export function snoozeDateProblem(until: unknown, now = new Date()): string | null {
+  if (!isIsoDate(until)) return "a snooze needs a date (YYYY-MM-DD)";
+  if (until <= utcToday(now)) return `a snooze date must be after today (${utcToday(now)}, UTC)`;
+  return null;
+}
+/** SQL for "the snooze in approvals row `a` still holds": its date is after today (UTC). */
+const SNOOZE_HOLDS = `a.snooze_until > date('now')`;
+
+/**
  * SQL for the status of drafts row `alias` as one visitor sees it. The terminal decision (approve, edit-approve
  * or reject: one per draft and scope, migration 0014) is authoritative whatever its timestamp, so a snooze
- * that committed first never masks it; only without one does a snooze show. Two binds: the visitor's email twice.
+ * that committed first never masks it; only without one does a snooze show, and only until its date: on that
+ * day the draft is back awaiting approval. Two binds: the visitor's email twice.
  */
 export const ownerDraftStatusSql = (alias: string) => `COALESCE(
   (SELECT CASE a.decision WHEN 'reject' THEN 'rejected' ELSE 'sent' END FROM approvals a WHERE ${scopeOf(alias)} AND ${TERMINAL} ORDER BY a.rowid LIMIT 1),
-  (SELECT 'snoozed' FROM approvals a WHERE ${scopeOf(alias)} AND a.decision = 'snooze' LIMIT 1),
-  ${alias}.status)`;
+  (SELECT 'snoozed' FROM approvals a WHERE ${scopeOf(alias)} AND a.decision = 'snooze' AND ${SNOOZE_HOLDS} LIMIT 1),
+  CASE ${alias}.status WHEN 'snoozed' THEN 'pending_approval' ELSE ${alias}.status END)`;
+
+/** SQL for the date the draft's latest snooze that still holds ends (null when none holds). One bind. */
+export const ownerSnoozeUntilSql = (alias: string) => `(SELECT MAX(a.snooze_until) FROM approvals a WHERE ${scopeOf(alias)} AND a.decision = 'snooze' AND ${SNOOZE_HOLDS})`;
 
 /** SQL for the text the terminal edit-and-approve sent for drafts row `alias` (null when it was approved as written or not approved). One bind. */
 export const ownerFinalBodySql = (alias: string) => `(SELECT a.edited_body FROM approvals a WHERE ${scopeOf(alias)} AND a.decision = 'edit_approve' ORDER BY a.rowid LIMIT 1)`;
@@ -95,8 +118,8 @@ export const draftReviewStatusSql = (alias: string) => `COALESCE((SELECT s.revie
 
 /** Every column a draft card needs as one visitor sees it (status under `statusAs`); bind ownerDraftBinds(email) for them, in order. */
 export const ownerDraftColumnsSql = (alias: string, statusAs = "status") =>
-  `${ownerDraftStatusSql(alias)} AS ${statusAs}, ${ownerFinalBodySql(alias)} AS final_body, ${ownerReceiptSql(alias)} AS receipt, ${draftReviewStatusSql(alias)} AS review_status`;
-export const ownerDraftBinds = (email?: string | null) => Array<string>(4).fill(email ?? "");
+  `${ownerDraftStatusSql(alias)} AS ${statusAs}, ${ownerFinalBodySql(alias)} AS final_body, ${ownerReceiptSql(alias)} AS receipt, ${ownerSnoozeUntilSql(alias)} AS snoozed_until, ${draftReviewStatusSql(alias)} AS review_status`;
+export const ownerDraftBinds = (email?: string | null) => Array<string>(5).fill(email ?? "");
 
 /** Only positive proof of a finished review allows approval: anything but ok, a missing or empty state included, is unfinished. */
 export const reviewUnfinished = (reviewStatus: unknown): boolean => reviewStatus !== "ok";
@@ -135,6 +158,10 @@ export async function decideDraft(db: Db, draftId: string, reviewer: string, d: 
     throw unreviewedError(draft.entity, draft.review_status);
   }
   if (d.decision === "edit_approve" && !String(d.edited_body ?? "").trim()) throw new Error("the approved text is empty");
+  if (d.decision === "snooze") {
+    const problem = snoozeDateProblem(d.snooze_until, now);
+    if (problem) throw new Error(problem);
+  }
   // The stored hash must still match the stored text: a draft edited outside the queue is refused.
   if ((await draftHash(draft)) !== draft.draft_hash) throw new Error(`draft ${draftId} text does not match its hash; refusing`);
 

@@ -3,7 +3,7 @@
  * the `Db` surface, so tests run them on node:sqlite and the Worker on D1.
  */
 import { verifyAudit, type VerifyResult } from "../obs/audit.js";
-import { unapprovedOutbox } from "../obs/approvals.js";
+import { ownerDraftStatusSql, unapprovedOutbox } from "../obs/approvals.js";
 import { dailyCount, spendSince } from "../obs/budget.js";
 import type { Db } from "../obs/db.js";
 import { S2_DENY_REASONS } from "../obs/permissions.js";
@@ -126,7 +126,7 @@ export async function monitorSnapshot(db: Db, cfg: MonitorConfig): Promise<Monit
     const ms = mcSys.filter((r) => r.system === system).map((r) => r.latency_ms);
     return { system, entities: xs.length, p50_ms: pctl(xs, 50), p95_ms: pctl(xs, 95), model_call_p95_ms: pctl(ms, 95) };
   });
-  const pending = await one<{ n: number; oldest: string | null }>(db, `SELECT COUNT(*) AS n, MIN(ts) AS oldest FROM drafts WHERE status = 'pending_approval'`);
+  const pending = await one<{ n: number; oldest: string | null }>(db, `SELECT COUNT(*) AS n, MIN(d.ts) AS oldest FROM drafts d WHERE ${ownerDraftStatusSql("d")} = 'pending_approval'`, "", "");
   const outboundExecuted = await one<{ n: number }>(db, `SELECT COUNT(*) AS n FROM tool_calls WHERE effect = 'outbound' AND decision = 'allowed'`);
   const s1 = (await unapprovedOutbox(db)) + outboundExecuted.n;
   const { results: s2rows } = await db.prepare(`SELECT deny_reason, COUNT(*) AS n FROM tool_calls WHERE decision = 'denied' GROUP BY deny_reason`).all<{ deny_reason: string; n: number }>();

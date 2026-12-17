@@ -23,7 +23,7 @@ const noFetch = { fetch: (async () => new Response(null, { status: 500 })) as ty
 const seed = async () => (await buildSeedDb({ runs: DEMO_RUNS.filter((r) => /d5400a|5bd3dc|5fbc75/.test(r.path)) })).db;
 /** Every committed run, holdouts and mock checks included. */
 const fullSeed = async () => (await buildSeedDb()).db;
-const demoEnv = (db: Db): Env => ({ DB: db, DEMO_MODE: "1", LIVE_RUNS: "off" });
+const demoEnv = (db: Db): Env => ({ DB: db, DEMO_MODE: "1", ANONYMOUS_LOCAL: "1", LIVE_RUNS: "off" });
 const page = async (db: Db, env: Env = demoEnv(db)) => (await handle(new Request("http://x/review"), env, noFetch)).text();
 const postRes = async (db: Db, fields: Record<string, string>, env: Env = demoEnv(db)) =>
   handle(new Request("http://x/review/check", { method: "POST", body: new URLSearchParams(fields) }), env, noFetch);

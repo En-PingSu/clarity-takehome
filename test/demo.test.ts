@@ -39,7 +39,7 @@ function spyDeps(turnstile: { success: boolean; action?: string } = { success: t
 }
 
 const liveEnv = (db: Db, over: Partial<Env> = {}): Env => ({
-  DB: db, DECISION_RATE_LIMIT: allowLimiter, DEMO_MODE: "1", LIVE_RUNS: "on", LIVE_PROTOTYPE: "proto-a", DEMO_PASSCODE: "correct horse battery", TURNSTILE_SECRET: "ts-secret",
+  DB: db, DECISION_RATE_LIMIT: allowLimiter, DEMO_MODE: "1", ANONYMOUS_LOCAL: "1", LIVE_RUNS: "on", LIVE_PROTOTYPE: "proto-a", DEMO_PASSCODE: "correct horse battery", TURNSTILE_SECRET: "ts-secret",
   TURNSTILE_SITE_KEY: "site-key", ANTHROPIC_API_KEY: "sk-test-key", DAILY_LIVE_RUN_LIMIT: "2", MONTHLY_SPEND_CAP_USD: "25", RUN_SPEND_CAP_USD: "0.50",
   LIVE_AUTH_FAIL_LIMIT: "5", GIT_SHA: "abc123", ...over,
 });
